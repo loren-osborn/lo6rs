@@ -163,6 +163,113 @@ LO6RS allocation provider. `std::function` captures, existing string codec
 temporaries and staged `std::string` output do not promise to use that provider.
 Record construction and optional-contained values follow native allocation contracts.
 
+## Physical-only metadata: derived lengths and counts
+
+Sometimes a length, count or discriminator is part of the representation but
+not part of the semantic record. Do not add a redundant member solely to hold
+it. A `CStreamRecordLocal<T>` is a typed identity for temporary metadata.
+`local(name, key, codec, derive)` reads that value into private record-local
+storage; on write it calculates the value from the source record and encodes
+it using the same representation. `valueFrom(name, accessor, key, factory)`
+then binds a field to a representation selected by the earlier local.
+
+For example, a two-byte big-endian length followed by exactly that many raw
+payload bytes needs only a string in the native object. There is no second
+length prefix. The range check is explicit, before narrowing the length.
+
+<!-- lo6rs-example: record_local_metadata -->
+
+```cpp
+#include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/numeric.hpp>
+#include <lo6rs/metadata_contract.hpp>
+#include <cassert>
+#include <cstdint>
+#include <limits>
+#include <sstream>
+#include <string>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs::serialization;
+
+struct CPayload {
+    std::string m_data;
+};
+
+int main() {
+    CStreamRecordLocal<std::uint16_t> length;
+    auto integer = record_integer<std::uint16_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    auto derive = [](const CPayload& record) {
+        if (record.m_data.size() > std::numeric_limits<std::uint16_t>::max())
+            throw CError("payload length does not fit");
+        return static_cast<std::uint16_t>(record.m_data.size());
+    };
+    auto raw = [](std::uint16_t size) { return record_bytes<>(size); };
+    CStreamRecordLayout<CPayload> layout;
+    auto rejects = [](auto action) {
+        bool rejected = false;
+        try {
+            action();
+        } catch (const CError&) {
+            rejected = true;
+        }
+        assert(rejected);
+    };
+    rejects([&] { layout.valueFrom("data", &CPayload::m_data, length, raw); });
+    layout.local("length", length, integer, derive)
+        .valueFrom("data", &CPayload::m_data, length, raw);
+    rejects([&] { layout.local("duplicate", length, integer, derive); });
+
+    auto prepared_ptr = layout.prepare();
+    const std::string golden{"\x00\x03" "abc", 5};
+    assert(prepared_ptr->encode({"abc"}) == golden);
+    assert(prepared_ptr->decode(golden).m_data == "abc");
+    assert(prepared_ptr->encode({""}) == std::string(2, '\0'));
+    std::istringstream adjacent(golden + std::string(2, '\0') + "!");
+    assert(prepared_ptr->readPrefix(adjacent).m_data == "abc");
+    assert(prepared_ptr->readPrefix(adjacent).m_data.empty());
+    assert(adjacent.get() == '!');
+    rejects([&] { (void)prepared_ptr->decode(golden.substr(0, 4)); });
+    rejects([&] { (void)prepared_ptr->decode(golden + "!"); });
+    rejects([&] { (void)prepared_ptr->encode({std::string(65536, 'x')}); });
+    CContext limits;
+    limits.m_maxBlobBytes = 2;
+    rejects([&] { (void)prepared_ptr->decode(golden, limits); });
+    rejects([&] { (void)prepared_ptr->encode({"abc"}, limits); });
+}
+```
+
+A count works the same way: the factory returns `record_sequence<Container>(count,
+element)` instead of `record_bytes<>(size)`. A discriminator can choose between
+compatible value representations. Local keys are copied by identity, not by
+name or type; two separately constructed keys of the same type are distinct.
+Names describe diagnostic fields, not a portable identifier namespace.
+
+A local must be declared before its consumer and may be declared only once in
+one layout. Missing, forward, duplicate and moved-from keys are rejected during
+layout construction. The same key can be used in multiple independent layouts.
+Each root or nested record invocation creates its own private local frame; no
+values are retained by the key or prepared layout between operations. The
+frame and its value/control-block allocations use the LO6RS allocator provider;
+a stored value's internal allocations follow that value's own contract.
+
+The derivation callback receives the complete source record on write, and must
+return exactly the local's type. The read side decodes the physical local,
+without invoking the derivation callback. Use a lossless representation for
+metadata needed by a dependent field. Factories receive only the previously
+available typed local (by const reference); they must return a compatible
+`CStreamRecordValue<T>` and may reject unsupported values. Check arithmetic
+and narrowing explicitly, and do not retain references to local storage.
+
+This initial interface declares one local dependency per dependent field. It
+does not analyze arbitrary callback captures, perform automatic expression
+inversion, retain original metadata as evidence, or serialize native callbacks.
+If an original physical count must survive editing independently of the value,
+use a stored field and explicit validation instead. Multi-local expressions,
+portable dependency names and reflected bindings are future integration work.
+
 ## Validation and execution contract
 
 - The mutable builder must not be edited concurrently with execution. Use
@@ -206,16 +313,17 @@ automatic reflected-property or runtime-class binding. Do not use native
 accessors to bypass a reflected managed setter or transaction. The reflected
 adapter must reuse existing validation, ownership and reconstruction contracts.
 
-Next steps are layout-local and derived physical metadata, reflected property
-bindings, portable structural declarations and prepared profile integration.
-These require explicit storage/dependency identifiers instead of serializing
-arbitrary lambdas. Mixed bit/byte operations, conditional choices, nested format policy and
+Initial typed local values and derived physical metadata are available above.
+Next steps are reflected property bindings, portable structural declarations
+and prepared profile integration. Portable declarations require stable
+explicit storage/dependency identifiers instead of serializing arbitrary lambdas. Mixed bit/byte operations, conditional choices, nested format policy and
 external knowledge services remain open.
 No actual historical asset format is claimed to be fully implemented.
 
 The `lo6rs_stream_record_layout_tests` suite covers the original golden bytes,
 every truncated prefix, malformed markers/Booleans, dependent counts and
 lengths, nonseekable input, snapshots, shared budgets, root/child depth,
-composed values, existing count/marker boundaries, allocator-aware storage
-and zero-length cases. The complete
-example above is compiled as `lo6rs_doc_ordered_record_layout`.
+composed values, existing count/marker boundaries, allocator-aware storage,
+zero-length cases and derived local metadata, including invalid dependencies,
+overflow and repeated/nested record isolation. The complete examples are compiled
+as `lo6rs_doc_ordered_record_layout` and `lo6rs_doc_record_local_metadata`.

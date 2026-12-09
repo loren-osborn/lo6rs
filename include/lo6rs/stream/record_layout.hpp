@@ -2,6 +2,7 @@
  * @brief Ordered typed record layouts with extents derived from preceding fields.
  */
 #pragma once
+#include <lo6rs/stream/record_locals.hpp>
 #include <lo6rs/stream/record_values.hpp>
 #include <sstream>
 
@@ -14,10 +15,17 @@ namespace lo6rs::serialization {
 template <class Record> class CStreamRecordLayout {
     struct CField {
         std::string m_name;
-        std::function<void(stream_detail::CRecordInput&, Record&, const CContext&)> m_read;
-        std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&)> m_write;
+        std::function<void(stream_detail::CRecordInput&, Record&, const CContext&, stream_detail::CRecordLocals&)> m_read;
+        std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&, stream_detail::CRecordLocals&)> m_write;
+        const void* m_local_ptr = nullptr;
     };
     memory::Vector<CField> m_fields;
+
+    bool hasLocal(const void* identity_ptr) const {
+        return identity_ptr && std::any_of(m_fields.begin(), m_fields.end(), [&](const auto& field) {
+            return field.m_local_ptr == identity_ptr;
+        });
+    }
 
     template <class Access>
     using Value = std::remove_cvref_t<std::invoke_result_t<const Access&, Record&>>;
@@ -36,9 +44,10 @@ template <class Record> class CStreamRecordLayout {
     }
     void readFields(stream_detail::CRecordInput& in, Record& record, const CContext& c) const {
         requireDepth(c);
+        stream_detail::CRecordLocals locals;
         for (const auto& field : m_fields) {
             try {
-                field.m_read(in, record, c);
+                field.m_read(in, record, c, locals);
                 if (!in.m_stream)
                     throw CError("record read failed");
             } catch (const CError& e) {
@@ -48,9 +57,10 @@ template <class Record> class CStreamRecordLayout {
     }
     void writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c) const {
         requireDepth(c);
+        stream_detail::CRecordLocals locals;
         for (const auto& field : m_fields) {
             try {
-                field.m_write(out, record, c);
+                field.m_write(out, record, c, locals);
                 if (!out.m_stream)
                     throw CError("record write failed");
             } catch (const CError& e) {
@@ -91,11 +101,51 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         m_fields.push_back({std::move(name),
-                            [access, codec](auto& in, auto& record, const auto& c) {
+                            [access, codec](auto& in, auto& record, const auto& c, auto&) {
                                 codec.read(in, std::invoke(access, record), c);
                             },
-                            [access, codec](auto& out, const auto& record, const auto& c) {
+                            [access, codec](auto& out, const auto& record, const auto& c, auto&) {
                                 codec.write(out, std::invoke(access, record), c);
+                            }});
+        return *this;
+    }
+    /// Read physical metadata into a private slot; derive it from the source record on write.
+    /// Each key may be declared only once in a layout. The derivation must return T exactly.
+    template <class T, class Derive>
+    CStreamRecordLayout& local(std::string name, CStreamRecordLocal<T> key,
+                               CStreamRecordValue<T> codec, Derive derive) {
+        static_assert(std::same_as<std::invoke_result_t<const Derive&, const Record&>, T>);
+        if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
+            throw CError("invalid or duplicate record local declaration");
+        m_fields.push_back({std::move(name),
+                            [key, codec](auto& in, auto&, const auto& c, auto& locals) {
+                                T value{};
+                                codec.read(in, value, c);
+                                locals.set(key, std::move(value));
+                            },
+                            [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals) {
+                                T value = std::invoke(derive, record);
+                                codec.write(out, value, c);
+                                locals.set(key, std::move(value));
+                            },
+                            key.m_identity_ptr.get()});
+        return *this;
+    }
+    /// Bind a value representation selected using an explicitly declared earlier local.
+    /// The trusted factory receives only the local, not the partially populated record.
+    template <class Access, class T, class Factory>
+    CStreamRecordLayout& valueFrom(std::string name, Access access, CStreamRecordLocal<T> key,
+                                   Factory factory) {
+        requireAccess<Access>();
+        static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&>, CStreamRecordValue<Value<Access>>>);
+        if (!hasLocal(key.m_identity_ptr.get()))
+            throw CError("record local dependency must be declared first");
+        m_fields.push_back({std::move(name),
+                            [key, access, factory](auto& in, auto& record, const auto& c, auto& locals) {
+                                std::invoke(factory, locals.get(key)).read(in, std::invoke(access, record), c);
+                            },
+                            [key, access, factory](auto& out, const auto& record, const auto& c, auto& locals) {
+                                std::invoke(factory, locals.get(key)).write(out, std::invoke(access, record), c);
                             }});
         return *this;
     }
@@ -111,13 +161,13 @@ public:
                                   std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
         auto codec = record_integer<T>(std::move(codec_ptr));
         m_fields.push_back({std::move(name),
-                            [expected, codec](auto& in, auto&, const auto& c) {
+                            [expected, codec](auto& in, auto&, const auto& c, auto&) {
                                 T actual{};
                                 codec.read(in, actual, c);
                                 if (actual != expected)
                                     throw CError("record constant mismatch");
                             },
-                            [expected, codec](auto& out, const auto&, const auto& c) {
+                            [expected, codec](auto& out, const auto&, const auto& c, auto&) {
                                 codec.write(out, expected, c);
                             }});
         return *this;
@@ -128,11 +178,11 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<std::invoke_result_t<const Extent&, const Record&>, std::size_t>);
         m_fields.push_back({std::move(name),
-                            [access, extent](auto& in, auto& record, const auto& c) {
+                            [access, extent](auto& in, auto& record, const auto& c, auto&) {
                                 const auto size = std::invoke(extent, std::as_const(record));
                                 stream_detail::read_record_bytes(in, std::invoke(access, record), size, c);
                             },
-                            [access, extent](auto& out, const auto& record, const auto& c) {
+                            [access, extent](auto& out, const auto& record, const auto& c, auto&) {
                                 const auto size = std::invoke(extent, record);
                                 stream_detail::write_record_bytes(out, std::invoke(access, record), size, c);
                             }});
@@ -151,11 +201,11 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<std::invoke_result_t<const Count&, const Record&>, std::size_t>);
         m_fields.push_back({std::move(name),
-                            [access, count, element](auto& in, auto& record, const auto& c) {
+                            [access, count, element](auto& in, auto& record, const auto& c, auto&) {
                                 const auto size = std::invoke(count, std::as_const(record));
                                 stream_detail::read_record_sequence(in, std::invoke(access, record), size, element, c);
                             },
-                            [access, count, element](auto& out, const auto& record, const auto& c) {
+                            [access, count, element](auto& out, const auto& record, const auto& c, auto&) {
                                 const auto size = std::invoke(count, record);
                                 stream_detail::write_record_sequence(out, std::invoke(access, record), size, element, c);
                             }});
@@ -176,11 +226,11 @@ public:
     /// Validate a record at an explicit point in the layout, without consuming bytes.
     template <class Predicate> CStreamRecordLayout& check(std::string name, Predicate predicate) {
         m_fields.push_back({std::move(name),
-                            [predicate](auto&, auto& record, const auto&) {
+                            [predicate](auto&, auto& record, const auto&, auto&) {
                                 if (!std::invoke(predicate, std::as_const(record)))
                                     throw CError("record constraint failed");
                             },
-                            [predicate](auto&, const auto& record, const auto&) {
+                            [predicate](auto&, const auto& record, const auto&, auto&) {
                                 if (!std::invoke(predicate, record))
                                     throw CError("record constraint failed");
                             }});

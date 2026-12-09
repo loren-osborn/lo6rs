@@ -558,6 +558,7 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `CStreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection`, `text_collection` |
 | `CStreamRecordValue<T>` | Executable structural value representation, independent of native field binding | `record_optional`, `record_sequence`, `record_integer` |
 | `CStreamRecordLayout<Record>` | Ordered native fields, dependent extents and validation | [Ordered record layouts](record-layouts.md) |
+| `CStreamRecordLocal<T>` | Temporary physical metadata, derived write values and checked earlier dependencies | [Physical-only metadata](record-layouts.md#physical-only-metadata-derived-lengths-and-counts) |
 | `CStreamGraphEnvelopeCodec` | Physical root-first graph record layout | `table_graph_envelope`, `framed_graph_envelope` |
 | `CStreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
 | `CStreamSectionState` | Per-document section data, bounded read/write | Custom dictionary entries, other auxiliary metadata |
@@ -599,6 +600,7 @@ profiles often use several component families together.
 | `values.hpp` | Compile value bindings and dispatch through a per-document session |
 | `record_values.hpp` | Composable executable byte-oriented values |
 | `record_layout.hpp` | Typed ordered field binding and bounded record operations |
+| `record_locals.hpp` | Typed local metadata identities and per-record storage |
 
 The graph-envelope family uses physical record and identity helpers in
 `formats/graph_table.hpp`, not native object reconstruction. Other families

@@ -1,4 +1,5 @@
 #include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/numeric.hpp>
 #include <iostream>
 #include <source_location>
 #include <memory_resource>
@@ -355,6 +356,102 @@ void testAllocatorAwareElements() {
               result.m_strings.front().get_allocator().resource() == &CPmrRecord::resource(),
           "nested allocator-aware elements use their destination resource");
 }
+struct CDerivedRecord {
+    std::string m_payload;
+    std::vector<std::uint16_t> m_values;
+    bool operator==(const CDerivedRecord&) const = default;
+};
+void testLocalMetadata() {
+    CStreamRecordLocal<std::uint8_t> extent;
+    CStreamRecordLocal<std::uint8_t> count;
+    auto le_ptr = little_endian_integer();
+    auto small = record_integer<std::uint8_t>(le_ptr);
+    auto payload = [](std::uint8_t size) { return record_bytes<>(size); };
+    auto sequence = [le_ptr](std::uint8_t size) {
+        return record_sequence<std::vector<std::uint16_t>>(size, record_integer<std::uint16_t>(le_ptr));
+    };
+    auto checkedSize = [](std::size_t size) {
+        if (size > 255)
+            throw CError("length does not fit");
+        return static_cast<std::uint8_t>(size);
+    };
+    auto payloadSize = [checkedSize](const CDerivedRecord& record) {
+        return checkedSize(record.m_payload.size());
+    };
+    auto collectionSize = [checkedSize](const CDerivedRecord& record) {
+        return checkedSize(record.m_values.size());
+    };
+    CStreamRecordLayout<CDerivedRecord> layout;
+    rejects([&] { layout.valueFrom("premature", &CDerivedRecord::m_payload, extent, payload); });
+    layout.local("extent", extent, small, payloadSize);
+    rejects([&] { layout.local("duplicate", extent, small, payloadSize); });
+    CStreamRecordLocal<std::uint8_t> unrelated;
+    const auto moved = std::move(unrelated);
+    rejects([&] { layout.local("moved from", unrelated, small, payloadSize); });
+    rejects([&] { layout.valueFrom("different key", &CDerivedRecord::m_payload, moved, payload); });
+    rejects([&] { layout.valueFrom("moved from", &CDerivedRecord::m_payload, unrelated, payload); });
+    const auto extentCopy = extent;
+    layout.valueFrom("payload", &CDerivedRecord::m_payload, extentCopy, payload)
+        .local("count", count, small, collectionSize)
+        .valueFrom("values", &CDerivedRecord::m_values, count, sequence);
+    const CDerivedRecord record{"ab", {0x1234, 0x5678}};
+    const std::string golden{"\x02" "ab" "\x02\x34\x12\x78\x56", 8};
+    auto prepared_ptr = layout.prepare();
+    check(prepared_ptr->encode(record) == golden, "derived metadata golden bytes");
+    check(prepared_ptr->decode(golden) == record, "locals do not become semantic members");
+    const CDerivedRecord empty{};
+    check(prepared_ptr->encode(empty) == std::string(2, '\0'), "empty derived counts");
+    check(prepared_ptr->decode(std::string(2, '\0')) == empty, "empty record reconstruction");
+    for (std::size_t i = 0; i < golden.size(); ++i)
+        rejects([&] { (void)prepared_ptr->decode(golden.substr(0, i)); });
+    rejects([&] { (void)prepared_ptr->decode(golden + "!"); });
+    rejects([&] { (void)prepared_ptr->encode({std::string(256, 'x'), {}}); });
+    rejects([&] { (void)prepared_ptr->encode({"", std::vector<std::uint16_t>(256)}); });
+    CContext limits;
+    limits.m_maxCollection = 1;
+    rejects([&] { (void)prepared_ptr->decode(golden, limits); });
+    rejects([&] { (void)prepared_ptr->encode(record, limits); });
+    limits = CContext{};
+    limits.m_maxBlobBytes = 1;
+    rejects([&] { (void)prepared_ptr->decode(golden, limits); });
+    rejects([&] { (void)prepared_ptr->encode(record, limits); });
+    struct CPair { std::vector<CDerivedRecord> m_records; };
+    CStreamRecordLayout<CPair> parent;
+    parent.value("records", &CPair::m_records,
+                 record_sequence<std::vector<CDerivedRecord>>(2, prepared_ptr->asValue()));
+    CPair pair{{record, empty}};
+    check(parent.encode(pair) == golden + std::string(2, '\0'), "nested frames are independent");
+    check(parent.decode(parent.encode(pair)).m_records == pair.m_records, "nested local reuse");
+    std::istringstream adjacent(golden + std::string(2, '\0') + "!");
+    check(prepared_ptr->readPrefix(adjacent) == record && prepared_ptr->readPrefix(adjacent) == empty &&
+              adjacent.get() == '!', "successive record-local state");
+    check(prepared_ptr->decode(golden) == record, "failed operations leave no local state");
+    layout.constant("extra", std::uint8_t{0x55}, le_ptr);
+    check(prepared_ptr->encode(record) == golden && layout.encode(record) == golden + '\x55',
+          "local dependencies survive snapshot");
+}
+void testLocalDiscriminator() {
+    struct CValue { std::uint16_t m_number{}; };
+    CStreamRecordLocal<std::uint8_t> width;
+    CStreamRecordLayout<CValue> layout;
+    layout.local("width", width, record_integer<std::uint8_t>(little_endian_integer()),
+                 [](const CValue& value) { return std::uint8_t(value.m_number <= 255 ? 1 : 2); })
+        .valueFrom("number", &CValue::m_number, width, [](std::uint8_t bytes) {
+            if (bytes != 1 && bytes != 2)
+                throw CError("unsupported integer width");
+            return record_integer<std::uint16_t>(fixed_width_integer(bytes, StreamByteOrder::BIG_ENDIAN_ORDER));
+        });
+    const std::string narrow{"\x01\xff", 2};
+    const std::string wide{"\x02\x12\x34", 3};
+    check(layout.encode({255}) == narrow && layout.decode(narrow).m_number == 255,
+          "local selects narrow representation");
+    check(layout.encode({0x1234}) == wide && layout.decode(wide).m_number == 0x1234,
+          "local selects wide representation");
+    rejects([&] { (void)layout.decode(std::string(1, '\0')); });
+    rejects([&] { (void)layout.decode(wide.substr(0, 2)); });
+    check(layout.decode(std::string{"\x02\x00\xff", 3}).m_number == 255,
+          "decoded width is physical metadata rather than semantic storage");
+}
 void testInvalidComponents() {
     CStreamRecordLayout<CItem> layout;
     rejects([&] { (void)record_boolean({}); });
@@ -372,6 +469,8 @@ int main() {
     try {
         testLayout();
         testInvalidComponents();
+        testLocalMetadata();
+        testLocalDiscriminator();
         testRootDepthAndSnapshot();
         testComposedValues();
         testSharedOperation();

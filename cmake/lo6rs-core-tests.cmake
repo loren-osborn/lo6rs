@@ -150,6 +150,9 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
   lo6rs_test(lo6rs_stream_record_layout_tests tests/stream_record_layout.cpp)
   lo6rs_header_probe(lo6rs_stream_record_layout_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_locals.cpp"
+    "lo6rs/stream/record_locals.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+  lo6rs_header_probe(lo6rs_stream_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_values.cpp"
     "lo6rs/stream/record_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
   lo6rs_header_probe(lo6rs_stream_record_layout_tests

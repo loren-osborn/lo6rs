@@ -83,6 +83,8 @@ families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
 The [ordered record layer](../record-layouts.md) separates reusable executable
 value representations (`stream/record_values.hpp`) from typed ordered storage
 bindings (`stream/record_layout.hpp`); both reuse these physical components.
+`stream/record_locals.hpp` holds typed dependency identities and private
+per-record metadata storage, not a second physical codec family.
 It does not complete the native reflection or configured-document registry.
 
 ## Composed Binary documents

@@ -129,15 +129,28 @@ existing counted and marker-delimited collection codecs, dependent extents,
 immutable field-plan snapshots and shared bounded byte transport. This does
 not change the existing default document formats.
 
-| Next integration increment | Status |
+Use the following bounded increments in order of dependency. Each exit criterion
+requires normal/error/boundary tests and an updated discoverable guide. Review
+source cohesion alongside each feature; do not split solely to meet a line count.
+
+| Integration increment | Status and exit criterion |
 |---|---|
-| Qualify and adapt typed ordered record contribution | Implemented in the initial scope |
-| Independent optional, sequence and nested value composition | Implemented; reuse existing collection boundary codecs |
-| Layout-local values and derived physical metadata | Next: checked dependency and storage identifiers, not semantic-only fields |
-| Reflected `CProperty` and runtime property bindings | Pending: preserve validation, retention, managed setters and transactional publication |
-| Portable structural declarations and prepared profile integration | Pending: allowlisted component IDs and explicit dependencies, not serialized lambdas |
-| Generalized mixed bit/byte execution and nested format policy | Pending |
-| External knowledge, independent consumer acceptance and release qualification | Ongoing |
+| Qualify and adapt typed ordered record contribution | Implemented: original golden bytes and public convenience methods retained |
+| Independent optional, sequence and nested value composition | Implemented: scalar and nested values reuse existing counted/marked collection boundary codecs |
+| Layout-local values and derived physical metadata | Initial implementation: typed local identity, one earlier dependency per field, derived write values, private nested frames, checked ordering, tested length/count golden bytes; multiple dependencies and preserved physical evidence remain open |
+| Reflected property bindings | Next: one bounded direct native `CObject` fixture using explicit per-property physical bindings and existing semantic validation, managed setters and transactional publication; then the same path for a runtime-defined property. Reject incompatible descriptors, malformed input and unsupported ownership before publication. |
+| General structural operations and dependency model | Extend as demanded by fixtures: multiple dependencies, checked extents, conditional fields/choices, derived versus retained metadata and nested bindings. Distinguish semantic storage, local storage and preserved evidence; no arbitrary expression interpreter required. |
+| Portable structural declarations and prepared profile integration | Store typed component IDs, stable field/local identifiers and explicit dependency relations as reflected data; prepare via the allowlisted registry, reject wrong types/missing/cyclic dependencies, prove snapshot immutability and bootstrap round trips with exact bytes. |
+| Generalized mixed bit/byte execution | Use the existing shared cursor, explicit alignment/extent/padding and per-value bindings; qualify a mixed structural fixture with malformed/truncated data, rollback and byte-exact goldens. |
+| Nested format selection and compatibility | Select bounded child plans explicitly, reuse mode policy and asset context where applicable, preserve independent framing and rollback; extend to tree/graph only when identity/ownership semantics are defined and tested. |
+| External knowledge and storage | Analyze structural prerequisites and retained versus derived evidence; integrate existing external dictionaries, buffers, provider/transaction contracts; demonstrate required/optional data and missing/mismatched input cases. |
+| Independent consumer acceptance and release qualification | Exercise actual independent consumers and representative assets, stabilize opt-in profiles and migrations, qualify performance, installed packages, all compiler/SDK lanes and meaningful sanitizers before declaring a supported format or release. |
+
+Keep the [ordered record guide](record-layouts.md), [API reference](reference.md),
+[component map](stream-formats.md#component-source-locations) and executable
+examples synchronized at each increment. Use the native record layer and the
+existing reflected document layer as consumers of the same reusable physical
+representations; do not introduce a second semantic type system.
 
 The separate consumer application owns its historical grammar, conventions and
 asset-specific interpretation; LO6RS owns the generic mechanisms. No claim of

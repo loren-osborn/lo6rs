@@ -183,8 +183,13 @@ remaining technical checklist is not an alternative priority order.
   nested values, immutable field-plan snapshots and shared bounded byte I/O.
   Golden bytes, malformed/truncated records, allocator-aware containers and
   depth/budget tests. See [ordered record layouts](../record-layouts.md).
-- [ ] Layout-local and derived physical fields, checked dependency identifiers,
-  reflected property adapters and portable structural plan preparation.
+- [x] Initial typed local/derived fields: explicit earlier dependency, unique
+  key declarations, operation-private storage, checked narrowing in examples,
+  golden lengths/counts and independent nested frames.
+- [ ] Reflected property adapters (native then runtime, preserving managed
+  validation/retention and transactional publication), multi-local dependency
+  expressions and retained physical metadata, portable structural plan
+  preparation. Follow the [bounded integration sequence](../roadmap.md#ordered-structural-layouts--active-feature-development).
 - [ ] Generalized ordered/positional property layouts, additional schema and
   dictionary source strategies, explicit source selection and context-aware
   unknown-class reconstruction. Independent class/string codecs and dynamic
