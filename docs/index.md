@@ -34,6 +34,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Live descriptor self-reflection](self-reflection.md) | Authoritative class/property/type/method/parameter objects, exact numeric bounds, metaclasses and checked casts |
 | [Portable runtime-class declarations](schema-definitions.md) | Export, authorize and install semantic class records; compiled independent-context example |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
+| [Legacy geometry compatibility](legacy-geometry.md) | Historical complete documents and structural value bodies reconstructed into reflected geometry |
 | [Lists and associative collections](collections.md) | Common polymorphic lists, fixed/variable storage, existing native containers and compiled property example |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |

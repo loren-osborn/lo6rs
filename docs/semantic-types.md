@@ -513,6 +513,10 @@ embedded NULs and over-limit strings are rejected. No writable raw pointer or
 borrowed lifetime is exposed. Scripting and ordinary serialization use the
 nullable string value contract.
 
+For complete legacy documents, use the explicit [historical geometry compatibility profile](legacy-geometry.md)
+to reconstruct old native values into ordinary reflected members without
+changing the modern semantic class or silently switching formats.
+
 ### Reflected points, lines and rectangles
 
 Include `<lo6rs/point.hpp>` for `CPoint<T>` and

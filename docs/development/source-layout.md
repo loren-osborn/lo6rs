@@ -111,7 +111,9 @@ The actual reflected RGBA class lives in `color.hpp`, with default bodies built
 from generic structural values and sequence framing. `geometry.hpp` retains
 the legacy lightweight native geometry and array descriptors. Reflected points
 are in `point.hpp`; reflected lines and rectangles compose them in
-`reflected_geometry.hpp`, and reflected vertex lists in `polygon.hpp`. See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
+`reflected_geometry.hpp`, and reflected vertex lists in `polygon.hpp`.
+`legacy_geometry.hpp` supplies explicit historical field projections through
+existing compatibility profiles; see [legacy geometry](../legacy-geometry.md). See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
 [reflected color guide](../semantic-types.md#reflected-color-and-application-defined-representations).
 
 ## Composed Binary documents

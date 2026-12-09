@@ -45,7 +45,7 @@ LO6RS_PROFILE_NAMED("legacy", "Legacy native geometry", "LegacyGeometryDocument"
 LO6RS_END_CLASS()
 
 namespace {
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define LO6RS_TEST_CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
 template <class Action> void rejects(Action action) {
     try { action(); } catch (const std::exception&) { return; }
     throw std::runtime_error("expected legacy compatibility rejection");
@@ -53,18 +53,18 @@ template <class Action> void rejects(Action action) {
 std::string fixture(std::string name) {
     auto path = std::filesystem::path(__FILE__).parent_path() / "fixtures" / "legacy-geometry" / name;
     std::ifstream in(path, std::ios::binary);
-    CHECK(in.is_open());
+    LO6RS_TEST_CHECK(in.is_open());
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }
 void check_values(const CGeometryDocument& value) {
-    CHECK(value.m_point == Point(-3, 4));
-    CHECK(value.m_line == Line({-3, 4}, {1, -2}));
-    CHECK(value.m_rect == Rectangle({1, 2}, {9, 10}));
-    CHECK(value.m_polygon == Polygon({{0, 0}, {9, 1}, {3, 8}}));
-    CHECK(value.m_color == CColor(1, 128, 255, 42));
-    CHECK(value.m_optional == Point(7, 8));
-    CHECK(value.m_points == std::vector<Point>({{-1, 2}, {3, -4}}));
-    CHECK(value.m_label == "legacy geometry");
+    LO6RS_TEST_CHECK(value.m_point == Point(-3, 4));
+    LO6RS_TEST_CHECK(value.m_line == Line({-3, 4}, {1, -2}));
+    LO6RS_TEST_CHECK(value.m_rect == Rectangle({1, 2}, {9, 10}));
+    LO6RS_TEST_CHECK(value.m_polygon == Polygon({{0, 0}, {9, 1}, {3, 8}}));
+    LO6RS_TEST_CHECK(value.m_color == CColor(1, 128, 255, 42));
+    LO6RS_TEST_CHECK(value.m_optional == Point(7, 8));
+    LO6RS_TEST_CHECK(value.m_points == std::vector<Point>({{-1, 2}, {3, -4}}));
+    LO6RS_TEST_CHECK(value.m_label == "legacy geometry");
 }
 const std::array plans{
     std::pair{"text", CDocumentConfiguration::text()},
@@ -84,12 +84,12 @@ void direct_documents() {
         CGeometryDocument target;
         std::istringstream input(bytes + "!");
         plan.readObject(input, bytes.size(), target, context);
-        CHECK(input.get() == '!');
+        LO6RS_TEST_CHECK(input.get() == '!');
         check_values(target);
-        CHECK(plan.encodeObject(target, context) == bytes);
+        LO6RS_TEST_CHECK(plan.encodeObject(target, context) == bytes);
         // The native schema remains ordinary reflected geometry, not an array-shaped CType.
-        CHECK(target.classInfo().property("m_point").type().referencedClass() == &Point::staticClassInfo());
-        CHECK(target.classInfo().property("m_polygon").type().referencedClass() == &Polygon::staticClassInfo());
+        LO6RS_TEST_CHECK(target.classInfo().property("m_point").type().referencedClass() == &Point::staticClassInfo());
+        LO6RS_TEST_CHECK(target.classInfo().property("m_polygon").type().referencedClass() == &Polygon::staticClassInfo());
         // Strict native/legacy schema selection is explicit, not an attempted fallback.
         std::istringstream wrong(bytes);
         rejects([&] { plan.readObject(wrong, bytes.size(), target); });
@@ -99,8 +99,8 @@ void direct_documents() {
             unchanged.m_point = {8, 9};
             std::istringstream truncated(bytes.substr(0, n));
             rejects([&] { plan.readObject(truncated, bytes.size(), unchanged, context); });
-            CHECK(unchanged.m_point == Point(8, 9) && unchanged.m_label == "initial");
-            CHECK(unchanged.m_polygon.m_vertices.size() == 0 && !unchanged.m_optional);
+            LO6RS_TEST_CHECK(unchanged.m_point == Point(8, 9) && unchanged.m_label == "initial");
+            LO6RS_TEST_CHECK(unchanged.m_polygon.m_vertices.size() == 0 && !unchanged.m_optional);
         }
         target.m_rect.m_second.m_x = 11;
         rejects([&] { (void)plan.encodeObject(target, context); });
@@ -116,22 +116,22 @@ void tree_and_graph_documents() {
         auto tree_ptr = plan.readTree(tree_input, context, CGeometryDocument::staticClassInfo());
         if (std::string_view(name) == "text")
             tree_input >> std::ws;
-        CHECK(tree_input.get() == '!');
-        CHECK(&tree_ptr->classInfo() == &CGeometryDocument::staticClassInfo());
+        LO6RS_TEST_CHECK(tree_input.get() == '!');
+        LO6RS_TEST_CHECK(&tree_ptr->classInfo() == &CGeometryDocument::staticClassInfo());
         check_values(dynamic_cast<const CGeometryDocument&>(*tree_ptr));
         std::ostringstream tree_output;
         plan.writeTree(tree_output, *tree_ptr, context);
-        CHECK(tree_output.str() == tree_bytes);
+        LO6RS_TEST_CHECK(tree_output.str() == tree_bytes);
         std::istringstream graph_input(graph_bytes + "!");
         auto graph = plan.readGraph(graph_input, context);
         if (std::string_view(name) == "text")
             graph_input >> std::ws;
-        CHECK(graph_input.get() == '!');
-        CHECK(&graph.root().classInfo() == &CGeometryDocument::staticClassInfo());
+        LO6RS_TEST_CHECK(graph_input.get() == '!');
+        LO6RS_TEST_CHECK(&graph.root().classInfo() == &CGeometryDocument::staticClassInfo());
         check_values(dynamic_cast<const CGeometryDocument&>(graph.root()));
         std::ostringstream graph_output;
         plan.writeGraph(graph_output, graph, context);
-        CHECK(graph_output.str() == graph_bytes);
+        LO6RS_TEST_CHECK(graph_output.str() == graph_bytes);
         // The historical alias belongs only to the selected profile.
         std::istringstream wrong(tree_bytes);
         rejects([&] { (void)plan.readTree(wrong); });
@@ -166,13 +166,13 @@ template <class Shape> void check_structural_fixture(Shape& target, const Shape&
     auto bytes = fixture(std::string(format_name) + "-" + std::string(field_name) + "-body.fixture");
     std::istringstream input(bytes + "!");
     target.deserialize(input, bytes.size(), mode, registry);
-    CHECK(target == expected && input.get() == '!');
-    CHECK(target.serialize(mode, registry) == bytes);
-    CHECK(registry.select(target, mode)->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
+    LO6RS_TEST_CHECK(target == expected && input.get() == '!');
+    LO6RS_TEST_CHECK(target.serialize(mode, registry) == bytes);
+    LO6RS_TEST_CHECK(registry.select(target, mode)->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
     for (std::size_t n = 0; n < bytes.size(); ++n) {
         std::istringstream truncated(bytes.substr(0, n));
         rejects([&] { target.deserialize(truncated, bytes.size(), mode, registry); });
-        CHECK(target == expected);
+        LO6RS_TEST_CHECK(target == expected);
     }
 }
 template <class F> void structural_legacy_bodies(unsigned int mode, std::string_view name) {
@@ -215,7 +215,7 @@ template <class F> void structural_legacy_bodies(unsigned int mode, std::string_
     const auto negative = fixture(std::string(name) + "-m_line-body.fixture");
     std::istringstream invalid(negative);
     rejects([&] { rect.deserialize(invalid, negative.size(), mode, registry); });
-    CHECK(rect == Rectangle({1, 2}, {9, 10}));
+    LO6RS_TEST_CHECK(rect == Rectangle({1, 2}, {9, 10}));
     rect.m_second.m_x = 11;
     rejects([&] { (void)rect.serialize(mode, registry); });
 }
@@ -233,7 +233,7 @@ void preservation_and_upgrade() {
         object.addDynamicProperty("Annotation", "string", std::string("keep me"));
     };
     auto check_label = [](const CObject& object) {
-        CHECK(object.dynamicProperty("Annotation").m_value.get<std::string>() == "keep me");
+        LO6RS_TEST_CHECK(object.dynamicProperty("Annotation").m_value.get<std::string>() == "keep me");
     };
     const std::array<CObject& (*)(CGeometryDocument&), 9> targets{{
         [](CGeometryDocument& value) -> CObject& { return value.m_point; },
@@ -256,16 +256,16 @@ void preservation_and_upgrade() {
             std::ostringstream output;
             output << "prefix";
             rejects([&] { plan.writeTree(output, decorated, context); });
-            CHECK(output.str() == "prefix");
+            LO6RS_TEST_CHECK(output.str() == "prefix");
             rejects([&] { plan.writeGraph(output, decorated, context); });
-            CHECK(output.str() == "prefix");
+            LO6RS_TEST_CHECK(output.str() == "prefix");
             // Earlier staged fields must roll back even when the last element
             // of a legacy collection is the first unsupported decorated value.
             decorated.m_label = "before";
             decorated.m_point.m_x = 8;
             std::istringstream replacement(bytes);
             rejects([&] { plan.readObject(replacement, bytes.size(), decorated, context); });
-            CHECK(decorated.m_label == "before" && decorated.m_point.m_x == 8);
+            LO6RS_TEST_CHECK(decorated.m_label == "before" && decorated.m_point.m_x == 8);
             check_label(select(decorated));
         }
         CGeometryDocument retained = clean;
@@ -273,7 +273,7 @@ void preservation_and_upgrade() {
         rejects([&] { (void)plan.encodeObject(retained, context); });
         std::istringstream replacement(bytes);
         rejects([&] { plan.readObject(replacement, bytes.size(), retained, context); });
-        CHECK(retained.m_points.front().genericData());
+        LO6RS_TEST_CHECK(retained.m_points.front().genericData());
         CGeometryDocument empty = clean;
         empty.m_optional.reset();
         empty.m_points.clear();
@@ -282,7 +282,7 @@ void preservation_and_upgrade() {
         CGeometryDocument restored = clean;
         std::istringstream empty_input(empty_bytes);
         plan.readObject(empty_input, empty_bytes.size(), restored, context);
-        CHECK(!restored.m_optional && restored.m_points.empty() && restored.m_polygon.m_vertices.size() == 0);
+        LO6RS_TEST_CHECK(!restored.m_optional && restored.m_points.empty() && restored.m_polygon.m_vertices.size() == 0);
         // An explicit native-profile upgrade can preserve the additional state.
         CGeometryDocument decorated = clean;
         label(decorated.m_polygon.m_vertices.at(1));
@@ -302,7 +302,7 @@ void preservation_and_upgrade() {
     const auto options = registry.textDocumentContext(DefaultSerializationTypes::TEXT);
     label(clean.m_line.m_start);
     const auto modern_bytes = plan_ptr->encodeObject(clean, options);
-    CHECK(modern_bytes.find("+ {") != std::string::npos);
+    LO6RS_TEST_CHECK(modern_bytes.find("+ {") != std::string::npos);
     CGeometryDocument modern;
     std::istringstream modern_input(modern_bytes);
     plan_ptr->readObject(modern_input, modern_bytes.size(), modern, options);

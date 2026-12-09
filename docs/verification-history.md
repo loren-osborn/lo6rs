@@ -4,6 +4,26 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Frozen legacy geometry acceptance (2026-12-09)
+
+From `a8a1dbaf` through `e6700ee0`, historical geometry compatibility is
+qualified against 27 immutable fixtures produced with `de1906c` and verified
+by repeated generator execution and SHA-256. The new `legacy_geometry_field()`
+explicit profile adapter uses the old field CType and normal document schema
+while keeping modern ordinary reflected native properties. Complete direct,
+tree and single-root graph fixtures pass Text, packed Binary, Wire and
+dictionary Binary; individual bodies pass independently composed structural
+layouts with child-specific coordinate bounds. Tests include truncation,
+wrong profiles, metadata refusal and rollback, empty optional/vector/polygon,
+and explicit modern-format upgrades. Initial test corrections: preserve native
+Text trailing whitespace convention, dependent-template qualifiers, project-
+prefixed test macro. No change to ordinary document execution or default bytes.
+Strict Clang 17 selected CTest 35/35 (0.49 s), nine compiled examples; strict
+GCC 14.2 expanded compatibility suite, independent header probe, naming audit
+and naming/style/reference tooling 27/27. Full external CI, full configured
+Binary regression rebuild, full ALife, sanitizers, optional SDKs, installed
+package and pinned formatting/generated reference checks not run.
+
 ## Opt-in nested native Text bodies (2026-12-09)
 
 Starting at `4c865e40`, five feature commits through `e16c523a` integrate

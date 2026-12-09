@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-nested-text-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-legacy-geometry-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,64 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: opt-in nested native Text bodies (December 9)
+## Active checkpoint: frozen legacy geometry acceptance (December 9)
+
+Starting at `a8a1dbaf`, the owner prioritized legacy deserialization before
+bridge retirement. Five feature commits are present:
+
+- `1762cfdc`: freeze twelve complete historical documents using the actual
+  pre-migration revision `de1906cd13f84941720ca3b82eb2dd3eca61ddab`.
+- `7d080adc`: `legacy_geometry_field()` projects old descriptors into
+  ordinary registered modern geometry members via explicit compatibility
+  profiles, including optional/vector wrappers. Modern semantic types are
+  not replaced by legacy array descriptors. Direct fixtures round-trip.
+- `5e343be3`: owning trees and single-root graph fixtures reconstruct modern
+  factory classes through profile-local historical aliases.
+- `4a5d18c1`: unsupported nested dynamic/retained metadata rejects on write
+  and read replacement; rollback, empty collections and explicit modern
+  upgrades pass.
+- `e6700ee0`: add fifteen independent old body fixtures and read them using
+  generic reflected structural layouts, including different point bounds
+  for different enclosing shapes; independent header probe.
+
+The [legacy geometry guide](../legacy-geometry.md) documents both paths.
+`tests/fixtures/legacy-geometry` contains 27 frozen synthetic historical
+LO6RS fixtures, producer source, provenance and SHA-256 checks. All reproduce
+exactly against the old revision. Complete Text, packed Binary, Wire and
+dictionary Binary direct/tree/graph fixtures and individual Text/packed
+Binary/Wire bodies reconstruct all five modern geometry classes. All direct
+and individual-body truncation prefixes, class/profile mismatch, negative
+coordinate bounds, metadata refusal and exact re-encoding are tested.
+The old native descriptor supplies the full document's historical schema
+and constraints, not new automatic Binary/Wire dispatch. Structural layout
+acceptance is independent of the legacy field adapter. The adapter requires a
+registered writable native member and applies historical constraints only in
+the selected profile; qualify modern editor/property-specific constraints
+before changing actual ALife declarations. Native Text class selection and
+compatibility profiles currently require separate operations. No implicit
+fallback or format promotion. No commercial assets examined.
+
+Strict Clang 17 selected CTest 35/35 (0.49 s), including nine compiled
+examples; strict GCC 14.2 expanded legacy geometry suite, independent header
+probe, public type-name audit and naming/style/reference tooling 27/27.
+Local build Debug `-O0 -g0`, strict warnings retained. A test assumption about
+Text trailing whitespace and a test macro naming issue were corrected; the
+structural test needed dependent-template qualifiers. No full external CI,
+full configured Binary regression rebuild, ALife simulation, sanitizer,
+optional SDK, installed-package or pinned formatter/Doxygen qualification.
+
+Next: qualify actual ALife color/point/polygon property constraints, modern
+native schemas and old profile selection without changing historical file
+bytes or editing capabilities. Continue automatic nested Binary/Wire
+integration with fixture-driven assertions for physical/schema contracts,
+identity and transactions; then retire transitional descriptors only where
+qualified. Preserve old native descriptors as selectable historical knowledge,
+not as a second modern semantic system. Continue deprecated image extraction,
+explicit supplementary carriers, portable declarations and architecture audit
+per roadmap. Work in roughly six independently green commits; no numerical
+coverage machinery and no separate reader application work.
+
+## Previous checkpoint: opt-in nested native Text bodies (December 9)
 
 Starting at `4c865e40`, five independently tested feature commits establish
 class-specific body selection inside ordinary native Text documents:

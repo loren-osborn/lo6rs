@@ -11,7 +11,29 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: opt-in nested native Text bodies (December 9)
+## Latest checkpoint: frozen legacy geometry acceptance (December 9)
+
+From `a8a1dbaf` through `e6700ee0`, add a reusable explicit historical field
+projection (`legacy_geometry_field()`) for all five modern reflected geometry
+classes and optional/vector composition. Twelve immutable historical complete
+object/tree/graph documents from the pre-migration revision are accepted in
+Text, packed Binary, Wire and dictionary Binary. Fifteen additional original
+value bodies are accepted using generic structural layouts, without the field
+projection. All exact re-encodings, constraints, metadata refusal, truncation
+and explicit modern-format upgrades pass. Tests are synthetic old LO6RS
+fixtures, not commercial title assets. No existing format or dependency change.
+Historical constraints apply to the selected profile, not automatically to
+modern editor constraints; native legacy geometry and existing ALife bridges
+remain. Automatic nested Binary/Wire selection, actual consumer migration and
+image extraction remain open. See [legacy geometry](../legacy-geometry.md).
+
+Strict Clang 17 selected CTest 35/35 (0.49 s), nine compiled examples; strict
+GCC 14.2 expanded compatibility suite; fixture SHA-256 checks, independent
+header probe, public naming audit and 27/27 naming/style/reference tooling.
+No claim of full external CI, full configured Binary rebuild, ALife, optional
+SDKs, sanitizers, installed-package or pinned generated documentation checks.
+
+## Previous checkpoint: opt-in nested native Text bodies (December 9)
 
 Starting at `4c865e40`, five independently tested feature commits establish
 class-specific body selection inside ordinary native Text documents:

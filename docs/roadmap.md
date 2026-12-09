@@ -174,7 +174,7 @@ as permanent requirements. Continue in small independently green increments:
 | A. Direct class policy and reflected structural values (initial implemented) | Native and runtime scalar layouts use the same descriptor checks; application policy takes precedence, can explicitly select ordinary mode, and supports independent registries and rollback. |
 | B. Compound reflected bindings (initial value-only implementation) | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. Explicit inline CObject bodies have initial support in C; fixed arrays, variants and associative storage remain unimplemented. |
 | C. Nested class representation (opt-in native Text integration) | Known exact native inline bodies and vectors can use a prepared structural selection, shared bounded transport and outer publication; strict native Text direct/tree/inline-graph traversal supports automatic selection. Binary/Wire, non-native Text profiles and asset/compatibility services remain open. Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
-| D. Geometry and color migration (all five reflected classes available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays. Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
+| D. Geometry and color migration (all five reflected classes available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays (initial frozen historical acceptance passes for all five classes). Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
 | E. Application-owned image/frame | Generic `CByteBuffer` now lives in its own header. Demonstrate an application-defined reflected frame using ordinary properties; custom layouts for blobs and cross-property validation now demonstrated. The legacy implementation now lives in `include/lo6rs/deprecated/image.hpp`, with a transitional forwarding include and legacy schema support. Migrate ALife and tests to consumer-owned image classes, preserve or explicitly migrate legacy image type evidence, then remove core `CImage`/`image_type()` without dropping generic byte storage. |
 | F. Portable and generalized execution | Portable reflected layout declarations, stable dependency IDs, bit/byte composition, external knowledge, multi-buffer placement, migration and independent consumer acceptance as above. |
 
@@ -197,6 +197,20 @@ opt-in policy. Prioritize qualification and remaining Binary/Wire selection
 with preserved dictionary, identity and lexical services before bridge
 retirement. No claim of complete automatic nested selection or completed
 image extraction. The separate reader application stays out of scope.
+
+**Owner priority, December 9: historical geometry acceptance before bridge retirement.**
+The [legacy geometry guide](legacy-geometry.md) and fixture suite establish
+actual pre-migration LO6RS bytes from `de1906c`: twelve direct/tree/graph
+fixtures across Text, packed Binary, Wire and dictionary Binary plus fifteen
+individual geometry bodies. All five modern reflected classes reconstruct
+through explicitly selected historical field profiles without using the old
+point/color bridge as their native CType. The separate structural-body tests
+use generic record layouts with property-local bounds. Dynamic and retained
+child metadata cannot silently disappear on legacy write/replacement. Keep
+native descriptors for compatibility, qualify actual ALife property
+constraints and migration, and continue Binary/Wire nested integration. The
+historical field adapter is not automatic nested class dispatch; no claim of
+arbitrary historical asset formats or completed bridge retirement.
 
 **Owner preservation requirement, December 9:** determine whether the selected
 composed representation retains dynamic properties; if additional properties

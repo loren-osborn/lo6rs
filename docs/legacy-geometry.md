@@ -1,0 +1,135 @@
+# Reading legacy geometry into reflected objects
+
+The modern `CColor`, `CPoint<T>`, `CLine<T>`, `CRectangle<T>` and `CPolygon<T>`
+are ordinary reflected objects. A historical property can still be an array,
+a sequence or an optional value rather than a reflected object body. Choose
+its historical representation explicitly; do not replace the modern class's
+semantic definition with the old storage shape.
+
+## Complete documents: an explicit compatibility profile
+
+Include `<lo6rs/legacy_geometry.hpp>`. `legacy_geometry_field()` produces a
+`CSerializedField` adapter for a registered native member. Supply its original
+CType, including its scalar bounds, defaults and collection element types.
+The ordinary compatibility-profile engine supplies the field order, names,
+physical format, schema description, dictionaries and transaction. No new
+geometry-specific parser or permanent descriptor for the modern class is
+required. The modern property can use `object_type<CPoint<T>>()` (or the
+appropriate ordinary collection descriptor).
+
+<!-- lo6rs-example: legacy_geometry_profile -->
+
+```cpp
+#include <lo6rs/legacy_geometry.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CWaypoint : CObject {
+    CPoint<std::int32_t> m_point;
+    LO6RS_DECLARE_CLASS(CWaypoint, CObject);
+};
+LO6RS_BEGIN_CLASS(CWaypoint, "Waypoint")
+LO6RS_PROPERTY(m_point, "Point", object_type<CPoint<std::int32_t>>());
+LO6RS_PROFILE("legacy", "Legacy point", {
+    legacy_geometry_field("Point", &CWaypoint::m_point,
+                          point_type(integer_type<std::int32_t>(-10, 10)))});
+LO6RS_END_CLASS()
+
+int main() {
+    CWaypoint waypoint;
+    CContext historical;
+    historical.select(CWaypoint::staticClassInfo(), "legacy");
+    CCompiledDocumentFormat plan(CDocumentConfiguration::text());
+    const std::string bytes = "{\n    \"Point\" = [\n        -3;\n        4;\n    ];\n}";
+    std::istringstream in(bytes);
+    plan.readObject(in, bytes.size(), waypoint, historical);
+    assert(waypoint.m_point == CPoint<std::int32_t>(-3, 4));
+    assert(plan.encodeObject(waypoint, historical) == bytes);
+
+    waypoint.m_point.m_x = 11;
+    bool rejected = false;
+    try {
+        (void)plan.encodeObject(waypoint, historical);
+    } catch (const std::exception&) {
+        rejected = true;
+    }
+    assert(rejected);
+}
+```
+
+The adapter supports exact coordinate types and native/modern pairs:
+`CPoint2<T>`/`CPoint<T>`, `CLine2<T>`/`CLine<T>`, `CRect<T>`/`CRectangle<T>`,
+`CRgba8`/`CColor`, and `std::vector<CPoint2<T>, A>`/`CPolygon<T>`. Optional
+and vector wrappers compose the conversions recursively. Old array and
+sequence descriptors keep the historical physical schema, including in
+configured dictionary Binary. A historical class identifier can be selected
+with `LO6RS_PROFILE_NAMED` or an explicitly installed compatibility profile;
+that identifier is not a new global alias for the modern class.
+
+The original descriptor validates the projected value on write and the
+historical value on read. Those constraints apply to the historical profile;
+applications must separately express their modern property constraints if they
+need the same restrictions during ordinary editing or modern serialization.
+The member must be a registered writable native property so the normal
+transaction can restore it if a later field rejects. The adapter is for
+value geometry, not for object-reference identities or runtime-defined
+subclasses. It does not mutate class definitions or choose a representation
+based on an unsuccessful parse.
+
+Unsupported child metadata rejects on write and when replacing an existing
+value on read, including metadata on line endpoints, polygon vertices and
+optional/vector elements. The legacy fields have no place for that metadata.
+The enclosing normal reflected transaction restores registered properties
+on failure; a failed read need not rewind the input stream. Use a new modern
+format explicitly to preserve additional metadata after migration. The old
+reader's dynamic-property vocabulary and outer grammar must still match the
+chosen historical profile; this adapter does not invent a vocabulary or
+supplementary carrier. Native Text selected-body dispatch and compatibility
+profiles currently require separate operations.
+
+## Individual legacy bodies: compose the historical grammar
+
+A standalone old point body can be read through a normal structural layout,
+without any legacy CType or callback projection. For example:
+
+```cpp
+using Point = CPoint<std::int32_t>;
+CReflectedRecordLayout point(Point::staticClassInfo());
+const auto coordinate = record_scalar<std::int32_t, CWire>();
+point.sequenceFields<CWire>().value("m_x", coordinate).value("m_y", coordinate);
+point.checkValues([](const CReflectedRecordLayout::CValues& values) {
+    for (auto name : {"m_x", "m_y"}) {
+        const auto value = values.get<std::int32_t>(name);
+        if (value < -10 || value > 10)
+            throw CError("historical coordinate constraint violated");
+    }
+});
+CSerializationRegistry registry;
+registry.registerClassMode(DefaultSerializationTypes::WIRE, point);
+```
+
+This body intentionally has no dynamic suffix. Lines and rectangles can
+compose exact point layouts, polygons can use the generic list binding, and
+colors can bind four scalar channels. Different child layouts can enforce
+property-specific historical constraints even when the semantic child class
+is the same. This does not yet supply automatic nested Binary/Wire document
+selection or replace the dictionary schema with a structural declaration.
+
+## Frozen compatibility tests
+
+The [historical fixture producer](../tests/fixtures/legacy-geometry/README.md)
+was compiled against `de1906cd13f84941720ca3b82eb2dd3eca61ddab`, before the
+reflected geometry migration. The 27 immutable fixtures contain 12 complete
+legacy direct objects, trees and single-root graphs (Text, packed Binary,
+Wire, dictionary Binary), plus 15 standalone geometry bodies (Text, packed
+Binary and Wire). The modern [acceptance suite](../tests/legacy_geometry.cpp)
+loads these files and compares exact output bytes, checks modern class identity,
+optional and collection reconstruction, constraints, truncated inputs,
+wrong profile selection, unsupported metadata and explicit modern-format
+upgrades. These are synthetic historical LO6RS fixtures, not original game
+asset files or qualification of every historical title/format.
