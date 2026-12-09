@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/detail/reconstruction_context.hpp>
 #include <lo6rs/formats/registry.hpp>
+#include <lo6rs/serialization/text_body_dispatch.hpp>
 
 namespace lo6rs::serialization::detail {
 /// Definition placement and body scheduling, independent of pointer ownership.
@@ -43,8 +44,7 @@ struct CGraphOperationPlan {
 inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options) {
     check_format(f);
     graph_context(options);
-    if (options.m_pTextClassBodies)
-        throw CError("selected Text bodies require qualified graph discovery");
+    require_text_body_format(f, options);
     if (options.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.m_pGraphAllocateIdentity)
         throw CError("format does not allocate custom graph identities");

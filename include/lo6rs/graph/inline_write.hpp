@@ -91,12 +91,18 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             const auto& value = *edge.m_pObject;
             traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
             auto name = inline_class_name(value, f, child, original_ptr != nullptr);
-            f.m_pTreeClassWrite(out, name, child);
+            if (!child.m_pTextClassBodies)
+                f.m_pTreeClassWrite(out, name, child);
             write_object(out, value, f, child);
         } else
             write_node(out, edge.m_pObject, child, false);
         return std::nullopt;
     };
+    if (c.m_pTextClassBodies)
+        c.m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+            (void)inline_class_name(value, f, child, original_ptr != nullptr);
+            traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
+        };
     c.m_writeOpaqueGraphReference = [&](std::ostream& out, const CInlineGraphReference& ref,
                                         std::string_view spelling, bool has_separator_bool,
                                         const CContext& child) {

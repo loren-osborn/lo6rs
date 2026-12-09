@@ -34,8 +34,12 @@ struct CCodec<T, F> {
         T v;
         if (child.m_readObjectValue)
             child.m_readObjectValue(s, v, child);
-        else
+        else {
+            if constexpr (std::same_as<F, CText>)
+                if (child.m_pTextClassBodies)
+                    detail::read_known_text_class_name(s, v.classInfo(), child);
             read_object(s, v, format<F>(), child);
+        }
         return v;
     }
 };

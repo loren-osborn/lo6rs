@@ -70,13 +70,6 @@ void direct() {
     rejects([&] { (void)binary_ptr->encodeObject(source, options); });
     rejects([&] { (void)registry.lookup(Mode::WIRE)->encodeObject(source, options); });
     rejects([&] { (void)registry.textDocumentContext(Mode::WIRE); });
-    std::ostringstream untouched;
-    untouched << "prefix";
-    rejects([&] { plan_ptr->writeGraph(untouched, source, options); });
-    check(untouched.str() == "prefix", "unsupported graph wrote output");
-    std::istringstream graph_input(specialized);
-    rejects([&] { (void)plan_ptr->readGraph(graph_input, options); });
-    check(graph_input.tellg() == 0, "unsupported graph consumed input");
     auto custom = CStreamConfiguration::native(StreamGrammar::TEXT);
     custom.m_textSyntax->m_separator = ',';
     CCompiledDocumentFormat non_native(CDocumentConfiguration{custom});
@@ -88,13 +81,14 @@ void direct() {
 using Line = CLine<std::int32_t>;
 struct CTreeHolder : CObject {
     Line m_line;
-    std::shared_ptr<CObject> m_pChild;
+    std::shared_ptr<CObject> m_pChild, m_pAlias;
     std::vector<Point> m_points;
     LO6RS_DECLARE_CLASS(CTreeHolder, CObject);
 };
 LO6RS_BEGIN_CLASS(CTreeHolder, "Tree Holder")
 LO6RS_PROPERTY(m_line, "Line", object_type<Line>());
 LO6RS_PROPERTY(m_pChild, "Child", shared_object_type<CObject>());
+LO6RS_PROPERTY(m_pAlias, "Alias", shared_object_type<CObject>());
 LO6RS_PROPERTY(m_points, "Points", sequence_type<Point>(object_type<Point>()));
 LO6RS_END_CLASS()
 void tree() {
@@ -169,6 +163,88 @@ void tree() {
     auto null_ptr = plan_ptr->readTree(null_in, options);
     check(!dynamic_cast<const CTreeHolder&>(*null_ptr).m_pChild, "null edge changed");
 }
+class CNonseekableInput final : public std::streambuf {
+public:
+    explicit CNonseekableInput(std::string& bytes) { setg(bytes.data(), bytes.data(), bytes.data() + bytes.size()); }
+};
+void graph() {
+    CSerializationRegistry registry;
+    using Mode = DefaultSerializationTypes;
+    CReflectedRecordLayout point(Point::staticClassInfo());
+    auto coordinate = record_scalar<std::int32_t, CText>();
+    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+        .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    registry.registerClassMode(Mode::TEXT, point);
+    const auto plan_ptr = registry.lookup(Mode::TEXT);
+    const auto options = registry.textDocumentContext(Mode::TEXT);
+    CTreeHolder source;
+    source.m_line = Line{{-3, 4}, {1, -2}};
+    source.m_line.m_start.addDynamicProperty("Label", "string", std::string("Start"));
+    source.m_line.addDynamicProperty("Label", "string", std::string("Line"));
+    auto child_ptr = memory::make_shared<Point>(55, 66);
+    child_ptr->addDynamicProperty("Label", "string", std::string("Child"));
+    source.m_pChild = source.m_pAlias = child_ptr;
+    source.m_points = {Point{11, 22}, Point{33, 44}};
+    std::ostringstream out;
+    plan_ptr->writeGraph(out, source, options);
+    const auto bytes = out.str();
+    check(bytes.find("(55, 66) + {") != std::string::npos, "graph selected definition absent");
+    check(bytes.find("\"Line\" = [") != std::string::npos, "graph embedded class header not omitted");
+    auto verify = [&](const CObjectGraph& restored) {
+        const auto& target = dynamic_cast<const CTreeHolder&>(restored.root());
+        check(restored.size() == 2 && target.m_pChild == target.m_pAlias, "graph shared identity lost");
+        check(target.m_line == source.m_line && target.m_points == source.m_points, "graph geometry mismatch");
+        check(target.m_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
+              target.m_line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "graph embedded metadata mismatch");
+        auto target_ptr = dynamic_cast<const Point*>(target.m_pChild.get());
+        check(target_ptr && *target_ptr == *child_ptr &&
+              target_ptr->dynamicProperty("Label").m_value.get<std::string>() == "Child", "graph definition metadata mismatch");
+    };
+    std::istringstream in(bytes);
+    auto reconstructed = plan_ptr->readGraph(in, options);
+    verify(reconstructed);
+    std::ostringstream replay;
+    plan_ptr->writeGraph(replay, reconstructed, options);
+    check(replay.str() == bytes, "graph replay changed selected representation");
+    std::istringstream wrong_policy(bytes);
+    rejects([&] { (void)plan_ptr->readGraph(wrong_policy); });
+    auto named = bytes;
+    const auto position = named.find("(11, 22)");
+    check(position != std::string::npos, "graph collection point missing");
+    named.insert(position, "\"lo6rs::CPoint<std::int32_t>\" ");
+    std::istringstream named_in(named);
+    verify(plan_ptr->readGraph(named_in, options));
+    auto mismatched = bytes;
+    mismatched.insert(position, "\"Wrong class\" ");
+    std::istringstream bad(mismatched);
+    rejects([&] { (void)plan_ptr->readGraph(bad, options); });
+    std::ostringstream root;
+    plan_ptr->writeGraph(root, source.m_line, options);
+    const auto root_bytes = root.str();
+    auto consecutive = root_bytes + bytes;
+    CNonseekableInput transport(consecutive);
+    std::istream roots(&transport);
+    auto line_graph = plan_ptr->readGraph(roots, options);
+    const auto& line = dynamic_cast<const Line&>(line_graph.root());
+    check(line_graph.size() == 1 && line == source.m_line &&
+          line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "selected graph root lost extension");
+    verify(plan_ptr->readGraph(roots, options));
+    auto conflict = bytes;
+    const auto alias_pos = conflict.find("\"Alias\" = \"Point (std::int32_t)\"");
+    check(alias_pos != std::string::npos, "missing graph alias");
+    conflict.replace(alias_pos + std::string_view("\"Alias\" = ").size(), std::string_view("\"Point (std::int32_t)\"").size(), "\"Wrong class\"");
+    std::istringstream conflicting(conflict);
+    rejects([&] { (void)plan_ptr->readGraph(conflicting, options); });
+    auto malformed = root_bytes;
+    malformed.erase(malformed.rfind('}'));
+    std::istringstream truncated(malformed);
+    rejects([&] { (void)plan_ptr->readGraph(truncated, options); });
+    std::ostringstream untouched;
+    untouched << "prefix";
+    source.m_pChild = std::shared_ptr<CObject>(&source.m_line.m_start, [](CObject*) {});
+    rejects([&] { plan_ptr->writeGraph(untouched, source, options); });
+    check(untouched.str() == "prefix", "graph embedded alias published output");
+}
 void prefix() {
     CReflectedRecordLayout layout(Point::staticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
@@ -201,6 +277,7 @@ int main() {
         prefix();
         direct();
         tree();
+        graph();
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n'; return 1;

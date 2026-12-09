@@ -3,6 +3,8 @@
  */
 #pragma once
 #include <lo6rs/formats/registry.hpp>
+#include <lo6rs/formats/text_names.hpp>
+#include <lo6rs/reflection/class_info.hpp>
 
 namespace lo6rs::serialization {
 /// Immutable synchronous body-selection service installed by a registry snapshot.
@@ -23,10 +25,10 @@ inline void require_text_body_options(const CContext& c) {
     if (c.m_unknownClasses != UnknownClassPolicy::REJECT ||
         c.m_unknownFields != UnknownFieldPolicy::REJECT ||
         c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
-        c.m_pAssetContext || !c.m_profiles.empty() || c.hasIdentityBindings() ||
+        c.m_pAssetContext || !c.m_profiles.empty() ||
         c.m_observeObjectLayout || c.hasRepresentationServices() || c.m_bStructuralTextDocumentBody ||
-        c.m_discoverObject || c.m_resolveObject || c.m_readGraphReference || c.m_writeOpaqueGraphReference)
-        throw CError("class body selection requires strict native Text without recovery or identity services");
+        ((c.hasIdentityBindings() || c.hasTraversalServices()) && !c.m_observeStructuralEmbedded))
+        throw CError("class body selection requires strict native Text without recovery or external identity services");
 }
 inline void require_text_body_format(const CFormat& f, const CContext& c) {
     if (!c.m_pTextClassBodies)
@@ -34,6 +36,14 @@ inline void require_text_body_format(const CFormat& f, const CContext& c) {
     require_text_body_options(c);
     if (&f != &format<CText>())
         throw CError("class body selection requires native Text");
+}
+// Definite values accept an omitted name, a canonical name or the existing
+// exact native Text label. This does not introduce global factory aliases.
+inline void read_known_text_class_name(std::istream& in, const CClassInfo& cls, const CContext& c) {
+    const auto name = optional_text_name(in, c.m_maxString);
+    if (name && std::string_view(*name) != cls.name().m_programmatic &&
+        std::string_view(*name) != cls.name().m_human)
+        throw CError("incompatible embedded Text class");
 }
 } // namespace detail
 } // namespace lo6rs::serialization

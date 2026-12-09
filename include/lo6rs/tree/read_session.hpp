@@ -106,11 +106,7 @@ class CTreeReadSession {
     }
     void readValue(std::istream& in, CObject& object, const CContext& child) {
         if (child.m_pTextClassBodies) {
-            auto name = optional_text_name(in, child.m_maxString);
-            const auto& cls = object.classInfo();
-            if (name && std::string_view(*name) != cls.name().m_programmatic &&
-                std::string_view(*name) != cls.name().m_human)
-                throw CError("incompatible embedded tree class");
+            read_known_text_class_name(in, object.classInfo(), child);
             authorizeEmbedded(object, child);
         } else {
             auto name = tree_header_read(in, m_format, &object.classInfo(), child);

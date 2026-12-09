@@ -15,7 +15,8 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
 }
 inline bool merge_reference_boundary(int ch, const CContext& c) {
     return ch == EOF || merge_space(ch) || ch == text_syntax(c).m_objectOpen || ch == '{' ||
-           ch == '}' || ch == ']' || ch == ')' || ch == ';' || ch == ',';
+           ch == '}' || ch == ']' || ch == ')' || ch == ';' || ch == ',' ||
+           (c.m_pTextClassBodies && (ch == '(' || ch == '['));
 }
 inline std::string merge_hex_read(std::istream& in, std::string& spelling, const CContext& c) {
     std::uint32_t id = 0;
@@ -114,6 +115,32 @@ class CMergeGraphScanner {
         if (m_names.size() > m_context.m_maxCollection)
             throw CError("graph identity limit exceeded");
     }
+    bool definitionOpen(int ch) const noexcept {
+        return ch == text_syntax(m_context).m_objectOpen ||
+               (m_context.m_pTextClassBodies && (ch == '(' || ch == '['));
+    }
+    // Only the opt-in grammar permits a specialized primary body followed by
+    // a typed metadata suffix. Capture the entire definition before factories.
+    // Non-consuming lookahead leaves a following graph or parent delimiter intact.
+    void captureExtension(std::ostream& body, std::size_t depth) {
+        auto* buffer_ptr = m_in.rdbuf();
+        std::string space;
+        while (merge_space(buffer_ptr->sgetc())) {
+            if (space.size() >= m_context.m_maxGraphBytes)
+                throw CError("graph extension whitespace limit exceeded");
+            space += get(m_in);
+        }
+        if (buffer_ptr->sgetc() != '+')
+            return;
+        literal(body, space);
+        put(body, get(m_in));
+        while (merge_space(buffer_ptr->sgetc()))
+            put(body, get(m_in));
+        if (get(m_in) != '{')
+            throw CError("expected graph dynamic extension body");
+        put(body, '{');
+        walk(body, '}', depth);
+    }
     void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
         if (m_records.size() >= m_context.m_maxCollection || m_definitions.contains(ref.m_identity))
@@ -122,10 +149,14 @@ class CMergeGraphScanner {
         m_definitions.emplace(ref.m_identity, index);
         m_records.push_back({ref, {}});
         std::ostringstream body;
-        if (get(m_in) != text_syntax(m_context).m_objectOpen)
+        const auto open = get(m_in);
+        if (!definitionOpen(open))
             throw CError("expected graph object body");
-        put(body, text_syntax(m_context).m_objectOpen);
-        walk(body, text_syntax(m_context).m_objectClose, depth);
+        put(body, open);
+        const auto close = open == '(' ? ')' : open == '[' ? ']' : '}';
+        walk(body, m_context.m_pTextClassBodies ? close : text_syntax(m_context).m_objectClose, depth);
+        if (m_context.m_pTextClassBodies)
+            captureExtension(body, depth);
         m_records[index].m_body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
@@ -156,10 +187,10 @@ class CMergeGraphScanner {
             // Keep the original whitespace preceding a definition in opaque
             // values; a recognized pointer codec ignores it when reading.
             literal(out, after);
-            if (m_in.peek() == text_syntax(m_context).m_objectOpen)
+            if (definitionOpen(m_in.peek()))
                 definition(ref, depth + 1);
         } else {
-            if (m_in.peek() == text_syntax(m_context).m_objectOpen)
+            if (definitionOpen(m_in.peek()))
                 throw CError("opaque value contains an unstaged graph definition");
             m_context.m_writeOpaqueGraphReference(out, ref, raw + after, !after.empty(), m_context);
         }

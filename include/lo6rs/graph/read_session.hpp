@@ -55,6 +55,13 @@ class CGraphReadSession {
                 !m_indices.emplace(m_result.m_identities[i], i).second)
                 throw CError("duplicate or zero graph identity");
     }
+    void authorizeEmbedded(const CObject& value, const CContext& child) const {
+        const auto& cls = value.classInfo();
+        if (!child.classVisible(cls) || cls.recoveryOnly() ||
+            graph_class(cls.name().m_human, m_format, child) != &cls ||
+            (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
+            throw CError("unregistered or rejected embedded graph class");
+    }
     void installInlineServices() {
         if (!m_plan.inlineDefinitions())
             return;
@@ -65,9 +72,16 @@ class CGraphReadSession {
                 throw CError("conflicting class labels for graph identity");
             return ref.m_identity;
         };
+        if (m_context.m_pTextClassBodies)
+            m_context.m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
+                authorizeEmbedded(value, child);
+            };
         m_context.m_readObjectValue = [this](std::istream& stream, CObject& value,
                                              const CContext& child) {
-            if (!m_format.m_pTreeClassRead || graph_class(m_format.m_pTreeClassRead(stream, child),
+            if (child.m_pTextClassBodies) {
+                read_known_text_class_name(stream, value.classInfo(), child);
+                authorizeEmbedded(value, child);
+            } else if (!m_format.m_pTreeClassRead || graph_class(m_format.m_pTreeClassRead(stream, child),
                                                           m_format, child) != &value.classInfo())
                 throw CError("incompatible embedded graph class");
             read_object(stream, value, m_format, child);

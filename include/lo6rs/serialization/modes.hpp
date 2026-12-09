@@ -167,12 +167,19 @@ class CRegisteredTextClassBodies final : public CTextClassBodyDispatch {
         auto child = c;
         child.m_pTextClassBodies.reset();
         child.m_bStructuralTextDocumentBody = true;
-        if (child.hasTraversalServices()) {
+        if (child.hasTraversalServices() || child.hasIdentityBindings()) {
             if (!child.m_observeStructuralEmbedded)
                 throw CError("selected body requires a qualified embedded traversal observer");
             child.m_writeObjectEdge = {};
             child.m_readObjectEdge = {};
             child.m_readObjectValue = {};
+            child.m_discoverObject = {};
+            child.m_resolveObject = {};
+            child.m_readGraphReference = {};
+            child.m_writeOpaqueGraphReference = {};
+            child.m_objectIds.clear();
+            child.m_objects.clear();
+            child.m_constObjects.clear();
         }
         return child;
     }
