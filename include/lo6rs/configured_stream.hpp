@@ -70,6 +70,12 @@ public:
     explicit CCompiledDocumentFormat(const CReflectedRecordLayout& layout)
         : m_plan(layout.prepare()) {}
     bool directOnly() const noexcept { return std::holds_alternative<RecordPlan>(m_plan); }
+    /// Return a structural body snapshot; ordinary document plans are not bodies.
+    std::shared_ptr<const CReflectedRecordLayout> inlineLayout() const {
+        if (const auto* record_ptr = std::get_if<RecordPlan>(&m_plan))
+            return *record_ptr;
+        throw CError("document plan cannot be used as an inline structural body");
+    }
     /// Direct structural plans do not yet have portable document configurations.
     CDocumentConfiguration configuration() const {
         return withDocument([](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; });

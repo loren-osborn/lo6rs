@@ -118,6 +118,16 @@ public:
             throw CError("serialization mode rejected by object");
         return plan_ptr;
     }
+    /// Freeze a structural class body for an enclosing layout, using the same
+    /// application-before-class precedence. Supply a prototype independent of
+    /// unread field values. Whole-document selections are not inline bodies.
+    std::shared_ptr<const CReflectedRecordLayout> selectInlineLayout(
+        const CObject& prototype, unsigned int mode) const {
+        auto layout_ptr = select(prototype, mode)->inlineLayout();
+        if (&layout_ptr->targetClass() != &prototype.classInfo())
+            throw CError("selected inline body class mismatch");
+        return layout_ptr;
+    }
     /// Register a new ID; existing IDs (including reserved ones) reject.
     void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
         if (m_modes.contains(mode))

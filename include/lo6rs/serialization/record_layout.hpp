@@ -23,7 +23,8 @@ inline std::shared_ptr<const CClassInfo> retain_serialization_class(const CClass
 } // namespace detail
 
 /// Ordered structural layout for one exact reflected class. Supports value-only
-/// scalars, strings, blobs, sequences and optionals. Bind every property once.
+/// scalars, strings, blobs, sequences, optionals and explicit inline bodies.
+/// Bind every property once.
 /// Decode into private storage, validate every value and extent, then publish
 /// through the existing property assignment/restore contracts.
 class CReflectedRecordLayout {
@@ -74,10 +75,13 @@ private:
     CStreamRecordLayout<CRecord> m_layout;
     memory::Vector<const CProperty*> m_properties;
     memory::Vector<std::function<void(const CValues&)>> m_checks;
+    using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
+    memory::Vector<InlineCheck> m_inlineChecks;
 
-    template <class T, class Bind> CReflectedRecordLayout& bind(std::string_view name, Bind action) {
+    template <class T, class Match, class Bind>
+    CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
         const auto& property = m_pClass->property(name);
-        if (property.readOnly() || !detail::CRecordBinding<T>::matches(property.type()))
+        if (property.readOnly() || !matches(property.type()))
             throw CError("unsupported reflected record property binding");
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
             throw CError("duplicate reflected record property binding");
@@ -89,6 +93,54 @@ private:
             throw;
         }
         return *this;
+    }
+    template <class T, class Bind> CReflectedRecordLayout& bind(std::string_view name, Bind action) {
+        return bindChecked<T>(name, detail::CRecordBinding<T>::matches, std::move(action));
+    }
+    template <class T> static bool inlineTypeMatches(const CType& type) {
+        return type.nativeType() == typeid(T) && type.kind() == TypeKind::OBJECT &&
+               type.objectReferenceKind() == ObjectReferenceKind::NONE &&
+               !type.hasCapability<CListCapability>() &&
+               type.referencedClass() == &T::staticClassInfo();
+    }
+    // Inline bodies replace whole native values. Check the existing value tree
+    // before reading so unknown metadata cannot be discarded by replacement.
+    // Recheck nested layout invariants after outer managed setters have run.
+    template <class T, class Match>
+    CReflectedRecordLayout& bindInline(std::string_view name, const CReflectedRecordLayout& child,
+                                       Match matches, CStreamRecordValue<T> codec) {
+        const auto* property_ptr = &m_pClass->property(name);
+        auto child_ptr = child.prepare();
+        m_inlineChecks.push_back([property_ptr, child_ptr](const CObject& object, const CContext& c,
+                                                         bool check_values_bool) {
+            auto visit = [&](const CObject& value) {
+                const auto context = c.nested();
+                if (check_values_bool) {
+                    child_ptr->validateValues(CRecord{&value, {}});
+                    child_ptr->checkInline(value, context, true);
+                } else {
+                    child_ptr->requireObject(value, context);
+                }
+            };
+            const auto& value = property_ptr->get<T>(object);
+            if constexpr (std::derived_from<T, CObject>)
+                visit(value);
+            else
+                for (const auto& element : value)
+                    visit(element);
+        });
+        try {
+            return bindChecked<T>(name, std::move(matches), [&](auto access) {
+                m_layout.value(std::string(name), access, std::move(codec));
+            });
+        } catch (...) {
+            m_inlineChecks.pop_back();
+            throw;
+        }
+    }
+    void checkInline(const CObject& object, const CContext& c, bool check_values_bool) const {
+        for (const auto& check : m_inlineChecks)
+            check(object, c, check_values_bool);
     }
     void validateValues(const CRecord& record) const {
         const CValues values(*m_pClass, record);
@@ -114,8 +166,16 @@ private:
             throw CError("reflected record requires a standalone direct operation");
         if (!c.m_maxDepth || m_properties.size() > c.m_maxCollection)
             throw CError("reflected record depth or field limit exceeded");
+        checkInline(object, c, false);
     }
-    void publish(CObject& object, const CRecord& record) const {
+    CRecord sourceRecord(const CObject& object) const {
+        for (auto property_ptr : m_properties)
+            property_ptr->type().validate(property_ptr->address(object));
+        CRecord record{&object, {}};
+        validateValues(record);
+        return record;
+    }
+    void publish(CObject& object, const CRecord& record, const CContext& c) const {
         // Validate the complete decoded record before invoking any setter.
         for (auto property_ptr : m_properties)
             property_ptr->type().validateBoxed(record.m_values.at(property_ptr));
@@ -129,9 +189,9 @@ private:
                 property_ptr->assign(object, record.m_values.at(property_ptr));
             for (auto property_ptr : m_properties)
                 property_ptr->type().validate(property_ptr->address(std::as_const(object)));
-            if (object.genericData() || !object.dynamicProperties().empty())
-                throw CError("reflected record setter introduced unsupported metadata");
+            requireObject(object, c);
             validateValues(CRecord{&object, {}});
+            checkInline(object, c, true);
         } catch (...) {
             try {
                 for (const auto& snapshot : snapshots)
@@ -158,6 +218,31 @@ public:
         return bind<T>(name, [&](auto access) {
             m_layout.value(std::string(name), access, std::move(codec));
         });
+    }
+    /// Embed a prepared exact native class body, not an independent document.
+    /// The child layout itself must bind every property and may not bind references.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CReflectedRecordLayout& inlineObject(std::string_view name, const CReflectedRecordLayout& child) {
+        auto codec = child.asValue<T>();
+        return bindInline<T>(name, child, inlineTypeMatches<T>, std::move(codec));
+    }
+    /// Embed a counted or marker-delimited sequence of exact native class bodies.
+    template <class T, class A = std::allocator<T>>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T> &&
+                 std::default_initializable<A> &&
+                 (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+    CReflectedRecordLayout& inlineObjects(std::string_view name,
+        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child) {
+        using Storage = std::vector<T, A>;
+        auto codec = record_sequence<Storage>(std::move(boundary_ptr), child.asValue<T>());
+        return bindInline<Storage>(name, child, [](const CType& type) {
+            const auto* element_ptr = type.elementType();
+            return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
+                   detail::record_unowned_type(type) && element_ptr && inlineTypeMatches<T>(*element_ptr);
+        }, std::move(codec));
     }
     /// Read temporary metadata or derive it from the complete source on write.
     /// The derivation receives a borrowed typed view, not a mutable CObject.
@@ -203,13 +288,31 @@ public:
         requireComplete();
         return memory::make_shared<CReflectedRecordLayout>(*this);
     }
+    /// Snapshot the layout as a consecutive inline body. It uses the enclosing
+    /// bounded operation and consumes one depth level. Read targets must be private
+    /// staging storage; the containing record controls final publication.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CStreamRecordValue<T> asValue() const {
+        if (m_pClass != &T::staticClassInfo())
+            throw CError("inline record class mismatch");
+        auto layout_ptr = prepare();
+        auto body = layout_ptr->m_layout.asValue();
+        return {[layout_ptr, body](auto& in, T& object, const CContext& c) {
+                    layout_ptr->requireObject(object, c.nested());
+                    CRecord record;
+                    body.read(in, record, c);
+                    layout_ptr->publish(object, record, c.nested());
+                },
+                [layout_ptr, body](auto& out, const T& object, const CContext& c) {
+                    layout_ptr->requireObject(object, c.nested());
+                    body.write(out, layout_ptr->sourceRecord(object), c);
+                }};
+    }
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         requireObject(object, c);
-        for (auto property_ptr : m_properties)
-            property_ptr->type().validate(property_ptr->address(object));
-        const CRecord record{&object, {}};
-        validateValues(record);
-        return m_layout.encode(record, c);
+        return m_layout.encode(sourceRecord(object), c);
     }
     /// Read exactly the supplied byte extent, leaving following bytes untouched.
     /// On failure registered state is restored; arbitrary setter side effects
@@ -227,7 +330,7 @@ public:
         auto record = m_layout.readPrefix(source, options);
         if (!source || bounded.remaining())
             throw CError("reflected record extent mismatch");
-        publish(object, record);
+        publish(object, record, options);
         scope.commit();
     }
 };

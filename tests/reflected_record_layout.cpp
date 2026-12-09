@@ -3,13 +3,14 @@
 #include <iostream>
 #include <lo6rs/stream/record_blob.hpp>
 #include <sstream>
+#include <source_location>
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
-void check(bool condition_bool) {
+void check(bool condition_bool, std::source_location where = std::source_location::current()) {
     if (!condition_bool)
-        throw std::runtime_error("reflected record check failed");
+        throw std::runtime_error("reflected record check failed at line " + std::to_string(where.line()));
 }
 template <class F> void rejects(F action) {
     try {
@@ -155,6 +156,121 @@ void dispatch() {
     registry.registerClassMode(mode, alternative);
     check(source.serialize(mode, registry) == std::string("\xff\xfc\x00\x09", 4));
     check(plan_ptr->encodeObject(source) == bytes);
+}
+struct CEnvelope : CObject {
+    CCoordinates m_point;
+    std::vector<CCoordinates> m_points;
+    std::uint8_t m_marker = 7;
+    bool m_bCorruptPoint = false;
+    LO6RS_DECLARE_CLASS(CEnvelope, CObject);
+};
+LO6RS_BEGIN_CLASS(CEnvelope, "Envelope")
+LO6RS_PROPERTY(m_point, "Point", object_type<CCoordinates>());
+LO6RS_PROPERTY(m_points, "Points", sequence_type<CCoordinates>(object_type<CCoordinates>()));
+builder_ptr->addManagedProperty(CName{"m_marker", "Marker"}, &Lo6rsSelf::m_marker,
+    integer_type<std::uint8_t>(0, 9), [](auto& object, const std::uint8_t& value) {
+        object.m_marker = value;
+        // Restoring the previous marker (4) does not repeat the side effect.
+        if (object.m_bCorruptPoint && value == 7)
+            object.m_point.m_x = 50;
+    });
+LO6RS_END_CLASS()
+void nestedBodies() {
+    constexpr auto mode = DefaultSerializationTypes::WIRE;
+    CSerializationRegistry registry;
+    const CCoordinates prototype;
+    const auto child_ptr = registry.selectInlineLayout(prototype, mode);
+    CReflectedRecordLayout parent(CEnvelope::staticClassInfo());
+    parent.inlineObject<CCoordinates>("m_point", *child_ptr)
+          .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), *child_ptr)
+          .value("m_marker", record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    CEnvelope source, target;
+    source.m_point.m_x = -4;
+    source.m_point.m_y = 9;
+    source.m_points.emplace_back();
+    source.m_points.back().m_x = 3;
+    source.m_points.back().m_y = 5;
+    const std::string golden("\x00\x09\xff\xfc\x01\x00\x05\x00\x03\x07", 10);
+    check(parent.encodeObject(source) == golden);
+    std::istringstream input(golden + "!");
+    parent.readObject(input, golden.size(), target);
+    check(target.m_point.m_x == -4 && target.m_point.m_y == 9 && target.m_points.size() == 1 &&
+          target.m_points.front().m_x == 3 && target.m_points.front().m_y == 5 && input.get() == '!');
+    for (std::size_t size = 0; size < golden.size(); ++size) {
+        target.m_point.m_x = 12;
+        target.m_marker = 4;
+        std::istringstream truncated(golden.substr(0, size));
+        rejects([&] { parent.readObject(truncated, golden.size(), target); });
+        check(target.m_point.m_x == 12 && target.m_marker == 4 && target.m_points.size() == 1);
+    }
+    auto malformed = golden;
+    malformed.back() = 10;
+    std::istringstream invalid(malformed);
+    rejects([&] { parent.readObject(invalid, malformed.size(), target); });
+    check(target.m_point.m_x == 12 && target.m_marker == 4 && target.m_points.front().m_x == 3);
+    CContext limited;
+    limited.m_maxDepth = 1;
+    rejects([&] { (void)parent.encodeObject(source, limited); });
+    std::istringstream depth(golden);
+    rejects([&] { parent.readObject(depth, golden.size(), target, limited); });
+    limited.m_maxDepth = 2;
+    check(parent.encodeObject(source, limited) == golden);
+    limited.m_maxGraphBytes = golden.size() - 1;
+    rejects([&] { (void)parent.encodeObject(source, limited); });
+    // Application policy takes precedence; the existing parent keeps its snapshot.
+    CReflectedRecordLayout alternate(CCoordinates::staticClassInfo());
+    alternate.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
+    registry.registerClassMode(mode, alternate);
+    const auto replacement_ptr = registry.selectInlineLayout(prototype, mode);
+    CReflectedRecordLayout replacement(CEnvelope::staticClassInfo());
+    replacement.inlineObject<CCoordinates>("m_point", *replacement_ptr)
+               .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), *replacement_ptr)
+               .value("m_marker", record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    check(replacement.encodeObject(source) == std::string("\xff\xfc\x00\x09\x01\x00\x03\x00\x05\x07", 10));
+    check(parent.encodeObject(source) == golden);
+    registry.removeClassMode(mode, CCoordinates::staticClassInfo());
+    registry.registerClassMode(mode, CCoordinates::staticClassInfo());
+    rejects([&] { (void)registry.selectInlineLayout(prototype, mode); });
+    CReflectedRecordLayout wrong(CEnvelope::staticClassInfo());
+    CReflectedRecordLayout other(COther::staticClassInfo());
+    other.value("m_x", coordinate_codec());
+    rejects([&] { wrong.inlineObject<CCoordinates>("m_point", other); });
+    rejects([&] { wrong.inlineObject<CCoordinates>("m_marker", *child_ptr); });
+    // An incoming replacement must not silently discard retained child metadata.
+    target.m_point.replaceGenericData(std::make_unique<CGenericData>());
+    std::istringstream retained(golden);
+    rejects([&] { parent.readObject(retained, golden.size(), target); });
+    check(target.m_point.genericData() && retained.tellg() == 0);
+    target.m_point.replaceGenericData(nullptr);
+    target.m_points.front().replaceGenericData(std::make_unique<CGenericData>());
+    std::istringstream retained_element(golden);
+    rejects([&] { parent.readObject(retained_element, golden.size(), target); });
+    check(target.m_points.front().genericData() && retained_element.tellg() == 0);
+    target.m_points.front().replaceGenericData(nullptr);
+    // An outer managed setter cannot violate a child's additional layout invariant.
+    auto constrained = layout();
+    constrained.checkValues([](const CReflectedRecordLayout::CValues& values) {
+        if (values.get<std::int32_t>("m_x") > values.get<std::int32_t>("m_y"))
+            throw CError("inconsistent coordinates");
+    });
+    CReflectedRecordLayout guarded(CEnvelope::staticClassInfo());
+    guarded.inlineObject<CCoordinates>("m_point", constrained)
+           .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), constrained)
+           .value("m_marker", record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    target.m_bCorruptPoint = true;
+    std::istringstream setter_failure(golden);
+    rejects([&] { guarded.readObject(setter_failure, golden.size(), target); });
+    check(target.m_point.m_x == 12 && target.m_marker == 4 && target.m_points.front().m_x == 3);
+    target.m_bCorruptPoint = false;
+    // The same prepared body is usable in a non-reflected native record.
+    struct CNativeRecord { CCoordinates m_point; };
+    CStreamRecordLayout<CNativeRecord> native;
+    native.value("point", &CNativeRecord::m_point, child_ptr->asValue<CCoordinates>());
+    CNativeRecord value;
+    value.m_point = source.m_point;
+    check(native.encode(value) == golden.substr(0, 4));
+    auto decoded = native.decode(golden.substr(0, 4));
+    check(decoded.m_point.m_x == -4 && decoded.m_point.m_y == 9);
 }
 void runtimeBindings() {
     auto asset_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
@@ -384,6 +500,7 @@ int main() {
         runtimeBindings();
         compoundBindings();
         runtimeCompoundBindings();
+        nestedBodies();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
