@@ -140,7 +140,94 @@ struct CLegacyGeometryProjection<std::vector<Modern, A>, std::vector<Legacy, B>>
         return result;
     }
 };
+// Transitional indexed editor and persistence view of reflected polygon storage.
+template <ReflectedCoordinate T>
+class CLegacyPolygonType final
+    : public CCapabilityType<CLegacyPolygonType<T>, CNativeType<CPolygon<T>>> {
+    using Polygon = CPolygon<T>;
+    using Point = CPoint<T>;
+    using Storage = typename Polygon::Vertices::NativeStorage;
+    TypedType<Point> m_pPoint;
+    TypedType<Storage> m_pStorage;
+
+    static void requirePreservable(const Polygon& polygon) {
+        require_legacy_geometry_metadata(polygon);
+        for (const auto& point : polygon.m_vertices.values())
+            require_legacy_geometry_metadata(point);
+    }
+    static Polygon wrap(memory::any value) {
+        return Polygon(memory::any_cast<Storage>(std::move(value)));
+    }
+
+public:
+    explicit CLegacyPolygonType(TypedType<T> coordinate_ptr)
+        : m_pPoint(legacy_point_type(std::move(coordinate_ptr))),
+          m_pStorage(sequence_type<Point, memory::CAllocator<Point>>(m_pPoint)) {}
+    TypeKind kind() const noexcept override { return TypeKind::SEQUENCE; }
+    SemanticKind capSemanticKind() const noexcept { return SemanticKind::POLYGON; }
+    const CType* capElementType() const noexcept { return m_pPoint.get(); }
+    bool equals(const CType& rhs) const noexcept override {
+        const auto* other_ptr = dynamic_cast<const CLegacyPolygonType*>(&rhs);
+        return other_ptr && m_pPoint->equals(*other_ptr->m_pPoint);
+    }
+    std::size_t capElementCount(const void* ptr) const {
+        return static_cast<const Polygon*>(ptr)->m_vertices.size();
+    }
+    const void* capElementAddress(const void* ptr, std::size_t index) const {
+        return &static_cast<const Polygon*>(ptr)->m_vertices.values().at(index);
+    }
+    void* capElementAddress(void* ptr, std::size_t index) const {
+        if (index >= capElementCount(ptr))
+            throw std::out_of_range("polygon vertex index");
+        return &static_cast<Polygon*>(ptr)->m_vertices.at(static_cast<std::int32_t>(index));
+    }
+    std::vector<memory::any> capElements(const memory::any& value) const {
+        const auto& polygon = memory::any_cast<const Polygon&>(value);
+        requirePreservable(polygon);
+        return m_pStorage->elements(memory::any(polygon.m_vertices.values()));
+    }
+    memory::any capCompose(const std::vector<memory::any>& values) const {
+        return wrap(m_pStorage->compose(values));
+    }
+    memory::any defaultValue() const override { return Polygon{}; }
+    void validate(const void* ptr) const override {
+        const auto& polygon = *static_cast<const Polygon*>(ptr);
+        requirePreservable(polygon);
+        m_pStorage->validate(&polygon.m_vertices.values());
+    }
+    void write(std::ostream& out, const void* ptr, const serialization::CFormat& f,
+               const serialization::CContext& context) const override {
+        const auto& polygon = *static_cast<const Polygon*>(ptr);
+        requirePreservable(polygon);
+        m_pStorage->write(out, &polygon.m_vertices.values(), f, context);
+    }
+    memory::any readDefault(std::istream& in, const serialization::CFormat& f,
+                            const serialization::CContext& context) const override {
+        auto bounded = context;
+        bounded.m_maxCollection = std::min(context.m_maxCollection,
+                                           static_cast<std::size_t>(INT32_MAX));
+        return wrap(m_pStorage->readDefault(in, f, bounded));
+    }
+    memory::any readValue(std::istream& in, const void* current_ptr,
+                          const serialization::CFormat& f,
+                          const serialization::CContext& context) const override {
+        if (current_ptr)
+            requirePreservable(*static_cast<const Polygon*>(current_ptr));
+        return readDefault(in, f, context);
+    }
+    void read(std::istream& in, void* ptr, const serialization::CFormat& f,
+              const serialization::CContext& context) const override {
+        this->assignValue(ptr, readValue(in, ptr, f, context));
+    }
+};
 } // namespace detail
+
+/// Transitional polygon view preserving the historical sequence schema and
+/// indexed coordinate editing. Prefer ordinary object descriptors with explicit
+/// compatibility profiles when the consumer no longer requires this view.
+template <ReflectedCoordinate T> TypedType<CPolygon<T>> legacy_polygon_type(TypedType<T> coordinate_ptr) {
+    return make_type<detail::CLegacyPolygonType<T>>(std::move(coordinate_ptr));
+}
 
 /// An explicitly selected compatibility field. The native member remains an
 /// ordinary reflected object (or collection of objects). The historical

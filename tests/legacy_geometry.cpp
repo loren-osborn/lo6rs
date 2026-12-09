@@ -219,6 +219,52 @@ template <class F> void structural_legacy_bodies(unsigned int mode, std::string_
     rect.m_second.m_x = 11;
     rejects([&] { (void)rect.serialize(mode, registry); });
 }
+void legacy_polygon_descriptor() {
+    auto type_ptr = legacy_polygon_type(integer_type<CoordinateType>(0, 10));
+    auto native_ptr = polygon_type(integer_type<CoordinateType>(0, 10));
+    Polygon polygon({{0, 0}, {9, 1}, {3, 8}});
+    const std::vector<NativePoint> native{{0, 0}, {9, 1}, {3, 8}};
+    LO6RS_TEST_CHECK(type_ptr->kind() == TypeKind::SEQUENCE);
+    LO6RS_TEST_CHECK(type_ptr->semanticKind() == SemanticKind::POLYGON);
+    LO6RS_TEST_CHECK(type_ptr->elementType()->elementType()->numericBounds()->m_maximum == 10);
+    LO6RS_TEST_CHECK(type_ptr->elementCount(&polygon) == 3);
+    LO6RS_TEST_CHECK(type_ptr->equals(*legacy_polygon_type(integer_type<CoordinateType>(0, 10))));
+    LO6RS_TEST_CHECK(!type_ptr->equals(*legacy_polygon_type(integer_type<CoordinateType>(0, 11))));
+    for (auto f_ptr : formats()) {
+        std::ostringstream old_bytes, new_bytes;
+        native_ptr->write(old_bytes, &native, *f_ptr, {});
+        type_ptr->write(new_bytes, &polygon, *f_ptr, {});
+        LO6RS_TEST_CHECK(old_bytes.str() == new_bytes.str());
+        Polygon restored;
+        std::istringstream input(old_bytes.str());
+        type_ptr->read(input, &restored, *f_ptr, {});
+        LO6RS_TEST_CHECK(restored == polygon);
+        auto bytes = old_bytes.str();
+        for (std::size_t n = 0; n < bytes.size(); ++n) {
+            std::istringstream truncated(bytes.substr(0, n));
+            rejects([&] { type_ptr->read(truncated, &restored, *f_ptr, {}); });
+            LO6RS_TEST_CHECK(restored == polygon);
+        }
+        auto limits = CContext{};
+        limits.m_maxCollection = 2;
+        std::istringstream too_many(bytes);
+        rejects([&] { type_ptr->read(too_many, &restored, *f_ptr, limits); });
+        LO6RS_TEST_CHECK(restored == polygon);
+    }
+    auto values = type_ptr->elements(memory::any(polygon));
+    values[1] = Point(10, 10);
+    auto edited = memory::any_cast<Polygon>(type_ptr->compose(values));
+    LO6RS_TEST_CHECK(edited.m_vertices.at(1) == Point(10, 10));
+    values[1] = Point(11, 0);
+    rejects([&] { (void)type_ptr->compose(values); });
+    LO6RS_TEST_CHECK(memory::any_cast<Polygon>(type_ptr->defaultValue()).m_vertices.size() == 0);
+    rejects([&] { (void)type_ptr->elementAddress(&polygon, 3); });
+    polygon.m_vertices.at(0).replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { type_ptr->validate(&polygon); });
+    std::istringstream input("ignored");
+    rejects([&] { type_ptr->read(input, &polygon, format<CText>(), {}); });
+    LO6RS_TEST_CHECK(input.tellg() == 0 && polygon.m_vertices.at(0).genericData());
+}
 void preservation_and_upgrade() {
     const auto context = legacy_context();
     const auto historical = fixture("text-object.fixture");
@@ -317,6 +363,7 @@ int main() {
         structural_legacy_bodies<CText>(DefaultSerializationTypes::TEXT, "text");
         structural_legacy_bodies<CBinary>(DefaultSerializationTypes::BINARY, "binary");
         structural_legacy_bodies<CWire>(DefaultSerializationTypes::WIRE, "wire");
+        legacy_polygon_descriptor();
         preservation_and_upgrade();
         std::cout << "legacy geometry: PASS\n";
     } catch (const std::exception& error) {
