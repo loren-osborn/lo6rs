@@ -12,13 +12,14 @@ bool inside(const CLevel& level, int x, int y) {
     return x >= 0 && x < level.m_width && y >= 0 && y < level.m_height;
 }
 void validate_zone(const CLevel& level, const CFertilityZone& zone) {
-    require(zone.m_vertices.size() >= 3 && zone.m_vertices.size() <= 64 && zone.m_bonus >= 1 &&
+    const auto& vertices = zone.m_vertices.m_vertices.values();
+    require(vertices.size() >= 3 && vertices.size() <= 64 && zone.m_bonus >= 1 &&
                 zone.m_bonus <= 12,
             "invalid fertility zone");
     int area = 0;
-    for (std::size_t i = 0; i < zone.m_vertices.size(); ++i) {
-        const auto& a = zone.m_vertices[i];
-        const auto& b = zone.m_vertices[(i + 1) % zone.m_vertices.size()];
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        const auto& a = vertices[i];
+        const auto& b = vertices[(i + 1) % vertices.size()];
         require(inside(level, a.m_x, a.m_y) && inside(level, b.m_x, b.m_y) && a != b,
                 "invalid fertility vertex");
         area += a.m_x * b.m_y - b.m_x * a.m_y;

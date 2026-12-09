@@ -5,6 +5,9 @@
 #include "model/world.hpp"
 #include "level.hpp"
 #include <lo6rs/tree.hpp>
+#include <lo6rs/configured_stream.hpp>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 
@@ -161,7 +164,7 @@ void test_reflected_preview_color() {
     static_assert(std::derived_from<decltype(CTerrainPreview::m_color), lo6rs::CObject>);
     CTerrainPreview preview;
     preview.m_color = {50, 80, 120, 255};
-    preview.m_boundary = {{1, 2}, {3, 4}};
+    preview.m_boundary = CPolygon<int>({{1, 2}, {3, 4}});
     preview.m_label = lo6rs::CString("Preview");
     for (auto f_ptr : formats()) {
         std::stringstream bytes;
@@ -179,6 +182,81 @@ void test_reflected_preview_color() {
                 "reflected preview color migration changed persistent values");
     }
 }
+std::string geometry_fixture(const std::string& name) {
+    const auto path = std::filesystem::path(__FILE__).parent_path() / "../../../tests/fixtures/alife-geometry" / name;
+    std::ifstream input(path, std::ios::binary);
+    require(input.is_open(), "missing ALife geometry fixture: " + name);
+    return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+}
+template <class T, class Check>
+void verify_geometry_documents(std::string_view name, Check check, const CContext& options = {}) {
+    const std::array plans{
+        std::pair{"text", CDocumentConfiguration::text()},
+        std::pair{"packed", CDocumentConfiguration::packed()},
+        std::pair{"wire", CDocumentConfiguration::wire()},
+        std::pair{"dictionary", CDocumentConfiguration::binary()}};
+    for (const auto& [encoding, configuration] : plans) {
+        CCompiledDocumentFormat plan(configuration);
+        const auto prefix = std::string(name) + "-" + encoding;
+        const auto object_bytes = geometry_fixture(prefix + "-object.fixture");
+        T restored;
+        std::istringstream input(object_bytes + "!");
+        plan.readObject(input, object_bytes.size(), restored, options);
+        require(input.get() == '!', "geometry fixture consumed its boundary");
+        check(restored);
+        require(plan.encodeObject(restored, options) == object_bytes,
+                "historical ALife direct object changed bytes");
+        const auto tree_bytes = geometry_fixture(prefix + "-tree.fixture");
+        std::istringstream tree_input(tree_bytes);
+        auto tree_ptr = plan.readTreeStrict(tree_input, options, T::staticClassInfo());
+        check(dynamic_cast<const T&>(*tree_ptr));
+        std::ostringstream tree_output;
+        plan.writeTree(tree_output, *tree_ptr, options);
+        require(tree_output.str() == tree_bytes, "historical ALife tree changed bytes");
+        const auto graph_bytes = geometry_fixture(prefix + "-graph.fixture");
+        std::istringstream graph_input(graph_bytes);
+        const auto graph = plan.readGraphStrict(graph_input, options);
+        check(dynamic_cast<const T&>(graph.root()));
+        std::ostringstream graph_output;
+        plan.writeGraph(graph_output, graph.root(), options);
+        require(graph_output.str() == graph_bytes, "historical ALife graph changed bytes");
+        for (std::size_t n : {std::size_t{0}, object_bytes.size() / 2, object_bytes.size() - 1}) {
+            std::istringstream truncated(object_bytes.substr(0, n));
+            bool rejected_bool = false;
+            try {
+                plan.readObject(truncated, object_bytes.size(), restored, options);
+            } catch (const std::exception&) {
+                rejected_bool = true;
+            }
+            require(rejected_bool, "truncated ALife geometry document accepted");
+            check(restored);
+        }
+    }
+}
+void test_historical_geometry_documents(const CContext& options = {}) {
+    static_assert(std::same_as<decltype(CFertilityZone::m_vertices), CPolygon<int>>);
+    static_assert(std::same_as<decltype(CTerrainPreview::m_boundary), CPolygon<int>>);
+    verify_geometry_documents<CFertilityZone>("fertility", [](const CFertilityZone& zone) {
+        require(zone.m_x == 2 && zone.m_y == 3 && zone.m_bonus == 7 &&
+                    zone.m_vertices == CPolygon<int>({{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}}) &&
+                    zone.contains({2, 2}) && !zone.contains({8, 8}),
+                "legacy fertility reconstruction changed shape or behavior");
+    }, options);
+    verify_geometry_documents<CTerrainPreview>("preview", [](const CTerrainPreview& preview) {
+        require(preview.m_boundary == CPolygon<int>({{0, 0}, {64, 0}, {64, 32}, {0, 32}}) &&
+                    preview.m_color == CColor(50, 80, 120, 127) &&
+                    preview.m_label == CString("Historical preview"),
+                "legacy preview reconstruction changed values");
+    }, options);
+    verify_geometry_documents<CEcologicalCreature>("ecological", [](const CEcologicalCreature& creature) {
+        require(creature.m_id == 42 && creature.m_x == 2 && creature.m_y == 3 &&
+                    creature.m_color == CColor(1, 2, 3, 4) &&
+                    creature.m_preferredColor == CColor(12, 34, 56, 78) &&
+                    creature.m_waypoint == CPoint<int>(7, 12) &&
+                    creature.m_livingType.index() == living_types().findCanonicalId("scout"),
+                "legacy creature reconstruction changed values or resource binding");
+    }, options);
+}
 } // namespace
 
 int main() try {
@@ -188,6 +266,7 @@ int main() try {
     test_bookmark_codec();
     test_reflected_preview_color();
     test_reflected_waypoint();
+    test_historical_geometry_documents();
     std::cout << "ALife independent model contract: PASS\n";
     return 0;
 } catch (const std::exception& e) {

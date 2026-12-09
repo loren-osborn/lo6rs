@@ -6,6 +6,7 @@
 #include "../level.hpp"
 #include "../support.hpp"
 #include <lo6rs/serialization.hpp>
+#include <lo6rs/legacy_geometry.hpp>
 
 using namespace lo6rs;
 LO6RS_BEGIN_CLASS_NAMED(alife::CLivingType, "alife::LivingType", "Living type")
@@ -36,7 +37,7 @@ LO6RS_BEGIN_CLASS_NAMED(alife::CFood, "alife::Food", "Food patch")
 LO6RS_PROPERTY_NAMED(m_nutrition, "nutrition", "Nutrition", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CFertilityZone, "alife::FertilityZone", "Fertility zone")
-LO6RS_PROPERTY_NAMED(m_vertices, "vertices", "Vertices", polygon_type(integer_type<int>(0, 63)));
+LO6RS_PROPERTY_NAMED(m_vertices, "vertices", "Vertices", legacy_polygon_type(integer_type<int>(0, 63)));
 LO6RS_PROPERTY_NAMED(m_bonus, "bonus", "Food bonus", integer_type<int>(1, 12, 3));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CHazard, "alife::Hazard", "Hazard")
@@ -184,7 +185,7 @@ LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CTerrainPreview, "alife::TerrainPreview", "ALife terrain preview")
 LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
-LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", polygon_type(integer_type<int>(0, 64)));
+LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", legacy_polygon_type(integer_type<int>(0, 64)));
 LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(64, true));
 LO6RS_END_CLASS()

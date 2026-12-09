@@ -50,7 +50,7 @@ void test_ecology() {
             editor::CSession edit;
             edit.select(region);
             edit.editPath("vertices", {0, 0}, 0);
-            require(region.m_vertices[0].m_x == 0 && edit.undo() &&
+            require(region.m_vertices.m_vertices.at(0).m_x == 0 && edit.undo() &&
                         region.m_vertices == zone.m_vertices,
                     "polygon coordinate undo failed");
             bool rejected_bool = false;
@@ -103,7 +103,7 @@ void test_ecology() {
             require(edit.undo() && edit.undo(), "waypoint steering undo failed");
         }
         const auto original = region.m_vertices;
-        region.m_vertices = {{1, 1}, {2, 2}, {3, 3}};
+        region.m_vertices = CPolygon<int>({{1, 1}, {2, 2}, {3, 3}});
         bool rejected_bool = false;
         try {
             validate(*world_ptr);

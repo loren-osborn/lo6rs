@@ -16,7 +16,7 @@ std::shared_ptr<CGame> ecology_demo() {
     level.m_hunterLimit = 1;
     level.m_ambientFood = 1;
     auto zone_ptr = place<CFertilityZone>(level, 1, 1);
-    zone_ptr->m_vertices = {{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}};
+    zone_ptr->m_vertices = CPolygon<int>({{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}});
     zone_ptr->m_bonus = 3;
     game_ptr->m_pLandmark = zone_ptr;
     game_ptr->m_baseline = *clone_level(level);
@@ -85,7 +85,7 @@ std::shared_ptr<CTrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat
         }
     for (int x : {1, 13}) {
         auto area_ptr = place<CFertilityZone>(level, x, 1);
-        area_ptr->m_vertices = {{x, 1}, {x + 9, 1}, {x + 9, 16}, {x, 16}};
+        area_ptr->m_vertices = CPolygon<int>({{x, 1}, {x + 9, 1}, {x + 9, 16}, {x, 16}});
         area_ptr->m_bonus = habitat == TrailHabitat::LEAN ? 1 : 2;
     }
     game_ptr->m_pLandmark = level.m_terrain.front();

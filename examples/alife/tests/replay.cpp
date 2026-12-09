@@ -280,10 +280,10 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 preview.m_image.m_palette.m_bytes = {0, 0, 0, 255, 255, 255, 255, 255};
                 preview.m_image.m_pixels.m_bytes.assign(expected_preview.begin(),
                                                         expected_preview.end());
-                preview.m_boundary = {{0, 0},
+                preview.m_boundary = CPolygon<int>({{0, 0},
                                       {asset_source.m_width, 0},
                                       {asset_source.m_width, asset_source.m_height},
-                                      {0, asset_source.m_height}};
+                                      {0, asset_source.m_height}});
                 preview.m_color = {50, 80, 120, 255};
                 preview.m_label = CString("Terrain occupancy");
                 for (auto f_ptr : formats()) {
@@ -310,7 +310,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                                 copy_ptr->m_image == preview.m_image,
                             "terrain image replacement/undo failed");
                     image_editor.editPath("boundary", {1, 0}, asset_source.m_width - 1);
-                    require(copy_ptr->m_boundary[1].m_x == asset_source.m_width - 1 &&
+                    require(copy_ptr->m_boundary.m_vertices.at(1).m_x == asset_source.m_width - 1 &&
                                 image_editor.undo() && copy_ptr->m_boundary == preview.m_boundary,
                             "terrain polygon coordinate edit/undo failed");
                 }

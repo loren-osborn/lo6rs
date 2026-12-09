@@ -18,7 +18,7 @@ struct CBookmark : CObject {
 };
 struct CTerrainPreview : CObject {
     CImage m_image;
-    std::vector<CPoint2<int>> m_boundary;
+    CPolygon<int> m_boundary;
     CColor m_color;
     CString m_label;
     LO6RS_DECLARE_CLASS(CTerrainPreview, CObject);

@@ -3,7 +3,7 @@
  */
 #pragma once
 #include "prototypes.hpp"
-#include <lo6rs/geometry.hpp>
+#include <lo6rs/polygon.hpp>
 
 namespace alife {
 struct CTerrain : CObject {
@@ -65,15 +65,16 @@ struct CFood : CTerrain {
 // Area terrain coexists with ordinary cell terrain. The polygon uses cell
 // coordinates, implicit closure, and includes its boundary.
 struct CFertilityZone : CTerrain {
-    std::vector<CPoint2<int>> m_vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
+    CPolygon<int> m_vertices{{{1, 1}, {5, 1}, {5, 5}, {1, 5}}};
     int m_bonus = 3;
     bool contains(CPoint2<int> point) const {
-        if (m_vertices.size() < 3)
+        const auto& vertices = m_vertices.m_vertices.values();
+        if (vertices.size() < 3)
             return false;
         bool inside_bool = false;
-        for (std::size_t i = 0, j = m_vertices.size() - 1; i < m_vertices.size(); j = i++) {
-            const auto& a = m_vertices[j];
-            const auto& b = m_vertices[i];
+        for (std::size_t i = 0, j = vertices.size() - 1; i < vertices.size(); j = i++) {
+            const auto& a = vertices[j];
+            const auto& b = vertices[i];
             const auto cross =
                 (b.m_x - a.m_x) * (point.m_y - a.m_y) - (b.m_y - a.m_y) * (point.m_x - a.m_x);
             if (cross == 0 && point.m_x >= std::min(a.m_x, b.m_x) &&

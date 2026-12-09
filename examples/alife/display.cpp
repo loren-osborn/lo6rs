@@ -90,7 +90,7 @@ void display(const CLevel& level, const CGame* game_ptr) {
     for (std::size_t i = 0; i < level.m_terrain.size(); ++i)
         if (auto zone_ptr = dynamic_cast<const CFertilityZone*>(level.m_terrain[i].get()))
             std::cout << "zone " << i << ": bonus=" << zone_ptr->m_bonus
-                      << " vertices=" << zone_ptr->m_vertices.size() << '\n';
+                      << " vertices=" << zone_ptr->m_vertices.m_vertices.size() << '\n';
     std::cout << std::flush;
 }
 int number(std::string_view value, int min, int max) {
