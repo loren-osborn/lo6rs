@@ -342,9 +342,10 @@ widgets are not yet implemented. No default encoding for preexisting types chang
 
 ## Image and byte-buffer values
 
-`<lo6rs/image.hpp>` provides `CByteBuffer` (owned provider-backed bytes) and
-`CImage` (dimensions, named pixel format, packed pixel bytes and optional inline
-RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
+`<lo6rs/byte_buffer.hpp>` provides `CByteBuffer` (owned provider-backed bytes)
+and `byte_buffer_type()` independently of image policy. The compatibility
+header `<lo6rs/image.hpp>` continues to provide `CImage` (dimensions, named
+pixel format, packed pixel bytes and optional inline RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
 semantic descriptors; typed replacement participates in ordinary editor undo.
 
 ```cpp
@@ -369,6 +370,90 @@ palette size and indices before replacing a destination. The optional editor
 can replace an image with a validated owned value; image preview/crop widgets
 and application-specific scripting conversions are not built in. Custom
 script value conversion registration works for these descriptors.
+
+### Application-owned frame classes
+
+The image abstraction is being moved out of the core. `CByteBuffer` is a
+separate generic facility now; the existing `CImage` remains available during
+migration of its current consumers. A new application need not use it.
+
+This example uses only ordinary reflected properties and generic bulk storage.
+It defines a grayscale frame with one byte per pixel; the dimensions and pixel
+interpretation are application policy. Cross-property validation is explicitly
+performed before writing and after reading into a private candidate. It is not
+implicitly supplied by individual `CType` constraints.
+
+<!-- lo6rs-example: application_frame -->
+
+```cpp
+#include <lo6rs/byte_buffer.hpp>
+#include <lo6rs/serialization/modes.hpp>
+#include <cassert>
+#include <cstdint>
+#include <limits>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+namespace application {
+struct CFrame : CObject {
+    std::uint32_t m_width = 0, m_height = 0;
+    CByteBuffer m_pixels;
+    LO6RS_DECLARE_CLASS(CFrame, CObject);
+
+    bool valid() const {
+        if (!m_width || !m_height)
+            return !m_width && !m_height && m_pixels.m_bytes.empty();
+        return m_width <= std::numeric_limits<std::size_t>::max() / m_height &&
+               m_pixels.m_bytes.size() == std::size_t(m_width) * m_height;
+    }
+};
+LO6RS_BEGIN_CLASS(CFrame, "Application frame")
+LO6RS_PROPERTY(m_width, "Width", integer_type<std::uint32_t>());
+LO6RS_PROPERTY(m_height, "Height", integer_type<std::uint32_t>());
+LO6RS_PROPERTY(m_pixels, "Pixels", byte_buffer_type());
+LO6RS_END_CLASS()
+} // namespace application
+
+int main() {
+    application::CFrame source;
+    source.m_width = 2;
+    source.m_height = 1;
+    source.m_pixels.m_bytes = {0, 255};
+    assert(source.valid());
+    CSerializationRegistry registry;
+    for (auto mode : {DefaultSerializationTypes::TEXT,
+                      DefaultSerializationTypes::BINARY,
+                      DefaultSerializationTypes::WIRE}) {
+        const auto bytes = source.serialize(mode, registry);
+        std::istringstream input(bytes + "!");
+        application::CFrame candidate;
+        candidate.deserialize(input, bytes.size(), mode, registry);
+        assert(candidate.valid() && candidate.m_width == 2 &&
+               candidate.m_pixels == source.m_pixels && input.get() == '!');
+    }
+    // Independent application policy, without changing the frame definition.
+    registry.registerClassMode(DefaultSerializationTypes::BINARY,
+        application::CFrame::staticClassInfo(), CDocumentConfiguration::packed());
+    auto packed = source.serialize(DefaultSerializationTypes::BINARY, registry);
+    std::istringstream input(packed);
+    application::CFrame restored;
+    restored.deserialize(input, packed.size(), DefaultSerializationTypes::BINARY, registry);
+    assert(restored.valid() && restored.m_pixels == source.m_pixels);
+    restored.m_width = 3;
+    assert(!restored.valid());
+}
+```
+
+For custom legacy image layouts, the [ordered structural layer](record-layouts.md)
+provides physical composition independently of storage. Its initial reflected
+binding is limited to scalars; compound byte-buffer bindings, cross-property
+structural validation, and nested custom layouts are explicit migration
+prerequisites. The example above does not promise legacy `CImage` file bytes.
 
 ## Native assignment
 

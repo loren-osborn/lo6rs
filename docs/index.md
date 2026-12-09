@@ -37,7 +37,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
-| [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition |
+| [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar bindings |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
 | [Preparing and storing physical profiles](physical-profile-guide.md) | Bootstrap declarations, typed component parameters, validated plans and an exact-byte example |
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |
@@ -99,7 +99,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `serialization/`, `serialization.hpp` | [Reflected value and object serialization, recovery and transactions](serialization.md#reflected-serialization-implementation-map); umbrella include |
 | `physical_profiles.hpp` | [Portable component identities and reflected physical profile declarations](stream-formats.md#portable-physical-profile-declarations) |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
-| `stream/record_values.hpp`, `stream/record_layout.hpp`, `stream/record_locals.hpp` | [Ordered structural layout layer](record-layouts.md): value composition, ordered native bindings, derived metadata, dependent extents and bounded record execution |
+| `stream/record_values.hpp`, `stream/record_layout.hpp`, `stream/record_locals.hpp`, `serialization/record_layout.hpp` | [Ordered structural layout layer](record-layouts.md): value composition, ordered native and reflected scalar bindings, derived metadata, dependent extents and bounded record execution |
 | `configured_stream.hpp` | Common compiled document profiles |
 | `serialization/modes.hpp` | [Named mode registry and virtual dispatch](named-serialization.md) |
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |

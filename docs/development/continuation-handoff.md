@@ -1,10 +1,10 @@
 # LO6RS continuation prompt — 2026-12-07
 
-> **Current direction (December 8, 2026):** The owner approved integrating ordered structural layouts after the six clarity tranches. Continue clarity alongside functional development, without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Initial direct scalar integration is implemented. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-record-local-metadata-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-class-serialization-policy-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -12,6 +12,32 @@ features. The last available starting repair checkpoint was `7d9ebdc`; the
 owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
+
+## Active checkpoint: class-specific representations
+
+`9ce3bc9` implements exact-class application overrides of named document
+plans, with context-local class retention, independent registries, explicit
+ordinary-mode bypass, replacement and removal. `3f4ae20` adds
+`CReflectedRecordLayout` for authoritative native and runtime scalar properties,
+complete binding validation, bounded direct execution and transactional property
+publication. The prepared document facade accepts these direct-only layouts;
+other document shapes reject before execution. `129c1ee` isolates generic
+byte-buffer storage and adds fifteen golden geometric value-body fixtures.
+The published [reflected layout guide](../record-layouts.md) and
+[application-frame example](../semantic-types.md) are compiled CTest examples.
+
+Next implement compound reflected values, local metadata and cross-property
+validation; then nested representation selection, preserving enclosing document
+services and transaction/identity semantics. Do not convert built-in geometry or
+remove core image support before their replacements are qualified. Preserve
+property-specific constraints, current bytes, runtime/editor/script support and
+lightweight native values as appropriate. Migrate ALife before removing legacy
+image descriptors; preserve or explicitly migrate old schema evidence. Keep the
+separate reader project out of scope. No coverage machinery changes.
+
+Strict Clang 17 selected CTest 9/9 (0.11 s), strict GCC 14.2 reflected-record
+suite passed, 27 tooling unit tests passed. Fresh pinned formatting and Doxygen,
+full external CI, installed-package and sanitizer qualification remain open.
 
 ## Earlier checkpoint: documentation clarity
 

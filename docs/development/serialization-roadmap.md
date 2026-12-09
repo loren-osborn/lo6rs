@@ -14,6 +14,13 @@ GCC numerical coverage milestones and further coverage machinery on December 8;
 retain meaningful regression testing and application acceptance. The
 remaining technical checklist is not an alternative priority order.
 
+The later owner-approved [class representation and value-class migration](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08)
+sets the next concrete order: compound reflected values, nested class policy,
+geometry/color migration, then application-owned image/frame extraction.
+Initial direct exact-class application overrides and native/runtime scalar
+structural binding are implemented; no legacy geometry or image type has yet
+been removed.
+
 ## Completed foundations and building blocks
 
 - [x] Consolidated serialization design (encoding/framing, reader knowledge,

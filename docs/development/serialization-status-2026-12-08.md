@@ -1,6 +1,6 @@
 # LO6RS development status — December 8, 2026
 
-> **Current direction (December 8, 2026):** The owner approved the ordered structural layout contribution after six clarity tranches. Continue clarity alongside feature development, without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Initial direct scalar integration is implemented. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 This is a snapshot of the current implementation, not a replacement for the
 [governing design](../serialization-design-2026-12-07.md),
@@ -20,9 +20,11 @@ specified, not a production-ready or externally qualified release.
 | Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
 | Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
 | Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Known-layout fixed-bit Boolean binding implemented; general per-property bindings, other encodings only as needed |
-| Ordered structural layouts | Trusted native typed field plans, independent scalar/optional/sequence/nested values, existing count/marker boundaries, dependent raw extents, field-plan snapshots, shared byte budgets and initial typed local/derived metadata with checked earlier dependencies | Reflected bindings, multi-local dependencies and retained physical evidence, portable prepared profiles, generalized mixed bit/byte and nested selection |
+| Ordered structural layouts | Trusted native typed field plans, independent scalar/optional/sequence/nested values, existing count/marker boundaries, dependent raw extents, field-plan snapshots, shared byte budgets and initial typed local/derived metadata with checked earlier dependencies | Compound reflected bindings, multi-local dependencies and retained physical evidence, portable prepared profiles, generalized mixed bit/byte and nested selection |
+| Reflected structural records | Native and runtime scalar bindings, exact class identity, validated complete record, direct bounded read/write and property rollback | Compound properties, reflected local metadata, nested bodies, portable declarations |
+| Geometry and image migration | Existing five geometric value families frozen in fifteen golden body fixtures; generic byte-buffer header and application frame example | Qualify compound/nested machinery before geometry conversion; migrate ALife and legacy image evidence before core removal |
 | Mixed bit/byte execution | Working primitives and first prepared reflected direct-object integration: fixed-bit Boolean fields and ordinary byte properties share one bounded cursor; transactional read and exact bit extent | General property-specific bindings, portable configuration, graph and nested execution |
-| Named serialization modes | Independent registry, built-in enum IDs 0–2, application enums, virtual root/direct selection, bounded direct restoration | Automatic nested selection and new-root class-policy discovery; full external qualification |
+| Named serialization modes | Independent registry, built-in enum IDs 0–2, application enums, exact-class application overrides, virtual root/direct selection, bounded direct restoration | Automatic nested selection and new-root class-policy discovery; full external qualification |
 | Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
 | Binary schema and dictionaries | Sectioned self-describing revision-5 candidate; embedded/external class and string dictionaries; ordered/indexed mappings and independent digest evidence | Complete semantic evidence, contextual compatibility callbacks, qualification and explicit default decision |
 | Compatibility/recovery | Strict/translated/permissive contexts, transactional historical shims, named-field recovery, on-demand portable definitions, host Text mismatch event | Retain and consult partial/unmaterializable definitions; declaration, Binary and Wire conflict events; wider automatic compound inference |
@@ -53,7 +55,7 @@ and bit transport without claiming that final integration.
 ## Current development order (owner-approved December 8)
 
 The [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08)
-sets the following priority sequence, replacing the earlier suggested order:
+recorded the following earlier priority sequence; the active migration roadmap above now governs:
 
 1. Completed initial shared reflected bit/byte fixture using prepared direct-object operations.
 2. Completed application-defined enum-named serialization types and unsigned registry lookup.
@@ -270,3 +272,16 @@ publication. The [roadmap](../roadmap.md#ordered-structural-layouts--active-feat
 now defines exit criteria through portable declarations, mixed transport,
 nested selection, external knowledge, independent acceptance and release.
 Full external CI and fresh pinned generated references remain outstanding.
+
+## Latest checkpoint: application class representation
+
+The three feature commits `9ce3bc9`, `3f4ae20` and `129c1ee` establish
+application class policy, native/runtime scalar reflected records, independent
+byte buffers and legacy geometry golden fixtures. The two new compiled guides
+explain reflected coordinates and application-owned frames. Geometry remains
+lightweight and legacy CImage remains available until the compound/nested
+migration is qualified. Next: compound bindings, metadata and cross-field
+validation, then nested representation selection. Strict Clang selected
+CTest 9/9 (0.11 s); GCC 14.2 reflected-record suite passed; naming/style/reference
+unit tests 27/27 passed. Full external CI, installed-package, sanitizer and
+fresh pinned formatting/reference generation not qualified for this checkpoint.

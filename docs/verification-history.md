@@ -4325,3 +4325,24 @@ reference snapshot comparisons passed; this does not establish regeneration
 freshness. No warning, default format, coverage policy or dependency changed.
 Pinned clang-format 23.1.1 and Doxygen 1.18.0 unavailable; full regression,
 external compiler/SDK lanes and full sanitizer suite remain unqualified.
+
+### Application class representation and reflected records
+
+Base `9659a5a`; `9ce3bc9` adds application class overrides, `3f4ae20` adds
+scalar reflected layouts, `129c1ee` extracts byte-buffer storage and freezes
+legacy geometry bodies. Test-first compilation failed for the missing APIs;
+a first variant integration build exposed an unhandled strict tree-section
+visitor, corrected before the feature commit. Strict Clang 17 Debug selected
+CTest 9/9 (0.11 s), rebuilt in relevant increments: named modes, dispatch,
+reflected records, stream records, images, geometry, named-mode guide and both
+new compiled guides. Strict GCC 14.2 reflected-record suite passed. Tests
+exercise exact context-local identity, retained registry descriptors, ordinary
+bypass, snapshot replacement, native/runtime scalar properties, complete
+binding checks, exact bytes, truncated and invalid input, semantic constraints,
+managed-setter rollback, unsupported shapes, and fifteen geometry value-body
+goldens. Independent/repeated header checks are part of selected build targets.
+Naming (12), style (5), reference (10) tests, naming/style audits and committed
+reference snapshot comparisons passed; not fresh reference generation. Pinned
+clang-format 23.1.1 and Doxygen 1.18.0 unavailable. Full regression, external CI,
+installed-package consumers, sanitizers and optional SDKs not qualified here.
+No dependency, warning, default representation or coverage policy changed.

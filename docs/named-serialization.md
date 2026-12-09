@@ -10,7 +10,7 @@ class policy is a file-format identifier or a version tag.
 
 | Interface | When to use it |
 |---|---|
-| `CObject::serialize` / `deserialize` | The application knows the mode and already has a destination object when reading. The object's virtual policy chooses the plan. |
+| `CObject::serialize` / `deserialize` | The application knows the mode and already has a destination object when reading. An exact-class application override wins; otherwise the object's virtual policy chooses the plan. |
 | `CCompiledDocumentFormat` | The application knows the physical plan and explicitly wants to read or write an object, tree, forest or graph. |
 | `format<CText>()`, `format<CBinary>()`, `format<CWire>()` | The application needs a native format contract, including legacy packed Binary. |
 
@@ -127,10 +127,39 @@ explicit registry use the read-only standard registry. Pass a `CContext` to
 the overload that also takes the registry if you need operation limits,
 compatibility settings or external bindings.
 
+## Application overrides of class defaults
+
+For a known mode, `CSerializationRegistry::select(object, mode)` first looks
+for an exact-class application override. If one exists it wins, even over a
+class's virtual rejection. Otherwise the existing `selectSerialization` hook
+runs with the ordinary mode plan. No class metadata or global registry is
+mutated. Use separate registries for different applications or historical
+representations of the same class.
+
+- `registerClassMode(mode, cls, configuration)` prepares a class-specific document plan.
+- `registerClassMode(mode, cls)` explicitly bypasses virtual selection using a
+  snapshot of the ordinary mode mapping (not a live alias to future replacements).
+- `registerClassMode(mode, layout)` prepares a [reflected structural layout](record-layouts.md#bind-an-ordered-layout-to-reflected-properties)
+  for its exact target class.
+- `replaceClassMode` deliberately replaces an existing override; a failed
+  preparation leaves the old plan installed. `removeClassMode(mode, cls)`
+  restores virtual selection. Duplicate registration and missing replacement
+  or removal reject.
+- `lookupClassOverride(mode, cls)` can resolve the application's fixed choice
+  before constructing an object. A null result means no override; it does not
+  indicate rejection or resolve the instance's virtual policy.
+
+Class definitions must be authoritative and published. Context-local definitions
+are retained while an override or structural layout borrows their descriptors.
+Same-named definitions in separate contexts do not match, and overrides do not
+implicitly apply to derived classes. Normal context visibility checks still
+apply during execution. Prepared plan snapshots remain valid after replacement
+or removal. This is direct/root selection; nested selection is not automatic.
+
 ## Policy and physical boundaries
 
 `selectSerialization` receives a known mode, the registry and its prepared
-plan. An unknown ID fails before the hook runs. A subclass can use the supplied
+plan if no application class override applies. An unknown ID fails before the hook runs. A subclass can use the supplied
 plan, return another prepared plan, return an empty pointer to reject, or
 delegate to the inherited policy. An override can choose an independent
 prepared plan that is not in the registry. The application must ensure that
@@ -146,8 +175,9 @@ position or arbitrary callback side effects.
 For new-root tree or graph reconstruction, the host must establish the plan
 before reading (for example through trusted external metadata or an enclosing
 format identifier). A writer can call `registry.select(root, mode)` and then
-use that plan's `writeTree` or `writeGraph`; the reader uses the matching
-plan's strict read operation. Do not expect a virtual call on a not-yet-created
+use that plan's `writeTree` or `writeGraph` if it supports document operations;
+the reader uses the matching plan's strict read operation. Structural direct
+plans report `directOnly()` and reject graph/tree operations. Do not expect a virtual call on a not-yet-created
 root to discover its own format. Explicit compiled APIs bypass named selection
 by design; this hook is not an authorization boundary. Nested independently
 bounded payloads may select a different plan explicitly. Automatic nested

@@ -138,7 +138,8 @@ source cohesion alongside each feature; do not split solely to meet a line count
 | Qualify and adapt typed ordered record contribution | Implemented: original golden bytes and public convenience methods retained |
 | Independent optional, sequence and nested value composition | Implemented: scalar and nested values reuse existing counted/marked collection boundary codecs |
 | Layout-local values and derived physical metadata | Initial implementation: typed local identity, one earlier dependency per field, derived write values, private nested frames, checked ordering, tested length/count golden bytes; multiple dependencies and preserved physical evidence remain open |
-| Reflected property bindings | Next: one bounded direct native `CObject` fixture using explicit per-property physical bindings and existing semantic validation, managed setters and transactional publication; then the same path for a runtime-defined property. Reject incompatible descriptors, malformed input and unsupported ownership before publication. |
+| Reflected property bindings | Initial direct scalar binding implemented for native and context-local runtime properties, with exact class and complete field checks, semantic validation, managed setters and rollback. Extend compound values, inline objects, local metadata and cross-property constraints next. |
+| Application-controlled class selection | Exact-class application overrides of named direct plans implemented, including trusted reflected structural layouts, ordinary-plan bypass and contextual descriptor lifetime. Nested selection remains open. |
 | General structural operations and dependency model | Extend as demanded by fixtures: multiple dependencies, checked extents, conditional fields/choices, derived versus retained metadata and nested bindings. Distinguish semantic storage, local storage and preserved evidence; no arbitrary expression interpreter required. |
 | Portable structural declarations and prepared profile integration | Store typed component IDs, stable field/local identifiers and explicit dependency relations as reflected data; prepare via the allowlisted registry, reject wrong types/missing/cyclic dependencies, prove snapshot immutability and bootstrap round trips with exact bytes. |
 | Generalized mixed bit/byte execution | Use the existing shared cursor, explicit alignment/extent/padding and per-value bindings; qualify a mixed structural fixture with malformed/truncated data, rollback and byte-exact goldens. |
@@ -156,6 +157,30 @@ The separate consumer application owns its historical grammar, conventions and
 asset-specific interpretation; LO6RS owns the generic mechanisms. No claim of
 a complete historical format implementation is made. Existing phase 4 coverage
 machinery stays deferred.
+
+### Owner-approved class representation and value-class migration (2026-12-08)
+
+Class representation is separate from semantic class identity. An application
+can override class-provided defaults for any authoritative class without
+changing its definition. Initial direct dispatch now resolves an exact-class
+application override before the class's virtual selector and ordinary mode
+fallback. No implicit inherited override is applied. Preserve immutable
+prepared plans, exact context-local identity and existing unconfigured formats.
+This direction supersedes treating specialized geometry or image descriptors
+as permanent requirements. Continue in small independently green increments:
+
+| Increment | Exit criterion |
+|---|---|
+| A. Direct class policy and reflected structural values (initial implemented) | Native and runtime scalar layouts use the same descriptor checks; application policy takes precedence, can explicitly select ordinary mode, and supports independent registries and rollback. |
+| B. Compound reflected bindings | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. |
+| C. Nested class representation | Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
+| D. Geometry and color migration | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays. Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
+| E. Application-owned image/frame | Generic `CByteBuffer` now lives in its own header. Demonstrate an application-defined reflected frame using ordinary properties; extend custom layouts to blobs and cross-property validation. Move the existing image-specific behavior to a consumer example, migrate ALife and tests, preserve or explicitly migrate legacy image type evidence, then remove core `CImage`/`image_type()` without dropping generic byte storage. |
+| F. Portable and generalized execution | Portable reflected layout declarations, stable dependency IDs, bit/byte composition, external knowledge, multi-buffer placement, migration and independent consumer acceptance as above. |
+
+No claim that the built-in geometry conversion or core image removal is already
+complete. Existing legacy types remain supported until their migrations have
+qualified replacements. The separate reader application stays out of scope.
 
 #### Design direction for phases 2–3
 

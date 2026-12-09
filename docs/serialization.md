@@ -68,7 +68,7 @@ For format selection, use these names deliberately:
 
 | API | Representation |
 |---|---|
-| `CObject::serialize` / `deserialize` with a named mode | Application-owned mode registry and virtual root/direct-object plan selection; see [named modes](named-serialization.md). |
+| `CObject::serialize` / `deserialize` with a named mode | Application-owned mode registry, exact-class overrides and virtual root/direct-object plan selection; see [named modes](named-serialization.md). |
 | `format<CText>()` | Native readable, count-free tree grammar; graph definitions include IDs. |
 | `format<CBinary>()` | Existing packed native Binary representation. |
 | `format<CWire>()` | Existing compact native Wire representation, not a synchronization protocol. |

@@ -8,8 +8,9 @@ codecs in a trusted C++-constructed layout, including ordinary native
 structures that do not derive from `CObject`.
 
 This is an opt-in structural layer, not a new default serialization mode.
-Use the [compiled document interfaces](named-serialization.md) for native
-object reconstruction, class policy, graph identities and asset transactions.
+Use the [reflected binding](#bind-an-ordered-layout-to-reflected-properties)
+for direct `CObject` payloads. Use the [compiled document interfaces](named-serialization.md)
+for class policy, graph identities and document reconstruction.
 
 ## Choose the right level of composition
 
@@ -17,7 +18,8 @@ object reconstruction, class policy, graph identities and asset transactions.
 |---|---|---|
 | Encode one scalar, length, or delimiter | Existing physical codec | [Component vocabulary](stream-formats.md#component-vocabulary) |
 | Compose one value (for example optional or counted integers) | `CStreamRecordValue<T>` and `record_*` factories | [Value composition](#compose-representations-independently-of-storage) |
-| Choose field order and bind storage | `CStreamRecordLayout<Record>` | [Complete record example](#a-complete-record-example) |
+| Choose field order and bind native storage | `CStreamRecordLayout<Record>` | [Complete record example](#a-complete-record-example) |
+| Bind ordered physical values to reflected scalar properties | `CReflectedRecordLayout` | [Reflected property example](#bind-an-ordered-layout-to-reflected-properties) |
 | Save native reflected objects, graphs, or runtime classes | Compiled document format | [Document operations](serialization.md#choose-a-document-operation) |
 | Store a portable physical component configuration | Reflected physical profile | [Physical profile guide](physical-profile-guide.md) |
 
@@ -341,3 +343,122 @@ composed values, existing count/marker boundaries, allocator-aware storage,
 zero-length cases and derived local metadata, including invalid dependencies,
 overflow and repeated/nested record isolation. The complete examples are compiled
 as `lo6rs_doc_ordered_record_layout` and `lo6rs_doc_record_local_metadata`.
+
+## Bind an ordered layout to reflected properties
+
+Use `<lo6rs/serialization/record_layout.hpp>` when the storage is an actual
+`CObject` rather than an ordinary native record. `CReflectedRecordLayout`
+selects properties by their **programmatic** names, independent of member
+address, human label or declaration order. The initial implementation supports
+arithmetic and enum scalar storage. A runtime-defined scalar property uses the
+same binding as a native property. The semantic `CType` still validates the
+value; the physical `CStreamRecordValue<T>` only describes its representation.
+
+Every authoritative property must be bound exactly once in this first direct
+implementation. A constant marker is additional physical data, not a semantic
+property. Missing, duplicate, incompatible or unsupported property bindings
+are rejected. The layout retains context-local class definitions and verifies
+exact class identity. `prepare()` snapshots the field list. Trusted callback
+captures still require stable application state.
+
+This example defines a reflected coordinate class with a class-provided default
+Wire representation, then uses an independent application registry to change
+that representation without changing the class or its semantic types. The
+physical example is intentionally not the legacy built-in point format.
+
+<!-- lo6rs-example: reflected_record_layout -->
+
+```cpp
+#include <lo6rs/serialization/modes.hpp>
+#include <cassert>
+#include <cstdint>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CCoordinatePair : CObject {
+    std::int32_t m_x = 0, m_y = 0;
+    LO6RS_DECLARE_CLASS(CCoordinatePair, CObject);
+    CSerializationRegistry::Plan selectSerialization(
+        unsigned int mode, const CSerializationRegistry& registry,
+        CSerializationRegistry::Plan plan_ptr) const override;
+};
+LO6RS_BEGIN_CLASS(CCoordinatePair, "Coordinate pair")
+LO6RS_PROPERTY(m_x, "X", integer_type<std::int32_t>(-100, 100));
+LO6RS_PROPERTY(m_y, "Y", integer_type<std::int32_t>(-100, 100));
+LO6RS_END_CLASS()
+
+auto coordinate_codec() {
+    return record_integer<std::int32_t>(
+        fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+}
+
+CSerializationRegistry::Plan CCoordinatePair::selectSerialization(
+    unsigned int mode, const CSerializationRegistry& registry,
+    CSerializationRegistry::Plan plan_ptr) const {
+    if (mode == DefaultSerializationTypes::WIRE &&
+        &classInfo() == &staticClassInfo()) {
+        CReflectedRecordLayout layout(staticClassInfo());
+        layout.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
+        return std::make_shared<const CCompiledDocumentFormat>(layout);
+    }
+    return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
+}
+
+int main() {
+    CCoordinatePair source, destination;
+    source.m_x = -4;
+    source.m_y = 9;
+    constexpr auto mode = DefaultSerializationTypes::WIRE;
+    CSerializationRegistry standard, application;
+    const std::string original("\xff\xfc\x00\x09", 4);
+    assert(source.serialize(mode, standard) == original);
+
+    CReflectedRecordLayout alternate(CCoordinatePair::staticClassInfo());
+    alternate.value("m_y", coordinate_codec()).value("m_x", coordinate_codec());
+    application.registerClassMode(mode, alternate);
+    const auto bytes = source.serialize(mode, application);
+    assert(bytes == std::string("\x00\x09\xff\xfc", 4));
+    assert(source.serialize(mode, standard) == original);
+    std::istringstream input(bytes + "!");
+    destination.deserialize(input, bytes.size(), mode, application);
+    assert(destination.m_x == -4 && destination.m_y == 9 && input.get() == '!');
+
+    // 101 fits the physical integer codec but violates the semantic property.
+    std::istringstream invalid(std::string("\x00\x09\x00\x65", 4));
+    bool rejected_bool = false;
+    try {
+        destination.deserialize(invalid, 4, mode, application);
+    } catch (const std::exception&) {
+        rejected_bool = true;
+    }
+    assert(rejected_bool && destination.m_x == -4 && destination.m_y == 9);
+
+    // Explicitly bypass the class's custom default using the ordinary mode.
+    application.removeClassMode(mode, CCoordinatePair::staticClassInfo());
+    application.registerClassMode(mode, CCoordinatePair::staticClassInfo());
+    assert(source.serialize(mode, application) == default_stream_wire().encodeObject(source));
+}
+```
+
+The class's exact-identity guard avoids imposing its two-field layout on a
+subclass that may introduce additional properties. The application registry
+also matches exact identities. See [named serialization](named-serialization.md)
+for precedence, replacement and lifetime rules.
+
+Read a reflected record with a known byte extent. All decoded property values
+and the extent are validated before invoking setters. Publication uses
+`CProperty::assign` and the existing `CPropertySnapshot` restore contract;
+failed assignments restore registered values. Unregistered callback side
+effects and input position are not rolled back. The layout currently rejects
+retained generic/dynamic properties, selected compatibility field profiles,
+borrowed document traversal services and unsupported ownership-bearing
+properties rather than dropping them silently. Portable layout declarations,
+record-local metadata binding to reflected storage, compound properties,
+implicit nested selection and graph/tree integration remain separate work.
+A compiled structural plan reports `directOnly()` and rejects unsupported
+configuration, graph/tree/forest or permissive recovery operations before I/O.
