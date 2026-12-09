@@ -4,6 +4,33 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Explicit inline structural bodies and deprecated image header (2026-12-09)
+
+Starting from `948876b`, `1057303` relocates the legacy image implementation
+without changing its contents. Both old and deprecated include paths pass,
+and existing image and geometry suites remain green. `36e592c` introduces
+explicit exact-class inline structural body snapshots. New tests cover
+application precedence, snapshot isolation, golden nested bytes, every
+truncated prefix, outer rollback, metadata-preserving refusal and depth/byte
+limits. The first API test failed to compile before implementation, and a
+retained-metadata regression failed before the guard was added. An overly
+broad managed setter demonstrated the existing restoration limitation;
+restoring the old value must not corrupt other restored properties. The
+final test uses a setter that meets that contract.
+
+Strict Clang 17 selected CTest 9/9 (0.07 s), including the actual inline
+program, existing scalar and compound examples, native/reflected layouts,
+mode and dispatch, images and geometry. GCC 14.2 direct expanded test and
+standalone example pass with `-Wall -Wextra -Wpedantic -Werror` (the test also
+uses `-Wunreachable-code`). An additional `-Wshadow` probe, outside the
+configured project warning policy, fails on an unchanged parameter in
+`reflection/method.hpp`; no warning policy or unrelated code was changed.
+Independent installed-package Clang consumer and repeated header inclusion
+pass. Naming/style/reference unit tests 27/27 and public type-name audit
+pass. Pinned format/Doxygen regeneration, full CI, optional SDKs and
+sanitizer testing remain outstanding. No default format or coverage
+machinery changed.
+
 ## ILCPL integration local closeout (2026-12-05)
 
 Starting from the owner-formatted and Doxygen-regenerated `de5713c3`, the

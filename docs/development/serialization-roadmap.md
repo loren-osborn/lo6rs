@@ -19,9 +19,11 @@ sets the next concrete order: compound reflected values, nested class policy,
 geometry/color migration, then application-owned image/frame extraction.
 Initial direct exact-class application overrides and native/runtime value-only
 structural binding (scalars, strings, blobs, sequences, optionals) are implemented,
-including record-local metadata and complete-record checks. Nested object
-representations and additional compound families remain open; no legacy
-geometry or image type has been removed.
+including record-local metadata and complete-record checks. Initial explicit exact-class inline bodies and vectors can now use a prepared
+structural layout selected by the application registry. Integration with ordinary
+Text/Binary/Wire traversals and additional compound families remains open.
+The image implementation has moved to `deprecated/image.hpp`, with transitional
+source and legacy schema support; no legacy geometry type has been removed.
 
 ## Completed foundations and building blocks
 

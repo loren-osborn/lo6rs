@@ -154,7 +154,12 @@ are retained while an override or structural layout borrows their descriptors.
 Same-named definitions in separate contexts do not match, and overrides do not
 implicitly apply to derived classes. Normal context visibility checks still
 apply during execution. Prepared plan snapshots remain valid after replacement
-or removal. This is direct/root selection; nested selection is not automatic.
+or removal. Direct/root selection is automatic for named direct operations.
+For an explicitly prepared ordered parent body, `selectInlineLayout(prototype,
+mode)` applies the same precedence and snapshots an exact-class structural
+body. It rejects whole-document plans; selection must be independent of unread
+instance fields. See [inline reflected bodies](record-layouts.md#embed-a-reflected-class-body-inside-another-layout).
+Nested selection in ordinary document traversals is not automatic.
 
 ## Policy and physical boundaries
 

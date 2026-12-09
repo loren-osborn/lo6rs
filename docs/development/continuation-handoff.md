@@ -1,10 +1,10 @@
 # LO6RS continuation prompt — 2026-12-07
 
-> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
+> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented, including explicit native inline structural bodies. The legacy image implementation is relocated to a deprecated header. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-compound-reflected-layouts-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-inline-reflected-bodies-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,54 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: reflected compound layouts
+## Active checkpoint: explicit inline reflected bodies and image deprecation
+
+`1057303` relocates the existing implementation, byte-for-byte, to
+`include/lo6rs/deprecated/image.hpp`. There is no core `CFrame` class at this
+checkpoint: the legacy class is `CImage`. The old header forwards, and the
+umbrella and Binary type-description resolver still expose the compatibility
+implementation. No geometry or generic byte-buffer facility is deprecated.
+
+`36e592c` adds explicit exact-native-class structural bodies, selected at
+preparation with `CSerializationRegistry::selectInlineLayout(prototype, mode)`.
+Whole-document plans and wrong-class selections reject. A prepared child can
+be used as a native `CStreamRecordValue<T>` via `asValue<T>()`, or bound to a
+reflected `object_type<T>()` property with `inlineObject<T>()` and a vector
+of such values with `inlineObjects<T>()`. Child bodies share one bounded
+operation and consume depth, without an additional identity, dictionary or
+asset transaction. Reader and writer use the same prepared snapshot. Existing
+inline values carrying unsupported generic/dynamic metadata reject before
+read replacement; nested checks run again after outer managed setters.
+Publication replaces a native value; child setters run on staging, not the
+original child. Managed restoration still requires setters to restore old
+state without cross-property corruption. No generic guarantee about callback
+side effects is made. See the compiled [inline body guide](../record-layouts.md#embed-a-reflected-class-body-inside-another-layout).
+
+Next integrate class body selection into ordinary Text, Binary and Wire
+object traversals. Resolve known native/runtime descriptor identities without
+unread-value dependence; distinguish body grammar from document plans and
+preserve enclosing lexical syntax, dictionaries, compatibility profiles,
+resource/identity services and asset rollback. Start with a concrete known
+inline value and extend the fifteen existing geometry body golden fixtures to
+configured document defaults and nesting before migrating the actual geometry
+classes. Preserve per-property constraints and lightweight storage options.
+The image implementation is already deprecated and copyable; migrate ALife and
+legacy schema compatibility before removing the remaining forwarding and core
+resolver dependencies. Generalized bit/byte operations, other compound types,
+portable declarations, multiple dependencies, external knowledge and release
+qualification remain open. Do not work on the separate reader repository or
+add numerical coverage machinery.
+
+Final strict Clang CTest 9/9 (0.07 s), expanded GCC direct test and exact
+published example passed, and independent installed-package Clang consumer
+passed both the example and deprecated/forwarding header probe. Naming,
+style and reference tooling tests 27/27 passed; pinned formatting/Doxygen,
+full external CI, optional SDKs and sanitizers remain open. An extra
+GCC `-Wshadow` probe found an existing unrelated shadow in
+`reflection/method.hpp`; the configured warning policy is unchanged.
+See [verification history](../verification-history.md) for scope.
+
+## Earlier checkpoint: reflected compound layouts
 
 `5939c11` extends the direct reflected binder to ordinary and allocator-aware
 strings, generic byte buffers, sequences and optionals recursively containing

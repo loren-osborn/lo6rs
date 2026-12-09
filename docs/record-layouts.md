@@ -331,8 +331,9 @@ use the [reflected adapter below](#bind-an-ordered-layout-to-reflected-propertie
 rather than native accessors that bypass managed setters or transactions.
 
 Initial typed local values and derived physical metadata are available above
-and through the reflected adapter. Next steps are nested reflected object
-representations, portable structural declarations and prepared profile integration. Portable declarations require stable
+and through the reflected adapter. Explicit nested reflected bodies are described
+[below](#embed-a-reflected-class-body-inside-another-layout). Next steps include
+ordinary document integration, portable structural declarations and prepared profile integration. Portable declarations require stable
 explicit storage/dependency identifiers instead of serializing arbitrary lambdas. Mixed bit/byte operations, conditional choices, nested format policy and
 external knowledge services remain open.
 No actual historical asset format is claimed to be fully implemented.
@@ -354,7 +355,7 @@ address, human label or declaration order. Supported storage includes arithmetic
 and enum scalars, ordinary and allocator-aware strings, `CByteBuffer`, and
 sequences and optionals composed recursively from these value-only types
 (excluding `std::vector<bool>`, which has no ordinary sequence descriptor).
-A runtime-defined property uses the same binding as a native property. The
+Explicit exact-class [inline object bodies and vectors](#embed-a-reflected-class-body-inside-another-layout) use dedicated bindings. A runtime-defined property uses the same value-only binding as a native property. The
 semantic descriptor must expose the corresponding collection or optional
 structure; an opaque descriptor with identical native storage is not enough.
 The semantic `CType` still validates the
@@ -463,9 +464,9 @@ failed assignments restore registered values. Unregistered callback side
 effects and input position are not rolled back. The layout currently rejects
 retained generic/dynamic properties, selected compatibility field profiles,
 borrowed document traversal services and unsupported ownership-bearing
-properties rather than dropping them silently. Embedded reflected objects,
-object references, resource indices, associative containers, fixed arrays and
-variants are not supported by this binder yet. Portable layout declarations,
+properties rather than dropping them silently. Explicit inline object bodies
+and vectors are supported below; object references, resource indices,
+associative containers, fixed arrays and variants are not supported yet. Portable layout declarations,
 implicit nested selection and graph/tree integration remain separate work.
 A compiled structural plan reports `directOnly()` and rejects unsupported
 configuration, graph/tree/forest or permissive recovery operations before I/O.
@@ -607,3 +608,118 @@ The actual published program is built as `lo6rs_doc_reflected_compound_layout`.
 This is a deliberately simple independent example, not a definition of a
 canonical LO6RS image class or a promise of compatibility with any legacy
 image file. The class's ordinary Text and Wire modes remain unchanged.
+
+## Embed a reflected class body inside another layout
+
+Use `object_type<T>()` for an ordinary by-value reflected property and
+`sequence_type<T>(object_type<T>())` for a vector of these values. A custom
+record body is not a complete document: it contributes only its ordered
+fields, without an additional class marker, string/class dictionary,
+identity table or asset-read transaction.
+
+- `child.asValue<T>()` snapshots a known exact native class's complete body
+  as a composed value for a native ordered layout.
+- `parent.inlineObject<T>(name, child)` binds one authoritative inline
+  object property to that body.
+- `parent.inlineObjects<T>(name, boundary, child)` binds a vector of the
+  exact class to an existing counted or marker-delimited collection codec.
+  The optional second template argument selects a supported allocator.
+- `registry.selectInlineLayout(prototype, mode)` resolves application
+  overrides before the class's virtual selector and returns an owning
+  structural snapshot. It rejects ordinary complete document plans and
+  wrong-class selections. Prepare from a known prototype independent of
+  unread fields; there is no automatic per-instance policy discovery.
+
+The enclosing layout owns ordering, the shared byte budget and publication.
+Each inline body consumes one depth level. Its own complete binding and
+semantic checks still apply, and nested values are decoded in private
+staging objects. The parent publishes a whole native value through its
+registered property assignment; the child setters do not run on the
+original embedded object. The current implementation conservatively checks
+both existing and newly assigned inline values for generic or dynamic
+metadata and class visibility before allowing replacement. It also checks
+nested layout invariants again after outer setters. A malformed later
+field does not publish an earlier child. Restoration uses the existing
+managed-setter contract: a setter must support restoring the old value
+without corrupting other restored state. Arbitrary side effects cannot be
+rolled back, and consumed input is not rewound.
+
+The following example selects an application-defined point representation,
+then reuses it for a whole line. The semantic line uses ordinary reflected
+objects, and the wire body contains just the four coordinates.
+
+<!-- lo6rs-example: reflected_inline_layout -->
+
+```cpp
+#include <lo6rs/serialization/modes.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CLocation : CObject {
+    std::int32_t m_x = 0, m_y = 0;
+    LO6RS_DECLARE_CLASS(CLocation, CObject);
+};
+LO6RS_BEGIN_CLASS(CLocation, "Location")
+LO6RS_PROPERTY(m_x, "X", integer_type<std::int32_t>(-100, 100));
+LO6RS_PROPERTY(m_y, "Y", integer_type<std::int32_t>(-100, 100));
+LO6RS_END_CLASS()
+
+struct CSegment : CObject {
+    CLocation m_start, m_end;
+    LO6RS_DECLARE_CLASS(CSegment, CObject);
+};
+LO6RS_BEGIN_CLASS(CSegment, "Segment")
+LO6RS_PROPERTY(m_start, "Start", object_type<CLocation>());
+LO6RS_PROPERTY(m_end, "End", object_type<CLocation>());
+LO6RS_END_CLASS()
+
+int main() {
+    auto coordinate = record_integer<std::int32_t>(
+        fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
+    CReflectedRecordLayout location(CLocation::staticClassInfo());
+    location.value("m_y", coordinate).value("m_x", coordinate);
+    CSerializationRegistry application;
+    constexpr auto mode = DefaultSerializationTypes::WIRE;
+    application.registerClassMode(mode, location);
+    const CLocation prototype;
+    auto location_ptr = application.selectInlineLayout(prototype, mode);
+    CReflectedRecordLayout segment(CSegment::staticClassInfo());
+    segment.inlineObject<CLocation>("m_start", *location_ptr)
+           .inlineObject<CLocation>("m_end", *location_ptr);
+    application.registerClassMode(mode, segment);
+
+    CSegment source, restored;
+    source.m_start.m_x = -4;
+    source.m_start.m_y = 9;
+    source.m_end.m_x = 3;
+    source.m_end.m_y = 5;
+    const std::string golden("\x09\xfc\x05\x03", 4);
+    assert(source.serialize(mode, application) == golden);
+    std::istringstream input(golden + "!");
+    restored.deserialize(input, golden.size(), mode, application);
+    assert(restored.m_start.m_x == -4 && restored.m_start.m_y == 9 &&
+           restored.m_end.m_x == 3 && restored.m_end.m_y == 5 && input.get() == '!');
+    std::istringstream truncated(golden.substr(0, 3));
+    bool rejected_bool = false;
+    try {
+        restored.deserialize(truncated, golden.size(), mode, application);
+    } catch (const std::exception&) {
+        rejected_bool = true;
+    }
+    assert(rejected_bool && restored.m_start.m_x == -4 && restored.m_end.m_x == 3);
+}
+```
+
+The program above is registered as `lo6rs_doc_reflected_inline_layout`.
+This is the initial explicit byte-oriented nested structural path. It is not
+an automatic override of every object reached through an ordinary Text,
+Binary or Wire document. Those document readers/writers retain their current
+representations. Configured dictionary, lexical Text and graph traversal
+services, arbitrary polymorphic references, inline runtime-defined class
+storage, and other compound families are not yet supported by this path.
