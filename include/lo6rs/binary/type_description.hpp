@@ -6,7 +6,7 @@
 #include <lo6rs/detail/class_names.hpp>
 #include <lo6rs/lists.hpp>
 #include <lo6rs/cstring.hpp>
-#include <lo6rs/image.hpp>
+#include <lo6rs/deprecated/image.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/localization.hpp>
 

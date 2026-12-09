@@ -11,7 +11,7 @@
 #include <lo6rs/event.hpp>
 #include <lo6rs/runtime_class.hpp>
 #include <lo6rs/bitfield.hpp>
-#include <lo6rs/image.hpp>
+#include <lo6rs/deprecated/image.hpp>
 #include <lo6rs/geometry.hpp>
 #include <lo6rs/cstring.hpp>
 #include <lo6rs/graph.hpp>

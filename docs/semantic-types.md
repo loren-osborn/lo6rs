@@ -344,7 +344,7 @@ widgets are not yet implemented. No default encoding for preexisting types chang
 
 `<lo6rs/byte_buffer.hpp>` provides `CByteBuffer` (owned provider-backed bytes)
 and `byte_buffer_type()` independently of image policy. The compatibility
-header `<lo6rs/image.hpp>` continues to provide `CImage` (dimensions, named
+legacy header `<lo6rs/deprecated/image.hpp>` provides `CImage` (dimensions, named
 pixel format, packed pixel bytes and optional inline RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
 semantic descriptors; typed replacement participates in ordinary editor undo.
 
@@ -374,7 +374,7 @@ script value conversion registration works for these descriptors.
 ### Application-owned frame classes
 
 The image abstraction is being moved out of the core. `CByteBuffer` is a
-separate generic facility now; the existing `CImage` remains available during
+separate generic facility now; the deprecated `CImage` remains available during
 migration of its current consumers. A new application need not use it.
 
 This example uses only ordinary reflected properties and generic bulk storage.
@@ -455,6 +455,25 @@ provides physical composition independently of storage. See the
 for independent byte-buffer encodings, derived lengths and cross-property
 validation. Nested custom object layouts remain a migration prerequisite.
 Neither example promises legacy `CImage` file bytes.
+
+### Deprecated image implementation
+
+The former core `CImage`, `PixelFormat`, image codec and `image_type()` implementation
+now live together in [`include/lo6rs/deprecated/image.hpp`](../include/lo6rs/deprecated/image.hpp).
+It is a copyable header depending on the public generic byte-buffer facility.
+Consumers may vendor it, subject to the repository license, or include the deprecated
+path during migration. Do not include two definitions of the same types in one program.
+The old `<lo6rs/image.hpp>` path forwards to the deprecated implementation for now.
+The umbrella header and legacy Binary type-description resolver still expose it to
+preserve existing source and schema compatibility; moving the header does not yet
+remove those dependencies. New application images should use ordinary reflected
+properties and application-owned layouts as shown above. The generic
+`CByteBuffer` is not deprecated.
+
+Point, line, rectangle, polygon and color facilities are not deprecated by this change.
+Their planned implementation migration preserves their concepts and existing default
+representations.
+
 
 ## Native assignment
 

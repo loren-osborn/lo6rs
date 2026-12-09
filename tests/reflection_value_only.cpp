@@ -2,7 +2,7 @@
 #include <lo6rs/runtime_value.hpp>
 #include <lo6rs/reflection/array.hpp>
 #include <lo6rs/geometry.hpp>
-#include <lo6rs/image.hpp>
+#include <lo6rs/deprecated/image.hpp>
 #include <lo6rs/cstring.hpp>
 #include <lo6rs/static_enum.hpp>
 #include <lo6rs/bitfield.hpp>
