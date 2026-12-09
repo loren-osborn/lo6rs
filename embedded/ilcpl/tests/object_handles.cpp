@@ -79,6 +79,16 @@ int main() {
         auto handle = registry.share(shared_ptr);
         auto again = registry.share(shared_ptr);
         ILCPL_TEST_CHECK(handle.id() == again.id());
+        // The same address is not sufficient: independent ownership must reject
+        // without changing the original registry entry or its lifetime.
+        {
+            std::shared_ptr<CItem> unrelated_ptr(shared_ptr.get(), [](CItem*) {});
+            ILCPL_TEST_CHECK(!registry.share(unrelated_ptr));
+            ILCPL_TEST_CHECK(!registry.share(std::shared_ptr<const CItem>(unrelated_ptr)));
+            const auto retained_ptr = handle.getShared<CItem>();
+            ILCPL_TEST_CHECK(retained_ptr && !retained_ptr.owner_before(shared_ptr) &&
+                             !shared_ptr.owner_before(retained_ptr));
+        }
         ILCPL_TEST_CHECK(!registry.invalidate(handle));
         shared_ptr.reset();
         handle = {};

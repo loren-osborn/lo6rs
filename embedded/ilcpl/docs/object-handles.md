@@ -20,7 +20,11 @@ shared ownership control block; `borrow` leaves ownership with the application.
 exclusive registry entry.
 Repeated exposure of an identical address and exact native type within the
 same registry preserves identity, including const views. Conflicting ownership
-registrations are rejected. `alias` creates a dependent view with a retained anchor, without claiming
+registrations are rejected. For shared objects, two pointers with the same
+address and exact type must also share the same control block. Do not create
+a fresh `shared_ptr` from a registered raw pointer to expose it again; retain
+or copy the original owner (or recover it with `getShared`). A rejected
+registration does not replace the existing identity or owner. `alias` creates a dependent view with a retained anchor, without claiming
 separate ownership of a subobject. A stable subobject must remain valid while
 its anchor is alive; this is an explicit application promise, not automatic
 lifetime analysis. Dependent views are invalidated when a borrowed anchor is
