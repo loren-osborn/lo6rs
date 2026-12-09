@@ -145,6 +145,13 @@ public:
             (!m_configuration.m_values.m_roles[0] ||
              m_configuration.m_values.m_roles[0] == quoted_string());
     }
+    /// Metadata mechanisms supplied by this grammar, not a graph-wide promise.
+    CObjectMetadataCoverage metadataCoverage(const CContext& = {}) const noexcept {
+        return CObjectMetadataCoverage::reflectedFields(
+            m_bOpaqueCompatible && m_pGrammar->m_pReadGeneric && m_pGrammar->m_pWriteGeneric
+                ? RetainedDataCoverage::COMPATIBLE_PROVENANCE
+                : RetainedDataCoverage::NONE);
+    }
     const CStreamConfiguration& configuration() const noexcept {
         return m_configuration;
     }

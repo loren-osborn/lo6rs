@@ -80,6 +80,13 @@ public:
     CDocumentConfiguration configuration() const {
         return withDocument([](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; });
     }
+    /// Query the selected body mechanism, not the requested mode ID. Child
+    /// bodies and existing provenance checks remain authoritative at execution.
+    CObjectMetadataCoverage metadataCoverage(const CContext& c = {}) const {
+        if (const auto* record_ptr = std::get_if<RecordPlan>(&m_plan))
+            return (*record_ptr)->metadataCoverage();
+        return withDocument([&](const auto& p) { return p.metadataCoverage(c); });
+    }
     /// Structural reader-knowledge analysis; legacy Text/Wire are not modeled yet.
     std::optional<CKnowledgePlan> readerKnowledge() const {
         if (const auto* binary_ptr = std::get_if<CCompiledBinaryFormat>(&m_plan))

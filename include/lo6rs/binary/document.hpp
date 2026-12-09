@@ -220,6 +220,14 @@ public:
     CKnowledgePlan readerKnowledge() const {
         return binary_detail::reader_knowledge(m_configuration, m_layout);
     }
+    /// Dynamic entries use tagged values; opaque replay is conditional on the
+    /// supported recovery profile and operation environment.
+    CObjectMetadataCoverage metadataCoverage(const CContext& c = {}) const {
+        return CObjectMetadataCoverage::reflectedFields(
+            binary_detail::supports_recovery(m_configuration, c)
+                ? RetainedDataCoverage::COMPATIBLE_PROVENANCE
+                : RetainedDataCoverage::NONE);
+    }
     const CBinaryConfiguration& configuration() const noexcept {
         return m_configuration;
     }

@@ -5,6 +5,7 @@
 #include <lo6rs/detail/property_snapshot.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/record_binding.hpp>
+#include <lo6rs/serialization/metadata_coverage.hpp>
 #include <lo6rs/stream/record_layout.hpp>
 
 namespace lo6rs::serialization {
@@ -158,8 +159,7 @@ private:
             throw CError("reflected record class mismatch");
         if (!c.classVisible(*m_pClass) || c.selectedProfile(*m_pClass))
             throw CError("reflected record requires its authoritative class without a field profile");
-        if (object.genericData() || !object.dynamicProperties().empty())
-            throw CError("reflected record cannot preserve generic or dynamic properties");
+        metadataCoverage().requireSupported(object);
         if (c.hasTraversalServices() || c.hasIdentityBindings() || c.m_observeObjectLayout ||
             c.m_pBinaryDocument || c.m_pStreamValues || c.m_pStreamCollections ||
             c.m_pStreamGraphEnvelope || c.m_pStreamTextSyntax)
@@ -211,6 +211,10 @@ public:
         m_properties.reserve(cls.properties().size());
     }
     const CClassInfo& targetClass() const noexcept { return *m_pClass; }
+    /// Fixed field bindings have no open-ended metadata section.
+    constexpr CObjectMetadataCoverage metadataCoverage() const noexcept {
+        return CObjectMetadataCoverage::fixedFields();
+    }
     /// Frame the physical fields as a fixed-cardinality sequence in F.
     /// Use checkValues() for non-serialized semantic invariants.
     template <class F> CReflectedRecordLayout& sequenceFields() {

@@ -2,6 +2,7 @@
 #include <lo6rs/reflection/array.hpp>
 #include <lo6rs/reflection/scalar_types.hpp>
 #include <lo6rs/reflection/sequence.hpp>
+#include <lo6rs/serialization/metadata_coverage.hpp>
 
 namespace lo6rs {
 template <class T>
@@ -85,8 +86,9 @@ class CComponentsType final
     std::optional<D> m_default;
     static void requireComponentStorage(const D& value) {
         if constexpr (std::derived_from<D, CObject>) {
-            if (value.genericData() || !value.dynamicProperties().empty() || value.definitionObject())
-                throw serialization::CError("legacy component value cannot preserve object metadata");
+            serialization::CObjectMetadataCoverage::fixedFields().requireSupported(value);
+            if (value.definitionObject())
+                throw serialization::CError("legacy component value is inspection-only");
         } else
             (void)value;
     }

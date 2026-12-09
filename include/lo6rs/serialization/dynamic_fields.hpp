@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/serialization/metadata_coverage.hpp>
 
 namespace lo6rs::serialization::detail {
 inline void write_dynamic_section(std::ostream& out, const CObject& object, const CFormat& f,
