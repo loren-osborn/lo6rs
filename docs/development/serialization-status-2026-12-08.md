@@ -172,3 +172,14 @@ strict Clang/GCC ordinary and no-runtime variants pass. No production C++
 behavior, coverage instrumentation or warning policy changed. The current
 [source cohesion inventory](source-cohesion-review-2026-12-08.md) prepares
 phase 6, but documentation phase 5 remains active.
+
+### Second clarity tranche
+
+`afa2499` adds a compiled [physical profile guide](../physical-profile-guide.md)
+and clearer boundaries between encodings, named modes, asset compatibility,
+portable schemas and unknown recovery. `5f4e041` extracts the existing
+Text/Wire execution from the common facade without altering definitions or
+legacy includes. Strict Clang passes seven selected suites; strict GCC and a
+separate installed-package Clang consumer pass the new example. Phase 5
+remains active with the first bounded source-cohesion extraction complete.
+Pinned reference generation is required because source locations moved.

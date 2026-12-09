@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-clarity-first-tranche-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-clarity-second-tranche-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -29,6 +29,20 @@ the [current cohesion inventory](source-cohesion-review-2026-12-08.md). Keep
 real application acceptance separate; do not claim completion of either
 clarity phase on the basis of this first increment. No further coverage
 instrumentation work is authorized at this point.
+
+### Second clarity tranche
+
+`afa2499` adds the [physical profile guide](../physical-profile-guide.md), a
+compiled bootstrap/preparation example with exact 24-bit integer bytes,
+immutable-plan, invalid-width, overflow and rollback checks. It distinguishes
+physical configuration, asset compatibility, schema installation and native
+invocation. `5f4e041` separates the existing Text/Wire execution into
+`stream/document.hpp`, keeping the public `configured_stream.hpp` facade and
+all implementation definitions unchanged. First-include probes cover both
+headers. The renewed clarity review remains active; next review the
+physical-profile definition/registry boundary and remaining public guides.
+Do not claim a narrower dependency graph or completed phase 6. See the
+[current source review](source-cohesion-review-2026-12-08.md).
 
 ## Working procedure
 

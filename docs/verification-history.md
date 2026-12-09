@@ -4167,3 +4167,21 @@ conflicting control-block rejection in ILCPL; strict Clang 17 and GCC 14.2
 ordinary and disabled-RTTI/exception variants all pass. No production code
 or coverage machinery changed. No full CI, optional SDK, sanitizer or fresh
 pinned formatter/Doxygen claim.
+
+### Second clarity tranche — December 8, 2026
+
+`afa2499`: physical-profile documentation and compiled standalone example;
+strict Clang 17 baseline profile/stream/example tests pass 3/3 (0.09 s).
+The initial example link failed without the required provider macros; these
+were added before commit. `5f4e041` moves the Text/Wire definitions to
+`stream/document.hpp`; both implementation blocks are byte-identical to the
+preceding header. Strict Clang 17 Debug passes stream profiles, physical
+profiles, registry, dispatch and three compiled documentation examples
+(7/7, 0.24 s) after extraction; both header probes compile. The exact new
+example also passes strict GCC 14.2 and a standalone strict Clang consumer
+using the installed `find_package(lo6rs)` target. Naming (12), style sync
+(5), reference check (10), both committed reference snapshots and changed
+relative link paths pass. The snapshots are not regenerated: pinned Doxygen
+1.18.0 and clang-format 23.1.1 are unavailable locally. Regenerate the
+reference to update moved declaration source paths before external CI. No
+full compiler/SDK matrix, sanitizer, or new coverage claim.
