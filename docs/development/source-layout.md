@@ -113,7 +113,9 @@ the legacy lightweight native geometry and array descriptors. Reflected points
 are in `point.hpp`; reflected lines and rectangles compose them in
 `reflected_geometry.hpp`, and reflected vertex lists in `polygon.hpp`.
 `legacy_geometry.hpp` supplies explicit historical field projections through
-existing compatibility profiles; see [legacy geometry](../legacy-geometry.md). See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
+existing compatibility profiles and the transitional indexed polygon view.
+`reflection/type.hpp` defines the replacement guard composed by concrete
+value collection descriptors; see [legacy geometry](../legacy-geometry.md). See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
 [reflected color guide](../semantic-types.md#reflected-color-and-application-defined-representations).
 
 ## Composed Binary documents

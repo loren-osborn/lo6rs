@@ -11,7 +11,59 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: frozen legacy geometry acceptance (December 9)
+## Latest checkpoint: ALife geometry migration and collection replacement (December 9)
+
+The prior working environment was reset before the final bundle was delivered.
+Recovered the complete `4eda1436` checkpoint from the file library and rebuilt
+its interrupted increment. The reconstructed commits have new identities;
+all existing history at the recovered checkpoint is preserved.
+
+- `34f748e1`: regenerate and freeze 36 actual pre-migration ALife documents
+  from `4eda1436648a975bd18b4626b43ce8748ad9b043` (two identical generator runs,
+  SHA-256, three classes, four formats, direct/tree/graph).
+- `f8236ab2`: `legacy_polygon_type()` exposes the old indexed schema and
+  bounds while storing an ordinary reflected `CPolygon<T>`.
+- `27a3d1bb`: migrate `CFertilityZone` and `CTerrainPreview` polygon storage;
+  existing model contract and all frozen direct/tree/graph documents pass.
+- `01baf154`: add explicit `legacy_geometry` profiles to fertility, preview,
+  ecological classes; exact-byte reconstruction and existing indexed editor
+  operations, insertion, undo and distinct coordinate bounds pass.
+- `998030f6`: `CType::requireReadReplacement()` composes through native and
+  LO6RS value collections; reject replacing metadata-bearing legacy values,
+  including empty incoming optionals, without confusing metadata refusal
+  with ordinary validation of old coordinates. Red test reproduced the
+  original silent replacement; Clang and GCC focused suites pass.
+
+The existing default saved bytes and indexed editor presentation remain.
+Actual polygon storage is reflected, but the default property descriptors
+are still transitional. Historical compatibility is explicit and portable
+through existing descriptor/profile mechanisms; no implicit fallback or
+new format promotion. See [legacy geometry](../legacy-geometry.md).
+
+Fresh qualification in the recovered workspace: strict Clang 17 selected
+CTest 15/15 (0.47 s), including full configured Binary regression, native ALife
+model and simulation contracts, native and LO6RS collections, editor,
+compatibility, nested Text and two compiled examples. Strict GCC 14.2 focused
+legacy geometry suite passed. All four changed ALife CLI/scenario/test source
+files passed strict syntax checks. Naming/style/reference tooling 27/27,
+public type-name audit, independent header probes and both historical fixture
+SHA-256 manifests (63 files) passed. Debug is `-O0 -g0`, with warnings and
+assertions unchanged. Full external CI, the complete ALife CLI acceptance
+suite, sanitizers, optional SDKs, installed-package qualification and pinned
+clang-format/Doxygen remain outstanding. The original interrupted build logs
+and unexported commit identities were not recovered; these are newly run tests.
+
+Next prioritize separating modern semantic constraints from indexed editor
+presentation and historical physical field descriptors. Migrate canonical
+ALife property descriptors only after bounds, undo, scripting and historical
+profile acceptance are demonstrated. Complete nested packed Binary/Wire
+integration without breaking dictionary schema or identity services; do not
+insert independent document envelopes or silently change existing defaults.
+Then retire transitional geometry views, extract the deprecated image example,
+and qualify an explicit supplementary metadata carrier and portable declarations.
+Keep the separate reader and numerical coverage machinery out of scope.
+
+## Previous checkpoint: frozen legacy geometry acceptance (December 9)
 
 From `a8a1dbaf` through `e6700ee0`, add a reusable explicit historical field
 projection (`legacy_geometry_field()`) for all five modern reflected geometry

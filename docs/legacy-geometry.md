@@ -133,3 +133,49 @@ optional and collection reconstruction, constraints, truncated inputs,
 wrong profile selection, unsupported metadata and explicit modern-format
 upgrades. These are synthetic historical LO6RS fixtures, not original game
 asset files or qualification of every historical title/format.
+
+## Actual consumer migration: ALife
+
+ALife's fertility-zone vertices and terrain-preview boundary now store
+`CPolygon<int>` with `CVariableList<CPoint<int>>` vertices. Persisted colors
+and the optional ecological waypoint already use reflected values. The
+transitional `legacy_polygon_type()` view retains the historical sequence
+schema, indexed editor paths, and coordinate bounds (0–63 for fertility zones,
+0–64 for preview boundaries). The lightweight native point used by containment
+queries is unchanged. The polygon view is not the eventual ordinary reflected
+property descriptor.
+
+The three application classes also provide an explicitly selectable
+`legacy_geometry` compatibility profile using historical field descriptors.
+For example:
+
+```cpp
+CContext historical;
+historical.select(CFertilityZone::staticClassInfo(), "legacy_geometry");
+historical.select(CTerrainPreview::staticClassInfo(), "legacy_geometry");
+historical.select(CEcologicalCreature::staticClassInfo(), "legacy_geometry");
+```
+
+The independent ALife model contract reads the 36 frozen
+[pre-migration ALife fixtures](../tests/fixtures/alife-geometry/README.md)
+through the existing default document representation and explicit profiles.
+It checks exact bytes, geometry and resource values, truncation, indexed
+edits and undo. The fixture producer uses the historical revision, not the
+migrated implementation.
+
+## Replacement preservation for legacy collection elements
+
+`CType::requireReadReplacement()` checks initialized storage before a read
+replaces contents. Legacy component and polygon views reject unrepresentable
+metadata; array, sequence, optional, variant, associative, positional-list and
+map descriptors propagate that check to contained values. Thus even reading
+an empty collection cannot bypass a legacy element's metadata refusal.
+This check is separate from ordinary value validation: a read may correct an
+out-of-range old coordinate. Ordinary descriptors default to no special
+replacement restriction; this is not universal recursive object or reference
+preservation. Custom adapters still express their own constraints.
+
+The remaining consumer migration is to separate property-specific semantic
+constraints and editor presentation from the historical views, then switch
+to ordinary reflected descriptors where qualified. This does not promote a
+new default document format or complete automatic nested Binary/Wire dispatch.

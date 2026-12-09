@@ -4,6 +4,33 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## ALife geometry migration and collection replacement (2026-12-09)
+
+Recovered the last delivered `4eda1436` bundle after the interrupted working
+environment reset. The five reconstructed implementation commits through
+`998030f6` preserve all recovered history but have new hashes. Thirty-six
+pre-migration ALife documents were independently regenerated twice against
+`4eda1436` and frozen. Modern polygon storage through a historical indexed
+view and explicit `legacy_geometry` profiles reproduce all 36 documents.
+Independent editor tests retain coordinate bounds, insertion and undo.
+The new read-replacement guard composes through value collections to reject
+unsupported legacy metadata even on empty incoming values. The test failed
+before the fix and passed afterward; a valid replacement may still correct
+an old invalid coordinate. Existing default bytes remain unchanged.
+
+Fresh qualification in the recovered workspace: strict Clang 17 selected
+CTest 15/15 (0.47 s), including full configured Binary regression, native ALife
+model and simulation contracts, native and LO6RS collections, editor,
+compatibility, nested Text and two compiled examples. Strict GCC 14.2 focused
+legacy geometry suite passed. All four changed ALife CLI/scenario/test source
+files passed strict syntax checks. Naming/style/reference tooling 27/27,
+public type-name audit, independent header probes and both historical fixture
+SHA-256 manifests (63 files) passed. Debug is `-O0 -g0`, with warnings and
+assertions unchanged. Full external CI, the complete ALife CLI acceptance
+suite, sanitizers, optional SDKs, installed-package qualification and pinned
+clang-format/Doxygen remain outstanding. The original interrupted build logs
+and unexported commit identities were not recovered; these are newly run tests.
+
 ## Frozen legacy geometry acceptance (2026-12-09)
 
 From `a8a1dbaf` through `e6700ee0`, historical geometry compatibility is

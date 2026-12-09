@@ -681,9 +681,10 @@ Text/Binary/Wire documents use ordinary reflected traversal by default.
 Opt-in [native Text nested selection](named-serialization.md#opt-in-nested-text-document-bodies)
 selects the polygon body as well as its explicit vertex layouts.
 The legacy `polygon_type()` descriptor continues to describe native point
-vectors (including ALife's existing polygon properties and their coordinate
-bounds). It does not automatically dispatch to the new class. No existing
-property schema is changed by adding `CPolygon`.
+vectors. It does not automatically dispatch to the new class. ALife now uses
+reflected polygon storage through `legacy_polygon_type()`, a transitional view
+retaining its earlier physical schema, coordinate bounds and indexed editing.
+See [legacy geometry](legacy-geometry.md#actual-consumer-migration-alife).
 
 ### Reflected color and application-defined representations
 

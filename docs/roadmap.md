@@ -191,9 +191,10 @@ The native `CPoint2<T>`, `CLine2<T>` and `CRect<T>` remain available. Initial
 `CVirtualList` unification and the initial `CVirtualMap`/`CMap` hierarchy are
 implemented. `CPolygon<T>` is now a reflected object containing
 `CVariableList<CPoint<T>>`, with old compact default bodies and independent
-registry-selected vertex representations. Existing native polygon properties
-remain unchanged. Native Text nested class selection is now implemented as an
-opt-in policy. Prioritize qualification and remaining Binary/Wire selection
+registry-selected vertex representations. ALife's persisted polygons now use
+reflected storage through a transitional indexed view, retaining existing
+property constraints and default bytes. Native Text nested class selection
+is now implemented as an opt-in policy. Prioritize qualification and remaining Binary/Wire selection
 with preserved dictionary, identity and lexical services before bridge
 retirement. No claim of complete automatic nested selection or completed
 image extraction. The separate reader application stays out of scope.
@@ -207,9 +208,12 @@ through explicitly selected historical field profiles without using the old
 point/color bridge as their native CType. The separate structural-body tests
 use generic record layouts with property-local bounds. Dynamic and retained
 child metadata cannot silently disappear on legacy write/replacement. Keep
-native descriptors for compatibility, qualify actual ALife property
-constraints and migration, and continue Binary/Wire nested integration. The
-historical field adapter is not automatic nested class dispatch; no claim of
+native descriptors for compatibility. ALife polygon storage migration and
+explicit historical profiles use 36 additional frozen complete-document
+fixtures. Separate modern semantic constraints and editor presentation from
+the legacy views before retiring them. Propagate legacy metadata refusal
+through replacement of value collections. Continue Binary/Wire nested
+integration. The historical field adapter is not automatic nested class dispatch; no claim of
 arbitrary historical asset formats or completed bridge retirement.
 
 **Owner preservation requirement, December 9:** determine whether the selected

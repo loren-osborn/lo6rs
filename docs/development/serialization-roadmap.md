@@ -37,13 +37,18 @@ automatic nested class policy. ALife's optional waypoint uses
 the legacy point property bridge. The unified `CVirtualList` hierarchy and `CVirtualMap`/`CMap` are implemented.
 The initial ordered map wrapper delegates to native associative descriptors.
 `CPolygon<T>` uses `CVariableList<CPoint<T>>`; a complete native Text list body
-supports optional metadata. Existing native polygon properties are unchanged.
+supports optional metadata. ALife now stores reflected polygons with a
+transitional indexed descriptor retaining historical bytes and bounds.
 The owner requested historical geometry acceptance as a compatibility test.
 The [legacy geometry suite](../legacy-geometry.md) now reads 27 frozen
 pre-migration fixtures: complete documents via explicit field projections,
 and individual bodies via generic layouts. Preserve this gate while qualifying
 actual consumer property constraints, remaining Binary/Wire selection and
-bridge removal. Preserve all current identity and configured services.
+bridge removal. The additional ALife model fixtures cover the actual storage
+migration and explicit historical profiles; modern constraints and indexed
+presentation must still be independent of legacy views. The replacement
+check propagates legacy metadata refusal through initialized value collections.
+Preserve all current identity and configured services.
 
 The owner clarified the specialized Text syntax and class identification:
 compose punctuation-delimited fields and optional `tag(value)` dynamic
