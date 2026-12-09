@@ -4229,3 +4229,30 @@ coverage machinery or warning policy change intended. Pinned clang-format
 23.1.1 and Doxygen 1.18.0 unavailable; regenerate reference for moved/new
 source declarations and run formatting before external CI. Full CI, optional
 SDKs and sanitizer qualification remain outstanding.
+
+### Fifth clarity tranche — December 8, 2026
+
+`7dcc19f`: prepared-call reference/void/error characterization and existing
+native function tests pass strict Clang 17 Debug before extraction (4/4,
+0.01 s), including real disabled-RTTI/exception variants. `3539dcc`: the
+prepared execution functions and common native call machinery move unchanged
+into `prepared_call.hpp` and `native_call.hpp`, retaining the original
+`native_function.hpp` include. All 38 standalone strict Clang non-SDK,
+non-build-contract invocations pass (4.08 s, including the Python Doxygen
+Markdown tooling test). Eight selected strict GCC 14.2 invocations pass
+(0.02 s): prepared calls, native functions, native objects and native
+ownership, each in normal and disabled-runtime configurations. The exact
+new guide example and independent/repeated shared call header probe build
+and execute on both compilers with RTTI and exceptions disabled. The new
+headers install normally; independent GCC `find_package(ilcpl)` consumer
+passes both programs (2/2, 0.01 s). Parent strict Clang methods, runtime
+dispatch and generated bridges pass (3/3, 0.02 s), including their associated
+header builds. `31108aa` explains invocation selection, error semantics and
+adapter lifetimes. Naming tests (12), style sync (5), reference checks (10),
+both committed reference snapshots and touched Markdown file links pass.
+GCC emitted its existing informational long-double ABI note. No coverage
+machinery, serialization behavior, ABI or warning policy change intended.
+Pinned clang-format 23.1.1 and Doxygen 1.18.0 are unavailable; regenerate
+both API references and format before external CI. Full external CI,
+optional SDKs, sanitizer and nested standalone build contracts not qualified
+in this tranche.

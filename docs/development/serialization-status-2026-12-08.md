@@ -204,3 +204,13 @@ selection guide. Two baseline and four selected post-change strict Clang
 suites pass. Both compilers accept the new narrow header with `CObject`
 incomplete; the standalone installed-package GCC consumer passes. Clarity remains active; no format behavior or coverage rules
 changed. See [current cohesion review](source-cohesion-review-2026-12-08.md).
+
+### Fifth clarity tranche
+
+Prepared adapter invocation, common native call machinery and free-function
+registration have separate headers in ILCPL (`3539dcc`). Characterization
+and native regression tests pass, including real RTTI/exception-disabled
+variants; `31108aa` improves invocation guide navigation and ownership/error
+contracts. No native call behavior or serialization policy change is intended.
+Both clarity phases remain open, and numerical branch work remains deferred.
+See the [current cohesion review](source-cohesion-review-2026-12-08.md).

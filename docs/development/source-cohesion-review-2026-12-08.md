@@ -2,7 +2,7 @@
 
 Inventory at `44b45ca`, December 8, 2026. The previous [cohesion review](source-cohesion-review.md) remains historical evidence.
 The original inventory prepares phase 6; phase 5 (documentation) is still active.
-The dispositions below record three bounded extractions after the inventory.
+The dispositions below record four bounded extractions after the inventory.
 Counts and the historical queue below retain their original baseline. File length is a review signal, not a target or a reason
 to split a cohesive abstraction. Preserve public header paths, macro names,
 serialized names, ABI expectations, exception/RTTI contracts, standalone
@@ -81,6 +81,23 @@ characterization test compares embedded class record bytes against the
 standalone stored dictionary codec, including inherited and nested types;
 it passed before and after the extraction. Further dictionary splitting
 should follow the logical reconciliation boundary, not a line count.
+
+## Fourth extraction after the inventory
+
+ILCPL's 560-line `native_function.hpp` now consists of a 114-line free-function
+registration header, a 431-line `native_call.hpp` containing shared invocation
+results, direct-value assessment, typed argument preparation and return
+ownership, and a 36-line `prepared_call.hpp` containing the typed call seam.
+The last header requires only standard C++ headers: application holders need
+not use neutral boundary values, registries or signatures. The original header
+continues to expose the same definitions and transitive interfaces. Namespace,
+public class layouts and call semantics are unchanged; moved definitions are
+identical. The shared machinery remains together for now because free and
+member invocation, construction and native ownership use the same contracts.
+Characterization tests verify native mutable and const reference results,
+void and zero-argument calls, runtime member selection and propagation of
+native exceptions to the adapter, with real disabled-runtime variants.
+See the [native function guide](../../embedded/ilcpl/docs/native-functions.md).
 
 ## Files exceeding 200 lines
 

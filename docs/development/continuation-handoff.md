@@ -78,6 +78,26 @@ then inspect logical class reconciliation, document sessions, runtime schema
 or ILCPL native invocation internals. Keep application-specific reader work
 separate. Both clarity phases remain open.
 
+### Fifth clarity tranche
+
+`7dcc19f` characterizes the typed prepared invocation seam before moving it.
+`3539dcc` extracts `ilcpl/prepared_call.hpp` (36 lines, standard headers only)
+and `ilcpl/native_call.hpp` (431 lines, shared conversion, preparation and
+ownership machinery), leaving free-function registration in the original
+114-line `native_function.hpp`. All moved definitions remain unchanged;
+old includes and namespaces are preserved. `31108aa` clarifies signature-only,
+neutral, overload, object and adapter call paths, including the difference
+between pre-call rejection and failure after native side effects. Exact guide
+example and independent header probes pass Clang and GCC 14.2, including a
+separate installed ILCPL consumer. Standalone strict Clang passes all 38
+registered non-SDK/non-build-contract invocations; selected GCC passes eight
+normal and no-runtime variants. Parent strict Clang methods, runtime dispatch
+and generated bridges also pass (3/3). Numerical coverage work remains deferred.
+Next finish the remaining reference/navigation review, then prioritize Binary
+operation sessions or logical class reconciliation and the larger source
+cohesion candidates. Do not expand the independent native binding architecture
+without a concrete requirement; do not import separate reader work.
+
 ## Working procedure
 
 Keep each increment small and independently green. Read targeted files only;
