@@ -73,14 +73,26 @@ int main() {
         color.addDynamicProperty("Label", "text", std::string("Sunset"));
         for (unsigned int mode : {Mode::TEXT, Mode::BINARY, Mode::WIRE}) {
             auto plan_ptr = registry.select(color, mode);
-            check(plan_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
-            rejects([&] { (void)color.serialize(mode, registry); });
-            check_label(color);
-            // Reading a compact body into an existing decorated value must not erase it.
             const auto bytes = CColor(9, 8, 7, 6).serialize(mode);
-            std::istringstream input(bytes + "!");
-            rejects([&] { color.deserialize(input, bytes.size(), mode, registry); });
-            check(input.tellg() == 0 && color == CColor(1, 2, 3, 4));
+            if (mode == Mode::TEXT) {
+                check(plan_ptr->metadataCoverage().m_dynamicProperties ==
+                      DynamicPropertyCoverage::TAGGED_VOCABULARY);
+                auto decorated = color.serialize(mode, registry);
+                CColor target;
+                std::istringstream input(decorated + "!");
+                target.deserialize(input, decorated.size(), mode, registry);
+                check(target == color && input.get() == '!');
+                check_label(target);
+                std::istringstream absent(bytes + "!");
+                target.deserialize(absent, bytes.size(), mode, registry);
+                check(target == CColor(9, 8, 7, 6) && target.dynamicProperties().empty() && absent.get() == '!');
+            } else {
+                check(plan_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
+                rejects([&] { (void)color.serialize(mode, registry); });
+                std::istringstream input(bytes + "!");
+                rejects([&] { color.deserialize(input, bytes.size(), mode, registry); });
+                check(input.tellg() == 0 && color == CColor(1, 2, 3, 4));
+            }
             check_label(color);
             // Explicit ordinary reflection, not fallback, preserves the extra information.
             registry.registerClassMode(mode, CColor::staticClassInfo());

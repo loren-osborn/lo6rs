@@ -241,7 +241,12 @@ static void reflected_point() {
     configure_dynamic_properties({{"text", string_type()}});
     restored.addDynamicProperty("Label", "text", std::string("Waypoint"));
     LO6RS_TEST_THROWS(restored.serialize(Mode::WIRE, registry));
-    LO6RS_TEST_THROWS(restored.serialize(Mode::TEXT));
+    const auto text = restored.serialize(Mode::TEXT);
+    Point text_point;
+    std::istringstream text_in(text + "!");
+    text_point.deserialize(text_in, text.size(), Mode::TEXT);
+    LO6RS_TEST_CHECK(text_point == point && text_in.get() == '!' &&
+        text_point.dynamicProperty("Label").m_value.get<std::string>() == "Waypoint");
     std::ostringstream untouched;
     LO6RS_TEST_THROWS(bridge_ptr->write(untouched, &restored, format<CWire>(), {}));
     LO6RS_TEST_CHECK(untouched.str().empty());
@@ -309,6 +314,36 @@ static void reflected_point_pairs() {
     LO6RS_TEST_THROWS(restored.deserialize(compact, alternate.size(), Mode::WIRE, registry));
     LO6RS_TEST_CHECK(compact.tellg() == 0 && restored == line);
     LO6RS_TEST_CHECK(restored.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start");
+    restored.addDynamicProperty("Description", "text", std::string("Entrance"));
+    const auto text = restored.serialize(Mode::TEXT);
+    const std::string golden = "[\n    [\n        -3;\n        4;\n    ] + {\n"
+        "        \"Label\" = \"text\" \"Start\";\n    };\n    [\n        1;\n        -2;\n    ];\n] + {\n"
+        "    \"Description\" = \"text\" \"Entrance\";\n}";
+    LO6RS_TEST_CHECK(text == golden);
+    CLine<T> text_line;
+    std::istringstream text_in(text + "!");
+    text_line.deserialize(text_in, text.size(), Mode::TEXT);
+    LO6RS_TEST_CHECK(text_line == line && text_in.get() == '!' &&
+        text_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
+        text_line.dynamicProperty("Description").m_value.get<std::string>() == "Entrance");
+    for (std::size_t n = 0; n < text.size(); ++n) {
+        std::istringstream truncated(text.substr(0, n));
+        LO6RS_TEST_THROWS(text_line.deserialize(truncated, text.size(), Mode::TEXT));
+        LO6RS_TEST_CHECK(text_line == line &&
+            text_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
+            text_line.dynamicProperty("Description").m_value.get<std::string>() == "Entrance");
+    }
+    CRectangle<T> decorated_rect = rect;
+    decorated_rect.m_second.addDynamicProperty("Label", "text", std::string("Corner"));
+    auto rect_text = decorated_rect.serialize(Mode::TEXT);
+    CRectangle<T> rect_target;
+    std::istringstream rect_in(rect_text);
+    rect_target.deserialize(rect_in, rect_text.size(), Mode::TEXT);
+    LO6RS_TEST_CHECK(rect_target == rect &&
+        rect_target.m_second.dynamicProperty("Label").m_value.get<std::string>() == "Corner");
+    LO6RS_TEST_THROWS(decorated_rect.serialize(Mode::BINARY));
+    LO6RS_TEST_THROWS(decorated_rect.serialize(Mode::WIRE));
+    restored.eraseDynamicProperty("Description");
     // No implicit promotion from a selected point document to an inline body.
     registry.removeClassMode(Mode::WIRE, Point::staticClassInfo());
     registry.registerClassMode(Mode::WIRE, Point::staticClassInfo());

@@ -74,6 +74,8 @@ serialization::CSerializationRegistry::Plan point_default_plan() {
         CReflectedRecordLayout layout(CPoint<T>::staticClassInfo());
         auto coordinate = record_scalar<T, F>();
         layout.sequenceFields<F>().value("m_x", coordinate).value("m_y", coordinate);
+        if constexpr (std::same_as<F, CText>)
+            layout.textDynamicExtension();
         return memory::make_shared<const CCompiledDocumentFormat>(layout);
     }();
     return plan_ptr;

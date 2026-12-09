@@ -49,6 +49,8 @@ template <class F> serialization::CSerializationRegistry::Plan color_default_pla
         auto channel = record_scalar<std::uint8_t, F>();
         layout.sequenceFields<F>().value("m_r", channel).value("m_g", channel)
             .value("m_b", channel).value("m_a", channel);
+        if constexpr (std::same_as<F, CText>)
+            layout.textDynamicExtension();
         return memory::make_shared<const CCompiledDocumentFormat>(layout);
     }();
     return plan_ptr;
