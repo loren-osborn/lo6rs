@@ -214,3 +214,17 @@ variants; `31108aa` improves invocation guide navigation and ownership/error
 contracts. No native call behavior or serialization policy change is intended.
 Both clarity phases remain open, and numerical branch work remains deferred.
 See the [current cohesion review](source-cohesion-review-2026-12-08.md).
+
+### Sixth clarity tranche
+
+Binary reader knowledge is now an independent configuration/section-plan
+algorithm, not part of reconstruction traversal. The existing public method
+forwards to it; the actual document/session ownership contract is unchanged.
+New characterization verifies provider-free static analysis, logical section
+dependencies and reusing the same profile and caller context after failure.
+The compiled Binary guide distinguishes knowledge analysis, actual inspection
+and reconstruction. Two baseline and four rebuilt strict Clang suites pass;
+the exact guide example passes Clang CTest, GCC 14.2 and an installed Clang
+consumer. Both independent header probes pass. Both clarity phases remain
+active; numerical coverage remains deferred. See the [current cohesion
+review](source-cohesion-review-2026-12-08.md).

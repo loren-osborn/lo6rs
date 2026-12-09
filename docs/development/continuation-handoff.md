@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-clarity-fourth-tranche-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-clarity-sixth-tranche-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -97,6 +97,33 @@ Next finish the remaining reference/navigation review, then prioritize Binary
 operation sessions or logical class reconciliation and the larger source
 cohesion candidates. Do not expand the independent native binding architecture
 without a concrete requirement; do not import separate reader work.
+
+### Sixth clarity tranche
+
+`0ad78e7` characterizes Binary knowledge planning without I/O or provider
+invocation, logical prerequisites despite physical section reordering, and
+reusing an unmodified caller context and prepared profile after failure.
+Both baseline strict Clang suites pass. `890ad0c` extracts the static
+knowledge algorithm to `binary/reader_knowledge.hpp` (93 lines), leaving the
+public document facade and transaction/session lifetime boundary intact
+(630 to 551 lines). The algorithm is unchanged except for indentation and
+explicit configuration/layout parameters. Both compilers accept independent
+and repeated inclusion with `CObject` incomplete. `89b5145` adds a compiled
+[Binary knowledge example](../configured-binary.md#what-does-the-reader-need-to-know)
+and reference navigation. The four rebuilt strict Clang Binary/knowledge
+suites pass (0.15 s); the exact example passes CTest, strict GCC 14.2 and
+an independently installed Clang package consumer. The initial CTest link
+failure was corrected by including the standalone allocator and metadata
+providers in the published example. No coverage, warning or persisted-byte
+policy change. Fresh pinned formatting/reference generation, full external
+CI, optional SDKs and sanitizers remain unqualified.
+
+Next: review Text runtime schema framing and logical class reconciliation
+for bounded cohesion improvements, then return to substantive integration
+(property-specific physical bindings, generalized mixed bit/byte execution,
+nested selection and external knowledge). Do not require a fixed file size
+or indefinitely postpone functional work. Keep the separate application
+reader project and deferred coverage machinery out of scope.
 
 ## Working procedure
 

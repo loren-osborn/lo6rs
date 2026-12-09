@@ -2,7 +2,7 @@
 
 Inventory at `44b45ca`, December 8, 2026. The previous [cohesion review](source-cohesion-review.md) remains historical evidence.
 The original inventory prepares phase 6; phase 5 (documentation) is still active.
-The dispositions below record four bounded extractions after the inventory.
+The dispositions below record five bounded extractions after the inventory.
 Counts and the historical queue below retain their original baseline. File length is a review signal, not a target or a reason
 to split a cohesive abstraction. Preserve public header paths, macro names,
 serialized names, ABI expectations, exception/RTTI contracts, standalone
@@ -98,6 +98,28 @@ Characterization tests verify native mutable and const reference results,
 void and zero-argument calls, runtime member selection and propagation of
 native exceptions to the adapter, with real disabled-runtime variants.
 See the [native function guide](../../embedded/ilcpl/docs/native-functions.md).
+
+## Fifth extraction after the inventory
+
+The 630-line `binary/document.hpp` now delegates static knowledge planning
+to `binary/reader_knowledge.hpp` (93 lines), leaving a 551-line prepared
+format and document operation facade. The public `readerKnowledge()` method
+retains the same contract. The moved algorithm is unchanged except for
+indentation and explicit configuration/layout parameters. The new header
+needs neither the native object definition nor reconstruction traversal.
+Characterization tests cover a custom external mapping prerequisite, reordered
+physical sections, no provider invocation during knowledge analysis, and
+operation reuse after a failed read. The [Binary guide](../configured-binary.md#what-does-the-reader-need-to-know)
+explains structural analysis separately from actual inspection and reading.
+
+Disposition: retain the remaining document operation scope and its
+`CSession` lifetime binding together for now. The session already owns
+mutable dictionaries and per-document services, and `document_transport.hpp`
+handles physical section placement separately. A further extraction of the
+scope merely to shorten the facade would spread the transaction/lifetime
+boundary across files without a demonstrated independent consumer. Review
+logical class reconciliation and Text schema envelope boundaries next, then
+prioritize concrete integration work rather than continuing cosmetic splits.
 
 ## Files exceeding 200 lines
 

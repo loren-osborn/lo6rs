@@ -4256,3 +4256,25 @@ Pinned clang-format 23.1.1 and Doxygen 1.18.0 are unavailable; regenerate
 both API references and format before external CI. Full external CI,
 optional SDKs, sanitizer and nested standalone build contracts not qualified
 in this tranche.
+
+### Sixth clarity tranche — December 8, 2026
+
+`0ad78e7`: Binary schema and resource mapping validation pass before the
+extraction (strict Clang 17 Debug 2/2, 0.05 s). `890ad0c`: static knowledge
+planning is extracted from the Binary document facade; public method and
+operation lifetime remain unchanged. Verified extracted algorithm identity
+apart from indentation and member-to-parameter references. Strict Clang
+configured Binary, schema validation, resource mapping validation and reader
+knowledge pass (4/4, 0.15 s), including independent header probes. Clang and
+GCC 14.2 independently compile the new header twice with native `CObject`
+incomplete. `89b5145`: new exact Markdown example passes Clang CTest (1/1,
+0.01 s), standalone strict GCC, and an independently installed Clang
+`find_package(lo6rs)` consumer with the same example and header probe (1/1).
+The initial CTest example failed to link until the required standalone
+allocator and metadata provider macros were added to the fence. GCC emits
+the existing informational long-double ABI note. Naming (12), style sync
+(5), reference check (10), both committed API snapshot checks and edited
+guide file links pass. No coverage machinery, persisted representation or
+warning policy change intended. Pinned clang-format 23.1.1 and Doxygen
+1.18.0 unavailable; fresh formatting/reference, full external CI, optional
+SDKs and sanitizer qualification remain outstanding.

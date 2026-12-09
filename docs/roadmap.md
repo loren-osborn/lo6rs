@@ -100,14 +100,17 @@ letting it postpone the coverage and clarity phases indefinitely.
 
 #### Current clarity progress
 
-Documentation clarity remains active. Five bounded tranches introduce
+Documentation clarity remains active. Six bounded tranches introduce
 compiled named-mode, portable-profile and runtime-schema examples, clarify
 the distinct physical, semantic and compatibility layers, and extract
 prepared Text/Wire execution, reflected physical declarations and physical
 class metadata encoding into cohesive headers. ILCPL now separates its
 prepared invocation seam and common call machinery from free-function
 registration; the native-function guide explains validation and lifetime
-responsibilities for each interface. See the
+responsibilities for each interface. Binary static reader-knowledge planning
+is now separate from actual document sessions, and the compiled example
+distinguishes declared prerequisites from verification of a real file. Keep
+the remaining Binary session lifetime and operation boundary cohesive. See the
 [current source cohesion review](development/source-cohesion-review-2026-12-08.md).
 The existing public include paths remain valid. Neither clarity phase is
 complete; do not infer phase completion from the size of an individual file.
