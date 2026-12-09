@@ -79,3 +79,22 @@ public:
     }
 };
 } // namespace lo6rs
+
+namespace lo6rs::serialization {
+/// The native codec is for default descriptors. Reflected map properties use
+/// CMapType so the actual key/value constraints and traversal are retained.
+template <class K, class V, class F>
+    requires SerializableIn<typename CMap<K, V>::NativeStorage, F>
+struct CCodec<CMap<K, V>, F> {
+    using Map = CMap<K, V>;
+    using Storage = typename Map::NativeStorage;
+    static void write(std::ostream& out, const Map& map, const CContext& context) {
+        if (!map.keyType().equals(*value_type<K>()) || !map.mappedType().equals(*value_type<V>()))
+            throw CError("non-default map requires its key and mapped descriptors");
+        CCodec<Storage, F>::write(out, map.values(), context);
+    }
+    static Map read(std::istream& in, const CContext& context) {
+        return Map(value_type<K>(), value_type<V>(), CCodec<Storage, F>::read(in, context));
+    }
+};
+} // namespace lo6rs::serialization

@@ -20,6 +20,7 @@
 #include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
 #include <lo6rs/lists.hpp>
+#include <lo6rs/maps.hpp>
 #include <lo6rs/catalogs.hpp>
 #include <lo6rs/localization.hpp>
 #include <lo6rs/editor.hpp>
