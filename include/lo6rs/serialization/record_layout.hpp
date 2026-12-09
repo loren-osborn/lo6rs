@@ -491,6 +491,14 @@ public:
         requireObject(object, c);
         return m_layout.encode(sourceRecord(object), c);
     }
+    /// Stage a framed Text body using the enclosing indentation before writing
+    /// it. The caller owns the enclosing delimiter and transport budget.
+    void writeTextPrefix(std::ostream& out, const CObject& object, const CContext& c = {}) const {
+        if (!textFramed() || !out)
+            throw CError("Text prefix requires a writable framed Text body");
+        requireObject(object, c);
+        detail::literal(out, m_layout.encodeTextIndented(sourceRecord(object), c, out.iword(CText::depthSlot())));
+    }
     /// Read one complete framed Text body, leaving the enclosing separator
     /// untouched. The caller may validate its boundary before publication.
     /// No format inference, factory dispatch, or identity services are installed.
@@ -502,9 +510,12 @@ public:
         detail::CAssetReadScope scope(c);
         const auto& options = scope.options();
         requireObject(object, options);
-        auto record = m_layout.readPrefix(in, options);
-        if (!in)
+        detail::CLimitedInput limited(in.rdbuf(), options.m_maxGraphBytes);
+        std::istream source(&limited);
+        auto record = m_layout.readPrefix(source, options);
+        if (!source)
             throw CError("Text prefix read failed");
+        detail::require_text_extension_boundary(in, limited.remaining());
         if (check_end)
             check_end();
         publish(object, record, options, finalize);

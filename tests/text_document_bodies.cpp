@@ -1,5 +1,6 @@
 #include <lo6rs/reflected_geometry.hpp>
 #include <lo6rs/polygon.hpp>
+#include <lo6rs/maps.hpp>
 #include <lo6rs/serialization/text_object.hpp>
 #include <iostream>
 #include <sstream>
@@ -47,6 +48,17 @@ void direct() {
     plan_ptr->readObject(input, specialized.size(), target, options);
     check(target.m_point == source.m_point && target.m_tail == 17 && input.get() == '!', "ordinary direct round trip");
     check(target.m_point.dynamicProperty("Label").m_value.get<std::string>() == "Start", "embedded metadata dropped");
+    check(specialized.find("\n        \"Label\"") != std::string::npos, "selected body did not inherit indentation");
+    auto named = specialized;
+    const auto name_pos = named.find("(-3, 4)");
+    named.insert(name_pos, "\"lo6rs::CPoint<std::int32_t>\" ");
+    std::istringstream named_in(named);
+    plan_ptr->readObject(named_in, named.size(), target, options);
+    check(target.m_point == source.m_point, "explicit direct embedded name");
+    auto bad_name = specialized;
+    bad_name.insert(name_pos, "WrongClass ");
+    std::istringstream bad_name_in(bad_name);
+    rejects([&] { plan_ptr->readObject(bad_name_in, bad_name.size(), target, options); });
     std::istringstream wrong(specialized + "!");
     rejects([&] { plan_ptr->readObject(wrong, specialized.size() + 1, target, options); });
     check(target.m_tail == 17 && target.m_point == source.m_point, "direct extent rejection changed target");
@@ -157,6 +169,19 @@ void tree() {
     rejects([&] { plan_ptr->writeTree(untouched, source, options); });
     check(untouched.str() == "prefix", "tree alias published partial document");
     source.m_pChild.reset();
+    const Line independent = source.m_line;
+    const CObject* roots[] = {&independent, &source};
+    std::ostringstream line_tree;
+    plan_ptr->writeTree(line_tree, independent, options);
+    auto boundary = options;
+    boundary.m_maxGraphBytes = line_tree.str().rfind(" + {");
+    std::istringstream exhausted(line_tree.str());
+    rejects([&] { (void)plan_ptr->readTree(exhausted, boundary); });
+    const auto forest = plan_ptr->encodeTreeSection(roots, options);
+    std::istringstream section(forest + "!");
+    auto nodes = plan_ptr->readTreeSection(section, forest.size(), options);
+    check(nodes.size() == 2 && section.get() == '!' && dynamic_cast<const Line&>(*nodes[0]) == source.m_line,
+          "selected forest boundaries");
     std::ostringstream null_out;
     plan_ptr->writeTree(null_out, source, options);
     std::istringstream null_in(null_out.str());
@@ -229,12 +254,29 @@ void graph() {
     check(line_graph.size() == 1 && line == source.m_line &&
           line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "selected graph root lost extension");
     verify(plan_ptr->readGraph(roots, options));
+    auto forward = bytes;
+    const auto first_header = forward.find("\"Child\" = ") + std::string_view("\"Child\" = ").size();
+    const auto first_end = forward.find("\n    };", first_header) + std::string_view("\n    }").size();
+    const auto identity_end = forward.find(" (55, 66)", first_header);
+    const auto definition = forward.substr(first_header, first_end - first_header);
+    const auto reference = forward.substr(first_header, identity_end - first_header);
+    forward.replace(first_header, first_end - first_header, reference);
+    const auto alias_header = forward.find("\"Alias\" = ") + std::string_view("\"Alias\" = ").size();
+    forward.replace(alias_header, reference.size(), definition);
+    std::istringstream forward_in(forward);
+    verify(plan_ptr->readGraph(forward_in, options));
     auto conflict = bytes;
     const auto alias_pos = conflict.find("\"Alias\" = \"Point (std::int32_t)\"");
     check(alias_pos != std::string::npos, "missing graph alias");
     conflict.replace(alias_pos + std::string_view("\"Alias\" = ").size(), std::string_view("\"Point (std::int32_t)\"").size(), "\"Wrong class\"");
     std::istringstream conflicting(conflict);
     rejects([&] { (void)plan_ptr->readGraph(conflicting, options); });
+    auto boundary = options;
+    const auto marker = root_bytes.rfind(" + {");
+    check(marker != std::string::npos, "root extension marker missing");
+    boundary.m_maxGraphBytes = marker;
+    std::istringstream exhausted(root_bytes);
+    rejects([&] { (void)plan_ptr->readGraph(exhausted, boundary); });
     auto malformed = root_bytes;
     malformed.erase(malformed.rfind('}'));
     std::istringstream truncated(malformed);
@@ -244,6 +286,77 @@ void graph() {
     source.m_pChild = std::shared_ptr<CObject>(&source.m_line.m_start, [](CObject*) {});
     rejects([&] { plan_ptr->writeGraph(untouched, source, options); });
     check(untouched.str() == "prefix", "graph embedded alias published output");
+}
+struct CCollections : CObject {
+    CFixedList<Point, 2> m_fixed{object_type<Point>(), {{Point{1, 2}, Point{3, 4}}}};
+    CVariableList<Point> m_list{object_type<Point>(), {Point{5, 6}}};
+    std::optional<Point> m_optional{Point{7, 8}};
+    CMap<int, Point> m_map{integer_type<int>(), object_type<Point>()};
+    CPolygon<std::int32_t> m_polygon;
+    LO6RS_DECLARE_CLASS(CCollections, CObject);
+};
+LO6RS_BEGIN_CLASS(CCollections, "Collection Holder")
+LO6RS_PROPERTY(m_fixed, "Fixed", (fixed_list_type<Point, 2>(object_type<Point>())));
+LO6RS_PROPERTY(m_list, "List", variable_list_type(object_type<Point>()));
+LO6RS_PROPERTY(m_optional, "Optional", optional_type(object_type<Point>()));
+LO6RS_PROPERTY(m_map, "Map", map_value_type(integer_type<int>(), object_type<Point>()));
+LO6RS_PROPERTY(m_polygon, "Polygon", object_type<CPolygon<std::int32_t>>());
+LO6RS_END_CLASS()
+void collections() {
+    CSerializationRegistry registry;
+    using Mode = DefaultSerializationTypes;
+    const auto plan_ptr = registry.lookup(Mode::TEXT);
+    const auto options = registry.textDocumentContext(Mode::TEXT);
+    CCollections source;
+    Point decorated{9, 10};
+    decorated.addDynamicProperty("Label", "string", std::string("Decorated"));
+    source.m_map.set(7, decorated);
+    source.m_list.insertAt(1, decorated);
+    source.m_polygon.m_vertices.insertAt(0, decorated);
+    source.m_optional = decorated;
+    source.m_fixed.assignItem(1, decorated);
+    auto verify = [&](const CCollections& target) {
+        for (auto ptr : {&target.m_fixed.at(1), &target.m_list.at(1), &*target.m_optional,
+                         &target.m_map.at(7), &target.m_polygon.m_vertices.at(0)})
+            check(*ptr == decorated && ptr->dynamicProperty("Label").m_value.get<std::string>() == "Decorated",
+                  "collection selected body lost metadata");
+    };
+    auto direct_bytes = plan_ptr->encodeObject(source, options);
+    CCollections decoded;
+    std::istringstream direct_in(direct_bytes);
+    plan_ptr->readObject(direct_in, direct_bytes.size(), decoded, options);
+    verify(decoded);
+    std::ostringstream tree_out;
+    plan_ptr->writeTree(tree_out, source, options);
+    std::istringstream tree_in(tree_out.str());
+    verify(dynamic_cast<const CCollections&>(*plan_ptr->readTree(tree_in, options)));
+    std::ostringstream graph_out;
+    plan_ptr->writeGraph(graph_out, source, options);
+    std::istringstream graph_in(graph_out.str());
+    verify(dynamic_cast<const CCollections&>(plan_ptr->readGraph(graph_in, options).root()));
+    Point unsupported;
+    unsupported.addDynamicProperty("Target", "reference", std::shared_ptr<CObject>{});
+    const auto standalone = registry.select(unsupported, Mode::TEXT)->encodeObject(unsupported);
+    rejects([&] { (void)plan_ptr->encodeObject(unsupported, options); });
+    Point restored{1, 2};
+    std::istringstream unsupported_in(standalone);
+    rejects([&] { plan_ptr->readObject(unsupported_in, standalone.size(), restored, options); });
+    check(restored == Point(1, 2), "unsupported dynamic reference changed target");
+    std::ostringstream untouched;
+    untouched << "prefix";
+    rejects([&] { plan_ptr->writeGraph(untouched, unsupported, options); });
+    check(untouched.str() == "prefix", "unsupported dynamic reference published graph");
+    // An ordinary body can still carry a dynamic reference through the normal
+    // graph identity services. Only a detached structural suffix restricts it.
+    auto shared_ptr = memory::make_shared<Point>(decorated);
+    source.addDynamicProperty("Target", "reference", std::static_pointer_cast<CObject>(shared_ptr));
+    std::ostringstream dynamic_out;
+    plan_ptr->writeGraph(dynamic_out, source, options);
+    std::istringstream dynamic_in(dynamic_out.str());
+    auto dynamic_graph = plan_ptr->readGraph(dynamic_in, options);
+    const auto* value_ptr = dynamic_graph.root().dynamicProperty("Target").m_value.get<std::shared_ptr<CObject>>().get();
+    check(value_ptr && dynamic_graph.size() == 2 && dynamic_cast<const Point&>(*value_ptr) == decorated,
+          "ordinary dynamic reference did not use selected graph definition");
 }
 void prefix() {
     CReflectedRecordLayout layout(Point::staticClassInfo());
@@ -261,6 +374,11 @@ void prefix() {
     target = Point{7, 8};
     rejects([&] { layout.readTextPrefix(rejected, target, {}, [] { throw CError("outer extent mismatch"); }); });
     check(target == Point(7, 8) && target.dynamicProperties().empty(), "extent check committed partial record");
+    CContext limited;
+    limited.m_maxGraphBytes = body.find(" + {");
+    std::istringstream exhausted(body);
+    rejects([&] { layout.readTextPrefix(exhausted, target, limited); });
+    check(target == Point(7, 8), "budget exhaustion dropped dynamic suffix");
     std::istringstream truncated(body.substr(0, body.size() - 1));
     rejects([&] { layout.readTextPrefix(truncated, target); });
     check(target == Point(7, 8), "truncated prefix replaced target");
@@ -273,11 +391,12 @@ void prefix() {
 } // namespace
 int main() {
     try {
-        configure_dynamic_properties({{"string", string_type()}});
+        configure_dynamic_properties({{"string", string_type()}, {"reference", shared_object_type<CObject>()}});
         prefix();
         direct();
         tree();
         graph();
+        collections();
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n'; return 1;

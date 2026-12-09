@@ -189,7 +189,7 @@ public:
         : m_registry(registry), m_mode(mode) {}
     bool write(std::ostream& out, const CObject& object, const CContext& c) const override {
         if (const auto layout_ptr = select(object)) {
-            literal(out, layout_ptr->encodeObject(object, bodyOptions(c)));
+            layout_ptr->writeTextPrefix(out, object, bodyOptions(c));
             return true;
         }
         return false;

@@ -66,7 +66,11 @@ serialization::CSerializationRegistry::Plan point_pair_plan(
     const auto child_ptr = registry.selectInlineLayout(CPoint<T>{}, mode);
     CReflectedRecordLayout layout(Shape::staticClassInfo());
     switch (mode) {
-    case DefaultSerializationTypes::TEXT: layout.sequenceFields<CText>().textDynamicExtension(); break;
+    case DefaultSerializationTypes::TEXT:
+        layout.sequenceFields<CText>().textDynamicExtension()
+            .template inlineTextObject<CPoint<T>>(first, *child_ptr)
+            .template inlineTextObject<CPoint<T>>(second, *child_ptr);
+        return memory::make_shared<const CCompiledDocumentFormat>(layout);
     case DefaultSerializationTypes::BINARY: layout.sequenceFields<CBinary>(); break;
     case DefaultSerializationTypes::WIRE: layout.sequenceFields<CWire>(); break;
     default: throw CError("unsupported default point-pair mode");

@@ -33,6 +33,8 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
             throw CError("trailing captured tree data");
     } else
         root_ptr = session.readRoot(in, expected, c);
+    if (options.m_pTextClassBodies)
+        detail::require_text_extension_boundary(s, bounded.remaining());
     session.finalize(c);
     asset_scope.commit();
     return root_ptr;

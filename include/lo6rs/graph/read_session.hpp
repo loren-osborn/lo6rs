@@ -323,6 +323,8 @@ class CGraphReadSession {
         CLimitedInput bounded(source.rdbuf(), m_context.m_maxGraphBytes);
         std::istream in(&bounded);
         m_records = read_graph_records(in, m_format, m_context, m_plan);
+        if (m_context.m_pTextClassBodies)
+            require_text_extension_boundary(source, bounded.remaining());
         indexRecords();
         installInlineServices();
         // No serialized body has mutated a native object at this stage.

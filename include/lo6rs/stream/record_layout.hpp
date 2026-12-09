@@ -416,11 +416,17 @@ public:
     }
     /// Encode into private bounded storage. No partial result is returned on failure.
     std::string encode(const Record& record, const CContext& c = {}) const {
+        return encodeTextIndented(record, c, 0);
+    }
+    /// A native Text caller may inherit presentation indentation without sharing
+    /// mutable stream-formatting state with the staged body.
+    std::string encodeTextIndented(const Record& record, const CContext& c, long text_depth) const {
         requireDepth(c);
         std::stringbuf buffer;
         auto remaining = c.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
+        out.iword(CText::depthSlot()) = text_depth;
         stream_detail::CRecordOutput operation{out, remaining};
         writeFields(operation, record, c);
         return std::move(buffer).str();

@@ -45,5 +45,17 @@ inline void read_known_text_class_name(std::istream& in, const CClassInfo& cls, 
         std::string_view(*name) != cls.name().m_human)
         throw CError("incompatible embedded Text class");
 }
+// At an exhausted open-ended byte budget, an optional suffix must not be
+// mistaken for absence. Inspect only the next byte; do not consume it. An
+// explicit extent supplied by the enclosing operation remains authoritative.
+inline void require_text_extension_boundary(std::istream& in, std::size_t remaining) {
+    if (remaining)
+        return;
+    const auto ch = in.rdbuf()->sgetc();
+    if (ch != std::char_traits<char>::eof() &&
+        (ch == '+' || std::use_facet<std::ctype<char>>(in.getloc()).is(
+                          std::ctype_base::space, static_cast<char>(ch))))
+        throw CError("Text byte budget exhausted before optional extension boundary");
+}
 } // namespace detail
 } // namespace lo6rs::serialization
