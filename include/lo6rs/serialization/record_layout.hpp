@@ -80,7 +80,7 @@ private:
     memory::Vector<std::function<void(const CValues&)>> m_checks;
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
     memory::Vector<InlineCheck> m_inlineChecks;
-    bool m_bTextSequence = false;
+    bool m_bTextBody = false;
     bool m_bTextDynamicExtension = false;
 
     template <class T, class Match, class Bind>
@@ -227,23 +227,32 @@ public:
     /// Use checkValues() for non-serialized semantic invariants.
     template <class F> CReflectedRecordLayout& sequenceFields() {
         if (m_bTextDynamicExtension && !std::same_as<F, CText>)
-            throw CError("dynamic extension requires native Text sequence framing");
+            throw CError("dynamic extension requires native Text framing");
         m_layout.template sequenceFields<F>();
-        m_bTextSequence = std::same_as<F, CText>;
+        m_bTextBody = std::same_as<F, CText>;
         return *this;
     }
+    /// Compose a punctuation-delimited native Text body, independent of class identity.
+    CReflectedRecordLayout& textDelimitedFields(char open, char close, char separator) {
+        m_layout.textDelimitedFields(open, close, separator);
+        m_bTextBody = true;
+        return *this;
+    }
+    bool textFramed() const noexcept { return m_bTextBody; }
     /// Preserve typed dynamic properties in an optional suffix following a
-    /// complete native Text sequence. Absence represents an empty property bag.
+    /// complete framed native Text body. Absence represents an empty property bag.
     /// Other grammars must supply a separately qualified metadata mechanism.
-    CReflectedRecordLayout& textDynamicExtension() {
-        if (!m_bTextSequence || m_bTextDynamicExtension)
-            throw CError("dynamic extension requires a single native Text sequence suffix");
+    CReflectedRecordLayout& textDynamicExtension(
+        TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE) {
+        if (!m_bTextBody || m_bTextDynamicExtension)
+            throw CError("dynamic extension requires a single framed native Text suffix");
+        const CTextDynamicExtension extension(syntax);
         CStreamRecordValue<CRecord> codec{
-            [cls_ptr = m_pClass](auto& in, CRecord& record, const CContext& c) {
-                record.m_dynamic = CTextDynamicExtension{}.read(in.m_stream, *cls_ptr, c);
+            [cls_ptr = m_pClass, extension](auto& in, CRecord& record, const CContext& c) {
+                record.m_dynamic = extension.read(in.m_stream, *cls_ptr, c);
             },
-            [](auto& out, const CRecord& record, const CContext& c) {
-                CTextDynamicExtension{}.write(out.m_stream, *record.m_pSource, c);
+            [extension](auto& out, const CRecord& record, const CContext& c) {
+                extension.write(out.m_stream, *record.m_pSource, c);
             }};
         m_layout.suffix("dynamic extension", [](auto& record) -> auto& { return record; },
                         std::move(codec));

@@ -2,17 +2,23 @@
  * @brief Optional native Text suffix preserving typed dynamic properties.
  */
 #pragma once
+#include <lo6rs/formats/text_names.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
 #include <algorithm>
 #include <locale>
 
 namespace lo6rs::serialization {
+/// Two explicitly selected spellings for the same tagged dynamic vocabulary.
+/// TAG_THEN_VALUE preserves the original extension bytes; TYPE_CALL uses tag(value).
+enum class TextDynamicValueSyntax { TAG_THEN_VALUE, TYPE_CALL };
+
 /// A suffix for a complete, self-delimiting Text body. Uses the enclosing
 /// stream and its byte budget; callers own staging and publication. The
 /// enclosing grammar must reserve '+' at this boundary. Whitespace before
 /// the optional marker belongs to this Text boundary, not the next value.
 class CTextDynamicExtension {
+    TextDynamicValueSyntax m_syntax;
     static void requireNativeText(const CContext& c) {
         if (c.hasRepresentationServices())
             throw CError("dynamic extension requires native Text grammar");
@@ -22,25 +28,19 @@ class CTextDynamicExtension {
             throw CError("invalid or reserved dynamic extension property name");
     }
     static bool consumeMarker(std::istream& in) {
-        if (!in)
-            throw CError("dynamic extension source is not readable");
-        // Do not set eofbit when a bounded record ends immediately after its
-        // primary value. Leave an enclosing delimiter untouched.
-        auto* buffer_ptr = in.rdbuf();
-        auto& facet = std::use_facet<std::ctype<char>>(in.getloc());
-        auto ch = buffer_ptr->sgetc();
-        while (ch != std::char_traits<char>::eof() &&
-               facet.is(std::ctype_base::space, static_cast<char>(ch))) {
-            buffer_ptr->sbumpc();
-            ch = buffer_ptr->sgetc();
-        }
-        if (ch != '+')
+        // Leave the enclosing delimiter untouched, including on bounded EOF.
+        if (detail::text_name_lookahead(in) != '+')
             return false;
-        buffer_ptr->sbumpc();
+        in.rdbuf()->sbumpc();
         return true;
     }
 
 public:
+    explicit CTextDynamicExtension(TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE)
+        : m_syntax(syntax) {
+        if (syntax != TextDynamicValueSyntax::TAG_THEN_VALUE && syntax != TextDynamicValueSyntax::TYPE_CALL)
+            throw CError("unsupported dynamic value syntax");
+    }
     static constexpr CObjectMetadataCoverage metadataCoverage() noexcept {
         return CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE);
     }
@@ -65,9 +65,16 @@ public:
         CText::beginWrite(out);
         for (auto entry_ptr : sorted) {
             CText::fieldWrite(out, entry_ptr->m_key);
-            detail::quoted_write(out, entry_ptr->m_tag);
-            detail::put(out, ' ');
+            if (m_syntax == TextDynamicValueSyntax::TYPE_CALL) {
+                detail::text_name_write(out, entry_ptr->m_tag, c.m_maxString);
+                detail::put(out, '(');
+            } else {
+                detail::quoted_write(out, entry_ptr->m_tag);
+                detail::put(out, ' ');
+            }
             entry_ptr->m_value.type().write(out, entry_ptr->m_value.address(), format<CText>(), child);
+            if (m_syntax == TextDynamicValueSyntax::TYPE_CALL)
+                detail::put(out, ')');
             CText::fieldEndWrite(out);
         }
         CText::endWrite(out);
@@ -89,12 +96,21 @@ public:
             checkKey(cls, *key);
             if (!keys.insert(memory::String(*key)).second)
                 throw CError("duplicate dynamic extension property name");
-            const auto tag = detail::quoted_read(in, c.m_maxString);
+            const auto tag = m_syntax == TextDynamicValueSyntax::TYPE_CALL
+                ? detail::required_text_name(in, c.m_maxString) : detail::quoted_read(in, c.m_maxString);
             const auto* type_ptr = schema_ptr->find(tag);
             if (!type_ptr)
                 throw CError("unregistered dynamic property type: " + tag);
             try {
-                bag.add(*key, tag, type_ptr->m_pType->readDefault(in, format<CText>(), child));
+                if (m_syntax == TextDynamicValueSyntax::TYPE_CALL) {
+                    detail::expect(in, '(');
+                    detail::CTextTokenBoundary boundary(in, ')');
+                    auto value = type_ptr->m_pType->readDefault(in, format<CText>(), child);
+                    detail::expect(in, ')');
+                    bag.add(*key, tag, value);
+                } else {
+                    bag.add(*key, tag, type_ptr->m_pType->readDefault(in, format<CText>(), child));
+                }
             } catch (const std::out_of_range& error) {
                 throw CError("invalid dynamic extension value: " + std::string(error.what()));
             } catch (const std::invalid_argument& error) {

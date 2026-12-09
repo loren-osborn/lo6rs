@@ -52,7 +52,7 @@ void testComponent() {
     check(empty.str().empty(), "absent extension emits nothing");
     std::istringstream disabled(" + {}");
     rejects([&] { (void)extension.read(disabled, CColor::staticClassInfo(), {}); });
-    configure_dynamic_properties({{"text", string_type()}, {"int", integer_type<int>(0, 10)}});
+    configure_dynamic_properties({{"text", string_type()}, {"int", integer_type<int>(0, 10)}, {"other tag", string_type()}});
     color.addDynamicProperty("Label", "text", std::string("Sunset"));
     color.addDynamicProperty("Level", "int", 7);
     std::ostringstream out;
@@ -101,6 +101,39 @@ CReflectedRecordLayout compactColor() {
     layout.sequenceFields<CText>().value("m_r", byte).value("m_g", byte)
         .value("m_b", byte).value("m_a", byte);
     return layout;
+}
+void testCallSyntax() {
+    CColor source{1, 2, 3, 4};
+    source.addDynamicProperty("Label", "text", std::string("Sunset"));
+    source.addDynamicProperty("Level", "int", 7);
+    source.addDynamicProperty("Other", "other tag", std::string("quoted)"));
+    auto scalar = record_scalar<std::uint8_t, CText>();
+    CReflectedRecordLayout layout(CColor::staticClassInfo());
+    layout.textDelimitedFields('(', ')', ',').value("m_r", scalar).value("m_g", scalar)
+        .value("m_b", scalar).value("m_a", scalar)
+        .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    const auto bytes = layout.encodeObject(source);
+    const std::string expected = "(1, 2, 3, 4) + {\n    \"Label\" = text(\"Sunset\");\n"
+        "    \"Level\" = int(7);\n    \"Other\" = \"other tag\"(\"quoted)\");\n}";
+    check(bytes == expected, "typed call golden");
+    CColor target;
+    std::istringstream in(bytes + "!");
+    layout.readObject(in, bytes.size(), target);
+    check(target == source && in.get() == '!', "typed call round trip");
+    checkLabel(target.dynamicSnapshot());
+    check(target.dynamicProperty("Level").m_value.get<int>() == 7 &&
+          target.dynamicProperty("Other").m_value.get<std::string>() == "quoted)", "call values");
+    for (const std::string malformed : {
+        "(1,2,3,4)+{\"Level\"=int(11);}", "(1,2,3,4)+{\"Label\"=text(\"Sunset\";}",
+        "(1,2,3,4)+{\"Level\"=missing(1);}", "(1,2,3,4)+{\"Level\"=\"int\" 7;}",
+        "(1,2,3,4)+{\"Level\"=int(7);\"Level\"=int(8);}"}) {
+        std::istringstream invalid(malformed);
+        rejects([&] { layout.readObject(invalid, malformed.size(), target); });
+        check(target == source && target.dynamicProperties().size() == 3, "bad call rollback");
+    }
+    check(layout.encodeObject(CColor{1,2,3,4}) == "(1, 2, 3, 4)", "empty call suffix");
+    rejects([&] { layout.sequenceFields<CBinary>(); });
+    rejects([&] { layout.textDelimitedFields('(', ')', '+'); });
 }
 void testLayout() {
     auto layout = compactColor();
@@ -193,6 +226,7 @@ int main() {
     try {
         testComponent();
         testLayout();
+        testCallSyntax();
         testManagedRollback();
         std::cout << "text dynamic extension passed\n";
     } catch (const std::exception& e) {
