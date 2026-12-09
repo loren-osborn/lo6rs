@@ -204,6 +204,52 @@ void indexed_mapping_snapshot() {
     limits.m_maxGraphBytes = 1;
     LO6RS_TEST_THROWS(CResourceIndexMapping("textures", source, limits));
 }
+// Static knowledge analysis must not call an external provider, and physical
+// ordering must not override the prerequisite for a custom section's state.
+void knowledge_without_io() {
+    auto cfg = CBinaryConfiguration::selfDescribing();
+    int calls = 0;
+    cfg.m_extraSections.push_back(resource_mapping_digest_section(
+        "textures.mapping", "textures", crc32_digest(),
+        [&](const CContext&) -> std::optional<ResourceMapping> {
+            ++calls;
+            return ResourceMapping{"wood"};
+        }));
+    cfg.m_sectionOrder = {"objects", "classes", "strings", "textures.mapping"};
+    const CCompiledBinaryFormat format(cfg);
+    const CKnowledgeFact mapping{{KnowledgeKind::RESOURCE_MAPPING, "textures"},
+                                 KnowledgeFidelity::EXACT};
+    const CKnowledgeFact section{{KnowledgeKind::SECTION_STATE, "textures.mapping"},
+                                 KnowledgeFidelity::EXACT};
+    const auto plan = format.readerKnowledge();
+    const auto absent = plan.analyze({});
+    LO6RS_TEST_CHECK(!absent.complete() &&
+                     std::find(absent.m_unresolved.begin(), absent.m_unresolved.end(), mapping) !=
+                         absent.m_unresolved.end() &&
+                     std::find(absent.m_unresolved.begin(), absent.m_unresolved.end(), section) !=
+                         absent.m_unresolved.end() &&
+                     !absent.has(mapping) && !absent.has(section));
+    LO6RS_TEST_CHECK(std::find(absent.m_blocked.begin(), absent.m_blocked.end(), "objects") !=
+                     absent.m_blocked.end());
+    const auto ready = plan.analyze({mapping});
+    LO6RS_TEST_CHECK(ready.complete() && ready.has(section) && ready.has(mapping) &&
+                     ready.m_executable.back() == "objects");
+    LO6RS_TEST_CHECK(std::find(ready.m_verifiable.begin(), ready.m_verifiable.end(),
+                               mapping.m_key) != ready.m_verifiable.end());
+    LO6RS_TEST_CHECK(format.readerKnowledge().analyze({}).m_unresolved == absent.m_unresolved &&
+                     calls == 0);
+    CEntry entry;
+    CContext options;
+    const auto bytes = graph_bytes(format, entry, options);
+    LO6RS_TEST_CHECK(calls == 1 && !options.hasRepresentationServices());
+    LO6RS_TEST_CHECK(load_graph(format, bytes, options).size() == 1 && calls == 2 &&
+                     !options.hasRepresentationServices());
+    LO6RS_TEST_THROWS(load_graph(format, bytes.substr(0, bytes.size() - 1), options));
+    LO6RS_TEST_CHECK(!options.hasRepresentationServices());
+    const auto before = calls;
+    LO6RS_TEST_CHECK(graph_bytes(format, entry, options) == bytes && calls == before + 1 &&
+                     !options.hasRepresentationServices());
+}
 void resource_mapping_validation() {
     using Mapping = std::vector<std::optional<std::string>>;
     const Mapping ordered{std::nullopt, "wood", "steel", ""};
@@ -258,6 +304,7 @@ int main() try {
     indexed_ordinary_list();
     reconciled_resource_mapping();
     resource_mapping_validation();
+    knowledge_without_io();
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
