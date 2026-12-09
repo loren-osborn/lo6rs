@@ -75,10 +75,66 @@ void testComponent() {
     std::istringstream shallow(expected);
     rejects([&] { (void)extension.read(shallow, CColor::staticClassInfo(), limited); });
 }
+CReflectedRecordLayout compactColor() {
+    CReflectedRecordLayout layout(CColor::staticClassInfo());
+    auto byte = record_scalar<std::uint8_t, CText>();
+    layout.sequenceFields<CText>().value("m_r", byte).value("m_g", byte)
+        .value("m_b", byte).value("m_a", byte);
+    return layout;
+}
+void testLayout() {
+    auto layout = compactColor();
+    auto old_ptr = layout.prepare();
+    layout.textDynamicExtension();
+    auto plan_ptr = layout.prepare();
+    check(old_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE &&
+          plan_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::TAGGED_VOCABULARY &&
+          plan_ptr->metadataCoverage().m_retainedData == RetainedDataCoverage::NONE,
+          "metadata coverage follows composed extension");
+    rejects([&] { layout.textDynamicExtension(); });
+    rejects([&] { layout.sequenceFields<CBinary>(); });
+    CReflectedRecordLayout unframed(CColor::staticClassInfo());
+    rejects([&] { unframed.textDynamicExtension(); });
+    CColor source{1, 2, 3, 4};
+    const auto plain = old_ptr->encodeObject(source);
+    check(plan_ptr->encodeObject(source) == plain, "identical old bytes without metadata");
+    source.addDynamicProperty("Label", "text", std::string("Sunset"));
+    const auto bytes = plan_ptr->encodeObject(source);
+    check(bytes == plain + " + {\n    \"Label\" = \"text\" \"Sunset\";\n}", "extension suffix golden");
+    rejects([&] { (void)old_ptr->encodeObject(source); });
+    CColor target{8, 7, 6, 5};
+    target.addDynamicProperty("Previous", "int", 9);
+    for (std::size_t size = 0; size < bytes.size(); ++size) {
+        // Advertise the full extent; even a valid undecorated prefix is then truncated.
+        std::istringstream truncated(bytes.substr(0, size));
+        rejects([&] { plan_ptr->readObject(truncated, bytes.size(), target); });
+        check(target == CColor(8, 7, 6, 5) && target.dynamicProperties().size() == 1 &&
+              target.dynamicProperty("Previous").m_value.get<int>() == 9, "atomic failed read");
+    }
+    std::istringstream bad(plain + " + {\"Red\" = \"int\" 1;}");
+    rejects([&] { plan_ptr->readObject(bad, bad.str().size(), target); });
+    check(target == CColor(8, 7, 6, 5) && target.dynamicProperties().size() == 1,
+          "collision must not publish fields");
+    std::istringstream in(bytes + "!");
+    plan_ptr->readObject(in, bytes.size(), target);
+    check(target == source && in.get() == '!' && target.dynamicProperties().size() == 1,
+          "complete decorated replacement");
+    checkLabel(target.dynamicSnapshot());
+    std::istringstream absent(plain + "!");
+    plan_ptr->readObject(absent, plain.size(), target);
+    check(target == source && target.dynamicProperties().empty() && absent.get() == '!',
+          "absent extension explicitly represents an empty bag");
+    CContext budget;
+    budget.m_maxGraphBytes = bytes.size() - 1;
+    rejects([&] { (void)plan_ptr->encodeObject(source, budget); });
+    source.replaceGenericData(std::make_unique<CGenericData>());
+    rejects([&] { (void)plan_ptr->encodeObject(source); });
+}
 } // namespace
 int main() {
     try {
         testComponent();
+        testLayout();
         std::cout << "text dynamic extension passed\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

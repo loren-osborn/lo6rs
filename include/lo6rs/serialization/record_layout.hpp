@@ -6,6 +6,7 @@
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/record_binding.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
+#include <lo6rs/serialization/text_dynamic_extension.hpp>
 #include <lo6rs/stream/record_layout.hpp>
 
 namespace lo6rs::serialization {
@@ -32,6 +33,7 @@ class CReflectedRecordLayout {
     struct CRecord {
         const CObject* m_pSource = nullptr;
         memory::UnorderedMap<const CProperty*, memory::any> m_values;
+        CDynamicPropertyBag m_dynamic{};
     };
 
 public:
@@ -78,6 +80,8 @@ private:
     memory::Vector<std::function<void(const CValues&)>> m_checks;
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
     memory::Vector<InlineCheck> m_inlineChecks;
+    bool m_bTextSequence = false;
+    bool m_bTextDynamicExtension = false;
 
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
@@ -187,6 +191,8 @@ private:
         try {
             for (auto property_ptr : m_properties)
                 property_ptr->assign(object, record.m_values.at(property_ptr));
+            if (m_bTextDynamicExtension)
+                object.setDynamicProperties(record.m_dynamic);
             for (auto property_ptr : m_properties)
                 property_ptr->type().validate(property_ptr->address(std::as_const(object)));
             requireObject(object, c);
@@ -211,14 +217,37 @@ public:
         m_properties.reserve(cls.properties().size());
     }
     const CClassInfo& targetClass() const noexcept { return *m_pClass; }
-    /// Fixed field bindings have no open-ended metadata section.
+    /// The primary fixed fields alone cannot represent additional properties.
+    /// An installed extension contributes its own metadata coverage.
     constexpr CObjectMetadataCoverage metadataCoverage() const noexcept {
-        return CObjectMetadataCoverage::fixedFields();
+        return m_bTextDynamicExtension ? CTextDynamicExtension::metadataCoverage()
+                                       : CObjectMetadataCoverage::fixedFields();
     }
     /// Frame the physical fields as a fixed-cardinality sequence in F.
     /// Use checkValues() for non-serialized semantic invariants.
     template <class F> CReflectedRecordLayout& sequenceFields() {
+        if (m_bTextDynamicExtension && !std::same_as<F, CText>)
+            throw CError("dynamic extension requires native Text sequence framing");
         m_layout.template sequenceFields<F>();
+        m_bTextSequence = std::same_as<F, CText>;
+        return *this;
+    }
+    /// Preserve typed dynamic properties in an optional suffix following a
+    /// complete native Text sequence. Absence represents an empty property bag.
+    /// Other grammars must supply a separately qualified metadata mechanism.
+    CReflectedRecordLayout& textDynamicExtension() {
+        if (!m_bTextSequence || m_bTextDynamicExtension)
+            throw CError("dynamic extension requires a single native Text sequence suffix");
+        CStreamRecordValue<CRecord> codec{
+            [cls_ptr = m_pClass](auto& in, CRecord& record, const CContext& c) {
+                record.m_dynamic = CTextDynamicExtension{}.read(in.m_stream, *cls_ptr, c);
+            },
+            [](auto& out, const CRecord& record, const CContext& c) {
+                CTextDynamicExtension{}.write(out.m_stream, *record.m_pSource, c);
+            }};
+        m_layout.suffix("dynamic extension", [](auto& record) -> auto& { return record; },
+                        std::move(codec));
+        m_bTextDynamicExtension = true;
         return *this;
     }
     /// Bind a supported value by its programmatic property name, not offset or label.
