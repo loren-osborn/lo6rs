@@ -39,6 +39,10 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CFertilityZone, "alife::FertilityZone", "Fertility zone")
 LO6RS_PROPERTY_NAMED(m_vertices, "vertices", "Vertices", legacy_polygon_type(integer_type<int>(0, 63)));
 LO6RS_PROPERTY_NAMED(m_bonus, "bonus", "Food bonus", integer_type<int>(1, 12, 3));
+LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
+              {legacy_geometry_field("Vertices", &alife::CFertilityZone::m_vertices,
+                                     polygon_type(integer_type<int>(0, 63))),
+               {"bonus", "Food bonus"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CHazard, "alife::Hazard", "Hazard")
 LO6RS_PROPERTY_NAMED(m_damage, "damage", "Damage", integer_type<int>(1, 30));
@@ -131,6 +135,13 @@ LO6RS_PROPERTY_NAMED(m_waypoint, "waypoint", "Waypoint",
 LO6RS_PROPERTY_NAMED(m_pCompanion, "companion", "Companion",
                      object_pointer_type<alife::CCreature>());
 LO6RS_PROPERTY_NAMED(m_senses, "senses", "Senses", alife::ecology_senses_type());
+LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
+              {legacy_geometry_field("Color", &alife::CEcologicalCreature::m_color, rgba8_type()),
+               legacy_geometry_field("Preferred prey color", &alife::CEcologicalCreature::m_preferredColor,
+                                     rgba8_type()),
+               legacy_geometry_field("Waypoint", &alife::CEcologicalCreature::m_waypoint,
+                                     optional_type(point_type(integer_type<int>(0, 63)))),
+               {"companion", "Companion"}, {"senses", "Senses"}});
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CEvolvingTrailCreature, "alife::EvolvingTrailCreature",
@@ -188,6 +199,12 @@ LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
 LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", legacy_polygon_type(integer_type<int>(0, 64)));
 LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(64, true));
+LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
+              {{"image", "Image"},
+               legacy_geometry_field("Boundary", &alife::CTerrainPreview::m_boundary,
+                                     polygon_type(integer_type<int>(0, 64))),
+               legacy_geometry_field("Color", &alife::CTerrainPreview::m_color, rgba8_type()),
+               {"label", "Label"}});
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CGame, "alife::Game", "ALife save")

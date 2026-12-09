@@ -6,6 +6,7 @@
 #include "level.hpp"
 #include <lo6rs/tree.hpp>
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/editor.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -257,6 +258,77 @@ void test_historical_geometry_documents(const CContext& options = {}) {
                 "legacy creature reconstruction changed values or resource binding");
     }, options);
 }
+CContext historical_geometry_context() {
+    CContext options;
+    options.select(CFertilityZone::staticClassInfo(), "legacy_geometry");
+    options.select(CTerrainPreview::staticClassInfo(), "legacy_geometry");
+    options.select(CEcologicalCreature::staticClassInfo(), "legacy_geometry");
+    return options;
+}
+template <class Action> void reject_geometry(Action action) {
+    bool rejected_bool = false;
+    try {
+        action();
+    } catch (const std::exception&) {
+        rejected_bool = true;
+    }
+    require(rejected_bool, "invalid geometry operation accepted");
+}
+void test_geometry_editor() {
+    CFertilityZone zone;
+    const auto initial = zone.m_vertices;
+    const auto& type = zone.classInfo().property("vertices").type();
+    require(type.semanticKind() == SemanticKind::POLYGON &&
+                type.elementType()->elementType()->numericBounds()->m_maximum == 63,
+            "fertility editor presentation or constraint changed");
+    editor::CSession edit;
+    edit.select(zone);
+    edit.editPath("vertices", {0, 0}, 63);
+    require(zone.m_vertices.m_vertices.at(0).m_x == 63 && edit.undo() && zone.m_vertices == initial,
+            "reflected fertility coordinate editing/undo failed");
+    reject_geometry([&] { edit.editPath("vertices", {0, 0}, 64); });
+    reject_geometry([&] { edit.editPath("vertices", {4, 0}, 1); });
+    require(zone.m_vertices == initial, "invalid fertility edit changed geometry");
+    edit.insertElement("vertices", 1, CPoint<int>(2, 2));
+    require(zone.m_vertices.m_vertices.size() == 5 && edit.undo() && zone.m_vertices == initial,
+            "reflected fertility insertion/undo failed");
+    CTerrainPreview preview;
+    preview.m_boundary = CPolygon<int>({{0, 0}, {64, 64}});
+    const auto before = preview.m_boundary;
+    edit.select(preview);
+    edit.editPath("boundary", {0, 0}, 64);
+    require(preview.m_boundary.m_vertices.at(0).m_x == 64 && edit.undo() && preview.m_boundary == before,
+            "preview-specific coordinate bound lost");
+    reject_geometry([&] { edit.editPath("boundary", {0, 0}, 65); });
+    require(preview.m_boundary == before, "invalid preview edit changed geometry");
+}
+void test_historical_geometry_preservation() {
+    configure_dynamic_properties({{"string", string_type()}});
+    const auto options = historical_geometry_context();
+    const CCompiledDocumentFormat plan(CDocumentConfiguration::text());
+    CFertilityZone zone;
+    zone.m_x = 1;
+    const auto bytes = plan.encodeObject(zone, options);
+    zone.m_vertices.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("keep"));
+    reject_geometry([&] { (void)plan.encodeObject(zone, options); });
+    reject_geometry([&] { (void)plan.encodeObject(zone); });
+    zone.m_x = 3;
+    std::istringstream input(bytes);
+    reject_geometry([&] { plan.readObject(input, bytes.size(), zone, options); });
+    require(zone.m_x == 3 && zone.m_vertices.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() == "keep",
+            "legacy profile discarded metadata or failed rollback");
+    CEcologicalCreature creature;
+    creature.m_id = 1;
+    creature.setType(living_types().findCanonicalId("scout"));
+    creature.m_waypoint = CPoint<int>(3, 4);
+    const auto creature_bytes = plan.encodeObject(creature, options);
+    creature.m_waypoint->addDynamicProperty("Label", "string", std::string("waypoint"));
+    reject_geometry([&] { (void)plan.encodeObject(creature, options); });
+    std::istringstream replacement(creature_bytes);
+    reject_geometry([&] { plan.readObject(replacement, creature_bytes.size(), creature, options); });
+    require(creature.m_waypoint->dynamicProperty("Label").m_value.get<std::string>() == "waypoint",
+            "legacy waypoint profile discarded metadata");
+}
 } // namespace
 
 int main() try {
@@ -267,6 +339,9 @@ int main() try {
     test_reflected_preview_color();
     test_reflected_waypoint();
     test_historical_geometry_documents();
+    test_historical_geometry_documents(historical_geometry_context());
+    test_geometry_editor();
+    test_historical_geometry_preservation();
     std::cout << "ALife independent model contract: PASS\n";
     return 0;
 } catch (const std::exception& e) {
