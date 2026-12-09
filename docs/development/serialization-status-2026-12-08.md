@@ -160,3 +160,15 @@ additional exercised and 139 additional measured records. The denominator
 is not fixed because new inline/template operations are instantiated. Full
 CI qualification and the initial coverage milestone remain outstanding.
 See [coverage recovery](coverage-recovery.md).
+
+### First documentation clarity tranche
+
+The coverage-policy decision is recorded in `5c21d96`. `cbac373` adds a
+compiled named-mode example and updates persistence, status, reference and
+source navigation. Five strict Clang suites pass; the exact final example
+also passes a strict GCC 14.2 standalone build. `44b45ca` adds ILCPL
+control-block conflict rejection tests and clarifies the ownership contract;
+strict Clang/GCC ordinary and no-runtime variants pass. No production C++
+behavior, coverage instrumentation or warning policy changed. The current
+[source cohesion inventory](source-cohesion-review-2026-12-08.md) prepares
+phase 6, but documentation phase 5 remains active.

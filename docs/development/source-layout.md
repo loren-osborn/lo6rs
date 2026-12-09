@@ -44,8 +44,9 @@ specific application.
 
 ## Public headers
 
-See the [individual source cohesion review](source-cohesion-review.md) for
-justified decisions about files above the preferred 200-line threshold.
+See the [current source cohesion inventory](source-cohesion-review-2026-12-08.md)
+for the next review queue and the [earlier individual review](source-cohesion-review.md)
+for historical dispositions. Length is a review heuristic, not a split mandate.
 
 The authoritative header-to-responsibility map is maintained in
 [`docs/index.md`](../index.md#public-header-map). Start there, then use the

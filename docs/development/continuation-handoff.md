@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-coverage-recovery-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-clarity-first-tranche-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -12,6 +12,23 @@ features. The last available starting repair checkpoint was `7d9ebdc`; the
 owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
+
+## Latest active checkpoint: documentation clarity
+
+Start from the newest complete owner bundle (the owner formatting checkpoint
+`2ab1e3b` is the ancestor for this pass). Numerical GCC branch targets and
+new coverage machinery are suspended at the owner's direction. Existing CI
+coverage reports remain diagnostic; both READMEs link to reports instead of
+showing combined badges. Retain all behavioral tests. The new [named mode
+guide](../named-serialization.md) is an actual compiled documentation example;
+`cbac373` introduces it and `44b45ca` verifies rejection of conflicting shared
+ownership in ILCPL. Continue phase 5 by reviewing current public guides and
+reference navigation, especially prepared profiles, compatibility/recovery
+and native invocation. Then perform bounded source clarity refactors using
+the [current cohesion inventory](source-cohesion-review-2026-12-08.md). Keep
+real application acceptance separate; do not claim completion of either
+clarity phase on the basis of this first increment. No further coverage
+instrumentation work is authorized at this point.
 
 ## Working procedure
 

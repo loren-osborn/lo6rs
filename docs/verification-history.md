@@ -4153,3 +4153,17 @@ reference checks (10), and both committed reference snapshots pass. No
 production behavior, new ILCPL result, full CI, sanitizer qualification,
 fresh pinned formatting or generated reference claimed. See [coverage
 recovery](development/coverage-recovery.md).
+
+### First documentation clarity tranche — December 8, 2026
+
+Owner starting revision `2ab1e3b`. `5c21d96` defers the misleading numerical
+GCC branch-record phase gates and removes the combined README badge display,
+leaving the diagnostic CI job and report links intact. `cbac373` adds the
+compiled named-mode documentation program and clarifies physical selection
+boundaries. Strict Clang 17 Debug passes mode registry, virtual dispatch,
+quickstart door, stream profiles and named modes (5/5, 0.03 s). The final
+named-mode example independently passes strict GCC 14.2. `44b45ca` adds
+conflicting control-block rejection in ILCPL; strict Clang 17 and GCC 14.2
+ordinary and disabled-RTTI/exception variants all pass. No production code
+or coverage machinery changed. No full CI, optional SDK, sanitizer or fresh
+pinned formatter/Doxygen claim.
