@@ -75,6 +75,12 @@ public:
             m_order[i] = all[SORTED.first[i]];
         }
     }
+    ListIndexSemantics indexSemantics() const noexcept override {
+        return ListIndexSemantics::POSITIONAL;
+    }
+    std::optional<std::size_t> fixedExtent() const noexcept override {
+        return sizeof...(Lists);
+    }
     std::size_t size() const noexcept override {
         return m_order.size();
     }

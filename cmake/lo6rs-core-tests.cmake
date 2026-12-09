@@ -287,7 +287,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
   foreach(area types type_capabilities semantic_expansion fallback_values self_reflection schema_definitions variant_types associative images geometric_values dynamic_properties methods
-      semantic_defaults lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
+      semantic_defaults lists virtual_lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
       catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates
@@ -342,6 +342,17 @@ if(lo6rs_testing)
       set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
     lo6rs_header_probe(lo6rs_scripting_tests "${probe}" "lo6rs/scripting/${component}.hpp" "${guard}" "${check}")
+  endforeach()
+  foreach(component virtual_list positional_list positional_type)
+    set(guard "")
+    set(check "")
+    if(component STREQUAL "virtual_list")
+      set(guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+      set(check "namespace lo6rs { class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    lo6rs_header_probe(lo6rs_virtual_lists_tests
+      "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/lists/${component}.cpp"
+      "lo6rs/lists/${component}.hpp" "${guard}" "${check}")
   endforeach()
   # Narrow list/resource headers must be independently includable.
   foreach(component lists/base lists/index lists/item_type lists/registry lists/value_list

@@ -18,6 +18,9 @@ template <class T, class Source> class CRegistryList final : public CListBase {
 
 public:
     explicit CRegistryList(CName n) : CListBase(std::move(n)) {}
+    ListIndexSemantics indexSemantics() const noexcept override {
+        return ListIndexSemantics::POSITIONAL;
+    }
     std::size_t size() const noexcept override {
         return entries().size();
     }

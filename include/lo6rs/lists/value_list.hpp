@@ -94,6 +94,9 @@ public:
     bool editable() const noexcept override {
         return m_bGenericEdits && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
     }
+    bool canErase() const noexcept override {
+        return editable();
+    }
     std::int32_t insertValue(CName n, const memory::any& v) override {
         if (!editable())
             throw std::logic_error("read-only list");

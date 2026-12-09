@@ -2,7 +2,7 @@
  * @brief Type-erased list contract and registration lifetime.
  */
 #pragma once
-#include <lo6rs/reflection/type.hpp>
+#include <lo6rs/lists/virtual_list.hpp>
 #include <algorithm>
 #include <cstdint>
 
@@ -21,7 +21,7 @@ inline const auto& list_registry() {
 /// independent asset environment without claiming a process-wide name.
 enum class ListRegistration { GLOBAL, CONTEXT_LOCAL };
 /// A type-erased view of a named list; its IDs belong to that list.
-class CListBase {
+class CListBase : public CVirtualList {
     CName m_name;
 
 protected:
@@ -40,33 +40,19 @@ protected:
 public:
     CListBase(const CListBase&) = delete;
     CListBase& operator=(const CListBase&) = delete;
-    virtual ~CListBase() {
+    ~CListBase() override {
         auto& v = detail::lists();
         v.erase(std::remove(v.begin(), v.end(), this), v.end());
     }
     const CName& name() const noexcept {
         return m_name;
     }
-    virtual std::size_t size() const noexcept = 0;
-    virtual std::vector<std::int32_t> ids() const = 0;
-    virtual bool validId(std::int32_t) const noexcept = 0;
+    ListIndexSemantics indexSemantics() const noexcept override {
+        return ListIndexSemantics::STABLE_SLOTS;
+    }
     virtual const CName& itemName(std::int32_t) const = 0;
-    virtual const void* itemAddress(std::int32_t) const = 0;
-    virtual const CType& elementType() const noexcept = 0;
     virtual std::int32_t findId(std::string_view, bool human_bool = false) const = 0;
-    virtual bool editable() const noexcept {
-        return false;
-    }
-    memory::any copyItem(std::int32_t id) const {
-        return elementType().copyValue(itemAddress(id));
-    }
     virtual std::int32_t insertValue(CName, const memory::any&) {
-        throw std::logic_error("read-only list");
-    }
-    virtual void assignItem(std::int32_t, const memory::any&) {
-        throw std::logic_error("read-only list");
-    }
-    virtual void eraseId(std::int32_t) {
         throw std::logic_error("read-only list");
     }
 };
