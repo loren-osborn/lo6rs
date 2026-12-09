@@ -159,6 +159,38 @@ void reflected_digest_profiles() {
     profile.m_bindings.push_back({"schema.digest.dictionary", "lo6rs.crc32-iso-hdlc.v1"});
     rejects([&] { registry.compile(profile); });
 }
+// The portable records have a persistent identity and ordered property schema.
+// Keep these contracts independent of the host's executable component registry.
+void declaration_contracts() {
+    const auto verify = [](const CClassInfo& cls, const CClassInfo& parent,
+                           std::string_view name,
+                           std::initializer_list<std::string_view> properties) {
+        check(cls.name().m_programmatic == name && cls.parent() == &parent,
+              "physical declaration class identity changed");
+        const auto actual = cls.properties();
+        check(actual.size() == properties.size(), "physical declaration property count changed");
+        std::size_t index = 0;
+        for (auto property : properties)
+            check(actual[index++]->name().m_programmatic == property,
+                  "physical declaration property order changed");
+        const auto object_ptr = cls.create();
+        check(object_ptr && &object_ptr->classInfo() == &cls,
+              "physical declaration factory changed");
+    };
+    const auto& object = CObject::staticClassInfo();
+    verify(CPhysicalBinding::staticClassInfo(), object,
+           "lo6rs::serialization::CPhysicalBinding", {"slot", "component"});
+    verify(CPhysicalProfile::staticClassInfo(), object,
+           "lo6rs::serialization::CPhysicalProfile",
+           {"version", "base", "binaryRevision", "bindings", "extraSections", "sectionOrder"});
+    const auto& component = CPhysicalComponentDefinition::staticClassInfo();
+    verify(component, object, "lo6rs::serialization::CPhysicalComponentDefinition", {"id"});
+    verify(CPhysicalFixedIntegerDefinition::staticClassInfo(), component,
+           "lo6rs::serialization::CPhysicalFixedIntegerDefinition", {"id", "bytes", "order"});
+    verify(CParameterizedPhysicalProfile::staticClassInfo(), object,
+           "lo6rs::serialization::CParameterizedPhysicalProfile",
+           {"version", "profile", "definitions"});
+}
 void defaults() {
     CPhysicalComponentRegistry registry;
     CPhysicalFixture root, other;
@@ -1478,6 +1510,7 @@ void invalid() {
 }
 } // namespace
 int main() try {
+    declaration_contracts();
     defaults();
     reflected_self_describing_binary();
     reader_knowledge();
