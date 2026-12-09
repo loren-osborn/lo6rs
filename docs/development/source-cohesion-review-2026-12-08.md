@@ -1,8 +1,9 @@
 # Current source-cohesion review: preparation for the next clarity phase
 
 Inventory at `44b45ca`, December 8, 2026. The previous [cohesion review](source-cohesion-review.md) remains historical evidence.
-This pass prepares phase 6; phase 5 (documentation) is still active. No source
-split is claimed here. File length is a review signal, not a target or a reason
+The original inventory prepares phase 6; phase 5 (documentation) is still active.
+The disposition below records the first bounded extraction after the inventory.
+Counts and the historical queue below retain their original baseline. File length is a review signal, not a target or a reason
 to split a cohesive abstraction. Preserve public header paths, macro names,
 serialized names, ABI expectations, exception/RTTI contracts, standalone
 header checks, installed consumer behavior and regression tests.
@@ -37,6 +38,18 @@ mechanical refactor prescription. Verify with tests before moving code.
 | `embedded/ilcpl/include/ilcpl/native_function.hpp` | Review direct conversion/matching, native object argument and return ownership, signature binding and public function handle. Retain the current include and namespaces. | Normal and no-runtime standalone variants, overload/error and native ownership contracts. |
 | `embedded/ilcpl/include/ilcpl/bindings/node.hpp` | Consider separating proxy/member callback handling and boundary value conversion from binding/session lifetime. Defer extraction until an actual Node SDK lane can qualify it. | Engine identity, retention, callback finalization, shared-state, Node SDK. |
 | `tests/schema_definitions.cpp`, `tests/physical_profiles.cpp`, `tests/binary_schema_validation.cpp`, `tests/asset_context.cpp` | Review large collections of independent fixtures for family-specific source files; keep shared fixture classes and existing CTest invocation contracts intact. | No weakened assertions, registration/lifetime changes or omitted cases. |
+
+## First extraction after the inventory
+
+The former 462-line `configured_stream.hpp` is now a 161-line common document
+facade plus the 310-line `stream/document.hpp`, which owns `StreamGrammar`,
+`CStreamConfiguration`, `CCompiledStreamFormat` and its operation-local
+session. The latter remains over 250 lines because preparation, session
+lifetime and document execution are cohesive. Its definitions were moved
+unchanged, rather than renamed or reimplemented. The old include remains
+valid; the new header retains existing shared dependencies intentionally.
+Both headers have first-include/repeated-include compile probes. This is a
+bounded preview of phase 6, not a completion of either clarity phase.
 
 ## Files exceeding 200 lines
 

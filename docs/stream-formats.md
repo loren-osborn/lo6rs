@@ -596,8 +596,11 @@ The graph-envelope family uses physical record and identity helpers in
 use narrower format contracts and do not select the configured format registry. The internal nonseekable
 byte-budget buffers used by fields, hex strings and graphs live in
 `detail/bounded_stream.hpp`, rather than inside the graph implementation.
-The public profile definitions remain accessible through `configured_stream.hpp`
-and `configured_binary.hpp`. See the [Binary implementation map](configured-binary.md#implementation-map)
+The common facade remains accessible through `configured_stream.hpp`;
+`stream/document.hpp` now owns Text/Wire configuration and execution, and
+`configured_binary.hpp` exposes composed Binary. Existing includes remain
+supported. This separation organizes responsibilities; it does not reduce
+the transitive dependency set or introduce a new serialization grammar. See the [Binary implementation map](configured-binary.md#implementation-map)
 for the focused headers that own composed Binary document responsibilities.
 
 ## Native format infrastructure

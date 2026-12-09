@@ -125,7 +125,9 @@ Named application modes are implemented by `serialization/modes.hpp`; it owns
 the registry, not a physical grammar. The virtual selection hook is declared
 in the lightweight `reflection/object_base.hpp`, and the direct-object entry
 points are defined alongside the registry. `configured_stream.hpp` owns the
-compiled document facade and existing Text/Wire execution. See the
+common compiled document facade; `stream/document.hpp` owns the prepared
+Text/Wire configuration, operation session and execution. The old include
+continues to expose both interfaces and the composed Binary types. See the
 [named-mode guide](../named-serialization.md) for the public selection contract.
 The population builder owns its privileged traversal of final native storage;
 metadata validation and value-only inference do not need that access.

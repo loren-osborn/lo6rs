@@ -179,9 +179,12 @@ focused MSVC Debug repair, require a fresh external run. No external-format comp
 ## Initial public release target
 
 The owner selected 0.1.0 as the initial release, not a 1.0 compatibility promise.
-The principal cognitive clarity refactor is complete. Current release
-priorities include remaining qualification and external historical-format
-acceptance work. The generated API reference is checked in; regenerate it
+The earlier cognitive clarity refactor is complete. A renewed documentation
+and source-cohesion pass is active after the December 8 serialization work.
+See the [governing roadmap](roadmap.md#owner-approved-sequence-2026-12-08)
+and [current source review](development/source-cohesion-review-2026-12-08.md).
+Current release priorities also include remaining qualification and external
+historical-format acceptance work. The generated API reference is checked in; regenerate it
 when public declarations or documentation comments change. See the
 [release plan](release-plan.md) and [roadmap](roadmap.md) for the outstanding
 requirements; this summary does not close or modify them.
