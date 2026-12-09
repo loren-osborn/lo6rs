@@ -16,6 +16,7 @@ see [Stream format composition](stream-formats.md).
 ## Contents
 
 - [Usage](#usage)
+- [What does the reader need to know?](#what-does-the-reader-need-to-know)
 - [Composition vocabulary](#composition-vocabulary)
 - [Implementation map](#implementation-map)
 - [Single-pass writing](#single-pass-writing)
@@ -71,6 +72,80 @@ transport and reuse it for native reconstruction. Invalid independent-document
 bindings or unsupported graph identity/envelope policies are rejected before
 transport reads; this is not a promise that malformed data or every consumer
 callback error can be detected without I/O.
+
+## What does the reader need to know?
+
+Choose the physical profile first. `readerKnowledge()` describes the
+information that its reader needs, the information that reading can supply,
+and subjects for which the representation offers identification or verification
+evidence. It does not open a stream, fetch external dictionaries, construct
+objects or verify any digest. It is a static analysis of a prepared profile,
+not a complete inventory of actual document contents.
+
+Use `analyze()` with facts that the application already possesses. A packed
+positional object requires its external class schema. An embedded dictionary
+profile instead describes how the schema and ordered keys can be obtained
+from the document. A profile using an external string dictionary requires the
+exact ordered dictionary; a digest can check the candidate but cannot recover
+missing entries.
+
+<!-- lo6rs-example: binary_reader_knowledge -->
+
+```cpp
+#include <lo6rs/configured_binary.hpp>
+#include <cassert>
+#include <lo6rs/memory.hpp>
+#include <lo6rs/metadata_contract.hpp>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+int main() {
+    const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "document classes"},
+                                KnowledgeFidelity::EXACT};
+    const CCompiledBinaryFormat packed(CBinaryConfiguration::packed());
+    const auto positional = packed.readerKnowledge();
+    assert(!positional.analyze({}).complete());
+    assert(positional.analyze({schema}).complete());
+    assert(!positional.analyze({{schema.m_key, KnowledgeFidelity::APPROXIMATE}})
+                .complete());
+
+    auto configuration = CBinaryConfiguration::selfDescribing();
+    assert(CCompiledBinaryFormat(configuration).readerKnowledge().analyze({}).complete());
+
+    int provider_calls = 0;
+    configuration.m_externalStrings =
+        [&](const CContext&) -> std::optional<memory::Vector<std::string>> {
+            ++provider_calls;
+            return std::nullopt; // An actual read would need the agreed dictionary.
+        };
+    configuration.m_pStringDictionaryDigest = crc32_digest();
+    const CCompiledBinaryFormat external(configuration);
+    const auto plan = external.readerKnowledge();
+    const CKnowledgeFact dictionary{{KnowledgeKind::STRING_DICTIONARY, "document strings"},
+                                    KnowledgeFidelity::EXACT};
+    const auto missing = plan.analyze({});
+    assert(!missing.complete() && !missing.has(dictionary));
+    const auto ready = plan.analyze({dictionary});
+    assert(ready.complete());
+    assert(std::find(ready.m_verifiable.begin(), ready.m_verifiable.end(), dictionary.m_key) !=
+           ready.m_verifiable.end());
+    assert(provider_calls == 0); // No session or provider invocation during analysis.
+}
+```
+
+Here, supplying a fact to `analyze()` models the availability of information;
+it does not install the dictionary or call its provider. A complete report
+means the declared static prerequisites can be satisfied, not that a particular
+file is valid or reconstructible. Actual reads still check bytes, limits,
+digest evidence, schema compatibility and native reconstruction permissions.
+Use `inspect()` on a separate input stream when you need section metadata and
+verified dictionary evidence from an actual sectioned document. It consumes
+one document, and may call external providers. Use `readGraph`, `readTree`, or
+bounded direct-object operations for reconstruction.
 
 ## Composition vocabulary
 
@@ -134,6 +209,7 @@ mechanism, start with its owning header in `include/lo6rs/binary/`:
 | `recovery.hpp` | Retained dictionary evidence and replay eligibility |
 | `session.hpp` | One document's dictionary and codec services, opaque evidence capture/replay |
 | `document_transport.hpp` | Reflection-independent header validation and bounded section assembly/reading |
+| `reader_knowledge.hpp` | Static knowledge planning from validated configuration and section order; no document state or native object definition |
 | `document.hpp` | Compiled profile, scoped physical session/Context ownership and graph, tree, forest and direct-object entry points |
 | `io.hpp` | Checked section input and dictionary count helpers |
 

@@ -85,7 +85,8 @@ families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
 
 The [Binary implementation map](../configured-binary.md#implementation-map)
 locates profile compilation, semantic layouts, string and class dictionaries,
-recovery, physical section transport and document operations in `binary/`.
+recovery, physical section transport, static reader knowledge and document
+operations in `binary/`.
 `configured_binary.hpp` is a convenience include. Class-name lookup and
 serialization profiles are shared with graph/tree reconstruction, not owned
 by graph traversal.
