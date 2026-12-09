@@ -79,7 +79,8 @@ class CGraphReadSession {
         m_context.m_readObjectValue = [this](std::istream& stream, CObject& value,
                                              const CContext& child) {
             if (child.m_pTextClassBodies) {
-                read_known_text_class_name(stream, value.classInfo(), child);
+                read_known_text_class_name(stream, value.classInfo().name().m_programmatic,
+                                           value.classInfo().name().m_human, child);
                 authorizeEmbedded(value, child);
             } else if (!m_format.m_pTreeClassRead || graph_class(m_format.m_pTreeClassRead(stream, child),
                                                           m_format, child) != &value.classInfo())

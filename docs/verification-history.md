@@ -4,6 +4,31 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Opt-in nested native Text bodies (2026-12-09)
+
+Starting at `4c865e40`, five feature commits through `e16c523a` integrate
+selected exact framed structural bodies into strict native Text direct,
+owning-tree and inline-graph operations, including native and LO6RS
+collections, dynamic suffixes, class checks, shared graph identities,
+nonseekable boundaries, and transactional failure cases. Default document
+profiles remain unchanged. A final qualification/documentation commit
+preserves narrow physical graph headers and adds a compiled usage example.
+
+Final qualification: strict Clang 17 Debug `-O0 -g0` selected CTest 32/32
+(0.28 s), including eight compiled examples and graph preflight, rollback,
+merge, limits, tree sections and legacy geometry/collection regressions.
+GCC 14.2 focused nested Text regression passed with strict warnings. Header
+isolation probes passed; the wider rebuild caught and corrected an unwanted
+reflection dependency in the dispatch header. The standalone example needed
+its allocator and metadata provider declarations; corrected and rerun.
+Public type-name audit, naming/style/reference tool tests (27/27) and 8,888
+relative documentation file destinations passed. The initial tree-section
+fixture incorrectly repeated an embedded identity and was corrected to use
+an independent root. Full external CI, full ALife, optional SDKs, sanitizers,
+installed-package requalification, and pinned clang-format 23.1.1/Doxygen
+1.18.0 remain outstanding. No strict warnings, assertions or coverage policy
+were relaxed.
+
 ## Native maps and reflected polygons (2026-12-09)
 
 Starting at `4f875a15`, five feature/test commits through `633e45e8` introduce

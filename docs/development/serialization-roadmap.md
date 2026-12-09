@@ -20,8 +20,9 @@ geometry/color migration, then application-owned image/frame extraction.
 Initial direct exact-class application overrides and native/runtime value-only
 structural binding (scalars, strings, blobs, sequences, optionals) are implemented,
 including record-local metadata and complete-record checks. Initial explicit exact-class inline bodies and vectors can now use a prepared
-structural layout selected by the application registry. Integration with ordinary
-Text/Binary/Wire traversals and additional compound families remains open.
+structural layout selected by the application registry. Opt-in strict native Text direct/tree/inline-graph traversal now selects
+structural bodies. Other profiles, external services and additional compound
+families remain open.
 The image implementation has moved to `deprecated/image.hpp`, with transitional
 source and legacy schema support; no legacy geometry type has been removed.
 
@@ -31,14 +32,14 @@ bodies and application-selectable alternate layouts. `legacy_color_type()`
 retains the earlier array schema for old fields while native `CRgba8` remains
 available. Reflected `CPoint<T>`, `CLine<T>` and `CRectangle<T>` now retain
 legacy direct bodies. Compound geometry resolves endpoint structural bodies
-using the selected registry; ordinary document traversal still does not
-dispatch nested class policy automatically. ALife's optional waypoint uses
+using the selected registry; ordinary native Text documents can now opt into
+automatic nested class policy. ALife's optional waypoint uses
 the legacy point property bridge. The unified `CVirtualList` hierarchy and `CVirtualMap`/`CMap` are implemented.
 The initial ordered map wrapper delegates to native associative descriptors.
 `CPolygon<T>` uses `CVariableList<CPoint<T>>`; a complete native Text list body
 supports optional metadata. Existing native polygon properties are unchanged.
-Next prioritize ordinary nested selection and bridge removal, preserving all
-current graph, reference, identity and configured representation services.
+Next qualify the Text integration and pursue remaining Binary/Wire selection
+before bridge removal, preserving all current identity and configured services.
 
 The owner clarified the specialized Text syntax and class identification:
 compose punctuation-delimited fields and optional `tag(value)` dynamic
@@ -66,9 +67,9 @@ Native Text sequence bodies can now compose `textDynamicExtension()`;
 coverage follows the installed component, not the mode. Default color,
 point, line and rectangle Text bodies preserve typed dynamic properties,
 including explicit nested endpoints, and omit the extension when empty.
-Binary/Wire defaults retain their existing rejection policy. Ordinary nested
-document dispatch, legacy bridge retirement, portable declaration/lexical
-qualification and a Binary/Wire carrier remain outstanding. Follow the
+Binary/Wire defaults retain their existing rejection policy. Opt-in native Text traversal supports the suffix. Legacy bridge retirement,
+portable declaration/lexical qualification and a Binary/Wire carrier remain
+outstanding. Follow the
 [extension grammar and scope](../record-layouts.md#optional-text-dynamic-property-extension).
 Keep development increments to roughly six cohesive green commits with a
 complete bundle and compact continuation prompt.

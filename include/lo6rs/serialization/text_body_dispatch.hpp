@@ -4,7 +4,6 @@
 #pragma once
 #include <lo6rs/formats/registry.hpp>
 #include <lo6rs/formats/text_names.hpp>
-#include <lo6rs/reflection/class_info.hpp>
 
 namespace lo6rs::serialization {
 /// Immutable synchronous body-selection service installed by a registry snapshot.
@@ -39,10 +38,10 @@ inline void require_text_body_format(const CFormat& f, const CContext& c) {
 }
 // Definite values accept an omitted name, a canonical name or the existing
 // exact native Text label. This does not introduce global factory aliases.
-inline void read_known_text_class_name(std::istream& in, const CClassInfo& cls, const CContext& c) {
+inline void read_known_text_class_name(std::istream& in, std::string_view programmatic,
+                                       std::string_view human, const CContext& c) {
     const auto name = optional_text_name(in, c.m_maxString);
-    if (name && std::string_view(*name) != cls.name().m_programmatic &&
-        std::string_view(*name) != cls.name().m_human)
+    if (name && std::string_view(*name) != programmatic && std::string_view(*name) != human)
         throw CError("incompatible embedded Text class");
 }
 // At an exhausted open-ended byte budget, an optional suffix must not be

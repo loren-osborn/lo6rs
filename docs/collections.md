@@ -122,8 +122,9 @@ There is no added list class header or registration name in the value body.
 Native `CCodec` access uses the default `value_type<T>()` element descriptor;
 writing a non-default instance that way rejects. Use the explicit list CType
 when element semantics matter. Ordinary object descriptors retain their
-normal reflection behavior; this is not automatic nested custom class-policy
-selection. The same array/vector framing and collection limits apply.
+normal reflection behavior by default; the opt-in
+[native Text context](named-serialization.md#opt-in-nested-text-document-bodies)
+selects exact-class bodies for embedded values. The same array/vector framing and collection limits apply.
 
 ## Native LO6RS maps
 

@@ -82,7 +82,7 @@ library documentation and application-specific research.
 |---|---|---|
 | 1 | Shared bit/byte reflected execution (initial fixture implemented) | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
 | 2 | Application-defined serialization types (registry implemented) | After the public-documentation scope review, expose `DefaultSerializationTypes` (provisional name) with Text, Binary and Wire on the serialization base abstraction. Dispatch takes an `unsigned int` mode, normally supplied by an enum; application enums use additional numeric IDs in the same registry. Map mode IDs to configurations. Preserve explicit configuration APIs and existing format bytes. |
-| 3 | Virtual per-class selection (root/direct implemented; nested integration open) | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
+| 3 | Virtual per-class selection (root/direct and opt-in native Text traversal implemented) | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
 | 4 | Initial branch coverage (numerical gate suspended, 2026-12-08) | Retain the new regression tests and existing CI reports. The GCC branch-record percentage is not a reliable source-level decision metric; the owner approved proceeding without further coverage-tool development. Do not claim the former 20% target was met. |
 | 5 | Documentation comprehensibility (active) | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
 | 6 | Source comprehensibility | Repeat the earlier cognitive-clarity pass on the mature codebase. Review C++ files above approximately 200–250 lines for cohesive responsibilities, split when useful, and align source organization with the documentation. Keep genuinely cohesive files intact; preserve public/persistent contracts and test coverage. |
@@ -138,8 +138,8 @@ source cohesion alongside each feature; do not split solely to meet a line count
 | Qualify and adapt typed ordered record contribution | Implemented: original golden bytes and public convenience methods retained |
 | Independent optional, sequence and nested value composition | Implemented: scalar and nested values reuse existing counted/marked collection boundary codecs |
 | Layout-local values and derived physical metadata | Initial implementation: typed local identity, one earlier dependency per field, derived write values, private nested frames, checked ordering, tested length/count golden bytes; multiple dependencies and preserved physical evidence remain open |
-| Reflected property bindings | Direct scalar and value-only compound binding implemented for native and context-local runtime properties, with exact class and complete field checks, semantic validation, managed setters and rollback. Derived locals and cross-property checks implemented. Explicit native inline bodies and vectors now supported; ordinary traversal integration and other compound families remain open. |
-| Application-controlled class selection | Exact-class application overrides of named direct plans implemented, including trusted reflected structural layouts, ordinary-plan bypass and contextual descriptor lifetime. Explicit structural child selection is implemented at preparation; automatic document traversal selection remains open. |
+| Reflected property bindings | Direct scalar and value-only compound binding implemented for native and context-local runtime properties, with exact class and complete field checks, semantic validation, managed setters and rollback. Derived locals and cross-property checks implemented. Explicit native inline bodies and vectors now supported; ordinary native Text traversal integration is opt-in; other profiles and compound families remain open. |
+| Application-controlled class selection | Exact-class application overrides of named direct plans implemented, including trusted reflected structural layouts, ordinary-plan bypass and contextual descriptor lifetime. Explicit structural child selection is implemented at preparation; opt-in native Text document traversal selection now supports direct, tree and inline-graph operations. |
 | General structural operations and dependency model | Extend as demanded by fixtures: multiple dependencies, checked extents, conditional fields/choices, derived versus retained metadata and nested bindings. Distinguish semantic storage, local storage and preserved evidence; no arbitrary expression interpreter required. |
 | Portable structural declarations and prepared profile integration | Store typed component IDs, stable field/local identifiers and explicit dependency relations as reflected data; prepare via the allowlisted registry, reject wrong types/missing/cyclic dependencies, prove snapshot immutability and bootstrap round trips with exact bytes. |
 | Generalized mixed bit/byte execution | Use the existing shared cursor, explicit alignment/extent/padding and per-value bindings; qualify a mixed structural fixture with malformed/truncated data, rollback and byte-exact goldens. |
@@ -173,8 +173,8 @@ as permanent requirements. Continue in small independently green increments:
 |---|---|
 | A. Direct class policy and reflected structural values (initial implemented) | Native and runtime scalar layouts use the same descriptor checks; application policy takes precedence, can explicitly select ordinary mode, and supports independent registries and rollback. |
 | B. Compound reflected bindings (initial value-only implementation) | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. Explicit inline CObject bodies have initial support in C; fixed arrays, variants and associative storage remain unimplemented. |
-| C. Nested class representation (initial explicit byte-body implementation) | Known exact native inline bodies and vectors can use a prepared structural selection, shared bounded transport and outer publication; ordinary document traversal integration remains open. Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
-| D. Geometry and color migration (reflected color, point, line and rectangle available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays. Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
+| C. Nested class representation (opt-in native Text integration) | Known exact native inline bodies and vectors can use a prepared structural selection, shared bounded transport and outer publication; strict native Text direct/tree/inline-graph traversal supports automatic selection. Binary/Wire, non-native Text profiles and asset/compatibility services remain open. Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
+| D. Geometry and color migration (all five reflected classes available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays. Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
 | E. Application-owned image/frame | Generic `CByteBuffer` now lives in its own header. Demonstrate an application-defined reflected frame using ordinary properties; custom layouts for blobs and cross-property validation now demonstrated. The legacy implementation now lives in `include/lo6rs/deprecated/image.hpp`, with a transitional forwarding include and legacy schema support. Migrate ALife and tests to consumer-owned image classes, preserve or explicitly migrate legacy image type evidence, then remove core `CImage`/`image_type()` without dropping generic byte storage. |
 | F. Portable and generalized execution | Portable reflected layout declarations, stable dependency IDs, bit/byte composition, external knowledge, multi-buffer placement, migration and independent consumer acceptance as above. |
 
@@ -192,11 +192,11 @@ The native `CPoint2<T>`, `CLine2<T>` and `CRect<T>` remain available. Initial
 implemented. `CPolygon<T>` is now a reflected object containing
 `CVariableList<CPoint<T>>`, with old compact default bodies and independent
 registry-selected vertex representations. Existing native polygon properties
-remain unchanged. Prioritize ordinary nested class selection and bridge
-retirement when existing grammar, identity, dictionary and lexical services
-can be preserved. No claim of complete automatic nested selection or completed
-image extraction. The separate reader application stays
-out of scope.
+remain unchanged. Native Text nested class selection is now implemented as an
+opt-in policy. Prioritize qualification and remaining Binary/Wire selection
+with preserved dictionary, identity and lexical services before bridge
+retirement. No claim of complete automatic nested selection or completed
+image extraction. The separate reader application stays out of scope.
 
 **Owner preservation requirement, December 9:** determine whether the selected
 composed representation retains dynamic properties; if additional properties
@@ -218,7 +218,7 @@ are implemented for native sequence-framed structural layouts and the default
 Text color/point/line/rectangle bodies. The actual component contributes
 metadata coverage; decoding stages typed entries with the primary fields.
 No change to undecorated Text bytes or compact Binary/Wire bodies. Next qualify
-ordinary nested document selection and bridge retirement; broader lexical
+the remaining Binary/Wire nested selection and bridge retirement; broader lexical
 and portable declaration support remain open. For Binary/Wire investigate a
 serialization-local collector carrying unrepresented child dynamic entries to
 an explicitly supporting enclosing body/document or supplementary buffer.
@@ -280,8 +280,9 @@ enum. Reject accidental registration collisions and unknown IDs; document the
 reserved values and registry ownership. Scoped enums may use an explicit checked
 conversion or convenience overload. Runtime virtual selection remains fundamental;
 compile-time helpers must not remove polymorphic substitution. The implemented registry reserves 0 (Text), 1 (Binary), and 2 (Wire). The
-root/direct selection hook is implemented; automatic nested selection and
-new-object reader plan discovery remain on the integration checklist.
+root/direct selection hook and opt-in native Text nested selection are
+implemented; general Binary/Wire nested selection and reader document-plan
+discovery remain on the integration checklist.
 
 #### Coverage scheduling — owner decision, December 8
 

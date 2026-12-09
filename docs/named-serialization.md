@@ -159,7 +159,7 @@ For an explicitly prepared ordered parent body, `selectInlineLayout(prototype,
 mode)` applies the same precedence and snapshots an exact-class structural
 body. It rejects whole-document plans; selection must be independent of unread
 instance fields. See [inline reflected bodies](record-layouts.md#embed-a-reflected-class-body-inside-another-layout).
-Nested selection in ordinary document traversals is not automatic.
+Ordinary native Text documents may opt into [nested class selection](#opt-in-nested-text-document-bodies). Other document profiles retain their existing traversal.
 
 Query `registry.select(object, mode)->metadataCoverage()` to inspect the actual
 body's metadata mechanisms, rather than assuming a mode can preserve all
@@ -194,8 +194,8 @@ plans report `directOnly()` and reject graph/tree operations. Do not expect a vi
 root to discover its own format. Explicit compiled APIs bypass named selection
 by design; this hook is not an authorization boundary. Nested independently
 bounded payloads may select a different plan explicitly. Automatic nested
-class switching, new-root plan discovery and general mixed bit/byte graph
-integration remain open. See [document operations](serialization.md#choose-a-document-operation)
+switching in Binary, Wire and non-native Text profiles, new-root document-plan
+discovery and general mixed bit/byte graph integration remain open. See [document operations](serialization.md#choose-a-document-operation)
 and [compatibility environments](asset-contexts.md).
 
 For storing and preparing a data-only physical declaration before selecting a
@@ -205,3 +205,98 @@ For a concrete built-in class rather than an application-defined fixture, see
 [reflected color and application-defined representations](semantic-types.md#reflected-color-and-application-defined-representations).
 The example registers a BGRA representation of `CColor` without modifying its
 semantic definition or its default modes.
+
+## Opt-in nested Text document bodies
+
+Use the ordinary native Text **document** plan (`registry.lookup(mode)`),
+not a standalone structural plan, with `registry.textDocumentContext(mode)`.
+The context captures an immutable registry snapshot. The same application
+policy and compatible class definitions must be available when reading.
+Application overrides take precedence over class defaults; a selection of the
+ordinary mode plan retains ordinary reflection. A different document plan
+cannot serve as an inline body. Selection must not depend on unread values.
+
+<!-- lo6rs-example: nested_text_document -->
+
+```cpp
+#include <lo6rs/reflected_geometry.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+using Point = CPoint<std::int32_t>;
+
+struct CBoundary : CObject {
+    Point m_point;
+    std::shared_ptr<CObject> m_pFirst, m_pAlias;
+    LO6RS_DECLARE_CLASS(CBoundary, CObject);
+};
+LO6RS_BEGIN_CLASS(CBoundary, "Boundary")
+LO6RS_PROPERTY(m_point, "Point", object_type<Point>());
+LO6RS_PROPERTY(m_pFirst, "First", shared_object_type<CObject>());
+LO6RS_PROPERTY(m_pAlias, "Alias", shared_object_type<CObject>());
+LO6RS_END_CLASS()
+
+int main() {
+    configure_dynamic_properties({{"string", string_type()}});
+    using Mode = DefaultSerializationTypes;
+    CSerializationRegistry registry;
+    CReflectedRecordLayout point(Point::staticClassInfo());
+    auto coordinate = record_scalar<std::int32_t, CText>();
+    point.textDelimitedFields('(', ')', ',')
+        .value("m_x", coordinate).value("m_y", coordinate)
+        .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    registry.registerClassMode(Mode::TEXT, point);
+    const auto document_ptr = registry.lookup(Mode::TEXT);
+    const auto context = registry.textDocumentContext(Mode::TEXT);
+
+    CBoundary source;
+    source.m_point = Point{-3, 4};
+    source.m_point.addDynamicProperty("Label", "string", std::string("Start"));
+    source.m_pFirst = source.m_pAlias = memory::make_shared<Point>(5, 6);
+    std::ostringstream out;
+    document_ptr->writeGraph(out, source, context);
+    assert(out.str().find("(-3, 4) + {") != std::string::npos);
+    std::istringstream in(out.str());
+    auto graph = document_ptr->readGraph(in, context);
+    const auto& restored = dynamic_cast<const CBoundary&>(graph.root());
+    assert(restored.m_point == source.m_point);
+    assert(restored.m_point.dynamicProperty("Label").m_value.get<std::string>() == "Start");
+    assert(restored.m_pFirst == restored.m_pAlias);
+    assert(graph.size() == 2);
+}
+```
+
+Direct object operations, owning trees (including tree sections), and inline
+Text graphs support this opt-in policy. Known embedded native object values
+omit the redundant class name; the reader accepts an explicit matching
+canonical name or native class label. Explicit structural child bindings keep
+their own exact-name policy. Newly constructed indirect objects retain the
+native document's class header and factory/authorization contract. Graph
+identity references retain their existing meaning. The graph discovery pass
+captures a balanced selected body and its optional metadata suffix before
+construction. Embedded values remain non-addressable, and aliases to them
+reject. Trees reject repeated object identities.
+
+Selected structural bodies must be exact-class, self-delimiting Text bodies;
+explicit child layouts are not automatically reselected. Collections using
+ordinary object descriptors inherit the context, including fixed/variable
+lists, optional values and map values. Consecutive stream reads preserve
+outer separators; an exhausted byte budget that cannot establish the absence
+of an optional suffix rejects instead of dropping metadata. Selected bodies
+inherit outer indentation and remain within the enclosing operation budget.
+
+This initial policy is restricted to strict native Text with no asset
+context, external identity/traversal services, compatibility translation,
+unknown recovery, retained generic data or custom lexical profile. Selected
+structural dynamic extensions require value-only types without resource or
+object identity references; ordinary nonselected bodies still use the
+normal document reference services. Binary, Wire and other Text profiles
+reject this context explicitly. Metadata coverage remains a per-body query,
+not a promise of whole-graph fidelity. No default document representation has
+changed. Portable policy declarations, Binary/Wire integration, compatibility
+bridges, and release qualification remain separate work.

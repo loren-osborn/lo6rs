@@ -37,7 +37,8 @@ struct CCodec<T, F> {
         else {
             if constexpr (std::same_as<F, CText>)
                 if (child.m_pTextClassBodies)
-                    detail::read_known_text_class_name(s, v.classInfo(), child);
+                    detail::read_known_text_class_name(s, v.classInfo().name().m_programmatic,
+                                           v.classInfo().name().m_human, child);
             read_object(s, v, format<F>(), child);
         }
         return v;

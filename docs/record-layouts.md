@@ -467,7 +467,7 @@ borrowed document traversal services and unsupported ownership-bearing
 properties rather than dropping them silently. Explicit inline object bodies
 and vectors are supported below; object references, resource indices,
 associative containers, fixed arrays and variants are not supported yet. Portable layout declarations,
-implicit nested selection and graph/tree integration remain separate work.
+general Binary/Wire nested selection remains separate work. Native Text documents can opt into [nested class selection](named-serialization.md#opt-in-nested-text-document-bodies).
 A compiled structural plan reports `directOnly()` and rejects unsupported
 configuration, graph/tree/forest or permissive recovery operations before I/O.
 
@@ -588,8 +588,8 @@ The default Text bodies of `CColor`, `CPoint<T>`, `CLine<T>` and
 rectangles independently select their registry policies and their own extension
 capabilities; a custom child body without metadata support still rejects.
 Existing compact Binary/Wire layouts do not use this suffix. The legacy
-array-shaped property bridges and ordinary nested document dispatch do not yet
-use class-specific suffixes. The ordinary reflected document grammar already
+array-shaped property bridges do not yet use class-specific suffixes. Opt-in
+[native Text document dispatch](named-serialization.md#opt-in-nested-text-document-bodies) preserves them. The ordinary reflected document grammar already
 has its own dynamic section. A future configured Binary/Wire supplementary
 mechanism may carry missing child properties in a serialization-local
 ancestor or document extension, identified by stable structural path or
@@ -706,8 +706,9 @@ canonical name, checks visibility, expected base, constructibility and the
 class authorization callback before invoking a factory, resolves the selected
 structural layout and reconstructs privately. Mode selection must not depend on
 unread instance values. These helpers are bounded standalone operations, not
-ordinary tree/graph traversal or shared-reference envelopes; the latter still
-need their own null, identity, ownership and factory scheduling. The ordinary
+ordinary tree/graph traversal or shared-reference envelopes. For the latter,
+use the separate [opt-in document context](named-serialization.md#opt-in-nested-text-document-bodies),
+which retains native null, identity, ownership and factory scheduling. The ordinary
 reflected Text grammar remains unchanged. No new geometry default or binary
 encoding is promoted. These components currently require native Text services,
 not arbitrary configured lexical profiles.

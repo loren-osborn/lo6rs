@@ -536,7 +536,8 @@ prepares its endpoint bodies against the caller's registry. A selected
 endpoint representation must be an inline structural body compatible with the
 outer sequence grammar; an independent document plan is rejected. Previously
 prepared parent plans retain their endpoint selections. As with color,
-ordinary document traversal does not yet automatically dispatch class policy.
+ordinary document traversal retains its default behavior unless the caller
+opts into [native Text nested class selection](named-serialization.md#opt-in-nested-text-document-bodies).
 
 <!-- lo6rs-example: reflected_geometry -->
 
@@ -672,8 +673,9 @@ int main() {
 ```
 
 Use `object_type<CPolygon<T>>()` for a reflected polygon property. Ordinary
-Text/Binary/Wire documents still use ordinary reflected traversal for that
-property; automatic nested body selection is a distinct remaining milestone.
+Text/Binary/Wire documents use ordinary reflected traversal by default.
+Opt-in [native Text nested selection](named-serialization.md#opt-in-nested-text-document-bodies)
+selects the polygon body as well as its explicit vertex layouts.
 The legacy `polygon_type()` descriptor continues to describe native point
 vectors (including ALife's existing polygon properties and their coordinate
 bounds). It does not automatically dispatch to the new class. No existing

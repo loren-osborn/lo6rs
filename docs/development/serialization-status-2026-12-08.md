@@ -11,7 +11,62 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: native maps and reflected polygons (December 9)
+## Latest checkpoint: opt-in nested native Text bodies (December 9)
+
+Starting at `4c865e40`, five independently tested feature commits establish
+class-specific body selection inside ordinary native Text documents:
+
+- `8891a5ee`: transactional consecutive framed structural body reads; caller
+  extent validation runs before property publication.
+- `79452536`: `CSerializationRegistry::textDocumentContext()` owns a registry
+  snapshot; ordinary direct reflected bodies and nested values use exact
+  registered or virtual class selection.
+- `1083e3a3`: integrate owning trees, optional exact embedded names,
+  required new-object headers, class authorization, alias rejection and limits.
+- `3ca02a15`: capture balanced selected bodies and optional suffixes in native
+  inline graph discovery, retaining factory preflight and shared identities.
+- `e16c523a`: qualify ordinary fixed/variable lists, optional values, maps,
+  polygon vertices, ordinary dynamic reference edges, nonseekable/extent
+  boundaries and inherited indentation. Reject an exhausted open-ended budget
+  that cannot establish absence of the optional suffix.
+
+Use the ordinary document plan from `registry.lookup(mode)` and the context
+from `registry.textDocumentContext(mode)` on both sides. Default document
+bytes remain unchanged without opt-in. Direct structural plans remain direct
+only; an independent whole-document selection cannot replace a body. Explicit
+structural children keep their own prepared layouts. The initial integration
+requires strict native Text and rejects recovery, retained generic data, asset
+contexts, external identity services, compatibility translations and custom
+lexical profiles. Selected structural dynamic suffixes are value-only and
+cannot encode object/resource/list identities; ordinary reflected dynamic
+references still use ordinary traversal. Shared graph identities remain
+addressable, embedded values do not become reference targets, and trees
+reject aliases. See the [compiled document example](../named-serialization.md#opt-in-nested-text-document-bodies).
+
+Final qualification: strict Clang 17 Debug `-O0 -g0` selected CTest 32/32
+(0.28 s), including eight compiled examples and graph preflight, rollback,
+merge, limits, tree sections and legacy geometry/collection regressions.
+GCC 14.2 focused nested Text regression passed with strict warnings. Header
+isolation probes passed; the wider rebuild caught and corrected an unwanted
+reflection dependency in the dispatch header. The standalone example needed
+its allocator and metadata provider declarations; corrected and rerun.
+Public type-name audit, naming/style/reference tool tests (27/27) and 8,888
+relative documentation file destinations passed. The initial tree-section
+fixture incorrectly repeated an embedded identity and was corrected to use
+an independent root. Full external CI, full ALife, optional SDKs, sanitizers,
+installed-package requalification, and pinned clang-format 23.1.1/Doxygen
+1.18.0 remain outstanding. No strict warnings, assertions or coverage policy
+were relaxed.
+
+Next stabilize the current external CI baseline if logs are supplied. Qualify
+remaining Binary/Wire selection with explicit compatible framing, dictionary,
+identity and ownership services before retiring geometry bridges; do not
+silently replace historical layouts. Continue the deprecated image extraction,
+supplementary Binary/Wire metadata design, portable declarations, Type suffix
+audit and release qualification in independently green increments. Keep the
+separate reader project out of scope and avoid new numerical coverage machinery.
+
+## Previous checkpoint: native maps and reflected polygons (December 9)
 
 Five feature/test commits from `4f875a15` through `633e45e8` establish the
 separate `CVirtualMap`/`CMap<K,V>` hierarchy and ordinary reflection descriptor
