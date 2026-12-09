@@ -453,13 +453,19 @@ public:
         auto layout_ptr = prepare();
         auto body = layout_ptr->m_layout.asValue();
         return {[layout_ptr, body](auto& in, T& object, const CContext& c) {
-                    layout_ptr->requireObject(object, c.nested());
+                    const auto child = c.nested();
+                    layout_ptr->requireObject(object, child);
+                    if (child.m_observeStructuralEmbedded)
+                        child.m_observeStructuralEmbedded(object, child);
                     CRecord record;
                     body.read(in, record, c);
-                    layout_ptr->publish(object, record, c.nested());
+                    layout_ptr->publish(object, record, child);
                 },
                 [layout_ptr, body](auto& out, const T& object, const CContext& c) {
-                    layout_ptr->requireObject(object, c.nested());
+                    const auto child = c.nested();
+                    layout_ptr->requireObject(object, child);
+                    if (child.m_observeStructuralEmbedded)
+                        child.m_observeStructuralEmbedded(object, child);
                     body.write(out, layout_ptr->sourceRecord(object), c);
                 }};
     }

@@ -1,4 +1,5 @@
 #include <lo6rs/reflected_geometry.hpp>
+#include <lo6rs/polygon.hpp>
 #include <lo6rs/serialization/text_object.hpp>
 #include <iostream>
 #include <sstream>
@@ -84,6 +85,90 @@ void direct() {
     permissive.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     rejects([&] { (void)plan_ptr->encodeObject(source, permissive); });
 }
+using Line = CLine<std::int32_t>;
+struct CTreeHolder : CObject {
+    Line m_line;
+    std::shared_ptr<CObject> m_pChild;
+    std::vector<Point> m_points;
+    LO6RS_DECLARE_CLASS(CTreeHolder, CObject);
+};
+LO6RS_BEGIN_CLASS(CTreeHolder, "Tree Holder")
+LO6RS_PROPERTY(m_line, "Line", object_type<Line>());
+LO6RS_PROPERTY(m_pChild, "Child", shared_object_type<CObject>());
+LO6RS_PROPERTY(m_points, "Points", sequence_type<Point>(object_type<Point>()));
+LO6RS_END_CLASS()
+void tree() {
+    CSerializationRegistry registry;
+    using Mode = DefaultSerializationTypes;
+    CReflectedRecordLayout point(Point::staticClassInfo());
+    auto coordinate = record_scalar<std::int32_t, CText>();
+    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+        .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    registry.registerClassMode(Mode::TEXT, point);
+    const auto plan_ptr = registry.lookup(Mode::TEXT);
+    const auto options = registry.textDocumentContext(Mode::TEXT);
+    CTreeHolder source;
+    source.m_line = Line{{-3, 4}, {1, -2}};
+    source.m_line.m_start.addDynamicProperty("Label", "string", std::string("Start"));
+    source.m_line.addDynamicProperty("Label", "string", std::string("Line"));
+    source.m_points = {Point{11, 22}, Point{33, 44}};
+    source.m_pChild = memory::make_shared<Point>(55, 66);
+    std::ostringstream out;
+    plan_ptr->writeTree(out, source, options);
+    const auto bytes = out.str();
+    check(bytes.find("(-3, 4) + {") != std::string::npos, "tree did not select endpoint body");
+    check(bytes.find("\"Line\" = [") != std::string::npos, "embedded class header not omitted");
+    check(bytes.find("\"Child\" = \"Point (std::int32_t)\" (55, 66)") != std::string::npos, "factory class header missing");
+    auto verify = [&](const CTreeHolder& target) {
+        check(target.m_line == source.m_line && target.m_points == source.m_points, "tree geometry mismatch");
+        check(target.m_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
+              target.m_line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "tree metadata mismatch");
+        auto child_ptr = dynamic_cast<const Point*>(target.m_pChild.get());
+        check(child_ptr && *child_ptr == Point(55, 66), "tree factory mismatch");
+    };
+    std::istringstream in(bytes);
+    auto restored_ptr = plan_ptr->readTree(in, options, CTreeHolder::staticClassInfo());
+    verify(dynamic_cast<const CTreeHolder&>(*restored_ptr));
+    auto named = bytes;
+    auto pos = named.find("(11, 22)");
+    check(pos != std::string::npos, "missing vector point");
+    named.insert(pos, "\"lo6rs::CPoint<std::int32_t>\" ");
+    std::istringstream optional_name(named);
+    verify(dynamic_cast<const CTreeHolder&>(*plan_ptr->readTree(optional_name, options)));
+    auto mismatched = bytes;
+    mismatched.insert(pos, "\"WrongClass\" ");
+    std::istringstream bad(mismatched);
+    rejects([&] { (void)plan_ptr->readTree(bad, options); });
+    auto missing = bytes;
+    auto name_pos = missing.find("\"Point (std::int32_t)\" (55, 66)");
+    missing.erase(name_pos, std::string_view("\"Point (std::int32_t)\" ").size());
+    std::istringstream missing_name(missing);
+    rejects([&] { (void)plan_ptr->readTree(missing_name, options); });
+    // Seven definitions: root, line, two endpoints, child and two vector elements.
+    auto limited = options;
+    limited.m_maxCollection = 6;
+    std::ostringstream untouched;
+    untouched << "prefix";
+    rejects([&] { plan_ptr->writeTree(untouched, source, limited); });
+    check(untouched.str() == "prefix", "tree limit published partial document");
+    std::istringstream limited_in(bytes);
+    rejects([&] { (void)plan_ptr->readTree(limited_in, limited); });
+    auto denied = options;
+    denied.m_allowGraphClass = [](const CClassInfo& cls) { return &cls != &Point::staticClassInfo(); };
+    rejects([&] { plan_ptr->writeTree(untouched, source, denied); });
+    std::istringstream denied_in(bytes);
+    rejects([&] { (void)plan_ptr->readTree(denied_in, denied); });
+    // Addressable aliases to a point inside a selected line are still tree errors.
+    source.m_pChild = std::shared_ptr<CObject>(&source.m_line.m_start, [](CObject*) {});
+    rejects([&] { plan_ptr->writeTree(untouched, source, options); });
+    check(untouched.str() == "prefix", "tree alias published partial document");
+    source.m_pChild.reset();
+    std::ostringstream null_out;
+    plan_ptr->writeTree(null_out, source, options);
+    std::istringstream null_in(null_out.str());
+    auto null_ptr = plan_ptr->readTree(null_in, options);
+    check(!dynamic_cast<const CTreeHolder&>(*null_ptr).m_pChild, "null edge changed");
+}
 void prefix() {
     CReflectedRecordLayout layout(Point::staticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
@@ -115,6 +200,7 @@ int main() {
         configure_dynamic_properties({{"string", string_type()}});
         prefix();
         direct();
+        tree();
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n'; return 1;

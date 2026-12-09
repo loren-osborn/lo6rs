@@ -19,6 +19,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (!c.classVisible(o.classInfo()))
         throw CError("object class is not available in this asset context");
     detail::require_text_body_format(f, c);
+    if (c.m_pTextClassBodies && o.genericData())
+        throw CError("selected Text document bodies cannot preserve retained generic data");
     if (c.m_pTextClassBodies && c.m_pTextClassBodies->write(s, o, c))
         return;
     // Reflected bodies include the tagged dynamic section. Check its reader

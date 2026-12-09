@@ -23,6 +23,43 @@ class CTextDynamicExtension {
         if (c.hasRepresentationServices())
             throw CError("dynamic extension requires native Text grammar");
     }
+    // A selected structural document body has exact embedded traversal, but
+    // cannot delegate arbitrary dynamic value relationships to the tree reader.
+    // Check the declared descriptor, even for an empty collection or null value.
+    static void requireDocumentValue(const CType& type, std::size_t depth) {
+        if (!depth || type.objectReferenceKind() != ObjectReferenceKind::NONE ||
+            type.hasCapability<CObjectCapability>() || type.hasCapability<CListCapability>())
+            throw CError("selected Text body requires value-only dynamic properties");
+        switch (type.kind()) {
+        case TypeKind::ARRAY:
+        case TypeKind::SEQUENCE:
+        case TypeKind::OPTIONAL:
+            if (const auto* element_ptr = type.elementType())
+                return requireDocumentValue(*element_ptr, depth - 1);
+            break;
+        case TypeKind::ASSOCIATIVE:
+            if (type.keyType() && type.mappedType()) {
+                requireDocumentValue(*type.keyType(), depth - 1);
+                return requireDocumentValue(*type.mappedType(), depth - 1);
+            }
+            break;
+        case TypeKind::VARIANT:
+            for (std::size_t i = 0; i < type.alternativeCount(); ++i)
+                requireDocumentValue(*type.alternativeType(i), depth - 1);
+            return;
+        case TypeKind::VALUE:
+        case TypeKind::INTEGER:
+        case TypeKind::FLOATING:
+        case TypeKind::ENUMERATION:
+        case TypeKind::BITFIELD:
+        case TypeKind::BLOB:
+            if (!type.hasCapability<CResourceTraversalCapability>())
+                return;
+            break;
+        default: break;
+        }
+        throw CError("selected Text body requires value-only dynamic properties");
+    }
     static void checkKey(const CClassInfo& cls, std::string_view key) {
         if (key.empty() || key == DYNAMIC_SECTION_NAME || detail::declared_property_name(cls, key))
             throw CError("invalid or reserved dynamic extension property name");
@@ -56,6 +93,8 @@ public:
         memory::Vector<const CDynamicProperty*> sorted;
         for (const auto& entry : entries) {
             checkKey(object.classInfo(), entry.m_key);
+            if (c.m_bStructuralTextDocumentBody)
+                requireDocumentValue(entry.m_value.type(), child.m_maxDepth);
             if (entry.m_key.size() > c.m_maxString || entry.m_tag.size() > c.m_maxString)
                 throw CError("dynamic extension string limit exceeded");
             sorted.push_back(&entry);
@@ -101,6 +140,8 @@ public:
             const auto* type_ptr = schema_ptr->find(tag);
             if (!type_ptr)
                 throw CError("unregistered dynamic property type: " + tag);
+            if (c.m_bStructuralTextDocumentBody)
+                requireDocumentValue(*type_ptr->m_pType, child.m_maxDepth);
             try {
                 if (m_syntax == TextDynamicValueSyntax::TYPE_CALL) {
                     detail::expect(in, '(');

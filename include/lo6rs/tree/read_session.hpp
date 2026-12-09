@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/tree/framing.hpp>
+#include <lo6rs/formats/text_names.hpp>
 #include <lo6rs/detail/class_names.hpp>
 #include <lo6rs/detail/object_construction.hpp>
 #include <lo6rs/detail/reconstruction_context.hpp>
@@ -27,10 +28,21 @@ class CTreeReadSession {
     bool m_bRecover = false;
     bool m_bDiscovered = false;
 
-    const CClassInfo* resolve(std::string_view name, const CContext& child) {
+    void countDefinition(const CContext& child) {
         if (!child.m_maxDepth || m_count >= child.m_maxCollection)
             throw CError("tree object limit exceeded");
         ++m_count;
+    }
+    void authorizeEmbedded(const CObject& value, const CContext& child) {
+        countDefinition(child);
+        const auto& cls = value.classInfo();
+        if (!child.classVisible(cls) || cls.recoveryOnly() ||
+            graph_class(cls.name().m_human, m_format, child) != &cls ||
+            (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
+            throw CError("unregistered or rejected embedded tree class");
+    }
+    const CClassInfo* resolve(std::string_view name, const CContext& child) {
+        countDefinition(child);
         auto cls_ptr = detail::graph_class(name, m_format, child);
         if (!cls_ptr && child.m_loadGraphClass && !m_unknownBases.contains(std::string(name))) {
             child.m_loadGraphClass(name, m_format);
@@ -93,9 +105,18 @@ class CTreeReadSession {
         return {};
     }
     void readValue(std::istream& in, CObject& object, const CContext& child) {
-        auto name = tree_header_read(in, m_format, &object.classInfo(), child);
-        if (name.empty() || resolve(name, child) != &object.classInfo())
-            throw CError("incompatible embedded tree class");
+        if (child.m_pTextClassBodies) {
+            auto name = optional_text_name(in, child.m_maxString);
+            const auto& cls = object.classInfo();
+            if (name && std::string_view(*name) != cls.name().m_programmatic &&
+                std::string_view(*name) != cls.name().m_human)
+                throw CError("incompatible embedded tree class");
+            authorizeEmbedded(object, child);
+        } else {
+            auto name = tree_header_read(in, m_format, &object.classInfo(), child);
+            if (name.empty() || resolve(name, child) != &object.classInfo())
+                throw CError("incompatible embedded tree class");
+        }
         if (m_format.m_pTreeEmbeddedParametersRead) {
             m_format.m_pTreeEmbeddedParametersRead(in, object, child);
             if (!in)
@@ -115,6 +136,10 @@ public:
     void install(CContext& c, bool discovered_bool = false) {
         m_bDiscovered = discovered_bool;
         m_bRecover = c.m_pAssetContext || c.requestsUnknownRecovery();
+        if (c.m_pTextClassBodies)
+            c.m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
+                authorizeEmbedded(value, child);
+            };
         c.m_readObjectEdge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
             return readEdge(in, edge, child);
         };
@@ -136,8 +161,7 @@ public:
 inline void check_tree_read(const std::istream& s, const CFormat& f, const CContext& options) {
     check_format(f);
     graph_context(options);
-    if (options.m_pTextClassBodies)
-        throw CError("selected Text bodies require qualified tree traversal");
+    require_text_body_format(f, options);
     if (!tree_headers(f))
         throw CError("format does not support self-describing trees");
     if (!s)
