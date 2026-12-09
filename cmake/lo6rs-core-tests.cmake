@@ -295,7 +295,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_generated_placeholder_link tests/build_contracts/missing_placeholder.cpp)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
-  foreach(area types type_capabilities semantic_expansion fallback_values self_reflection schema_definitions variant_types associative virtual_maps images geometric_values dynamic_properties methods
+  foreach(area types type_capabilities semantic_expansion fallback_values self_reflection schema_definitions variant_types associative virtual_maps images geometric_values reflected_polygon dynamic_properties methods
       semantic_defaults lists virtual_lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
@@ -306,6 +306,9 @@ if(lo6rs_testing)
       graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  lo6rs_header_probe(lo6rs_reflected_polygon_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/polygon.cpp"
+    "lo6rs/polygon.hpp" "" "static_assert(std::derived_from<lo6rs::CPolygon<std::int32_t>, lo6rs::CObject>);\n")
   lo6rs_header_probe(lo6rs_geometric_values_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/color.cpp"
     "lo6rs/color.hpp" "" "static_assert(std::derived_from<lo6rs::CColor, lo6rs::CObject>);\n")

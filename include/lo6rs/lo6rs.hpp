@@ -16,6 +16,7 @@
 #include <lo6rs/color.hpp>
 #include <lo6rs/point.hpp>
 #include <lo6rs/reflected_geometry.hpp>
+#include <lo6rs/polygon.hpp>
 #include <lo6rs/cstring.hpp>
 #include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
