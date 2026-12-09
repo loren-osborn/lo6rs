@@ -106,10 +106,49 @@ void direct_documents() {
         rejects([&] { (void)plan.encodeObject(target, context); });
     }
 }
+void tree_and_graph_documents() {
+    const auto context = legacy_context();
+    for (const auto& [name, configuration] : plans) {
+        CCompiledDocumentFormat plan(configuration);
+        const auto tree_bytes = fixture(std::string(name) + "-tree.fixture");
+        const auto graph_bytes = fixture(std::string(name) + "-graph.fixture");
+        std::istringstream tree_input(tree_bytes + "!");
+        auto tree_ptr = plan.readTree(tree_input, context, CGeometryDocument::staticClassInfo());
+        if (std::string_view(name) == "text")
+            tree_input >> std::ws;
+        CHECK(tree_input.get() == '!');
+        CHECK(&tree_ptr->classInfo() == &CGeometryDocument::staticClassInfo());
+        check_values(dynamic_cast<const CGeometryDocument&>(*tree_ptr));
+        std::ostringstream tree_output;
+        plan.writeTree(tree_output, *tree_ptr, context);
+        CHECK(tree_output.str() == tree_bytes);
+        std::istringstream graph_input(graph_bytes + "!");
+        auto graph = plan.readGraph(graph_input, context);
+        if (std::string_view(name) == "text")
+            graph_input >> std::ws;
+        CHECK(graph_input.get() == '!');
+        CHECK(&graph.root().classInfo() == &CGeometryDocument::staticClassInfo());
+        check_values(dynamic_cast<const CGeometryDocument&>(graph.root()));
+        std::ostringstream graph_output;
+        plan.writeGraph(graph_output, graph, context);
+        CHECK(graph_output.str() == graph_bytes);
+        // The historical alias belongs only to the selected profile.
+        std::istringstream wrong(tree_bytes);
+        rejects([&] { (void)plan.readTree(wrong); });
+        std::istringstream wrong_graph(graph_bytes);
+        rejects([&] { (void)plan.readGraph(wrong_graph); });
+        // Decode one complete definition and reject truncated roots.
+        std::istringstream truncated_tree(tree_bytes.substr(0, tree_bytes.size() / 2));
+        rejects([&] { (void)plan.readTree(truncated_tree, context); });
+        std::istringstream truncated_graph(graph_bytes.substr(0, graph_bytes.size() / 2));
+        rejects([&] { (void)plan.readGraph(truncated_graph, context); });
+    }
+}
 } // namespace
 int main() {
     try {
         direct_documents();
+        tree_and_graph_documents();
         std::cout << "legacy geometry: PASS\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
