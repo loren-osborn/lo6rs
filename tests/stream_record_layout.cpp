@@ -489,6 +489,42 @@ void testFraming() {
     testSequenceFraming<CBinary>(std::string("\x02\x00\x00\x00\x03\xfe\xff", 7));
     testSequenceFraming<CWire>(std::string("\x02\x03\x03", 3));
 }
+void testSuffix() {
+    struct CExtended {
+        int m_value{};
+        int m_extension{};
+    };
+    CStreamRecordLayout<CExtended> layout;
+    const auto scalar = record_scalar<int, CText>();
+    CStreamRecordValue<int> extension(
+        [scalar](auto& in, int& value, const CContext& c) {
+            detail::expect(in.m_stream, '+');
+            detail::expect(in.m_stream, '{');
+            scalar.read(in, value, c);
+            detail::expect(in.m_stream, '}');
+        },
+        [scalar](auto& out, const int& value, const CContext& c) {
+            detail::literal(out.m_stream, " + {");
+            scalar.write(out, value, c);
+            detail::put(out.m_stream, '}');
+        });
+    layout.sequenceFields<CText>().value("value", &CExtended::m_value, scalar);
+    auto original_ptr = layout.prepare();
+    layout.suffix("extension", &CExtended::m_extension, extension);
+    const std::string bytes = "[\n    2;\n] + {3}";
+    check(layout.encode({2, 3}) == bytes, "suffix must follow closing sequence delimiter");
+    auto value = layout.decode(bytes);
+    check(value.m_value == 2 && value.m_extension == 3, "suffix round trip");
+    check(original_ptr->encode({2, 3}) == "[\n    2;\n]", "suffix snapshot isolation");
+    std::istringstream adjacent(bytes + "!");
+    check(layout.readPrefix(adjacent).m_extension == 3 && adjacent.get() == '!', "suffix prefix extent");
+    for (std::size_t n = 0; n < bytes.size(); ++n)
+        rejects([&] { (void)layout.decode(std::string_view(bytes).substr(0, n)); });
+    auto context = CContext{};
+    context.m_maxGraphBytes = bytes.size() - 1;
+    rejects([&] { (void)layout.encode({2, 3}, context); });
+    rejects([&] { (void)layout.decode(bytes, context); });
+}
 void testInvalidComponents() {
     CStreamRecordLayout<CItem> layout;
     rejects([&] { (void)record_boolean({}); });
@@ -507,6 +543,7 @@ int main() {
         testLayout();
         testInvalidComponents();
         testFraming();
+        testSuffix();
         testLocalMetadata();
         testLocalDiscriminator();
         testRootDepthAndSnapshot();

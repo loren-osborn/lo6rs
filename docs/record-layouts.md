@@ -797,3 +797,11 @@ document's dictionary services. They share the normal bounded operation.
 The [reflected color example](semantic-types.md#reflected-color-and-application-defined-representations)
 uses these facilities to preserve the old compact array body without making
 color-specific exceptions to the reflected layout engine.
+
+`CStreamRecordLayout::suffix(name, accessor, codec)` appends an independently
+encoded value *after* all primary fields, including the closing sequence
+boundary if present. Suffixes share the same operation, depth and byte limits
+and are included in prepared snapshots. They do not contribute to the primary
+sequence count. The codec author must ensure the suffix is unambiguously
+separated from subsequent values; adding a suffix does not infer a grammar or
+change the semantic meaning of the primary fields.

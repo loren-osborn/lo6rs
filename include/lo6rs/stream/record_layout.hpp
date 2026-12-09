@@ -22,6 +22,7 @@ template <class Record> class CStreamRecordLayout {
         bool m_bPhysical = true;
     };
     memory::Vector<CField> m_fields;
+    memory::Vector<CField> m_suffixes;
     // Optional framing of the complete ordered list of physical steps.
     void (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&,
                            Record&, const CContext&, stream_detail::CRecordLocals&) = nullptr;
@@ -126,6 +127,8 @@ template <class Record> class CStreamRecordLayout {
         else
             for (const auto& field : m_fields)
                 readField(field, in, record, c, locals);
+        for (const auto& suffix : m_suffixes)
+            readField(suffix, in, record, c, locals);
     }
     void writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c) const {
         requireDepth(c);
@@ -135,6 +138,8 @@ template <class Record> class CStreamRecordLayout {
         else
             for (const auto& field : m_fields)
                 writeField(field, out, record, c, locals);
+        for (const auto& suffix : m_suffixes)
+            writeField(suffix, out, record, c, locals);
     }
     Record readBounded(std::istream& in, std::size_t limit, const CContext& c) const {
         requireDepth(c);
@@ -170,6 +175,22 @@ public:
                 [layout_ptr](auto& out, const Record& record, const CContext& c) {
                     layout_ptr->writeFields(out, record, c.nested());
                 }};
+    }
+    /// Append a value after the complete primary record, outside its sequence
+    /// framing. Suffixes share the byte/depth budget and are part of snapshots.
+    /// The caller must select a grammar with an unambiguous boundary.
+    template <class Access, class T>
+    CStreamRecordLayout& suffix(std::string name, Access access, CStreamRecordValue<T> codec) {
+        requireAccess<Access>();
+        static_assert(std::same_as<Value<Access>, T>);
+        m_suffixes.push_back({std::move(name),
+                              [access, codec](auto& in, auto& record, const auto& c, auto&) {
+                                  codec.read(in, std::invoke(access, record), c);
+                              },
+                              [access, codec](auto& out, const auto& record, const auto& c, auto&) {
+                                  codec.write(out, std::invoke(access, record), c);
+                              }});
+        return *this;
     }
     /// Bind any prepared value representation to native member or accessor storage.
     template <class Access, class T>
