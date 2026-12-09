@@ -44,8 +44,47 @@ LO6RS_PROPERTY_NAMED(m_outline, "outline", "Outline", polygon_type(integer_type<
 LO6RS_PROPERTY_NAMED(m_color, "color", "Color", rgba8_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(12, true));
 LO6RS_END_CLASS()
+// Freeze the legacy native value bodies before migrating semantic types to CObject.
+// The document-level dictionary envelope is tested separately from these bodies.
+template <class F, class T> void golden_value(const T& value, std::string_view expected) {
+    std::ostringstream out;
+    CCodec<T, F>::write(out, value, {});
+    LO6RS_TEST_CHECK(out.str() == expected);
+    std::istringstream in(std::string(expected) + "!");
+    LO6RS_TEST_CHECK(CCodec<T, F>::read(in, {}) == value);
+    LO6RS_TEST_CHECK(in.get() == '!');
+}
+static void legacy_geometry_bodies() {
+    const CPoint2<std::int32_t> first{-3, 4}, second{1, -2};
+    const std::string first_binary("\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00", 12);
+    const std::string second_binary("\x02\x00\x00\x00\x01\x00\x00\x00\xfe\xff\xff\xff", 12);
+    const std::string first_wire("\x02\x05\x08", 3), second_wire("\x02\x02\x03", 3);
+    golden_value<CText>(first, "[\n    -3;\n    4;\n]");
+    golden_value<CBinary>(first, first_binary);
+    golden_value<CWire>(first, first_wire);
+    const std::string nested_text = "[\n    [\n        -3;\n        4;\n    ];\n    [\n        1;\n        -2;\n    ];\n]";
+    const auto nested_binary = std::string("\x02\x00\x00\x00", 4) + first_binary + second_binary;
+    const auto nested_wire = std::string("\x02", 1) + first_wire + second_wire;
+    const CLine2<std::int32_t> line{first, second};
+    const CRect<std::int32_t> rect{first, second};
+    const std::vector<CPoint2<std::int32_t>> polygon{first, second};
+    golden_value<CText>(line, nested_text);
+    golden_value<CBinary>(line, nested_binary);
+    golden_value<CWire>(line, nested_wire);
+    golden_value<CText>(rect, nested_text);
+    golden_value<CBinary>(rect, nested_binary);
+    golden_value<CWire>(rect, nested_wire);
+    golden_value<CText>(polygon, nested_text);
+    golden_value<CBinary>(polygon, nested_binary);
+    golden_value<CWire>(polygon, nested_wire);
+    const CRgba8 color{1, 2, 3, 4};
+    golden_value<CText>(color, "[\n    1;\n    2;\n    3;\n    4;\n]");
+    golden_value<CBinary>(color, std::string("\x04\x00\x00\x00\x01\x02\x03\x04", 8));
+    golden_value<CWire>(color, std::string("\x04\x01\x02\x03\x04", 5));
+}
 int main() {
     try {
+        legacy_geometry_bodies();
         auto point_ptr = point_type(integer_type<int>(-100, 100, 5));
         LO6RS_TEST_CHECK(memory::any_cast<CPoint2<int>>(point_ptr->defaultValue()) ==
                          CPoint2<int>{5, 5});

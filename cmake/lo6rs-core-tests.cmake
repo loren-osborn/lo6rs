@@ -287,6 +287,9 @@ if(lo6rs_testing)
       graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  lo6rs_header_probe(lo6rs_images_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/byte_buffer.cpp"
+    "lo6rs/byte_buffer.hpp" "" "")
   lo6rs_test(lo6rs_events_tests tests/events.cpp)
   lo6rs_header_probe(lo6rs_events_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/event.cpp"
