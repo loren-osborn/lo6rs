@@ -107,6 +107,9 @@ public:
     const void* itemAddress(std::int32_t id) const override {
         return &at(id);
     }
+    // Read-only iteration; native mutation remains explicit through at().
+    auto begin() const noexcept { return m_values.cbegin(); }
+    auto end() const noexcept { return m_values.cend(); }
     const Storage& values() const noexcept {
         return m_values;
     }

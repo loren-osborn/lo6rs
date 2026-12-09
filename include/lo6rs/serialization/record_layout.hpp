@@ -3,7 +3,9 @@
  */
 #pragma once
 #include <lo6rs/detail/property_snapshot.hpp>
+#include <lo6rs/lists/positional_type.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/serialization/inline_objects.hpp>
 #include <lo6rs/serialization/record_binding.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
 #include <lo6rs/serialization/text_dynamic_extension.hpp>
@@ -82,10 +84,16 @@ private:
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
     memory::Vector<InlineCheck> m_inlineChecks;
     bool m_bTextBody = false;
+    bool m_bWholeTextList = false;
     bool m_bTextDynamicExtension = false;
 
+    void requireAdditionalFields() const {
+        if (m_bWholeTextList)
+            throw CError("a complete Text list body cannot acquire additional physical fields or framing");
+    }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
+        requireAdditionalFields();
         const auto& property = m_pClass->property(name);
         if (property.readOnly() || !matches(property.type()))
             throw CError("unsupported reflected record property binding");
@@ -143,6 +151,30 @@ private:
             m_inlineChecks.pop_back();
             throw;
         }
+    }
+    template <class T>
+    CReflectedRecordLayout& bindList(std::string_view name,
+        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+        const CReflectedRecordLayout& child, CStreamRecordValue<T> element) {
+        using List = CVariableList<T>;
+        using Storage = typename List::NativeStorage;
+        auto element_ptr = object_type<T>();
+        auto type_ptr = variable_list_type(element_ptr);
+        auto sequence = record_sequence<Storage>(std::move(boundary_ptr), std::move(element));
+        CStreamRecordValue<List> codec{
+            [sequence, element_ptr](auto& in, List& list, const CContext& c) {
+                auto bounded = c;
+                bounded.m_maxCollection = std::min(c.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
+                Storage values;
+                sequence.read(in, values, bounded);
+                list = List(element_ptr, std::move(values));
+            },
+            [sequence](auto& out, const List& list, const CContext& c) {
+                sequence.write(out, list.values(), c);
+            }};
+        return bindInline<List>(name, child, [type_ptr](const CType& type) {
+            return type_ptr->equals(type);
+        }, std::move(codec));
     }
     void checkInline(const CObject& object, const CContext& c, bool check_values_bool) const {
         for (const auto& check : m_inlineChecks)
@@ -227,6 +259,7 @@ public:
     /// Frame the physical fields as a fixed-cardinality sequence in F.
     /// Use checkValues() for non-serialized semantic invariants.
     template <class F> CReflectedRecordLayout& sequenceFields() {
+        requireAdditionalFields();
         if (m_bTextDynamicExtension && !std::same_as<F, CText>)
             throw CError("dynamic extension requires native Text framing");
         m_layout.template sequenceFields<F>();
@@ -235,6 +268,7 @@ public:
     }
     /// Compose a punctuation-delimited native Text body, independent of class identity.
     CReflectedRecordLayout& textDelimitedFields(char open, char close, char separator) {
+        requireAdditionalFields();
         m_layout.textDelimitedFields(open, close, separator);
         m_bTextBody = true;
         return *this;
@@ -323,11 +357,47 @@ public:
                    detail::record_unowned_type(type) && element_ptr && inlineTypeMatches<T>(*element_ptr);
         }, std::move(codec));
     }
+    /// Embed a positional value list of exact native class bodies. The list's
+    /// semantic element descriptor must be the ordinary exact object descriptor.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CReflectedRecordLayout& inlineList(std::string_view name,
+        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child) {
+        return bindList<T>(name, std::move(boundary_ptr), child, child.asValue<T>());
+    }
+    /// Text list field with optional exact class names for each embedded value.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CReflectedRecordLayout& inlineTextList(std::string_view name,
+        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child,
+        CTextKnownClassName identity = {}) {
+        stream_detail::require_record_codec(boundary_ptr);
+        require_stream_representation(boundary_ptr->representation(), StreamDocumentKind::TEXT);
+        return bindList<T>(name, std::move(boundary_ptr), child, child.asTextValue<T>(std::move(identity)));
+    }
+    /// A single native Text collection is the entire primary body, without
+    /// another field envelope. It can be followed by the metadata suffix.
+    /// Do not add physical fields or framing before or after this binding.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CReflectedRecordLayout& textListBody(std::string_view name, const CReflectedRecordLayout& child,
+        CTextKnownClassName identity = {}, TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
+        if (!m_layout.emptyUnframed() || m_pClass->properties().size() != 1)
+            throw CError("complete Text list body requires one property and an empty unframed layout");
+        inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
+        m_bTextBody = true;
+        m_bWholeTextList = true;
+        return *this;
+    }
     /// Read temporary metadata or derive it from the complete source on write.
     /// The derivation receives a borrowed typed view, not a mutable CObject.
     template <class T, class Derive>
     CReflectedRecordLayout& local(std::string name, CStreamRecordLocal<T> key,
                                   CStreamRecordValue<T> codec, Derive derive) {
+        requireAdditionalFields();
         static_assert(std::same_as<std::invoke_result_t<const Derive&, const CValues&>, T>);
         m_layout.local(std::move(name), std::move(key), std::move(codec),
             [cls_ptr = m_pClass, derive = std::move(derive)](const CRecord& record) {
@@ -359,6 +429,7 @@ public:
     template <std::integral T>
     CReflectedRecordLayout& constant(std::string name, T expected,
                                      std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+        requireAdditionalFields();
         m_layout.constant(std::move(name), expected, std::move(codec_ptr));
         return *this;
     }

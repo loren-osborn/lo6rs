@@ -173,6 +173,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_serialization_modes_tests tests/serialization_modes.cpp)
   lo6rs_test(lo6rs_serialization_dispatch_tests tests/serialization_dispatch.cpp)
   lo6rs_test(lo6rs_text_structural_objects_tests tests/text_structural_objects.cpp)
+  lo6rs_test(lo6rs_structural_lists_tests tests/structural_lists.cpp)
   lo6rs_header_probe(lo6rs_text_structural_objects_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/text_object.cpp"
     "lo6rs/serialization/text_object.hpp" "" "")

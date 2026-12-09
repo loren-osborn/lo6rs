@@ -201,6 +201,10 @@ template <class Record> class CStreamRecordLayout {
     }
 
 public:
+    /// True before any framing, field, validation step or suffix is installed.
+    bool emptyUnframed() const noexcept {
+        return m_fields.empty() && m_suffixes.empty() && !m_textDelimiters && !m_pReadSequence;
+    }
     /// Frame the ordered physical steps as a fixed-cardinality sequence in F.
     /// Each serialized step is one item; checks consume no items or bytes.
     /// Use value codecs appropriate to that grammar.
