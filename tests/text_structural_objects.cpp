@@ -9,6 +9,15 @@ using namespace lo6rs::serialization;
 namespace {
 using Point = CPoint<std::int32_t>;
 using Line = CLine<std::int32_t>;
+struct CFactoryProbe : CObject {
+    inline static int s_constructed = 0;
+    int m_value{};
+    CFactoryProbe() { ++s_constructed; }
+    LO6RS_DECLARE_CLASS(CFactoryProbe, CObject);
+};
+LO6RS_BEGIN_CLASS(CFactoryProbe, "Factory probe")
+LO6RS_PROPERTY(m_value, "Value", integer_type<int>());
+LO6RS_END_CLASS()
 void check(bool condition, const char* message_ptr) {
     if (!condition)
         throw std::runtime_error(message_ptr);
@@ -112,11 +121,67 @@ void testExact() {
     rejects([&] { (void)lineLayout(binary); });
     rejects([&] { (void)encode_text_object(binary, Point{}, {}); });
 }
+void testDefinition() {
+    using Mode = DefaultSerializationTypes;
+    const auto point = pointLayout();
+    const auto layout = lineLayout(point);
+    CSerializationRegistry registry;
+    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassMode(Mode::TEXT, layout);
+    CReflectedRecordLayout probe_layout(CFactoryProbe::staticClassInfo());
+    probe_layout.textDelimitedFields('(', ')', ',').value("m_value", record_scalar<int, CText>());
+    registry.registerClassMode(Mode::TEXT, probe_layout);
+    Line source{{-3, 4}, {1, -2}};
+    source.addDynamicProperty("Description", "string", std::string("A line property"));
+    source.m_start.addDynamicProperty("Label", "string", std::string("A point property"));
+    const auto bytes = encode_text_definition(source, registry, Mode::TEXT);
+    check(bytes.starts_with("\"lo6rs::CLine<std::int32_t>\"("), "definition has canonical class name");
+    std::istringstream in(bytes + ";!");
+    auto restored_ptr = read_text_definition(in, bytes.size(), registry, Mode::TEXT);
+    check(&restored_ptr->classInfo() == &Line::staticClassInfo(), "factory selects concrete line class");
+    checkDecorated(dynamic_cast<const Line&>(*restored_ptr));
+    check(in.get() == ';' && in.get() == '!', "definition preserves enclosing delimiter");
+    std::istringstream wrong_base(bytes);
+    rejects([&] { (void)read_text_definition(wrong_base, bytes.size(), registry, Mode::TEXT,
+                                            Point::staticClassInfo()); });
+    CFactoryProbe probe;
+    probe.m_value = 42;
+    const auto probe_bytes = encode_text_definition(probe, registry, Mode::TEXT);
+    CFactoryProbe::s_constructed = 0;
+    for (const std::string& malformed : {std::string("(42)"), std::string("Unknown(42)"),
+                                      std::string("CLine((-3,4)-(1,-2))")}) {
+        std::istringstream bad(malformed);
+        rejects([&] { (void)read_text_definition(bad, malformed.size(), registry, Mode::TEXT); });
+    }
+    std::istringstream denied(probe_bytes);
+    CContext policy;
+    policy.m_allowGraphClass = [](const CClassInfo&) { return false; };
+    rejects([&] { (void)read_text_definition(denied, probe_bytes.size(), registry, Mode::TEXT,
+                                            CObject::staticClassInfo(), policy); });
+    std::istringstream incompatible(probe_bytes);
+    rejects([&] { (void)read_text_definition(incompatible, probe_bytes.size(), registry, Mode::TEXT,
+                                            Line::staticClassInfo()); });
+    check(CFactoryProbe::s_constructed == 0, "reject missing, unknown or disallowed class before factory");
+    std::istringstream valid(probe_bytes);
+    auto probe_ptr = read_text_definition(valid, probe_bytes.size(), registry, Mode::TEXT);
+    check(CFactoryProbe::s_constructed == 1 && dynamic_cast<CFactoryProbe&>(*probe_ptr).m_value == 42,
+          "factory exactly once, correct body");
+    auto truncated = bytes.substr(0, bytes.size() - 1);
+    std::istringstream bad(truncated);
+    rejects([&] { (void)read_text_definition(bad, bytes.size(), registry, Mode::TEXT); });
+    rejects([&] { (void)encode_text_definition(source, registry, Mode::WIRE); });
+    CSerializationRegistry ordinary;
+    ordinary.registerClassMode(Mode::TEXT, Line::staticClassInfo());
+    rejects([&] { (void)encode_text_definition(source, ordinary, Mode::TEXT); });
+    std::istringstream ordinary_input(bytes);
+    rejects([&] { (void)read_text_definition(ordinary_input, bytes.size(), ordinary, Mode::TEXT); });
+}
 } // namespace
 int main() {
     try {
         configure_dynamic_properties({{"string", string_type()}});
         testExact();
+        testDefinition();
         std::cout << "Text structural objects passed\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
