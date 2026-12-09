@@ -18,6 +18,7 @@ See [semantic types](semantic-types.md) for their descriptors and
 | `CList<T,Tag>` | `CListBase`, `list_item_type()` for references | Named, stable slots |
 | `resources::CResourceList` implementations | Retaining resource indices | Named, stable slots, residency |
 | Native ordered/hash maps | `map_type()`, `unordered_map_type()` | Key equality |
+| `CMap<K,V>` | `map_value_type()` / `CVirtualMap` | Unique typed keys |
 
 The first four rows are ordinary value collections. The two LO6RS-native
 positional types are aliases of `CPositionalList<Storage>`, using `std::array`
@@ -124,6 +125,77 @@ when element semantics matter. Ordinary object descriptors retain their
 normal reflection behavior; this is not automatic nested custom class-policy
 selection. The same array/vector framing and collection limits apply.
 
+## Native LO6RS maps
+
+`<lo6rs/maps.hpp>` supplies `CVirtualMap` and the owning ordered `CMap<K,V>`.
+Maps have keys rather than positional IDs and do not inherit `CVirtualList`
+or `CObject`. Independent key and mapped CTypes control validation, copying,
+reflection and serialization. The initial implementation uses the same
+portable key restrictions as `map_type()` (integers, enums and supported
+strings), with the default ascending comparator. Native unordered maps remain
+supported through their existing descriptor.
+
+`entries()` returns boxed key/value snapshots in key order; `mappedAddress()`
+borrows a value until the next mutation. `set`, `erase` and `rename` validate
+and stage a native replacement before publication. Duplicate rename targets,
+unknown keys on erase/rename, invalid keys and invalid mapped values reject.
+`set` explicitly replaces an existing mapped value. Native mutable `at()`
+can bypass descriptor validation; the property descriptor checks all entries
+on write. A constructor accepting native storage inherits that storage's
+unique-key semantics; use `composeEntries()` to diagnose duplicate input keys.
+
+<!-- lo6rs-example: virtual_maps -->
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CScores : CObject {
+    CMap<int, int> m_scores{integer_type<int>(1, 9), integer_type<int>(0, 10)};
+    LO6RS_DECLARE_CLASS(CScores, CObject);
+};
+LO6RS_BEGIN_CLASS(CScores, "Scores")
+LO6RS_PROPERTY(m_scores, "Scores", map_value_type(integer_type<int>(1, 9), integer_type<int>(0, 10)));
+LO6RS_END_CLASS()
+
+int main() {
+    CScores source;
+    CVirtualMap& map = source.m_scores;
+    map.set(2, 8);
+    map.set(4, 8); // duplicate values are fine; keys are unique
+    map.rename(4, 5);
+    assert(map.size() == 2 && memory::any_cast<int>(map.copyMapped(5)) == 8);
+    bool rejected = false;
+    try {
+        map.rename(5, 2);
+    } catch (const std::exception&) {
+        rejected = true;
+    }
+    assert(rejected && map.contains(5));
+    std::stringstream bytes;
+    write_object(bytes, source, format<CWire>());
+    CScores restored;
+    read_object(bytes, restored, format<CWire>());
+    assert(restored.m_scores.values() == source.m_scores.values());
+}
+```
+
+The wrapper uses the native associative descriptor's existing pair-sequence
+format; no class header or extra metadata is emitted. `CMapType` forwards
+mapped-value resource traversal and graph traversal to the native descriptor.
+Existing editor and scripting associative operations work with the wrapper.
+Read/write of constrained instances requires `map_value_type()`, rather than
+a raw native codec using default descriptors. Shared mapped object identities
+and ordinary reflected dynamic properties round-trip with the existing graph
+machinery. Custom structural map grammars, insertion-ordered maps and native
+hash wrappers are not implemented by this initial map hierarchy.
+
 ## Current boundaries and next steps
 
 The initial positional lists support copyable, assignable elements, and use
@@ -135,7 +207,6 @@ C++ value semantics; arbitrary native side effects are not transactional.
 Generic property reflection uses the existing collection capabilities, but
 new list-specific UI widgets, runtime schema reconstruction of the exact
 wrapper storage, general ordered-layout list bindings and exhaustive ownership
-qualification remain separate work. Native maps already have their own
-reflection/editor contracts. A LO6RS-native `CVirtualMap` and `CMap` hierarchy
-is the next milestone; reflected polygons will use the ordinary list
+qualification remain separate work. The initial `CVirtualMap` and `CMap` hierarchy reuses the native
+reflection/editor contracts. Reflected polygons will use the ordinary list
 infrastructure. See the [roadmap](roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08).

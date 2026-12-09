@@ -10,6 +10,15 @@ struct CMapHolder : CObject {
 LO6RS_BEGIN_CLASS(CMapHolder, "Map holder")
 LO6RS_PROPERTY(m_scores, "Scores", map_value_type(integer_type<int>(1, 9), integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
+struct CMapGraphHolder : CObject {
+    CMap<int, std::shared_ptr<CColor>> m_references{integer_type<int>(), shared_object_type<CColor>()};
+    CMap<int, CColor> m_embedded{integer_type<int>(), object_type<CColor>()};
+    LO6RS_DECLARE_CLASS(CMapGraphHolder, CObject);
+};
+LO6RS_BEGIN_CLASS(CMapGraphHolder, "Map graph holder")
+LO6RS_PROPERTY(m_references, "References", map_value_type(integer_type<int>(), shared_object_type<CColor>()));
+LO6RS_PROPERTY(m_embedded, "Embedded", map_value_type(integer_type<int>(), object_type<CColor>()));
+LO6RS_END_CLASS()
 namespace {
 void check(bool condition) {
     if (!condition)
@@ -96,6 +105,18 @@ void reflected_map() {
     }
     CMap<int, int> different(integer_type<int>(0, 9), mapped_ptr);
     reject([&] { descriptor_ptr->validate(&different); });
+    std::istringstream duplicate("[[1;2;];[1;3;];]");
+    auto original = source.m_scores.values();
+    reject([&] { descriptor_ptr->read(duplicate, &source.m_scores, format<CText>(), {}); });
+    check(source.m_scores.values() == original);
+    CMap<int, int> defaults;
+    defaults.set(3, 5);
+    std::stringstream raw;
+    CCodec<CMap<int, int>, CWire>::write(raw, defaults, {});
+    check(CCodec<CMap<int, int>, CWire>::read(raw, {}).values() == defaults.values());
+    std::ostringstream constrained;
+    reject([&] { CCodec<CMap<int, int>, CWire>::write(constrained, source.m_scores, {}); });
+    check(constrained.str().empty());
     editor::CSession session;
     session.select(source);
     session.setMapEntry("m_scores", 1, 7);
@@ -103,6 +124,48 @@ void reflected_map() {
     session.renameMapKey("m_scores", 1, 9);
     check(source.m_scores.at(9) == 4 && session.undo() && source.m_scores.at(1) == 4);
     reject([&] { session.setMapEntry("m_scores", 1, 11); });
+    scripting::CSession script;
+    auto token = script.bind(source);
+    script.set(token, "m_scores", scripting::Array{scripting::CValue{scripting::Array{2.0, 6.0}}});
+    check(source.m_scores.size() == 1 && source.m_scores.at(2) == 6);
+    reject([&] { script.set(token, "m_scores", scripting::Array{
+        scripting::Array{2.0, 3.0}, scripting::Array{2.0, 4.0}}); });
+    check(source.m_scores.size() == 1 && source.m_scores.at(2) == 6);
+}
+void graph_and_metadata() {
+    using namespace serialization;
+    configure_dynamic_properties({{"text", string_type()}});
+    CMapGraphHolder source;
+    auto shared_ptr = std::make_shared<CColor>(1, 2, 3, 4);
+    shared_ptr->addDynamicProperty("Label", "text", std::string("shared"));
+    source.m_references.set(1, shared_ptr);
+    source.m_references.set(2, shared_ptr);
+    CColor color{4, 5, 6, 7};
+    color.addDynamicProperty("Label", "text", std::string("embedded"));
+    source.m_embedded.set(7, color);
+    for (auto format_ptr : formats()) {
+        std::stringstream bytes;
+        write_graph(bytes, source, *format_ptr);
+        auto graph = read_graph(bytes, *format_ptr);
+        const auto& target = dynamic_cast<const CMapGraphHolder&>(graph.root());
+        check(target.m_references.at(1) == target.m_references.at(2));
+        check(*target.m_references.at(1) == *shared_ptr);
+        check(target.m_references.at(1)->dynamicProperty("Label").m_value.get<std::string>() == "shared");
+        check(target.m_embedded.at(7) == color);
+        check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() == "embedded");
+        std::ostringstream tree;
+        reject([&] { write_tree(tree, source, *format_ptr); });
+    }
+    CSerializationRegistry registry;
+    for (auto mode : {DefaultSerializationTypes::TEXT, DefaultSerializationTypes::BINARY,
+                      DefaultSerializationTypes::WIRE}) {
+        std::stringstream bytes;
+        registry.lookup(mode)->writeGraph(bytes, source);
+        auto graph = registry.lookup(mode)->readGraph(bytes);
+        const auto& target = dynamic_cast<const CMapGraphHolder&>(graph.root());
+        check(target.m_references.at(1) == target.m_references.at(2));
+        check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() == "embedded");
+    }
 }
 } // namespace
-int main() { map_access(); reflected_map(); }
+int main() { map_access(); reflected_map(); graph_and_metadata(); }

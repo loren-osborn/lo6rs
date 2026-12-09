@@ -362,6 +362,11 @@ if(lo6rs_testing)
       "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/lists/${component}.cpp"
       "lo6rs/lists/${component}.hpp" "${guard}" "${check}")
   endforeach()
+  foreach(component virtual_map map map_type)
+    lo6rs_header_probe(lo6rs_virtual_maps_tests
+      "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/maps/${component}.cpp"
+      "lo6rs/maps/${component}.hpp" "" "")
+  endforeach()
   # Narrow list/resource headers must be independently includable.
   foreach(component lists/base lists/index lists/item_type lists/registry lists/value_list
       resources/basic_list resources/borrow resources/class_catalog resources/index
