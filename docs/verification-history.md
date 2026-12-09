@@ -4,6 +4,27 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Native maps and reflected polygons (2026-12-09)
+
+Starting at `4f875a15`, five feature/test commits through `633e45e8` introduce
+`CVirtualMap`, `CMap`, reflected map descriptors, positional inline object
+lists and reflected `CPolygon<T>`. Test-first builds reject absent APIs;
+each implementation checkpoint passes its focused regression. The final
+strict Clang 17 selected CTest rebuild passes 21/21 (0.14 s), including seven
+compiled documentation examples. Map regression checks typed constraints,
+duplicate keys, editor undo, scripting, exact native bytes, truncation and
+limits, and native/configured graph shared identity and dynamic metadata.
+List/polygon regression checks exact Text identity, count bounds, snapshots,
+metadata refusal, old undecorated bodies, alternate point codecs and explicit
+full-reflection round-trip. Strict GCC 14.2 passes the three new suites and an
+independent installed-package consumer (repeated public headers, map of points,
+polygon direct round-trip). Header probes and naming/style/reference tool
+unit tests 27/27 pass. An expanded build timed out initially and passed on
+resumption. Local Debug uses `-O0 -g0`; warning and assertion policy unchanged.
+No default-format or legacy ALife schema change, new dependency, numerical
+coverage machinery or claim of full external CI, sanitizer, full ALife,
+optional SDKs, pinned formatter or generated-reference qualification.
+
 ## Specialized Text bodies and exact class identity (2026-12-09)
 
 Starting from `2a9f2c5c`, the five implementation/test commits through

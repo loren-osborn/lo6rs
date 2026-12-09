@@ -110,7 +110,7 @@ The actual reflected RGBA class lives in `color.hpp`, with default bodies built
 from generic structural values and sequence framing. `geometry.hpp` retains
 the legacy lightweight native geometry and array descriptors. Reflected points
 are in `point.hpp`; reflected lines and rectangles compose them in
-`reflected_geometry.hpp`. See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
+`reflected_geometry.hpp`, and reflected vertex lists in `polygon.hpp`. See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
 [reflected color guide](../semantic-types.md#reflected-color-and-application-defined-representations).
 
 ## Composed Binary documents
@@ -269,6 +269,11 @@ format, recovery and ownership decisions.
 ## Lists and resource catalogs
 
 [Common list contract](../../include/lo6rs/lists/virtual_list.hpp), [positional storage](../../include/lo6rs/lists/positional_list.hpp) and [positional descriptors](../../include/lo6rs/lists/positional_type.hpp) separate list access, storage and native array/vector codec reuse. The [collection guide](../collections.md) describes their different index and editing capabilities.
+
+The separate [map interface](../../include/lo6rs/maps/virtual_map.hpp),
+[ordered storage](../../include/lo6rs/maps/map.hpp) and
+[map descriptor](../../include/lo6rs/maps/map_type.hpp) reuse the existing
+native associative semantics and codecs. See [native LO6RS maps](../collections.md#native-lo6rs-maps).
 
 The [catalog implementation map](../catalogs.md#implementation-map) locates
 ordinary lists and registry views in `lists/`, and retaining resources in

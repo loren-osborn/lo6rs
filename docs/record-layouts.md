@@ -964,6 +964,33 @@ representations. Configured dictionary, lexical Text and graph traversal
 services, arbitrary polymorphic references, inline runtime-defined class
 storage, and other compound families are not yet supported by this path.
 
+## Compose positional reflected lists
+
+For a property declared with `variable_list_type(object_type<T>())`,
+`inlineList<T>(name, boundary, child)` uses the selected collection boundary
+and an immutable snapshot of an exact native child body. Unlike the native
+vector binding, it reconstructs the `CVariableList<T>` wrapper using the
+same semantic element descriptor. The operation validates both descriptor
+identity and the full list value. `inlineTextList<T>()` adds the same
+optional exact name policy used by `inlineTextObjects<T>()`. It accepts a
+Text-compatible collection boundary and a framed native Text child.
+
+For a class with exactly one property, `textListBody<T>(name, child, identity)`
+uses the native Text collection as the complete primary representation.
+The layout must be empty and unframed; additional physical fields, locals or
+framing cannot be added afterward. A complete-body check and the optional
+Text dynamic suffix can be attached. The wrapper imposes the existing
+signed 32-bit positional index bound in addition to the context's collection
+limit, and shares the structural byte budget with the child layouts.
+
+This is how [CPolygon](semantic-types.md#reflected-polygons) keeps its old
+single list representation while using independently selected reflected point
+bodies. It remains a direct structural path: no identity tables, ordinary
+nested policy dispatch or additional configured lexical/representation services
+are enabled by the new binding. Explicit ordinary reflection remains the
+alternative if the selected compact child body cannot retain the required
+metadata; there is no implicit fallback.
+
 ## Sequence-framed heterogeneous fields
 
 `sequenceFields<F>()` uses the selected native format's sequence boundary and

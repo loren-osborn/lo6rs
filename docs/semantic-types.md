@@ -593,10 +593,91 @@ metadata on write. The default point class itself uses the full finite
 coordinate bounds of its specialization; narrower constraints remain a
 property-specific responsibility. Existing `CPoint2<T>`, `CLine2<T>`, `CRect<T>`
 and the native polygon descriptor remain available for compatibility and
-lightweight storage. The reflected polygon remains future work; the initial unified list hierarchy
-is described in [collections](collections.md). Equality of these geometry values compares geometric coordinates,
+lightweight storage. The reflected polygon uses the [unified list hierarchy](collections.md). Equality of these geometry values compares geometric coordinates,
 not dynamic or retained metadata; serialization separately enforces its
 [metadata preservation contract](record-layouts.md#object-metadata-preservation).
+
+### Reflected polygons
+
+`<lo6rs/polygon.hpp>` defines `CPolygon<T>`, an ordinary reflected CObject with
+one property, `m_vertices`, of type `CVariableList<CPoint<T>>`. The list itself
+is not a CObject. Its element type is the definite reflected point class,
+and it exposes `CVirtualList` access. The class does not impose minimum
+cardinality, convexity or winding rules. Applications can impose their own
+geometric constraints. Template specializations have canonical names such as
+`lo6rs::CPolygon<std::int32_t>` and must be registered before factory reads.
+
+The default direct Text, packed Binary and Wire bodies retain the previous
+native polygon bytes for undecorated coordinates. The list is the entire
+primary body, not an extra array wrapped around another array. The Text
+body retains optional dynamic properties on both the polygon and individual
+points. Binary/Wire compact bodies reject unsupported metadata. Each vertex
+representation is prepared against the active registry, including an
+application's explicit point override. Previously prepared plans retain their
+selected child layouts. An independent full document plan is not an inline
+vertex body; selecting it as a child rejects without fallback.
+
+<!-- lo6rs-example: reflected_polygon -->
+
+```cpp
+#include <lo6rs/polygon.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+int main() {
+    using Point = CPoint<std::int32_t>;
+    using Polygon = CPolygon<std::int32_t>;
+    using Mode = DefaultSerializationTypes;
+    Polygon source({{-3, 4}, {1, -2}});
+    CVirtualList& vertices = source.m_vertices;
+    assert(vertices.size() == 2);
+    const std::string compact("\x02\x02\x05\x08\x02\x02\x03", 7);
+    assert(source.serialize(Mode::WIRE) == compact);
+
+    configure_dynamic_properties({{"string", string_type()}});
+    source.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("Corner"));
+    source.addDynamicProperty("Description", "string", std::string("Boundary"));
+    auto text = source.serialize(Mode::TEXT);
+    Polygon restored;
+    std::istringstream in(text + "!");
+    restored.deserialize(in, text.size(), Mode::TEXT);
+    assert(restored == source && in.get() == '!');
+    assert(restored.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() == "Corner");
+    assert(restored.dynamicProperty("Description").m_value.get<std::string>() == "Boundary");
+    bool rejected = false;
+    try {
+        (void)source.serialize(Mode::WIRE);
+    } catch (const CError&) {
+        rejected = true;
+    }
+    assert(rejected);
+
+    // Select a more compact/readable vertex grammar for a Text polygon.
+    CReflectedRecordLayout point(Point::staticClassInfo());
+    const auto coordinate = record_scalar<std::int32_t, CText>();
+    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    CSerializationRegistry registry;
+    registry.registerClassMode(Mode::TEXT, point);
+    auto specialized = source.serialize(Mode::TEXT, registry);
+    std::istringstream alternate(specialized);
+    restored.deserialize(alternate, specialized.size(), Mode::TEXT, registry);
+    assert(restored == source && restored.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() == "Corner");
+}
+```
+
+Use `object_type<CPolygon<T>>()` for a reflected polygon property. Ordinary
+Text/Binary/Wire documents still use ordinary reflected traversal for that
+property; automatic nested body selection is a distinct remaining milestone.
+The legacy `polygon_type()` descriptor continues to describe native point
+vectors (including ALife's existing polygon properties and their coordinate
+bounds). It does not automatically dispatch to the new class. No existing
+property schema is changed by adding `CPolygon`.
 
 ### Reflected color and application-defined representations
 
@@ -697,7 +778,7 @@ automatic fallback. The legacy lightweight
 `CColor` serialization in the default Binary mode uses the compact packed
 body, not a separate dictionary document. The Text default includes an
 optional [dynamic suffix](record-layouts.md#optional-text-dynamic-property-extension).
-The reflected polygon migration remains outstanding.
+The reflected polygon is described above; the native polygon descriptor remains available.
 
 ## Localized strings and semantic identity
 

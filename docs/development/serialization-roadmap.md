@@ -33,10 +33,12 @@ available. Reflected `CPoint<T>`, `CLine<T>` and `CRectangle<T>` now retain
 legacy direct bodies. Compound geometry resolves endpoint structural bodies
 using the selected registry; ordinary document traversal still does not
 dispatch nested class policy automatically. ALife's optional waypoint uses
-the legacy point property bridge. The unified `CVirtualList` hierarchy is implemented; next add native maps
-and migrate polygons, alongside nested selection and bridge removal.
-Native associative descriptors already work; a new polymorphic LO6RS-native
-map hierarchy is a separate pending requirement.
+the legacy point property bridge. The unified `CVirtualList` hierarchy and `CVirtualMap`/`CMap` are implemented.
+The initial ordered map wrapper delegates to native associative descriptors.
+`CPolygon<T>` uses `CVariableList<CPoint<T>>`; a complete native Text list body
+supports optional metadata. Existing native polygon properties are unchanged.
+Next prioritize ordinary nested selection and bridge removal, preserving all
+current graph, reference, identity and configured representation services.
 
 The owner clarified the specialized Text syntax and class identification:
 compose punctuation-delimited fields and optional `tag(value)` dynamic

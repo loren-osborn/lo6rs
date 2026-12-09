@@ -11,7 +11,33 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: specialized Text objects (December 9)
+## Latest checkpoint: native maps and reflected polygons (December 9)
+
+Five feature/test commits from `4f875a15` through `633e45e8` establish the
+separate `CVirtualMap`/`CMap<K,V>` hierarchy and ordinary reflection descriptor
+`map_value_type()`. Native ordered map codecs and associative capabilities
+supply existing wire bytes, editor/scripting operations, typed constraints,
+resource and mapped graph traversal. Shared identity and dynamic properties
+round-trip. Exact positional CObject lists can compose selected child layouts,
+with an exclusive complete native Text list body and optional suffix.
+`CPolygon<T>` is reflected, owns `CVariableList<CPoint<T>>`, and its direct
+undecorated defaults match the old polygon bodies. Text can retain polygon
+and vertex dynamic properties; fixed Binary/Wire reject unsupported metadata.
+Application-selected vertex bodies are prepared independently of the polygon
+class identity. Existing native polygon fields, including ALife, remain.
+Ordinary nested dispatch, exact portable collection wrappers, generalized
+structural collection bindings, image extraction and Binary/Wire supplementary
+metadata remain outstanding. See [collections](../collections.md),
+[reflected polygons](../semantic-types.md#reflected-polygons), and
+[structural list composition](../record-layouts.md#compose-positional-reflected-lists).
+
+Strict Clang 17 selected CTest 21/21 (0.14 s), seven compiled examples,
+strict GCC 14.2 new suites 3/3, independent installed-package consumer and
+header probes pass. Naming/style/reference tooling 27/27 and public type-name
+audit pass. Full external CI, full ALife, sanitizer, optional SDK and pinned
+format/generated reference qualification remain outstanding.
+
+## Previous checkpoint: specialized Text objects (December 9)
 
 Five feature/test commits from `2a9f2c5c` through `b84c5c5a` add configurable
 punctuation framing, `tag(value)` extension entries, exact known-class Text

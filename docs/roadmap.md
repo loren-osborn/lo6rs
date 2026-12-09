@@ -188,12 +188,14 @@ with preserved compact defaults. Lines and rectangles prepare their endpoint
 bodies using the caller's registry. ALife's waypoint uses `CPoint<int>` through
 `legacy_point_type()` with its original property constraints and value body.
 The native `CPoint2<T>`, `CLine2<T>` and `CRect<T>` remain available. Initial
-`CVirtualList` unification is implemented; next prioritize `CVirtualMap`/`CMap` and reflected polygon
-migration, with ordinary nested selection alongside these increments. Retire
-the bridge
-when ordinary nested class selection can preserve the existing grammar and
-configured dictionary services. No claim of complete automatic nested selection
-or completed polygon/image migration. The separate reader application stays
+`CVirtualList` unification and the initial `CVirtualMap`/`CMap` hierarchy are
+implemented. `CPolygon<T>` is now a reflected object containing
+`CVariableList<CPoint<T>>`, with old compact default bodies and independent
+registry-selected vertex representations. Existing native polygon properties
+remain unchanged. Prioritize ordinary nested class selection and bridge
+retirement when existing grammar, identity, dictionary and lexical services
+can be preserved. No claim of complete automatic nested selection or completed
+image extraction. The separate reader application stays
 out of scope.
 
 **Owner preservation requirement, December 9:** determine whether the selected
@@ -251,10 +253,14 @@ operations and serialization); do not confuse this with a LO6RS-native map
 hierarchy. Initial `CVirtualList` now covers `CFixedList`, `CVariableList`, named `CList`
 and resource lists via `CListBase`. Positional list descriptors reuse native
 array/vector semantics and bytes; names and stable IDs stay on the named
-specialization. Remaining list work includes ordered-layout bindings, exact
-portable storage reconstruction and broader ownership/consumer qualification.
-Next introduce separate `CVirtualMap`/`CMap` with typed keys and values; then
-use these facilities in actual compound classes, especially reflected polygons.
+specialization. Exact native CObject list structural bindings and complete Text list bodies
+are implemented. Remaining list work includes arbitrary scalar/fixed-list
+bindings, exact portable storage reconstruction and broader consumer
+qualification. `CVirtualMap`/`CMap` now reuse native ordered map codecs,
+semantic constraints, editor/scripting capabilities and graph traversal.
+Hash/insertion-order wrappers and custom structural map bodies remain possible
+extensions rather than prerequisites. Reflected polygons use the new list
+infrastructure.
 See the [collection guide](collections.md) for the implemented contracts.
 Keep native container adapters. A common collection base is optional, not a
 prerequisite. Review `Type` suffixes: reserve the suffix for actual CType

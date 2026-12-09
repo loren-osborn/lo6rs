@@ -206,7 +206,8 @@ constant-time append or stable addresses. Native copy/assignment follows normal
 C++ value semantics; arbitrary native side effects are not transactional.
 Generic property reflection uses the existing collection capabilities, but
 new list-specific UI widgets, runtime schema reconstruction of the exact
-wrapper storage, general ordered-layout list bindings and exhaustive ownership
+wrapper storage, arbitrary scalar/fixed-list ordered-layout bindings and exhaustive ownership
 qualification remain separate work. The initial `CVirtualMap` and `CMap` hierarchy reuses the native
-reflection/editor contracts. Reflected polygons will use the ordinary list
-infrastructure. See the [roadmap](roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08).
+reflection/editor contracts. `CPolygon<T>` now uses the ordinary variable list infrastructure. The
+[structural list bindings](record-layouts.md#compose-positional-reflected-lists)
+cover exact native CObject values, including Text identity and suffix composition. See the [roadmap](roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08).

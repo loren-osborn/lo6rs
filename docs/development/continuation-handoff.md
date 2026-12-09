@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-structural-text-objects-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-maps-polygons-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,62 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: specialized Text bodies and identity (December 9)
+## Active checkpoint: native maps and reflected polygons (December 9)
+
+Starting at `4f875a15`, five green feature/test commits implement the next
+collection and geometry milestones:
+
+- `07ae0fd5`: separate `CVirtualMap` and provider-backed ordered `CMap<K,V>`;
+  unique typed keys, independent semantic descriptors, staged validated edits.
+- `bebd2695`: `CMapType` / `map_value_type()` delegate to native associative
+  descriptors; existing reflected properties, pair-sequence codecs and editor
+  operations apply without a second map serializer.
+- `f39040d8`: mapped embedded/owned object traversal, shared identity and
+  dynamic properties qualified in ordinary native and configured graphs;
+  scripting, duplicate key and native codec tests, public header probes and
+  compiled map guide.
+- `bcbb69bb`: structural `inlineList<T>`, `inlineTextList<T>` and complete
+  `textListBody<T>` for `CVariableList<T>` with exact `object_type<T>()`
+  elements. Private list reconstruction, child metadata checks, independent
+  Text identity/suffix and context/index bounds. Whole Text list bodies are
+  exclusive primary bodies; no preceding/following physical fields or framing.
+- `633e45e8`: reflected `CPolygon<T>` with `CVariableList<CPoint<T>>`, compact
+  defaults matching undecorated native polygon bodies and caller-selected
+  point layouts. Text preserves root and vertex dynamic properties. Fixed
+  Binary/Wire reject unrepresented metadata; explicit ordinary reflection
+  remains available. Class is final like the initial other geometry classes.
+
+See [native maps](../collections.md#native-lo6rs-maps),
+[positional structural lists](../record-layouts.md#compose-positional-reflected-lists)
+and [reflected polygons](../semantic-types.md#reflected-polygons). Native
+containers and legacy ALife polygon fields are unchanged. No new hash or
+insertion-ordered wrapper, custom structural map grammar, arbitrary fixed-list
+structural binding or exact portable wrapper-storage reconstruction yet.
+
+The final local strict Clang 17 selected regression passed 21/21 (0.14 s),
+including seven compiled documentation examples and new independent header
+probes. GCC 14.2 passed all three new suites with configured fatal warnings,
+plus the independent installed-package map/polygon consumer. Naming/style/
+reference tool tests 27/27 and public type-name audit passed. An initial
+expanded compilation timed out; the resumed build and final selection passed.
+Debug remains `-O0 -g0`; warnings and assertions were not relaxed. Full
+external CI, sanitizer, full ALife, optional SDKs, pinned formatter and
+Doxygen qualification remain outstanding.
+
+Prioritize ordinary nested class representation selection and stable consumer
+migration next. Preserve exact embedded versus new factory-dispatched class
+identity, existing graph/shared ownership and reference/null/identity services,
+configured dictionary and lexical framing, transaction and metadata contracts.
+Never silently switch to a different representation or invent historical
+extensions. Continue deprecated image extraction, Binary/Wire supplementary
+metadata design, broader preservation/portable declarations, Type suffix audit
+and independent qualification according to the roadmap. Do not modify the
+separate reader application or resume numerical coverage machinery. Keep roughly
+six independently green commits per increment with tests, docs, a complete
+verified Git bundle and compact continuation. Prefer stability and actual
+consumer acceptance to unrelated refactoring.
+
+## Previous checkpoint: specialized Text bodies and identity (December 9)
 
 Starting at `2a9f2c5c`, the owner clarified `CLine((-3, 4) - (1, -2))`,
 optional typed metadata such as `+ { "Label" = string("..."); }`, and the
