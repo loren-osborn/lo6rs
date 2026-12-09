@@ -5,6 +5,12 @@ not define a new native class, change the semantic type of a property, or
 choose the class's application mode. Use this guide when an application must
 store a format declaration separately from the objects it will read or write.
 
+For an explicitly ordered native record built from these physical codecs, see
+[ordered positional record layouts](record-layouts.md). Its typed executable
+plans are currently distinct from portable reflected profile declarations:
+storing a physical component definition does not store a native callback or
+member binding.
+
 ## Choose the appropriate configuration
 
 | Need | Use |

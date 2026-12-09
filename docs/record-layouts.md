@@ -11,6 +11,21 @@ This is an opt-in structural layer, not a new default serialization mode.
 Use the [compiled document interfaces](named-serialization.md) for native
 object reconstruction, class policy, graph identities and asset transactions.
 
+## Choose the right level of composition
+
+| Need | Use | Where to learn more |
+|---|---|---|
+| Encode one scalar, length, or delimiter | Existing physical codec | [Component vocabulary](stream-formats.md#component-vocabulary) |
+| Compose one value (for example optional or counted integers) | `CStreamRecordValue<T>` and `record_*` factories | [Value composition](#compose-representations-independently-of-storage) |
+| Choose field order and bind storage | `CStreamRecordLayout<Record>` | [Complete record example](#a-complete-record-example) |
+| Save native reflected objects, graphs, or runtime classes | Compiled document format | [Document operations](serialization.md#choose-a-document-operation) |
+| Store a portable physical component configuration | Reflected physical profile | [Physical profile guide](physical-profile-guide.md) |
+
+A value representation describes *how* one value is encoded; a layout describes
+*where* values occur and *which storage* they use. A compiled document adds
+object identity, schema and reconstruction policy. These layers share codecs;
+none of the typed record operations automatically adds a document envelope.
+
 ## A complete record example
 
 This format contains a marker, byte extent, raw payload, signed coordinate,

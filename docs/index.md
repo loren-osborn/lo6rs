@@ -99,6 +99,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `serialization/`, `serialization.hpp` | [Reflected value and object serialization, recovery and transactions](serialization.md#reflected-serialization-implementation-map); umbrella include |
 | `physical_profiles.hpp` | [Portable component identities and reflected physical profile declarations](stream-formats.md#portable-physical-profile-declarations) |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
+| `stream/record_values.hpp`, `stream/record_layout.hpp` | [Ordered structural layout layer](record-layouts.md): value composition, ordered native bindings, dependent extents and bounded record execution |
 | `configured_stream.hpp` | Common compiled document profiles |
 | `serialization/modes.hpp` | [Named mode registry and virtual dispatch](named-serialization.md) |
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |
