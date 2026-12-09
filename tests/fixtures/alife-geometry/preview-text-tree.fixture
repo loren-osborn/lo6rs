@@ -1,0 +1,36 @@
+"ALife terrain preview" {
+    "Image" = [
+        0;
+        0;
+        "rgba8";
+        "";
+        "";
+    ];
+    "Boundary" = [
+        [
+            0;
+            0;
+        ];
+        [
+            64;
+            0;
+        ];
+        [
+            64;
+            32;
+        ];
+        [
+            0;
+            32;
+        ];
+    ];
+    "Color" = [
+        50;
+        80;
+        120;
+        127;
+    ];
+    "Label" = [
+        "Historical preview";
+    ];
+}

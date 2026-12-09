@@ -1,0 +1,41 @@
+"Ecological creature" {
+    "ID" = 42;
+    "X" = 2;
+    "Y" = 3;
+    "Energy" = 20;
+    "Age" = 0;
+    "Thrift" = 0;
+    "Living type" = "scout";
+    "Creature target" = "";
+    "Food target" = "";
+    "Status" = {
+        "Movement enabled" = true;
+        "Behavior" = "Normal";
+        "Metabolic modifier" = 0;
+        "Target drive" = 2;
+    };
+    "Color" = [
+        1;
+        2;
+        3;
+        4;
+    ];
+    "Preferred prey color" = [
+        12;
+        34;
+        56;
+        78;
+    ];
+    "Waypoint" = [
+        [
+            7;
+            12;
+        ];
+    ];
+    "Companion" = "";
+    "Senses" = {
+        "Color-sensitive hunting" = true;
+        "Seek waypoint" = true;
+        "Follow companion" = true;
+    };
+}
