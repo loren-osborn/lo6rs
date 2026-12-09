@@ -12,7 +12,7 @@ std::shared_ptr<CCreature> create(bool hunter_bool, const CClassInfo* runtime_pt
 template <class T> int distance(int x, int y, const T& target) {
     return std::abs(x - target.m_x) + std::abs(y - target.m_y);
 }
-inline int distance(int x, int y, const lo6rs::CPoint2<int>& target) {
+inline int distance(int x, int y, const lo6rs::CPoint<int>& target) {
     return std::abs(x - target.m_x) + std::abs(y - target.m_y);
 }
 void choose_targets(CCreature& creature, const CGame& game, const CLevel& level);

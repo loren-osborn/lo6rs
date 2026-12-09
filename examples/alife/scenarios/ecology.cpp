@@ -36,7 +36,7 @@ std::shared_ptr<CGame> ecology_demo() {
     auto predator_ptr = add(true, 8, 7, {255, 255, 0, 255});
     predator_ptr->m_preferredColor = red_ptr->m_color;
     red_ptr->m_pCompanion = blue_ptr.get();
-    red_ptr->m_waypoint = CPoint2<int>{2, 2};
+    red_ptr->m_waypoint = CPoint<int>{2, 2};
     game_ptr->m_pTracked = red_ptr;
     validate(*game_ptr);
     return game_ptr;

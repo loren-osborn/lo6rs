@@ -511,6 +511,89 @@ embedded NULs and over-limit strings are rejected. No writable raw pointer or
 borrowed lifetime is exposed. Scripting and ordinary serialization use the
 nullable string value contract.
 
+### Reflected points, lines and rectangles
+
+Include `<lo6rs/point.hpp>` for `CPoint<T>` and
+`<lo6rs/reflected_geometry.hpp>` for `CLine<T>` and `CRectangle<T>`.
+All three are ordinary reflected CObjects with exact native class identities,
+using fixed-width integer coordinates or `float`/`double`. Points expose
+`m_x` and `m_y`; lines expose `m_start` and `m_end`; rectangles expose
+`m_first` and `m_second`. Each line or rectangle endpoint is itself a
+reflected point, described by `object_type<CPoint<T>>()`. None of these
+classes assumes a coordinate system orientation, winding or corner order.
+Register each needed template specialization by calling `staticClassInfo()`
+during bootstrap before reading a document that names that class. The
+persistent class name uses a fixed-width type spelling (e.g.
+`lo6rs::CPoint<std::int32_t>`), not a compiler's RTTI spelling.
+
+The compact direct Text, packed Binary and Wire defaults use the same
+sequence framing as the native geometry values above. A line or rectangle
+prepares its endpoint bodies against the caller's registry. A selected
+endpoint representation must be an inline structural body compatible with the
+outer sequence grammar; an independent document plan is rejected. Previously
+prepared parent plans retain their endpoint selections. As with color,
+ordinary document traversal does not yet automatically dispatch class policy.
+
+<!-- lo6rs-example: reflected_geometry -->
+
+```cpp
+#include <lo6rs/reflected_geometry.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+int main() {
+    using Point = CPoint<std::int32_t>;
+    using Line = CLine<std::int32_t>;
+    using Mode = DefaultSerializationTypes;
+    Line line{{-3, 4}, {1, -2}};
+    CSerializationRegistry registry;
+    const auto original_ptr = registry.select(line, Mode::WIRE);
+    const std::string original("\x02\x02\x05\x08\x02\x02\x03", 7);
+    assert(original_ptr->encodeObject(line) == original);
+
+    // Choose Y then X, signed 16-bit big-endian, with no endpoint envelope.
+    CReflectedRecordLayout layout(Point::staticClassInfo());
+    const auto coordinate = record_integer<std::int32_t>(
+        fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    layout.value("m_y", coordinate).value("m_x", coordinate);
+    registry.registerClassMode(Mode::WIRE, layout);
+    const std::string bytes("\x02\x00\x04\xff\xfd\xff\xfe\x00\x01", 9);
+    assert(line.serialize(Mode::WIRE, registry) == bytes);
+    assert(original_ptr->encodeObject(line) == original);
+    Line restored;
+    std::istringstream in(bytes + "!");
+    restored.deserialize(in, bytes.size(), Mode::WIRE, registry);
+    assert(restored == line && in.get() == '!');
+    std::istringstream truncated(bytes.substr(0, 8));
+    bool rejected = false;
+    try {
+        restored.deserialize(truncated, 8, Mode::WIRE, registry);
+    } catch (const CError&) {
+        rejected = true;
+    }
+    assert(rejected && restored == line);
+}
+```
+
+Use `object_type<CPoint<T>>()` for an ordinary reflected property. For a
+previously array-shaped point property, `legacy_point_type(coordinate_type)`
+retains the old semantic schema, coordinate constraints and physical body
+while the stored native value is now a CObject. It is a transitional binding,
+not a class override dispatch point. The fixed body rejects unrepresented
+metadata on write. The default point class itself uses the full finite
+coordinate bounds of its specialization; narrower constraints remain a
+property-specific responsibility. Existing `CPoint2<T>`, `CLine2<T>`, `CRect<T>`
+and the native polygon descriptor remain available for compatibility and
+lightweight storage. The reflected polygon and unified list hierarchy remain
+future work. Equality of these geometry values compares geometric coordinates,
+not dynamic or retained metadata; serialization separately enforces its
+[metadata preservation contract](record-layouts.md#object-metadata-preservation).
+
 ### Reflected color and application-defined representations
 
 `<lo6rs/color.hpp>` provides `CColor`, an ordinary `CObject` with four

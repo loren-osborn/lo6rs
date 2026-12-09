@@ -300,6 +300,12 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_geometric_values_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/color.cpp"
     "lo6rs/color.hpp" "" "static_assert(std::derived_from<lo6rs::CColor, lo6rs::CObject>);\n")
+  lo6rs_header_probe(lo6rs_geometric_values_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/point.cpp"
+    "lo6rs/point.hpp" "" "static_assert(std::derived_from<lo6rs::CPoint<std::int32_t>, lo6rs::CObject>);\n")
+  lo6rs_header_probe(lo6rs_geometric_values_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/reflected_geometry.cpp"
+    "lo6rs/reflected_geometry.hpp" "" "static_assert(std::derived_from<lo6rs::CLine<std::int32_t>, lo6rs::CObject>);\n")
   lo6rs_header_probe(lo6rs_images_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/byte_buffer.cpp"
     "lo6rs/byte_buffer.hpp" "" "")

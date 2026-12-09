@@ -126,6 +126,37 @@ void test_bookmark_codec() {
         bookmark.m_position.m_x = 7;
     }
 }
+void test_reflected_waypoint() {
+    static_assert(std::derived_from<decltype(CEcologicalCreature::m_waypoint)::value_type,
+                                    CObject>);
+    CEcologicalCreature animal;
+    animal.m_waypoint = CPoint<int>{7, 12};
+    const auto& property = animal.classInfo().property("waypoint");
+    require(property.type().elementType()->elementType()->numericBounds()->m_maximum == 63,
+            "waypoint coordinate constraints changed");
+    for (auto f_ptr : formats()) {
+        // Exercise the migrated property with the exact old descriptor body,
+        // without requiring unrelated creature resource/identity bindings.
+        auto old_type_ptr = optional_type(point_type(integer_type<int>(0, 63)));
+        std::optional<CPoint2<int>> legacy{CPoint2<int>{7, 12}};
+        std::ostringstream before, after;
+        old_type_ptr->write(before, &legacy, *f_ptr, {});
+        property.type().write(after, &animal.m_waypoint, *f_ptr, {});
+        require(before.str() == after.str(), "waypoint wire body changed");
+        CEcologicalCreature copy;
+        std::istringstream in(after.str());
+        property.type().read(in, &copy.m_waypoint, *f_ptr, {});
+        require(copy.m_waypoint == animal.m_waypoint, "waypoint reconstruction changed");
+        copy.m_waypoint = CPoint<int>{64, 0};
+        bool rejected_bool = false;
+        try {
+            property.type().validate(&copy.m_waypoint);
+        } catch (const std::exception&) {
+            rejected_bool = true;
+        }
+        require(rejected_bool, "waypoint accepted an out-of-range coordinate");
+    }
+}
 void test_reflected_preview_color() {
     static_assert(std::derived_from<decltype(CTerrainPreview::m_color), lo6rs::CObject>);
     CTerrainPreview preview;
@@ -156,6 +187,7 @@ int main() try {
     test_prototype_and_level();
     test_bookmark_codec();
     test_reflected_preview_color();
+    test_reflected_waypoint();
     std::cout << "ALife independent model contract: PASS\n";
     return 0;
 } catch (const std::exception& e) {

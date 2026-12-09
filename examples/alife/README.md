@@ -308,7 +308,7 @@ reflected properties have actual simulation effects:
 | `vertices` | `polygon_type(integer_type<int>(0, 63))` | Cells inside the region, including its boundary, receive additional food. |
 | `bonus` | Bounded integer | Grazers gain the bonus in the region; hunters do not. Overlapping regions add up to a cap of 24. |
 | `color`, `preferred_color` | `legacy_color_type()` | An enabled predator ranks new prey targets by Manhattan distance plus RGB mismatch (alpha is not used). An existing live intention is retained. |
-| `waypoint` | `optional_type(point_type(...))` | A present point attracts the creature when its waypoint sense is enabled. |
+| `waypoint` | `optional_type(legacy_point_type(...))` | A present point attracts the creature when its waypoint sense is enabled. |
 | `companion` | `object_pointer_type<Creature>()` | A borrowed alias attracts the creature when enabled. The population owns the companion, not the pointer. |
 | `senses` | Three named Boolean bitfield members | Independently enable color-sensitive target selection, waypoint steering and companion steering. |
 

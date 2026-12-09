@@ -1,4 +1,6 @@
 #include <lo6rs/color.hpp>
+#include <lo6rs/point.hpp>
+#include <lo6rs/reflected_geometry.hpp>
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
@@ -166,6 +168,160 @@ static void reflected_color() {
         LO6RS_TEST_CHECK(dynamic_cast<const CPaletteEntry&>(*root_ptr).m_color == color);
     }
 }
+// Exercise the reflected point rather than a consumer-owned approximation.
+static_assert(std::derived_from<CPoint<std::int32_t>, CObject>);
+static void reflected_point() {
+    using Point = CPoint<std::int32_t>;
+    using Mode = DefaultSerializationTypes;
+    const Point point{-3, 4};
+    const CPoint2<std::int32_t> legacy{-3, 4};
+    const auto& cls = Point::staticClassInfo();
+    LO6RS_TEST_CHECK(&point.classInfo() == &cls && cls.properties().size() == 2);
+    LO6RS_TEST_CHECK(&CPoint<double>::staticClassInfo() != &cls);
+    const CPoint<double> floating{1.25, -0.5};
+    const CPoint2<double> legacy_floating{1.25, -0.5};
+    for (auto f_ptr : formats()) {
+        std::ostringstream before;
+        point_type(float_type<double>())->write(before, &legacy_floating, *f_ptr, {});
+        const auto mode = f_ptr == &format<CText>() ? Mode::TEXT :
+            f_ptr == &format<CBinary>() ? Mode::BINARY : Mode::WIRE;
+        LO6RS_TEST_CHECK(floating.serialize(mode) == before.str());
+        CPoint<double> decoded;
+        std::istringstream in(before.str());
+        decoded.deserialize(in, before.str().size(), mode);
+        LO6RS_TEST_CHECK(decoded == floating);
+    }
+    Point edited;
+    cls.property("m_y").set(edited, std::int32_t(13));
+    LO6RS_TEST_CHECK(edited == Point(0, 13));
+    const std::array<std::pair<unsigned int, std::string>, 3> defaults{{
+        {Mode::TEXT, "[\n    -3;\n    4;\n]"},
+        {Mode::BINARY, std::string("\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00", 12)},
+        {Mode::WIRE, std::string("\x02\x05\x08", 3)}}};
+    for (const auto& [mode, expected] : defaults) {
+        LO6RS_TEST_CHECK(point.serialize(mode) == expected);
+        std::istringstream in(expected + "!");
+        Point restored;
+        restored.deserialize(in, expected.size(), mode);
+        LO6RS_TEST_CHECK(restored == point && in.get() == '!');
+        for (std::size_t n = 0; n < expected.size(); ++n) {
+            std::istringstream truncated(expected.substr(0, n));
+            restored = {8, 9};
+            LO6RS_TEST_THROWS(restored.deserialize(truncated, expected.size(), mode));
+            LO6RS_TEST_CHECK(restored == Point(8, 9));
+        }
+    }
+    auto coordinate_ptr = integer_type<std::int32_t>(-10, 10, 5);
+    auto bridge_ptr = legacy_point_type(coordinate_ptr);
+    LO6RS_TEST_CHECK(memory::any_cast<Point>(bridge_ptr->defaultValue()) == Point(5, 5));
+    for (auto f_ptr : formats()) {
+        std::ostringstream before, after;
+        point_type(coordinate_ptr)->write(before, &legacy, *f_ptr, {});
+        bridge_ptr->write(after, &point, *f_ptr, {});
+        LO6RS_TEST_CHECK(before.str() == after.str());
+        Point restored;
+        std::istringstream input(before.str());
+        bridge_ptr->read(input, &restored, *f_ptr, {});
+        LO6RS_TEST_CHECK(restored == point);
+        const Point outside{11, 0};
+        LO6RS_TEST_THROWS(bridge_ptr->validate(&outside));
+    }
+    CSerializationRegistry registry;
+    CReflectedRecordLayout swapped(cls);
+    auto coordinate = record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    swapped.value("m_y", coordinate).value("m_x", coordinate);
+    registry.registerClassMode(Mode::WIRE, swapped);
+    const std::string bytes("\x00\x04\xff\xfd", 4);
+    LO6RS_TEST_CHECK(point.serialize(Mode::WIRE, registry) == bytes);
+    Point restored;
+    std::istringstream input(bytes + "!");
+    restored.deserialize(input, bytes.size(), Mode::WIRE, registry);
+    LO6RS_TEST_CHECK(restored == point && input.get() == '!');
+    LO6RS_TEST_THROWS(Point(40000, 0).serialize(Mode::WIRE, registry));
+    configure_dynamic_properties({{"text", string_type()}});
+    restored.addDynamicProperty("Label", "text", std::string("Waypoint"));
+    LO6RS_TEST_THROWS(restored.serialize(Mode::WIRE, registry));
+    LO6RS_TEST_THROWS(restored.serialize(Mode::TEXT));
+    std::ostringstream untouched;
+    LO6RS_TEST_THROWS(bridge_ptr->write(untouched, &restored, format<CWire>(), {}));
+    LO6RS_TEST_CHECK(untouched.str().empty());
+    std::istringstream compact(bytes);
+    LO6RS_TEST_THROWS(restored.deserialize(compact, bytes.size(), Mode::WIRE, registry));
+    LO6RS_TEST_CHECK(compact.tellg() == 0);
+    registry.removeClassMode(Mode::WIRE, cls);
+    registry.registerClassMode(Mode::WIRE, cls);
+    const auto full = restored.serialize(Mode::WIRE, registry);
+    Point decorated;
+    std::istringstream full_in(full);
+    decorated.deserialize(full_in, full.size(), Mode::WIRE, registry);
+    LO6RS_TEST_CHECK(decorated == point &&
+        decorated.dynamicProperty("Label").m_value.get<std::string>() == "Waypoint");
+}
+template <class Shape> static void check_point_pair_defaults(const Shape& shape) {
+    using Mode = DefaultSerializationTypes;
+    const std::array<std::pair<unsigned int, std::string>, 3> defaults{{
+        {Mode::TEXT, "[\n    [\n        -3;\n        4;\n    ];\n    [\n        1;\n        -2;\n    ];\n]"},
+        {Mode::BINARY, std::string("\x02\x00\x00\x00\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00"
+                                  "\x02\x00\x00\x00\x01\x00\x00\x00\xfe\xff\xff\xff", 28)},
+        {Mode::WIRE, std::string("\x02\x02\x05\x08\x02\x02\x03", 7)}}};
+    for (const auto& [mode, expected] : defaults) {
+        LO6RS_TEST_CHECK(shape.serialize(mode) == expected);
+        Shape restored;
+        std::istringstream input(expected + "!");
+        restored.deserialize(input, expected.size(), mode);
+        LO6RS_TEST_CHECK(restored == shape && input.get() == '!');
+        for (std::size_t n = 0; n < expected.size(); ++n) {
+            std::istringstream truncated(expected.substr(0, n));
+            LO6RS_TEST_THROWS(restored.deserialize(truncated, expected.size(), mode));
+            LO6RS_TEST_CHECK(restored == shape);
+        }
+    }
+}
+static void reflected_point_pairs() {
+    using T = std::int32_t;
+    using Point = CPoint<T>;
+    using Mode = DefaultSerializationTypes;
+    const CLine<T> line{{-3, 4}, {1, -2}};
+    const CRectangle<T> rect{{-3, 4}, {1, -2}};
+    static_assert(std::derived_from<CLine<T>, CObject> && std::derived_from<CRectangle<T>, CObject>);
+    LO6RS_TEST_CHECK(line.classInfo().property("m_start").type().referencedClass() ==
+        &Point::staticClassInfo());
+    LO6RS_TEST_CHECK(rect.classInfo().property("m_first").type().kind() == TypeKind::OBJECT);
+    check_point_pair_defaults(line);
+    check_point_pair_defaults(rect);
+    CSerializationRegistry registry;
+    auto before_ptr = registry.select(line, Mode::WIRE);
+    CReflectedRecordLayout swapped(Point::staticClassInfo());
+    auto coordinate = record_integer<T>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    swapped.value("m_y", coordinate).value("m_x", coordinate);
+    registry.registerClassMode(Mode::WIRE, swapped);
+    const std::string alternate("\x02\x00\x04\xff\xfd\xff\xfe\x00\x01", 9);
+    LO6RS_TEST_CHECK(line.serialize(Mode::WIRE, registry) == alternate);
+    LO6RS_TEST_CHECK(rect.serialize(Mode::WIRE, registry) == alternate);
+    LO6RS_TEST_CHECK(before_ptr->encodeObject(line) == line.serialize(Mode::WIRE));
+    CLine<T> restored;
+    std::istringstream input(alternate + "!");
+    restored.deserialize(input, alternate.size(), Mode::WIRE, registry);
+    LO6RS_TEST_CHECK(restored == line && input.get() == '!');
+    restored.m_start.addDynamicProperty("Label", "text", std::string("Start"));
+    LO6RS_TEST_THROWS(restored.serialize(Mode::WIRE, registry));
+    std::istringstream compact(alternate);
+    LO6RS_TEST_THROWS(restored.deserialize(compact, alternate.size(), Mode::WIRE, registry));
+    LO6RS_TEST_CHECK(compact.tellg() == 0 && restored == line);
+    LO6RS_TEST_CHECK(restored.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start");
+    // No implicit promotion from a selected point document to an inline body.
+    registry.removeClassMode(Mode::WIRE, Point::staticClassInfo());
+    registry.registerClassMode(Mode::WIRE, Point::staticClassInfo());
+    LO6RS_TEST_THROWS(line.serialize(Mode::WIRE, registry));
+    // Explicit full reflection for the enclosing line can retain the child's metadata.
+    registry.registerClassMode(Mode::WIRE, CLine<T>::staticClassInfo());
+    const auto full = restored.serialize(Mode::WIRE, registry);
+    CLine<T> decorated;
+    std::istringstream full_in(full);
+    decorated.deserialize(full_in, full.size(), Mode::WIRE, registry);
+    LO6RS_TEST_CHECK(decorated == line &&
+        decorated.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start");
+}
 int main() {
     try {
         legacy_geometry_bodies();
@@ -274,6 +430,8 @@ int main() {
         LO6RS_TEST_CHECK(s.m_label == CString{});
         LO6RS_TEST_THROWS(js.set(token, "label", std::string(13, 'x')));
         LO6RS_TEST_CHECK(s.m_label == CString{});
+        reflected_point();
+        reflected_point_pairs();
         std::cout << "geometric values and safe C strings: pass\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

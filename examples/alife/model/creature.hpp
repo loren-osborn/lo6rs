@@ -4,6 +4,7 @@
 #pragma once
 #include "terrain.hpp"
 #include <lo6rs/color.hpp>
+#include <lo6rs/point.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <array>
 #include <map>
@@ -81,7 +82,7 @@ TypedType<std::uint8_t> ecology_senses_type();
 struct CEcologicalCreature : CCreature {
     CColor m_color;
     CColor m_preferredColor;
-    std::optional<CPoint2<int>> m_waypoint;
+    std::optional<CPoint<int>> m_waypoint;
     // Borrowed alias, deliberately not a weak_ptr: the owning Game validates
     // membership before detaching the ObjectGraph, and clears it before removal.
     CCreature* m_pCompanion = nullptr;

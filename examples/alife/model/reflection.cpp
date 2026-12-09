@@ -126,7 +126,7 @@ LO6RS_BEGIN_CLASS_NAMED(alife::CEcologicalCreature, "alife::EcologicalCreature",
 LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_preferredColor, "preferred_color", "Preferred prey color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_waypoint, "waypoint", "Waypoint",
-                     optional_type(point_type(integer_type<int>(0, 63))));
+                     optional_type(legacy_point_type(integer_type<int>(0, 63))));
 LO6RS_PROPERTY_NAMED(m_pCompanion, "companion", "Companion",
                      object_pointer_type<alife::CCreature>());
 LO6RS_PROPERTY_NAMED(m_senses, "senses", "Senses", alife::ecology_senses_type());

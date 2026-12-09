@@ -102,7 +102,9 @@ Generic bulk storage is in `byte_buffer.hpp`.
 
 The actual reflected RGBA class lives in `color.hpp`, with default bodies built
 from generic structural values and sequence framing. `geometry.hpp` retains
-the legacy lightweight native geometry and array descriptors. See the
+the legacy lightweight native geometry and array descriptors. Reflected points
+are in `point.hpp`; reflected lines and rectangles compose them in
+`reflected_geometry.hpp`. See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
 [reflected color guide](../semantic-types.md#reflected-color-and-application-defined-representations).
 
 ## Composed Binary documents
