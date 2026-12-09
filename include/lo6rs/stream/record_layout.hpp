@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sequence.hpp>
+#include <lo6rs/formats/numbers.hpp>
 #include <lo6rs/stream/record_locals.hpp>
 #include <lo6rs/stream/record_values.hpp>
 #include <sstream>
@@ -23,6 +24,8 @@ template <class Record> class CStreamRecordLayout {
     };
     memory::Vector<CField> m_fields;
     memory::Vector<CField> m_suffixes;
+    struct CTextDelimiters { char m_open, m_close, m_separator; };
+    std::optional<CTextDelimiters> m_textDelimiters;
     // Optional framing of the complete ordered list of physical steps.
     void (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&,
                            Record&, const CContext&, stream_detail::CRecordLocals&) = nullptr;
@@ -119,10 +122,52 @@ template <class Record> class CStreamRecordLayout {
         }
         detail::sequence_end<F>(out.m_stream, c);
     }
+    void readDelimited(stream_detail::CRecordInput& in, Record& record, const CContext& c,
+                       stream_detail::CRecordLocals& locals) const {
+        if (c.hasRepresentationServices())
+            throw CError("delimited record requires native Text grammar");
+        if (physicalFieldCount() > c.m_maxCollection)
+            throw CError("record exceeds collection limit");
+        const auto syntax = *m_textDelimiters;
+        const auto child = c.sequenceElement();
+        detail::CTextTokenBoundary boundary(in.m_stream, syntax.m_close,
+            syntax.m_separator == '-' ? 0 : syntax.m_separator);
+        detail::expect(in.m_stream, syntax.m_open);
+        bool first_bool = true;
+        for (const auto& field : m_fields) {
+            if (field.m_bPhysical && !std::exchange(first_bool, false))
+                detail::expect(in.m_stream, syntax.m_separator);
+            readField(field, in, record, child, locals);
+        }
+        detail::expect(in.m_stream, syntax.m_close);
+    }
+    void writeDelimited(stream_detail::CRecordOutput& out, const Record& record, const CContext& c,
+                        stream_detail::CRecordLocals& locals) const {
+        if (c.hasRepresentationServices())
+            throw CError("delimited record requires native Text grammar");
+        if (physicalFieldCount() > c.m_maxCollection)
+            throw CError("record exceeds collection limit");
+        const auto syntax = *m_textDelimiters;
+        const auto child = c.sequenceElement();
+        detail::put(out.m_stream, syntax.m_open);
+        bool first_bool = true;
+        for (const auto& field : m_fields) {
+            if (field.m_bPhysical && !std::exchange(first_bool, false)) {
+                if (syntax.m_separator != ',' && syntax.m_separator != ';')
+                    detail::put(out.m_stream, ' ');
+                detail::put(out.m_stream, syntax.m_separator);
+                detail::put(out.m_stream, ' ');
+            }
+            writeField(field, out, record, child, locals);
+        }
+        detail::put(out.m_stream, syntax.m_close);
+    }
     void readFields(stream_detail::CRecordInput& in, Record& record, const CContext& c) const {
         requireDepth(c);
         stream_detail::CRecordLocals locals;
-        if (m_pReadSequence)
+        if (m_textDelimiters)
+            readDelimited(in, record, c, locals);
+        else if (m_pReadSequence)
             m_pReadSequence(*this, in, record, c, locals);
         else
             for (const auto& field : m_fields)
@@ -133,7 +178,9 @@ template <class Record> class CStreamRecordLayout {
     void writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c) const {
         requireDepth(c);
         stream_detail::CRecordLocals locals;
-        if (m_pWriteSequence)
+        if (m_textDelimiters)
+            writeDelimited(out, record, c, locals);
+        else if (m_pWriteSequence)
             m_pWriteSequence(*this, out, record, c, locals);
         else
             for (const auto& field : m_fields)
@@ -158,8 +205,23 @@ public:
     /// Each serialized step is one item; checks consume no items or bytes.
     /// Use value codecs appropriate to that grammar.
     template <class F> CStreamRecordLayout& sequenceFields() {
+        m_textDelimiters.reset();
         m_pReadSequence = &readSequence<F>;
         m_pWriteSequence = &writeSequence<F>;
+        return *this;
+    }
+    /// Fixed-cardinality native Text punctuation framing. Whitespace is ignored
+    /// around punctuation. A hyphen separator after a scalar requires whitespace
+    /// before the hyphen. '+' is reserved for optional metadata suffixes.
+    /// Value codecs must respect the selected lexical boundaries.
+    CStreamRecordLayout& textDelimitedFields(char open, char close, char separator) {
+        if (!((open == '(' && close == ')') || (open == '[' && close == ']') ||
+              (open == '{' && close == '}')) ||
+            std::string_view(",;:-|").find(separator) == std::string_view::npos)
+            throw CError("unsupported Text record delimiters");
+        m_textDelimiters = CTextDelimiters{open, close, separator};
+        m_pReadSequence = nullptr;
+        m_pWriteSequence = nullptr;
         return *this;
     }
     /// Copy the field plan into a snapshot with no mutable builder alias.

@@ -484,6 +484,40 @@ template <class F> void testSequenceFraming(std::string_view expected) {
     rejects([&] { (void)layout.encode(record, c); });
     rejects([&] { (void)layout.decode(expected, c); });
 }
+void testDelimitedText() {
+    struct CPair { double m_first{}; int m_second{}; };
+    CStreamRecordLayout<CPair> layout;
+    layout.textDelimitedFields('(', ')', ',')
+        .value("first", &CPair::m_first, record_scalar<double, CText>())
+        .value("second", &CPair::m_second, record_scalar<int, CText>());
+    const CPair pair{-1.25, -2};
+    const auto bytes = layout.encode(pair);
+    check(bytes == "(-1.25, -2)", "delimited text golden");
+    const auto value = layout.decode("( -1.25 , -2 )");
+    check(value.m_first == pair.m_first && value.m_second == pair.m_second, "delimited decode");
+    for (std::size_t n = 0; n < bytes.size(); ++n)
+        rejects([&] { (void)layout.decode(std::string_view(bytes).substr(0, n)); });
+    rejects([&] { (void)layout.decode("(-1.25; -2)"); });
+    rejects([&] { (void)layout.decode("(-1.25, -2, 3)"); });
+    rejects([&] { (void)layout.decode("(-1.25, -2)!"); });
+    rejects([&] { layout.textDelimitedFields('(', ')', '+'); });
+    check(layout.encode(pair) == bytes, "invalid framing leaves old plan intact");
+    auto original_ptr = layout.prepare();
+    layout.textDelimitedFields('[', ']', ':');
+    check(layout.encode(pair) == "[-1.25 : -2]" && original_ptr->encode(pair) == bytes,
+          "framing snapshot");
+    check(layout.decode("[-1.25:-2]").m_second == -2, "colon boundary");
+    CContext context;
+    context.m_maxCollection = 1;
+    rejects([&] { (void)layout.encode(pair, context); });
+    rejects([&] { (void)layout.decode("[-1.25:-2]", context); });
+    auto consecutive = bytes + bytes + "!";
+    CNonseekableInput buffer(consecutive);
+    std::istream source(&buffer);
+    check(original_ptr->readPrefix(source).m_second == -2 &&
+          original_ptr->readPrefix(source).m_first == -1.25 && source.get() == '!',
+          "nonseekable delimited records");
+}
 void testFraming() {
     testSequenceFraming<CText>("[\n    3;\n    -2;\n]");
     testSequenceFraming<CBinary>(std::string("\x02\x00\x00\x00\x03\xfe\xff", 7));
@@ -543,6 +577,7 @@ int main() {
         testLayout();
         testInvalidComponents();
         testFraming();
+        testDelimitedText();
         testSuffix();
         testLocalMetadata();
         testLocalDiscriminator();
