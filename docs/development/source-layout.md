@@ -87,6 +87,8 @@ bindings (`stream/record_layout.hpp`); both reuse these physical components.
 value-only properties and explicit exact-class inline bodies, publishing via existing property snapshots and setters.
 `serialization/record_binding.hpp` checks that native and semantic storage
 shapes agree, recursively excluding object and resource references.
+`serialization/text_dynamic_extension.hpp` provides the native Text optional
+suffix component, composed outside primary sequence framing by reflected layouts.
 `serialization/metadata_coverage.hpp` describes the dynamic-property and
 retained-data mechanisms of a selected object body and shares the fixed-body
 preservation guard with the legacy component descriptors.

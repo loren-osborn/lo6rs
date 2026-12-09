@@ -529,7 +529,9 @@ persistent class name uses a fixed-width type spelling (e.g.
 `lo6rs::CPoint<std::int32_t>`), not a compiler's RTTI spelling.
 
 The compact direct Text, packed Binary and Wire defaults use the same
-sequence framing as the native geometry values above. A line or rectangle
+sequence framing as the native geometry values above. Text additionally
+composes the [optional dynamic suffix](record-layouts.md#optional-text-dynamic-property-extension),
+without changing the bytes of undecorated values. A line or rectangle
 prepares its endpoint bodies against the caller's registry. A selected
 endpoint representation must be an inline structural body compatible with the
 outer sequence grammar; an independent document plan is rejected. Previously
@@ -591,8 +593,8 @@ metadata on write. The default point class itself uses the full finite
 coordinate bounds of its specialization; narrower constraints remain a
 property-specific responsibility. Existing `CPoint2<T>`, `CLine2<T>`, `CRect<T>`
 and the native polygon descriptor remain available for compatibility and
-lightweight storage. The reflected polygon and unified list hierarchy remain
-future work. Equality of these geometry values compares geometric coordinates,
+lightweight storage. The reflected polygon remains future work; the initial unified list hierarchy
+is described in [collections](collections.md). Equality of these geometry values compares geometric coordinates,
 not dynamic or retained metadata; serialization separately enforces its
 [metadata preservation contract](record-layouts.md#object-metadata-preservation).
 
@@ -659,7 +661,15 @@ int main() {
     }
     assert(rejected);
 
-    // Explicitly select an ordinary reflected representation instead.
+    // The default Text class policy has the optional typed metadata suffix.
+    const auto text = color.serialize(DefaultSerializationTypes::TEXT, registry);
+    assert(text.find(" + {") != std::string::npos);
+    std::istringstream text_in(text + "!");
+    restored.deserialize(text_in, text.size(), DefaultSerializationTypes::TEXT, registry);
+    assert(restored == color && text_in.get() == '!');
+    assert(restored.dynamicProperty("Label").m_value.get<std::string>() == "Sunset");
+
+    // Explicitly select an ordinary reflected representation for Wire instead.
     registry.registerClassMode(DefaultSerializationTypes::WIRE, CColor::staticClassInfo());
     auto plan_ptr = registry.select(color, DefaultSerializationTypes::WIRE);
     assert(plan_ptr->metadataCoverage().m_dynamicProperties ==
@@ -685,8 +695,9 @@ layouts and this bridge. Choosing a full reflected body is explicit, never an
 automatic fallback. The legacy lightweight
 `CRgba8` and `rgba8_type()` remain available to native consumers. Direct
 `CColor` serialization in the default Binary mode uses the compact packed
-body, not a separate dictionary document. The remaining geometric types
-retain their existing implementations pending their migrations.
+body, not a separate dictionary document. The Text default includes an
+optional [dynamic suffix](record-layouts.md#optional-text-dynamic-property-extension).
+The reflected polygon migration remains outstanding.
 
 ## Localized strings and semantic identity
 

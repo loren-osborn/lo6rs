@@ -4,6 +4,26 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Optional native Text metadata extension (2026-12-09)
+
+Recovered the completed `a4912207` virtual-list checkpoint from its library
+bundle, verified the history and cloned it cleanly. The test-first suffix,
+Text component and reflected layout builds rejected the absent API before
+implementation; the default geometry coverage test rejected the old policy.
+The five implementation/test commits through `4a28ab0` pass the focused
+strict Clang 17 selection, 12/12 (0.09 s), including stream and reflected
+records, modes/dispatch, metadata coverage, dynamic properties, geometry,
+virtual lists and published color/geometry/inline examples. Strict GCC 14.2
+expanded extension test passed with fatal-warning policy. New tests check
+exact undecorated bytes, typed suffixes, nested endpoints, unknown/duplicate/
+colliding keys, constraints, truncated extents, limits, no implicit fallback,
+nonseekable consecutive bodies, snapshot isolation and managed rollback.
+Header probes and Python naming/style/reference tests 27/27 passed. A Debug
+build timed out generating debug information; local reconfiguration used
+`-O0 -g0`, preserving strict warnings and assertions. No full external CI,
+optional SDK, sanitizer, installed-package or pinned formatter/Doxygen
+qualification. No change to compact Binary/Wire bytes or coverage machinery.
+
 ## Reflected points and compound geometry (2026-12-09)
 
 Starting at `9d44865`, `1e76d05` adds reflected points, lines and rectangles

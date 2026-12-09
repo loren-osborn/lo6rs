@@ -209,6 +209,27 @@ alternative/supplementary representations are implemented; any alternative
 must have a corresponding unambiguous reader. This is preservation analysis,
 not a revival of numerical code-coverage infrastructure.
 
+**Owner-approved supplementary representation, December 9:** optional Text
+`+ { ... }` suffix after the complete primary value, omitted for an empty
+dynamic bag. Initial `CTextDynamicExtension` and `textDynamicExtension()`
+are implemented for native sequence-framed structural layouts and the default
+Text color/point/line/rectangle bodies. The actual component contributes
+metadata coverage; decoding stages typed entries with the primary fields.
+No change to undecorated Text bytes or compact Binary/Wire bodies. Next qualify
+ordinary nested document selection and bridge retirement; broader lexical
+and portable declaration support remain open. For Binary/Wire investigate a
+serialization-local collector carrying unrepresented child dynamic entries to
+an explicitly supporting enclosing body/document or supplementary buffer.
+Use stable structural paths or serialized identity, reconstruct within the
+same transaction, reject invalid/ambiguous targets, and never mutate live
+objects or silently omit data. Root objects without a capable carrier reject.
+No Binary/Wire supplementary encoding has been selected or implemented.
+
+**Development checkpoint policy:** work in roughly six small, independently
+green commits per increment, preserve the complete history in a clone-verified
+bundle and update the continuation prompt. Do not artificially split changes
+or commit failing tests just to reach a quota.
+
 **Collection and descriptor consolidation:** native vector/array and native
 `std::map`/`std::unordered_map` reflection already exist (including editor
 operations and serialization); do not confuse this with a LO6RS-native map

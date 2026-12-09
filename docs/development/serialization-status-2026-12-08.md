@@ -11,7 +11,30 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: reflected geometry (December 9)
+## Latest checkpoint: optional typed Text dynamic extension (December 9)
+
+Recovered `a4912207`, including the completed `CVirtualList` hierarchy and
+positional list reflection (`4afd4ee`). The next five implementation/test
+commits (`9928293`, `464739c`, `379d4e0`, `f9cac96`, `4a28ab0`) add bounded
+record suffixes, the typed native Text extension, compositional metadata
+coverage and transactional publication, default geometry adoption and
+nonseekable/managed-setter rollback tests. A compact Text body can now end
+with `+ { "name" = "tag" value; }`; undecorated bytes remain unchanged.
+The default Text color/point/line/rectangle layouts opt in, including
+explicitly selected nested points. The legacy array-shaped bridges and
+ordinary nested dispatch have not been extended. Compact Binary/Wire and
+retained generic metadata still reject when unsupported.
+
+Strict Clang 17 CTest 12/12 (0.09 s), strict GCC 14.2 extension regression,
+header probes, public name audit and naming/style/reference tests 27/27 pass.
+Debug symbols suppressed locally after a build timeout; warning policy and
+assertions unchanged. Full external CI, SDKs, sanitizer, installed-package,
+pinned format/reference qualification remain open. Next native maps,
+reflected polygon and nested selection, with explicitly configured
+Binary/Wire supplementary representation to be designed separately. See
+[Text extension guide](../record-layouts.md#optional-text-dynamic-property-extension).
+
+## Previous checkpoint: reflected geometry (December 9)
 
 `1e76d05` introduces reflected `CPoint<T>`, `CLine<T>` and `CRectangle<T>`
 with ordinary coordinate/point descriptors and generic prepared structural

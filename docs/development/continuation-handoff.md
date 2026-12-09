@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-virtual-lists-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-text-dynamic-extension-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,56 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: unified list interface (December 9)
+## Active checkpoint: optional typed Text dynamic extension (December 9)
+
+The completed unified-list bundle was recovered from the file library at
+`a4912207`; its geometry ancestry, two list commits and clean clone were
+verified. The owner requested roughly six independently green commits per
+increment, with complete Git history and a compact continuation prompt.
+
+This increment adds `CStreamRecordLayout::suffix()` after the primary record
+boundary (`9928293`), `CTextDynamicExtension` (`464739c`), and
+`CReflectedRecordLayout::textDynamicExtension()` (`379d4e0`). Its actual
+component contributes `TAGGED_VOCABULARY` to metadata coverage and the
+bounded transaction stages both native fields and the dynamic property bag.
+The native Text sequence grammar reserves `+` after the complete value;
+`+ { "name" = "tag" value; }` is omitted for an empty bag. The reader uses
+registered dynamic CTypes, rejects malformed/colliding names, tags, values and
+limits, and consumes no following non-whitespace delimiter. Absence means
+an empty bag on complete replacement. No fallback or generic retained-data
+support is introduced. Fixed layouts lacking the component still reject.
+
+`f9cac96` enables the extension for default Text color, point, line and
+rectangle bodies; `4a28ab0` adds nonseekable consecutive-body and managed
+setter rollback qualification. Undecorated Text and existing Binary/Wire
+bytes remain unchanged. Binary/Wire compact bodies still reject decorated
+values. Explicit nested Text point bodies retain their own metadata; ordinary
+nested document dispatch, legacy component bridges and configurable lexical
+services do not yet use this extension. See [the guide](../record-layouts.md#optional-text-dynamic-property-extension).
+
+Strict Clang 17 selected CTest 12/12 passed (0.09 s), including recovered
+virtual lists, geometry, metadata, dispatch, stream/reflected records and
+three published examples; GCC 14.2 expanded extension suite passed under the
+configured fatal-warning flags. Naming/style/reference tooling tests 27/27
+and public type-name audit passed. The local Debug configuration suppressed
+debug symbols (`-O0 -g0`) after a build timeout, without disabling assertions
+or relaxing warnings. Full external CI, optional SDKs, installed-package,
+sanitizers, pinned formatter and Doxygen generation remain unqualified.
+
+Next: implement `CVirtualMap`/`CMap` reusing existing native associative
+capabilities; then reflected polygon and positional-list structural binding.
+Continue automatic ordinary nested class policy and retirement of legacy
+bridges. The owner also proposed a Binary/Wire supplementary carrier: design
+serialization-local collection of missing child metadata, structural paths or
+serialized identity, explicit ancestor/document/buffer storage, and one
+reconstruction transaction. Never mutate live enclosing objects or introduce
+implicit fallback. No specific Binary/Wire encoding is approved/implemented.
+Portable declarations, full collection/editor/script qualification and image
+extraction remain in the governing roadmap. Do not restart numerical code
+coverage or work on the separate reader application. Keep commits small,
+green and bounded, with a clone-verified complete bundle each increment.
+
+## Previous checkpoint: unified list interface (December 9)
 
 Feature commit `4afd4ee` builds on `eeba163`. `CVirtualList` exposes common
 live enumeration, element descriptor/access, positional versus stable-slot

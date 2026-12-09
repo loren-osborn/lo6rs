@@ -164,7 +164,8 @@ Nested selection in ordinary document traversals is not automatic.
 Query `registry.select(object, mode)->metadataCoverage()` to inspect the actual
 body's metadata mechanisms, rather than assuming a mode can preserve all
 properties. Fixed bodies reject dynamic and retained metadata they cannot
-represent; ordinary reflected bodies use the tagged dynamic vocabulary. No
+represent; ordinary reflected bodies and the optional native Text suffix use
+the tagged dynamic vocabulary. No
 implicit fallback occurs. See [object metadata preservation](record-layouts.md#object-metadata-preservation)
 for the contract and its scope.
 

@@ -33,8 +33,8 @@ available. Reflected `CPoint<T>`, `CLine<T>` and `CRectangle<T>` now retain
 legacy direct bodies. Compound geometry resolves endpoint structural bodies
 using the selected registry; ordinary document traversal still does not
 dispatch nested class policy automatically. ALife's optional waypoint uses
-the legacy point property bridge. Next consolidate the native list hierarchy,
-add maps and migrate polygons, alongside nested selection and bridge removal.
+the legacy point property bridge. The unified `CVirtualList` hierarchy is implemented; next add native maps
+and migrate polygons, alongside nested selection and bridge removal.
 Native associative descriptors already work; a new polymorphic LO6RS-native
 map hierarchy is a separate pending requirement.
 
@@ -46,6 +46,19 @@ registered dynamic vocabulary. Test these contracts for every migrated value
 class. Extend coverage analysis as portable structural declarations and
 additional property-section mechanisms arrive; arbitrary callbacks and
 whole-graph fidelity are not yet analyzable.
+
+The owner approved an optional Text `+ { ... }` extension for compact objects
+and a possible serialization-local supplementary carrier for Binary/Wire.
+Native Text sequence bodies can now compose `textDynamicExtension()`;
+coverage follows the installed component, not the mode. Default color,
+point, line and rectangle Text bodies preserve typed dynamic properties,
+including explicit nested endpoints, and omit the extension when empty.
+Binary/Wire defaults retain their existing rejection policy. Ordinary nested
+document dispatch, legacy bridge retirement, portable declaration/lexical
+qualification and a Binary/Wire carrier remain outstanding. Follow the
+[extension grammar and scope](../record-layouts.md#optional-text-dynamic-property-extension).
+Keep development increments to roughly six cohesive green commits with a
+complete bundle and compact continuation prompt.
 
 ## Completed foundations and building blocks
 

@@ -475,11 +475,12 @@ configuration, graph/tree/forest or permissive recovery operations before I/O.
 ## Object metadata preservation
 
 A layout is a physical contract, not permission to discard information. Fixed
-field bindings do not include an open-ended property section. In particular,
-`CColor`'s compact default bodies and application-defined fixed layouts cannot
-represent additional dynamic properties. They reject a decorated object even
-when all the declared properties fit their codecs. A read into an existing
-object with unsupported metadata also rejects before replacing that object.
+field bindings alone do not include an open-ended property section. Compact
+Binary/Wire bodies and application-defined fixed layouts without a metadata
+component reject a decorated object even when all declared properties fit their
+codecs. Default compact Text geometry bodies now compose an optional extension
+that can retain tagged dynamic properties. A read into an existing object with
+unsupported metadata rejects before replacing that object.
 
 Use `<lo6rs/serialization/metadata_coverage.hpp>` for the object-body
 capability vocabulary. `CReflectedRecordLayout::metadataCoverage()` and
@@ -500,7 +501,7 @@ if (coverage.m_dynamicProperties == DynamicPropertyCoverage::NONE &&
 | Coverage | Meaning |
 |---|---|
 | `DynamicPropertyCoverage::NONE` | No dynamic property section; fixed bodies and legacy component descriptors reject additional entries. |
-| `DynamicPropertyCoverage::TAGGED_VOCABULARY` | The ordinary reflected body emits names, tags and values. Both participants need the corresponding registered type vocabulary. Actual codec ranges, reference semantics and limits still apply. |
+| `DynamicPropertyCoverage::TAGGED_VOCABULARY` | Ordinary reflected traversal or an explicitly composed dynamic extension emits names, tags and values. Both participants need the corresponding registered type vocabulary. Actual codec ranges, reference semantics and limits still apply. |
 | `RetainedDataCoverage::NONE` | No qualified replay mechanism for retained generic data. Fixed bodies reject even an attached generic metadata record with no field payloads. |
 | `RetainedDataCoverage::COMPATIBLE_PROVENANCE` | A replay mechanism is available, subject to matching source grammar, schema, context, document identities and other existing recovery checks. |
 
@@ -526,12 +527,74 @@ No arbitrary native callback is analyzed or certified by this query.
 The reader uses the same explicitly selected representation as the writer.
 Ordinary reflected bodies decode dynamic entries via the registered vocabulary;
 unknown tags reject. A compact body does not try another grammar after a failed
-read. There is no implicit fallback and no change to existing bytes. An
+read. There is no implicit fallback. Text bodies with an empty dynamic bag and
+all existing Binary/Wire bodies retain their previous bytes. An
 application may explicitly choose ordinary reflected serialization instead
 (see the [complete color example](semantic-types.md#reflected-color-and-application-defined-representations)).
 Portable dynamic-section declarations, broader information-coverage analysis,
-and explicitly selected alternative/supplementary representations are future
-work; they must describe both the write and corresponding read mechanism.
+and additional explicitly selected alternative/supplementary representations
+are future work; they must describe both the write and corresponding read mechanism.
+
+## Optional Text dynamic property extension
+
+`CReflectedRecordLayout::textDynamicExtension()` composes the reusable
+`CTextDynamicExtension` component from
+`<lo6rs/serialization/text_dynamic_extension.hpp>` after the complete primary
+native Text sequence. An undecorated point keeps exactly its old bytes. A
+line with additional properties can now be written as:
+
+```text
+[
+    [
+        -3;
+        4;
+    ] + {
+        "Label" = "text" "Start";
+    };
+    [
+        1;
+        -2;
+    ];
+] + {
+    "Description" = "text" "Entrance";
+}
+```
+
+Each extension entry has the form `"name" = "tag" value;`. The tag selects
+its authoritative `CType` in the title's existing dynamic property vocabulary.
+Values use that descriptor's native Text representation. Entries are sorted by
+name on write, indentation follows the enclosing sequence, and the complete
+block is omitted when there are no dynamic properties. The marker is a suffix
+of the **complete primary body**, not necessarily the first line. Reading
+allows whitespace at that boundary, leaves the next non-whitespace enclosing
+delimiter untouched and uses no seeking or speculative decoding. An explicitly
+bounded read may end immediately after the primary value without setting EOF
+on the internal stream. A supplied byte extent still must be satisfied exactly.
+
+Select native `sequenceFields<CText>()` before enabling the extension. This
+first implementation intentionally does not certify arbitrary unframed codecs,
+configured lexical services, or binary/wire layouts: their boundary grammars
+must explicitly support the suffix before they can use it. Adding the component
+updates `metadataCoverage()` to `TAGGED_VOCABULARY`; retained generic data
+remains unsupported. Duplicate/reserved property names, collisions with native
+names/labels, unknown type tags, malformed values, truncation and exhausted
+limits reject. Native fields and the dynamic bag are parsed into private storage
+and published in the same property transaction. A missing extension means a
+complete empty bag, not a request to merge with a previous instance. If a fixed
+layout lacks the component, the previous rejection contract still applies.
+
+The default Text bodies of `CColor`, `CPoint<T>`, `CLine<T>` and
+`CRectangle<T>` opt in to the extension. Child point bodies in lines and
+rectangles independently select their registry policies and their own extension
+capabilities; a custom child body without metadata support still rejects.
+Existing compact Binary/Wire layouts do not use this suffix. The legacy
+array-shaped property bridges and ordinary nested document dispatch do not yet
+use class-specific suffixes. The ordinary reflected document grammar already
+has its own dynamic section. A future configured Binary/Wire supplementary
+mechanism may carry missing child properties in a serialization-local
+ancestor or document extension, identified by stable structural path or
+serialized identity; it must not modify live enclosing objects or silently
+invent a historical format extension. No such mechanism is implemented here.
 
 ## Compound values, derived metadata and record invariants
 
