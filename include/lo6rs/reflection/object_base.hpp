@@ -144,7 +144,8 @@ public:
                 }
         throw std::out_of_range("unknown generic property");
     }
-    /// Select a prepared plan for a named request, before any I/O. Return null
+    /// Select a prepared plan for a named request when no application class
+    /// override applies, before any I/O. Return null
     /// to reject the mode. Inherit this policy or override it in a derived class.
     virtual std::shared_ptr<const serialization::CCompiledDocumentFormat> selectSerialization(
         unsigned int, const serialization::CSerializationRegistry&,

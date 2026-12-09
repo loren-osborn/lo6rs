@@ -24,17 +24,8 @@ private:
     using ClassOverrides = std::map<const CClassInfo*, CClassOverride>;
     std::map<unsigned int, ClassOverrides> m_classOverrides;
 
-    static std::shared_ptr<const CClassInfo> classOwner(const CClassInfo& cls) {
-        if (!cls.isPublished() || cls.inspectionOnly() || cls.recoveryOnly())
-            throw CError("class override requires an authoritative published class");
-        auto owner_ptr = cls.contextOwner();
-        const auto& registered = class_registry();
-        if (!owner_ptr && std::find(registered.begin(), registered.end(), &cls) == registered.end())
-            throw CError("class override requires an owned class definition");
-        return owner_ptr;
-    }
     void insertClassMode(unsigned int mode, const CClassInfo& cls, Plan plan_ptr) {
-        auto owner_ptr = classOwner(cls);
+        auto owner_ptr = detail::retain_serialization_class(cls);
         if (!m_classOverrides[mode].emplace(&cls, CClassOverride{std::move(owner_ptr),
                                                                std::move(plan_ptr)}).second)
             throw CError("duplicate class serialization override");
@@ -84,6 +75,19 @@ public:
         if (lookupClassOverride(mode, cls))
             throw CError("duplicate class serialization override");
         insertClassMode(mode, cls, prepare(std::move(configuration)));
+    }
+    /// Override one exact class with a trusted structural record layout.
+    void registerClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
+        (void)lookup(mode);
+        const auto& cls = layout.targetClass();
+        if (lookupClassOverride(mode, cls))
+            throw CError("duplicate class serialization override");
+        insertClassMode(mode, cls, std::make_shared<const CCompiledDocumentFormat>(layout));
+    }
+    /// Replace a class override with a new structural snapshot.
+    void replaceClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
+        auto& entry = requireClassMode(mode, layout.targetClass());
+        entry.m_pPlan = std::make_shared<const CCompiledDocumentFormat>(layout);
     }
     /// Explicitly use the ordinary mode plan, bypassing virtual selection.
     /// Retain the current mode snapshot even if replaceMode is called later.

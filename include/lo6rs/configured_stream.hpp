@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/configured_binary.hpp>
 #include <lo6rs/stream/document.hpp>
+#include <lo6rs/serialization/record_layout.hpp>
 #include <variant>
 
 namespace lo6rs::serialization {
@@ -31,7 +32,8 @@ struct CDocumentConfiguration {
 /// Dispatch a common document API to its selected compiled physical profile.
 /// Does not change the native configured format inventory or infer a grammar from input.
 class CCompiledDocumentFormat {
-    using Plan = std::variant<CCompiledStreamFormat, CCompiledBinaryFormat>;
+    using RecordPlan = std::shared_ptr<const CReflectedRecordLayout>;
+    using Plan = std::variant<CCompiledStreamFormat, CCompiledBinaryFormat, RecordPlan>;
     Plan m_plan;
     static Plan compile(CDocumentConfiguration c) {
         return std::visit(
@@ -45,13 +47,32 @@ class CCompiledDocumentFormat {
             std::move(c.m_profile));
     }
 
+    // Document-only operations must reject before touching the transport.
+    template <class Action> decltype(auto) withDocument(Action&& action) const {
+        using Result = std::invoke_result_t<Action, const CCompiledStreamFormat&>;
+        return std::visit([&](const auto& plan) -> Result {
+            if constexpr (std::same_as<std::remove_cvref_t<decltype(plan)>, RecordPlan>)
+                throw CError("direct record plan does not support document operation");
+            else
+                return std::invoke(action, plan);
+        }, m_plan);
+    }
+    void requireDocument() const {
+        if (directOnly())
+            throw CError("direct record plan does not support document operation");
+    }
+
 public:
     /// Reserved application-facing mode IDs, not physical format identifiers.
     enum DefaultSerializationTypes : unsigned int { TEXT = 0, BINARY = 1, WIRE = 2 };
     explicit CCompiledDocumentFormat(CDocumentConfiguration c) : m_plan(compile(std::move(c))) {}
+    /// Trusted structural plan, limited to exact-class direct object operations.
+    explicit CCompiledDocumentFormat(const CReflectedRecordLayout& layout)
+        : m_plan(layout.prepare()) {}
+    bool directOnly() const noexcept { return std::holds_alternative<RecordPlan>(m_plan); }
+    /// Direct structural plans do not yet have portable document configurations.
     CDocumentConfiguration configuration() const {
-        return std::visit(
-            [](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; }, m_plan);
+        return withDocument([](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; });
     }
     /// Structural reader-knowledge analysis; legacy Text/Wire are not modeled yet.
     std::optional<CKnowledgePlan> readerKnowledge() const {
@@ -60,42 +81,45 @@ public:
         return std::nullopt;
     }
     void writeGraph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.writeGraph(out, root, c); }, m_plan);
+        withDocument([&](const auto& p) { p.writeGraph(out, root, c); });
     }
     void writeGraph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.writeGraph(out, graph, c); }, m_plan);
+        withDocument([&](const auto& p) { p.writeGraph(out, graph, c); });
     }
     CObjectGraph readGraph(std::istream& in, const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.readGraph(in, c); }, m_plan);
+        return withDocument([&](const auto& p) { return p.readGraph(in, c); });
     }
     std::shared_ptr<CObject>
     readTree(std::istream& in, const CContext& c = {},
              const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return std::visit([&](const auto& p) { return p.readTree(in, c, expected); }, m_plan);
+        return withDocument([&](const auto& p) { return p.readTree(in, c, expected); });
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSection(std::istream& in, std::size_t size, const CContext& c = {},
                     const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return std::visit([&](const auto& p) { return p.readTreeSection(in, size, c, expected); },
-                          m_plan);
+        return withDocument([&](const auto& p) { return p.readTreeSection(in, size, c, expected); });
     }
     void readObject(std::istream& in, std::size_t size, CObject& object,
                     const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.readObject(in, size, object, c); }, m_plan);
+        if (auto record_ptr = std::get_if<RecordPlan>(&m_plan))
+            (*record_ptr)->readObject(in, size, object, c);
+        else
+            withDocument([&](const auto& p) { p.readObject(in, size, object, c); });
     }
     CObjectGraph readGraphStrict(std::istream& in, const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.readGraphStrict(in, c); }, m_plan);
+        return withDocument([&](const auto& p) { return p.readGraphStrict(in, c); });
     }
     void writeTree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.writeTree(out, root, c); }, m_plan);
+        withDocument([&](const auto& p) { p.writeTree(out, root, c); });
     }
     std::shared_ptr<CObject>
     readTreeStrict(std::istream& in, const CContext& c = {},
                    const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return std::visit([&](const auto& p) { return p.readTreeStrict(in, c, expected); }, m_plan);
+        return withDocument([&](const auto& p) { return p.readTreeStrict(in, c, expected); });
     }
     template <class... Bases>
     CObjectGraph readGraphPermissive(std::istream& in, const CContext& c = {}) const {
+        requireDocument();
         if (auto plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
             return plan_ptr->template readGraphPermissive<Bases...>(in, c);
         return std::get<CCompiledBinaryFormat>(m_plan).readGraph(
@@ -105,6 +129,7 @@ public:
     std::shared_ptr<CObject>
     readTreePermissive(std::istream& in, const CContext& c = {},
                        const CClassInfo& expected = CObject::staticClassInfo()) const {
+        requireDocument();
         if (auto plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
             return plan_ptr->template readTreePermissive<Bases...>(in, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).readTree(
@@ -112,18 +137,18 @@ public:
     }
     std::string encodeTreeSection(std::span<const CObject* const> roots,
                                   const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.encodeTreeSection(roots, c); }, m_plan);
+        return withDocument([&](const auto& p) { return p.encodeTreeSection(roots, c); });
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& c = {},
                           const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return std::visit(
-            [&](const auto& p) { return p.readTreeSectionStrict(in, size, c, expected); }, m_plan);
+        return withDocument([&](const auto& p) { return p.readTreeSectionStrict(in, size, c, expected); });
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionPermissive(std::istream& in, std::size_t size, const CContext& c = {},
                               const CClassInfo& expected = CObject::staticClassInfo()) const {
+        requireDocument();
         if (auto plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
             return plan_ptr->template readTreeSectionPermissive<Bases...>(in, size, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).readTreeSection(
@@ -131,15 +156,21 @@ public:
     }
 
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.encodeObject(object, c); }, m_plan);
+        if (auto record_ptr = std::get_if<RecordPlan>(&m_plan))
+            return (*record_ptr)->encodeObject(object, c);
+        return withDocument([&](const auto& p) { return p.encodeObject(object, c); });
     }
     void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                           const CContext& c = {}) const {
-        std::visit([&](const auto& p) { p.readObjectStrict(in, size, object, c); }, m_plan);
+        if (auto record_ptr = std::get_if<RecordPlan>(&m_plan))
+            (*record_ptr)->readObject(in, size, object, detail::strict_read_options(c));
+        else
+            withDocument([&](const auto& p) { p.readObjectStrict(in, size, object, c); });
     }
     template <class... Bases>
     void readObjectPermissive(std::istream& in, std::size_t size, CObject& object,
                               const CContext& c = {}) const {
+        requireDocument();
         if (auto plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
             return plan_ptr->template readObjectPermissive<Bases...>(in, size, object, c);
         std::get<CCompiledBinaryFormat>(m_plan).readObject(
