@@ -4458,3 +4458,23 @@ array/scalar includes was corrected before the final rebuild. No full external
 CI, complete ALife simulation, optional SDK, sanitizer, pinned formatter or
 Doxygen generation was run. The native array bridge is transitional, not
 automatic nested class policy.
+
+## December 9: common virtual list interface
+
+Starting from `eeba163`, `4afd4ee` adds common list capabilities and ordinary
+copyable positional list storage. Test-first builds rejected missing list and
+descriptor APIs. An actual reflected member test also exposed the configured
+native codec registration requirement; the native path now uses the default
+element descriptor and rejects non-default descriptor writes. The standalone
+GCC harness initially omitted the metadata provider; it passed after linking
+the same empty provider as the CMake target.
+
+Final strict Clang 17 Debug CTest selection passed 9/9 in 0.06 s; strict GCC
+14.2 expanded suite passed, with only the informational long-double ABI note.
+Independent repeated headers compiled, including the common interface without
+the format inventory or complete CClassInfo. An independent GCC installed
+package consumer ran the exact guide example. Naming/style/reference tooling
+unit tests passed 12/12, 5/5 and 10/10; the public name audit passed. These do
+not establish generated-reference freshness. No full external CI, optional SDK
+or sanitizer run was performed. Pinned clang-format and Doxygen remain
+unavailable locally.

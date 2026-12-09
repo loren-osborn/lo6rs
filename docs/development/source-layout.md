@@ -262,6 +262,8 @@ format, recovery and ownership decisions.
 
 ## Lists and resource catalogs
 
+[Common list contract](../../include/lo6rs/lists/virtual_list.hpp), [positional storage](../../include/lo6rs/lists/positional_list.hpp) and [positional descriptors](../../include/lo6rs/lists/positional_type.hpp) separate list access, storage and native array/vector codec reuse. The [collection guide](../collections.md) describes their different index and editing capabilities.
+
 The [catalog implementation map](../catalogs.md#implementation-map) locates
 ordinary lists and registry views in `lists/`, and retaining resources in
 `resources/`. The abstract list contract, dependency policies, positional and

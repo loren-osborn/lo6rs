@@ -12,6 +12,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Evaluate the library | [Quick start](quickstart.md#start-with-a-native-object) → [architecture](architecture.md#mental-model) → [current status](status.md) |
 | Integrate it into a C++ application | [Build and consumption](build.md) → [allocation](memory.md) → [metadata provider](metadata-contract.md) |
 | Define reflected properties | [Architecture](architecture.md#native-code-and-metadata) → [semantic types](semantic-types.md) |
+| Choose or reflect a collection | [Lists and associative collections](collections.md) → [semantic types](semantic-types.md) |
 | Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |
 | Save or load a world | [Choose a document operation](serialization.md#choose-a-document-operation) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
@@ -33,6 +34,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Live descriptor self-reflection](self-reflection.md) | Authoritative class/property/type/method/parameter objects, exact numeric bounds, metaclasses and checked casts |
 | [Portable runtime-class declarations](schema-definitions.md) | Export, authorize and install semantic class records; compiled independent-context example |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
+| [Lists and associative collections](collections.md) | Common polymorphic lists, fixed/variable storage, existing native containers and compiled property example |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |

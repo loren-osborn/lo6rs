@@ -313,6 +313,8 @@ required scope. Context-dependent reference defaults and rich specialized UI wid
 
 ## Associative collections
 
+For positional storage, the [collection guide](collections.md) covers `CVirtualList`, `CFixedList`, `CVariableList` and native array/vector descriptors. The LO6RS-native map interface remains a separate roadmap item.
+
 `map_type<K,V>(key_type, mapped_type)` and
 `unordered_map_type<K,V>(key_type, mapped_type)` reflect ordinary native maps,
 including supported PMR variants. Their entries are key/value pairs rather

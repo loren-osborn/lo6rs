@@ -187,8 +187,8 @@ now provide actual reflected geometry
 with preserved compact defaults. Lines and rectangles prepare their endpoint
 bodies using the caller's registry. ALife's waypoint uses `CPoint<int>` through
 `legacy_point_type()` with its original property constraints and value body.
-The native `CPoint2<T>`, `CLine2<T>` and `CRect<T>` remain available. Prioritize
-`CVirtualList` unification next, then `CVirtualMap`/`CMap` and reflected polygon
+The native `CPoint2<T>`, `CLine2<T>` and `CRect<T>` remain available. Initial
+`CVirtualList` unification is implemented; next prioritize `CVirtualMap`/`CMap` and reflected polygon
 migration, with ordinary nested selection alongside these increments. Retire
 the bridge
 when ordinary nested class selection can preserve the existing grammar and
@@ -212,9 +212,14 @@ not a revival of numerical code-coverage infrastructure.
 **Collection and descriptor consolidation:** native vector/array and native
 `std::map`/`std::unordered_map` reflection already exist (including editor
 operations and serialization); do not confuse this with a LO6RS-native map
-hierarchy. Establish `CVirtualList` for LO6RS-native fixed and variable lists
-and resource lists, preserving named/stable index capabilities only where
-appropriate. Introduce separate `CVirtualMap`/`CMap` with typed keys and values.
+hierarchy. Initial `CVirtualList` now covers `CFixedList`, `CVariableList`, named `CList`
+and resource lists via `CListBase`. Positional list descriptors reuse native
+array/vector semantics and bytes; names and stable IDs stay on the named
+specialization. Remaining list work includes ordered-layout bindings, exact
+portable storage reconstruction and broader ownership/consumer qualification.
+Next introduce separate `CVirtualMap`/`CMap` with typed keys and values; then
+use these facilities in actual compound classes, especially reflected polygons.
+See the [collection guide](collections.md) for the implemented contracts.
 Keep native container adapters. A common collection base is optional, not a
 prerequisite. Review `Type` suffixes: reserve the suffix for actual CType
 implementations in LO6RS; review `CDynamicPropertyType`, `CSchemaType` and the

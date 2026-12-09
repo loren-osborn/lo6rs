@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-reflected-geometry-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-virtual-lists-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,48 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: reflected points and compound geometry (December 9)
+## Active checkpoint: unified list interface (December 9)
+
+Feature commit `4afd4ee` builds on `eeba163`. `CVirtualList` exposes common
+live enumeration, element descriptor/access, positional versus stable-slot
+identity, fixed extent, replacement and structural edit capabilities without
+names or global registration. Keep `CListBase` as its named specialization;
+existing `CList`, resource lists and registry/master views use the common
+interface while retaining their original contracts. Resource IDs are not
+positions and generic access does not load or retain payloads.
+
+`CFixedList<T,N>` and `CVariableList<T>` are aliases of `CPositionalList`
+using standard arrays and provider-backed vectors. `fixed_list_type()` and
+`variable_list_type()` reuse the existing native descriptors, including
+validation, element capabilities, assignment and resource-reference traversal.
+Element descriptor compatibility is checked. Default native codecs reject
+non-default descriptor writes; use the explicit property descriptor. Existing
+native storage and physical formats remain unchanged. Initial lists require
+copyable/assignable elements and addressable variable elements. Structural
+edits stage replacement storage. New list properties work in ordinary reflected
+documents; a list of reflected points preserves tagged dynamic metadata in
+ordinary traversal. This is not automatic nested class-specific selection or
+portable reconstruction of the exact list wrapper storage. See [collections](../collections.md).
+
+Strict Clang 17 selected 9/9 CTest invocations passed (0.06 s), including
+existing list editing, resource collections/retention, narrow resource list,
+class catalog, associative, new virtual-list tests and compiled guide.
+Strict GCC 14.2 expanded regression and independent installed-package guide
+and header probe passed. Naming/style/reference unit tests 27/27 passed.
+Full external CI, optional SDKs, sanitizer tests and pinned formatting/fresh
+Doxygen reference generation remain outstanding. No default format, dependency,
+coverage machinery or warning policy changed.
+
+Next: implement `CVirtualMap` and `CMap`, reusing native associative
+capabilities and preserving explicit key/value semantics; then reflected
+polygon with a positional point list. Extend ordered structural binding and
+ordinary nested dispatch where the migrations require it. Broaden list
+ownership and nonassignable-element support, portable storage reconstruction,
+editor/script qualification, naming corrections and image extraction in
+bounded follow-ups. Do not revisit numerical coverage machinery; the separate
+reader application remains out of scope.
+
+## Previous checkpoint: reflected points and compound geometry (December 9)
 
 Feature commit `1e76d05` starts from `9d44865` and adds `CPoint<T>`,
 `CLine<T>` and `CRectangle<T>` as ordinary reflected CObjects. Stable class

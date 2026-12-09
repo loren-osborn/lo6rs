@@ -354,3 +354,25 @@ legacy geometry/image type, dependency, coverage machinery or warning policy
 changed. Nested object bodies and class selection remain the next milestone.
 Pinned formatting, generated reference freshness, full external CI and
 sanitizer qualification remain outstanding.
+
+## Unified list checkpoint (December 9)
+
+`4afd4ee` introduces `CVirtualList`, retains `CListBase` as the named-list
+specialization, and adds fixed/variable positional value lists with ordinary
+reflection descriptors that delegate to the existing array/vector machinery.
+The [collection guide](../collections.md) documents index identity, edit
+capabilities, descriptor compatibility and a compiled example. The new suite
+checks polymorphic fixed/variable/named/resource access, negative and invalid
+indices, semantic defaults and constraints, read-only resources, deletion and
+reinstatement, exact native bytes, bounded/truncated reads, reflected property
+round trips and ordinary metadata-preserving reflected point lists.
+
+Strict Clang 9/9 selected CTest invocations passed (0.06 s); strict GCC 14.2
+expanded suite and installed-package example and probe passed. Naming/style/
+reference tooling unit tests passed 27/27. No default representation, dependency,
+coverage machinery or warning policy changed. Initial storage requires copyable
+assignable elements; list-specific ordered-layout binding, exact portable
+storage reconstruction, broader ownership and editor/script qualification
+remain open. `CVirtualMap`/`CMap` is the next milestone, then polygon migration.
+Full external CI, sanitizers and pinned formatting/reference regeneration remain
+outstanding.

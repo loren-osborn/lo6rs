@@ -4,6 +4,8 @@
 
 This is the current resource architecture implementing the [November 25 design decisions](design-decisions-2026-11-25.md). This is the sole resource-management architecture; the earlier eager-lease API has been removed.
 
+All resource lists implement `CVirtualList` through the existing named `CListBase` specialization. The [collection guide](collections.md) distinguishes generic list access from retaining resource operations.
+
 ## Contents
 
 - [Catalog identity and discovery](#catalog-identity-and-discovery)
