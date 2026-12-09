@@ -721,6 +721,15 @@ void independent_class_dictionary_encoding() {
     cfg.m_pClassIndexComponent->write(prefix, info.m_classes.size());
     cfg.m_pClassStringComponent->write(prefix, info.m_classes.front().m_name, {}, {});
     LO6RS_TEST_CHECK(bytes.substr(start, prefix.str().size()) == prefix.str());
+    // The dedicated metadata representation must agree with the independently
+    // stored layout codec, including every nested type descriptor, not just
+    // the class count and first name. The dynamic vocabulary and digest follow.
+    const CStoredClassDictionaryCodec stored(cfg.m_pClassIndexComponent,
+                                             cfg.m_pClassStringComponent);
+    const auto encoded_layouts = stored.encode(info.m_classes);
+    LO6RS_TEST_CHECK(bytes.substr(start, encoded_layouts.size()) == encoded_layouts);
+    LO6RS_TEST_CHECK(canonical_class_dictionary(stored.decode(encoded_layouts)) ==
+                     canonical_class_dictionary(info.m_classes));
     auto graph = load_graph(format, bytes);
     check_graph(graph, a, b);
     // Class metadata does not enter the object string pool solely by virtue
