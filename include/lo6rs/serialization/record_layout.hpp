@@ -284,19 +284,7 @@ public:
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
     CReflectedRecordLayout& inlineTextObject(std::string_view name, const CReflectedRecordLayout& child,
                                             CTextKnownClassName identity = {}) {
-        if (!child.textFramed())
-            throw CError("Text class name requires a framed native Text body");
-        auto body = child.asValue<T>();
-        CStreamRecordValue<T> codec{
-            [body, identity](auto& in, T& object, const CContext& c) {
-                identity.read(in.m_stream, T::staticClassInfo(), c);
-                body.read(in, object, c);
-            },
-            [body, identity](auto& out, const T& object, const CContext& c) {
-                identity.write(out.m_stream, T::staticClassInfo(), c);
-                body.write(out, object, c);
-            }};
-        return bindInline<T>(name, child, inlineTypeMatches<T>, std::move(codec));
+        return bindInline<T>(name, child, inlineTypeMatches<T>, child.asTextValue<T>(std::move(identity)));
     }
     /// Embed a counted or marker-delimited sequence of exact native class bodies.
     template <class T, class A = std::allocator<T>>
@@ -308,6 +296,27 @@ public:
         std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child) {
         using Storage = std::vector<T, A>;
         auto codec = record_sequence<Storage>(std::move(boundary_ptr), child.asValue<T>());
+        return bindInline<Storage>(name, child, [](const CType& type) {
+            const auto* element_ptr = type.elementType();
+            return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
+                   detail::record_unowned_type(type) && element_ptr && inlineTypeMatches<T>(*element_ptr);
+        }, std::move(codec));
+    }
+    /// Embed a native vector of definite-type Text objects. The collection
+    /// grammar supplies its boundaries; each element independently accepts an
+    /// omitted or matching class name. Native list adapters remain separate.
+    template <class T, class A = std::allocator<T>>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T> &&
+                 std::default_initializable<A> &&
+                 (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+    CReflectedRecordLayout& inlineTextObjects(std::string_view name,
+        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child,
+        CTextKnownClassName identity = {}) {
+        using Storage = std::vector<T, A>;
+        stream_detail::require_record_codec(boundary_ptr);
+        require_stream_representation(boundary_ptr->representation(), StreamDocumentKind::TEXT);
+        auto codec = record_sequence<Storage>(std::move(boundary_ptr), child.asTextValue<T>(std::move(identity)));
         return bindInline<Storage>(name, child, [](const CType& type) {
             const auto* element_ptr = type.elementType();
             return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
@@ -378,6 +387,24 @@ public:
                 [layout_ptr, body](auto& out, const T& object, const CContext& c) {
                     layout_ptr->requireObject(object, c.nested());
                     body.write(out, layout_ptr->sourceRecord(object), c);
+                }};
+    }
+    /// Reusable exact-type Text envelope as a bounded consecutive value.
+    /// This does not participate in graph identity or factory construction.
+    template <class T>
+        requires std::derived_from<T, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T> && std::is_copy_assignable_v<T>
+    CStreamRecordValue<T> asTextValue(CTextKnownClassName identity = {}) const {
+        if (!textFramed())
+            throw CError("Text class name requires a framed native Text body");
+        auto body = asValue<T>();
+        return {[body, identity](auto& in, T& object, const CContext& c) {
+                    identity.read(in.m_stream, T::staticClassInfo(), c);
+                    body.read(in, object, c);
+                },
+                [body, identity](auto& out, const T& object, const CContext& c) {
+                    identity.write(out.m_stream, T::staticClassInfo(), c);
+                    body.write(out, object, c);
                 }};
     }
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {

@@ -18,6 +18,13 @@ struct CFactoryProbe : CObject {
 LO6RS_BEGIN_CLASS(CFactoryProbe, "Factory probe")
 LO6RS_PROPERTY(m_value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
+struct CPointList : CObject {
+    std::vector<Point> m_points;
+    LO6RS_DECLARE_CLASS(CPointList, CObject);
+};
+LO6RS_BEGIN_CLASS(CPointList, "Point list")
+LO6RS_PROPERTY(m_points, "Points", sequence_type<Point>(object_type<Point>()));
+LO6RS_END_CLASS()
 void check(bool condition, const char* message_ptr) {
     if (!condition)
         throw std::runtime_error(message_ptr);
@@ -121,6 +128,44 @@ void testExact() {
     rejects([&] { (void)lineLayout(binary); });
     rejects([&] { (void)encode_text_object(binary, Point{}, {}); });
 }
+void testEmbeddedCollection() {
+    const auto point = pointLayout();
+    CReflectedRecordLayout layout(CPointList::staticClassInfo());
+    layout.textDelimitedFields('(', ')', ',')
+        .inlineTextObjects<Point>("m_points", text_collection(TextCollectionLayout::COMPACT),
+                                  point, {"CPoint", false});
+    CPointList source;
+    source.m_points = {{1, 2}, {3, 4}};
+    check(layout.encodeObject(source) == "([(1, 2);(3, 4);])", "embedded collection golden");
+    source.m_points[0].addDynamicProperty("Label", "string", std::string("First"));
+    auto bytes = layout.encodeObject(source);
+    CPointList target;
+    std::istringstream in(bytes);
+    layout.readObject(in, bytes.size(), target);
+    check(target.m_points == source.m_points &&
+          target.m_points[0].dynamicProperty("Label").m_value.get<std::string>() == "First",
+          "decorated embedded collection round trip");
+    auto named = bytes;
+    named.insert(named.find("(3, 4)"), "CPoint");
+    std::istringstream named_in(named);
+    layout.readObject(named_in, named.size(), target);
+    check(target.m_points == source.m_points, "optional element class accepted");
+    auto wrong = named;
+    wrong.replace(wrong.find("CPoint"), 6, "CColor");
+    std::istringstream wrong_in(wrong);
+    rejects([&] { layout.readObject(wrong_in, wrong.size(), target); });
+    check(target.m_points == source.m_points &&
+          target.m_points[0].dynamicProperty("Label").m_value.get<std::string>() == "First",
+          "mismatched element class does not publish collection");
+    CContext limit;
+    limit.m_maxCollection = 1;
+    rejects([&] { (void)layout.encodeObject(source, limit); });
+    std::istringstream too_many(bytes);
+    rejects([&] { layout.readObject(too_many, bytes.size(), target, limit); });
+    check(target.m_points.size() == 2, "collection limit rollback");
+    CReflectedRecordLayout wrong_boundary(CPointList::staticClassInfo());
+    rejects([&] { wrong_boundary.inlineTextObjects<Point>("m_points", counted_collection(varuint_index()), point); });
+}
 void testDefinition() {
     using Mode = DefaultSerializationTypes;
     const auto point = pointLayout();
@@ -182,6 +227,7 @@ int main() {
         configure_dynamic_properties({{"string", string_type()}});
         testExact();
         testDefinition();
+        testEmbeddedCollection();
         std::cout << "Text structural objects passed\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
