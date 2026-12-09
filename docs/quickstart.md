@@ -219,6 +219,9 @@ For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESO
 
 ## Where to go next
 
+To let an application or subclass select a physical plan by an enum-valued
+request, try the complete [named serialization example](named-serialization.md).
+
 - [`examples/catalog.cpp`](../examples/catalog.cpp): complete integrated example of managed resource references, shared character objects, serialization, localization and dependency-ordered purge.
 - [`examples/graph.cpp`](../examples/graph.cpp): graph reconstruction, identity and metadata navigation.
 - [`examples/demo.cpp`](../examples/demo.cpp): custom value codec, compatibility profiles, optional adapters and retaining resource indices.

@@ -65,7 +65,11 @@ provenance and supported framing. `format<CBinary>()` still uses the original
 packed encoding. Altered encodings must explicitly establish safe opaque
 recovery; a successful ordinary strict read is not evidence of that capability.
 See [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work).
-The [application envelope version hook](asset-contexts.md#version-discovery-during-a-read)
+The [named mode registry](named-serialization.md) and virtual class-specific
+selection support bounded direct-object reads and writes. For new roots and
+independently framed nested payloads the host establishes the plan before I/O;
+automatic nested selection and reader plan discovery remain open. The
+[application envelope version hook](asset-contexts.md#version-discovery-during-a-read)
 is covered by a synthetic two-layout regression under one fixed compiled
 Binary plan; the application selects translations, not physical codecs.
 Explicit external dictionary providers and routed Binary sections with a host

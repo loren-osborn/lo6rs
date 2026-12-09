@@ -26,6 +26,7 @@ physical format implementation map, see [native format infrastructure](stream-fo
 ## Contents
 
 - [Choose a document operation](#choose-a-document-operation)
+- [Named modes and class policy](named-serialization.md)
 - [Context options, document services and location](#context-options-document-services-and-location)
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
@@ -63,6 +64,7 @@ For format selection, use these names deliberately:
 
 | API | Representation |
 |---|---|
+| `CObject::serialize` / `deserialize` with a named mode | Application-owned mode registry and virtual root/direct-object plan selection; see [named modes](named-serialization.md). |
 | `format<CText>()` | Native readable, count-free tree grammar; graph definitions include IDs. |
 | `format<CBinary>()` | Existing packed native Binary representation. |
 | `format<CWire>()` | Existing compact native Wire representation, not a synchronization protocol. |

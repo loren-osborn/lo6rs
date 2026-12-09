@@ -6,7 +6,7 @@ This is a snapshot of the current implementation, not a replacement for the
 [governing design](../serialization-design-2026-12-07.md),
 [serialization roadmap](serialization-roadmap.md), or
 [verification history](../verification-history.md). The latest owner starting
-commit is `f41444b`; last owner-confirmed full external CI is `7d9ebdc`.
+commit for the clarity pass is `2ab1e3b`; last owner-confirmed full external CI is `7d9ebdc`.
 The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
@@ -19,7 +19,7 @@ specified, not a production-ready or externally qualified release.
 | Semantic reflection | Established: read-only live class/property/type descriptors, semantic constraints, runtime classes and portable schema records | Complete portable semantic vocabulary, attributes/custom descriptors, durable context definitions |
 | Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
 | Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
-| Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Shared fixed-bit Boolean binding for known-layout direct objects; other encodings only as needed |
+| Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Known-layout fixed-bit Boolean binding implemented; general per-property bindings, other encodings only as needed |
 | Mixed bit/byte execution | Working primitives and first prepared reflected direct-object integration: fixed-bit Boolean fields and ordinary byte properties share one bounded cursor; transactional read and exact bit extent | General property-specific bindings, portable configuration, graph and nested execution |
 | Named serialization modes | Independent registry, built-in enum IDs 0–2, application enums, virtual root/direct selection, bounded direct restoration | Automatic nested selection and new-root class-policy discovery; full external qualification |
 | Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
@@ -57,23 +57,15 @@ sets the following priority sequence, replacing the earlier suggested order:
 1. Completed initial shared reflected bit/byte fixture using prepared direct-object operations.
 2. Completed application-defined enum-named serialization types and unsigned registry lookup.
 3. Initial virtual root/direct dispatch implemented, including explicit nested boundaries. General automatic nested selection and new-root reader policy discovery remain open.
-4. Both LO6RS and ILCPL independently above 20% branch coverage.
-5. Documentation comprehensibility and current reference generation.
+4. Numerical GCC branch-record targets suspended; tests and diagnostic reports retained.
+5. Documentation comprehensibility (active), including current reference generation.
 6. Source comprehensibility refactor, reviewing files over roughly 200–250 lines.
-7. Branch coverage increases of roughly 10–20 percentage points per tranche
-   until both libraries independently exceed 80%.
+7. Behavioral qualification alongside feature work; a validated coverage metric and numerical targets deferred.
 
-The initial mixed-object fixture and named root/direct dispatch are implemented; quality milestones remain open.
-A proposed coverage scheduling compromise in the governing roadmap retains
-both targets while interleaving later coverage tranches with concrete development;
-it awaits owner review.
-The owner's below-10% estimate is not a fresh measurement. Use the existing
-published non-throw branch-record metric, report raw coverage and line coverage
-as well, and establish a comparable baseline before claiming progress. All
-remaining serialization/storage/Wire/historical acceptance obligations above
-remain open; feature prerequisites may be addressed within phases 1–3, but
-unrelated expansion should not postpone the quality phases. No existing
-format defaults or external qualification status changed in the roadmap update.
+The initial mixed-object fixture and named root/direct dispatch are implemented;
+all remaining integration, storage, Wire and historical acceptance obligations
+remain open. The owner approved moving beyond coverage machinery. See the
+[governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
 
 ## This iteration's verification
 

@@ -1,0 +1,156 @@
+# Named serialization modes and class policy
+
+Use a named mode when an application wants to ask an object to save or load
+in an application-defined representation, rather than passing a physical
+codec at every call site. The mode is a request; the selected compiled plan
+is the representation used for that operation. Neither a mode number nor a
+class policy is a file-format identifier or a version tag.
+
+## Choose the right interface
+
+| Interface | When to use it |
+|---|---|
+| `CObject::serialize` / `deserialize` | The application knows the mode and already has a destination object when reading. The object's virtual policy chooses the plan. |
+| `CCompiledDocumentFormat` | The application knows the physical plan and explicitly wants to read or write an object, tree, forest or graph. |
+| `format<CText>()`, `format<CBinary>()`, `format<CWire>()` | The application needs a native format contract, including legacy packed Binary. |
+
+The named registry starts with the three **compiled document defaults**,
+not the three native `format<F>()` objects. In particular, mode `BINARY`
+uses dictionary Binary, whereas `CDocumentConfiguration::packed()` is a
+separate positional representation. See [stream profiles](stream-formats.md#default-document-profiles).
+
+## A complete application example
+
+This program defines two application modes. The requested archive mode is
+normally Text, but a record chooses a compact packed plan instead. It rejects
+the standard Text request. The same override is called for reading and
+writing, including through a `CObject` reference. The assertions cover
+successful reconstruction, following bytes, invalid modes and rollback.
+
+<!-- lo6rs-example: named_modes -->
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <cassert>
+#include <cstdint>
+#include <sstream>
+#include <utility>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+enum AppMode : unsigned int { ARCHIVE = 100, COMPACT = 101 };
+
+struct CRecord : CObject {
+    std::int32_t m_value = 42;
+    LO6RS_DECLARE_CLASS(CRecord, CObject);
+
+    CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const CSerializationRegistry& registry,
+                        CSerializationRegistry::Plan plan_ptr) const override {
+        if (mode == DefaultSerializationTypes::TEXT)
+            return {}; // Reject before I/O.
+        if (mode == ARCHIVE)
+            return registry.lookup(COMPACT);
+        return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
+    }
+};
+LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
+    LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<std::int32_t>());
+LO6RS_END_CLASS()
+
+int main() {
+    CSerializationRegistry registry;
+    registry.registerMode(ARCHIVE, CDocumentConfiguration::text());
+    registry.registerMode(COMPACT, CDocumentConfiguration::packed());
+
+    CRecord source, destination;
+    const CObject& object = source;
+    const auto bytes = object.serialize(ARCHIVE, registry);
+    assert(bytes == registry.lookup(COMPACT)->encodeObject(source));
+    std::istringstream input(bytes + "!");
+    destination.m_value = 0;
+    destination.deserialize(input, bytes.size(), ARCHIVE, registry);
+    assert(destination.m_value == source.m_value && input.get() == '!');
+
+    // Invalid requests must not consume any bytes or replace the value.
+    for (unsigned int mode : {static_cast<unsigned int>(DefaultSerializationTypes::TEXT), 999u}) {
+        std::istringstream rejected(bytes);
+        bool rejected_bool = false;
+        try {
+            destination.deserialize(rejected, bytes.size(), mode, registry);
+        } catch (const CError&) {
+            rejected_bool = true;
+        }
+        assert(rejected_bool && rejected.tellg() == 0 && destination.m_value == 42);
+    }
+    std::istringstream truncated(bytes.substr(0, bytes.size() - 1));
+    destination.m_value = 7;
+    bool rejected_bool = false;
+    try {
+        destination.deserialize(truncated, bytes.size(), ARCHIVE, registry);
+    } catch (const CError&) {
+        rejected_bool = true;
+    }
+    assert(rejected_bool && destination.m_value == 7);
+}
+```
+
+Save the program as `named_modes.cpp` and build from the repository root:
+
+```sh
+c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include named_modes.cpp -o named_modes
+./named_modes
+```
+
+The [build guide](build.md) describes installed CMake targets and the current
+MSVC requirements. As with the other standalone examples, the allocator and
+metadata provider definitions belong in exactly one translation unit. The
+example is also extracted and run by the repository's documentation tests.
+
+## Registry lifetime and errors
+
+The application owns each `CSerializationRegistry`. Every instance begins
+with `TEXT = 0`, `BINARY = 1`, and `WIRE = 2` in one `unsigned int` ID space.
+Choose additional nonconflicting IDs for your own enums; convert scoped
+enums explicitly. `registerMode` rejects an existing ID, including a standard
+mode. `replaceMode` deliberately replaces an existing mapping; it rejects an
+unknown ID. Both operations prepare the configuration before installing it,
+so failed preparation leaves a previous mapping intact. `lookup` returns an
+owning `shared_ptr<const CCompiledDocumentFormat>` snapshot; an older snapshot
+remains valid after replacement. Configure before sharing a registry;
+concurrent mutation requires external synchronization. Calls without an
+explicit registry use the read-only standard registry. Pass a `CContext` to
+the overload that also takes the registry if you need operation limits,
+compatibility settings or external bindings.
+
+## Policy and physical boundaries
+
+`selectSerialization` receives a known mode, the registry and its prepared
+plan. An unknown ID fails before the hook runs. A subclass can use the supplied
+plan, return another prepared plan, return an empty pointer to reject, or
+delegate to the inherited policy. An override can choose an independent
+prepared plan that is not in the registry. The application must ensure that
+the reader selects the same physical representation as the writer. A choice
+based on unavailable object state is not a reliable way to decode a file.
+
+The named read operation takes a caller-supplied byte extent and an existing
+object. A rejected mode consumes no input. Malformed data can consume some
+of the bounded input before failing; reflected value publication follows the
+selected plan's transaction contract. This is not general rollback of stream
+position or arbitrary callback side effects.
+
+For new-root tree or graph reconstruction, the host must establish the plan
+before reading (for example through trusted external metadata or an enclosing
+format identifier). A writer can call `registry.select(root, mode)` and then
+use that plan's `writeTree` or `writeGraph`; the reader uses the matching
+plan's strict read operation. Do not expect a virtual call on a not-yet-created
+root to discover its own format. Explicit compiled APIs bypass named selection
+by design; this hook is not an authorization boundary. Nested independently
+bounded payloads may select a different plan explicitly. Automatic nested
+class switching, new-root plan discovery and general mixed bit/byte graph
+integration remain open. See [document operations](serialization.md#choose-a-document-operation)
+and [compatibility environments](asset-contexts.md).

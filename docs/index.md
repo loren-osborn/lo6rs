@@ -14,6 +14,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Define reflected properties | [Architecture](architecture.md#native-code-and-metadata) → [semantic types](semantic-types.md) |
 | Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |
 | Save or load a world | [Choose a document operation](serialization.md#choose-a-document-operation) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
+| Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
 | Define a historical or custom encoding | [Stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
 | Build an editor or script host | [Editing](editor-scripting.md) → [scripting](scripting.md) → [runtime classes](runtime-classes.md) if defining classes at runtime |
 | Modify LO6RS itself | [Architecture](architecture.md) → [source layout](development/source-layout.md) → [testing](testing.md) and the relevant feature guide |
@@ -34,6 +35,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
+| [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |
 | [Unknown recovery](unknown-recovery.md) | Read-scoped graph/tree/direct-object shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
@@ -95,6 +97,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `physical_profiles.hpp` | [Portable component identities and reflected physical profile declarations](stream-formats.md#portable-physical-profile-declarations) |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
 | `configured_stream.hpp` | Common compiled document profiles |
+| `serialization/modes.hpp` | [Named mode registry and virtual dispatch](named-serialization.md) |
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |
 | `graph/`, `tree/`, `graph.hpp`, `tree.hpp` | [Graph and tree reconstruction](serialization.md#graph-and-tree-implementation-map), explicit strict/permissive loading and bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |

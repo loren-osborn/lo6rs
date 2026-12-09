@@ -16,12 +16,15 @@ multi-destination, external-dictionary and nested-encoding gaps, see the
 
 For the agreed future architecture, including reader knowledge and negotiated Wire,
 see [serialization design (2026-12-07)](serialization-design-2026-12-07.md).
-The current Wire codecs remain static.
+The current Wire codecs remain static. For application-selected modes and
+virtual root/direct-object policy, see [named serialization modes](named-serialization.md).
 
 ## Contents
 
 - [Bounded bit cursors](#bounded-bit-cursors)
 - [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
+- [Bit-framed reflected direct objects](#bit-framed-reflected-direct-objects)
+- [Named application modes and class selection](named-serialization.md)
 - [Portable physical profile declarations](#portable-physical-profile-declarations)
 - [Component vocabulary](#component-vocabulary) and [source locations](#component-source-locations)
 - [Native format infrastructure](#native-format-infrastructure)
@@ -37,8 +40,9 @@ The current Wire codecs remain static.
 
 `<lo6rs/stream/bit_cursor.hpp>` provides independent `CBitWriter` and
 `CBitReader` over caller-owned byte spans. These are initial transport
-primitives used by the bit components below, not yet integrated into the
-compiled document codecs or reflected physical profiles. The current
+primitives used by the bit components below. Separate stream-backed cursors
+are now integrated in an opt-in [known-layout direct-object fixture](#bit-framed-reflected-direct-objects);
+portable reflected profile declarations and graph integration remain open. The current
 Text/Binary/Wire bytes are unchanged.
 
 - Packing order in each physical octet (`StreamBitOrder`) and the order of

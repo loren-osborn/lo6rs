@@ -120,6 +120,12 @@ dynamic fields, opaque edits, candidate proofs, metadata and population-wide
 recovery in `serialization/`. The umbrella `serialization.hpp` is still the
 common entry point. Binary class-schema construction uses the narrower
 `serialization/field_selection.hpp` rather than depending on reconstruction.
+Named application modes are implemented by `serialization/modes.hpp`; it owns
+the registry, not a physical grammar. The virtual selection hook is declared
+in the lightweight `reflection/object_base.hpp`, and the direct-object entry
+points are defined alongside the registry. `configured_stream.hpp` owns the
+compiled document facade and existing Text/Wire execution. See the
+[named-mode guide](../named-serialization.md) for the public selection contract.
 The population builder owns its privileged traversal of final native storage;
 metadata validation and value-only inference do not need that access.
 The builder now exposes named internal stages for population collection,
