@@ -1,10 +1,10 @@
 # LO6RS continuation prompt — 2026-12-07
 
-> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Initial direct scalar integration is implemented. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
+> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-class-serialization-policy-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-compound-reflected-layouts-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,44 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: class-specific representations
+## Active checkpoint: reflected compound layouts
+
+`5939c11` extends the direct reflected binder to ordinary and allocator-aware
+strings, generic byte buffers, sequences and optionals recursively containing
+value-only storage. It checks native and semantic shape; object and resource
+reference families remain excluded. `record_blob()` supports fixed or
+independently counted raw byte extents. `local()` and `valueFrom()` reuse typed
+earlier metadata keys, with a complete read-only `CValues` source view for
+writer derivation. `checkValues()` validates complete values before output,
+before read setters and after assignment; the latter participates in the
+existing rollback contract. The new grayscale-frame guide is a compiled
+application-owned example. All properties must still be covered once; these
+are direct-only byte-oriented trusted plans, not portable declarations.
+
+Next qualify inline embedded object bodies and nested class representation
+selection. Distinguish a self-delimiting body from a full document envelope;
+never start an independent dictionary/graph/transaction implicitly. Resolve
+policy before consuming a child's fields and keep reader/writer decisions
+consistent. Start with one known-class embedded value and a collection of such
+values, explicit body boundaries and golden bytes; add outer transaction,
+truncation, wrong class, depth/byte limits and independent-registry tests.
+Preserve existing native geometry/color codecs and golden fixtures until the
+generic nested mechanism can replace them. Preserve property-specific
+constraints and lightweight storage options. Retain `CImage` until consumers,
+legacy schema evidence and the application example have been migrated. Fixed
+arrays, maps, variants, resource references and general inline objects remain
+open. Continue documentation/clarity and meaningful tests with each feature;
+no further coverage machinery, no separate reader-project work.
+
+Final strict Clang selected CTest 9/9 (0.05 s); strict GCC 14.2 suite and new
+published example passed before the final const-reference callback adjustment.
+All three selected documentation programs passed the final Clang rebuild.
+An independent installed-package Clang consumer passed the new frame program
+and repeated inclusion of the blob and storage-eligibility headers.
+Naming/style/reference unit tests 27/27 passed. Full external CI, optional
+SDKs, sanitizers and fresh pinned formatting/reference generation remain open.
+
+## Earlier checkpoint: class-specific representations
 
 `9ce3bc9` implements exact-class application overrides of named document
 plans, with context-local class retention, independent registries, explicit

@@ -19,7 +19,7 @@ for class policy, graph identities and document reconstruction.
 | Encode one scalar, length, or delimiter | Existing physical codec | [Component vocabulary](stream-formats.md#component-vocabulary) |
 | Compose one value (for example optional or counted integers) | `CStreamRecordValue<T>` and `record_*` factories | [Value composition](#compose-representations-independently-of-storage) |
 | Choose field order and bind native storage | `CStreamRecordLayout<Record>` | [Complete record example](#a-complete-record-example) |
-| Bind ordered physical values to reflected scalar properties | `CReflectedRecordLayout` | [Reflected property example](#bind-an-ordered-layout-to-reflected-properties) |
+| Bind ordered physical values to reflected properties | `CReflectedRecordLayout` | [Reflected property example](#bind-an-ordered-layout-to-reflected-properties) |
 | Save native reflected objects, graphs, or runtime classes | Compiled document format | [Document operations](serialization.md#choose-a-document-operation) |
 | Store a portable physical component configuration | Reflected physical profile | [Physical profile guide](physical-profile-guide.md) |
 
@@ -284,7 +284,8 @@ does not analyze arbitrary callback captures, perform automatic expression
 inversion, retain original metadata as evidence, or serialize native callbacks.
 If an original physical count must survive editing independently of the value,
 use a stored field and explicit validation instead. Multi-local expressions,
-portable dependency names and reflected bindings are future integration work.
+portable dependency names are future integration work. Reflected bindings use
+the same local mechanism below.
 
 ## Validation and execution contract
 
@@ -325,13 +326,13 @@ portable dependency names and reflected bindings are future integration work.
 
 The typed layout establishes ordered structural execution without changing
 `CType`, `CProperty`, native modes or existing persisted bytes. It is **not**
-automatic reflected-property or runtime-class binding. Do not use native
-accessors to bypass a reflected managed setter or transaction. The reflected
-adapter must reuse existing validation, ownership and reconstruction contracts.
+automatic reflected-property or runtime-class binding. For reflected objects,
+use the [reflected adapter below](#bind-an-ordered-layout-to-reflected-properties)
+rather than native accessors that bypass managed setters or transactions.
 
-Initial typed local values and derived physical metadata are available above.
-Next steps are reflected property bindings, portable structural declarations
-and prepared profile integration. Portable declarations require stable
+Initial typed local values and derived physical metadata are available above
+and through the reflected adapter. Next steps are nested reflected object
+representations, portable structural declarations and prepared profile integration. Portable declarations require stable
 explicit storage/dependency identifiers instead of serializing arbitrary lambdas. Mixed bit/byte operations, conditional choices, nested format policy and
 external knowledge services remain open.
 No actual historical asset format is claimed to be fully implemented.
@@ -349,9 +350,14 @@ as `lo6rs_doc_ordered_record_layout` and `lo6rs_doc_record_local_metadata`.
 Use `<lo6rs/serialization/record_layout.hpp>` when the storage is an actual
 `CObject` rather than an ordinary native record. `CReflectedRecordLayout`
 selects properties by their **programmatic** names, independent of member
-address, human label or declaration order. The initial implementation supports
-arithmetic and enum scalar storage. A runtime-defined scalar property uses the
-same binding as a native property. The semantic `CType` still validates the
+address, human label or declaration order. Supported storage includes arithmetic
+and enum scalars, ordinary and allocator-aware strings, `CByteBuffer`, and
+sequences and optionals composed recursively from these value-only types
+(excluding `std::vector<bool>`, which has no ordinary sequence descriptor).
+A runtime-defined property uses the same binding as a native property. The
+semantic descriptor must expose the corresponding collection or optional
+structure; an opaque descriptor with identical native storage is not enough.
+The semantic `CType` still validates the
 value; the physical `CStreamRecordValue<T>` only describes its representation.
 
 Every authoritative property must be bound exactly once in this first direct
@@ -457,8 +463,147 @@ failed assignments restore registered values. Unregistered callback side
 effects and input position are not rolled back. The layout currently rejects
 retained generic/dynamic properties, selected compatibility field profiles,
 borrowed document traversal services and unsupported ownership-bearing
-properties rather than dropping them silently. Portable layout declarations,
-record-local metadata binding to reflected storage, compound properties,
+properties rather than dropping them silently. Embedded reflected objects,
+object references, resource indices, associative containers, fixed arrays and
+variants are not supported by this binder yet. Portable layout declarations,
 implicit nested selection and graph/tree integration remain separate work.
 A compiled structural plan reports `directOnly()` and rejects unsupported
 configuration, graph/tree/forest or permissive recovery operations before I/O.
+
+
+## Compound values, derived metadata and record invariants
+
+Use the existing `record_string`, `record_sequence` and `record_optional`
+value factories directly with supported reflected properties. Nested element
+constraints remain the responsibility of the authoritative `CType`, not the
+physical codec. The binder rejects native storage that could carry object or
+catalog references; a collection of optional integers is a value, but a
+collection of owning object pointers is not. PMR staging uses the LO6RS
+provider for direct PMR values; publication uses the descriptor's normal
+assignment and restoration contracts. This is not a guarantee about all
+allocations inside arbitrary native callbacks or nested allocators.
+
+`<lo6rs/stream/record_blob.hpp>` provides two representations of generic
+`CByteBuffer` values. This opt-in header includes the byte-buffer descriptor;
+the general `record_values.hpp` header remains independent of native reflection:
+
+- `record_blob(size)` reads/writes exactly that many raw bytes with no prefix.
+- `record_blob(index_codec)` uses the selected count encoding followed by raw
+  bytes. It is independent of string encodings and collection item markers.
+
+Both enforce `m_maxBlobBytes` and the remaining byte budget before resizing
+read storage. The blob limit is distinct from `m_maxString`. A trusted layout
+can use the fixed-extent factory with a previously decoded count. The
+byte-buffer semantic type has not acquired an image-specific meaning.
+
+The same `CStreamRecordLocal<T>` keys used in native layouts work with
+`CReflectedRecordLayout::local()` and `valueFrom()`. The writer's derivation
+receives a `CReflectedRecordLayout::CValues` view of the complete source;
+`get<T>(programmatic_name)` reads a typed property. On read the value is
+obtained from the stream, kept privately in the operation, and used by an
+explicitly dependent later property. No extra semantic member is required.
+The derived value must fit its physical codec, and arithmetic/narrowing
+must be checked by the application. Like native locals, these are not
+portable expression declarations or retained evidence of noncanonical bytes.
+
+Use `checkValues()` to register a complete-record constraint which throws on
+rejection. It sees the same typed read-only interface on write and read. It
+runs after individual semantic validation, before output staging or read
+publication, and again after managed setters have executed. A failed
+post-assignment check uses the existing snapshot rollback path. Such checks
+must be deterministic, free of external side effects, and must not retain
+views or references beyond the callback. A check is specific to this
+representation; it does not install a global class invariant or validate
+unrelated edits. Normal reflected setters are not an atomic transaction for
+arbitrary external side effects; a restore callback can itself fail.
+
+The following application-owned grayscale frame example uses ordinary
+reflected dimensions and generic bytes. It chooses a compact direct record
+layout only for its application registry. The application defines the
+pixel interpretation and cross-field invariant, while LO6RS supplies the
+structural mechanism.
+
+<!-- lo6rs-example: reflected_compound_layout -->
+
+```cpp
+#include <lo6rs/serialization/modes.hpp>
+#include <lo6rs/stream/record_blob.hpp>
+#include <cassert>
+#include <limits>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CGrayFrame : CObject {
+    std::uint16_t m_width = 1, m_height = 1;
+    CByteBuffer m_pixels;
+    LO6RS_DECLARE_CLASS(CGrayFrame, CObject);
+};
+LO6RS_BEGIN_CLASS(CGrayFrame, "Grayscale frame")
+LO6RS_PROPERTY(m_width, "Width", integer_type<std::uint16_t>(1, 255));
+LO6RS_PROPERTY(m_height, "Height", integer_type<std::uint16_t>(1, 255));
+LO6RS_PROPERTY(m_pixels, "Pixels", byte_buffer_type());
+LO6RS_END_CLASS()
+
+int main() {
+    auto dimension = record_integer<std::uint16_t>(
+        fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
+    auto length = record_integer<std::uint16_t>(
+        fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    CStreamRecordLocal<std::uint16_t> pixel_count;
+    CReflectedRecordLayout layout(CGrayFrame::staticClassInfo());
+    layout.value("m_width", dimension).value("m_height", dimension)
+        .local("pixel-count", pixel_count, length,
+            [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
+                const auto size = values.get<CByteBuffer>("m_pixels").m_bytes.size();
+                if (size > std::numeric_limits<std::uint16_t>::max())
+                    throw CError("pixel count exceeds its physical encoding");
+                return static_cast<std::uint16_t>(size);
+            })
+        .valueFrom("m_pixels", pixel_count,
+            [](const std::uint16_t& size) { return record_blob(size); })
+        .checkValues([](const CReflectedRecordLayout::CValues& values) {
+            // Semantic bounds (1..255) make this multiplication safe.
+            const auto expected = std::size_t(values.get<std::uint16_t>("m_width")) *
+                values.get<std::uint16_t>("m_height");
+            if (values.get<CByteBuffer>("m_pixels").m_bytes.size() != expected)
+                throw CError("pixel count does not match dimensions");
+        });
+
+    CSerializationRegistry application;
+    constexpr auto mode = DefaultSerializationTypes::BINARY;
+    application.registerClassMode(mode, layout);
+    CGrayFrame source, restored;
+    source.m_width = 2;
+    source.m_height = 2;
+    source.m_pixels.m_bytes = {0, 128, 255, 1};
+    const std::string golden("\x02\x02\x00\x04\x00\x80\xff\x01", 8);
+    assert(source.serialize(mode, application) == golden);
+    std::istringstream input(golden + "!");
+    restored.deserialize(input, golden.size(), mode, application);
+    assert(restored.m_width == 2 && restored.m_height == 2 &&
+           restored.m_pixels == source.m_pixels && input.get() == '!');
+
+    // Four available bytes but inconsistent semantic dimensions.
+    auto invalid = golden;
+    invalid[0] = 3;
+    std::istringstream malformed(invalid);
+    bool rejected_bool = false;
+    try {
+        restored.deserialize(malformed, invalid.size(), mode, application);
+    } catch (const std::exception&) {
+        rejected_bool = true;
+    }
+    assert(rejected_bool && restored.m_width == 2 &&
+           restored.m_pixels == source.m_pixels);
+}
+```
+
+The actual published program is built as `lo6rs_doc_reflected_compound_layout`.
+This is a deliberately simple independent example, not a definition of a
+canonical LO6RS image class or a promise of compatibility with any legacy
+image file. The class's ordinary Text and Wire modes remain unchanged.

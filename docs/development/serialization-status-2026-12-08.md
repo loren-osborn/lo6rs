@@ -1,6 +1,6 @@
 # LO6RS development status — December 8, 2026
 
-> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Initial direct scalar integration is implemented. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
+> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial value-only compound integration is implemented, including reflected metadata and complete-record checks. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 This is a snapshot of the current implementation, not a replacement for the
 [governing design](../serialization-design-2026-12-07.md),
@@ -20,8 +20,8 @@ specified, not a production-ready or externally qualified release.
 | Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
 | Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
 | Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Known-layout fixed-bit Boolean binding implemented; general per-property bindings, other encodings only as needed |
-| Ordered structural layouts | Trusted native typed field plans, independent scalar/optional/sequence/nested values, existing count/marker boundaries, dependent raw extents, field-plan snapshots, shared byte budgets and initial typed local/derived metadata with checked earlier dependencies | Compound reflected bindings, multi-local dependencies and retained physical evidence, portable prepared profiles, generalized mixed bit/byte and nested selection |
-| Reflected structural records | Native and runtime scalar bindings, exact class identity, validated complete record, direct bounded read/write and property rollback | Compound properties, reflected local metadata, nested bodies, portable declarations |
+| Ordered structural layouts | Trusted native typed field plans, independent scalar/optional/sequence/nested values, existing count/marker boundaries, dependent raw extents, field-plan snapshots, shared byte budgets and initial typed local/derived metadata with checked earlier dependencies | Additional compound families, inline objects, multi-local dependencies and retained physical evidence, portable prepared profiles, generalized mixed bit/byte and nested selection |
+| Reflected structural records | Native and runtime scalar, string, blob, sequence and optional bindings; exact class identity; derived locals and complete-record invariants; direct bounded read/write and property rollback | Inline objects, fixed arrays, associative containers, variants, nested bodies and portable declarations |
 | Geometry and image migration | Existing five geometric value families frozen in fifteen golden body fixtures; generic byte-buffer header and application frame example | Qualify compound/nested machinery before geometry conversion; migrate ALife and legacy image evidence before core removal |
 | Mixed bit/byte execution | Working primitives and first prepared reflected direct-object integration: fixed-bit Boolean fields and ordinary byte properties share one bounded cursor; transactional read and exact bit extent | General property-specific bindings, portable configuration, graph and nested execution |
 | Named serialization modes | Independent registry, built-in enum IDs 0–2, application enums, exact-class application overrides, virtual root/direct selection, bounded direct restoration | Automatic nested selection and new-root class-policy discovery; full external qualification |
@@ -285,3 +285,29 @@ validation, then nested representation selection. Strict Clang selected
 CTest 9/9 (0.11 s); GCC 14.2 reflected-record suite passed; naming/style/reference
 unit tests 27/27 passed. Full external CI, installed-package, sanitizer and
 fresh pinned formatting/reference generation not qualified for this checkpoint.
+
+
+## Reflected compound layouts (December 9)
+
+`5939c11` extends direct exact-class structural plans to value-only strings,
+byte buffers, sequences and optionals (including recursive compositions).
+Semantic shape and native storage are checked together; ownership-bearing
+properties remain rejected. The new blob value factories use a fixed extent or
+an independent index encoding and check both the blob limit and remaining
+physical bytes before resizing. Native and runtime PMR values use existing
+assignment and snapshot contracts. Reflected typed local metadata and
+complete-record `checkValues()` callbacks work without adding semantic
+properties. Invalid complete values reject before setters; invalid final
+values after managed setters follow snapshot restoration. Arbitrary setter
+side effects are not transactional.
+
+Final strict Clang 9/9 selected CTest invocations passed (0.05 s), including
+existing image/geometry golden tests, named dispatch, reflected/native layouts
+and three documentation programs. Strict GCC 14.2 suite and exact new guide
+passed before the final const-reference callback adjustment; final Clang
+verified that adjustment. An independent installed-package Clang consumer
+passed the frame example and both repeated-header probes. 27 tooling unit tests passed. No default format,
+legacy geometry/image type, dependency, coverage machinery or warning policy
+changed. Nested object bodies and class selection remain the next milestone.
+Pinned formatting, generated reference freshness, full external CI and
+sanitizer qualification remain outstanding.

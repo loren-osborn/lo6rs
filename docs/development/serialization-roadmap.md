@@ -17,9 +17,11 @@ remaining technical checklist is not an alternative priority order.
 The later owner-approved [class representation and value-class migration](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08)
 sets the next concrete order: compound reflected values, nested class policy,
 geometry/color migration, then application-owned image/frame extraction.
-Initial direct exact-class application overrides and native/runtime scalar
-structural binding are implemented; no legacy geometry or image type has yet
-been removed.
+Initial direct exact-class application overrides and native/runtime value-only
+structural binding (scalars, strings, blobs, sequences, optionals) are implemented,
+including record-local metadata and complete-record checks. Nested object
+representations and additional compound families remain open; no legacy
+geometry or image type has been removed.
 
 ## Completed foundations and building blocks
 

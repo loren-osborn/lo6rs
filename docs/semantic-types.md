@@ -450,10 +450,11 @@ int main() {
 ```
 
 For custom legacy image layouts, the [ordered structural layer](record-layouts.md)
-provides physical composition independently of storage. Its initial reflected
-binding is limited to scalars; compound byte-buffer bindings, cross-property
-structural validation, and nested custom layouts are explicit migration
-prerequisites. The example above does not promise legacy `CImage` file bytes.
+provides physical composition independently of storage. See the
+[compound reflected frame example](record-layouts.md#compound-values-derived-metadata-and-record-invariants)
+for independent byte-buffer encodings, derived lengths and cross-property
+validation. Nested custom object layouts remain a migration prerequisite.
+Neither example promises legacy `CImage` file bytes.
 
 ## Native assignment
 

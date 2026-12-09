@@ -4346,3 +4346,32 @@ reference snapshot comparisons passed; not fresh reference generation. Pinned
 clang-format 23.1.1 and Doxygen 1.18.0 unavailable. Full regression, external CI,
 installed-package consumers, sanitizers and optional SDKs not qualified here.
 No dependency, warning, default representation or coverage policy changed.
+
+
+## December 9: direct compound reflected structural values
+
+Starting from `5f39c58457a1fe1e14b8b3275d8b15169694278b`, `5939c11`
+introduces value-only compound bindings, raw byte-buffer representations,
+reflected local metadata and complete-record invariants. Test-first syntax
+checks failed for the missing compound binding and subsequently missing local
+and invariant APIs; no failing tests were committed. The regression includes
+nested optional constrained integers, every truncated prefix, invalid element
+values, malformed blob extents, blob/collection budgets, rejecting and
+value-distorting managed setters, prepared snapshot isolation, exact class
+binding and context-local PMR sequence reconstruction. Opaque collection
+descriptors and ownership-bearing native shapes are rejected.
+
+Clang 17 Debug strict selection: 9/9 CTest invocations passed (0.05 s): native
+and reflected record layouts, modes, dispatch, geometry, images, reflected
+coordinate and compound frame examples and ordinary application frame.
+Independent repeated header probes compiled. GCC 14.2 strict reflected suite
+and the exact new Markdown example passed before the final change to invoke
+derivations through a const lvalue view; final Clang rebuilt and verified that
+change. GCC emitted only its informational long-double ABI note. Naming,
+style-sync and reference-check tooling unit tests passed 12/12, 5/5 and 10/10.
+An independent installed-package Clang consumer passed the frame program and
+repeated header inclusion.
+No complete external CI, optional SDKs, sanitizer or pinned formatter and
+Doxygen generation were run. The existing default formats and geometry/image
+fixtures are unchanged; these checks are not full nested-object or historical
+format qualification.

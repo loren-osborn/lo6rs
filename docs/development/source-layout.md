@@ -84,7 +84,11 @@ The [ordered record layer](../record-layouts.md) separates reusable executable
 value representations (`stream/record_values.hpp`) from typed ordered storage
 bindings (`stream/record_layout.hpp`); both reuse these physical components.
 `serialization/record_layout.hpp` binds the same executable layout to reflected
-scalar properties and publishes via existing property snapshots and setters.
+value-only properties and publishes via existing property snapshots and setters.
+`serialization/record_binding.hpp` checks that native and semantic storage
+shapes agree, recursively excluding object and resource references.
+`stream/record_blob.hpp` composes independently bounded generic byte buffers
+with the existing index codecs, without adding image-specific semantics.
 `stream/record_locals.hpp` holds typed dependency identities and private
 per-record metadata storage, not a second physical codec family.
 It does not complete the native reflection or configured-document registry.
