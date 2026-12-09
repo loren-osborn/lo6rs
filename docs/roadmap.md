@@ -174,7 +174,7 @@ as permanent requirements. Continue in small independently green increments:
 | A. Direct class policy and reflected structural values (initial implemented) | Native and runtime scalar layouts use the same descriptor checks; application policy takes precedence, can explicitly select ordinary mode, and supports independent registries and rollback. |
 | B. Compound reflected bindings (initial value-only implementation) | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. Explicit inline CObject bodies have initial support in C; fixed arrays, variants and associative storage remain unimplemented. |
 | C. Nested class representation (initial explicit byte-body implementation) | Known exact native inline bodies and vectors can use a prepared structural selection, shared bounded transport and outer publication; ordinary document traversal integration remains open. Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
-| D. Geometry and color migration (color started) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays. Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
+| D. Geometry and color migration (reflected color, point, line and rectangle available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays. Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
 | E. Application-owned image/frame | Generic `CByteBuffer` now lives in its own header. Demonstrate an application-defined reflected frame using ordinary properties; custom layouts for blobs and cross-property validation now demonstrated. The legacy implementation now lives in `include/lo6rs/deprecated/image.hpp`, with a transitional forwarding include and legacy schema support. Migrate ALife and tests to consumer-owned image classes, preserve or explicitly migrate legacy image type evidence, then remove core `CImage`/`image_type()` without dropping generic byte storage. |
 | F. Portable and generalized execution | Portable reflected layout declarations, stable dependency IDs, bit/byte composition, external knowledge, multi-buffer placement, migration and independent consumer acceptance as above. |
 
@@ -182,11 +182,18 @@ as permanent requirements. Continue in small independently green increments:
 than defer it until all generic serialization features are complete. `CColor`
 is now an ordinary reflected class with a custom default body and application
 override support. Existing array-shaped properties have a transitional
-`legacy_color_type()` descriptor. Migrate point, line, rectangle and polygon
-next, retaining legacy native values/encodings where needed. Retire the bridge
+`legacy_color_type()` descriptor. `CPoint<T>`, `CLine<T>` and `CRectangle<T>`
+now provide actual reflected geometry
+with preserved compact defaults. Lines and rectangles prepare their endpoint
+bodies using the caller's registry. ALife's waypoint uses `CPoint<int>` through
+`legacy_point_type()` with its original property constraints and value body.
+The native `CPoint2<T>`, `CLine2<T>` and `CRect<T>` remain available. Prioritize
+`CVirtualList` unification next, then `CVirtualMap`/`CMap` and reflected polygon
+migration, with ordinary nested selection alongside these increments. Retire
+the bridge
 when ordinary nested class selection can preserve the existing grammar and
 configured dictionary services. No claim of complete automatic nested selection
-or completed geometry/image migration. The separate reader application stays
+or completed polygon/image migration. The separate reader application stays
 out of scope.
 
 **Owner preservation requirement, December 9:** determine whether the selected

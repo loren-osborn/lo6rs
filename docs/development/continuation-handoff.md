@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-metadata-preservation-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-reflected-geometry-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,55 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: object-body preservation contracts (December 9)
+## Active checkpoint: reflected points and compound geometry (December 9)
+
+Feature commit `1e76d05` starts from `9d44865` and adds `CPoint<T>`,
+`CLine<T>` and `CRectangle<T>` as ordinary reflected CObjects. Stable class
+names use explicitly named fixed-width coordinate types (and float/double);
+register needed template specializations with `staticClassInfo()` before
+reading a document naming them. Lines/rectangles contain actual points via
+`object_type<CPoint<T>>()`, and their compact default sequence bodies resolve
+endpoint layouts through the caller's registry. A full document plan is not
+an inline body and rejects; no fallback. Prepared parent snapshots do not
+change when registry overrides change. The fixed-body metadata guard rejects
+unrepresented root or endpoint properties. Explicit ordinary reflection can
+retain tagged dynamic values. The new classes are final. Equality compares
+coordinates rather than complete object metadata.
+
+Native `CPoint2<T>`, `CLine2<T>`, `CRect<T>` and native polygon storage remain
+available. `legacy_point_type()` is a transitional array-shaped descriptor
+for reflected points, preserving property-specific coordinate constraints and
+wire bodies, not a dispatch point. ALife's optional waypoint now uses
+`CPoint<int>` through this bridge. Preserve full replacement semantics of
+ordinary collection reads; do not claim recursive existing-target metadata
+retention for every legacy container. Ordinary nested policy dispatch,
+geometry storage overhead/presentation and other consumer migrations still
+need qualification. The [semantic types guide](../semantic-types.md#reflected-points-lines-and-rectangles)
+contains a compiled alternate endpoint example.
+
+Local strict Clang 17: selected geometry, ALife independent model contract,
+and compiled example pass 3/3 (0.04 s). GCC 14.2 expanded geometry suite and
+independent installed-package example/repeated-header probe pass. Changed
+ALife ecology scenario/test and steering source files compile. New tests
+cover integer and double point bodies, legacy constraints/defaults, direct
+registry override, overflow and truncation, metadata rejection and explicit
+full reflection, line/rectangle exact bodies and nested override snapshots.
+Naming/style/reference tooling tests 27/27 and public type-name audit pass.
+No default format, warning policy, dependency or numerical coverage change.
+Full external CI, SDKs, full ALife simulation, other coordinate specializations,
+sanitizer runs, and pinned formatting/generated API reference remain open.
+
+Next main milestone: introduce `CVirtualList` with fixed/variable/native
+list capabilities while retaining resource catalog index/name/retention
+contracts. Then establish `CVirtualMap`/`CMap`, migrate polygons and continue
+ordinary nested class selection. Preserve existing native container adapters.
+Continue retiring transitional descriptors and image dependencies, and enforce
+object metadata coverage on every new structural path. Review the Type suffix
+convention without unnecessarily renaming persistent identities. The separate
+reader application remains out of scope; do not resume numerical coverage
+machinery or use speculative refactoring as a barrier to actual migration.
+
+## Previous checkpoint: object-body preservation contracts (December 9)
 
 The owner explicitly rejected automatic fallback: the selected composition
 must retain dynamic properties or fail when the object contains them. Feature

@@ -11,7 +11,29 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: object-body preservation (December 9)
+## Latest checkpoint: reflected geometry (December 9)
+
+`1e76d05` introduces reflected `CPoint<T>`, `CLine<T>` and `CRectangle<T>`
+with ordinary coordinate/point descriptors and generic prepared structural
+defaults. The integer direct Text, packed Binary and Wire bodies match the
+old golden fixtures; double point bodies match the native descriptor.
+Lines and rectangles prepare point-body selections against the active
+registry, preserving snapshots, metadata rejection and transaction bounds.
+ALife's optional waypoint uses the reflected point through a constrained
+legacy array-shaped property descriptor, retaining its existing value body.
+The native geometry types remain available. Ordinary nested document
+traversal and reflected polygons, unified lists/maps, geometry presentation,
+legacy bridge retirement and full image extraction are outstanding.
+
+Strict Clang 17 selected CTest 3/3 passed (0.04 s); strict GCC 14.2 geometry
+suite and independent installed-package consumer passed. Changed ALife ecology
+scenario/test and steering sources compiled. The independent ALife model
+contract checks the actual migrated optional property. Full ALife simulation,
+external CI, SDKs, sanitizer qualification and pinned formatter/Doxygen
+regeneration remain open. Numerical coverage machinery remains deferred.
+See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles).
+
+## Previous checkpoint: object-body preservation (December 9)
 
 Starting from the reflected color checkpoint `248c6c4`, `3408616` adds
 prepared `metadataCoverage()` and a shared rejection contract for fixed

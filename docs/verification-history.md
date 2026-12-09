@@ -4,6 +4,24 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Reflected points and compound geometry (2026-12-09)
+
+Starting at `9d44865`, `1e76d05` adds reflected points, lines and rectangles
+and migrates the ALife waypoint. The point test first failed because the
+new header was absent; duplicate class override registration in the new
+test was corrected to remove the earlier entry explicitly. A standalone
+Clang link probe omitted the mandatory metadata provider; the configured
+CMake targets provide it. Final strict Clang selected CTest 3/3 (0.04 s):
+geometry regression, ALife model contract and compiled reflected-geometry
+example. Strict GCC 14.2 expanded geometry regression and independent
+installed-package example/repeated-header probe passed. Changed ALife
+ecology scenario/test and steering TUs compiled. Existing geometry golden
+fixtures and new reflected bodies, constraints, truncation, overflow,
+metadata refusal and explicit preserving round-trips passed. Public name
+check and naming/style/reference unit tests 27/27 pass. No full external CI,
+full simulation, optional SDK or sanitizer qualification; pinned formatting
+and generated-reference freshness outstanding. No default format change.
+
 ## Object-body metadata preservation (2026-12-09)
 
 Starting from `248c6c4`, `3408616` introduces body-level preservation queries
