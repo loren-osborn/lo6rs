@@ -212,7 +212,8 @@ private:
         validateValues(record);
         return record;
     }
-    void publish(CObject& object, const CRecord& record, const CContext& c) const {
+    void publish(CObject& object, const CRecord& record, const CContext& c,
+                 const std::function<void()>& finalize = {}) const {
         // Validate the complete decoded record before invoking any setter.
         for (auto property_ptr : m_properties)
             property_ptr->type().validateBoxed(record.m_values.at(property_ptr));
@@ -231,6 +232,8 @@ private:
             requireObject(object, c);
             validateValues(CRecord{&object, {}});
             checkInline(object, c, true);
+            if (finalize)
+                finalize();
         } catch (...) {
             try {
                 for (const auto& snapshot : snapshots)
@@ -481,6 +484,25 @@ public:
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         requireObject(object, c);
         return m_layout.encode(sourceRecord(object), c);
+    }
+    /// Read one complete framed Text body, leaving the enclosing separator
+    /// untouched. The caller may validate its boundary before publication.
+    /// No format inference, factory dispatch, or identity services are installed.
+    void readTextPrefix(std::istream& in, CObject& object, const CContext& c = {},
+                        const std::function<void()>& check_end = {},
+                        const std::function<void()>& finalize = {}) const {
+        if (!textFramed() || !in)
+            throw CError("Text prefix requires a readable framed Text body");
+        detail::CAssetReadScope scope(c);
+        const auto& options = scope.options();
+        requireObject(object, options);
+        auto record = m_layout.readPrefix(in, options);
+        if (!in)
+            throw CError("Text prefix read failed");
+        if (check_end)
+            check_end();
+        publish(object, record, options, finalize);
+        scope.commit();
     }
     /// Read exactly the supplied byte extent, leaving following bytes untouched.
     /// On failure registered state is restored; arbitrary setter side effects
