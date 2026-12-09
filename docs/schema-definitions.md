@@ -22,40 +22,87 @@ coordinates both through its [asset context](asset-contexts.md).
 
 ## Basic workflow
 
+A runtime schema describes a semantic class definition, not the values of an
+instance. This example defines a local class with an integer property, exports
+its declaration, loads it into a second environment and then loads a separate
+object using the restored class. A known Text representation is used for both
+streams; the native bridge factory is provided by the application. The two
+contexts deliberately have independent class identities.
+
+<!-- lo6rs-example: portable_runtime_schema -->
+
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/schema_definitions.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 using namespace lo6rs;
 using namespace lo6rs::schema;
 using namespace lo6rs::serialization;
 
-// At single-threaded application startup:
-initialize_self_reflection();
-CSchemaRegistry codecs;
+int main() {
+    initialize_self_reflection();
+    CSchemaRegistry codecs;
+    CContext source;
+    source.m_pAssetContext = memory::make_shared<CAssetContext>(
+        CompatibilityMode::TRANSLATED);
+    const CSchemaNativeBase allowed[] = {
+        {&CObject::staticClassInfo(), [](const CClassInfo& cls) {
+            return std::make_unique<CRuntimeDefinedObject>(cls);
+        }}
+    };
+    auto class_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"Counter", "Counter"}, allowed[0].m_pClass);
+    class_ptr->addRuntimeProperty({"count", "Count"}, integer_type<int>(0, 100, 3));
+    const auto& original = source.m_pAssetContext->addClass(
+        std::move(class_ptr), allowed[0].m_factory);
+    auto object_ptr = original.create();
+    original.property("count").set(*object_ptr, 42);
 
-// The source environment already contains explicitly defined runtime classes.
-// Capture only those declarations, not the entire compatibility environment.
-auto document = capture_runtime_schema(*source.m_pAssetContext, codecs);
-write_object(output, document, format<CText>());
+    auto document = capture_runtime_schema(*source.m_pAssetContext, codecs);
+    std::stringstream declarations, payload;
+    write_object(declarations, document, format<CText>());
+    write_tree(payload, *object_ptr, format<CText>(), source);
 
-// Read into an independent transport object using strict options. Ordinary
-// serialization limits and framing apply before attempting installation.
-CSchemaDocument restored;
-read_object_strict(input, restored, format<CText>());
+    CSchemaDocument restored;
+    read_object_strict(declarations, restored, format<CText>());
+    CContext target;
+    target.m_pAssetContext = memory::make_shared<CAssetContext>(
+        CompatibilityMode::TRANSLATED);
 
-CContext target;
-target.m_pAssetContext = memory::make_shared<CAssetContext>(
-    CompatibilityMode::TRANSLATED);
-const CSchemaNativeBase allowed[] = {
-    {&CObject::staticClassInfo(), [](const CClassInfo& cls) {
-        return std::make_unique<CRuntimeDefinedObject>(cls);
-    }}
-};
-install_runtime_schema(restored, target, codecs, allowed);
-// The new definitions are now authoritative in target only. Normal read_tree,
-// read_graph and configured Binary operations can use this context.
+    // Parsing declarations alone does not authorize native construction.
+    bool rejected_bool = false;
+    try {
+        install_runtime_schema(restored, target, codecs, {});
+    } catch (const CError&) {
+        rejected_bool = true;
+    }
+    assert(rejected_bool && target.m_pAssetContext->classes().empty());
+
+    install_runtime_schema(restored, target, codecs, allowed);
+    const auto& installed = *target.m_pAssetContext->classes().at(0);
+    assert(&installed != &original);
+    auto default_ptr = installed.create();
+    assert(installed.property("count").get<int>(*default_ptr) == 3);
+    auto restored_ptr = read_tree(payload, format<CText>(), target);
+    assert(&restored_ptr->classInfo() == &installed);
+    assert(installed.property("count").get<int>(*restored_ptr) == 42);
+    assert(installed.property("count").type().equals(original.property("count").type()));
+}
 ```
+
+The declaration and object streams are independent in this example. Installation
+is a separate successful operation; if loading the payload later fails, the
+already installed schema is not rolled back. Use the [document-header
+transaction](#installing-a-schema-from-a-document-header) below when schema
+installation and payload reconstruction must succeed or fail together. An
+unavailable class is not permission to install an arbitrary declaration:
+use an authorized base and a supported type vocabulary, or the appropriate
+[unknown-data recovery](unknown-recovery.md) policy.
 
 `CSchemaDocument` is also supported by the compiled dictionary Binary facade:
 `default_binary_format().encodeObject(document)` and its bounded

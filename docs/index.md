@@ -31,7 +31,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
 | [Consumer metadata contract](metadata-contract.md) | Early linked schema, required/optional typed class/property attributes, validation and inspection |
 | [Live descriptor self-reflection](self-reflection.md) | Authoritative class/property/type/method/parameter objects, exact numeric bounds, metaclasses and checked casts |
-| [Portable runtime-class declarations](schema-definitions.md) | Persist and validate contextual class/property/type declarations using existing serializers |
+| [Portable runtime-class declarations](schema-definitions.md) | Export, authorize and install semantic class records; compiled independent-context example |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |

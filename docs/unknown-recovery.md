@@ -21,6 +21,7 @@ independently; recovery is not a format detector.
 
 ## Contents
 
+- [Decide what kind of historical information you have](#decide-what-kind-of-historical-information-you-have)
 - [Explicit loading APIs](#explicit-loading-apis)
 - [Inspecting the original population](#inspecting-the-original-population)
 - [Recovery pipeline and failure boundaries](#recovery-pipeline-and-failure-boundaries)
@@ -30,6 +31,22 @@ independently; recovery is not a format detector.
 - [Promoted values and typed editing](#promoted-values-and-typed-editing)
 - [Instance-level typed reflection](#instance-level-typed-reflection)
 - [Owning-tree recovery and whole-population narrowing](#owning-tree-recovery-and-whole-population-narrowing)
+
+## Decide what kind of historical information you have
+
+| Available knowledge | Recommended starting point |
+|---|---|
+| The native class and its current layout are known | Strict loading using the selected physical format. |
+| A historical native layout and its migration rules are known | An authorized translated asset context; use a separate context for each selected layout. |
+| Portable runtime class declarations and trusted native bridge factories are available | Parse the declaration with a known representation, then explicitly install it using the [schema guide](schema-definitions.md#basic-workflow). |
+| Stored class or field layout evidence is available, but a native implementation is missing | Inspect and reconcile the stored evidence; request permissive recovery only for a format that supports the required retention. |
+| Neither a compatible layout nor sufficient framing is available | Stop and obtain more information; unknown-data recovery does not guess an unframed byte layout. |
+
+Recovered evidence, declared semantic types and executable native definitions
+are distinct. A candidate inferred from a population is a hypothesis about
+its values, not authorization to install a runtime class. Inspect, edit and
+re-export recovered data only within the supported representation and ownership
+contracts. See [format capabilities](#format-capabilities) for restrictions.
 
 ## Explicit loading APIs
 
