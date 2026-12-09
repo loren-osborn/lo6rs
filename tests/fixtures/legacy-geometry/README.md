@@ -6,13 +6,14 @@ consumer class using only the old native geometry descriptors and invokes
 that revision's existing serializers. These are synthetic acceptance fixtures,
 not captured commercial game data. Do not regenerate them against modern code.
 
-The twelve fixtures cover direct object bodies, owning trees and graphs in
+The twelve complete-document fixtures cover direct object bodies, owning trees and graphs in
 native Text, packed Binary, Wire and the default dictionary Binary document
 format. The document includes all five geometry kinds, a present optional
 point, a sequence of points, and a trailing ordinary string. Coordinates are
 signed 32-bit values; the fixture includes negative, zero and positive values
-and a non-opaque color. Two independent generator executions produced identical
-files. `SHA256SUMS` records their exact bytes.
+and a non-opaque color. Fifteen additional fixtures contain the five individual
+geometry bodies in native Text, packed Binary and Wire, without document or
+class framing. Two independent generator executions produced identical files. `SHA256SUMS` records their exact bytes.
 
 To reproduce (from the repository root, using the historical checkout):
 

@@ -34,6 +34,20 @@ int main(int argc, char** argv) {
         if (!out) throw std::runtime_error("fixture write failed");
     };
     CLegacyGeometryDocument source;
+    // Capture individual bodies from the original descriptors as well. These
+    // deliberately have no class/identity/document envelope.
+    for (const auto* format_ptr : formats()) {
+        for (const auto* property_ptr : source.classInfo().properties()) {
+            if (property_ptr->name().m_programmatic == "m_optional" ||
+                property_ptr->name().m_programmatic == "m_points" ||
+                property_ptr->name().m_programmatic == "m_label")
+                continue;
+            std::ostringstream body;
+            property_ptr->type().write(body, property_ptr->address(source), *format_ptr, {});
+            save(std::string(format_ptr->m_id) + "-" +
+                std::string(property_ptr->name().m_programmatic) + "-body.fixture", body.str());
+        }
+    }
     const std::array plans{
         std::pair{"text", CDocumentConfiguration::text()},
         std::pair{"packed", CDocumentConfiguration::packed()},

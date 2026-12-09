@@ -144,6 +144,81 @@ void tree_and_graph_documents() {
         rejects([&] { (void)plan.readGraph(truncated_graph, context); });
     }
 }
+// Independently compose the original physical grammar, with no geometry
+// CType or migration callbacks. Property-local point limits can differ even
+// when the semantic class and application mode are the same.
+template <class F> CReflectedRecordLayout legacy_point_layout(CoordinateType minimum, CoordinateType maximum) {
+    CReflectedRecordLayout layout(Point::staticClassInfo());
+    auto coordinate = record_scalar<CoordinateType, F>();
+    layout.sequenceFields<F>().value("m_x", coordinate).value("m_y", coordinate);
+    layout.checkValues([minimum, maximum](const CReflectedRecordLayout::CValues& values) {
+        for (auto name : {"m_x", "m_y"}) {
+            auto value = values.get<CoordinateType>(name);
+            if (value < minimum || value > maximum)
+                throw CError("historical coordinate constraint violated");
+        }
+    });
+    return layout;
+}
+template <class Shape> void check_structural_fixture(Shape& target, const Shape& expected,
+        std::string_view format_name, std::string_view field_name,
+        unsigned int mode, const CSerializationRegistry& registry) {
+    auto bytes = fixture(std::string(format_name) + "-" + std::string(field_name) + "-body.fixture");
+    std::istringstream input(bytes + "!");
+    target.deserialize(input, bytes.size(), mode, registry);
+    CHECK(target == expected && input.get() == '!');
+    CHECK(target.serialize(mode, registry) == bytes);
+    CHECK(registry.select(target, mode)->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
+    for (std::size_t n = 0; n < bytes.size(); ++n) {
+        std::istringstream truncated(bytes.substr(0, n));
+        rejects([&] { target.deserialize(truncated, bytes.size(), mode, registry); });
+        CHECK(target == expected);
+    }
+}
+template <class F> void structural_legacy_bodies(unsigned int mode, std::string_view name) {
+    auto signed_point = legacy_point_layout<F>(-10, 10);
+    auto bounded_point = legacy_point_layout<F>(0, 10);
+    CReflectedRecordLayout line(Line::staticClassInfo());
+    line.sequenceFields<F>().template inlineObject<Point>("m_start", signed_point)
+        .template inlineObject<Point>("m_end", signed_point);
+    CReflectedRecordLayout rectangle(Rectangle::staticClassInfo());
+    rectangle.sequenceFields<F>().template inlineObject<Point>("m_first", bounded_point)
+        .template inlineObject<Point>("m_second", bounded_point);
+    CReflectedRecordLayout polygon(Polygon::staticClassInfo());
+    if constexpr (std::same_as<F, CText>)
+        polygon.textListBody<Point>("m_vertices", bounded_point);
+    else
+        polygon.inlineList<Point>("m_vertices", counted_collection(
+            std::same_as<F, CBinary> ? little_endian_index32() : varuint_index()), bounded_point);
+    CReflectedRecordLayout color(CColor::staticClassInfo());
+    const auto channel = record_scalar<std::uint8_t, F>();
+    color.sequenceFields<F>().value("m_r", channel).value("m_g", channel)
+        .value("m_b", channel).value("m_a", channel);
+    CSerializationRegistry registry;
+    registry.registerClassMode(mode, signed_point);
+    registry.registerClassMode(mode, line);
+    registry.registerClassMode(mode, rectangle);
+    registry.registerClassMode(mode, polygon);
+    registry.registerClassMode(mode, color);
+    Point point;
+    Line segment;
+    Rectangle rect;
+    Polygon poly;
+    CColor rgba;
+    check_structural_fixture(point, Point(-3, 4), name, "m_point", mode, registry);
+    check_structural_fixture(segment, Line({-3, 4}, {1, -2}), name, "m_line", mode, registry);
+    check_structural_fixture(rect, Rectangle({1, 2}, {9, 10}), name, "m_rect", mode, registry);
+    check_structural_fixture(poly, Polygon({{0, 0}, {9, 1}, {3, 8}}), name, "m_polygon", mode, registry);
+    check_structural_fixture(rgba, CColor(1, 128, 255, 42), name, "m_color", mode, registry);
+    // A property-specific historical range must remain a read-time constraint.
+    // The signed point is legal standalone, but not in the nonnegative rectangle.
+    const auto negative = fixture(std::string(name) + "-m_line-body.fixture");
+    std::istringstream invalid(negative);
+    rejects([&] { rect.deserialize(invalid, negative.size(), mode, registry); });
+    CHECK(rect == Rectangle({1, 2}, {9, 10}));
+    rect.m_second.m_x = 11;
+    rejects([&] { (void)rect.serialize(mode, registry); });
+}
 void preservation_and_upgrade() {
     const auto context = legacy_context();
     const auto historical = fixture("text-object.fixture");
@@ -239,6 +314,9 @@ int main() {
     try {
         direct_documents();
         tree_and_graph_documents();
+        structural_legacy_bodies<CText>(DefaultSerializationTypes::TEXT, "text");
+        structural_legacy_bodies<CBinary>(DefaultSerializationTypes::BINARY, "binary");
+        structural_legacy_bodies<CWire>(DefaultSerializationTypes::WIRE, "wire");
         preservation_and_upgrade();
         std::cout << "legacy geometry: PASS\n";
     } catch (const std::exception& error) {
