@@ -18,6 +18,14 @@ The physical component registry resolves versioned component identities. The
 serialization mode registry maps unsigned application request IDs to prepared
 plans. They solve different problems; neither is a file-format detector.
 
+Include `<lo6rs/physical/declarations.hpp>` when inspecting or editing
+portable profile records without preparing a format. It contains the reflected
+schemas, including the registration needed to decode the declarations.
+Include `<lo6rs/physical_profiles.hpp>` when resolving component identities,
+registering native factories, or compiling an executable plan. The original
+include still provides the complete interface. Merely inspecting a declaration
+never calls a component factory.
+
 ## A complete example: a three-byte signed integer
 
 The application already knows the representation of the profile declaration

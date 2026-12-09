@@ -1016,8 +1016,10 @@ For a complete bootstrap, preparation and exact-byte round trip, start with
 the [physical profile guide](physical-profile-guide.md).
 
 Include `<lo6rs/physical_profiles.hpp>` to describe a physical plan as ordinary
-reflected data. `CPhysicalProfile` and `CPhysicalBinding` are actual CObjects,
-not a second serialization engine. `CPhysicalComponentRegistry::compile`
+reflected data. For code that only transports, inspects or edits the declaration,
+`<lo6rs/physical/declarations.hpp>` exposes the same reflected records without
+the executable registry. `CPhysicalProfile` and `CPhysicalBinding` are actual
+CObjects, not a second serialization engine. `CPhysicalComponentRegistry::compile`
 resolves names to trusted immutable component instances and delegates to the
 existing `CCompiledDocumentFormat` constructor. The resulting plan owns the
 component references and remains usable after the registry or declaration is
