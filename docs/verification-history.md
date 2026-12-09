@@ -4185,3 +4185,22 @@ relative link paths pass. The snapshots are not regenerated: pinned Doxygen
 1.18.0 and clang-format 23.1.1 are unavailable locally. Regenerate the
 reference to update moved declaration source paths before external CI. No
 full compiler/SDK matrix, sanitizer, or new coverage claim.
+
+### Third clarity tranche — December 8, 2026
+
+`bea8e3d`: new physical declaration characterization checks pass against the
+original implementation (strict Clang 17 Debug, 1/1, 0.07 s). `06ff9dd`:
+reflected records/metadata and executable registry preparation separated;
+existing public include and definitions preserved verbatim. New declaration
+header first/repeated-include probe and original umbrella probe compile.
+Strict Clang selected seven suites pass (0.13 s): stream profiles, physical
+profiles, serialization modes/dispatch, and stream profiles/named modes/
+portable profile documentation examples. Independent installed-package
+Clang and standalone strict GCC 14.2 declaration-only consumers construct
+and check the reflected record without including the executable registry.
+Naming (12), style sync (5), reference checks (10), both committed reference
+snapshot checks and relative file links in touched guides pass. An initial
+narrow-header compile probe identified a missing inline-object descriptor
+include, corrected before commit. Fresh pinned formatting and reference
+regeneration (moved source locations), complete CI, optional SDK and sanitizer
+qualification are outstanding. No coverage machinery or format behavior changed.

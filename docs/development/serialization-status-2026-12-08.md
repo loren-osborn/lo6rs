@@ -183,3 +183,14 @@ legacy includes. Strict Clang passes seven selected suites; strict GCC and a
 separate installed-package Clang consumer pass the new example. Phase 5
 remains active with the first bounded source-cohesion extraction complete.
 Pinned reference generation is required because source locations moved.
+
+### Third clarity tranche
+
+`bea8e3d` characterizes persistent profile declaration schemas and factories.
+`06ff9dd` separates declarations and registration from executable preparation,
+with the original physical-profile include retained. The new narrower header
+works independently, including an installed-package consumer. Seven selected
+strict Clang tests and a standalone strict GCC declaration consumer pass.
+No serialized identity, field order or implementation definition changes.
+Documentation/source clarity remain in progress; coverage machinery remains
+deferred. See [current cohesion review](source-cohesion-review-2026-12-08.md).

@@ -98,6 +98,18 @@ this ordering is not a declaration that they are implemented or a waiver of
 release acceptance. Schedule additional feature work explicitly rather than
 letting it postpone the coverage and clarity phases indefinitely.
 
+#### Current clarity progress
+
+Documentation clarity remains active. Three bounded tranches introduce
+compiled named-mode and portable-profile examples, clarify the distinct
+physical, semantic and compatibility layers, and extract prepared Text/Wire
+execution and reflected physical declarations into cohesive headers. See the
+[current source cohesion review](development/source-cohesion-review-2026-12-08.md).
+The existing public include paths remain valid. Neither clarity phase is
+complete; do not infer phase completion from the size of an individual file.
+Application-specific reader projects are separate from the core roadmap;
+independent consumer acceptance remains a general library requirement.
+
 #### Design direction for phases 2–3
 
 See the [serialization design](serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08)

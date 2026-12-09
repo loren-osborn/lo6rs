@@ -2,7 +2,7 @@
 
 Inventory at `44b45ca`, December 8, 2026. The previous [cohesion review](source-cohesion-review.md) remains historical evidence.
 The original inventory prepares phase 6; phase 5 (documentation) is still active.
-The disposition below records the first bounded extraction after the inventory.
+The dispositions below record two bounded extractions after the inventory.
 Counts and the historical queue below retain their original baseline. File length is a review signal, not a target or a reason
 to split a cohesive abstraction. Preserve public header paths, macro names,
 serialized names, ABI expectations, exception/RTTI contracts, standalone
@@ -50,6 +50,22 @@ unchanged, rather than renamed or reimplemented. The old include remains
 valid; the new header retains existing shared dependencies intentionally.
 Both headers have first-include/repeated-include compile probes. This is a
 bounded preview of phase 6, not a completion of either clarity phase.
+
+## Second extraction after the inventory
+
+`physical_profiles.hpp` formerly combined 1,319 lines of reflected records,
+metadata registration, executable component factories, dependency resolution
+and profile preparation. `physical/declarations.hpp` now contains the
+reflected records and metadata definitions (669 lines). The original include
+retains the prepared Binary policy, registry and executable preparation
+(663 lines), and includes the declarations. The moved definitions and the
+registry implementation are unchanged. This is a responsibility boundary,
+not a line-count target: record definitions and their reflection metadata
+remain together. The declaration header can be used independently of the
+executable component registry. New characterization tests verify persistent
+class identities, inheritance, property order and factory identity. The old
+and new headers have first/repeated-include compile probes, and an independent
+installed consumer verifies declaration construction.
 
 ## Files exceeding 200 lines
 

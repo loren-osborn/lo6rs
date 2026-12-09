@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-clarity-second-tranche-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-clarity-third-tranche-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -43,6 +43,22 @@ headers. The renewed clarity review remains active; next review the
 physical-profile definition/registry boundary and remaining public guides.
 Do not claim a narrower dependency graph or completed phase 6. See the
 [current source review](source-cohesion-review-2026-12-08.md).
+
+### Third clarity tranche
+
+`bea8e3d` characterizes physical declaration class identities, inheritance,
+ordered reflected properties and factory identity before extraction. `06ff9dd`
+separates reflected declarations into `physical/declarations.hpp` (669 lines)
+from executable preparation in `physical_profiles.hpp` (663 lines), retaining
+the original include and byte-identical moved definitions. The guide and
+stream-format reference explain when each header is useful. Both header probes
+compile; seven selected strict Clang suites pass (0.13 s), the standalone GCC
+14.2 declaration consumer passes, and an independent installed-package Clang
+consumer passes. Phase 5 remains active, with bounded source improvements.
+Next review portable schema/recovery guides and class dictionary or document
+session responsibilities; preserve behavior and generated reference links.
+Application-specific readers belong to their own workstreams; core acceptance
+remains generic. Do not import consumer format-specific tasks into this roadmap.
 
 ## Working procedure
 
