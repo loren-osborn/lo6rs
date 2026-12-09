@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/serialization/dynamic_fields.hpp>
+#include <lo6rs/serialization/text_body_dispatch.hpp>
 #include <lo6rs/serialization/generic_values.hpp>
 #include <lo6rs/serialization/asset_evidence.hpp>
 
@@ -17,6 +18,9 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         throw CError("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()))
         throw CError("object class is not available in this asset context");
+    detail::require_text_body_format(f, c);
+    if (c.m_pTextClassBodies && c.m_pTextClassBodies->write(s, o, c))
+        return;
     // Reflected bodies include the tagged dynamic section. Check its reader
     // vocabulary before emitting fields or invoking layout observers.
     CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)

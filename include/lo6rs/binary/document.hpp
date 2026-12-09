@@ -60,6 +60,8 @@ class CCompiledBinaryFormat {
                 "configured binary recovery requires the default framed dictionary profile");
     }
     static void fresh(const CContext& c) {
+        if (c.m_pTextClassBodies)
+            throw CError("Text class body selection is not supported by configured Binary");
         if (c.hasRepresentationServices())
             throw CError("nested configured binary document session");
     }

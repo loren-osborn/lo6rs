@@ -136,6 +136,8 @@ public:
 inline void check_tree_read(const std::istream& s, const CFormat& f, const CContext& options) {
     check_format(f);
     graph_context(options);
+    if (options.m_pTextClassBodies)
+        throw CError("selected Text bodies require qualified tree traversal");
     if (!tree_headers(f))
         throw CError("format does not support self-describing trees");
     if (!s)

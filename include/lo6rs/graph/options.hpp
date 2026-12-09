@@ -43,6 +43,8 @@ struct CGraphOperationPlan {
 inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options) {
     check_format(f);
     graph_context(options);
+    if (options.m_pTextClassBodies)
+        throw CError("selected Text bodies require qualified graph discovery");
     if (options.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.m_pGraphAllocateIdentity)
         throw CError("format does not allocate custom graph identities");

@@ -48,6 +48,7 @@ struct CObjectReadEdge {
     const CFormat& (*m_pCodecFormat)();
     std::string (*m_pReadIdentity)(std::istream&, const CContext&);
 };
+class CTextClassBodyDispatch;
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
@@ -130,6 +131,12 @@ public:
     std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
                        const CContext&)>
         m_writeOpaqueGraphReference;
+    /// Explicit prepared class-body selection for native Text documents.
+    std::shared_ptr<const CTextClassBodyDispatch> m_pTextClassBodies{};
+    // Internal scope for a selected structural body; its nested exact values
+    // participate in the enclosing traversal through this observer.
+    bool m_bStructuralTextDocumentBody = false;
+    std::function<void(const CObject&, const CContext&)> m_observeStructuralEmbedded;
     CSerializationFieldContext m_field{};
     // Per bulk value budget, independent of ordinary sequence limits.
     std::size_t m_maxBlobBytes = 16u << 20;
@@ -288,6 +295,9 @@ public:
         child.m_readObjectValue = {};
         child.m_readGraphReference = {};
         child.m_writeOpaqueGraphReference = {};
+        child.m_pTextClassBodies.reset();
+        child.m_bStructuralTextDocumentBody = false;
+        child.m_observeStructuralEmbedded = {};
         child.m_field = {};
         child.m_formatState.reset();
         child.m_objectIdentity = ObjectIdentityEncoding::SEQUENTIAL;
@@ -307,7 +317,9 @@ public:
         if (m_maxDepth < 2 || !options.m_maxDepth)
             throw CError("serialization depth limit exceeded");
         if (options.hasIdentityBindings() || options.hasTraversalServices() ||
-            options.hasRepresentationServices() || options.m_assetReadState.m_pState ||
+            options.hasRepresentationServices() || options.m_pTextClassBodies ||
+            options.m_bStructuralTextDocumentBody || options.m_observeStructuralEmbedded ||
+            options.m_assetReadState.m_pState ||
             (m_pAssetContext && m_pAssetContext == options.m_pAssetContext))
             throw CError("isolated nested document requires independent options");
         auto child = options;

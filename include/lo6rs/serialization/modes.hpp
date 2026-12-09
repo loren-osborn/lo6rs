@@ -128,6 +128,9 @@ public:
             throw CError("selected inline body class mismatch");
         return layout_ptr;
     }
+    /// Opt into ordinary native Text document body selection. Owns an immutable
+    /// registry snapshot; the same policy is required on the reader and writer.
+    CContext textDocumentContext(unsigned int mode, const CContext& options = {}) const;
     /// Register a new ID; existing IDs (including reserved ones) reject.
     void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
         if (m_modes.contains(mode))
@@ -143,6 +146,58 @@ public:
         it->second = prepare(std::move(configuration));
     }
 };
+namespace detail {
+class CRegisteredTextClassBodies final : public CTextClassBodyDispatch {
+    const CSerializationRegistry m_registry;
+    const unsigned int m_mode;
+
+    std::shared_ptr<const CReflectedRecordLayout> select(const CObject& object) const {
+        auto plan_ptr = m_registry.select(object, m_mode);
+        if (!plan_ptr->directOnly()) {
+            if (plan_ptr != m_registry.lookup(m_mode))
+                throw CError("selected document profile cannot replace a Text body");
+            return {};
+        }
+        auto layout_ptr = plan_ptr->inlineLayout();
+        if (!layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.classInfo())
+            throw CError("selected class body must be an exact framed native Text layout");
+        return layout_ptr;
+    }
+    static CContext bodyOptions(const CContext& c) {
+        auto child = c;
+        child.m_pTextClassBodies.reset();
+        return child;
+    }
+
+public:
+    CRegisteredTextClassBodies(const CSerializationRegistry& registry, unsigned int mode)
+        : m_registry(registry), m_mode(mode) {}
+    bool write(std::ostream& out, const CObject& object, const CContext& c) const override {
+        if (const auto layout_ptr = select(object)) {
+            literal(out, layout_ptr->encodeObject(object, bodyOptions(c)));
+            return true;
+        }
+        return false;
+    }
+    bool read(std::istream& in, CObject& object, const CContext& c,
+              const std::function<void()>& check_end, const std::function<void()>& finalize) const override {
+        if (const auto layout_ptr = select(object)) {
+            layout_ptr->readTextPrefix(in, object, bodyOptions(c), check_end, finalize);
+            return true;
+        }
+        return false;
+    }
+};
+} // namespace detail
+inline CContext CSerializationRegistry::textDocumentContext(unsigned int mode, const CContext& options) const {
+    if (!lookup(mode)->nativeTextClassBodies() || options.m_pTextClassBodies ||
+        options.hasTraversalServices() || options.m_observeStructuralEmbedded)
+        throw CError("Text class selection requires a fresh native Text document context");
+    auto c = options;
+    c.m_pTextClassBodies = std::make_shared<const detail::CRegisteredTextClassBodies>(*this, mode);
+    detail::require_text_body_options(c);
+    return c;
+}
 /// Read-only standard registry for consumers without application-specific modes.
 inline const CSerializationRegistry& default_serialization_registry() {
     static const CSerializationRegistry registry;

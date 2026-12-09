@@ -59,6 +59,11 @@ class CCompiledStreamFormat {
                              bool mixed) {
             if (format.m_configuration.m_bitObject.has_value() != mixed)
                 throw CError("mixed stream plan requires a bit-framed direct object");
+            if (options.m_pTextClassBodies) {
+                if (!format.nativeTextClassBodies())
+                    throw CError("selected bodies require the native Text document profile");
+                detail::require_text_body_options(options);
+            }
             if (options.hasRepresentationServices())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
@@ -69,6 +74,10 @@ class CCompiledStreamFormat {
                              const CStreamValueSession& session, bool mixed = false) {
             validate(format, options, mixed);
             CContext context = options;
+            // An enabled policy uses native codecs, not an independent nested
+            // configured session. Only the byte-identical native profile qualifies.
+            if (options.m_pTextClassBodies)
+                return context;
             context.m_pStreamValues = &session;
             context.m_pStreamCollections = format.m_configuration.m_pCollections.get();
             context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
@@ -144,6 +153,13 @@ public:
             !m_configuration.m_values.m_pFloatingBits && !m_configuration.m_values.m_pBooleans &&
             (!m_configuration.m_values.m_roles[0] ||
              m_configuration.m_values.m_roles[0] == quoted_string());
+    }
+    /// Only the native Text profile can share native structural body codecs.
+    bool nativeTextClassBodies() const noexcept {
+        return m_bOpaqueCompatible && !m_configuration.m_bitObject &&
+               !m_configuration.m_pGraphEnvelope &&
+               (!m_configuration.m_pCollections || m_configuration.m_pCollections == text_collection()) &&
+               (!m_configuration.m_textSyntax || m_configuration.m_textSyntax->m_indentation == "    ");
     }
     /// Metadata mechanisms supplied by this grammar, not a graph-wide promise.
     CObjectMetadataCoverage metadataCoverage(const CContext& = {}) const noexcept {

@@ -5,6 +5,7 @@
 #include <lo6rs/serialization/population.hpp>
 #include <lo6rs/detail/property_snapshot.hpp>
 #include <lo6rs/serialization/dynamic_fields.hpp>
+#include <lo6rs/serialization/text_body_dispatch.hpp>
 #include <lo6rs/serialization/read_options.hpp>
 #include <lo6rs/serialization/asset_values.hpp>
 
@@ -37,6 +38,11 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         (c.m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
          !c.acceptsDiscoveredFields()))
         throw CError("object class is not available in this asset context");
+    require_text_body_format(f, c);
+    if (c.m_pTextClassBodies && c.m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
+        asset_scope.commit();
+        return;
+    }
     if (c.m_observeObjectLayout)
         c.m_observeObjectLayout(o, c);
     auto fields = detail::fields(o.classInfo(), c);

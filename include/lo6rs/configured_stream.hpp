@@ -69,6 +69,10 @@ public:
     /// Trusted structural plan, limited to exact-class direct object operations.
     explicit CCompiledDocumentFormat(const CReflectedRecordLayout& layout)
         : m_plan(layout.prepare()) {}
+    bool nativeTextClassBodies() const noexcept {
+        const auto* plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan);
+        return plan_ptr && plan_ptr->nativeTextClassBodies();
+    }
     bool directOnly() const noexcept { return std::holds_alternative<RecordPlan>(m_plan); }
     /// Return a structural body snapshot; ordinary document plans are not bodies.
     std::shared_ptr<const CReflectedRecordLayout> inlineLayout() const {

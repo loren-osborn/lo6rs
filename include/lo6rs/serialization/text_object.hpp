@@ -43,7 +43,7 @@ inline void read_text_object(const CReflectedRecordLayout& layout, std::istream&
 }
 namespace detail {
 inline void require_text_definition_context(const CContext& c) {
-    if (c.hasTraversalServices() || c.hasIdentityBindings() || c.hasRepresentationServices() ||
+    if (c.m_pTextClassBodies || c.hasTraversalServices() || c.hasIdentityBindings() || c.hasRepresentationServices() ||
         c.m_observeObjectLayout || !c.m_maxDepth || !c.m_maxCollection)
         throw CError("Text definition requires a standalone direct operation");
 }

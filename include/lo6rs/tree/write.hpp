@@ -18,6 +18,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                                        const CContext& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
+    if (options.m_pTextClassBodies)
+        throw CError("selected Text bodies require qualified tree traversal");
     if (!detail::tree_headers(f))
         throw CError("format does not support self-describing trees");
     CContext c = options;
