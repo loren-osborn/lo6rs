@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-clarity-third-tranche-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-clarity-fourth-tranche-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -59,6 +59,24 @@ Next review portable schema/recovery guides and class dictionary or document
 session responsibilities; preserve behavior and generated reference links.
 Application-specific readers belong to their own workstreams; core acceptance
 remains generic. Do not import consumer format-specific tasks into this roadmap.
+
+### Fourth clarity tranche
+
+`7fbdcc5` characterizes embedded class-layout bytes against the standalone
+stored dictionary codec. `d73c2be` extracts metadata string/index selection
+and recursive type shape encoding into `binary/class_metadata_codec.hpp`;
+identity, reconciliation, ownership and section orchestration remain in the
+original dictionary. Both baseline suites and all four selected post-change
+strict Clang tests pass; the new header leaves `CObject` incomplete and passes
+independent Clang/GCC compilation. The installed-package GCC 14.2 consumer
+also passes the exact example and header probe. `e9c380d` replaces the runtime schema
+fragment with a compiled example covering independent contexts, unauthorized
+base rejection, default values and payload reconstruction, and improves
+unknown-data recovery navigation. No production format change or coverage
+machinery work. Continue the remaining guide and reference navigation review,
+then inspect logical class reconciliation, document sessions, runtime schema
+or ILCPL native invocation internals. Keep application-specific reader work
+separate. Both clarity phases remain open.
 
 ## Working procedure
 

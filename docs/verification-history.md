@@ -4204,3 +4204,28 @@ narrow-header compile probe identified a missing inline-object descriptor
 include, corrected before commit. Fresh pinned formatting and reference
 regeneration (moved source locations), complete CI, optional SDK and sanitizer
 qualification are outstanding. No coverage machinery or format behavior changed.
+
+### Fourth clarity tranche — December 8, 2026
+
+`7fbdcc5`: strict Clang 17 Debug Binary schema validation and schema
+definitions suites pass with the new characterization test before the
+extraction (2/2, 0.16 s). `d73c2be`: metadata strings, indices and recursive
+shape I/O are separated from class dictionary state and reconciliation,
+with existing codec selection, checks, layout and public entry points
+retained. The new independent/repeated header probe leaves `CObject`
+incomplete and passes strict Clang and GCC 14.2 syntax checks. `e9c380d`:
+portable runtime-schema guide compiles and executes its actual example;
+the recovery guide and index clarify the choice of declaration versus
+evidence. Strict Clang passes the two regression suites and both compiled
+schema/recovery examples after extraction (4/4, 0.16 s). The exact new
+example and narrow header probe also build and execute as a separate GCC
+14.2 `find_package(lo6rs)` consumer using the installed headers and package.
+Naming (12), style sync (5), reference check (10), both committed API
+snapshot checks and edited guide file links pass. The first characterization
+compile used direct equality on class layouts that do not define it;
+replaced with the existing canonical comparison before committing. GCC
+emitted its existing informational long-double ABI note. No format behavior,
+coverage machinery or warning policy change intended. Pinned clang-format
+23.1.1 and Doxygen 1.18.0 unavailable; regenerate reference for moved/new
+source declarations and run formatting before external CI. Full CI, optional
+SDKs and sanitizer qualification remain outstanding.

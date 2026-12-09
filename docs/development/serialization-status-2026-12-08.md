@@ -194,3 +194,13 @@ strict Clang tests and a standalone strict GCC declaration consumer pass.
 No serialized identity, field order or implementation definition changes.
 Documentation/source clarity remain in progress; coverage machinery remains
 deferred. See [current cohesion review](source-cohesion-review-2026-12-08.md).
+
+### Fourth clarity tranche
+
+`7fbdcc5` adds exact embedded class layout comparison, `d73c2be` separates
+physical class metadata encoding from dictionary state and reconciliation,
+and `e9c380d` adds a compiled portable runtime-schema example and recovery
+selection guide. Two baseline and four selected post-change strict Clang
+suites pass. Both compilers accept the new narrow header with `CObject`
+incomplete; the standalone installed-package GCC consumer passes. Clarity remains active; no format behavior or coverage rules
+changed. See [current cohesion review](source-cohesion-review-2026-12-08.md).

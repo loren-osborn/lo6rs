@@ -2,7 +2,7 @@
 
 Inventory at `44b45ca`, December 8, 2026. The previous [cohesion review](source-cohesion-review.md) remains historical evidence.
 The original inventory prepares phase 6; phase 5 (documentation) is still active.
-The dispositions below record two bounded extractions after the inventory.
+The dispositions below record three bounded extractions after the inventory.
 Counts and the historical queue below retain their original baseline. File length is a review signal, not a target or a reason
 to split a cohesive abstraction. Preserve public header paths, macro names,
 serialized names, ABI expectations, exception/RTTI contracts, standalone
@@ -66,6 +66,21 @@ executable component registry. New characterization tests verify persistent
 class identities, inheritance, property order and factory identity. The old
 and new headers have first/repeated-include compile probes, and an independent
 installed consumer verifies declaration construction.
+
+## Third extraction after the inventory
+
+The 588-line `binary/class_dictionary.hpp` now delegates physical metadata
+strings, index selection and recursive type-shape I/O to the 70-line
+`binary/class_metadata_codec.hpp`. The dictionary retains its original state
+and public methods (547 lines), including class identity, validation,
+reconciliation and section orchestration. A borrowed codec uses the same
+configuration, index and value session, including the shared string pool
+when no dedicated metadata component is selected. The new first/repeated
+include probe verifies that native `CObject` remains incomplete. The
+characterization test compares embedded class record bytes against the
+standalone stored dictionary codec, including inherited and nested types;
+it passed before and after the extraction. Further dictionary splitting
+should follow the logical reconciliation boundary, not a line count.
 
 ## Files exceeding 200 lines
 
