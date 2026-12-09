@@ -1,5 +1,9 @@
 # Serialization and backward compatibility
 
+For an explicit native record layout without the reflected document envelope,
+see [ordered positional record layouts](record-layouts.md). This opt-in typed
+structural component does not yet bind `CProperty` automatically.
+
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
 > **Intentional incompatible revision:** `CText` now selects the count-free, indented grammar formerly called `MergeText`. The latter is a source alias, not a separately configured format. Configure `CLegacyText` (`legacy-text`) explicitly to load the old counted grammar; there is no automatic detection. Binary/Wire retain counted graph envelopes and semantic named enumeration encoding. See [merge-friendly serialization](text-format-revision.md) for migration and verification status.

@@ -1,5 +1,10 @@
 # Stream format composition
 
+For trusted, application-specified byte-oriented records without a native document
+envelope, see [ordered positional record layouts](record-layouts.md). They bind
+composed value representations in an explicit field order and can use earlier
+values to determine later extents. Reflected integration is still planned.
+
 LO6RS separates reflected traversal, semantic values, representation
 components, per-document state and physical layout. The common component
 families cover value and index encodings, payload framing, property
@@ -551,6 +556,8 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `CStreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
 | `CStreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field`, `base64_field` |
 | `CStreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection`, `text_collection` |
+| `CStreamRecordValue<T>` | Executable structural value representation, independent of native field binding | `record_optional`, `record_sequence`, `record_integer` |
+| `CStreamRecordLayout<Record>` | Ordered native fields, dependent extents and validation | [Ordered record layouts](record-layouts.md) |
 | `CStreamGraphEnvelopeCodec` | Physical root-first graph record layout | `table_graph_envelope`, `framed_graph_envelope` |
 | `CStreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
 | `CStreamSectionState` | Per-document section data, bounded read/write | Custom dictionary entries, other auxiliary metadata |
@@ -590,6 +597,8 @@ profiles often use several component families together.
 | `framed_values.hpp` | Reuse payload frames for strings and integers |
 | `graph_envelopes.hpp` | Root-first graph record layout |
 | `values.hpp` | Compile value bindings and dispatch through a per-document session |
+| `record_values.hpp` | Composable executable byte-oriented values |
+| `record_layout.hpp` | Typed ordered field binding and bounded record operations |
 
 The graph-envelope family uses physical record and identity helpers in
 `formats/graph_table.hpp`, not native object reconstruction. Other families

@@ -4278,3 +4278,27 @@ guide file links pass. No coverage machinery, persisted representation or
 warning policy change intended. Pinned clang-format 23.1.1 and Doxygen
 1.18.0 unavailable; fresh formatting/reference, full external CI, optional
 SDKs and sanitizer qualification remain outstanding.
+
+### Ordered structural layout contribution — December 8, 2026
+
+Starting from `ed98e3a`, the supplied patch applied without conflicts. Its
+original golden-byte suite was retained; an added child snapshot regression
+failed against the original implementation. `09ef95a` generalizes it into
+ordered native field bindings and independent structural value operations,
+including optional/fixed/dependent/counted/marked sequences and nested records.
+Root and nested depth, shared operation budgets, exact-buffer bounds,
+allocator-aware element storage, nonseekable prefix reads, all representative
+truncations and malformed markers/counts are covered. Strict Clang 17 Debug
+7/7 selected CTest suites pass (0.05 s), including the exact Markdown
+example and existing numeric, variable integer, field, Base64 and stream
+profile tests. Strict GCC 14.2 record suite passes. Clang ASan/UBSan with
+leak detection passes the focused record suite. An independent installed
+GCC `find_package(lo6rs)` consumer compiles both headers twice, with
+configured format include poisoned and native `CObject` incomplete, and
+executes the exact guide example. Naming tests (12), style sync tests (5),
+reference check tests (10), naming/style audits and both committed API
+snapshot checks pass. Snapshot checks do not establish freshly generated
+reference coverage. Pinned clang-format 23.1.1 and Doxygen 1.18.0 remain
+unavailable; full external CI, optional SDKs, full sanitizer suite and
+real independent consumer assets are not qualified. No default bytes,
+warning policy or coverage machinery changed.

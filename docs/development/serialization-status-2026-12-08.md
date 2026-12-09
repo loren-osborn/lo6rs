@@ -1,6 +1,6 @@
 # LO6RS development status — December 8, 2026
 
-> **Current direction (December 8, 2026):** The owner approved proceeding to documentation and source clarity without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+> **Current direction (December 8, 2026):** The owner approved the ordered structural layout contribution after six clarity tranches. Continue clarity alongside feature development, without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
 
 This is a snapshot of the current implementation, not a replacement for the
 [governing design](../serialization-design-2026-12-07.md),
@@ -20,6 +20,7 @@ specified, not a production-ready or externally qualified release.
 | Physical representation | Substantial: independent integer, string, Unicode, index, framing, Base64, graph and structural policy components; reflected typed registry and immutable preparation | Remaining scalar/compound families, arbitrary property-level selections, nested plan binding, complete grammar composition |
 | Floating point | Exact IEEE binary32/64 patterns in the prepared byte-stream value layer and memory/stream bit cursors | Approximate formats with explicit rounding/fidelity; actual shared bit-cursor property bindings |
 | Boolean representation | Independent checked integer-pattern byte/text component and reflected definition; fixed bit patterns also implemented | Known-layout fixed-bit Boolean binding implemented; general per-property bindings, other encodings only as needed |
+| Ordered structural layouts | Trusted native typed field plans, independent scalar/optional/sequence/nested values, existing count/marker boundaries, dependent raw extents, field-plan snapshots and shared byte budgets | Layout-local/derived fields, checked dependencies, reflected bindings, portable prepared profiles, generalized mixed bit/byte and nested selection |
 | Mixed bit/byte execution | Working primitives and first prepared reflected direct-object integration: fixed-bit Boolean fields and ordinary byte properties share one bounded cursor; transactional read and exact bit extent | General property-specific bindings, portable configuration, graph and nested execution |
 | Named serialization modes | Independent registry, built-in enum IDs 0–2, application enums, virtual root/direct selection, bounded direct restoration | Automatic nested selection and new-root class-policy discovery; full external qualification |
 | Text schema | Opt-in revision 7; document-selected layouts/declarations, optional sections, configurable writer emission and reader coverage, all four modes, reflected configuration V2 | Partial-schema inference, preserving unresolved historical declarations, general provider integration and candidate qualification |
@@ -228,3 +229,20 @@ the exact guide example passes Clang CTest, GCC 14.2 and an installed Clang
 consumer. Both independent header probes pass. Both clarity phases remain
 active; numerical coverage remains deferred. See the [current cohesion
 review](source-cohesion-review-2026-12-08.md).
+
+## Ordered structural layout checkpoint
+
+`09ef95a` adapts a concrete independent-consumer contribution into a general
+structural value and ordered field layer. The original API and golden bytes
+remain supported. Child builder alias mutation and root zero-depth acceptance
+are corrected; exact-buffer reads and nested output share the remaining
+physical byte budget. Standard, LO6RS and PMR strings/vectors are supported
+within tested native bindings, including a non-default PMR resource for
+nested sequence elements. The supplied count may come from a preceding field,
+a fixed count, or the existing counted/marked collection codec. No default
+format or automatic reflected dispatch is changed. See the
+[guide](../record-layouts.md) and [verification history](../verification-history.md).
+
+The owner approved functional integration as the next main workstream;
+clarity remains ongoing, coverage machinery stays deferred and the
+application-specific reader stays separate.

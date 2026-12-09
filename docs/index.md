@@ -15,7 +15,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |
 | Save or load a world | [Choose a document operation](serialization.md#choose-a-document-operation) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
-| Define a historical or custom encoding | [Stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
+| Define a historical or custom encoding | [Ordered record layouts](record-layouts.md) → [stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
 | Build an editor or script host | [Editing](editor-scripting.md) → [scripting](scripting.md) → [runtime classes](runtime-classes.md) if defining classes at runtime |
 | Modify LO6RS itself | [Architecture](architecture.md) → [source layout](development/source-layout.md) → [testing](testing.md) and the relevant feature guide |
 
@@ -37,6 +37,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
+| [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
 | [Preparing and storing physical profiles](physical-profile-guide.md) | Bootstrap declarations, typed component parameters, validated plans and an exact-byte example |
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |

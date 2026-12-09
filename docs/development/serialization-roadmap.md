@@ -7,7 +7,9 @@ historical compatibility. Update this checklist at each bounded checkpoint. The
 [owner-approved sequence of December 8](../roadmap.md#owner-approved-sequence-2026-12-08)
 governs scheduling: shared bit/byte execution, a public-documentation scope
 review (completed), named application modes, virtual
-class dispatch, then documentation and source clarity. The owner suspended the
+class dispatch, then documentation and source clarity. The owner subsequently
+approved ordered structural layouts as the next concrete feature; continue
+clarity work alongside them. The owner suspended the
 GCC numerical coverage milestones and further coverage machinery on December 8;
 retain meaningful regression testing and application acceptance. The
 remaining technical checklist is not an alternative priority order.
@@ -175,6 +177,14 @@ remaining technical checklist is not an alternative priority order.
   verification results and static knowledge analysis.
 - [ ] Catalog installation, explicit reflected nested-plan binding, independently
   recoverable nested savepoints where required, and aggregate nested budgets.
+- [x] Initial trusted typed ordered record layouts: native member/accessor
+  bindings, fixed or dependent raw extents, fixed/derived-from-record counts,
+  existing counted/marked collection boundary codecs, composable optional and
+  nested values, immutable field-plan snapshots and shared bounded byte I/O.
+  Golden bytes, malformed/truncated records, allocator-aware containers and
+  depth/budget tests. See [ordered record layouts](../record-layouts.md).
+- [ ] Layout-local and derived physical fields, checked dependency identifiers,
+  reflected property adapters and portable structural plan preparation.
 - [ ] Generalized ordered/positional property layouts, additional schema and
   dictionary source strategies, explicit source selection and context-aware
   unknown-class reconstruction. Independent class/string codecs and dynamic

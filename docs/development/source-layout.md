@@ -80,6 +80,10 @@ for individual headers. Graph record layout is a separate component family;
 none of the component families requires the native graph reconstruction implementation.
 `stream_components.hpp` is a convenience include for profiles that use several
 families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
+The [ordered record layer](../record-layouts.md) separates reusable executable
+value representations (`stream/record_values.hpp`) from typed ordered storage
+bindings (`stream/record_layout.hpp`); both reuse these physical components.
+It does not complete the native reflection or configured-document registry.
 
 ## Composed Binary documents
 

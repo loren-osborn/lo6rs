@@ -1,10 +1,10 @@
 # LO6RS continuation prompt — 2026-12-07
 
-> **Current direction (December 8, 2026):** The owner approved proceeding to documentation and source clarity without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+> **Current direction (December 8, 2026):** The owner approved integrating ordered structural layouts after the six clarity tranches. Continue clarity alongside functional development, without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-clarity-sixth-tranche-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-ordered-record-layouts-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,7 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Latest active checkpoint: documentation clarity
+## Earlier checkpoint: documentation clarity
 
 Start from the newest complete owner bundle (the owner formatting checkpoint
 `2ab1e3b` is the ancestor for this pass). Numerical GCC branch targets and
@@ -124,6 +124,43 @@ for bounded cohesion improvements, then return to substantive integration
 nested selection and external knowledge). Do not require a fixed file size
 or indefinitely postpone functional work. Keep the separate application
 reader project and deferred coverage machinery out of scope.
+
+## Latest active checkpoint: ordered structural layouts
+
+The owner approved adapting the supplied independent-consumer patch to the
+core architecture. Start from the complete `lo6rs-ordered-record-layouts-main.gitbundle`.
+The implementation commit `09ef95a` descends from `ed98e3a` and preserves all
+prior owner history. It retains the original `CStreamRecordLayout<Record>`
+API and golden bytes, including `nullableRecords`, but builds it over
+`CStreamRecordValue<T>` in `stream/record_values.hpp`. Optional values,
+fixed/dependent sequences, existing counted/marked collection codecs and
+nested records compose independently. `prepare()` and `asValue()` copy the
+field list; nested reads/writes use one operation-local byte budget instead
+of separate encoded child buffers. Root and nested depth, remaining raw
+extents, allocator-aware strings and vectors, malformed/truncated data,
+nonseekable prefixes and zero-byte records are tested. Trusted callbacks and
+custom codec state are not deeply frozen or a sandbox. `std::function`
+allocations and arbitrary codec temporaries remain outside universal provider
+or aggregate heap guarantees.
+
+The [guide](../record-layouts.md) compiles as `lo6rs_doc_ordered_record_layout`.
+Strict Clang selected regressions 7/7, strict GCC 14.2 record suite, focused
+Clang ASan/UBSan with leak detection, and a separate installed GCC package
+consumer including both independent header probes pass. The original patch
+failed the added child-snapshot test; the adapted implementation passes it
+and zero-depth rejection. No default representation, warnings or coverage
+machinery changed. Pinned clang-format 23.1.1 and Doxygen 1.18.0 are absent;
+regenerate reference and format before full external CI.
+
+Next: design layout-local and derived physical metadata, with explicit checked
+dependencies and semantic storage distinct from physical-only values. Then
+bind reflected native/runtime properties through their existing validation,
+retention and transactional paths; prepare portable declarations with trusted
+component IDs and explicit dependencies, not serialized lambdas. Extend mixed
+bit/byte execution and nested format policy on that foundation. Use existing
+codecs rather than duplicating collection/framing behavior. Continue useful
+clarity reviews alongside features. Do not modify the separate consumer
+application or hard-code historical conventions into LO6RS.
 
 ## Working procedure
 

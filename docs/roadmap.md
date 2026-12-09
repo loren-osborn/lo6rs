@@ -117,6 +117,33 @@ complete; do not infer phase completion from the size of an individual file.
 Application-specific reader projects are separate from the core roadmap;
 independent consumer acceptance remains a general library requirement.
 
+#### Ordered structural layouts — active feature development
+
+A concrete independent consumer requirement exposed the gap between semantic
+properties and physical codec bindings. The owner approved adapting an
+ordered-record contribution into the core library. Continue clarity review
+alongside features rather than making all file-length reviews a prerequisite.
+The [ordered record layer](record-layouts.md) initially supports trusted native
+field/accessor bindings, independent scalar/optional/sequence/nested values,
+existing counted and marker-delimited collection codecs, dependent extents,
+immutable field-plan snapshots and shared bounded byte transport. This does
+not change the existing default document formats.
+
+| Next integration increment | Status |
+|---|---|
+| Qualify and adapt typed ordered record contribution | Implemented in the initial scope |
+| Independent optional, sequence and nested value composition | Implemented; reuse existing collection boundary codecs |
+| Layout-local values and derived physical metadata | Next: checked dependency and storage identifiers, not semantic-only fields |
+| Reflected `CProperty` and runtime property bindings | Pending: preserve validation, retention, managed setters and transactional publication |
+| Portable structural declarations and prepared profile integration | Pending: allowlisted component IDs and explicit dependencies, not serialized lambdas |
+| Generalized mixed bit/byte execution and nested format policy | Pending |
+| External knowledge, independent consumer acceptance and release qualification | Ongoing |
+
+The separate consumer application owns its historical grammar, conventions and
+asset-specific interpretation; LO6RS owns the generic mechanisms. No claim of
+a complete historical format implementation is made. Existing phase 4 coverage
+machinery stays deferred.
+
 #### Design direction for phases 2–3
 
 See the [serialization design](serialization-design-2026-12-07.md#named-serialization-types-and-virtual-dispatch-2026-12-08)
