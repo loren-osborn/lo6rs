@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-reflected-color-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-metadata-preservation-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,48 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: actual reflected color migration (December 9)
+## Active checkpoint: object-body preservation contracts (December 9)
+
+The owner explicitly rejected automatic fallback: the selected composition
+must retain dynamic properties or fail when the object contains them. Feature
+commit `3408616` adds `serialization/metadata_coverage.hpp` and
+`metadataCoverage()` to the fixed reflected record and prepared document
+interfaces. The actual body mechanism determines the result: fixed fields
+have no open metadata section; ordinary traversal uses tagged dynamic
+entries requiring the authoritative registered vocabulary. The shared
+fixed-body guard covers compact CColor, arbitrary reflected fixed layouts,
+explicit inline objects and collections, and the legacy component descriptor.
+Ordinary reflected emission checks registered dynamic descriptor identity.
+Retained generic replay is separately reported as conditional on compatible
+provenance; existing context and evidence validation remains authoritative.
+Coverage is per body, not a proof of graph-wide or arbitrary codec fidelity.
+No implicit fallback, format change or new numerical coverage machinery.
+
+The final strict Clang 17 selection passed 7/7 (0.04 s): metadata coverage,
+named modes, dispatch, reflected record layouts, geometric values, dynamic
+properties, and the actual published reflected-color example. Strict GCC
+14.2 compiled and ran the expanded metadata suite with the project's fatal
+warning options. New regressions cover default and application compact
+rejection, typed round-trips via explicit ordinary policy, unknown dynamic
+tags, packed Binary, nested bodies and ordinary trees/graphs, retained data,
+legacy read refusal and no partial tree/graph publication. Independent and
+repeated inclusion of the new header passed via CTest target compilation.
+Naming/style/reference tool tests 27/27 and the public type-name audit passed;
+modified documentation file links checked. No sanitizer, complete external
+CI, installed-package or SDK qualification was run in this increment. Pinned
+formatter and Doxygen remain unavailable.
+
+Continue actual point/line/rectangle migrations, CVirtualList and CVirtualMap
+consolidation, polygon migration and ordinary nested class selection as
+previously agreed. Each new fixed body must use the preservation contract;
+add capability analysis as new structural components gain dynamic/retained
+metadata support. Portable layout declarations, explicitly configured
+alternatives, supplementary buffers, and analysis of arbitrary callbacks are
+not implemented. The reader must never guess a different grammar after a
+failure. Separate reader project and deferred numerical coverage stay out of
+scope.
+
+## Previous checkpoint: actual reflected color migration (December 9)
 
 The owner asked to accelerate actual value-class migration, not extend
 serialization infrastructure indefinitely before migrating the classes.

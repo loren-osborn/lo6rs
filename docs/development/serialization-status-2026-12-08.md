@@ -11,6 +11,27 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
+## Latest checkpoint: object-body preservation (December 9)
+
+Starting from the reflected color checkpoint `248c6c4`, `3408616` adds
+prepared `metadataCoverage()` and a shared rejection contract for fixed
+bodies. Dynamic-property capability is determined by the presence of ordinary
+tagged reflected traversal versus fixed ordered bindings. Ordinary traversal
+requires the registered type vocabulary; fixed bodies, including nested
+layouts and the legacy color descriptor, reject unsupported instance metadata.
+Conditional retained-data replay is distinct from dynamic property support.
+No implicit fallback, new default representation, or numerical coverage
+machinery. The analysis is per body, not a graph-wide or arbitrary callback
+fidelity proof. The reader must know the same selected layout and vocabulary.
+The [programming guide](../record-layouts.md#object-metadata-preservation)
+and compiled color example describe this contract.
+
+Selected strict Clang 17 CTest 7/7 (0.04 s), strict GCC 14.2 expanded metadata
+suite, independent header probe and naming/style/reference tools 27/27 pass.
+Full CI, sanitizer, installed package, pinned formatter/Doxygen and optional
+SDK qualification remain open. Continue actual geometry migrations and
+collection consolidation under the preservation rule.
+
 ## Serialization and configuration
 
 | Area | Current state | Work still needed |

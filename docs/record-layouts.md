@@ -472,6 +472,67 @@ A compiled structural plan reports `directOnly()` and rejects unsupported
 configuration, graph/tree/forest or permissive recovery operations before I/O.
 
 
+## Object metadata preservation
+
+A layout is a physical contract, not permission to discard information. Fixed
+field bindings do not include an open-ended property section. In particular,
+`CColor`'s compact default bodies and application-defined fixed layouts cannot
+represent additional dynamic properties. They reject a decorated object even
+when all the declared properties fit their codecs. A read into an existing
+object with unsupported metadata also rejects before replacing that object.
+
+Use `<lo6rs/serialization/metadata_coverage.hpp>` for the object-body
+capability vocabulary. `CReflectedRecordLayout::metadataCoverage()` and
+`CCompiledDocumentFormat::metadataCoverage(context)` describe the actual
+selected body, independent of the named mode ID. The latter delegates to the
+prepared structural, Text/Wire or Binary plan. For example:
+
+```cpp
+const auto plan_ptr = registry.select(color, DefaultSerializationTypes::WIRE);
+const auto coverage = plan_ptr->metadataCoverage();
+if (coverage.m_dynamicProperties == DynamicPropertyCoverage::NONE &&
+    !color.dynamicProperties().empty()) {
+    // This requested representation cannot preserve this object's state.
+    // The writer will reject it; do not silently choose another format.
+}
+```
+
+| Coverage | Meaning |
+|---|---|
+| `DynamicPropertyCoverage::NONE` | No dynamic property section; fixed bodies and legacy component descriptors reject additional entries. |
+| `DynamicPropertyCoverage::TAGGED_VOCABULARY` | The ordinary reflected body emits names, tags and values. Both participants need the corresponding registered type vocabulary. Actual codec ranges, reference semantics and limits still apply. |
+| `RetainedDataCoverage::NONE` | No qualified replay mechanism for retained generic data. Fixed bodies reject even an attached generic metadata record with no field payloads. |
+| `RetainedDataCoverage::COMPATIBLE_PROVENANCE` | A replay mechanism is available, subject to matching source grammar, schema, context, document identities and other existing recovery checks. |
+
+The fixed-body guard is shared by ordered reflected layouts and the legacy
+array-shaped color descriptor. Ordinary reflected traversal uses its actual
+tagged dynamic-section contract and verifies the entries against the
+registered vocabulary. This is not a caller-supplied assertion of preservation.
+The existing opaque replay checks remain authoritative. Compatible configured
+Text and the initial native dictionary Binary recovery profile can report
+compatible provenance; the Binary report depends on the operation environment
+(including whether the title has enabled dynamic properties). Packed Binary
+and Wire do not have that recovery mechanism.
+
+Coverage is scoped to **one object body**, not an entire graph or a proof of
+semantic fidelity. A nested body has its own contract; an ordinary document
+can carry dynamic properties of an ordinary embedded object but cannot make
+a fixed legacy descriptor preserve those properties. The explicit inline
+layout checks apply recursively to children and collection elements. Prepared
+root/direct and tree/graph outputs stage their bytes before publication; a
+low-level streaming `write_object` call is not a transactional stream writer.
+No arbitrary native callback is analyzed or certified by this query.
+
+The reader uses the same explicitly selected representation as the writer.
+Ordinary reflected bodies decode dynamic entries via the registered vocabulary;
+unknown tags reject. A compact body does not try another grammar after a failed
+read. There is no implicit fallback and no change to existing bytes. An
+application may explicitly choose ordinary reflected serialization instead
+(see the [complete color example](semantic-types.md#reflected-color-and-application-defined-representations)).
+Portable dynamic-section declarations, broader information-coverage analysis,
+and explicitly selected alternative/supplementary representations are future
+work; they must describe both the write and corresponding read mechanism.
+
 ## Compound values, derived metadata and record invariants
 
 Use the existing `record_string`, `record_sequence` and `record_optional`

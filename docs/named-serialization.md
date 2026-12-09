@@ -161,6 +161,13 @@ body. It rejects whole-document plans; selection must be independent of unread
 instance fields. See [inline reflected bodies](record-layouts.md#embed-a-reflected-class-body-inside-another-layout).
 Nested selection in ordinary document traversals is not automatic.
 
+Query `registry.select(object, mode)->metadataCoverage()` to inspect the actual
+body's metadata mechanisms, rather than assuming a mode can preserve all
+properties. Fixed bodies reject dynamic and retained metadata they cannot
+represent; ordinary reflected bodies use the tagged dynamic vocabulary. No
+implicit fallback occurs. See [object metadata preservation](record-layouts.md#object-metadata-preservation)
+for the contract and its scope.
+
 ## Policy and physical boundaries
 
 `selectSerialization` receives a known mode, the registry and its prepared

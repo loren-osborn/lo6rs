@@ -560,6 +560,30 @@ int main() {
         rejected = true;
     }
     assert(rejected && restored == color);
+
+    // Enable a title vocabulary, then attach instance-specific information.
+    configure_dynamic_properties({{"text", string_type()}});
+    color.addDynamicProperty("Label", "text", std::string("Sunset"));
+    assert(registry.select(color, BGRA)->metadataCoverage().m_dynamicProperties ==
+           DynamicPropertyCoverage::NONE);
+    rejected = false;
+    try {
+        (void)color.serialize(BGRA, registry);
+    } catch (const CError&) {
+        rejected = true;
+    }
+    assert(rejected);
+
+    // Explicitly select an ordinary reflected representation instead.
+    registry.registerClassMode(DefaultSerializationTypes::WIRE, CColor::staticClassInfo());
+    auto plan_ptr = registry.select(color, DefaultSerializationTypes::WIRE);
+    assert(plan_ptr->metadataCoverage().m_dynamicProperties ==
+           DynamicPropertyCoverage::TAGGED_VOCABULARY);
+    auto full = color.serialize(DefaultSerializationTypes::WIRE, registry);
+    std::istringstream decorated(full);
+    restored.deserialize(decorated, full.size(), DefaultSerializationTypes::WIRE, registry);
+    assert(restored == color);
+    assert(restored.dynamicProperty("Label").m_value.get<std::string>() == "Sunset");
 }
 ```
 
@@ -570,7 +594,10 @@ Ordinary document traversal does not yet select custom class bodies automaticall
 For existing array-shaped color properties, `legacy_color_type()` binds the
 new native `CColor` to the previous four-component schema and codecs. It is a
 migration bridge, not a class-policy dispatch point. It rejects unsupported
-instance metadata rather than silently losing it. The legacy lightweight
+instance metadata rather than silently losing it. The [object metadata coverage
+contract](record-layouts.md#object-metadata-preservation) is shared by the compact
+layouts and this bridge. Choosing a full reflected body is explicit, never an
+automatic fallback. The legacy lightweight
 `CRgba8` and `rgba8_type()` remain available to native consumers. Direct
 `CColor` serialization in the default Binary mode uses the compact packed
 body, not a separate dictionary document. The remaining geometric types

@@ -34,6 +34,15 @@ nested selection, collection consolidation and removal of legacy bridges.
 Native associative descriptors already work; a new polymorphic LO6RS-native
 map hierarchy is a separate pending requirement.
 
+The owner subsequently required preservation capability to follow the composed
+representation, with rejection (not implicit fallback) if dynamic properties
+cannot be retained. Initial object-body `metadataCoverage()` and common
+fixed-field rejection are implemented; ordinary reflected traversal checks the
+registered dynamic vocabulary. Test these contracts for every migrated value
+class. Extend coverage analysis as portable structural declarations and
+additional property-section mechanisms arrive; arbitrary callbacks and
+whole-graph fidelity are not yet analyzable.
+
 ## Completed foundations and building blocks
 
 - [x] Consolidated serialization design (encoding/framing, reader knowledge,

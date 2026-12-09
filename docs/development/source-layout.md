@@ -87,6 +87,9 @@ bindings (`stream/record_layout.hpp`); both reuse these physical components.
 value-only properties and explicit exact-class inline bodies, publishing via existing property snapshots and setters.
 `serialization/record_binding.hpp` checks that native and semantic storage
 shapes agree, recursively excluding object and resource references.
+`serialization/metadata_coverage.hpp` describes the dynamic-property and
+retained-data mechanisms of a selected object body and shares the fixed-body
+preservation guard with the legacy component descriptors.
 `stream/record_blob.hpp` composes independently bounded generic byte buffers
 with the existing index codecs, without adding image-specific semantics.
 `stream/record_locals.hpp` holds typed dependency identities and private

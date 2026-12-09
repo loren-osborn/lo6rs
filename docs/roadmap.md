@@ -189,6 +189,19 @@ configured dictionary services. No claim of complete automatic nested selection
 or completed geometry/image migration. The separate reader application stays
 out of scope.
 
+**Owner preservation requirement, December 9:** determine whether the selected
+composed representation retains dynamic properties; if additional properties
+exist and the representation cannot retain them, fail. Do not silently omit
+them or fall back to a different layout. The initial prepared body contract
+(`metadataCoverage()`) distinguishes fixed fields from ordinary tagged dynamic
+sections, and reports conditional retained-data replay. Fixed bodies share a
+common rejection guard, including inline values and the legacy color bridge.
+Continue the geometry migrations using this contract. Generalize capability
+analysis as new structural components, portable declarations, and explicit
+alternative/supplementary representations are implemented; any alternative
+must have a corresponding unambiguous reader. This is preservation analysis,
+not a revival of numerical code-coverage infrastructure.
+
 **Collection and descriptor consolidation:** native vector/array and native
 `std::map`/`std::unordered_map` reflection already exist (including editor
 operations and serialization); do not confuse this with a LO6RS-native map

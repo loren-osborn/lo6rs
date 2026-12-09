@@ -4,6 +4,24 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Object-body metadata preservation (2026-12-09)
+
+Starting from `248c6c4`, `3408616` introduces body-level preservation queries
+and centralizes the existing compact/legacy rejection checks. The added
+ordinary emission check verifies the canonical registered dynamic descriptor.
+New regressions exercise default and custom compact colors, explicit full
+reflection, typed dynamic-property reconstruction, malformed tag rollback,
+packed Binary, explicit inline objects/collections, ordinary tree and graph
+round-trips, generic metadata rejection and legacy descriptor refusal without
+partial document output. Strict Clang 17 CTest 7/7 (0.04 s), including the
+published color example and existing geometry/dynamic/dispatch/record suites;
+strict GCC 14.2 metadata test passes using configured fatal warning flags (an
+existing long-double ABI note is informational). Header probe and 27 Python
+naming/style/reference tests pass. No claim of full compiler matrix, SDK,
+installed-package, sanitizer or regenerated-reference qualification. The
+pinned formatter and Doxygen are unavailable. No format or coverage
+instrumentation change.
+
 ## Explicit inline structural bodies and deprecated image header (2026-12-09)
 
 Starting from `948876b`, `1057303` relocates the legacy image implementation
