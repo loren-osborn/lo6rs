@@ -144,11 +144,102 @@ void tree_and_graph_documents() {
         rejects([&] { (void)plan.readGraph(truncated_graph, context); });
     }
 }
+void preservation_and_upgrade() {
+    const auto context = legacy_context();
+    const auto historical = fixture("text-object.fixture");
+    const CCompiledDocumentFormat text(CDocumentConfiguration::text());
+    CGeometryDocument clean;
+    std::istringstream input(historical);
+    text.readObject(input, historical.size(), clean, context);
+    configure_dynamic_properties({{"string", string_type()}});
+    // The original fixture had no dynamic vocabulary; a new operation with a
+    // vocabulary uses the same legacy field bodies and its normal outer section.
+    auto label = [](CObject& object) {
+        object.addDynamicProperty("Annotation", "string", std::string("keep me"));
+    };
+    auto check_label = [](const CObject& object) {
+        CHECK(object.dynamicProperty("Annotation").m_value.get<std::string>() == "keep me");
+    };
+    const std::array<CObject& (*)(CGeometryDocument&), 9> targets{{
+        [](CGeometryDocument& value) -> CObject& { return value.m_point; },
+        [](CGeometryDocument& value) -> CObject& { return value.m_line; },
+        [](CGeometryDocument& value) -> CObject& { return value.m_line.m_end; },
+        [](CGeometryDocument& value) -> CObject& { return value.m_rect.m_first; },
+        [](CGeometryDocument& value) -> CObject& { return value.m_polygon; },
+        [](CGeometryDocument& value) -> CObject& { return value.m_polygon.m_vertices.at(1); },
+        [](CGeometryDocument& value) -> CObject& { return value.m_color; },
+        [](CGeometryDocument& value) -> CObject& { return *value.m_optional; },
+        [](CGeometryDocument& value) -> CObject& { return value.m_points.back(); }
+    }};
+    for (const auto& [name, configuration] : plans) {
+        CCompiledDocumentFormat plan(configuration);
+        const auto bytes = plan.encodeObject(clean, context);
+        for (const auto select : targets) {
+            CGeometryDocument decorated = clean;
+            label(select(decorated));
+            rejects([&] { (void)plan.encodeObject(decorated, context); });
+            std::ostringstream output;
+            output << "prefix";
+            rejects([&] { plan.writeTree(output, decorated, context); });
+            CHECK(output.str() == "prefix");
+            rejects([&] { plan.writeGraph(output, decorated, context); });
+            CHECK(output.str() == "prefix");
+            // Earlier staged fields must roll back even when the last element
+            // of a legacy collection is the first unsupported decorated value.
+            decorated.m_label = "before";
+            decorated.m_point.m_x = 8;
+            std::istringstream replacement(bytes);
+            rejects([&] { plan.readObject(replacement, bytes.size(), decorated, context); });
+            CHECK(decorated.m_label == "before" && decorated.m_point.m_x == 8);
+            check_label(select(decorated));
+        }
+        CGeometryDocument retained = clean;
+        retained.m_points.front().replaceGenericData(std::make_unique<CGenericData>());
+        rejects([&] { (void)plan.encodeObject(retained, context); });
+        std::istringstream replacement(bytes);
+        rejects([&] { plan.readObject(replacement, bytes.size(), retained, context); });
+        CHECK(retained.m_points.front().genericData());
+        CGeometryDocument empty = clean;
+        empty.m_optional.reset();
+        empty.m_points.clear();
+        empty.m_polygon = Polygon{};
+        const auto empty_bytes = plan.encodeObject(empty, context);
+        CGeometryDocument restored = clean;
+        std::istringstream empty_input(empty_bytes);
+        plan.readObject(empty_input, empty_bytes.size(), restored, context);
+        CHECK(!restored.m_optional && restored.m_points.empty() && restored.m_polygon.m_vertices.size() == 0);
+        // An explicit native-profile upgrade can preserve the additional state.
+        CGeometryDocument decorated = clean;
+        label(decorated.m_polygon.m_vertices.at(1));
+        label(decorated.m_points.back());
+        const auto native_bytes = plan.encodeObject(decorated);
+        CGeometryDocument upgraded;
+        std::istringstream native_input(native_bytes);
+        plan.readObject(native_input, native_bytes.size(), upgraded);
+        check_values(upgraded);
+        check_label(upgraded.m_polygon.m_vertices.at(1));
+        check_label(upgraded.m_points.back());
+    }
+    // The new Text document mechanism can also be used AFTER reading the
+    // historical profile. The two policies are not silently mixed in one read.
+    CSerializationRegistry registry;
+    const auto plan_ptr = registry.lookup(DefaultSerializationTypes::TEXT);
+    const auto options = registry.textDocumentContext(DefaultSerializationTypes::TEXT);
+    label(clean.m_line.m_start);
+    const auto modern_bytes = plan_ptr->encodeObject(clean, options);
+    CHECK(modern_bytes.find("+ {") != std::string::npos);
+    CGeometryDocument modern;
+    std::istringstream modern_input(modern_bytes);
+    plan_ptr->readObject(modern_input, modern_bytes.size(), modern, options);
+    check_values(modern);
+    check_label(modern.m_line.m_start);
+}
 } // namespace
 int main() {
     try {
         direct_documents();
         tree_and_graph_documents();
+        preservation_and_upgrade();
         std::cout << "legacy geometry: PASS\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
