@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-text-dynamic-extension-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-structural-text-objects-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,60 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: optional typed Text dynamic extension (December 9)
+## Active checkpoint: specialized Text bodies and identity (December 9)
+
+Starting at `2a9f2c5c`, the owner clarified `CLine((-3, 4) - (1, -2))`,
+optional typed metadata such as `+ { "Label" = string("..."); }`, and the
+semantic distinction between definite embedded values and new polymorphic
+object definitions. Five feature/test commits through `b84c5c5a` implement:
+
+- `7fbb45bb`: native punctuation framing `textDelimitedFields(open, close,
+  separator)` with scoped numeric/Boolean token boundaries and reserved `+`.
+- `24fb2715`: `TextDynamicValueSyntax::TYPE_CALL`, bare/quoted tag names,
+  optional suffix after any supported framed native Text body.
+- `a0d5e298`: `CTextKnownClassName`, explicit exact embedded Text names and
+  bounded known-object envelope APIs. Writer may omit names; reader checks
+  canonical class or explicitly configured exact-context alias if present.
+- `f2c928da`: standalone `encode_text_definition` / `read_text_definition`
+  require canonical class names; resolve visible class, compatible base,
+  public factory and authorization before construction. Select structural
+  body independently and publish only after complete read. No implicit aliases
+  for factory dispatch; actual template names are quoted.
+- `b84c5c5a`: `asTextValue<T>()` and `inlineTextObjects<T>()` for native vector
+  elements with independent optional exact-name checks and suffixes.
+
+See the [compiled specialized line example](../record-layouts.md#punctuation-delimited-text-bodies-and-object-identification).
+No geometry-specific parser, new default, persistent identity change, or
+Binary/Wire representation change. Ordinary reflected Text dynamic section
+still uses its existing syntax. The new definition API is standalone, not
+ordinary tree/graph traversal; class aliases for factory dispatch would need
+an explicit unambiguous format vocabulary. Nulls/shared references/identity
+remain separate envelopes. Configured grammar, arbitrary codec boundary proof,
+portable declarations and LO6RS-native list structural binding remain open.
+
+Verification: strict Clang 17 selected CTest 14/14 (0.11 s), including the
+new structural Text object suite and four compiled examples; strict GCC 14.2
+structural Text suite passed with configured fatal warnings. Independent
+header probes, naming/style/reference tooling tests 27/27 and public type-name
+audit passed. The standalone GCC harness initially omitted the metadata
+provider; corrected linking passed. Local Debug remains `-O0 -g0` with
+assertions enabled and warnings unchanged. External CI, sanitizer, installed
+package, optional SDKs, pinned formatter and Doxygen remain unqualified.
+
+Next: native `CVirtualMap`/`CMap` (reuse native associative reflection), then
+positional-list structural binding and reflected polygon, followed by general
+nested class-policy selection with identity/lexical/transaction services and
+bridge retirement. Preserve the owner's metadata retention requirement.
+Binary/Wire supplementary metadata remains a design milestone, not a chosen
+encoding: operation-local collector, stable typed path/serialized identity,
+explicit supporting carrier, transactional reconstruction, no mutation of live
+objects. Continue image extraction and Type suffix audit as agreed. Do not
+change ordinary/default Text bytes without an explicit migration decision;
+keep existing selectable alternatives. Work in roughly six green commits,
+full verified bundle plus compact continuation, no numerical coverage machinery
+or separate-reader changes.
+
+## Previous checkpoint: optional typed Text dynamic extension (December 9)
 
 The completed unified-list bundle was recovered from the file library at
 `a4912207`; its geometry ancestry, two list commits and clean clone were

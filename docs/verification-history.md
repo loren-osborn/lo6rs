@@ -4,6 +4,26 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Specialized Text bodies and exact class identity (2026-12-09)
+
+Starting from `2a9f2c5c`, the five implementation/test commits through
+`b84c5c5a` add native punctuation framing, typed-call dynamic suffixes,
+optional exact class names, required canonical standalone factory definitions
+and embedded native-vector envelopes. Test-first builds rejected the missing
+APIs; each feature commit passed its focused suite. The full selected strict
+Clang 17 regression passed 14/14 (0.11 s), including the new structural Text
+suite, prior metadata, geometry, modes, dispatch, list and record suites and
+four compiled examples. Tests cover the specialized decorated line golden,
+negative/floating scalars, malformed and truncated inputs, byte and collection
+limits, snapshots, mismatching embedded identities, unknown/disallowed factory
+classes before construction, nested vector rollback and consecutive nonseekable
+reads. Strict GCC 14.2 structural Text suite passed after correcting a missing
+mandatory metadata provider in the standalone harness. Header probes, public
+type-name audit and naming/style/reference tooling tests 27/27 passed.
+Debug remains `-O0 -g0` locally, warnings/assertions unchanged. No default or
+canonical identity change, no Binary/Wire extension, and no full external CI,
+installed-package, sanitizer, SDK or pinned format/Doxygen qualification.
+
 ## Optional native Text metadata extension (2026-12-09)
 
 Recovered the completed `a4912207` virtual-list checkpoint from its library

@@ -11,7 +11,28 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: optional typed Text dynamic extension (December 9)
+## Latest checkpoint: specialized Text objects (December 9)
+
+Five feature/test commits from `2a9f2c5c` through `b84c5c5a` add configurable
+punctuation framing, `tag(value)` extension entries, exact known-class Text
+name envelopes, standalone canonical factory definitions and known-type native
+vector element envelopes. The compiled example expresses the owner's line
+syntax with an independently decorated point and line, no custom geometry
+parser. Omitted class names are accepted for definite embedded values;
+mismatches reject. New standalone definitions require the canonical class
+name, compatible base and authorized factory. Names, body layout and metadata
+are separate components. No default change, no ordinary document grammar
+change, and no binary extension. Factory short aliases, pointer/graph identity
+integration, configured lexical profiles, LO6RS-native list structural bindings
+and polygon remain pending. See [specialized Text objects](../record-layouts.md#punctuation-delimited-text-bodies-and-object-identification).
+
+Strict Clang 17 selected CTest 14/14 (0.11 s), GCC 14.2 structural Text suite,
+independent header probes and naming/style/reference tests 27/27 passed.
+No full external matrix, installed-package, sanitizer, optional SDK, or pinned
+formatter/generated-reference qualification. Continue native maps, polygon,
+ordinary nested dispatch and other roadmap items in small green increments.
+
+## Previous checkpoint: optional typed Text dynamic extension (December 9)
 
 Recovered `a4912207`, including the completed `CVirtualList` hierarchy and
 positional list reflection (`4afd4ee`). The next five implementation/test

@@ -225,6 +225,21 @@ same transaction, reject invalid/ambiguous targets, and never mutate live
 objects or silently omit data. Root objects without a capable carrier reject.
 No Binary/Wire supplementary encoding has been selected or implemented.
 
+**Owner Text grammar clarification, December 9:** support `CLine((-3, 4) -
+(1, -2))` with `+ { "Label" = string("..."); }` after any complete decorated
+body. Keep class identification separate from body selection. Definite-type
+embedded values accept omitted or exactly matching class names; new polymorphic
+definitions need unambiguous class identifiers for factory dispatch. Existing
+identity references and nulls retain their distinct representation. Initial
+native Text punctuation framing, typed-call suffixes, exact embedded class-name
+envelopes (including native vectors) and standalone canonical factory definitions
+are implemented as explicit choices. The [compiled example](record-layouts.md#punctuation-delimited-text-bodies-and-object-identification)
+reproduces the specialized line syntax. No old defaults or canonical class
+identities were changed. General ordinary reflected Text dynamic syntax,
+application-wide short-name vocabulary for polymorphic factory dispatch,
+configured grammar composition and shared tree/graph integration remain open.
+Do not make every class write its own parser or guess between body grammars.
+
 **Development checkpoint policy:** work in roughly six small, independently
 green commits per increment, preserve the complete history in a clone-verified
 bundle and update the continuation prompt. Do not artificially split changes

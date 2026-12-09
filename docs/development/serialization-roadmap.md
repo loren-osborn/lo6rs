@@ -38,6 +38,17 @@ and migrate polygons, alongside nested selection and bridge removal.
 Native associative descriptors already work; a new polymorphic LO6RS-native
 map hierarchy is a separate pending requirement.
 
+The owner clarified the specialized Text syntax and class identification:
+compose punctuation-delimited fields and optional `tag(value)` dynamic
+suffixes; require class identifiers for new factory-dispatched definitions,
+allow omission with exact validation for embedded values. Initial native Text
+body framing, exact known-type envelopes, native-vector elements and canonical
+standalone factory definitions are implemented without changing defaults. See
+[structural Text example](../record-layouts.md#punctuation-delimited-text-bodies-and-object-identification).
+Automatic tree/graph policy, shared identity, configured lexical profiles,
+portable declarations, ordinary dynamic-section syntax and factory alias
+vocabularies are not included in that initial scope.
+
 The owner subsequently required preservation capability to follow the composed
 representation, with rejection (not implicit fallback) if dynamic properties
 cannot be retained. Initial object-body `metadataCoverage()` and common

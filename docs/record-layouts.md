@@ -540,7 +540,7 @@ are future work; they must describe both the write and corresponding read mechan
 `CReflectedRecordLayout::textDynamicExtension()` composes the reusable
 `CTextDynamicExtension` component from
 `<lo6rs/serialization/text_dynamic_extension.hpp>` after the complete primary
-native Text sequence. An undecorated point keeps exactly its old bytes. A
+framed native Text body. An undecorated point keeps exactly its old bytes. A
 line with additional properties can now be written as:
 
 ```text
@@ -571,8 +571,8 @@ delimiter untouched and uses no seeking or speculative decoding. An explicitly
 bounded read may end immediately after the primary value without setting EOF
 on the internal stream. A supplied byte extent still must be satisfied exactly.
 
-Select native `sequenceFields<CText>()` before enabling the extension. This
-first implementation intentionally does not certify arbitrary unframed codecs,
+Select native `sequenceFields<CText>()` or `textDelimitedFields(...)` before
+enabling the extension. This implementation does not certify arbitrary unframed codecs,
 configured lexical services, or binary/wire layouts: their boundary grammars
 must explicitly support the suffix before they can use it. Adding the component
 updates `metadataCoverage()` to `TAGGED_VOCABULARY`; retained generic data
@@ -595,6 +595,122 @@ mechanism may carry missing child properties in a serialization-local
 ancestor or document extension, identified by stable structural path or
 serialized identity; it must not modify live enclosing objects or silently
 invent a historical format extension. No such mechanism is implemented here.
+
+## Punctuation-delimited Text bodies and object identification
+
+A specialized body does not intrinsically contain its class name. Define the
+body with `textDelimitedFields(open, close, separator)`; this native Text
+component accepts matched `()`, `[]` or `{}` and separators `,`, `;`, `:`, `-`
+or `|`. Physical steps, not semantic checks, occupy fields. Whitespace is
+presentation; the writer uses canonical punctuation spacing. A hyphen after
+an unframed scalar requires whitespace before it to distinguish a separator
+from a numeric sign/exponent. `+` is reserved for a metadata suffix at the
+end of a complete body. Native numeric/Boolean token boundaries are scoped to
+the selected record and restored on exit. Arbitrary trusted value codecs must
+honor those boundaries; this is not a general grammar ambiguity proof.
+
+Select `textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL)` for
+`"name" = tag(value);`. Bare ASCII identifier tags are emitted directly;
+other tags are quoted. The tag still resolves the registered dynamic CType;
+no implicit aliases or conversions are introduced. The existing default
+`TAG_THEN_VALUE` spelling remains available and is not auto-detected. The
+same extension coverage and transaction apply to either spelling.
+
+`CTextKnownClassName` belongs to the enclosing exact-type value context.
+`inlineTextObject<T>()`, `inlineTextObjects<T>()` and `asTextValue<T>()`
+accept an omitted name, the exact programmatic class name, or an explicitly
+configured context-local alias. The writer can omit or emit it. A different
+name is an error, even if it names another registered class. The target type
+is already known; no runtime class factory lookup is necessary. Qualified or
+template class names are quoted rather than silently shortened. The alias
+`CPoint` below denotes the exact `CPoint<std::int32_t>` in this specific
+context, not every point specialization in the registry. These aliases are
+not automatically global names. Native vector elements use the same policy;
+LO6RS-native positional-list structural bindings remain future work.
+
+The following compiled example constructs the specialized line representation
+entirely from reusable components. Its plain and decorated bodies use the
+same plan. The optional root identifier is outside the body.
+
+<!-- lo6rs-example: structural_text_objects -->
+
+```cpp
+#include <lo6rs/reflected_geometry.hpp>
+#include <lo6rs/serialization/text_object.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+int main() {
+    using Point = CPoint<std::int32_t>;
+    using Line = CLine<std::int32_t>;
+    using Mode = DefaultSerializationTypes;
+    configure_dynamic_properties({{"string", string_type()}});
+    CSerializationRegistry registry;
+    CReflectedRecordLayout point(Point::staticClassInfo());
+    const auto number = record_scalar<std::int32_t, CText>();
+    point.textDelimitedFields('(', ')', ',')
+        .value("m_x", number).value("m_y", number)
+        .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    registry.registerClassMode(Mode::TEXT, point);
+    const auto child_ptr = registry.selectInlineLayout(Point{}, Mode::TEXT);
+    CReflectedRecordLayout line(Line::staticClassInfo());
+    line.textDelimitedFields('(', ')', '-')
+        .inlineTextObject<Point>("m_start", *child_ptr, {"CPoint", false})
+        .inlineTextObject<Point>("m_end", *child_ptr, {"CPoint", false})
+        .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
+    registry.registerClassMode(Mode::TEXT, line);
+    Line source{{-3, 4}, {1, -2}};
+    const CTextKnownClassName name{"CLine", true};
+    assert(encode_text_object(line, source, name) == "CLine((-3, 4) - (1, -2))");
+    source.addDynamicProperty("Description", "string", std::string("A line property"));
+    source.m_start.addDynamicProperty("Label", "string", std::string("A point property"));
+    const auto bytes = encode_text_object(line, source, name);
+    Line restored;
+    std::istringstream in(bytes + ";");
+    read_text_object(line, in, bytes.size(), restored, name);
+    assert(restored == source && in.get() == ';');
+    assert(restored.m_start.dynamicProperty("Label").m_value.get<std::string>() == "A point property");
+    assert(restored.dynamicProperty("Description").m_value.get<std::string>() == "A line property");
+
+    // A new standalone definition requires an unambiguous canonical class name.
+    const auto definition = encode_text_definition(source, registry, Mode::TEXT);
+    std::istringstream factory_input(definition);
+    auto object_ptr = read_text_definition(factory_input, definition.size(), registry, Mode::TEXT);
+    assert(&object_ptr->classInfo() == &Line::staticClassInfo());
+    assert(dynamic_cast<const Line&>(*object_ptr) == source);
+}
+```
+
+The definite-type example emits:
+
+```text
+CLine((-3, 4) + {
+    "Label" = string("A point property");
+} - (1, -2)) + {
+    "Description" = string("A line property");
+}
+```
+
+The terminating semicolon, if present, belongs to the enclosing property or
+collection grammar, not this body. The writer can use `CPoint(...)` by
+selecting `m_bEmit = true` on the embedded envelopes; the reader accepts both.
+`CColor(-3, 4)` or the canonical name of a different point specialization is
+rejected before publication. Standalone factory definitions instead emit
+`"lo6rs::CLine<std::int32_t>"(...)`. `read_text_definition()` requires the
+canonical name, checks visibility, expected base, constructibility and the
+class authorization callback before invoking a factory, resolves the selected
+structural layout and reconstructs privately. Mode selection must not depend on
+unread instance values. These helpers are bounded standalone operations, not
+ordinary tree/graph traversal or shared-reference envelopes; the latter still
+need their own null, identity, ownership and factory scheduling. The ordinary
+reflected Text grammar remains unchanged. No new geometry default or binary
+encoding is promoted. These components currently require native Text services,
+not arbitrary configured lexical profiles.
 
 ## Compound values, derived metadata and record invariants
 
