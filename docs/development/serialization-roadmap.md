@@ -7,8 +7,9 @@ historical compatibility. Update this checklist at each bounded checkpoint. The
 [owner-approved sequence of December 8](../roadmap.md#owner-approved-sequence-2026-12-08)
 governs scheduling: shared bit/byte execution, a public-documentation scope
 review (completed), named application modes, virtual
-class dispatch, then branch coverage above 20% in each library, documentation
-clarity, source clarity, and progressive coverage above 80% in each. The
+class dispatch, then documentation and source clarity. The owner suspended the
+GCC numerical coverage milestones and further coverage machinery on December 8;
+retain meaningful regression testing and application acceptance. The
 remaining technical checklist is not an alternative priority order.
 
 ## Completed foundations and building blocks

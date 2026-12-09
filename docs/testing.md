@@ -411,24 +411,24 @@ Both artifacts are retained for 14 days. Coverage is informational: a low
 percentage alone does not fail CI. Missing executed coverage data for either
 project, failed tests, skipped SDK tests and reporting errors do fail the job.
 
-The README badges display line coverage and **non-throw branch-record coverage**
-from the latest successfully published main-branch coverage workload. They link
-to separate stable LO6RS and ILCPL download pages on the generated
+The publication job generates combined line and non-throw branch-record SVGs
+from the latest successful main-branch workload. The READMEs link directly
+to the separate stable LO6RS and ILCPL diagnostic download pages on the generated
 `coverage-publication` branch. Each page records the measured source revision,
 all three percentages, and the actual artifact URL for its project
 (`lo6rs-coverage-html-N` or `ilcpl-coverage-html-N`, where `N` is the run
 attempt number). Using separate attempts preserves previously published
 artifact IDs if a rerun fails. The combined browser remains
 available as `code-coverage-html`. The separate archives each contain their
-own index, source pages and stylesheet. The badge links lead to download pages
+own index, source pages and stylesheet. The README links lead to download pages
 rather than directly to a changing artifact ID; sign in to GitHub if required,
 extract the ZIP, and open `index.html`. Artifacts expire after 14 days.
 
 The main-only `Publish coverage badges` job requires repository permission to
 write the dedicated generated branch; it does not write to `main` or run on
 pull requests. No Pages setup or third-party badge service is required. On the
-first successful run the publication branch is created; until then the badges
-will not resolve. If main advances during the run, the obsolete result is not
+first successful run the publication branch is created; until then the report
+links will not resolve. If main advances during the run, the obsolete result is not
 published. If a coverage run fails, the previous published score remains with
 its source revision. Rerun the main workflow to refresh an expired download.
 
@@ -462,7 +462,10 @@ excludes only records explicitly tagged `throw: true` by gcov. Records without
 a Boolean classification are retained, and the JSON separately reports throw
 and unclassified counts so the reduction can be audited. Non-throw records
 can still include compiler-generated control flow and repeated template
-instantiations. Do not use this metric as a substitute for source-level
+instantiations, including records for redundant inline definitions discarded
+by the linker. The owner suspended numerical coverage milestones and further
+coverage-tool work on December 8. Combined badges are not displayed; the
+existing diagnostic job remains unchanged. Do not use this metric as a substitute for source-level
 decision coverage or as a minimum coverage gate. The report includes
 public library headers, adapter sources and examples for each project, but not
 test code, benchmarks, SDK or system headers. Compiled objects without `.gcda`

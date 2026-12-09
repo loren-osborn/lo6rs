@@ -1,5 +1,7 @@
 # Initial coverage recovery — December 8, 2026
 
+> **Current direction (December 8, 2026):** The owner approved proceeding to documentation and source clarity without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+
 Phase 4 of the [governing roadmap](../roadmap.md) is in progress. The goal
 remains **above 20% non-throw branch-record coverage in each library** on
 comparable published workloads. No milestone or external CI pass is claimed

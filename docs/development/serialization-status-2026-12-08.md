@@ -1,5 +1,7 @@
 # LO6RS development status — December 8, 2026
 
+> **Current direction (December 8, 2026):** The owner approved proceeding to documentation and source clarity without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+
 This is a snapshot of the current implementation, not a replacement for the
 [governing design](../serialization-design-2026-12-07.md),
 [serialization roadmap](serialization-roadmap.md), or

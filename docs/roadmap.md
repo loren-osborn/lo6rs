@@ -83,10 +83,10 @@ library documentation and application-specific research.
 | 1 | Shared bit/byte reflected execution (initial fixture implemented) | At least one real reflected class uses independently configured bit and byte property encodings in one continuous bounded stream. Verify actual bytes, reconstruction, alignment/extent, invalid values, truncation and transactional failure. Integrate into prepared operations rather than a parallel toy serializer. |
 | 2 | Application-defined serialization types (registry implemented) | After the public-documentation scope review, expose `DefaultSerializationTypes` (provisional name) with Text, Binary and Wire on the serialization base abstraction. Dispatch takes an `unsigned int` mode, normally supplied by an enum; application enums use additional numeric IDs in the same registry. Map mode IDs to configurations. Preserve explicit configuration APIs and existing format bytes. |
 | 3 | Virtual per-class selection (root/direct implemented; nested integration open) | A CObject subclass can override the requested-mode dispatcher/selection hook, delegate to inherited behavior, choose an alternative arbitrary configured plan, or explicitly reject a mode (for example an image asset rejecting Text). Verify inheritance, both I/O directions, unknown/runtime bridges, nested boundaries and rollback. |
-| 4 | Initial branch coverage (in progress) | Establish fresh comparable GCC reports; add behavior-focused tests until both LO6RS and ILCPL independently exceed 20% on the existing published non-throw branch-record metric. Do not average the libraries. |
-| 5 | Documentation comprehensibility | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
+| 4 | Initial branch coverage (numerical gate suspended, 2026-12-08) | Retain the new regression tests and existing CI reports. The GCC branch-record percentage is not a reliable source-level decision metric; the owner approved proceeding without further coverage-tool development. Do not claim the former 20% target was met. |
+| 5 | Documentation comprehensibility (active) | Review current guides and public API documentation for accurate serialization coverage, navigability, examples, terminology and natural prose; regenerate reference, check links and exercise examples. Neither claim human authorship nor insert gratuitous AI-authorship commentary. |
 | 6 | Source comprehensibility | Repeat the earlier cognitive-clarity pass on the mature codebase. Review C++ files above approximately 200–250 lines for cohesive responsibilities, split when useful, and align source organization with the documentation. Keep genuinely cohesive files intact; preserve public/persistent contracts and test coverage. |
-| 7 | Progressive branch coverage | After the clarity passes, raise each library's branch coverage in roughly 10–20 percentage-point increments (e.g. 30–40%, 50–60%, 70%, then above 80%). Record separate measured results at each checkpoint; stop only when both exceed 80%. |
+| 7 | Progressive behavioral qualification (numerical target deferred) | Add meaningful normal, error, boundary, ownership and transactional tests alongside features and refactoring. A validated source-level coverage metric and the former above-80% target remain deferred, not a release gate on the existing GCC records. |
 
 The detailed [serialization checklist](development/serialization-roadmap.md)
 tracks the remaining format work. Complete the practical integration needed
@@ -112,19 +112,16 @@ compile-time helpers must not remove polymorphic substitution. The implemented r
 root/direct selection hook is implemented; automatic nested selection and
 new-object reader plan discovery remain on the integration checklist.
 
-#### Coverage scheduling — proposed refinement for owner review
+#### Coverage scheduling — owner decision, December 8
 
-Retain the separate above-20% and above-80% targets. The proposed compromise is a
-bounded initial coverage recovery phase after phases 1–3, followed by the two
-clarity passes, with continuing coverage work interleaved with concrete feature,
-compatibility and release work rather than an exclusive long-running campaign.
-Add meaningful branch tests with each behavior change. Use focused coverage
-tranches and measure progress separately for both libraries at the agreed
-10–20 percentage-point milestones. Prefer under-tested failure handling,
-transaction rollback, lifetime and cross-component contracts to easy accessor
-coverage. Add characterization tests before refactoring weakly covered code.
-Review results and the next tranche at each checkpoint. This is a scheduling
-proposal, not approval to lower either threshold or abandon the initial phase.
+The owner approved moving on to the documentation and source clarity phases
+without further coverage machinery. Retain the regression tests from all six
+recovery tranches and continue test-first work. Keep the existing GCC reports
+as diagnostics, not numerical phase exit criteria. Do not replace their
+instrumentation, aggregate differently or add a new gate in this phase.
+The former 20% and 80% objectives are deferred pending a trustworthy metric;
+no claim is made that either threshold was achieved. Continue application
+acceptance and release qualification on their own behavioral evidence.
 
 #### Release-readiness priorities to review
 
@@ -145,34 +142,24 @@ Avoid turning deferred research or speculative codecs into prerequisites.
 
 #### Coverage measurement and safeguards
 
-Use the existing separate LO6RS/ILCPL GCC/gcov reports and the documented
-[coverage workload](testing.md#coverage-and-serialization-fuzzing). The README
-badges publish non-throw branch records; also record raw branch records and
-line coverage for transparency. These are workload-dependent records, not
-unique source decisions. The [initial local coverage recovery report](development/coverage-recovery.md)
-records 17.12% for selected LO6RS suites and 38.73% for native ILCPL suites
-after the first test tranche. An expanded eighteen-suite LO6RS workload now
-measures 19.53% (different denominator); a subsequent 24-invocation workload
-measures 18.17% with 3144 additional exercised non-throw records and a larger
-denominator. A fourth tranche retains that 24-invocation workload and its
-branch denominator, increasing non-throw coverage to 18.38% (331 additional
-records). The fifth tranche retains the same workload and denominators,
-reaching 18.52% (+213 non-throw records), including improved direct reference
-codec coverage. The sixth tranche exercises 75 additional non-throw records
-(18.55%); its new inline/template operations increase the denominator by 139
-within the same 24-invocation workload. Isolated reader knowledge rises from 103/109 to 108/109 and the
-native type header from 30/153 to 49/153 non-throw records. Full comparable CI baselines
-remain outstanding; these limited workloads do not close phase 4. Keep
-compiler, SDK, instrumentation, source inclusion, and workload configuration
-comparable. Record commit, numerator, denominator, raw/filtered rates and
-uncompiled or unavailable paths. Do not shrink the denominator, suppress
-warnings, disable tests, remove error paths or add meaningless assertions to
-raise a score. Prioritize normal behavior, error paths, boundaries, rollback,
-lifetime and cross-component interaction; keep normal test runtime near the
-existing target of 45 seconds. These are development-phase exit criteria,
-not a new automatic CI failure threshold. An instrumented failure or a stale
-badge cannot establish completion.
+The [historical coverage recovery report](development/coverage-recovery.md)
+retains the local GCC measurements and regression evidence. The full report
+supplied on December 8 records LO6RS 92.58% lines and 11.32% non-throw branch
+records; ILCPL 93.91% lines and 7.20% non-throw branch records. The report
+explicitly counts repeated translation-unit and template records. In a
+controlled inline-function experiment, a two-outcome decision tested through
+every translation unit scored 50% with two units and 12.5% with eight; Clang
+source coverage reported 100%. Duplicate discarded definitions can therefore
+lower the GCC metric without introducing an untested decision. This does not
+imply that every uncovered record is spurious.
 
+The existing [coverage workload](testing.md#coverage-and-serialization-fuzzing)
+and publication job remain unchanged. README links point to the diagnostic
+reports without displaying the combined coverage badge. Prioritize meaningful
+normal/error cases, boundary behavior, rollback, lifetime and cross-component
+interaction. Keep normal test runtime near 45 seconds. Never suppress warnings,
+disable tests or manipulate a denominator to improve a score. A future decision
+to adopt different instrumentation requires separate validation and owner review.
 
 ### Earlier development priorities (historical context)
 

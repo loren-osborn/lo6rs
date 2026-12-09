@@ -2,9 +2,8 @@
 
 ![ILCPL — interlocking blue and purple links connecting C++ and other programming languages](docs/images/ilcpl-logo.png)
 
-[![ILCPL line and non-throw branch coverage][badge-ilcpl-coverage]][link-ilcpl-coverage]
+[ILCPL coverage diagnostics][link-ilcpl-coverage]
 
-[badge-ilcpl-coverage]: https://raw.githubusercontent.com/loren-osborn/lo6rs/coverage-publication/ilcpl.svg
 [link-ilcpl-coverage]: https://github.com/loren-osborn/lo6rs/blob/coverage-publication/ilcpl.md
 
 ILCPL is an independent C++20 library under development for predictable,
@@ -21,12 +20,12 @@ advanced native object semantics remain Phase C work; LO6RS already exercises
 all three engines through its application adapters. See the roadmap for the
 precise qualification boundary.
 
-The coverage badge reports line and non-throw branch-record percentages from
-ILCPL's own source coverage in the parent GCC Debug job. Click it to download
-the latest published ILCPL-only highlighted source report, then extract the ZIP
-and open `index.html`. The download page includes the tested revision and raw
-branch-record percentage. See [coverage reporting](../../docs/testing.md#coverage-and-serialization-fuzzing)
-for the measurement and artifact lifetime details.
+The coverage report includes line and GCC branch-record counts from ILCPL's
+own source in the parent Debug job. The combined badge is not displayed:
+repeated compiler-generated records do not measure independent source
+outcomes. The report link still provides the highlighted source ZIP and
+revision. See [coverage reporting](../../docs/testing.md#coverage-and-serialization-fuzzing)
+for measurement and artifact lifetime details.
 
 ## Build and test
 

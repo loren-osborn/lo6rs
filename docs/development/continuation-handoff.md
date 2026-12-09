@@ -1,5 +1,7 @@
 # LO6RS continuation prompt — 2026-12-07
 
+> **Current direction (December 8, 2026):** The owner approved proceeding to documentation and source clarity without further coverage machinery. Numerical GCC branch-record gates are deferred; historical measurements and instructions below are retained as evidence, not current phase exit criteria. Follow the [governing roadmap](../roadmap.md#owner-approved-sequence-2026-12-08).
+
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
 as authoritative; otherwise use `lo6rs-coverage-recovery-main.gitbundle`. Verify the

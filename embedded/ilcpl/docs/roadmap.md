@@ -97,26 +97,12 @@ LO6RS shared bit/byte reflected execution, application-defined serialization
 types and virtual per-class configuration selection. These are not reasons to
 reopen the ILCPL invocation architecture or make ILCPL depend on LO6RS.
 
-After those feature phases, establish a fresh comparable GCC coverage baseline
-and add meaningful ILCPL tests until its own non-throw branch-record coverage
-exceeds 20%, independently of the LO6RS result. Then review documentation
-for correctness, navigation, clarity and natural prose; repeat the source
-comprehensibility pass with roughly 200–250 lines as a review heuristic,
-not a mechanical splitting limit. Afterward improve coverage in roughly
-10–20 percentage-point increments until ILCPL and LO6RS each exceed 80%.
-Keep standalone consumer tests and disabled-RTTI/exception contracts intact.
-Report raw and non-throw branch records and line coverage, with comparable
-configuration and no denominator manipulation. See the parent
-[coverage guide](../../../docs/testing.md#coverage-and-serialization-fuzzing).
-These are planned development exit criteria, not a new automatic CI gate. The
-parent roadmap records a proposed scheduling compromise for owner review:
-retain the initial corrective coverage phase and both targets, then interleave
-bounded later coverage tranches with ordinary development. Coverage of failure
-paths and lifetime contracts takes priority over chasing easy branch counts.
-
-The initial [coverage recovery report](../../../docs/development/coverage-recovery.md)
-records 35/35 native suites passing under instrumented GCC 14.2. Native
-non-throw coverage rises from 9012/23526 (38.31%) to 9111/23526 (38.73%)
-after the conversion, type-name and native-class test tranche. This native
-subset exceeds 20%, but the full SDK/host workload must still be measured
-before the shared milestone closes.
+The owner approved proceeding to documentation and source comprehensibility
+on December 8, without further coverage-tool development. The earlier
+20% and 80% numerical branch-record milestones are deferred; the full GCC
+report and the duplicate-inline-definition experiment show that these counts
+are not reliable source decision coverage. Retain all previous tests and
+continue meaningful failure, ownership and lifetime tests, including the
+standalone disabled-RTTI/exception contracts. The parent diagnostic coverage
+job is unchanged. See the [coverage guide](../../../docs/testing.md#coverage-and-serialization-fuzzing)
+and [historical recovery report](../../../docs/development/coverage-recovery.md).
