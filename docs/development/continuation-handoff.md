@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-ordered-record-layouts-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-record-local-metadata-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -125,7 +125,7 @@ nested selection and external knowledge). Do not require a fixed file size
 or indefinitely postpone functional work. Keep the separate application
 reader project and deferred coverage machinery out of scope.
 
-## Latest active checkpoint: ordered structural layouts
+## Previous checkpoint: ordered structural layouts
 
 The owner approved adapting the supplied independent-consumer patch to the
 core architecture. Start from the complete `lo6rs-ordered-record-layouts-main.gitbundle`.
@@ -152,15 +152,42 @@ and zero-depth rejection. No default representation, warnings or coverage
 machinery changed. Pinned clang-format 23.1.1 and Doxygen 1.18.0 are absent;
 regenerate reference and format before full external CI.
 
-Next: design layout-local and derived physical metadata, with explicit checked
-dependencies and semantic storage distinct from physical-only values. Then
-bind reflected native/runtime properties through their existing validation,
-retention and transactional paths; prepare portable declarations with trusted
-component IDs and explicit dependencies, not serialized lambdas. Extend mixed
-bit/byte execution and nested format policy on that foundation. Use existing
-codecs rather than duplicating collection/framing behavior. Continue useful
-clarity reviews alongside features. Do not modify the separate consumer
-application or hard-code historical conventions into LO6RS.
+## Latest active checkpoint: record-local metadata
+
+Start from the complete `lo6rs-record-local-metadata-main.gitbundle`, which
+includes `a053ca0` (native typed record-local metadata) and `fbcb9af`
+(documentation navigation). The original ordered record API remains available.
+`CStreamRecordLocal<T>` identifies one local, `local()` decodes or derives its
+value, and `valueFrom()` selects a compatible representation using a declared
+earlier local. One local dependency per consumer is currently supported.
+Separate record invocations create independent frames; copied keys preserve
+identity and cannot retain values. No persistent or portable identifier is
+implied. Factories and derivations are trusted callbacks. The local's codec
+must preserve metadata exactly when the dependent operation needs it; derived
+output can intentionally normalize a noncanonical source representation.
+Use stored fields when original physical evidence must be preserved.
+
+The [guide](../record-layouts.md) now has two actual compiled examples, a
+layer selection guide, local dependency rules, resource and snapshot contracts,
+and direct links from the component and API maps. Strict Clang 17 Debug
+8/8 selected suites, strict GCC 14.2 record suite and exact example, focused
+Clang ASan/UBSan with leak detection, and independent GCC installed-package
+consumer with all three header probes pass. See [verification history](../verification-history.md).
+Pinned formatter/Doxygen and complete external qualification remain open.
+
+Next: implement one bounded direct native reflected-property binding using
+existing semantic validation, managed setters and transactional publication.
+Then extend the same path to runtime-defined properties; reject incompatible
+bindings and unsupported ownership explicitly. Do not create a second semantic
+type system or bypass `CProperty`. Extend structural dependencies, conditionals
+and retained metadata as driven by fixtures. Prepare portable declarations
+through the allowlisted registry with stable IDs, not serialized lambdas.
+Generalize mixed bit/byte transport, nested format policy and external knowledge
+on this foundation. The [bounded integration sequence](../roadmap.md#ordered-structural-layouts--active-feature-development)
+sets acceptance criteria for each increment. Update discoverable guides and
+compiled examples alongside code. Continue useful clarity reviews without a
+hard file-length cap. Keep coverage machinery deferred and the separate
+consumer application out of scope.
 
 ## Working procedure
 

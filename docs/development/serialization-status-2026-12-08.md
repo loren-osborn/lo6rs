@@ -246,3 +246,27 @@ format or automatic reflected dispatch is changed. See the
 The owner approved functional integration as the next main workstream;
 clarity remains ongoing, coverage machinery stays deferred and the
 application-specific reader stays separate.
+
+## Record-local metadata checkpoint
+
+`fbcb9af` connects ordered layouts to the public header map, curated API
+reference and physical profile guide. `a053ca0` adds typed local identities,
+private read/write frames and explicit earlier-local dependencies for native
+ordered layouts. A derived length/count no longer requires a semantic member.
+A discriminator can select a value codec. Key copies identify the same local;
+missing/forward/duplicate/moved-from keys are rejected before execution.
+Nested records and repeated operations have independent frames. No portable
+identity, automatic expression analysis, multi-local consumer, retained
+physical evidence or reflected binding is claimed. Derived metadata can
+normalize noncanonical representations.
+
+The two [compiled ordered record examples](../record-layouts.md), strict Clang
+8/8 selection, strict GCC record suite and focused sanitizer run pass. A
+separate GCC installed consumer passes, including independent repeated
+`record_locals.hpp`, `record_values.hpp` and `record_layout.hpp` inclusion.
+The next concrete fixture is bounded reflected native property binding, then
+runtime property binding with the same semantic validation and transactional
+publication. The [roadmap](../roadmap.md#ordered-structural-layouts--active-feature-development)
+now defines exit criteria through portable declarations, mixed transport,
+nested selection, external knowledge, independent acceptance and release.
+Full external CI and fresh pinned generated references remain outstanding.

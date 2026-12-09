@@ -263,6 +263,20 @@ available typed local (by const reference); they must return a compatible
 `CStreamRecordValue<T>` and may reject unsupported values. Check arithmetic
 and narrowing explicitly, and do not retain references to local storage.
 
+Choose storage according to what must survive reconstruction:
+
+| Physical field | Binding |
+|---|---|
+| Value is part of the semantic record | `value()` / `integer()` / `string()` and related native accessors |
+| Required invariant marker | `constant()` |
+| Length, count or choice that can be recomputed | `local()` followed by `valueFrom()` |
+| Original representation must be preserved independently | Stored metadata member with validation; general preserved-evidence support is pending |
+
+For example, a discriminator may select a one-byte or two-byte integer. If
+both widths represent the same number, a derived writer can choose the shorter
+one. That is semantic round-trip fidelity, not preservation of the original
+width. Select a retained representation instead when byte equality matters.
+
 This initial interface declares one local dependency per dependent field. It
 does not analyze arbitrary callback captures, perform automatic expression
 inversion, retain original metadata as evidence, or serialize native callbacks.

@@ -4302,3 +4302,26 @@ reference coverage. Pinned clang-format 23.1.1 and Doxygen 1.18.0 remain
 unavailable; full external CI, optional SDKs, full sanitizer suite and
 real independent consumer assets are not qualified. No default bytes,
 warning policy or coverage machinery changed.
+
+### Typed record-local metadata
+
+Base `860d0f5`; navigation `fbcb9af`, feature `a053ca0`. The new test source
+failed to compile before the local API existed, then passed with the new
+implementation. Strict Clang 17 Debug selected CTest 8/8 (0.06 s): numeric
+encoding, variable integers, field contract, record layout, Base64 payload,
+stream profiles and both ordered-record documentation examples. Strict GCC
+14.2 expanded record suite and standalone exact new Markdown example pass.
+Focused Clang ASan/UBSan (`-O1 -g -fsanitize=address,undefined`, leak detection)
+passes the complete record suite. Installed-package GCC consumer 1/1; exact
+new example and three independent/repeated header probes with configured
+format include poisoned and `CObject` incomplete. Local tests cover missing,
+forward, duplicate and moved-from keys, key copies, exact derived lengths and
+counts, every truncation, overflow, limits, repeated/nested operation isolation,
+prepared snapshot, discriminator-selected width and invalid discriminators.
+The initial documentation build exposed an incorrect big-endian factory name;
+corrected to existing `fixed_width_integer` before committing. Naming (12),
+style (5), reference (10) tooling unit tests, audits and both committed
+reference snapshot comparisons passed; this does not establish regeneration
+freshness. No warning, default format, coverage policy or dependency changed.
+Pinned clang-format 23.1.1 and Doxygen 1.18.0 unavailable; full regression,
+external compiler/SDK lanes and full sanitizer suite remain unqualified.
