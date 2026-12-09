@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/detail/property_snapshot.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
+#include <lo6rs/serialization/record_binding.hpp>
 #include <lo6rs/stream/record_layout.hpp>
 
 namespace lo6rs::serialization {
@@ -21,8 +22,8 @@ inline std::shared_ptr<const CClassInfo> retain_serialization_class(const CClass
 }
 } // namespace detail
 
-/// Ordered structural layout for one exact reflected class. Initial support is
-/// scalar properties only. All authoritative properties must be bound once.
+/// Ordered structural layout for one exact reflected class. Supports value-only
+/// scalars, strings, blobs, sequences and optionals. Bind every property once.
 /// Decode into private storage, validate every value and extent, then publish
 /// through the existing property assignment/restore contracts.
 class CReflectedRecordLayout {
@@ -30,10 +31,38 @@ class CReflectedRecordLayout {
         const CObject* m_pSource = nullptr;
         memory::UnorderedMap<const CProperty*, memory::any> m_values;
     };
+
+public:
+    /// Borrowed read-only view of the complete source or privately decoded record.
+    /// Valid only during a derivation or validation callback; do not retain it.
+    class CValues {
+        const CClassInfo& m_class;
+        const CRecord& m_record;
+        friend class CReflectedRecordLayout;
+        CValues(const CClassInfo& cls, const CRecord& record) : m_class(cls), m_record(record) {}
+
+    public:
+        template <class T> const T& get(std::string_view name) const {
+            const auto& property = m_class.property(name);
+            if (property.type().nativeType() != typeid(T))
+                throw CError("reflected record value type mismatch");
+            if (m_record.m_pSource)
+                return property.get<T>(*m_record.m_pSource);
+            return memory::any_cast<const T&>(m_record.m_values.at(&property));
+        }
+    };
+
+private:
     template <class T> struct CAccess {
         const CProperty* m_pProperty;
         T& operator()(CRecord& record) const {
-            auto entry = record.m_values.try_emplace(m_pProperty, T{}).first;
+            auto initial = [] {
+                if constexpr (memory::is_pmr_value<T>)
+                    return T(memory::resource());
+                else
+                    return T{};
+            }();
+            auto entry = record.m_values.try_emplace(m_pProperty, std::move(initial)).first;
             return memory::any_cast<T&>(entry->second);
         }
         const T& operator()(const CRecord& record) const {
@@ -44,6 +73,28 @@ class CReflectedRecordLayout {
     const CClassInfo* m_pClass;
     CStreamRecordLayout<CRecord> m_layout;
     memory::Vector<const CProperty*> m_properties;
+    memory::Vector<std::function<void(const CValues&)>> m_checks;
+
+    template <class T, class Bind> CReflectedRecordLayout& bind(std::string_view name, Bind action) {
+        const auto& property = m_pClass->property(name);
+        if (property.readOnly() || !detail::CRecordBinding<T>::matches(property.type()))
+            throw CError("unsupported reflected record property binding");
+        if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
+            throw CError("duplicate reflected record property binding");
+        m_properties.push_back(&property);
+        try {
+            action(CAccess<T>{&property});
+        } catch (...) {
+            m_properties.pop_back();
+            throw;
+        }
+        return *this;
+    }
+    void validateValues(const CRecord& record) const {
+        const CValues values(*m_pClass, record);
+        for (const auto& check : m_checks)
+            check(values);
+    }
 
     void requireComplete() const {
         if (m_properties.size() != m_pClass->properties().size())
@@ -68,6 +119,7 @@ class CReflectedRecordLayout {
         // Validate the complete decoded record before invoking any setter.
         for (auto property_ptr : m_properties)
             property_ptr->type().validateBoxed(record.m_values.at(property_ptr));
+        validateValues(record);
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
         for (auto property_ptr : m_pClass->properties())
             snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
@@ -79,6 +131,7 @@ class CReflectedRecordLayout {
                 property_ptr->type().validate(property_ptr->address(std::as_const(object)));
             if (object.genericData() || !object.dynamicProperties().empty())
                 throw CError("reflected record setter introduced unsupported metadata");
+            validateValues(CRecord{&object, {}});
         } catch (...) {
             try {
                 for (const auto& snapshot : snapshots)
@@ -98,27 +151,44 @@ public:
         m_properties.reserve(cls.properties().size());
     }
     const CClassInfo& targetClass() const noexcept { return *m_pClass; }
-    /// Bind a scalar by its programmatic property name, not offset or human label.
+    /// Bind a supported value by its programmatic property name, not offset or label.
     template <class T>
-        requires(std::is_arithmetic_v<T> || std::is_enum_v<T>)
+        requires(detail::CRecordBinding<T>::SUPPORTED)
     CReflectedRecordLayout& value(std::string_view name, CStreamRecordValue<T> codec) {
-        const auto& property = m_pClass->property(name);
-        const auto& type = property.type();
-        if (property.readOnly() || type.nativeType() != typeid(T) ||
-            (type.kind() != TypeKind::INTEGER && type.kind() != TypeKind::FLOATING &&
-             type.kind() != TypeKind::ENUMERATION && type.kind() != TypeKind::VALUE) ||
-            type.hasCapability<CResourceTraversalCapability>() ||
-            type.objectReferenceKind() != ObjectReferenceKind::NONE)
-            throw CError("unsupported reflected record property binding");
-        if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
-            throw CError("duplicate reflected record property binding");
-        m_properties.push_back(&property);
-        try {
-            m_layout.value(std::string(name), CAccess<T>{&property}, std::move(codec));
-        } catch (...) {
-            m_properties.pop_back();
-            throw;
-        }
+        return bind<T>(name, [&](auto access) {
+            m_layout.value(std::string(name), access, std::move(codec));
+        });
+    }
+    /// Read temporary metadata or derive it from the complete source on write.
+    /// The derivation receives a borrowed typed view, not a mutable CObject.
+    template <class T, class Derive>
+    CReflectedRecordLayout& local(std::string name, CStreamRecordLocal<T> key,
+                                  CStreamRecordValue<T> codec, Derive derive) {
+        static_assert(std::same_as<std::invoke_result_t<const Derive&, const CValues&>, T>);
+        m_layout.local(std::move(name), std::move(key), std::move(codec),
+            [cls_ptr = m_pClass, derive = std::move(derive)](const CRecord& record) {
+                const CValues values(*cls_ptr, record);
+                return std::invoke(derive, values);
+            });
+        return *this;
+    }
+    /// Select a reflected property's representation using a declared earlier local.
+    template <class Local, class Factory,
+              class T = typename std::invoke_result_t<const Factory&, const Local&>::Value>
+        requires(detail::CRecordBinding<T>::SUPPORTED)
+    CReflectedRecordLayout& valueFrom(std::string_view name, CStreamRecordLocal<Local> key,
+                                      Factory factory) {
+        return bind<T>(name, [&](auto access) {
+            m_layout.valueFrom(std::string(name), access, std::move(key), std::move(factory));
+        });
+    }
+    /// Add a complete-record invariant. Throw to reject the semantic values.
+    /// Runs before encoding, before any read setter, and after assignment to
+    /// verify that managed setters did not violate the invariant.
+    CReflectedRecordLayout& checkValues(std::function<void(const CValues&)> check) {
+        if (!check)
+            throw CError("missing reflected record validation callback");
+        m_checks.push_back(std::move(check));
         return *this;
     }
     /// A physical marker has no corresponding semantic property.
@@ -137,7 +207,9 @@ public:
         requireObject(object, c);
         for (auto property_ptr : m_properties)
             property_ptr->type().validate(property_ptr->address(object));
-        return m_layout.encode(CRecord{&object, {}}, c);
+        const CRecord record{&object, {}};
+        validateValues(record);
+        return m_layout.encode(record, c);
     }
     /// Read exactly the supplied byte extent, leaving following bytes untouched.
     /// On failure registered state is restored; arbitrary setter side effects

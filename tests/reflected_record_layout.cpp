@@ -1,6 +1,7 @@
 #include <lo6rs/serialization/record_layout.hpp>
 #include <lo6rs/serialization/modes.hpp>
 #include <iostream>
+#include <lo6rs/stream/record_blob.hpp>
 #include <sstream>
 
 using namespace lo6rs;
@@ -191,12 +192,198 @@ void runtimeBindings() {
     rejects([&] { target_ptr->deserialize(denied, bytes.size(), mode, registry, wrong); });
     check(denied.tellg() == 0);
 }
+struct CCompound : CObject {
+    using Items = std::vector<std::optional<std::uint16_t>>;
+    std::string m_name;
+    Items m_items;
+    CByteBuffer m_data;
+    bool m_bReject = false;
+    bool m_bDistort = false;
+    unsigned int m_assignments = 0;
+    LO6RS_DECLARE_CLASS(CCompound, CObject);
+};
+LO6RS_BEGIN_CLASS(CCompound, "Compound")
+LO6RS_PROPERTY(m_name, "Name", string_type());
+LO6RS_PROPERTY(m_items, "Items", sequence_type<std::optional<std::uint16_t>>(
+    optional_type(integer_type<std::uint16_t>(0, 100))));
+builder_ptr->addManagedProperty(CName{"m_data", "Data"}, &Lo6rsSelf::m_data,
+    byte_buffer_type(), [](auto& object, const CByteBuffer& value) {
+        if (object.m_bReject && value.m_bytes.size() == 3)
+            throw CError("blob setter rejected value");
+        object.m_data = value;
+        ++object.m_assignments;
+        if (object.m_bDistort && value.m_bytes.size() == 3)
+            object.m_data.m_bytes.pop_back();
+    });
+LO6RS_END_CLASS()
+
+void compoundBindings() {
+    auto byte_ptr = fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER);
+    auto item = record_optional(record_integer<std::uint16_t>(byte_ptr),
+                                record_boolean(integer_boolean(byte_ptr, 1, 0, 1)));
+    CReflectedRecordLayout builder(CCompound::staticClassInfo());
+    builder.value("m_name", record_string(length_prefixed_string(varuint_index())))
+           .value("m_items", record_sequence<CCompound::Items>(counted_collection(varuint_index()), item))
+           .value("m_data", record_blob(varuint_index()));
+    CCompound source, target;
+    source.m_name = "AB";
+    source.m_items = {std::uint16_t(7), std::nullopt, std::uint16_t(19)};
+    source.m_data.m_bytes = {0, 255, 66};
+    const std::string golden("\x02" "AB\x03\x01\x07\x00\x01\x13\x03\x00\xff\x42", 13);
+    check(builder.encodeObject(source) == golden);
+    target.m_name = "old";
+    target.m_items = {std::uint16_t(5)};
+    target.m_data.m_bytes = {42};
+    auto unchanged = [&] {
+        check(target.m_name == "old" && target.m_items == CCompound::Items{std::uint16_t(5)} &&
+              target.m_data.m_bytes == memory::Vector<std::uint8_t>{42});
+    };
+    for (std::size_t size = 0; size < golden.size(); ++size) {
+        std::istringstream truncated(golden.substr(0, size));
+        rejects([&] { builder.readObject(truncated, golden.size(), target); });
+        unchanged();
+    }
+    auto invalid = golden;
+    invalid[5] = char(101);
+    std::istringstream invalid_input(invalid);
+    rejects([&] { builder.readObject(invalid_input, invalid.size(), target); });
+    unchanged();
+    target.m_bReject = true;
+    std::istringstream setter_failure(golden);
+    rejects([&] { builder.readObject(setter_failure, golden.size(), target); });
+    unchanged();
+    target.m_bReject = false;
+    CContext limited;
+    limited.m_maxBlobBytes = 2;
+    rejects([&] { (void)builder.encodeObject(source, limited); });
+    std::istringstream too_large(golden);
+    rejects([&] { builder.readObject(too_large, golden.size(), target, limited); });
+    unchanged();
+    limited = {};
+    limited.m_maxCollection = 3;
+    source.m_items.push_back(std::nullopt);
+    rejects([&] { (void)builder.encodeObject(source, limited); });
+    source.m_items.pop_back();
+    auto wrong_size = golden;
+    wrong_size[9] = 4;
+    std::istringstream beyond_extent(wrong_size);
+    rejects([&] { builder.readObject(beyond_extent, wrong_size.size(), target); });
+    unchanged();
+    std::istringstream input(golden + "!");
+    builder.readObject(input, golden.size(), target);
+    check(target.m_name == source.m_name && target.m_items == source.m_items && target.m_data == source.m_data && input.get() == '!');
+    CStreamRecordLocal<std::uint16_t> size;
+    CReflectedRecordLayout dependent(CCompound::staticClassInfo());
+    const auto blob = [](const std::uint16_t& count) { return record_blob(count); };
+    rejects([&] { dependent.valueFrom("m_data", size, blob); });
+    dependent.local("blob-size", size, record_integer<std::uint16_t>(byte_ptr),
+        [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
+            const auto count = values.get<CByteBuffer>("m_data").m_bytes.size();
+            if (count > UINT16_MAX)
+                throw CError("blob size exceeds native width");
+            return static_cast<std::uint16_t>(count);
+        });
+    dependent.valueFrom("m_data", size, blob)
+             .value("m_name", record_string(length_prefixed_string(varuint_index())))
+             .value("m_items", record_sequence<CCompound::Items>(counted_collection(varuint_index()), item));
+    // Rule depends on complete semantic values, not physical field order.
+    dependent.checkValues([](const CReflectedRecordLayout::CValues& values) {
+        if (values.get<CByteBuffer>("m_data").m_bytes.size() != values.get<std::string>("m_name").size() + 1)
+            throw CError("inconsistent name and payload size");
+    });
+    rejects([&] { dependent.checkValues({}); });
+    rejects([&] { dependent.valueFrom("m_data", size, blob); });
+    auto prepared_ptr = dependent.prepare();
+    const std::string dependent_golden("\x03\x00\xff\x42\x02" "AB\x03\x01\x07\x00\x01\x13", 13);
+    check(dependent.encodeObject(source) == dependent_golden);
+    check(prepared_ptr->encodeObject(source) == dependent_golden);
+    dependent.checkValues([](const CReflectedRecordLayout::CValues&) { throw CError("later rule"); });
+    rejects([&] { (void)dependent.encodeObject(source); });
+    dependent = *prepared_ptr;
+    target.m_name = "old";
+    target.m_data.m_bytes = {42};
+    target.m_items = {std::uint16_t(5)};
+    auto assignments = target.m_assignments;
+    auto inconsistent = dependent_golden;
+    inconsistent[4] = 1;
+    inconsistent.erase(6, 1);
+    std::istringstream inconsistent_input(inconsistent);
+    rejects([&] { dependent.readObject(inconsistent_input, inconsistent.size(), target); });
+    unchanged();
+    check(target.m_assignments == assignments);
+    target.m_bDistort = true;
+    std::istringstream distorted(dependent_golden);
+    rejects([&] { dependent.readObject(distorted, dependent_golden.size(), target); });
+    unchanged();
+    target.m_bDistort = false;
+    std::istringstream valid(dependent_golden);
+    dependent.readObject(valid, dependent_golden.size(), target);
+    check(target.m_name == source.m_name && target.m_data == source.m_data);
+    source.m_name = "";
+    rejects([&] { (void)dependent.encodeObject(source); });
+    source.m_name = "AB";
+    source.m_items = {std::uint16_t(101)};
+    rejects([&] { (void)builder.encodeObject(source); });
+}
+template <class T> concept RecordBindable = requires(CReflectedRecordLayout& layout, CStreamRecordValue<T> codec) {
+    layout.value("field", codec);
+};
+static_assert(!RecordBindable<CCoordinates*>);
+static_assert(!RecordBindable<std::vector<std::shared_ptr<CCoordinates>>>);
+static_assert(!RecordBindable<std::optional<CCoordinates>>);
+
+void runtimeCompoundBindings() {
+    using Items = std::pmr::vector<std::uint16_t>;
+    auto asset_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"RuntimeItems", "Runtime Items"}, &COther::staticClassInfo());
+    definition_ptr->addRuntimeProperty({"items", "Items"},
+        sequence_type<std::uint16_t, std::pmr::polymorphic_allocator<std::uint16_t>>(
+            integer_type<std::uint16_t>(0, 100)));
+    const auto& cls = asset_ptr->addClass(std::move(definition_ptr), [](const CClassInfo& info) {
+        return std::make_unique<CRuntimeDefined<COther>>(info);
+    });
+    auto codec = record_sequence<Items>(counted_collection(varuint_index()),
+        record_integer<std::uint16_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    CReflectedRecordLayout builder(cls);
+    builder.value("items", codec).value("m_x", coordinate_codec());
+    auto source_ptr = cls.create();
+    auto target_ptr = cls.create();
+    cls.property("items").set(*source_ptr, Items{3, 4});
+    cls.property("m_x").set(*source_ptr, std::int32_t(8));
+    CContext context;
+    context.m_pAssetContext = asset_ptr;
+    const std::string golden("\x02\x03\x04\x00\x08", 5);
+    check(builder.encodeObject(*source_ptr, context) == golden);
+    std::istringstream input(golden);
+    builder.readObject(input, golden.size(), *target_ptr, context);
+    const auto& items = cls.property("items").get<Items>(*target_ptr);
+    check(items == Items{3, 4} && items.get_allocator().resource() == memory::resource());
+    auto invalid = golden;
+    invalid[2] = 101;
+    std::istringstream invalid_input(invalid);
+    rejects([&] { builder.readObject(invalid_input, invalid.size(), *target_ptr, context); });
+    check(items == Items{3, 4} && cls.property("m_x").get<std::int32_t>(*target_ptr) == 8);
+
+    // Native storage equality alone is not permission to bypass the semantic
+    // element descriptor of a collection.
+    auto opaque_ptr = std::make_unique<CRuntimeDefinedClass>(
+        CName{"OpaqueItems", "Opaque Items"}, &COther::staticClassInfo());
+    opaque_ptr->addRuntimeProperty({"items", "Items"}, value_type<Items>());
+    const auto& opaque = asset_ptr->addClass(std::move(opaque_ptr), [](const CClassInfo& info) {
+        return std::make_unique<CRuntimeDefined<COther>>(info);
+    });
+    CReflectedRecordLayout unsupported(opaque);
+    rejects([&] { unsupported.value("items", codec); });
+}
 } // namespace
 int main() {
     try {
         direct();
         dispatch();
         runtimeBindings();
+        compoundBindings();
+        runtimeCompoundBindings();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

@@ -176,6 +176,12 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_reflected_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/reflected_record_layout.cpp"
     "lo6rs/serialization/record_layout.hpp" "" "")
+  lo6rs_header_probe(lo6rs_reflected_record_layout_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/record_binding.cpp"
+    "lo6rs/serialization/record_binding.hpp" "" "")
+  lo6rs_header_probe(lo6rs_reflected_record_layout_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_blob.cpp"
+    "lo6rs/stream/record_blob.hpp" "" "")
   lo6rs_header_probe(lo6rs_serialization_modes_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/modes.cpp"
     "lo6rs/serialization/modes.hpp" "" "")
