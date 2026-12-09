@@ -154,7 +154,9 @@ with ranks and structured errors. See the [conversion contract](docs/conversions
 ## Native functions
 
 `CFunction::bind` registers an ordinary free/static function and exposes its
-checked primitive invocation interface. See the [native function contract](docs/native-functions.md).
+checked neutral invocation interface. The [native function guide](docs/native-functions.md)
+explains registration, overload selection, ownership and the lightweight
+prepared-call interface for application adapters.
 
 ## Overload resolution
 

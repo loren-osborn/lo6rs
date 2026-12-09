@@ -92,10 +92,10 @@ See the [parent roadmap](../../../docs/roadmap.md).
 ## Shared quality milestones (2026-12-08)
 
 The [owner-approved parent roadmap](../../../docs/roadmap.md#owner-approved-sequence-2026-12-08)
-now governs scheduling across LO6RS and ILCPL. The immediate feature work is
-LO6RS shared bit/byte reflected execution, application-defined serialization
-types and virtual per-class configuration selection. These are not reasons to
-reopen the ILCPL invocation architecture or make ILCPL depend on LO6RS.
+now governs scheduling across LO6RS and ILCPL. Initial mixed bit/byte reflected
+execution, named modes and root/direct class selection are implemented in LO6RS.
+The active phases review documentation and source cohesion. These are not
+reasons to reopen the native invocation contract or make ILCPL depend on LO6RS.
 
 The owner approved proceeding to documentation and source comprehensibility
 on December 8, without further coverage-tool development. The earlier

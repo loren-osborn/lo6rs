@@ -1,6 +1,6 @@
-# Registered native functions (B6)
+# Registered native functions
 
-`<ilcpl/native_function.hpp>` implements a first end-to-end native call without
+`<ilcpl/native_function.hpp>` provides checked native invocation without
 CObject, CType or any scripting SDK. The application explicitly supplies a
 compile-time function pointer to an ordinary free or static function. The
 library retains the typed call operation and immutable signature metadata;
@@ -26,6 +26,23 @@ int main() {
     return number_ptr && std::get<std::int64_t>(number_ptr->m_storage) == 7 ? 0 : 1;
 }
 ```
+
+## Choosing an invocation interface
+
+| Need | Interface | Responsibility |
+|---|---|---|
+| Inspect an exact C++ signature | `function_signature`, `register_signature` | Describe native types without a callable. |
+| Invoke a registered free or static function | `CFunction::bind`, `invoke` | Convert neutral arguments, validate arity, translate results and errors. |
+| Choose among registered overloads | `resolve_overload`, `invoke_overload` | Rank viable candidates before executing the selected function. |
+| Invoke a member or construct an object | `CMethod`, `CConstructor` | Validate receiver and handle lifetimes as well as arguments. |
+| Execute arguments prepared by an application adapter | `invoke_prepared`, `invoke_prepared_member` | Perform the typed call; the adapter owns validation and error translation. |
+
+The neutral invocation path checks all arguments before entering user code.
+An argument error means the callable was not executed; a native exception or
+invalid return lifetime does **not** guarantee that native side effects were
+undone. These are invocation results, not transactions. See
+[overload selection](overloads.md), [native objects](native-objects.md) and
+[object ownership](object-handles.md) for the relevant contracts.
 
 ## Signature-only metadata
 
@@ -111,7 +128,9 @@ compiled into the test executable.
 
 An application with its own checked argument holders can use
 `invoke_prepared(callable, tuple)` or
-`invoke_prepared_member(member_pointer, receiver, tuple)`. Every holder must
+`invoke_prepared_member(member_pointer, receiver, tuple)` from the independent
+`<ilcpl/prepared_call.hpp>` header. The original `<ilcpl/native_function.hpp>`
+include continues to expose both. Every holder must
 provide `get()` yielding the exact native argument and keep its storage valid
 through the call. The member pointer may be selected at registration time;
 compile-time NTTP binding is not required for this path. These operations
@@ -121,3 +140,37 @@ belong to the adapter. Native exceptions propagate to its boundary. The standard
 native binders also use the prepared-call path. `assess_direct_argument<T>`
 exposes the same direct-value score calculation used by those binders, without
 executing a native method. LO6RS uses these APIs for its application transport.
+
+For example, a holder can borrow a mutable native value, and the invocation
+can return an actual C++ reference without creating a neutral object handle:
+
+```cpp
+#include <ilcpl/prepared_call.hpp>
+#include <tuple>
+
+struct CHolder {
+    int& m_value;
+    int& get() const noexcept { return m_value; }
+};
+
+int main() {
+    int value = 3;
+    auto arguments = std::tuple{CHolder{value}};
+    auto& result = ilcpl::invoke_prepared(
+        [](int& target) -> int& { ++target; return target; }, arguments);
+    return &result == &value && value == 4 ? 0 : 1;
+}
+```
+
+Do not keep a returned reference beyond the lifetime of the underlying
+object. A successful prepared call does not establish a registry ownership
+contract. The adapter must validate all holders before invocation, retain any
+needed owners, and handle errors or exceptions at its own language boundary.
+The [prepared-call regression suite](../tests/prepared_calls.cpp) checks mutable
+and const references, void calls, runtime-selected member pointers and exception
+propagation, including builds without RTTI or exceptions.
+
+The implementation keeps common invocation results, conversion scores, argument
+preparation and ownership-aware result handling in `native_call.hpp`. The
+free-function registration interface remains in `native_function.hpp`. These
+are organizational boundaries; the neutral call semantics have not changed.
