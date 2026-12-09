@@ -13,6 +13,13 @@ ordinary reflected CObject tree of inline value records, so the existing Text,
 configured Binary and other compatible object formats can encode the same
 schema. No schema-specific parser or physical file grammar is introduced.
 
+The [physical profile declaration](physical-profile-guide.md) is a separate
+transport object: it describes encodings and framing rather than class and
+property semantics. Choose a bootstrap format for either declaration before
+reading it. Compiling a physical declaration does not install a runtime class;
+installing a runtime schema does not change the physical plan. The application
+coordinates both through its [asset context](asset-contexts.md).
+
 ## Basic workflow
 
 ```cpp

@@ -13,8 +13,11 @@ constraints. Pointer codecs share the document relationship service while
 document ownership and construction scheduling remain distinct. A custom
 placeholder factory returning null or an incompatible object is rejected
 before publication. See the [implementation map](serialization.md#graph-and-tree-implementation-map).
-For ordinary strict
-loading, start with [serialization](serialization.md).
+For ordinary strict loading, start with [serialization](serialization.md).
+If the historical class layout is already known, prefer an explicitly
+authorized [asset context](asset-contexts.md) or [runtime schema](schema-definitions.md)
+over inferring it from recovered values. Choose the physical representation
+independently; recovery is not a format detector.
 
 ## Contents
 

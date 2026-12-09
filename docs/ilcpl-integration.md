@@ -10,6 +10,24 @@ and delegates native invocation, overload ranking, object and callable
 identities, and numeric call coercion to ILCPL. Existing semantic validation
 and engine-specific value transports remain application adapters. Follow the [ILCPL roadmap](../embedded/ilcpl/docs/roadmap.md).
 
+## Using the native-call layer
+
+Start with the interface that matches the intended operation. These guides
+cover ILCPL independently of the LO6RS reflection or serialization layer.
+
+| Operation | ILCPL guide |
+|---|---|
+| Describe C++ types and signatures | [Type identity](../embedded/ilcpl/docs/type-identity.md), [type catalog](../embedded/ilcpl/docs/type-catalog.md) |
+| Bind and invoke a free or static function | [Native functions](../embedded/ilcpl/docs/native-functions.md) |
+| Select an overload without executing losing candidates | [Overload resolution](../embedded/ilcpl/docs/overloads.md) and [conversions](../embedded/ilcpl/docs/conversions.md) |
+| Expose a native class, methods and constructors | [Native classes](../embedded/ilcpl/docs/native-classes.md) |
+| Retain or borrow an existing native object | [Object handles](../embedded/ilcpl/docs/object-handles.md) |
+| Retain a callable across a language boundary | [Callables](../embedded/ilcpl/docs/callables.md) |
+
+For LO6RS properties, continue to use semantic `CType` descriptors. An ILCPL
+native signature describes which C++ values a function takes; it does not
+describe how a property is serialized or validated as an editable value.
+
 ## Semantic types and construction
 
 CType describes serializable property types rather than native function

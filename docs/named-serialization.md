@@ -154,3 +154,6 @@ bounded payloads may select a different plan explicitly. Automatic nested
 class switching, new-root plan discovery and general mixed bit/byte graph
 integration remain open. See [document operations](serialization.md#choose-a-document-operation)
 and [compatibility environments](asset-contexts.md).
+
+For storing and preparing a data-only physical declaration before selecting a
+plan, see [Preparing and storing physical profiles](physical-profile-guide.md).

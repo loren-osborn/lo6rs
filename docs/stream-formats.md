@@ -1009,6 +1009,9 @@ checking. No untrusted count determines the number of registered components.
 
 ## Portable physical profile declarations
 
+For a complete bootstrap, preparation and exact-byte round trip, start with
+the [physical profile guide](physical-profile-guide.md).
+
 Include `<lo6rs/physical_profiles.hpp>` to describe a physical plan as ordinary
 reflected data. `CPhysicalProfile` and `CPhysicalBinding` are actual CObjects,
 not a second serialization engine. `CPhysicalComponentRegistry::compile`

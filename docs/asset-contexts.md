@@ -10,6 +10,25 @@ asset context to a `CContext` through `m_pAssetContext`. The default, unattached
 This implementation deliberately does not redesign `CType`, change the native
 wire formats, or introduce new ILCPL dependencies.
 
+## Choose the right kind of context or declaration
+
+Historical data often requires both its physical encoding and its historical
+class layout. They are separate inputs to reconstruction.
+
+| Question | Mechanism |
+|---|---|
+| How are bytes, strings, field boundaries and sections encoded? | [Prepared physical profile](physical-profile-guide.md) |
+| Which application operation or class-specific representation is requested? | [Named serialization modes](named-serialization.md) |
+| Which historical class names, field mappings and local class definitions apply? | `CAssetContext` and its authorized compatibility selections |
+| How can an explicitly defined local class layout be stored and installed? | [Portable runtime-class declarations](schema-definitions.md) |
+| What can be retained when a definition is unavailable? | [Unknown recovery](unknown-recovery.md), subject to the selected physical format |
+
+For a new asset source, establish the physical plan from independent format
+evidence, then supply or install the appropriate schema in its asset context.
+A version signifier can help the application select a compatibility mapping,
+but it supplies neither a physical plan nor a missing class definition. Do not
+use permissive loading as an automatic retry for an arbitrary failed read.
+
 ## Three modes and an explicit permission ceiling
 
 | Mode | Class definitions | Compatibility profiles | Discovery |

@@ -34,9 +34,11 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Portable runtime-class declarations](schema-definitions.md) | Persist and validate contextual class/property/type declarations using existing serializers |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
+| [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
+| [Preparing and storing physical profiles](physical-profile-guide.md) | Bootstrap declarations, typed component parameters, validated plans and an exact-byte example |
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |
 | [Unknown recovery](unknown-recovery.md) | Read-scoped graph/tree/direct-object shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
 | [Runtime-owned values](runtime-values.md) | Independent native value lifetime, alignment, validation, copy/assignment and allocation contract |
