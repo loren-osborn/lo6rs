@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/binary/scalar_description.hpp>
+#include <lo6rs/binary/class_metadata_codec.hpp>
 #include <lo6rs/binary/recovery.hpp>
 #include <lo6rs/binary/io.hpp>
 #include <lo6rs/binary/schema_fingerprints.hpp>
@@ -48,54 +49,8 @@ class CClassDictionary {
     std::string readString(std::istream& in, const CContext& c, BinaryStringRole role) {
         return m_values.readString(in, c, role);
     }
-    const CStreamIndexCodec& metadataIndex() const noexcept {
-        return m_configuration.m_pClassIndexComponent ? *m_configuration.m_pClassIndexComponent
-                                                      : m_index;
-    }
-    void writeMetadataString(std::ostream& out, std::string_view value, const CContext& c,
-                             BinaryStringRole role) {
-        if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
-            if (value.size() > c.m_maxString)
-                throw CError("class dictionary string limit exceeded");
-            codec_ptr->write(out, value, c, {});
-        } else
-            writeString(out, value, c, role);
-    }
-    std::string readMetadataString(std::istream& in, const CContext& c, BinaryStringRole role) {
-        if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
-            auto result = codec_ptr->read(in, c, {});
-            if (!in || result.size() > c.m_maxString)
-                throw CError("class dictionary string limit exceeded");
-            return result;
-        }
-        return readString(in, c, role);
-    }
-    void shapeWrite(std::ostream& out, const CBinaryTypeLayout& t, const CContext& c,
-                    std::size_t depth) {
-        if (!depth || t.m_tag.empty() || t.m_settings.size() > c.m_maxCollection ||
-            t.m_children.size() > c.m_maxCollection)
-            throw CError("invalid binary type description");
-        writeMetadataString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
-        metadataIndex().write(out, t.m_settings.size());
-        for (auto& setting : t.m_settings)
-            writeMetadataString(out, setting, c, BinaryStringRole::SCHEMA);
-        metadataIndex().write(out, t.m_children.size());
-        for (auto& child : t.m_children)
-            shapeWrite(out, child, c, depth - 1);
-    }
-    CBinaryTypeLayout shapeRead(std::istream& in, const CContext& c, std::size_t depth) {
-        if (!depth)
-            throw CError("binary type description depth exceeded");
-        CBinaryTypeLayout t{readMetadataString(in, c, BinaryStringRole::SCHEMA), {}, {}};
-        if (t.m_tag.empty())
-            throw CError("empty binary type tag");
-        auto n = read_dictionary_count(in, metadataIndex(), c);
-        for (std::size_t i = 0; i < n; ++i)
-            t.m_settings.push_back(readMetadataString(in, c, BinaryStringRole::SCHEMA));
-        n = read_dictionary_count(in, metadataIndex(), c);
-        for (std::size_t i = 0; i < n; ++i)
-            t.m_children.push_back(shapeRead(in, c, depth - 1));
-        return t;
+    CClassMetadataCodec classMetadata() const noexcept {
+        return {m_configuration, m_index, m_values};
     }
     memory::Vector<CBinaryPropertyLayout> ownFields(const CClassInfo& cls, const CContext& c) {
         auto selected = detail::fields(cls, c);
@@ -185,12 +140,13 @@ class CClassDictionary {
         }
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
-        writeMetadataString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
-        metadataIndex().write(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
-        metadataIndex().write(m_classOut, entry.m_properties.size());
+        const auto metadata = classMetadata();
+        metadata.writeString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
+        metadata.index().write(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
+        metadata.index().write(m_classOut, entry.m_properties.size());
         for (auto& p : entry.m_properties) {
-            writeMetadataString(m_classOut, p.m_name, c, BinaryStringRole::SCHEMA);
-            shapeWrite(m_classOut, p.m_type, c, c.m_maxDepth);
+            metadata.writeString(m_classOut, p.m_name, c, BinaryStringRole::SCHEMA);
+            metadata.writeType(m_classOut, p.m_type, c, c.m_maxDepth);
         }
         if (!m_classOut)
             throw CError("binary class dictionary byte limit exceeded");
@@ -421,14 +377,15 @@ public:
         return &i->second;
     }
     std::string encodeClasses(const CContext& c) {
+        const auto metadata = classMetadata();
         std::stringbuf buffer;
         auto remaining = c.m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
-            metadataIndex().write(out, m_externalEvidence.size());
+            metadata.index().write(out, m_externalEvidence.size());
             for (const auto& [name, evidence] : m_externalEvidence) {
-                writeMetadataString(out, name, c, BinaryStringRole::CLASS_NAME);
+                metadata.writeString(out, name, c, BinaryStringRole::CLASS_NAME);
                 write_digest_record(out, evidence, c);
             }
             if (!out)
@@ -436,19 +393,19 @@ public:
             return std::move(buffer).str();
         }
         if (!m_configuration.m_externalClasses) {
-            metadataIndex().write(out, m_classes.size());
+            metadata.index().write(out, m_classes.size());
             detail::literal(out, std::move(m_classBuffer).str());
         }
         auto schema_ptr = dynamic_property_schema();
         auto types = schema_ptr ? schema_ptr->types() : std::span<const CDynamicPropertyType>{};
         if (types.size() > c.m_maxCollection)
             throw CError("binary dynamic type count exceeded");
-        metadataIndex().write(out, types.size());
+        metadata.index().write(out, types.size());
         memory::Vector<CBinaryPropertyLayout> vocabulary;
         for (auto& t : types) {
-            writeMetadataString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
+            metadata.writeString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
             auto type = describe(*t.m_pType, m_configuration, c, c.m_maxDepth);
-            shapeWrite(out, type, c, c.m_maxDepth);
+            metadata.writeType(out, type, c, c.m_maxDepth);
             if (m_configuration.m_pDynamicVocabularyDigest)
                 vocabulary.push_back({std::string(t.m_tag), std::move(type)});
         }
@@ -471,12 +428,13 @@ public:
         return std::move(buffer).str();
     }
     void decodeClasses(std::string_view bytes, const CContext& c, bool dynamic_enabled_bool) {
+        const auto metadata = classMetadata();
         std::istringstream in{std::string(bytes)};
         const auto n =
-            m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, metadataIndex(), c);
+            m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, metadata.index(), c);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             for (std::size_t i = 0; i < n; ++i) {
-                auto name = readMetadataString(in, c, BinaryStringRole::CLASS_NAME);
+                auto name = metadata.readString(in, c, BinaryStringRole::CLASS_NAME);
                 if (name.empty() || m_externalEvidence.contains(name))
                     throw CError("empty or duplicate external class evidence identity");
                 m_externalEvidence.emplace(
@@ -489,32 +447,33 @@ public:
         if (m_configuration.m_externalClasses)
             installExternalClasses(c, dynamic_enabled_bool);
         for (std::size_t i = 0; i < n; ++i) {
-            auto name = readMetadataString(in, c, BinaryStringRole::CLASS_NAME);
-            auto parent = metadataIndex().read(in);
+            auto name = metadata.readString(in, c, BinaryStringRole::CLASS_NAME);
+            auto parent = metadata.index().read(in);
             if (name.empty() || parent > i)
                 throw CError("invalid binary class definition");
             (void)m_classIds.append(name, c.m_maxCollection);
             CBinaryClassLayout cls{std::move(name),
                                    parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
                                    {}};
-            auto size = read_dictionary_count(in, metadataIndex(), c);
+            auto size = read_dictionary_count(in, metadata.index(), c);
             for (std::size_t j = 0; j < size; ++j) {
-                auto field = readMetadataString(in, c, BinaryStringRole::SCHEMA);
+                auto field = metadata.readString(in, c, BinaryStringRole::SCHEMA);
                 if (field.empty() || (dynamic_enabled_bool && field == DYNAMIC_SECTION_NAME))
                     throw CError("invalid binary field name");
-                cls.m_properties.push_back({std::move(field), shapeRead(in, c, c.m_maxDepth)});
+                cls.m_properties.push_back(
+                    {std::move(field), metadata.readType(in, c, c.m_maxDepth)});
             }
             m_classes.push_back(std::move(cls));
             memory::Vector<const CBinaryPropertyLayout*> flattened;
             flatten(i, flattened, c, c.m_maxDepth);
         }
-        auto types = read_dictionary_count(in, metadataIndex(), c);
+        auto types = read_dictionary_count(in, metadata.index(), c);
         memory::UnorderedSet<std::string> tags;
         for (std::size_t i = 0; i < types; ++i) {
-            auto tag = readMetadataString(in, c, BinaryStringRole::SCHEMA);
+            auto tag = metadata.readString(in, c, BinaryStringRole::SCHEMA);
             if (tag.empty() || !tags.insert(tag).second)
                 throw CError("invalid binary dynamic type tag");
-            m_dynamicTypes.push_back({std::move(tag), shapeRead(in, c, c.m_maxDepth)});
+            m_dynamicTypes.push_back({std::move(tag), metadata.readType(in, c, c.m_maxDepth)});
         }
         if (!dynamic_enabled_bool && !m_dynamicTypes.empty())
             throw CError("unexpected binary dynamic vocabulary");

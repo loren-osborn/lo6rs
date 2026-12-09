@@ -129,7 +129,8 @@ mechanism, start with its owning header in `include/lo6rs/binary/`:
 | `configuration.hpp`, `plan.hpp` | Profile settings, validation, component binding and section dependency order |
 | `type_description.hpp` | Map native reflected types to semantic wire descriptions |
 | `string_dictionary.hpp` | Encounter-ordered string pool and offset directory |
-| `class_dictionary.hpp` | Class IDs, recursive schema encoding and native field reconciliation |
+| `class_metadata_codec.hpp` | Physical class metadata strings, counts and recursive type shapes; borrows the configured value session without class registration |
+| `class_dictionary.hpp` | Class IDs, schema evidence, native field reconciliation and class section orchestration |
 | `recovery.hpp` | Retained dictionary evidence and replay eligibility |
 | `session.hpp` | One document's dictionary and codec services, opaque evidence capture/replay |
 | `document_transport.hpp` | Reflection-independent header validation and bounded section assembly/reading |
@@ -139,8 +140,10 @@ mechanism, start with its owning header in `include/lo6rs/binary/`:
 A compiled format owns immutable components. A document session owns its
 string pool, class dictionary and custom section states; these borrow the
 compiled components for the duration of one synchronous operation. The class
-dictionary uses the same value session as the object body, so schema strings
-and application strings still share a pool. The type description is semantic
+dictionary normally uses the same value session as the object body, so schema
+strings and application strings share a pool when the selected string codec
+uses one. Dedicated class metadata string/index components, when configured,
+encode those records independently of the object string pool. The type description is semantic
 wire evidence, not a reconstructed native type or a native factory.
 
 Profile-aware class-name lookup is shared with graph and tree reconstruction

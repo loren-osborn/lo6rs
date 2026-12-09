@@ -30,6 +30,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/wire_reconciliation_dictionaries.cpp"
     "lo6rs/stream/wire_reconciliation_dictionaries.hpp" "" "")
+  lo6rs_header_probe(lo6rs_binary_schema_validation_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/class_metadata_codec.cpp"
+    "lo6rs/binary/class_metadata_codec.hpp" ""
+    "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
   lo6rs_test(lo6rs_resource_mapping_validation_tests tests/resource_mapping_validation.cpp)
   target_sources(lo6rs_resource_mapping_validation_tests PRIVATE tests/configured_binary/fixture.cpp)
   lo6rs_header_probe(lo6rs_resource_mapping_validation_tests
