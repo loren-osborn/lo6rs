@@ -38,7 +38,8 @@ void graph_and_schema() {
     reordered.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
         return evidence.m_className == "Entry";
     };
-    auto reordered_graph = load_graph(f, bytes, reordered);
+    LO6RS_TEST_THROWS(load_graph(f, bytes, reordered));
+    auto reordered_graph = load_graph(f, graph_bytes(f, a, reordered), reordered);
     check_graph(reordered_graph, a, b);
     auto exact_config = CBinaryConfiguration::dictionary();
     exact_config.m_evolution = BinarySchemaEvolution::EXACT;
@@ -60,7 +61,8 @@ void graph_and_schema() {
     old.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     LO6RS_TEST_THROWS(load_graph(f, bytes, old)); // this omitted-field profile is not recoverable
     old.m_unknownFields = UnknownFieldPolicy::IGNORE;
-    auto ignored = load_graph(f, bytes, old);
+    LO6RS_TEST_THROWS(load_graph(f, bytes, old));
+    auto ignored = load_graph(f, old_bytes, old);
     LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(ignored.root()).m_words == CEntry{}.m_words);
     CContext wrong;
     wrong.select(CEntry::staticClassInfo(), "wrong");
@@ -96,7 +98,8 @@ void independent_field_boundaries() {
     old.select(CEntry::staticClassInfo(), "old");
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
     old.m_unknownFields = UnknownFieldPolicy::IGNORE;
-    g = load_graph(f, bytes, old);
+    LO6RS_TEST_THROWS(load_graph(f, bytes, old));
+    g = load_graph(f, graph_bytes(f, a, old), old);
     auto& restored = dynamic_cast<CEntry&>(g.root());
     LO6RS_TEST_CHECK(restored.m_words == CEntry{}.m_words && restored.m_name == a.m_name &&
                      restored.m_pNext->m_pNext == &restored);

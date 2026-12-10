@@ -129,12 +129,22 @@ template <class Hook, class Reflected> void reflected_body(Hook&& hook, Reflecte
     checked_continuation(std::forward<Hook>(hook), std::forward<Reflected>(reflected));
 }
 
+/// The effective description is composed base-to-derived. A selected shim
+/// is authoritative; permissive recovery must not substitute a native body.
+inline bool has_selected_profile(const CClassInfo& cls, const CContext& c) {
+    for (auto cls_ptr = &cls; cls_ptr; cls_ptr = cls_ptr->parent())
+        if (c.selectedProfile(*cls_ptr))
+            return true;
+    return false;
+}
+
 /// A selected native property or custom migration field; descriptors outlive the operation.
 struct CBoundField {
     const CProperty* m_pProperty;
     const CSerializedField* m_pAdapter;
     std::string_view m_name;
     const CCompatibilityProfile* m_pTranslationProfile = nullptr;
+    const CCompatibilityProfile* m_pProfile = nullptr;
 
     const CType& type() const {
         return m_pAdapter ? *m_pAdapter->m_pType : m_pProperty->fieldType();
@@ -146,9 +156,11 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
         for (auto& f : profile_ptr->m_fields) {
             if (f.m_customWrite)
                 result.push_back(
-                    {nullptr, &f, f.m_human, profile_ptr->m_pTranslation ? profile_ptr : nullptr});
+                    {nullptr, &f, f.m_human, profile_ptr->m_pTranslation ? profile_ptr : nullptr,
+                     profile_ptr});
             else
-                result.push_back({&cls.property(f.m_property), nullptr, f.m_human});
+                result.push_back({&cls.property(f.m_property), nullptr, f.m_human, nullptr,
+                                  profile_ptr});
         }
     } else
         for (auto& p : cls.ownProperties())

@@ -49,6 +49,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     }
     if (c.m_observeObjectLayout)
         c.m_observeObjectLayout(o, c);
+    const bool shim_bool = detail::has_selected_profile(o.classInfo(), c);
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
@@ -90,11 +91,14 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     auto unknown_class =
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
     auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
+    if (shim_bool && unknown_class)
+        throw CError("selected class profile cannot reconstruct an unknown class");
     if (!f.m_pNextField && (fields.size() > c.m_maxCollection ||
                             (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
         throw CError("object field limit exceeded");
     auto field_policy = [&] {
-        return unknown_class ? UnknownFieldPolicy::PRESERVE : c.unknownFields();
+        return shim_bool ? UnknownFieldPolicy::REJECT
+                         : unknown_class ? UnknownFieldPolicy::PRESERVE : c.unknownFields();
     };
     if (unknown_class && !f.m_pNextField)
         throw CError("unknown object requires a named-field format");
@@ -154,7 +158,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                   [&](auto& field) { return field.m_name == *key_ptr; });
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
-                if (asset_override_field(*i, f, c, o.classInfo())) {
+                if (!shim_bool && asset_override_field(*i, f, c, o.classInfo())) {
                     auto raw = f.m_pReadGeneric(s, c);
                     auto probe = value_probe_context(c);
                     std::optional<memory::any> native;
@@ -214,7 +218,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 f.m_pFieldEndRead(s);
         }
         for (std::size_t i = 0; i < fields.size(); ++i)
-            if (!seen[i] && !unknown_class)
+            if (!seen[i] && (!unknown_class || shim_bool))
                 throw CError("missing serialized field: " + std::string(fields[i].m_name));
         if (!unknown.empty() || unknown_class) {
             generic_ptr = std::make_unique<CGenericData>();
@@ -367,6 +371,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         detail::expect(s, detail::text_syntax(c).m_objectClose);
     else
         f.m_pEndRead(s);
+    if (shim_bool && !dynamic.empty())
+        throw CError("selected class profile cannot reconstruct undeclared dynamic properties");
     if (check_end)
         check_end();
     // Parse first, then commit. Generic values are installed only after the

@@ -194,7 +194,7 @@ private:
         requireComplete();
         if (&object.classInfo() != m_pClass || object.definitionObject())
             throw CError("reflected record class mismatch");
-        if (!c.classVisible(*m_pClass) || c.selectedProfile(*m_pClass))
+        if (!c.classVisible(*m_pClass) || detail::has_selected_profile(*m_pClass, c))
             throw CError("reflected record requires its authoritative class without a field profile");
         metadataCoverage().requireSupported(object);
         if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||

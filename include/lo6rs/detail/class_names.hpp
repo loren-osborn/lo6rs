@@ -35,6 +35,21 @@ inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, co
             result_ptr = class_ptr;
         }
     }
+    // A native spelling excluded by the selected profile is not an unknown
+    // class candidate. Otherwise permissive readers can recreate it as a
+    // placeholder even though the application selected a different identity.
+    if (!result_ptr) {
+        const auto excluded = [&](const CClassInfo& cls) {
+            return c.classVisible(cls) && c.selectedProfile(cls) &&
+                   (f.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic) == name;
+        };
+        for (const auto& class_ptr : c.contextualClasses())
+            if (excluded(*class_ptr))
+                throw CError("native class name excluded by selected profile");
+        for (auto class_ptr : class_registry())
+            if (excluded(*class_ptr))
+                throw CError("native class name excluded by selected profile");
+    }
     return result_ptr;
 }
 } // namespace lo6rs::serialization::detail

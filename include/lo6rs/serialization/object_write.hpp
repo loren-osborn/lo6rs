@@ -37,6 +37,11 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         .requireDynamicProperties(o);
     if (c.m_observeObjectLayout)
         c.m_observeObjectLayout(o, c);
+    if (detail::has_selected_profile(o.classInfo(), c) &&
+        (!o.dynamicProperties().empty() ||
+         (o.genericData() && (!o.genericProperties().empty() ||
+                              o.genericData()->m_unknownClassName))))
+        throw CError("selected class profile cannot emit undeclared retained properties");
     auto fields = detail::fields(o.classInfo(), c);
     detail::CTranslationSources translated;
     for (auto& field : fields)

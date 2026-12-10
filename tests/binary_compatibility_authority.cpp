@@ -107,8 +107,7 @@ void schema_authority() {
     historical.m_authorizeBinarySchemaMismatch = denial.m_authorizeBinarySchemaMismatch;
     check(read_tree(format, old_bytes, historical)->m_first == 41 && denials == 1,
           "exact historical profile was treated as a mismatch");
-    // An otherwise compatible reordered schema requires approval, even if a
-    // profile was chosen. An exact format never relaxes its physical contract.
+    // A selected shim is exclusive even when reconciliation is possible.
     CContext reordered;
     reordered.select(source.classInfo(), "reordered");
     rejects([&] { read_tree(format, native_bytes, reordered); });
@@ -117,7 +116,33 @@ void schema_authority() {
                evidence.m_stored[0] == evidence.m_expected[1] &&
                evidence.m_stored[1] == evidence.m_expected[0];
     };
-    check(read_tree(format, native_bytes, reordered)->m_second == 52, "reordering failed");
+    rejects([&] { read_tree(format, native_bytes, reordered); });
+    check(read_tree(format, tree_bytes(format, source, reordered), reordered)->m_second == 52,
+          "selected reordered shim failed");
+    CContext permissive_shim;
+    permissive_shim.m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    permissive_shim.select(source.classInfo(), "older");
+    permissive_shim.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch&) -> bool {
+        throw std::runtime_error("shim mismatch must not offer native fallback");
+    };
+    rejects([&] { read_tree(format, native_bytes, permissive_shim); });
+    check(read_tree(format, old_bytes, permissive_shim)->m_first == 41,
+          "matching shim rejected in permissive mode");
+    CAuthorityRecord target_shim;
+    target_shim.m_first = -1;
+    std::ostringstream native_text;
+    write_object(native_text, source, lo6rs::serialization::format<CText>());
+    std::istringstream native_input(native_text.str());
+    rejects([&] { read_object(native_input, target_shim, lo6rs::serialization::format<CText>(),
+                              permissive_shim); });
+    check(target_shim.m_first == -1, "native-only Text modified shim destination");
+    CContext ignoring_shim;
+    ignoring_shim.select(source.classInfo(), "older");
+    ignoring_shim.m_unknownFields = UnknownFieldPolicy::IGNORE;
+    std::istringstream ignored_input(native_text.str());
+    rejects([&] { read_object(ignored_input, target_shim, lo6rs::serialization::format<CText>(),
+                              ignoring_shim); });
     auto configuration = CBinaryConfiguration::dictionary();
     configuration.m_evolution = BinarySchemaEvolution::EXACT;
     const CCompiledBinaryFormat exact(configuration);

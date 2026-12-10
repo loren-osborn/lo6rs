@@ -749,11 +749,13 @@ void transitions() {
     rejects([&] { load(object, R"({"Old Health"=42;"Old Label"="old";"Extra"=[;})", options); });
     check(bubble_ptr->mode() == CompatibilityMode::STRICT, "failed read changed mode");
     check(bubble_ptr->observations().empty(), "failed read published discoveries");
-    load(object, R"({"Old Health"=42;"Old Label"="old";"Extra"=9;})", options);
+    rejects([&] { load(object, R"({"Old Health"=42;"Old Label"="old";"Extra"=9;})", options); });
+    check(bubble_ptr->mode() == CompatibilityMode::STRICT && bubble_ptr->observations().empty(),
+          "shim mismatch committed mode or observations");
+    load(object, R"({"Old Health"=42;"Old Label"="old";})", options);
     check(bubble_ptr->mode() == CompatibilityMode::PERMISSIVE, "transition not committed");
-    check(!bubble_ptr->observations().empty(), "discovery not retained");
     options.m_prepareAssetRead = {};
-    check(save(object, options).find("Extra") != std::string::npos, "extra field lost");
+    check(save(object, options).find("Extra") == std::string::npos, "shim emitted extra field");
     check(save(object, options).find("Old Health") != std::string::npos, "profile not committed");
 }
 } // namespace

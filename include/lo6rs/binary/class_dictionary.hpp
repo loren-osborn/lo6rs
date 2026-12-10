@@ -328,10 +328,20 @@ public:
         for (const auto& field : native)
             expected.push_back({std::string(field.m_name),
                                 describe(field.type(), m_configuration, c, c.m_maxDepth)});
+        // Selected shims are definitions, not reconciliation candidates. Check
+        // the complete named physical schema before considering any recovery.
+        if (detail::has_selected_profile(cls, c) &&
+            (stored.size() != expected.size() ||
+             !std::equal(stored.begin(), stored.end(), expected.begin(),
+                         [](const auto* stored_ptr, const auto& field) {
+                             return *stored_ptr == field;
+                         })))
+            throw CError("selected binary class profile mismatch: " + name);
         bool type_mismatch_bool = false;
         RecoveryPlan recovery_plan;
         const bool typed_recovery_bool =
-            recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
+            recovery_ptr && !detail::has_selected_profile(cls, c) &&
+            (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
                                   [&](auto& field) { return field.m_name == ptr->m_name; });
