@@ -332,11 +332,12 @@ public:
                         recovery_plan.emplace(ptr->m_name,
                                               CBinaryRecoveredField{{std::move(type_ptr)}, true});
             } else {
-                auto& type = i->m_pAdapter ? *i->m_pAdapter->m_pType : i->m_pProperty->type();
+                auto& type = i->type();
                 const auto native_layout = describe(type, m_configuration, c, c.m_maxDepth);
                 const bool different_bool = ptr->m_type != native_layout;
                 CBinaryRecoveredField recovery{{}, different_bool};
-                if (typed_recovery_bool && i->m_pProperty && !i->m_pAdapter) {
+                if (typed_recovery_bool && i->m_pProperty && !i->m_pAdapter &&
+                    !i->m_pProperty->hasFieldType()) {
                     // A compound value is not inferred from the schema alone.
                     // Only consumer-approved descriptors with this exact
                     // physical layout may be tried against its bounded payload.

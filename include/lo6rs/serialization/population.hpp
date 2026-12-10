@@ -76,7 +76,7 @@ class CUnknownPopulationBuilder {
                                        std::find(data_ptr->m_order.begin(), data_ptr->m_order.end(),
                                                  field.m_name) == data_ptr->m_order.end()))
                 continue;
-            auto& type = field.m_pProperty->type();
+            auto& type = field.type();
             if (containsInline(type, depth))
                 collectValue(type, field.m_pProperty->address(object), c, depth, nodes, seen);
         }

@@ -137,7 +137,7 @@ struct CBoundField {
     const CCompatibilityProfile* m_pTranslationProfile = nullptr;
 
     const CType& type() const {
-        return m_pAdapter ? *m_pAdapter->m_pType : m_pProperty->type();
+        return m_pAdapter ? *m_pAdapter->m_pType : m_pProperty->fieldType();
     }
 };
 inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext& c) {

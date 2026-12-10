@@ -23,9 +23,11 @@ inline bool asset_scalar_type(const CType& type) {
 }
 
 // A compound native field is probed only with explicit consumer opt-in.
+// Independent physical bindings are not semantic recovery candidates.
 inline bool asset_override_field(const CBoundField& field, const CFormat& f, const CContext& c,
                                  const CClassInfo& cls) {
-    if (!asset_text_recovery(f, c) || !field.m_pProperty || field.m_pAdapter)
+    if (!asset_text_recovery(f, c) || !field.m_pProperty || field.m_pAdapter ||
+        field.m_pProperty->hasFieldType())
         return false;
     return asset_scalar_type(field.type()) ||
            !c.propertyOverrideTypes(cls, *field.m_pProperty).empty();

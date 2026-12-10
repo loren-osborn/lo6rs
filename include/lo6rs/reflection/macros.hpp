@@ -60,6 +60,9 @@ public:                                                                         
 /// The callback takes a const reference to the native value and throws on rejection.
 #define LO6RS_PROPERTY_CONSTRAINT(MEMBER, ...)                                                     \
     builder_ptr->addPropertyConstraint<decltype(Lo6rsSelf::MEMBER)>(#MEMBER, (__VA_ARGS__))
+/// Bind an ordinary reflected field's physical codec without changing its semantic type.
+#define LO6RS_PROPERTY_FIELD_TYPE(MEMBER, ...)                                                    \
+    builder_ptr->setPropertyFieldType(#MEMBER, (__VA_ARGS__))
 /// Register a native method with its result descriptor and optional named parameters.
 /// Use LO6RS_METHOD_NAMED to disambiguate an overloaded native method pointer.
 #define LO6RS_METHOD(MEMBER, HUMAN, ...)                                                           \

@@ -177,9 +177,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                              ? translated.source(*field.m_pTranslationProfile)
                                              : o;
                     field.m_pAdapter->m_customWrite(target, source, f, field_options);
-                } else
-                    field.m_pProperty->type().write(target, field.m_pProperty->address(o), f,
-                                                    field_options);
+                } else {
+                    auto* property_ptr = field.m_pProperty;
+                    if (property_ptr->hasFieldType())
+                        property_ptr->type().validate(property_ptr->address(o));
+                    field.type().write(target, property_ptr->address(o), f, field_options);
+                }
             };
             if (f.m_pFieldPayloadWrite)
                 detail::reflected_body(

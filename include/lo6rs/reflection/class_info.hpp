@@ -493,6 +493,22 @@ public:
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
+    /// Select a same-native-storage codec for the ordinary reflected field.
+    /// Renaming profiles retain this binding; custom adapters override it.
+    /// The descriptor's physical validation and replacement guards still apply.
+    void setPropertyFieldType(std::string_view name, TypePtr type_ptr) {
+        requireUnpublished();
+        for (auto& property : m_properties) {
+            if (property.name().m_programmatic != name)
+                continue;
+            if (!type_ptr || property.isRuntime() || property.readOnly() || property.m_setter ||
+                property.hasFieldType() || type_ptr->nativeType() != property.type().nativeType())
+                throw std::invalid_argument("invalid native property field type");
+            property.m_pFieldType = std::move(type_ptr);
+            return;
+        }
+        throw std::out_of_range("no own property for field type");
+    }
     /// Attach one read-only, deterministic validation callback to an own native
     /// property before publication. Throw on rejection. This changes neither
     /// the reusable CType nor its physical schema or semantic default.

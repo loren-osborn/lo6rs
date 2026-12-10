@@ -80,6 +80,32 @@ LO6RS_PROFILE("legacy", "Historical coordinates",
                {"m_numbers", "Numbers"}});
 LO6RS_END_CLASS()
 
+// Ordinary native reflection with an independently selected historical field codec.
+struct CBoundGeometry : CObject {
+    int m_marker = 2;
+    Point m_point{1, 2};
+    LO6RS_DECLARE_CLASS(CBoundGeometry, CObject);
+};
+LO6RS_BEGIN_CLASS(CBoundGeometry, "Bound geometry")
+LO6RS_PROPERTY(m_marker, "Marker", integer_type<int>(0, 10));
+LO6RS_PROPERTY_FIELD_TYPE(m_marker, integer_type<int>());
+LO6RS_PROPERTY(m_point, "Point", object_type<Point>());
+LO6RS_PROPERTY_CONSTRAINT(m_point, [](const Point& point) { require_point(point, 63); });
+LO6RS_PROPERTY_FIELD_TYPE(m_point, legacy_point_type(integer_type<std::int32_t>(0, 100)));
+LO6RS_PROFILE("renamed", "Renamed field", {{"m_marker", "Old marker"}, {"m_point", "Old point"}});
+LO6RS_END_CLASS()
+
+struct COldBoundGeometry : CObject {
+    int m_marker = 2;
+    Point m_point{1, 2};
+    LO6RS_DECLARE_CLASS(COldBoundGeometry, CObject);
+};
+LO6RS_BEGIN_CLASS(COldBoundGeometry, "Old bound geometry")
+LO6RS_PROPERTY(m_marker, "Marker", integer_type<int>());
+LO6RS_PROPERTY(m_point, "Point", legacy_point_type(integer_type<std::int32_t>(0, 100)));
+LO6RS_PROFILE("renamed", "Renamed field", {{"m_marker", "Old marker"}, {"m_point", "Old point"}});
+LO6RS_END_CLASS()
+
 struct CConstrainedRecord : CObject {
     int m_marker = 1, m_limit = 2;
     LO6RS_DECLARE_CLASS(CConstrainedRecord, CObject);
@@ -223,6 +249,72 @@ void serialization_contract() {
     rejects([&] { (void)plan_ptr->encodeObject(value, options); });
 }
 
+void default_field_binding() {
+    CBoundGeometry value;
+    COldBoundGeometry source;
+    const auto& property = value.classInfo().property("m_point");
+    check(property.typeDescriptor() == object_type<Point>(),
+          "field binding changed semantic identity");
+    check(property.hasFieldType() && property.fieldType().kind() == TypeKind::ARRAY,
+          "missing physical field binding");
+    for (const auto* format_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
+        for (bool renamed : {false, true}) {
+            CContext options, old_options;
+            if (renamed) {
+                options.select(value.classInfo(), "renamed");
+                old_options.select(source.classInfo(), "renamed");
+            }
+            std::ostringstream actual, expected;
+            write_object(actual, value, *format_ptr, options);
+            write_object(expected, source, *format_ptr, old_options);
+            check(actual.str() == expected.str(), "field binding changed historical bytes");
+            CBoundGeometry restored;
+            restored.m_point = Point(-1, -1);
+            std::istringstream good(actual.str());
+            read_object(good, restored, *format_ptr, options);
+            check(restored.m_point == value.m_point, "field binding did not reconstruct value");
+            source.m_marker = 9;
+            source.m_point = Point(64, 0);
+            std::ostringstream invalid;
+            write_object(invalid, source, *format_ptr, old_options);
+            std::istringstream bad(invalid.str());
+            rejects([&] { read_object(bad, restored, *format_ptr, options); });
+            check(restored.m_marker == 2 && restored.m_point == value.m_point,
+                  "field binding bypassed validation or rollback");
+            source.m_marker = 2;
+            source.m_point = Point(1, 2);
+        }
+    }
+    for (const auto& configuration :
+         {CDocumentConfiguration::text(), CDocumentConfiguration::packed(),
+          CDocumentConfiguration::wire(), CDocumentConfiguration::binary()}) {
+        CCompiledDocumentFormat plan(configuration);
+        auto bytes = plan.encodeObject(value);
+        CBoundGeometry restored;
+        std::istringstream in(bytes);
+        plan.readObject(in, bytes.size(), restored);
+        check(restored.m_point == value.m_point && plan.encodeObject(restored) == bytes,
+              "configured physical field round trip failed");
+    }
+    value.m_marker = 11;
+    rejects([&] {
+        std::ostringstream out;
+        write_object(out, value, format<CText>());
+    });
+    value.m_marker = 2;
+    value.m_point.addDynamicProperty("Label", "string", std::string("keep"));
+    rejects([&] {
+        std::ostringstream out;
+        write_object(out, value, format<CText>());
+    });
+    std::ostringstream clean;
+    write_object(clean, source, format<CText>());
+    std::istringstream replacement(clean.str());
+    rejects([&] { read_object(replacement, value, format<CText>()); });
+    check(value.m_point.dynamicProperty("Label").m_value.get<std::string>() == "keep",
+          "physical replacement discarded metadata");
+}
+
 template <class F> void structural_record() {
     auto layout = [](const CClassInfo& cls) {
         CReflectedRecordLayout result(cls);
@@ -260,6 +352,11 @@ void registration_errors() {
     rejects([&] { builder.addPropertyConstraint<double>("limit", [](const double&) {}); });
     rejects([&] { builder.addPropertyConstraint<int>("limit", {}); });
     builder.addPropertyConstraint<int>("limit", require_limit);
+    rejects([&] { builder.setPropertyFieldType("missing", integer_type<int>()); });
+    rejects([&] { builder.setPropertyFieldType("limit", float_type<double>()); });
+    rejects([&] { builder.setPropertyFieldType("limit", TypePtr{}); });
+    builder.setPropertyFieldType("limit", integer_type<int>());
+    rejects([&] { builder.setPropertyFieldType("limit", integer_type<int>()); });
     rejects([&] { builder.addPropertyConstraint<int>("limit", require_limit); });
     builder.addManagedProperty({"managed", "Managed"}, &CConstrainedGeometry::m_limit,
                                value_type<int>(),
@@ -277,6 +374,7 @@ int main() {
     try {
         assignment_and_editing();
         serialization_contract();
+        default_field_binding();
         structural_record<CText>();
         structural_record<CBinary>();
         structural_record<CWire>();

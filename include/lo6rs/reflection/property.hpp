@@ -29,6 +29,7 @@ class CProperty : public CObject {
     MetadataValues m_metadata;
     CName m_name;
     TypePtr m_pType;
+    TypePtr m_pFieldType;
     PropertyPresentation m_presentation;
     std::function<void*(CObject&)> m_mutable;
     std::function<const void*(const CObject&)> m_constAddress;
@@ -163,6 +164,14 @@ public:
     }
     const CType& type() const noexcept {
         return *m_pType;
+    }
+    /// The default reflected-field codec, independent of semantic reflection.
+    /// Explicit structural layouts and custom profile adapters select their own codecs.
+    const CType& fieldType() const noexcept {
+        return m_pFieldType ? *m_pFieldType : *m_pType;
+    }
+    bool hasFieldType() const noexcept {
+        return bool(m_pFieldType);
     }
     bool isRuntime() const noexcept {
         return m_bRuntime;

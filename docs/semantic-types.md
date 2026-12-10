@@ -525,6 +525,33 @@ for nested editor paths or support runtime declarations or managed setters.
 Historical codecs retain their independent wire constraints. The existing ALife
 transitional geometry descriptors are not removed by this API.
 
+### Independent reflected-field representation
+
+A native property may use an independent physical descriptor with exactly the
+same native storage type. For example, a reflected point can keep historical
+array bytes without presenting the array as its semantic CType:
+
+```cpp
+LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());
+LO6RS_PROPERTY_FIELD_TYPE(m_cell, legacy_point_type(integer_type<int>(0, 63)));
+```
+
+Register once after the property and before class publication, or call
+`CClassInfo::setPropertyFieldType(name, descriptor)` with its programmatic
+name. Null, mismatched, inherited, runtime, read-only and managed bindings
+are rejected. `CProperty::type()` remains the native semantic descriptor;
+`fieldType()` returns the ordinary physical descriptor (or the semantic one
+if no binding is registered). `hasFieldType()` reports an explicit binding.
+Ordinary reflected object bodies and Binary field dictionaries use that
+physical descriptor, including profiles that merely rename a native field.
+Custom profile adapters and explicitly compiled structural records retain
+independent representations. The native semantic validation and property
+constraint still apply, and both descriptors' replacement guards apply on
+ordinary reflected reads. The selected codec must faithfully represent the
+native storage; legacy codecs reject metadata they cannot retain. Automatic
+permissive field substitution is not supported for an explicitly bound field.
+Bindings are trusted executable-local declarations, not portable schemas.
+
 ## Geometry and owned C strings
 
 `CPoint2<T>` and `point_type<T>(component)` expose two real native components
