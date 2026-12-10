@@ -131,7 +131,7 @@ public:
     /// Opt into ordinary native Text document body selection. Owns an immutable
     /// registry snapshot; the same policy is required on the reader and writer.
     CContext textDocumentContext(unsigned int mode, const CContext& options = {}) const;
-    /// Opt into length-delimited selected embedded bodies in bare Binary or
+    /// Opt into length-delimited selected embedded bodies in eligible Binary or
     /// byte-oriented Wire direct documents. Both peers need the same policy.
     CContext binaryInlineContext(unsigned int mode, const CContext& options = {}) const;
     /// Register a new ID; existing IDs (including reserved ones) reject.
@@ -212,6 +212,7 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
     const CSerializationRegistry m_registry;
     const unsigned int m_mode;
     const CFormat* const m_pGrammar;
+    const bool m_bSchemaDescriptions;
 
     std::shared_ptr<const CReflectedRecordLayout> select(const CObject& object) const {
         auto plan_ptr = m_registry.select(object, m_mode);
@@ -224,6 +225,25 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
         if (layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.classInfo())
             throw CError("selected embedded body requires an exact non-Text record layout");
         return layout_ptr;
+    }
+    static std::optional<CBinaryTypeLayout> describeLayout(
+        const std::shared_ptr<const CReflectedRecordLayout>& layout_ptr) {
+        if (!layout_ptr)
+            return {};
+        auto description = layout_ptr->binaryDescription();
+        if (!description)
+            throw CError("selected embedded record lacks a stable physical Binary description");
+        return description;
+    }
+    void verifySelection(const CObject& object,
+                         const std::shared_ptr<const CReflectedRecordLayout>& layout_ptr,
+                         const CContext& c) const {
+        if (!m_bSchemaDescriptions)
+            return;
+        if (!c.m_pBinaryDocument)
+            throw CError("dictionary embedded selection requires a document session");
+        if (describeLayout(layout_ptr) != c.m_pBinaryDocument->inlineClassDescription(object.classInfo(), c))
+            throw CError("embedded selection differs from the class schema prototype");
     }
     static CContext bodyOptions(const CContext& c) {
         auto child = c;
@@ -241,13 +261,32 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
 
 public:
     CRegisteredBinaryInlineBodies(const CSerializationRegistry& registry, unsigned int mode,
-                                  const CFormat& grammar)
-        : m_registry(registry), m_mode(mode), m_pGrammar(&grammar) {}
+                                  const CFormat& grammar, bool schema_descriptions_bool)
+        : m_registry(registry), m_mode(mode), m_pGrammar(&grammar),
+          m_bSchemaDescriptions(schema_descriptions_bool) {}
     const CFormat& grammar() const noexcept override {
         return *m_pGrammar;
     }
+    bool usesSchemaDescriptions() const noexcept override {
+        return m_bSchemaDescriptions;
+    }
+    std::optional<CBinaryTypeLayout> describeClass(const CClassInfo& cls) const override {
+        if (!m_bSchemaDescriptions)
+            throw CError("embedded class schema unavailable in this context");
+        if (const auto override_ptr = m_registry.lookupClassOverride(m_mode, cls)) {
+            if (override_ptr == m_registry.lookup(m_mode))
+                return {};
+            if (!override_ptr->directOnly())
+                throw CError("selected document profile cannot replace an embedded binary body");
+            return describeLayout(override_ptr->inlineLayout());
+        }
+        if (!cls.constructible())
+            throw CError("dictionary embedded selection requires a class prototype or exact override");
+        return describeLayout(select(*cls.create()));
+    }
     bool write(std::ostream& out, const CObject& object, const CContext& c) const override {
         const auto layout_ptr = select(object);
+        verifySelection(object, layout_ptr, c);
         if (!layout_ptr)
             return false;
         const auto bytes = layout_ptr->encodeObject(object, bodyOptions(c));
@@ -260,6 +299,7 @@ public:
     }
     bool read(std::istream& in, CObject& object, const CContext& c) const override {
         const auto layout_ptr = select(object);
+        verifySelection(object, layout_ptr, c);
         if (!layout_ptr)
             return false;
         const auto size = m_pGrammar == &format<CBinary>() ? CBinary::sequenceBeginRead(in)
@@ -271,12 +311,14 @@ public:
 } // namespace detail
 inline CContext CSerializationRegistry::binaryInlineContext(unsigned int mode,
                                                              const CContext& options) const {
-    const auto* grammar_ptr = lookup(mode)->binaryInlineGrammar();
+    const auto plan_ptr = lookup(mode);
+    const auto* grammar_ptr = plan_ptr->binaryInlineGrammar();
     if (!grammar_ptr || options.m_pBinaryInlineBodies || options.hasRepresentationServices())
-        throw CError("binary inline selection requires a fresh bare Binary or byte-oriented Wire context");
+        throw CError("binary inline selection requires a fresh eligible Binary or byte-oriented Wire context");
     auto c = options;
     c.m_pBinaryInlineBodies =
-        std::make_shared<const detail::CRegisteredBinaryInlineBodies>(*this, mode, *grammar_ptr);
+        std::make_shared<const detail::CRegisteredBinaryInlineBodies>(
+            *this, mode, *grammar_ptr, plan_ptr->dictionaryInlineBodies());
     detail::require_binary_inline_options(c);
     return c;
 }

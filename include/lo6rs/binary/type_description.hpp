@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/binary/configuration.hpp>
+#include <lo6rs/serialization/binary_inline_dispatch.hpp>
 #include <lo6rs/detail/class_names.hpp>
 #include <lo6rs/lists.hpp>
 #include <lo6rs/cstring.hpp>
@@ -91,8 +92,17 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         throw CError("native pointer requires a consumer binary type description");
     }
     case TypeKind::OBJECT:
-        if (auto class_ptr = t.referencedClass())
+        if (auto class_ptr = t.referencedClass()) {
+            if (c.m_pBinaryInlineBodies && c.m_pBinaryInlineBodies->usesSchemaDescriptions()) {
+                if (!c.m_pBinaryDocument)
+                    throw CError("dictionary embedded schema requires a document session");
+                const auto& description = c.m_pBinaryDocument->inlineClassDescription(*class_ptr, c);
+                if (description)
+                    return {"bounded-record", {class_name(*class_ptr, c), "uint32-le-byte-count"},
+                            {*description}};
+            }
             return {"object", {class_name(*class_ptr, c)}, {}};
+        }
         break;
     case TypeKind::LIST_ITEM:
         if (auto list_ptr = t.targetList(c))

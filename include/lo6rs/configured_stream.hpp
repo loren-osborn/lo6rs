@@ -81,6 +81,10 @@ public:
             return stream_ptr->binaryInlineBodies() ? &format<CWire>() : nullptr;
         return nullptr;
     }
+    bool dictionaryInlineBodies() const noexcept {
+        const auto* binary_ptr = std::get_if<CCompiledBinaryFormat>(&m_plan);
+        return binary_ptr && binary_ptr->dictionaryInlineBodies();
+    }
     bool directOnly() const noexcept { return std::holds_alternative<RecordPlan>(m_plan); }
     /// Return a structural body snapshot; ordinary document plans are not bodies.
     std::shared_ptr<const CReflectedRecordLayout> inlineLayout() const {

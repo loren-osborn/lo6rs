@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/registry.hpp>
+#include <lo6rs/binary/layouts.hpp>
 
 namespace lo6rs::serialization {
 /// False means ordinary native reflection was selected, not a failed decode.
@@ -10,6 +11,9 @@ class CBinaryInlineBodyDispatch {
 public:
     virtual ~CBinaryInlineBodyDispatch() = default;
     virtual const CFormat& grammar() const noexcept = 0;
+    /// Dictionary contexts require stable physical schema evidence.
+    virtual bool usesSchemaDescriptions() const noexcept = 0;
+    virtual std::optional<CBinaryTypeLayout> describeClass(const CClassInfo&) const = 0;
     virtual bool write(std::ostream&, const CObject&, const CContext&) const = 0;
     virtual bool read(std::istream&, CObject&, const CContext&) const = 0;
 };

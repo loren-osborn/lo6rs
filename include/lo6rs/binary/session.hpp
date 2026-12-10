@@ -23,6 +23,7 @@ class CSession final : public CBinaryDocumentSession {
     CStringDictionary m_strings;
     CStreamValueSession m_values;
     CClassDictionary m_classes;
+    memory::UnorderedMap<const CClassInfo*, std::optional<CBinaryTypeLayout>> m_inlineDescriptions;
     std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
     bool m_bCapturedOpaque = false;
     std::optional<CDigestEvidence> m_stringDictionaryEvidence;
@@ -205,6 +206,17 @@ public:
     }
     std::string readClass(std::istream& in, const CContext& c) override {
         return m_classes.readClass(in, c);
+    }
+    const std::optional<CBinaryTypeLayout>& inlineClassDescription(
+        const CClassInfo& cls, const CContext& c) override {
+        if (!c.m_pBinaryInlineBodies || !c.m_pBinaryInlineBodies->usesSchemaDescriptions())
+            throw CError("no dictionary embedded selection policy");
+        if (auto entry = m_inlineDescriptions.find(&cls); entry != m_inlineDescriptions.end())
+            return entry->second;
+        if (m_inlineDescriptions.size() >= c.m_maxCollection)
+            throw CError("embedded class schema count exceeded");
+        auto description = c.m_pBinaryInlineBodies->describeClass(cls);
+        return m_inlineDescriptions.emplace(&cls, std::move(description)).first->second;
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
         m_classes.registerObject(cls, c, writingRecovery());

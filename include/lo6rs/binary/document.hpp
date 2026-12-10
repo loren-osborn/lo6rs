@@ -65,8 +65,9 @@ class CCompiledBinaryFormat {
         if (c.hasRepresentationServices())
             throw CError("nested configured binary document session");
         if (c.m_pBinaryInlineBodies) {
-            if (!binaryInlineBodies())
-                throw CError("selected inline bodies require bare positional Binary");
+            if (!binaryInlineBodies() ||
+                c.m_pBinaryInlineBodies->usesSchemaDescriptions() != dictionaryInlineBodies())
+                throw CError("selected inline bodies require their matching Binary profile");
             detail::require_binary_inline_format(format<CBinary>(), c);
         }
     }
@@ -235,12 +236,23 @@ public:
                 ? RetainedDataCoverage::COMPATIBLE_PROVENANCE
                 : RetainedDataCoverage::NONE);
     }
-    /// Only bare positional Binary has no dictionary schema to misdescribe.
+    /// Embedded schemas and the standard section codecs are required for
+    /// dictionary selection. External/recovery and custom schema descriptions
+    /// remain separate representation contracts.
+    bool dictionaryInlineBodies() const noexcept {
+        return !m_configuration.m_magic.empty() &&
+               m_configuration.m_schemas == BinarySchemaSource::EMBEDDED &&
+               m_configuration.m_framing == BinaryFieldFraming::LENGTH_PREFIXED &&
+               !m_configuration.m_externalClasses && !m_configuration.m_externalStrings &&
+               !m_configuration.m_describeType && !m_configuration.customComponents() &&
+               m_configuration.m_extraSections.empty();
+    }
+    /// Bare positional or qualified embedded dictionary Binary.
     bool binaryInlineBodies() const noexcept {
-        return m_configuration.m_magic.empty() &&
+        return dictionaryInlineBodies() || (m_configuration.m_magic.empty() &&
                m_configuration.m_schemas == BinarySchemaSource::EXTERNAL &&
                m_configuration.m_framing == BinaryFieldFraming::POSITIONAL &&
-               !m_configuration.usesStringDictionary() && !m_configuration.customComponents();
+               !m_configuration.usesStringDictionary() && !m_configuration.customComponents());
     }
     const CBinaryConfiguration& configuration() const noexcept {
         return m_configuration;
