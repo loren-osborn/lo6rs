@@ -8,7 +8,45 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
-## Active checkpoint: consumer-driven physical record composition
+## CI recovery and direct contextual structural records (2026-12-10)
+
+The owner-supplied run `131052395368` tested `c1757c7b`, not the later
+consumer composition checkpoint `5b630ff1`. All ten failing build jobs stopped
+with ambiguity between `scene::CPoint` and `lo6rs::CPoint<T>` in
+`examples/scene.cpp:177`; formatting and generated reference passed. Qualify the
+application-local construction in both places. A minimal repair commit
+`39eca884` is based directly on `c1757c7b`; its equivalent on the newer
+consumer composition history is `e3cf035a`. No CI settings or warnings changed.
+Local strict Clang 17 reproduced the original failure, then passed the scene
+acceptance and three other small application example tests. GCC 14.2 on the
+repaired consumer-composition history passed scene acceptance and the stream
+record, reflected array and unity registrar suites. External CI has not been
+rerun: later errors can remain hidden behind the first build failure.
+
+The separate experimental branch `contextual-record-direct` adds
+`CReflectedRecordLayout(cls, context)` in `72a525ee`. Direct unmanaged value
+fields bind against the shared effective field resolver, use contextual names,
+require complete nonoverlapping applicable field coverage, retain profile
+identity and preserve omitted state. A mismatch is rejected before input is
+consumed; a read-start application shim change that invalidates the prepared
+plan rolls back. This API cannot yet handle managed or synthetic mappings,
+inline compound replacement, supplementary records, automatic dictionary/graph
+selection, or native structural Text envelopes. See
+[record layout guide](../record-layouts.md#direct-structural-layouts-for-selected-class-shims-experimental).
+The new direct test passed strict Clang and GCC; the actual Clang CMake targets
+for native reflected records, contextual records, and reflected arrays all
+passed (3/3). The three frozen fixture SHA256SUMS inventories pass (65 entries
+in total), as do naming/style configuration checks. Pinned formatting and
+API generation were unavailable; no full CI, ALife or ZaxReadTest execution
+is claimed. Keep this feature branch separate from the minimal CI retest.
+
+Next prioritize the actual CI results. Then qualify managed/synthetic and
+compound contextual bindings, external schema selection, ordered line grammar,
+and transform evidence retention using independent consumer tests. Continue the
+standalone supplementary carrier's document integration and existing 0.1.0
+release gates. Do not treat focused passing tests as full release qualification.
+
+## Previous checkpoint: consumer-driven physical record composition
 
 Starting from `ac1688bd`, the independent consumer extension workstream now
 covers unity-safe registrars (`3c586e1f`), multiple typed local dependencies
