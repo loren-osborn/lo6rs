@@ -8,7 +8,7 @@ namespace lo6rs::serialization::detail {
 /// Reject nested or externally bound traversal state before starting a new document.
 inline void graph_context(const CContext& c) {
     if (c.hasIdentityBindings() || c.hasTraversalServices() || c.m_observeStructuralEmbedded ||
-        c.m_bStructuralTextDocumentBody)
+        c.m_bStructuralTextDocumentBody || c.m_pBinaryInlineBodies)
         throw CError("graph requires an independent identity context");
 }
 /// The outer read owns population finalization. Copy caller state, never install

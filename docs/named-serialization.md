@@ -159,7 +159,7 @@ For an explicitly prepared ordered parent body, `selectInlineLayout(prototype,
 mode)` applies the same precedence and snapshots an exact-class structural
 body. It rejects whole-document plans; selection must be independent of unread
 instance fields. See [inline reflected bodies](record-layouts.md#embed-a-reflected-class-body-inside-another-layout).
-Ordinary native Text documents may opt into [nested class selection](#opt-in-nested-text-document-bodies). Other document profiles retain their existing traversal.
+Ordinary native Text documents may opt into [nested class selection](#opt-in-nested-text-document-bodies). Bare Binary and byte-oriented Wire direct documents may opt into [bounded embedded body selection](#opt-in-bounded-binary-and-wire-embedded-bodies). Other document profiles retain their existing traversal.
 
 Query `registry.select(object, mode)->metadataCoverage()` to inspect the actual
 body's metadata mechanisms, rather than assuming a mode can preserve all
@@ -193,9 +193,10 @@ the reader uses the matching plan's strict read operation. Structural direct
 plans report `directOnly()` and reject graph/tree operations. Do not expect a virtual call on a not-yet-created
 root to discover its own format. Explicit compiled APIs bypass named selection
 by design; this hook is not an authorization boundary. Nested independently
-bounded payloads may select a different plan explicitly. Automatic nested
-switching in Binary, Wire and non-native Text profiles, new-root document-plan
-discovery and general mixed bit/byte graph integration remain open. See [document operations](serialization.md#choose-a-document-operation)
+bounded payloads may select a different plan explicitly. Initial opt-in bounded Binary and Wire direct-object selection is available below.
+Dictionary Binary, Binary/Wire tree and graph traversal, non-native Text
+profiles, new-root document-plan discovery and general mixed bit/byte graph
+integration remain open. See [document operations](serialization.md#choose-a-document-operation)
 and [compatibility environments](asset-contexts.md).
 
 For storing and preparing a data-only physical declaration before selecting a
@@ -298,5 +299,64 @@ object identity references; ordinary nonselected bodies still use the
 normal document reference services. Binary, Wire and other Text profiles
 reject this context explicitly. Metadata coverage remains a per-body query,
 not a promise of whole-graph fidelity. No default document representation has
-changed. Portable policy declarations, Binary/Wire integration, compatibility
+changed. Portable policy declarations, broader Binary/Wire integration, compatibility
 bridges, and release qualification remain separate work.
+
+
+## Opt-in bounded Binary and Wire embedded bodies
+
+`CSerializationRegistry::binaryInlineContext(mode)` captures an immutable
+registry snapshot for automatic selection of exact native **embedded** object
+values in a strict direct document. The reader and writer must agree on the
+mode, the enclosing plan and the selected class layouts. The outer root uses
+ordinary reflection; this policy does not change the existing root selection
+API. For example, given an application-defined reflected `CEnvelope` with an
+ordinary `object_type<CPoint<std::int32_t>>()` property:
+
+```cpp
+using namespace lo6rs::serialization;
+CSerializationRegistry registry;
+registry.replaceMode(DefaultSerializationTypes::BINARY,
+                     CDocumentConfiguration::packed());
+const auto plan = registry.lookup(DefaultSerializationTypes::BINARY);
+const auto options = registry.binaryInlineContext(DefaultSerializationTypes::BINARY);
+const std::string bytes = plan->encodeObject(source, options);
+std::istringstream input(bytes);
+plan->readObject(input, bytes.size(), destination, options);
+```
+
+For Wire, keep its existing document plan and use `DefaultSerializationTypes::WIRE`.
+Application exact-class overrides take precedence over the virtual policy. An
+explicit selection of the ordinary mode keeps the existing reflected body;
+a selected structural record is checked against the exact class, staged and
+prefixed by its byte count (native unsigned 32-bit little endian in bare
+Binary, native canonical unsigned 32-bit varint in Wire). These initial
+prefix choices are fixed for this opt-in protocol. They are not another
+document envelope or a change to either historical default. The selected
+record uses its own declared field codecs; ordinary sibling fields retain
+all configured outer value and collection services. Explicit structural
+children inside a selected body retain their own prepared layouts.
+
+The length is bounded by both `m_maxGraphBytes` and `m_maxBlobBytes`; depth,
+collection and native property checks still apply. The enclosing bounded
+stream prevents a selected record from consuming past its declared extent;
+truncated or extra record data rejects. No failed selected decode is retried
+as ordinary reflection. Publication of the surrounding object uses the
+existing staged read and rollback contract. Stream position is not rolled
+back on malformed data. The same value-independent selection policy is
+required on the reader and writer; the prefix is not a schema discriminator.
+
+This initial profile requires bare positional Binary or byte-oriented Wire,
+not dictionary Binary, mixed bit/byte Wire, Text, a different document plan,
+unknown recovery, compatibility profiles, asset contexts, external identity
+bindings or tree/graph traversal. These unsupported contexts reject. Fixed
+structural bodies refuse metadata they cannot represent on write. As with
+ordinary direct reconstruction, reading replaces native embedded values;
+this is not a generalized merge or supplementary metadata mechanism. The
+ordinary mode remains available for values that need its metadata support.
+No new automatic dictionary or identity behavior is claimed. The regression
+suite `lo6rs_binary_inline_bodies_tests` covers both eligible native formats,
+configured Wire and native embedded collections, exact extents and failure
+atomicity. Future dictionary integration must describe the actual selected
+physical body and preserve shared dictionary and identity services, rather
+than nesting a standalone document.

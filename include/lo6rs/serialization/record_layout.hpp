@@ -197,7 +197,8 @@ private:
         if (!c.classVisible(*m_pClass) || c.selectedProfile(*m_pClass))
             throw CError("reflected record requires its authoritative class without a field profile");
         metadataCoverage().requireSupported(object);
-        if (c.m_pTextClassBodies || c.hasTraversalServices() || c.hasIdentityBindings() || c.m_observeObjectLayout ||
+        if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||
+            c.hasIdentityBindings() || c.m_observeObjectLayout ||
             c.m_pBinaryDocument || c.m_pStreamValues || c.m_pStreamCollections ||
             c.m_pStreamGraphEnvelope || c.m_pStreamTextSyntax)
             throw CError("reflected record requires a standalone direct operation");

@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/serialization/dynamic_fields.hpp>
 #include <lo6rs/serialization/text_body_dispatch.hpp>
+#include <lo6rs/serialization/binary_inline_dispatch.hpp>
 #include <lo6rs/serialization/generic_values.hpp>
 #include <lo6rs/serialization/asset_evidence.hpp>
 
@@ -25,6 +26,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         for (const auto& property : cls_ptr->ownProperties())
             property.validateConstraint(o);
     detail::require_text_body_format(f, c);
+    detail::require_binary_inline_format(f, c);
     if (c.m_pTextClassBodies && o.genericData())
         throw CError("selected Text document bodies cannot preserve retained generic data");
     if (c.m_pTextClassBodies && c.m_pTextClassBodies->write(s, o, c))

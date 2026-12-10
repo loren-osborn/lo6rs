@@ -59,11 +59,16 @@ class CCompiledBinaryFormat {
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
     }
-    static void fresh(const CContext& c) {
+    void fresh(const CContext& c) const {
         if (c.m_pTextClassBodies)
             throw CError("Text class body selection is not supported by configured Binary");
         if (c.hasRepresentationServices())
             throw CError("nested configured binary document session");
+        if (c.m_pBinaryInlineBodies) {
+            if (!binaryInlineBodies())
+                throw CError("selected inline bodies require bare positional Binary");
+            detail::require_binary_inline_format(format<CBinary>(), c);
+        }
     }
     static binary_detail::RecoveryDocumentKind recoveryKind(DocumentMode mode) {
         using Kind = binary_detail::RecoveryDocumentKind;
@@ -229,6 +234,13 @@ public:
             binary_detail::supports_recovery(m_configuration, c)
                 ? RetainedDataCoverage::COMPATIBLE_PROVENANCE
                 : RetainedDataCoverage::NONE);
+    }
+    /// Only bare positional Binary has no dictionary schema to misdescribe.
+    bool binaryInlineBodies() const noexcept {
+        return m_configuration.m_magic.empty() &&
+               m_configuration.m_schemas == BinarySchemaSource::EXTERNAL &&
+               m_configuration.m_framing == BinaryFieldFraming::POSITIONAL &&
+               !m_configuration.usesStringDictionary() && !m_configuration.customComponents();
     }
     const CBinaryConfiguration& configuration() const noexcept {
         return m_configuration;

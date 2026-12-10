@@ -19,6 +19,9 @@ struct CCodec<T, F> {
             throw CError("object depth limit exceeded");
         auto child = c;
         --child.m_maxDepth;
+        detail::require_binary_inline_format(format<F>(), child);
+        if (child.m_pBinaryInlineBodies && child.m_pBinaryInlineBodies->write(s, v, child))
+            return;
         if (child.m_writeObjectEdge) {
             if (child.m_writeObjectEdge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
                                         child))
@@ -32,6 +35,9 @@ struct CCodec<T, F> {
         auto child = c;
         --child.m_maxDepth;
         T v;
+        detail::require_binary_inline_format(format<F>(), child);
+        if (child.m_pBinaryInlineBodies && child.m_pBinaryInlineBodies->read(s, v, child))
+            return v;
         if (child.m_readObjectValue)
             child.m_readObjectValue(s, v, child);
         else {

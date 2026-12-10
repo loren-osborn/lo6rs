@@ -64,6 +64,11 @@ class CCompiledStreamFormat {
                     throw CError("selected bodies require the native Text document profile");
                 detail::require_text_body_options(options);
             }
+            if (options.m_pBinaryInlineBodies) {
+                if (!format.binaryInlineBodies())
+                    throw CError("selected inline bodies require byte-oriented Wire");
+                detail::require_binary_inline_format(*format.m_pGrammar, options);
+            }
             if (options.hasRepresentationServices())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
@@ -160,6 +165,10 @@ public:
                !m_configuration.m_pGraphEnvelope &&
                (!m_configuration.m_pCollections || m_configuration.m_pCollections == text_collection()) &&
                (!m_configuration.m_textSyntax || m_configuration.m_textSyntax->m_indentation == "    ");
+    }
+    /// Byte-oriented Wire can surround explicit bounded structural bodies.
+    bool binaryInlineBodies() const noexcept {
+        return m_configuration.m_grammar == StreamGrammar::WIRE && !m_configuration.m_bitObject;
     }
     /// Metadata mechanisms supplied by this grammar, not a graph-wide promise.
     CObjectMetadataCoverage metadataCoverage(const CContext& = {}) const noexcept {

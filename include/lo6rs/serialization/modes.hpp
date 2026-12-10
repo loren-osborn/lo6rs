@@ -131,6 +131,9 @@ public:
     /// Opt into ordinary native Text document body selection. Owns an immutable
     /// registry snapshot; the same policy is required on the reader and writer.
     CContext textDocumentContext(unsigned int mode, const CContext& options = {}) const;
+    /// Opt into length-delimited selected embedded bodies in bare Binary or
+    /// byte-oriented Wire direct documents. Both peers need the same policy.
+    CContext binaryInlineContext(unsigned int mode, const CContext& options = {}) const;
     /// Register a new ID; existing IDs (including reserved ones) reject.
     void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
         if (m_modes.contains(mode))
@@ -203,10 +206,83 @@ public:
         return false;
     }
 };
+/// Registry-owned immutable policy for definite native embedded values. The
+/// prefix belongs to the enclosing inline representation, not the record plan.
+class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
+    const CSerializationRegistry m_registry;
+    const unsigned int m_mode;
+    const CFormat* const m_pGrammar;
+
+    std::shared_ptr<const CReflectedRecordLayout> select(const CObject& object) const {
+        auto plan_ptr = m_registry.select(object, m_mode);
+        if (!plan_ptr->directOnly()) {
+            if (plan_ptr != m_registry.lookup(m_mode))
+                throw CError("selected document profile cannot replace an embedded binary body");
+            return {};
+        }
+        auto layout_ptr = plan_ptr->inlineLayout();
+        if (layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.classInfo())
+            throw CError("selected embedded body requires an exact non-Text record layout");
+        return layout_ptr;
+    }
+    static CContext bodyOptions(const CContext& c) {
+        auto child = c;
+        child.m_pBinaryInlineBodies.reset();
+        // The selected record owns its explicit field codecs. The surrounding
+        // operation retains its configured services for ordinary fields.
+        child.m_pBinaryDocument = nullptr;
+        child.m_pStreamValues = nullptr;
+        child.m_pStreamCollections = nullptr;
+        child.m_pStreamGraphEnvelope = nullptr;
+        child.m_pStreamTextSyntax = nullptr;
+        child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, c.m_maxBlobBytes);
+        return child;
+    }
+
+public:
+    CRegisteredBinaryInlineBodies(const CSerializationRegistry& registry, unsigned int mode,
+                                  const CFormat& grammar)
+        : m_registry(registry), m_mode(mode), m_pGrammar(&grammar) {}
+    const CFormat& grammar() const noexcept override {
+        return *m_pGrammar;
+    }
+    bool write(std::ostream& out, const CObject& object, const CContext& c) const override {
+        const auto layout_ptr = select(object);
+        if (!layout_ptr)
+            return false;
+        const auto bytes = layout_ptr->encodeObject(object, bodyOptions(c));
+        if (m_pGrammar == &format<CBinary>())
+            CBinary::sequenceBeginWrite(out, bytes.size());
+        else
+            CWire::sequenceBeginWrite(out, bytes.size());
+        detail::literal(out, bytes);
+        return true;
+    }
+    bool read(std::istream& in, CObject& object, const CContext& c) const override {
+        const auto layout_ptr = select(object);
+        if (!layout_ptr)
+            return false;
+        const auto size = m_pGrammar == &format<CBinary>() ? CBinary::sequenceBeginRead(in)
+                                                            : CWire::sequenceBeginRead(in);
+        layout_ptr->readObject(in, size, object, bodyOptions(c));
+        return true;
+    }
+};
 } // namespace detail
+inline CContext CSerializationRegistry::binaryInlineContext(unsigned int mode,
+                                                             const CContext& options) const {
+    const auto* grammar_ptr = lookup(mode)->binaryInlineGrammar();
+    if (!grammar_ptr || options.m_pBinaryInlineBodies || options.hasRepresentationServices())
+        throw CError("binary inline selection requires a fresh bare Binary or byte-oriented Wire context");
+    auto c = options;
+    c.m_pBinaryInlineBodies =
+        std::make_shared<const detail::CRegisteredBinaryInlineBodies>(*this, mode, *grammar_ptr);
+    detail::require_binary_inline_options(c);
+    return c;
+}
 inline CContext CSerializationRegistry::textDocumentContext(unsigned int mode, const CContext& options) const {
     if (!lookup(mode)->nativeTextClassBodies() || options.m_pTextClassBodies ||
-        options.hasTraversalServices() || options.m_observeStructuralEmbedded)
+        options.m_pBinaryInlineBodies || options.hasTraversalServices() || options.m_observeStructuralEmbedded)
         throw CError("Text class selection requires a fresh native Text document context");
     auto c = options;
     c.m_pTextClassBodies = std::make_shared<const detail::CRegisteredTextClassBodies>(*this, mode);

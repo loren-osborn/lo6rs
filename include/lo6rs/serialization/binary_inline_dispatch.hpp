@@ -1,0 +1,36 @@
+/** @file
+ * @brief Opt-in bounded structural bodies for definite native embedded objects.
+ */
+#pragma once
+#include <lo6rs/formats/registry.hpp>
+
+namespace lo6rs::serialization {
+/// False means ordinary native reflection was selected, not a failed decode.
+class CBinaryInlineBodyDispatch {
+public:
+    virtual ~CBinaryInlineBodyDispatch() = default;
+    virtual const CFormat& grammar() const noexcept = 0;
+    virtual bool write(std::ostream&, const CObject&, const CContext&) const = 0;
+    virtual bool read(std::istream&, CObject&, const CContext&) const = 0;
+};
+namespace detail {
+inline void require_binary_inline_options(const CContext& c) {
+    if (!c.m_pBinaryInlineBodies)
+        return;
+    if (c.m_pTextClassBodies || c.m_bStructuralTextDocumentBody ||
+        c.m_unknownClasses != UnknownClassPolicy::REJECT ||
+        c.m_unknownFields != UnknownFieldPolicy::REJECT ||
+        c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
+        c.m_pAssetContext || !c.m_profiles.empty() || c.m_observeObjectLayout ||
+        c.m_observeStructuralEmbedded || c.hasIdentityBindings() || c.hasTraversalServices())
+        throw CError("bounded binary inline selection requires strict direct object options");
+}
+inline void require_binary_inline_format(const CFormat& f, const CContext& c) {
+    if (!c.m_pBinaryInlineBodies)
+        return;
+    require_binary_inline_options(c);
+    if (&f != &c.m_pBinaryInlineBodies->grammar())
+        throw CError("bounded binary inline selection requires its selected grammar");
+}
+} // namespace detail
+} // namespace lo6rs::serialization

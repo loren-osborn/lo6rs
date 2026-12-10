@@ -73,6 +73,14 @@ public:
         const auto* plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan);
         return plan_ptr && plan_ptr->nativeTextClassBodies();
     }
+    /// Native grammar eligible for opt-in definite embedded body selection.
+    const CFormat* binaryInlineGrammar() const noexcept {
+        if (const auto* binary_ptr = std::get_if<CCompiledBinaryFormat>(&m_plan))
+            return binary_ptr->binaryInlineBodies() ? &format<CBinary>() : nullptr;
+        if (const auto* stream_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return stream_ptr->binaryInlineBodies() ? &format<CWire>() : nullptr;
+        return nullptr;
+    }
     bool directOnly() const noexcept { return std::holds_alternative<RecordPlan>(m_plan); }
     /// Return a structural body snapshot; ordinary document plans are not bodies.
     std::shared_ptr<const CReflectedRecordLayout> inlineLayout() const {

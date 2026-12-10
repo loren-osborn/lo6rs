@@ -49,6 +49,7 @@ struct CObjectReadEdge {
     std::string (*m_pReadIdentity)(std::istream&, const CContext&);
 };
 class CTextClassBodyDispatch;
+class CBinaryInlineBodyDispatch;
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
@@ -133,6 +134,8 @@ public:
         m_writeOpaqueGraphReference;
     /// Explicit prepared class-body selection for native Text documents.
     std::shared_ptr<const CTextClassBodyDispatch> m_pTextClassBodies{};
+    /// Explicit prepared selection of bounded Binary/Wire embedded bodies.
+    std::shared_ptr<const CBinaryInlineBodyDispatch> m_pBinaryInlineBodies{};
     // Internal scope for a selected structural body; its nested exact values
     // participate in the enclosing traversal through this observer.
     bool m_bStructuralTextDocumentBody = false;
@@ -296,6 +299,7 @@ public:
         child.m_readGraphReference = {};
         child.m_writeOpaqueGraphReference = {};
         child.m_pTextClassBodies.reset();
+        child.m_pBinaryInlineBodies.reset();
         child.m_bStructuralTextDocumentBody = false;
         child.m_observeStructuralEmbedded = {};
         child.m_field = {};
@@ -318,6 +322,7 @@ public:
             throw CError("serialization depth limit exceeded");
         if (options.hasIdentityBindings() || options.hasTraversalServices() ||
             options.hasRepresentationServices() || options.m_pTextClassBodies ||
+            options.m_pBinaryInlineBodies ||
             options.m_bStructuralTextDocumentBody || options.m_observeStructuralEmbedded ||
             options.m_assetReadState.m_pState ||
             (m_pAssetContext && m_pAssetContext == options.m_pAssetContext))

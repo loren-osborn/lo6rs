@@ -21,7 +21,7 @@ namespace detail {
 inline void require_text_body_options(const CContext& c) {
     if (!c.m_pTextClassBodies)
         return;
-    if (c.m_unknownClasses != UnknownClassPolicy::REJECT ||
+    if (c.m_pBinaryInlineBodies || c.m_unknownClasses != UnknownClassPolicy::REJECT ||
         c.m_unknownFields != UnknownFieldPolicy::REJECT ||
         c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
         c.m_pAssetContext || !c.m_profiles.empty() ||

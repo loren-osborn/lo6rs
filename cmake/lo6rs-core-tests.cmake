@@ -173,6 +173,10 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_serialization_modes_tests tests/serialization_modes.cpp)
   lo6rs_test(lo6rs_serialization_dispatch_tests tests/serialization_dispatch.cpp)
   lo6rs_test(lo6rs_text_structural_objects_tests tests/text_structural_objects.cpp)
+  lo6rs_test(lo6rs_binary_inline_bodies_tests tests/binary_inline_bodies.cpp)
+  lo6rs_header_probe(lo6rs_binary_inline_bodies_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/binary_inline_dispatch.cpp"
+    "lo6rs/serialization/binary_inline_dispatch.hpp" "" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
   lo6rs_test(lo6rs_text_document_bodies_tests tests/text_document_bodies.cpp)
   lo6rs_header_probe(lo6rs_text_document_bodies_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/text_body_dispatch.cpp"
