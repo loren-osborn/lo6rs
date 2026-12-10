@@ -14,7 +14,7 @@ record compile-tested examples and precise gaps before claiming support.
 
 | Request | Preliminary disposition | Placement and remaining effort |
 |---|---|---|
-| R12 | Partial foundations: inline dispatch, graph edges, approved ordered polymorphism | Core; medium extension for binary discriminator and recursive owning reflected bindings. Keep class references and graph identities separate. |
+| R12 | Focused binary name/null dispatch for uniquely owned staging records, inline dispatch and graph foundations | Core; recursive owning reflected bindings, independent class references and graph-reference wire qualification remain open. |
 | R13 | Partial composition: typed sequences, optional values, exact extents | Core; small–medium extension for named slots, explicit presence policy and reflected ownership. Catalog policies application-owned. |
 | R14 | Focused implementation: `length_prefixed_terminated_string`, mixed scalar/string record fixture and direct exclusive contextual profile | Core string codec; existing public constant/Boolean/value APIs compose fixed signatures and wider physical enum ordinals. Recursive integration, authentic use and portable evidence remain open. |
 | R15 | Default tagged dynamic triples and contextual registry foundations | Core extension; medium effort for explicit placement, name-only resolver and transactional grammar. No guessed unknown types. |
@@ -24,14 +24,17 @@ record compile-tested examples and precise gaps before claiming support.
 | R19 | Record dependencies, bounded arrays and validators are foundations | Prefer existing composition and small–medium generic extensions; application supplies graph/geometry validation and regeneration rules. |
 
 The subsequent [mixed representation checkpoint](mixed-representation-handoff.md)
-adds the R14 codec and records compile-tested compositions. R12 source review
-confirms that `CReflectedRecordLayout::asValue<T>()` admits native plans only;
-`record_ordered_object()` handles approved uniquely owned ordered-line bodies,
-not an unframed class-name binary edge. Do not reinterpret either as a
-contextual owning reflected-parent solution. The existing native exact-inline
-and ordered-polymorphic tests remain regression coverage; binary discriminator,
-contextual recursion, independent class-reference and graph-reference acceptance,
-and ownership-bearing parent publication remain open.
+adds the R14 codec and records compile-tested compositions. The
+[binary object checkpoint](binary-object-handoff.md) adds R12's explicit
+class-name/null discriminator, independently configured string encoding and
+private exact factory bodies selected from approved contextual plans.
+`CReflectedRecordLayout::asValue<T>()` still admits native plans only;
+`asUniqueValue()` constructs an exact privately owned child and permits the
+existing direct contextual field subset. It does not make ownership-bearing
+reflected parent properties eligible. The remaining R12 work includes
+recursive contextual owning fields, independent class references and graph
+reference acceptance, whole-operation object/allocation limits and authentic
+consumer integration.
 
 Delivery order: after any CI repair, qualify R12/R14, then R13/R16 with R06
 schema evidence and ownership transactions. Advance R15/R18 next and R19

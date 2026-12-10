@@ -74,6 +74,17 @@ bounded I/O. Portable schema compilation, contextual physical layout evidence,
 polymorphic nested dispatch, document integration and authentic consumer
 acceptance remain open.
 
+## Binary polymorphic object checkpoint
+
+`record_binary_object()` composes approved class-name aliases, an independent
+string codec, an optional empty-name null sentinel and prepared exact reflected
+bodies. `asUniqueValue()` constructs a private uniquely owned object, including
+an exclusive contextual direct-field layout. Native staging records and counted
+collections can use the codec without a document wrapper or extra identity.
+See [record layouts](../record-layouts.md#class-name-discriminated-binary-object-values-experimental)
+and the [handoff](binary-object-handoff.md). Ownership-bearing reflected parent
+bindings and class/graph reference wire selection remain open.
+
 ## Explicit polymorphic ordered-object checkpoint
 
 `record_ordered_object()` selects a bounded uniquely owned child definition

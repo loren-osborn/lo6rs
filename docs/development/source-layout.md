@@ -85,6 +85,9 @@ value representations (`stream/record_values.hpp`) from typed ordered storage
 bindings (`stream/record_layout.hpp`); both reuse these physical components.
 `serialization/record_layout.hpp` binds the same executable layout to reflected
 value-only properties and explicit exact-class inline bodies, publishing via existing property snapshots and setters.
+`serialization/binary_object_values.hpp` composes an approved class-name string
+with privately owned exact factory bodies from prepared reflected layouts,
+separate from the graph identity engine.
 `serialization/record_binding.hpp` checks that native and semantic storage
 shapes agree, recursively excluding object and resource references.
 `serialization/text_dynamic_extension.hpp` provides the native Text optional

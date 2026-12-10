@@ -250,7 +250,9 @@ is a complementary acceptance milestone, not a new release gate. R01–R11 and
 all existing release obligations remain in force. The
 [mixed representation checkpoint](development/mixed-representation-handoff.md)
 qualifies the R14 mandatory-NUL string and neutral mixed record composition,
-plus bounded explicit R06 selected-region evidence. Ownership-bearing parent
+plus bounded explicit R06 selected-region evidence. The
+[binary object checkpoint](development/binary-object-handoff.md) adds R12 name/null
+dispatch and private unique exact bodies in native staging records. Ownership-bearing parent
 bindings, recursive contextual class bodies and full historical acceptance
 are still open.
 

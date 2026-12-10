@@ -7,7 +7,9 @@ owner's latest CI report, the R12–R19 consumer addendum, and the subsequent
 mixed-string and selected-region digest increment. Its starting bundle HEAD
 was `5bcb49e1c0121f6d110a806e1fd5f5a27a67e83b`; see the
 [mixed representation handoff](mixed-representation-handoff.md) for the new
-qualification and limitations. Determine the actual `main` HEAD using Git.
+qualification and limitations. The next [binary object checkpoint](binary-object-handoff.md)
+starts from owner bundle `d3378057`, including the formatting/reference and
+logo commits. Determine the actual `main` HEAD using Git.
 
 ## 1. Evidence and authority
 
@@ -141,13 +143,13 @@ complete. The consumer's own CFrame results do not qualify LO6RS's new API.
 
 See the [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) for the complete neutral requirements,
 acceptance cases, public API candidates and preliminary feasibility assessment.
-All eight remain roadmap objectives. R14 has focused neutral typed and direct
-contextual record qualification; the R12–R19 integration milestone remains
-open. Priorities are the consumer's, not independent release mandates.
+All eight remain roadmap objectives. R12 has focused binary name/null
+qualification with private unique ownership; R14 has focused neutral typed and
+direct contextual record qualification. The R12–R19 integration milestone remains open. Priorities are the consumer's, not independent release mandates.
 
 | Request | Priority | Next scope |
 |---|---|---|
-| R12 | P0 | Independent exact, nullable owning polymorphic, class and graph reference representations; recursive contextual dispatch and bounded ownership. |
+| R12 | P0 | Binary name/null and exact unique factory body qualified in native staging records; independent class/graph reference representations, recursive contextual reflected ownership and aggregate allocation limits remain. |
 | R13 | P0 | Independent element codecs, count/slot semantics, named items and explicit presence flags. |
 | R14 | P0 | Mixed plain/NUL-terminated length strings, fixed signatures, Boolean patterns and explicit enum mapping qualified in neutral records. Continue authentic use, portable descriptions and broader recursive composition. |
 | R15 | P0/P1 | Context-selected dynamic entry placement, name/type resolution, order and collision policy. |

@@ -1277,3 +1277,64 @@ automatic class discovery, dependent polymorphic factory selection, a document
 header grammar, automatic dictionary/graph integration or exact contextual
 Binary layout evidence. Those remain independent roadmap work. Neither the
 selector nor a digest can establish unknown unframed field boundaries.
+
+## Class-name-discriminated binary object values (experimental)
+
+Include `<lo6rs/serialization/binary_object_values.hpp>` to compose an approved
+class-name string with a consecutive, uniquely owned reflected object body.
+This representation does not introduce a graph identity, a second document
+header, an extra presence flag, or a body length. The name encoding is a
+separate choice: for example, a little-endian 32-bit byte count, optionally
+with a mandatory terminating NUL excluded from the count. An empty decoded
+name is null only if the application explicitly enables nullability. A
+nonnull name selects one exact approved class; there is no fallback lookup.
+
+Assuming `linear_layout` and `step_layout` are complete
+`CReflectedRecordLayout` builders for subclasses of `CStrategy`, and `CRecord`
+is an ordinary staging struct with `std::unique_ptr<CObject> m_strategy` and
+`std::uint8_t m_tail` members:
+
+```cpp
+using namespace lo6rs::serialization;
+const auto strategy = record_binary_object(
+    length_prefixed_terminated_string(little_endian_index32()),
+    CStrategy::staticClassInfo(),
+    {{"Linear", linear_layout.prepare()}, {"Step", step_layout.prepare()}},
+    true);
+CStreamRecordLayout<CRecord> record;
+record.value("strategy", &CRecord::m_strategy, strategy)
+      .value("tail", &CRecord::m_tail,
+             record_integer<std::uint8_t>(little_endian_integer()));
+```
+
+The alternative table snapshots the complete layouts, requires unique names
+and exact concrete classes, and validates base compatibility before use.
+Aliases are explicitly selected per edge and may differ from native names;
+only the configured spelling is accepted and emitted. Framed Text bodies are
+rejected. All body codecs must have unambiguous consecutive boundaries; an
+unknown unframed class cannot be skipped. An independent exact body with no
+class name may use `asValue<T>()` for native embedded values or
+`asUniqueValue()` for private exact factory-owned staging. Neither implies
+shared or borrowed graph identity.
+
+Use `read_asset_document` when a context carries an asset context; return the
+complete owning staging record only after all subsequent fields, extent checks
+and validations succeed. A selected shim must match the prepared child plan
+before its factory runs, including inherited profiles. Null is not a request
+to instantiate a default class. A failed child body leaves an existing staging
+slot unchanged; a later sibling failure destroys the enclosing private record
+and rolls back staged context changes. The transport position is not restored.
+The name codec honors the enclosing byte and string limits, and a nonnull body
+consumes one depth level and enforces the collection/field limits. The codec
+also composes with `record_sequence` using a checked count local; nulls are
+positions, not removed elements. `tests/binary_object_values.cpp` contains
+independent known-answer bytes, both concrete variants, null, nested counted
+slots, semantic edits, replacement and truncation tests.
+
+The polymorphic codec intentionally does not claim a stable automatic Binary
+schema description. Global object-count/allocation accounting, multiple input
+aliases per class, independent class references, graph-reference wire policies,
+recursive owning reflected-parent publication, mapped/synthetic fields and
+portable declarations remain separate work. The existing reflected property
+eligibility guard is unchanged. These APIs are opt-in, not changes to default
+Binary, Wire, Text, tree or graph encodings.

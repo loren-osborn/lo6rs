@@ -807,6 +807,42 @@ public:
         requireComplete();
         return memory::make_shared<CReflectedRecordLayout>(*this);
     }
+    /// Construct one exact class in private unique ownership from a consecutive
+    /// body. The enclosing record owns publication, byte limits and any asset
+    /// transaction. No class name or graph identity is read or written here.
+    /// Contextual plans retain their selected direct-field definition.
+    CStreamRecordValue<std::unique_ptr<CObject>> asUniqueValue() const {
+        auto layout_ptr = prepare();
+        if (!targetClass().constructible())
+            throw CError("unique record body requires a constructible class");
+        auto body = layout_ptr->m_layout.asValue();
+        return {[layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c) {
+                    requireOrdinaryEntry(c);
+                    if (c.m_pAssetContext && !c.hasActiveAssetRead())
+                        throw CError(
+                            "unique record body requires an enclosing asset read transaction");
+                    const auto child = c.nested();
+                    if (!child.m_maxCollection)
+                        throw CError("unique record body exceeds collection limit");
+                    layout_ptr->requireEffectiveDefinition(child);
+                    auto object_ptr = layout_ptr->targetClass().create();
+                    layout_ptr->requireObject(*object_ptr, child);
+                    CRecord record;
+                    body.read(in, record, c);
+                    layout_ptr->publish(*object_ptr, record, child);
+                    value = std::move(object_ptr);
+                },
+                [layout_ptr, body](auto& out, const std::unique_ptr<CObject>& value,
+                                   const CContext& c) {
+                    requireOrdinaryEntry(c);
+                    const auto child = c.nested();
+                    if (!value || !child.m_maxCollection)
+                        throw CError("missing unique record body or collection limit exceeded");
+                    layout_ptr->requireObject(*value, child);
+                    body.write(out, layout_ptr->sourceRecord(*value), c);
+                },
+                layout_ptr->binaryDescription()};
+    }
     /// Snapshot the layout as a consecutive inline body. It uses the enclosing
     /// bounded operation and consumes one depth level. Read targets must be private
     /// staging storage; the containing record controls final publication.

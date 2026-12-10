@@ -154,6 +154,10 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_mixed_record_strings_tests tests/mixed_record_strings.cpp)
   lo6rs_test(lo6rs_ordered_line_tests tests/ordered_lines.cpp)
   lo6rs_test(lo6rs_ordered_line_record_tests tests/ordered_line_record.cpp)
+  lo6rs_test(lo6rs_binary_object_value_tests tests/binary_object_values.cpp)
+  lo6rs_header_probe(lo6rs_binary_object_value_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/binary_object_values.cpp"
+    "lo6rs/serialization/binary_object_values.hpp" "" "")
   lo6rs_test(lo6rs_ordered_object_value_tests tests/ordered_object_values.cpp)
   lo6rs_header_probe(lo6rs_ordered_object_value_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/ordered_object_values.cpp"

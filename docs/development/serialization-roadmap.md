@@ -23,9 +23,12 @@ The [mixed representation checkpoint](mixed-representation-handoff.md) adds:
   and exclusive direct contextual rollback.
 - [x] R06 bounded explicitly ordered selected-region evidence across available
   byte buffers, including disjoint, repeated and overlapping selections.
-- [ ] R12 binary polymorphic class-name discriminator and safe ownership-bearing
-  reflected parents; R06 automatic record-range/schema evidence, R05 staged
-  later dependencies and R07 coordinated cursors remain open.
+- [x] R12 binary class-name/null discriminator and exact unique factory body in
+  native staging records; exclusive contextual direct child plans, bounded
+  consecutive fields and counted null slots (see [handoff](binary-object-handoff.md)).
+- [ ] R12 safe ownership-bearing reflected parents, independent class and graph
+  reference descriptions and global object/allocation limits; R06 automatic
+  record-range/schema evidence, R05 later dependencies and R07 coordinated cursors.
 
 The owner clarified on December 9 that the primary application is a multi-game
 editor with shared native implementations and independently reused class shims.

@@ -9,6 +9,10 @@ serialization checkpoint `f299f098533c223063403160ec5871ce262cd7ea` has recorded
 focused qualification only; do not claim its entire CI matrix is green.
 The subsequent mixed representation increment started at `5bcb49e1`; see
 `docs/development/mixed-representation-handoff.md` for exact scoped verification.
+The later owner bundle `d3378057` includes formatting/reference and logo commits.
+See `docs/development/binary-object-handoff.md` for the next R12 qualification.
+Reuse `record_binary_object()` and `asUniqueValue()` for private exact
+factory-owned staging; they do not authorize owning reflected parent fields.
 R14's mandatory-NUL string and neutral mixed record composition and R06's
 explicit bounded selected-region evidence are implemented. Do not reimplement
 these features; use them when integrating R12/R13/R16. Ownership-bearing
