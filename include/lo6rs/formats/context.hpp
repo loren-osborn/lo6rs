@@ -164,8 +164,12 @@ public:
     /// Trusted read-start callback, after the transaction begins. A format can
     /// also call transitionCompatibility/selectCompatibility in its header hooks.
     std::function<void(const CContext&)> m_prepareAssetRead;
-    /// Authorize an otherwise mechanically reconcilable Binary class schema
-    /// mismatch. A supplied callback is authoritative even in permissive mode.
+    /// Authorize missing or reordered known Binary fields independently of
+    /// unknown-field recovery. Permissive mode already grants this permission.
+    /// This never relaxes an exact physical schema contract.
+    bool m_bAllowBinaryKnownFieldMismatch = false;
+    /// Request a decision only for mechanically reconcilable known-field
+    /// discrepancies not already authorized by the active input policy.
     /// Borrowed evidence is valid only during the synchronous callback.
     std::function<bool(const CBinarySchemaMismatch&)> m_authorizeBinarySchemaMismatch{};
     /// Authorize an external class version alias using the already selected
@@ -178,6 +182,10 @@ public:
         return m_assetReadState.m_pState ? m_assetReadState.m_pState->m_mode
                : m_pAssetContext         ? m_pAssetContext->mode()
                                          : CompatibilityMode::STRICT;
+    }
+    bool allowsBinaryKnownFieldMismatch() const noexcept {
+        return m_bAllowBinaryKnownFieldMismatch ||
+               compatibilityMode() == CompatibilityMode::PERMISSIVE;
     }
     bool acceptsDiscoveredFields() const noexcept {
         return m_pAssetContext &&

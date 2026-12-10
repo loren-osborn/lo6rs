@@ -215,14 +215,17 @@ geometry bridges and generalized preservation, expanding record
 description components as needed. See [bounded embedded bodies](named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
 
 **Owner clarification, December 9: application authority over input.**
-Decodability is not authorization. Application policy decides whether a
-version or compatibility discrepancy is acceptable, including lossless
-reconstruction; no later fallback may defeat an explicit rejection. Initial
-Binary dictionary reconciliation and external class version hooks now expose
-stored/expected evidence and enforce application rejection. Missing/reordered
-known fields require explicit approval even when an unknown-field policy is
-set. Existing explicit recovery policy remains narrowly scoped; installed
-callbacks may veto it. Exact matches need no mismatch decision. Generalize
+Decodability is not authorization. Application policy is final; LO6RS must
+never decide to relax the input mode. A ceiling is only permission for the
+application to request a transition. When the application selects a permissive
+mode or a narrower explicit policy, no redundant approval is required for the
+operations it already permits. The earlier mandatory schema callback/veto
+interpretation is superseded. Missing/reordered known dictionary fields are
+permitted by an explicit permissive mode or the narrower known-field option;
+otherwise the existing one-shot callback may authorize their reconciliation.
+Additional-field/type recovery is governed by its existing policy. External
+version aliases still need layout evidence from the application; permissive
+mode does not infer a decoder. Exact matches need no decision. Generalize
 this contract across physical formats and recovery/translation paths without
 silently changing historical bytes. See [application authority](asset-contexts.md#application-authority-over-binary-mismatches).
 

@@ -395,20 +395,21 @@ public:
                                    stored.size() != known_order.size();
         if (mismatch_bool && m_configuration.m_evolution == BinarySchemaEvolution::EXACT)
             throw CError("exact binary property layout mismatch");
-        if (mismatch_bool && direction == StreamDirection::READ) {
-            // Explicit unknown-field/recovery policies already authorize their
-            // narrowly defined operations, not missing or reordered known fields.
-            // A callback, when installed, may veto even those recoveries.
-            if (c.m_authorizeBinarySchemaMismatch) {
-                memory::Vector<CBinaryPropertyLayout> actual;
-                actual.reserve(stored.size());
-                for (const auto* property_ptr : stored)
-                    actual.push_back(*property_ptr);
-                if (!c.m_authorizeBinarySchemaMismatch({name, actual, expected}))
-                    throw CError("application rejected binary class schema mismatch: " + name);
-            } else if (known_order_mismatch_bool)
+        // Unknown fields and alternate types have already been checked against
+        // the active recovery policy. Do not request approval a second time.
+        // The permission ceiling is not the current mode; only the application
+        // may request a transition. A one-shot approval does not change it.
+        if (known_order_mismatch_bool && direction == StreamDirection::READ &&
+            !c.allowsBinaryKnownFieldMismatch()) {
+            if (!c.m_authorizeBinarySchemaMismatch)
                 throw CError("binary class schema mismatch requires application authorization: " +
                              name);
+            memory::Vector<CBinaryPropertyLayout> actual;
+            actual.reserve(stored.size());
+            for (const auto* property_ptr : stored)
+                actual.push_back(*property_ptr);
+            if (!c.m_authorizeBinarySchemaMismatch({name, actual, expected}))
+                throw CError("application rejected binary class schema mismatch: " + name);
         }
         m_recoveryPlans.emplace(&cls, std::move(recovery_plan));
         auto [i, inserted] = m_plans.emplace(&cls, std::move(order));

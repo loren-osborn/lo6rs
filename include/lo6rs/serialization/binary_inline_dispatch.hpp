@@ -25,6 +25,7 @@ inline void require_binary_inline_options(const CContext& c) {
         c.m_unknownClasses != UnknownClassPolicy::REJECT ||
         c.m_unknownFields != UnknownFieldPolicy::REJECT ||
         c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
+        c.m_bAllowBinaryKnownFieldMismatch ||
         c.m_pAssetContext || !c.m_profiles.empty() || c.m_observeObjectLayout ||
         ((c.hasIdentityBindings() || c.hasTraversalServices()) && !c.m_observeStructuralEmbedded))
         throw CError("bounded binary inline selection requires strict object options and a qualified traversal observer");

@@ -35,7 +35,7 @@ use permissive loading as an automatic retry for an arbitrary failed read.
 | --- | --- | --- | --- |
 | `STRICT` | Published compiled native definitions | None | Reject |
 | `TRANSLATED` | Native plus explicitly supplied local classes | Bidirectional field, class-name and whole-class mappings | Reject |
-| `PERMISSIVE` | Native plus explicitly supplied local classes and recovered logical classes | As in translated | Retain unknown fields/classes and supported alternate values |
+| `PERMISSIVE` | Native plus explicitly supplied local classes and recovered logical classes | As in translated | Retain unknown fields/classes and supported alternate values; reconcile missing/reordered known Binary fields where supported |
 
 A context constructed with just a mode has that mode as its ceiling. To start
 strict but permit relaxation, specify a separate ceiling. Transitions are
@@ -43,7 +43,10 @@ monotonic (`STRICT` to `TRANSLATED` to `PERMISSIVE`, or directly to
 `PERMISSIVE`), and require application authorization. The application may explicitly authorize a transition in its registered
 callback after receiving a version signifier; a format may expose the hook,
 but LO6RS must not choose a transition from the version on its own. A parse
-error does not by itself authorize a mode change. Bounds, duplicate keys, depth and byte limits,
+error does not by itself authorize a mode change. A permissive mode is already
+authorization for its supported behavior; a callback is not required for each
+individual occurrence. A permission ceiling is not an active mode. Bounds,
+duplicate keys, depth and byte limits,
 construction checks, graph identity checks, and safe native assignment remain
 mandatory in every mode.
 
@@ -134,13 +137,24 @@ establish compatibility with a real historical asset format.
 
 Mechanical compatibility is not permission to import data. The consuming
 application is the final authority on whether a different schema or version
-is acceptable. The ordinary embedded-class Binary dictionary now requires
-explicit `CContext::m_authorizeBinarySchemaMismatch` approval for missing or
-reordered known fields. This is a read policy, not a new file format. Exact
-matches, including explicitly selected historical profiles, need no mismatch
-callback. A `CBinarySchemaMismatch` exposes the serialized class name and the
-ordered flattened stored and expected field layouts, including inherited
-fields and their physical type descriptions.
+is acceptable, but an application-selected input policy is already permission
+for the behaviors it allows. LO6RS neither promotes the mode automatically
+nor asks for approval again when the active policy covers the discrepancy.
+A ceiling is permission to request a transition, not permission to recover.
+
+The ordinary embedded-class Binary dictionary distinguishes three cases:
+
+- An exact schema match, including an explicitly selected historical profile,
+  needs no mismatch callback.
+- Additional fields and supported alternate value types are governed by the
+  existing unknown-field and typed-recovery policies. If those policies permit
+  the operation, the schema callback is not invoked for that discrepancy.
+- Missing or reordered known fields are permitted by an explicitly selected
+  `PERMISSIVE` asset mode, the explicit permissive reconstruction entry point,
+  or the narrower `CContext::m_bAllowBinaryKnownFieldMismatch` option. Otherwise
+  a mechanically reconcilable known-field discrepancy requires one-shot
+  `CContext::m_authorizeBinarySchemaMismatch` approval. An ignore-unknown-fields
+  option alone does not authorize missing known fields.
 
 ```cpp
 CContext options;
@@ -153,21 +167,27 @@ options.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& eviden
 };
 ```
 
-Approval permits only the mechanically available reconciliation. It does not
-install a decoder, waive EXACT schema evolution, authorize ignoring unknown
-fields, or bypass class/identity checks, resource limits and value validation.
-Existing explicit ignore/preserve and permissive asset policies still authorize
-their supported additional-field/type recovery, but not missing/reordered
-known fields. When supplied, the callback has veto authority over those
-recovery policies too. Rejection occurs before caching the class field plan
-or decoding its body; native assignments and staged context state are not
-published. The decision is cached only for that class in that read session,
-not across documents. Evidence spans are borrowed for the synchronous call.
-Callbacks must not mutate the selected schema or retain the borrowed evidence.
+A `CBinarySchemaMismatch` exposes the serialized class name and ordered
+flattened stored and expected layouts, including inherited fields and physical
+type descriptions. Approval permits only the mechanically available known-field
+reconciliation. It does not change mode, install a decoder, waive EXACT schema
+evolution, authorize otherwise prohibited unknown-field or type recovery, or
+bypass class/identity checks, resource limits and value validation. To reject
+an otherwise permitted discrepancy, choose a narrower input policy instead
+of enabling broad permission and expecting this callback to veto it.
+Rejection occurs before caching the class field plan or decoding its body;
+native assignments and staged context state are not published. The decision
+is cached only for that class in that read session, not across documents.
+Evidence spans are borrowed for the synchronous call. Callbacks must not
+mutate the selected schema or retain the borrowed evidence. Applications that
+need to choose a different mode or physical plan can use the active-context
+header hooks described above or explicitly retry with a different policy after
+a failed operation; the library does not perform that retry on their behalf.
 
 For `VERSIONED_EXTERNAL` Binary, `m_authorizeBinaryVersionMismatch` receives
 the serialized name and the stored and expected unsigned 32-bit versions. No
-callback means rejection. A positive response attests that the already chosen
+callback means rejection, even in permissive mode: an external version number
+does not establish the physical layout. A positive response attests that the already chosen
 physical layout is appropriate for that version; it does not select a new
 layout. Use the application envelope/version notification above when a version
 needs a different profile or decoder. Other unsupported layouts and failed

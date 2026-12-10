@@ -122,7 +122,7 @@ void schema_authority() {
     configuration.m_evolution = BinarySchemaEvolution::EXACT;
     const CCompiledBinaryFormat exact(configuration);
     rejects([&] { read_tree(exact, native_bytes, reordered); });
-    // A previously enabled unknown-field policy cannot defeat callback denial.
+    // Explicit unknown-field policy is authorization; no duplicate callback.
     CContext extended;
     extended.select(source.classInfo(), "extra");
     const auto extra_bytes = tree_bytes(format, source, extended);
@@ -130,8 +130,8 @@ void schema_authority() {
     ignore.m_unknownFields = UnknownFieldPolicy::IGNORE;
     check(read_tree(format, extra_bytes, ignore)->m_second == 52, "explicit ignore failed");
     ignore.m_authorizeBinarySchemaMismatch = denial.m_authorizeBinarySchemaMismatch;
-    rejects([&] { read_tree(format, extra_bytes, ignore); });
-    check(denials == 2, "ignore policy bypassed denial");
+    check(read_tree(format, extra_bytes, ignore)->m_second == 52 && denials == 1,
+          "already authorized unknown field invoked mismatch callback");
     // An incompatible type is not made decodable by a positive policy response.
     CContext wrong;
     wrong.select(source.classInfo(), "wrong");
@@ -142,11 +142,61 @@ void schema_authority() {
     format.writeGraph(graph_output, source, historical);
     std::istringstream graph_input(graph_output.str());
     rejects([&] { format.readGraph(graph_input, denial); });
-    check(denials == 3, "graph read bypassed application policy");
+    check(denials == 2, "graph read bypassed application policy");
     std::istringstream allowed_graph(graph_output.str());
     auto graph = format.readGraph(allowed_graph, approval);
     check(dynamic_cast<const CAuthorityRecord&>(graph.root()).m_first == 41 && calls == 4,
           "graph authorization failed");
+}
+void mode_authority() {
+    CAuthorityRecord source;
+    source.m_first = 41;
+    const auto& format = default_binary_format();
+    CContext older;
+    older.select(source.classInfo(), "older");
+    const auto bytes = tree_bytes(format, source, older);
+    CContext reader;
+    reader.m_pAssetContext = memory::make_shared<CAssetContext>(
+        CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+    unsigned calls = 0;
+    reader.m_authorizeBinarySchemaMismatch = [&](const CBinarySchemaMismatch&) {
+        ++calls;
+        return false;
+    };
+    rejects([&] { read_tree(format, bytes, reader); });
+    check(calls == 1 && reader.compatibilityMode() == CompatibilityMode::STRICT,
+          "ceiling granted permission or reader changed mode");
+    reader.m_pAssetContext->transitionTo(CompatibilityMode::TRANSLATED);
+    rejects([&] { read_tree(format, bytes, reader); });
+    check(calls == 2 && reader.compatibilityMode() == CompatibilityMode::TRANSLATED,
+          "translated mode implicitly permitted discovery");
+    reader.m_pAssetContext->transitionTo(CompatibilityMode::PERMISSIVE);
+    auto restored_ptr = read_tree(format, bytes, reader);
+    check(restored_ptr->m_first == 41 && restored_ptr->m_second == 2 && calls == 2,
+          "permissive mode requested redundant known-field approval");
+    CContext reordered;
+    reordered.select(source.classInfo(), "reordered");
+    restored_ptr = read_tree(format, tree_bytes(format, source, reordered), reader);
+    check(restored_ptr->m_first == 41 && restored_ptr->m_second == 2 && calls == 2,
+          "permissive mode requested redundant reordered-field approval");
+    CContext narrow;
+    narrow.m_bAllowBinaryKnownFieldMismatch = true;
+    narrow.m_authorizeBinarySchemaMismatch = reader.m_authorizeBinarySchemaMismatch;
+    check(read_tree(format, bytes, narrow)->m_first == 41 && calls == 2,
+          "explicit known-field policy requested redundant approval");
+    check(narrow.compatibilityMode() == CompatibilityMode::STRICT,
+          "narrow authorization changed the mode");
+    std::istringstream strict_input(bytes);
+    rejects([&] { format.readTreeStrict(strict_input, narrow); });
+    std::istringstream permissive_input(bytes);
+    auto permissive_ptr = default_stream_binary().readTreePermissive(permissive_input, CContext{});
+    check(dynamic_cast<const CAuthorityRecord&>(*permissive_ptr).m_first == 41,
+          "explicit permissive entry point did not authorize known-field reconciliation");
+    auto configuration = CBinaryConfiguration::dictionary();
+    configuration.m_evolution = BinarySchemaEvolution::EXACT;
+    const CCompiledBinaryFormat exact(configuration);
+    rejects([&] { read_tree(exact, bytes, reader); });
+    check(calls == 2, "permissive mode waived an exact physical contract");
 }
 void typed_recovery_authority() {
     CAuthorityRecord source;
@@ -166,30 +216,33 @@ void typed_recovery_authority() {
     };
     auto permitted = fresh();
     unsigned calls = 0;
-    permitted.m_authorizeBinarySchemaMismatch = [&](const CBinarySchemaMismatch& evidence) {
+    permitted.m_authorizeBinarySchemaMismatch = [&](const CBinarySchemaMismatch&) {
         ++calls;
-        return evidence.m_stored.size() == 2 && evidence.m_expected.size() == 2 &&
-               evidence.m_stored[0].m_type.m_tag == "float" &&
-               evidence.m_expected[0].m_type.m_tag == "integer";
+        return false;
     };
     CAuthorityRecord accepted;
     std::istringstream accepted_input(bytes);
     format.readObject(accepted_input, bytes.size(), accepted, permitted);
-    check(calls == 1 && permitted.compatibilityMode() == CompatibilityMode::PERMISSIVE,
-          "typed recovery was not approved");
+    check(calls == 0 && permitted.compatibilityMode() == CompatibilityMode::PERMISSIVE &&
+              accepted.genericData(),
+          "permissive typed recovery requested redundant approval");
     auto denied = fresh();
-    denied.m_authorizeBinarySchemaMismatch = [&](const CBinarySchemaMismatch&) {
-        ++calls;
-        return false;
-    };
+    denied.m_prepareAssetRead = {};
     CAuthorityRecord target;
     target.m_first = -11;
     std::istringstream rejected_input(bytes);
     rejects([&] { format.readObject(rejected_input, bytes.size(), target, denied); });
-    check(calls == 2 && target.m_first == -11 && !target.genericData() &&
+    check(target.m_first == -11 && !target.genericData() &&
               denied.compatibilityMode() == CompatibilityMode::STRICT &&
               denied.m_pAssetContext->observations().empty(),
-          "denied typed recovery published object or asset state");
+          "unapproved typed recovery published object or asset state");
+    auto malformed = fresh();
+    std::istringstream truncated(bytes.substr(0, bytes.size() - 1));
+    rejects([&] { format.readObject(truncated, bytes.size(), target, malformed); });
+    check(target.m_first == -11 && !target.genericData() &&
+              malformed.compatibilityMode() == CompatibilityMode::STRICT &&
+              malformed.m_pAssetContext->observations().empty(),
+          "failed read published an application-requested transition");
 }
 void version_authority() {
     CAuthorityRecord source;
@@ -202,6 +255,9 @@ void version_authority() {
     configuration.m_classVersions["CAuthorityRecord"] = 11;
     const CCompiledBinaryFormat newer(configuration);
     rejects([&] { read_tree(newer, bytes); });
+    CContext permissive;
+    permissive.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    rejects([&] { read_tree(newer, bytes, permissive); });
     CContext approval;
     unsigned calls = 0;
     approval.m_authorizeBinaryVersionMismatch = [&](const CBinaryVersionMismatch& evidence) {
@@ -221,6 +277,7 @@ void version_authority() {
 int main() {
     try {
         schema_authority();
+        mode_authority();
         typed_recovery_authority();
         version_authority();
         std::cout << "Binary compatibility authority: PASS\n";
