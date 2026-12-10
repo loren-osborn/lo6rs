@@ -107,7 +107,7 @@ void validate(const CGame& game) {
             require(dynamic_cast<const CReproductiveGame*>(&game) && !hunter(*c),
                     "reproductive grazer outside reproductive world");
             for (auto property_ptr : CReproductiveCreature::staticClassInfo().properties())
-                property_ptr->type().validate(property_ptr->address(*reproductive_ptr));
+                property_ptr->validate(*reproductive_ptr);
         }
         if (auto genetic_ptr = dynamic_cast<const CGeneticCreature*>(c.get())) {
             require(genetic_ptr->m_genome.m_loci.contains("thrift"), "missing thrift locus");

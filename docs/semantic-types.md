@@ -522,8 +522,8 @@ This does not intercept direct C++ writes, raw addresses, independent edits of
 borrowed child objects, arbitrary native methods or application-owned custom
 codecs that bypass reflected operations. It does not yet publish numeric bounds
 for nested editor paths or support runtime declarations or managed setters.
-Historical codecs retain their independent wire constraints. The existing ALife
-transitional geometry descriptors are not removed by this API.
+Historical codecs retain their independent wire constraints. ALife now uses
+canonical reflected geometry with explicit physical and interaction bindings.
 
 ### Independent reflected-field representation
 
@@ -748,8 +748,9 @@ Opt-in [native Text nested selection](named-serialization.md#opt-in-nested-text-
 selects the polygon body as well as its explicit vertex layouts.
 The legacy `polygon_type()` descriptor continues to describe native point
 vectors. It does not automatically dispatch to the new class. ALife now uses
-reflected polygon storage through `legacy_polygon_type()`, a transitional view
-retaining its earlier physical schema, coordinate bounds and indexed editing.
+canonical reflected polygon properties, with `legacy_polygon_type()` bound
+independently as a physical codec and indexed interaction view. The earlier
+physical schema, coordinate bounds and indexed editing remain available.
 See [legacy geometry](legacy-geometry.md#actual-consumer-migration-alife).
 
 ### Reflected color and application-defined representations

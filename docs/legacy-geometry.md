@@ -139,11 +139,17 @@ asset files or qualification of every historical title/format.
 ALife's fertility-zone vertices and terrain-preview boundary now store
 `CPolygon<int>` with `CVariableList<CPoint<int>>` vertices. Persisted colors
 and the optional ecological waypoint already use reflected values. The
-transitional `legacy_polygon_type()` view retains the historical sequence
-schema, indexed editor paths, and coordinate bounds (0–63 for fertility zones,
-0–64 for preview boundaries). The lightweight native point used by containment
-queries is unchanged. The polygon view is not the eventual ordinary reflected
-property descriptor.
+native polygon and color properties now use `object_type<CPolygon<int>>()`
+and `object_type<CColor>()`; waypoint uses `optional_type(object_type<CPoint<int>>())`.
+Independent `setPropertyFieldType` bindings preserve the historical physical
+schema and default bytes. Separate `setPropertyInteractionType` bindings retain
+indexed editor paths and rich-script arrays (0–63 for fertility zones and
+waypoints, 0–64 for preview boundaries). The modern property validators also
+check those bounds, independently of either binding. The lightweight native
+point used by containment queries is unchanged. Legacy descriptors remain as
+physical and interaction adapters, not canonical semantic property types.
+The legacy interaction adapters reject editing values with metadata they
+cannot preserve; semantic native assignment is not restricted by their layout.
 
 The three application classes also provide an explicitly selectable
 `legacy_geometry` compatibility profile using historical field descriptors.
@@ -160,7 +166,8 @@ The independent ALife model contract reads the 36 frozen
 [pre-migration ALife fixtures](../tests/fixtures/alife-geometry/README.md)
 through the existing default document representation and explicit profiles.
 It checks exact bytes, geometry and resource values, truncation, indexed
-edits and undo. The fixture producer uses the historical revision, not the
+edits, script arrays, distinct bounds, canonical class identity and undo. The fixture
+producer uses the historical revision, not the
 migrated implementation.
 
 ## Replacement preservation for legacy collection elements

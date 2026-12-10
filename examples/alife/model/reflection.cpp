@@ -56,7 +56,10 @@ LO6RS_BEGIN_CLASS_NAMED(alife::CFood, "alife::Food", "Food patch")
 LO6RS_PROPERTY_NAMED(m_nutrition, "nutrition", "Nutrition", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CFertilityZone, "alife::FertilityZone", "Fertility zone")
-LO6RS_PROPERTY_NAMED(m_vertices, "vertices", "Vertices", legacy_polygon_type(integer_type<int>(0, 63)));
+LO6RS_PROPERTY_NAMED(m_vertices, "vertices", "Vertices", object_type<CPolygon<int>>());
+const auto vertices_view_ptr = legacy_polygon_type(integer_type<int>(0, 63));
+builder_ptr->setPropertyFieldType("vertices", vertices_view_ptr);
+builder_ptr->setPropertyInteractionType("vertices", vertices_view_ptr);
 builder_ptr->addPropertyConstraint<CPolygon<int>>("vertices", require_grid_polygon<63>);
 LO6RS_PROPERTY_NAMED(m_bonus, "bonus", "Food bonus", integer_type<int>(1, 12, 3));
 LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
@@ -148,10 +151,18 @@ LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CEcologicalCreature, "alife::EcologicalCreature",
                         "Ecological creature")
-LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
-LO6RS_PROPERTY_NAMED(m_preferredColor, "preferred_color", "Preferred prey color", legacy_color_type());
-LO6RS_PROPERTY_NAMED(m_waypoint, "waypoint", "Waypoint",
-                     optional_type(legacy_point_type(integer_type<int>(0, 63))));
+LO6RS_PROPERTY_NAMED(m_color, "color", "Color", object_type<CColor>());
+LO6RS_PROPERTY_NAMED(m_preferredColor, "preferred_color", "Preferred prey color",
+                     object_type<CColor>());
+const auto color_view_ptr = legacy_color_type();
+builder_ptr->setPropertyFieldType("color", color_view_ptr);
+builder_ptr->setPropertyInteractionType("color", color_view_ptr);
+builder_ptr->setPropertyFieldType("preferred_color", color_view_ptr);
+builder_ptr->setPropertyInteractionType("preferred_color", color_view_ptr);
+LO6RS_PROPERTY_NAMED(m_waypoint, "waypoint", "Waypoint", optional_type(object_type<CPoint<int>>()));
+const auto waypoint_view_ptr = optional_type(legacy_point_type(integer_type<int>(0, 63)));
+builder_ptr->setPropertyFieldType("waypoint", waypoint_view_ptr);
+builder_ptr->setPropertyInteractionType("waypoint", waypoint_view_ptr);
 builder_ptr->addPropertyConstraint<std::optional<CPoint<int>>>("waypoint", require_grid_waypoint);
 LO6RS_PROPERTY_NAMED(m_pCompanion, "companion", "Companion",
                      object_pointer_type<alife::CCreature>());
@@ -217,9 +228,15 @@ LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CTerrainPreview, "alife::TerrainPreview", "ALife terrain preview")
 LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
-LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", legacy_polygon_type(integer_type<int>(0, 64)));
+LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", object_type<CPolygon<int>>());
+const auto boundary_view_ptr = legacy_polygon_type(integer_type<int>(0, 64));
+builder_ptr->setPropertyFieldType("boundary", boundary_view_ptr);
+builder_ptr->setPropertyInteractionType("boundary", boundary_view_ptr);
 builder_ptr->addPropertyConstraint<CPolygon<int>>("boundary", require_grid_polygon<64>);
-LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
+LO6RS_PROPERTY_NAMED(m_color, "color", "Color", object_type<CColor>());
+const auto color_view_ptr = legacy_color_type();
+builder_ptr->setPropertyFieldType("color", color_view_ptr);
+builder_ptr->setPropertyInteractionType("color", color_view_ptr);
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(64, true));
 LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
               {{"image", "Image"},

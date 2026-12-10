@@ -7,6 +7,7 @@
 #include <lo6rs/tree.hpp>
 #include <lo6rs/configured_stream.hpp>
 #include <lo6rs/editor.hpp>
+#include <lo6rs/scripting.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -136,7 +137,9 @@ void test_reflected_waypoint() {
     CEcologicalCreature animal;
     animal.m_waypoint = CPoint<int>{7, 12};
     const auto& property = animal.classInfo().property("waypoint");
-    require(property.type().elementType()->elementType()->numericBounds()->m_maximum == 63,
+    require(property.type().elementType()->referencedClass() == &CPoint<int>::staticClassInfo(),
+            "waypoint lost canonical reflected point identity");
+    require(property.interactionType().elementType()->elementType()->numericBounds()->m_maximum == 63,
             "waypoint coordinate constraints changed");
     require(property.hasConstraint(), "waypoint needs an independent native property constraint");
     property.validateConstraint(animal);
@@ -147,16 +150,16 @@ void test_reflected_waypoint() {
         std::optional<CPoint2<int>> legacy{CPoint2<int>{7, 12}};
         std::ostringstream before, after;
         old_type_ptr->write(before, &legacy, *f_ptr, {});
-        property.type().write(after, &animal.m_waypoint, *f_ptr, {});
+        property.fieldType().write(after, &animal.m_waypoint, *f_ptr, {});
         require(before.str() == after.str(), "waypoint wire body changed");
         CEcologicalCreature copy;
         std::istringstream in(after.str());
-        property.type().read(in, &copy.m_waypoint, *f_ptr, {});
+        property.fieldType().read(in, &copy.m_waypoint, *f_ptr, {});
         require(copy.m_waypoint == animal.m_waypoint, "waypoint reconstruction changed");
         copy.m_waypoint = CPoint<int>{64, 0};
         bool rejected_bool = false;
         try {
-            property.type().validate(&copy.m_waypoint);
+            property.fieldType().validate(&copy.m_waypoint);
         } catch (const std::exception&) {
             rejected_bool = true;
         }
@@ -287,7 +290,9 @@ void test_geometry_editor() {
     CFertilityZone zone;
     const auto initial = zone.m_vertices;
     const auto& property = zone.classInfo().property("vertices");
-    const auto& type = property.type();
+    const auto& type = property.interactionType();
+    require(property.typeDescriptor() == object_type<CPolygon<int>>(),
+            "fertility polygon does not use canonical reflection");
     require(property.hasConstraint(), "fertility polygon needs an independent native constraint");
     property.validateConstraint(zone);
     zone.m_vertices.m_vertices.at(0).m_x = 64;
@@ -311,6 +316,12 @@ void test_geometry_editor() {
     preview.m_boundary = CPolygon<int>({{0, 0}, {64, 64}});
     const auto before = preview.m_boundary;
     const auto& boundary = preview.classInfo().property("boundary");
+    require(boundary.typeDescriptor() == property.typeDescriptor(),
+            "property-specific presentation changed polygon identity");
+    require(preview.classInfo().property("color").typeDescriptor() == object_type<CColor>() &&
+                CEcologicalCreature::staticClassInfo().property("color").typeDescriptor() ==
+                    object_type<CColor>(),
+            "color lost canonical reflected identity");
     require(boundary.hasConstraint(), "preview polygon needs an independent native constraint");
     boundary.validateConstraint(preview);
     preview.m_boundary.m_vertices.at(0).m_x = 65;
@@ -322,6 +333,30 @@ void test_geometry_editor() {
             "preview-specific coordinate bound lost");
     reject_geometry([&] { edit.editPath("boundary", {0, 0}, 65); });
     require(preview.m_boundary == before, "invalid preview edit changed geometry");
+    scripting::CSession script;
+    auto zone_token = script.bind(zone);
+    auto preview_token = script.bind(preview);
+    const scripting::Array vertices{scripting::Array{1.0, 2.0}, scripting::Array{63.0, 0.0}};
+    script.set(zone_token, "vertices", vertices);
+    require(zone.m_vertices == CPolygon<int>({{1, 2}, {63, 0}}) &&
+                std::get<scripting::Array>(script.get(zone_token, "vertices")).size() == 2,
+            "historical polygon script array failed");
+    reject_geometry([&] {
+        script.set(zone_token, "vertices", scripting::Array{scripting::CValue(scripting::Array{64.0, 0.0})});
+    });
+    script.set(preview_token, "boundary", scripting::Array{scripting::CValue(scripting::Array{64.0, 0.0})});
+    require(zone.m_vertices == CPolygon<int>({{1, 2}, {63, 0}}) &&
+                preview.m_boundary == CPolygon<int>({{64, 0}}),
+            "polygon script bounds diverged from editor bounds");
+    script.set(preview_token, "color", scripting::Array{1.0, 2.0, 3.0, 255.0});
+    require(preview.m_color == CColor(1, 2, 3, 255), "color script array changed");
+    CEcologicalCreature animal;
+    auto animal_token = script.bind(animal);
+    script.set(animal_token, "waypoint", scripting::Array{63.0, 63.0});
+    require(animal.m_waypoint == CPoint<int>(63, 63), "optional point script array changed");
+    reject_geometry([&] { script.set(animal_token, "waypoint", scripting::Array{64.0, 0.0}); });
+    script.set(animal_token, "waypoint", std::monostate{});
+    require(!animal.m_waypoint, "optional point script null changed");
 }
 void test_historical_geometry_preservation() {
     configure_dynamic_properties({{"string", string_type()}});
@@ -333,7 +368,11 @@ void test_historical_geometry_preservation() {
     zone.m_vertices.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("keep"));
     // Coordinate policy must not conflate valid coordinates with metadata that
     // the historical wire descriptor cannot represent.
-    zone.classInfo().property("vertices").validateConstraint(zone);
+    zone.classInfo().property("vertices").validate(zone);
+    editor::CSession edit;
+    edit.select(zone);
+    reject_geometry([&] { edit.editPath("vertices", {0, 0}, 2); });
+    reject_geometry([&] { edit.edit("vertices", CPolygon<int>({{1, 1}, {2, 2}})); });
     reject_geometry([&] { (void)plan.encodeObject(zone, options); });
     reject_geometry([&] { (void)plan.encodeObject(zone); });
     zone.m_x = 3;

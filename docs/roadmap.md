@@ -212,11 +212,13 @@ native descriptors for compatibility. ALife polygon storage migration and
 explicit historical profiles use 36 additional frozen complete-document
 fixtures. Executable-local native property constraints now validate ALife
 coordinate bounds independently of legacy metadata/physical layout checks;
-exact snapshot rollback handles failed editor operations. Separate indexed
-editor presentation and default physical field bindings from the legacy
-views before switching canonical descriptors or retiring those views. Propagate legacy metadata refusal
-through replacement of value collections. Continue Binary/Wire nested
-integration. The historical field adapter is not automatic nested class dispatch; no claim of
+exact snapshot rollback handles failed editor operations. Independent physical field and interaction bindings now allow all ALife
+geometry properties to use canonical reflected CTypes while retaining the
+historical default schema, indexed editing and rich-script arrays. Borrowed
+embedded children reached through constrained properties are read-only in the
+editor; checked parent edits retain validation. The legacy adapters remain
+until their replacements are qualified, and still reject unsupported metadata.
+Continue automatic nested Binary/Wire integration before retiring the adapters. The historical field adapter is not automatic nested class dispatch; no claim of
 arbitrary historical asset formats or completed bridge retirement.
 
 **Owner preservation requirement, December 9:** determine whether the selected
