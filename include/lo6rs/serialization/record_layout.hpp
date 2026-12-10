@@ -171,7 +171,7 @@ private:
             },
             [sequence](auto& out, const List& list, const CContext& c) {
                 sequence.write(out, list.values(), c);
-            }};
+            }, sequence.binaryDescription()};
         return bindInline<List>(name, child, [type_ptr](const CType& type) {
             return type_ptr->equals(type);
         }, std::move(codec));
@@ -254,6 +254,18 @@ public:
         m_properties.reserve(cls.properties().size());
     }
     const CClassInfo& targetClass() const noexcept { return *m_pClass; }
+    /// Physical shape of this prepared standalone body, when all serialized
+    /// steps have stable Binary descriptions. Includes nested body structure.
+    std::optional<CBinaryTypeLayout> binaryDescription() const {
+        requireComplete();
+        if (textFramed())
+            return {};
+        auto body = m_layout.binaryDescription();
+        if (!body)
+            return {};
+        return CBinaryTypeLayout{"reflected-record",
+            {std::string(m_pClass->name().m_programmatic)}, {std::move(*body)}};
+    }
     /// The primary fixed fields alone cannot represent additional properties.
     /// An installed extension contributes its own metadata coverage.
     constexpr CObjectMetadataCoverage metadataCoverage() const noexcept {
@@ -468,7 +480,7 @@ public:
                     if (child.m_observeStructuralEmbedded)
                         child.m_observeStructuralEmbedded(object, child);
                     body.write(out, layout_ptr->sourceRecord(object), c);
-                }};
+                }, layout_ptr->binaryDescription()};
     }
     /// Reusable exact-type Text envelope as a bounded consecutive value.
     /// This does not participate in graph identity or factory construction.

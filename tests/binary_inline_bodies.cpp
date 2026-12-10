@@ -1,4 +1,5 @@
 #include <lo6rs/reflected_geometry.hpp>
+#include <lo6rs/polygon.hpp>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -36,6 +37,31 @@ LO6RS_PROPERTY(m_line, "Line", object_type<CLine<std::int32_t>>());
 LO6RS_PROPERTY(m_tail, "Tail", integer_type<int>());
 LO6RS_END_CLASS()
 
+void record_descriptions() {
+    CSerializationRegistry registry;
+    const Point point{1, 2};
+    const auto native = registry.selectInlineLayout(point, Mode::BINARY)->binaryDescription();
+    const auto wire = registry.selectInlineLayout(point, Mode::WIRE)->binaryDescription();
+    check(native && wire && native != wire, "missing scalar framing evidence");
+    check(!registry.selectInlineLayout(point, Mode::TEXT)->binaryDescription(),
+          "Text advertised as a binary record");
+    const auto& fields = native->m_children.at(0).m_children;
+    check(fields.size() == 2 && fields[0].m_settings.at(0) == "m_x" &&
+              fields[0].m_children.at(0).m_settings.at(0) == "little-endian",
+          "record evidence does not describe physical fields");
+    CReflectedRecordLayout swapped(Point::staticClassInfo());
+    swapped.sequenceFields<CBinary>().value("m_y", record_scalar<std::int32_t, CBinary>())
+        .value("m_x", record_scalar<std::int32_t, CBinary>());
+    check(swapped.binaryDescription() != native, "record order not described");
+    CReflectedRecordLayout unknown(Point::staticClassInfo());
+    unknown.value("m_x", record_integer<std::int32_t>(little_endian_integer()))
+        .value("m_y", record_scalar<std::int32_t, CBinary>());
+    check(!unknown.binaryDescription(), "unknown codec advertised as described");
+    check(registry.selectInlineLayout(CLine<std::int32_t>{}, Mode::BINARY)->binaryDescription().has_value(),
+          "nested record evidence missing");
+    check(registry.selectInlineLayout(CPolygon<std::int32_t>{}, Mode::BINARY)->binaryDescription().has_value(),
+          "counted nested list evidence missing");
+}
 template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     CSerializationRegistry registry;
     if constexpr (std::same_as<F, CBinary>)
@@ -156,6 +182,7 @@ int main() {
         CSerializationRegistry registry;
         rejects([&] { (void)registry.binaryInlineContext(Mode::BINARY); });
         rejects([&] { (void)registry.binaryInlineContext(Mode::TEXT); });
+        record_descriptions();
         direct<CBinary>(Mode::BINARY);
         direct<CWire>(Mode::WIRE);
         direct<CWire>(Mode::WIRE, true);

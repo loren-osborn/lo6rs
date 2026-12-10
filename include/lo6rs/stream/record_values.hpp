@@ -2,6 +2,7 @@
  * @brief Composable byte-oriented values for ordered structural layouts.
  */
 #pragma once
+#include <lo6rs/binary/layouts.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/formats/byte_io.hpp>
 #include <lo6rs/formats/context.hpp>
@@ -76,13 +77,21 @@ void write_record_bytes(CRecordOutput& out, const String& value, std::size_t siz
 template <class T> class CStreamRecordValue {
     std::function<void(stream_detail::CRecordInput&, T&, const CContext&)> m_read;
     std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)> m_write;
+    std::optional<CBinaryTypeLayout> m_description;
 
 public:
     using Value = T;
-    CStreamRecordValue(decltype(m_read) read, decltype(m_write) write)
-        : m_read(std::move(read)), m_write(std::move(write)) {
+    CStreamRecordValue(decltype(m_read) read, decltype(m_write) write,
+                       std::optional<CBinaryTypeLayout> description = {})
+        : m_read(std::move(read)), m_write(std::move(write)),
+          m_description(std::move(description)) {
         if (!m_read || !m_write)
             throw CError("missing record value operation");
+    }
+    /// Stable physical evidence for a standalone byte-oriented value. Custom
+    /// callbacks may supply a trusted exact description; absent means unknown.
+    const std::optional<CBinaryTypeLayout>& binaryDescription() const noexcept {
+        return m_description;
     }
     void read(stream_detail::CRecordInput& in, T& value, const CContext& c) const {
         m_read(in, value, c);
@@ -118,12 +127,24 @@ CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> 
 template <class T, class F>
     requires std::is_arithmetic_v<T> && SerializableIn<T, F>
 CStreamRecordValue<T> record_scalar() {
+    std::optional<CBinaryTypeLayout> description;
+    if constexpr (std::same_as<F, CBinary> || std::same_as<F, CWire>) {
+        const char* encoding = "little-endian";
+        if constexpr (std::same_as<T, bool>)
+            encoding = "byte-boolean";
+        else if constexpr (std::integral<T> && std::same_as<F, CWire>)
+            encoding = std::is_signed_v<T> ? "zigzag-varuint" : "varuint";
+        description = CBinaryTypeLayout{
+            "record-scalar", {encoding, std::to_string(sizeof(T) * 8),
+            std::same_as<T, bool> ? "bool" : std::floating_point<T> ? "ieee754" :
+            std::is_signed_v<T> ? "signed" : "unsigned"}, {}};
+    }
     return {[](auto& in, T& value, const CContext& c) {
                 value = CCodec<T, F>::read(in.m_stream, c);
             },
             [](auto& out, const T& value, const CContext& c) {
                 CCodec<T, F>::write(out.m_stream, value, c);
-            }};
+            }, std::move(description)};
 }
 /// An independent Boolean representation (also usable as an optional-value marker).
 inline CStreamRecordValue<bool> record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
@@ -241,6 +262,16 @@ CStreamRecordValue<Container> record_sequence(std::shared_ptr<const CStreamColle
                                                CStreamRecordValue<T> element) {
     stream_detail::require_record_codec(codec_ptr);
     static_assert(std::same_as<typename Container::value_type, T>);
+    std::optional<CBinaryTypeLayout> description;
+    if (const auto* counted_ptr = dynamic_cast<const stream_detail::CCountedCollection*>(codec_ptr.get())) {
+        const auto& count = counted_ptr->countCodec();
+        const char* encoding = count == little_endian_index32() ? "uint32-le" :
+                               count == varuint_index() ? "uint32-varuint" :
+                               count == network_index32() ? "uint32-be" : nullptr;
+        if (encoding && element.binaryDescription())
+            description = CBinaryTypeLayout{"record-counted-sequence", {encoding},
+                                            {*element.binaryDescription()}};
+    }
     return {[codec_ptr, element](auto& in, Container& values, const CContext& c) {
                 const auto count = codec_ptr->beginRead(in.m_stream, c);
                 if (count && *count > c.m_maxCollection)
@@ -267,6 +298,6 @@ CStreamRecordValue<Container> record_sequence(std::shared_ptr<const CStreamColle
                     codec_ptr->itemEndWrite(out.m_stream, c);
                 }
                 codec_ptr->endWrite(out.m_stream, c);
-            }};
+            }, std::move(description)};
 }
 } // namespace lo6rs::serialization

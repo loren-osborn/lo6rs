@@ -25,6 +25,9 @@ public:
             throw CError("missing collection count codec");
         require_stream_index_boundary(m_pCount->boundaryContract());
     }
+    const std::shared_ptr<const CStreamIndexCodec>& countCodec() const noexcept {
+        return m_pCount;
+    }
     StreamRepresentation representation() const noexcept override {
         return m_pCount->representation();
     }

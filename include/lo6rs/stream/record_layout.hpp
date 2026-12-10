@@ -21,6 +21,7 @@ template <class Record> class CStreamRecordLayout {
         std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&, stream_detail::CRecordLocals&)> m_write;
         const void* m_local_ptr = nullptr;
         bool m_bPhysical = true;
+        std::optional<CBinaryTypeLayout> m_description{};
     };
     memory::Vector<CField> m_fields;
     memory::Vector<CField> m_suffixes;
@@ -228,6 +229,27 @@ public:
         m_pWriteSequence = nullptr;
         return *this;
     }
+    /// Describe exactly the supported standalone physical steps, in wire order.
+    /// Unknown callbacks, Text framing, suffixes and derived layouts remain
+    /// executable but cannot be advertised as a qualified Binary schema.
+    std::optional<CBinaryTypeLayout> binaryDescription() const {
+        if (m_textDelimiters || !m_suffixes.empty())
+            return {};
+        const char* framing = !m_pReadSequence ? "positional" :
+            m_pReadSequence == &readSequence<CBinary> ? "uint32-le-count" :
+            m_pReadSequence == &readSequence<CWire> ? "uint32-varuint-count" : nullptr;
+        if (!framing)
+            return {};
+        CBinaryTypeLayout result{"record", {framing}, {}};
+        for (const auto& field : m_fields) {
+            if (!field.m_bPhysical)
+                continue;
+            if (!field.m_description)
+                return {};
+            result.m_children.push_back({"record-field", {field.m_name}, {*field.m_description}});
+        }
+        return result;
+    }
     /// Copy the field plan into a snapshot with no mutable builder alias.
     std::shared_ptr<const CStreamRecordLayout> prepare() const {
         return memory::make_shared<CStreamRecordLayout>(*this);
@@ -269,7 +291,7 @@ public:
                             },
                             [access, codec](auto& out, const auto& record, const auto& c, auto&) {
                                 codec.write(out, std::invoke(access, record), c);
-                            }});
+                            }, nullptr, true, codec.binaryDescription()});
         return *this;
     }
     /// Read physical metadata into a private slot; derive it from the source record on write.
