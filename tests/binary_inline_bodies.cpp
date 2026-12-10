@@ -196,17 +196,6 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     source.m_point.addDynamicProperty("Label", "string", std::string("metadata"));
     rejects([&] { (void)plan_ptr->encodeObject(source, options); });
     source.m_point = Point{-3, 4};
-    std::ostringstream tree;
-    rejects([&] { plan_ptr->writeTree(tree, source, options); });
-    check(tree.str().empty(), "unsupported tree emitted bytes");
-    std::ostringstream graph;
-    rejects([&] { plan_ptr->writeGraph(graph, source, options); });
-    check(graph.str().empty(), "unsupported graph emitted bytes");
-    std::istringstream bad_tree(bytes), bad_graph(bytes);
-    rejects([&] { (void)plan_ptr->readTree(bad_tree, options); });
-    rejects([&] { (void)plan_ptr->readGraph(bad_graph, options); });
-    check(bad_tree.tellg() == 0 && bad_graph.tellg() == 0,
-          "unsupported traversal consumed input");
     auto recovery = options;
     recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     rejects([&] { (void)plan_ptr->encodeObject(source, recovery); });
@@ -296,10 +285,6 @@ void dictionary() {
     source.m_point.addDynamicProperty("Label", "string", std::string("unrepresented"));
     rejects([&] { (void)plan_ptr->encodeObject(source, options); });
     source.m_point = Point{1, -2};
-    std::ostringstream tree, graph;
-    rejects([&] { plan_ptr->writeTree(tree, source, options); });
-    rejects([&] { plan_ptr->writeGraph(graph, source, options); });
-    check(tree.str().empty() && graph.str().empty(), "unsupported traversal emitted data");
     auto recovery = options;
     recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     rejects([&] { (void)plan_ptr->encodeObject(source, recovery); });
@@ -366,6 +351,182 @@ void dictionary_compounds_and_policy() {
     conditional.m_values.clear();
     rejects([&] { (void)plan_ptr->encodeObject(conditional, registry.binaryInlineContext(Mode::BINARY)); });
 }
+struct CTraversalEnvelope : CObject {
+    std::shared_ptr<CObject> m_pBefore;
+    CLine<std::int32_t> m_line;
+    std::vector<Point> m_points;
+    std::shared_ptr<CObject> m_pAfter;
+    std::string m_label;
+    LO6RS_DECLARE_CLASS(CTraversalEnvelope, CObject);
+};
+LO6RS_BEGIN_CLASS(CTraversalEnvelope, "Traversal Envelope")
+LO6RS_PROPERTY(m_pBefore, "Before", shared_object_type<CObject>());
+LO6RS_PROPERTY(m_line, "Line", object_type<CLine<std::int32_t>>());
+LO6RS_PROPERTY(m_points, "Points", sequence_type<Point>(object_type<Point>()));
+LO6RS_PROPERTY(m_pAfter, "After", shared_object_type<CObject>());
+LO6RS_PROPERTY(m_label, "Label", string_type());
+LO6RS_END_CLASS()
+
+void traversal(unsigned int mode, bool packed_bool) {
+    CSerializationRegistry registry;
+    if (packed_bool)
+        registry.replaceMode(mode, CDocumentConfiguration::packed());
+    const auto plan_ptr = registry.lookup(mode);
+    const auto options = registry.binaryInlineContext(mode);
+    CTraversalEnvelope source;
+    source.m_line = {{-3, 4}, {7, 8}};
+    source.m_points = {{11, 22}, {33, 44}};
+    source.m_label = "shared dictionary label";
+    source.m_pBefore = memory::make_shared<Point>(55, 66);
+    auto verify = [&](const CTraversalEnvelope& target) {
+        check(target.m_line == source.m_line && target.m_points == source.m_points &&
+                  target.m_label == source.m_label, "traversal embedded round trip failed");
+        check(target.m_pBefore && dynamic_cast<const Point&>(*target.m_pBefore) == Point(55, 66),
+              "traversal factory child failed");
+    };
+    std::ostringstream ordinary, selected;
+    plan_ptr->writeTree(ordinary, source);
+    plan_ptr->writeTree(selected, source, options);
+    const auto tree = selected.str();
+    check(tree != ordinary.str(), "tree did not select embedded record");
+    std::istringstream tree_in(tree + "!");
+    auto result_ptr = plan_ptr->readTree(tree_in, options, CTraversalEnvelope::staticClassInfo());
+    verify(dynamic_cast<const CTraversalEnvelope&>(*result_ptr));
+    check(tree_in.get() == '!', "tree consumed following byte");
+    const Point independent{99, 100};
+    const CObject* roots[] = {&source, &independent};
+    const auto forest = plan_ptr->encodeTreeSection(roots, options);
+    std::istringstream forest_in(forest + "!");
+    const auto restored = plan_ptr->readTreeSection(forest_in, forest.size(), options);
+    check(restored.size() == 2 && forest_in.get() == '!', "forest extent mismatch");
+    verify(dynamic_cast<const CTraversalEnvelope&>(*restored.at(0)));
+    check(dynamic_cast<const Point&>(*restored.at(1)) == independent, "forest root mismatch");
+    // Caller-injected observers cannot impersonate the operation's traversal.
+    auto external = options;
+    external.m_observeStructuralEmbedded = [](const CObject&, const CContext&) {};
+    rejects([&] { (void)registry.binaryInlineContext(mode, external); });
+    rejects([&] { (void)plan_ptr->encodeObject(source, external); });
+    std::istringstream external_tree(tree);
+    rejects([&] { (void)plan_ptr->readTree(external_tree, external); });
+    check(external_tree.tellg() == 0, "external traversal consumed input");
+    auto denied = options;
+    denied.m_allowGraphClass = [](const CClassInfo& cls) {
+        return &cls != &CLine<std::int32_t>::staticClassInfo();
+    };
+    std::ostringstream untouched;
+    untouched << "prefix";
+    rejects([&] { plan_ptr->writeTree(untouched, source, denied); });
+    std::istringstream denied_tree(tree);
+    rejects([&] { (void)plan_ptr->readTree(denied_tree, denied); });
+    auto limited = options;
+    limited.m_maxCollection = 6; // Seven definitions including nested endpoints.
+    rejects([&] { plan_ptr->writeTree(untouched, source, limited); });
+    std::istringstream limited_tree(tree);
+    rejects([&] { (void)plan_ptr->readTree(limited_tree, limited); });
+    // All truncated prefixes of a tree must reject; no partial tree is returned.
+    for (std::size_t n = 0; n < tree.size(); ++n) {
+        std::istringstream truncated(tree.substr(0, n));
+        rejects([&] { (void)plan_ptr->readTree(truncated, options); });
+    }
+    auto metadata = source.m_line;
+    source.m_line.m_start.addDynamicProperty("Label", "string", std::string("not representable"));
+    rejects([&] { plan_ptr->writeTree(untouched, source, options); });
+    rejects([&] { plan_ptr->writeGraph(untouched, source, options); });
+    source.m_line = metadata;
+    source.m_pAfter = source.m_pBefore;
+    rejects([&] { plan_ptr->writeTree(untouched, source, options); });
+    std::ostringstream graph_out;
+    plan_ptr->writeGraph(graph_out, source, options);
+    const auto graph = graph_out.str();
+    std::istringstream graph_in(graph + "!");
+    auto population = plan_ptr->readGraph(graph_in, options);
+    const auto& root = dynamic_cast<const CTraversalEnvelope&>(population.root());
+    verify(root);
+    check(population.size() == 2 && root.m_pBefore == root.m_pAfter && graph_in.get() == '!',
+          "graph identity or extent mismatch");
+    std::ostringstream replay;
+    plan_ptr->writeGraph(replay, population, options);
+    check(replay.str() == graph, "graph selected replay changed");
+    rejects([&] { plan_ptr->writeGraph(untouched, source, denied); });
+    std::istringstream denied_graph(graph);
+    rejects([&] { (void)plan_ptr->readGraph(denied_graph, denied); });
+    for (std::size_t n = 0; n < graph.size(); ++n) {
+        std::istringstream truncated(graph.substr(0, n));
+        rejects([&] { (void)plan_ptr->readGraph(truncated, options); });
+    }
+    auto alias_ptr = std::shared_ptr<CObject>(&source.m_line.m_start, [](CObject*) {});
+    source.m_pBefore = alias_ptr;
+    source.m_pAfter.reset();
+    rejects([&] { plan_ptr->writeGraph(untouched, source, options); });
+    rejects([&] { plan_ptr->writeTree(untouched, source, options); });
+    source.m_pBefore.reset();
+    source.m_pAfter = alias_ptr;
+    rejects([&] { plan_ptr->writeGraph(untouched, source, options); });
+    rejects([&] { plan_ptr->writeTree(untouched, source, options); });
+    check(untouched.str() == "prefix", "failed traversal published partial output");
+}
+struct CTraversalCycle : CObject {
+    static inline int sm_living = 0;
+    std::shared_ptr<CTraversalCycle> m_pNext;
+    std::shared_ptr<CTraversalCycle> m_pExtra;
+    Point m_point;
+    CTraversalCycle() { ++sm_living; }
+    ~CTraversalCycle() override { --sm_living; }
+    LO6RS_DECLARE_CLASS(CTraversalCycle, CObject);
+};
+LO6RS_BEGIN_CLASS(CTraversalCycle, "Traversal Cycle")
+LO6RS_PROPERTY(m_pNext, "Next", shared_object_type<CTraversalCycle>());
+LO6RS_PROPERTY(m_pExtra, "Extra", shared_object_type<CTraversalCycle>());
+LO6RS_PROPERTY(m_point, "Point", object_type<Point>());
+LO6RS_END_CLASS()
+
+template <class F> void traversal_rollback(unsigned int mode, bool packed_bool) {
+    CSerializationRegistry registry;
+    if (packed_bool)
+        registry.replaceMode(mode, CDocumentConfiguration::packed());
+    const auto plan_ptr = registry.lookup(mode);
+    const auto options = registry.binaryInlineContext(mode);
+    const Point marker{123456789, -987654321};
+    std::string bytes;
+    {
+        auto first_ptr = memory::make_shared<CTraversalCycle>();
+        auto second_ptr = memory::make_shared<CTraversalCycle>();
+        auto third_ptr = memory::make_shared<CTraversalCycle>();
+        first_ptr->m_pNext = second_ptr;
+        first_ptr->m_pExtra = third_ptr;
+        second_ptr->m_pNext = first_ptr;
+        third_ptr->m_point = marker;
+        std::ostringstream out;
+        plan_ptr->writeGraph(out, *first_ptr, options);
+        bytes = out.str();
+        second_ptr->m_pNext.reset();
+    }
+    check(CTraversalCycle::sm_living == 0, "source cycle leaked");
+    {
+        std::istringstream input(bytes);
+        auto graph = plan_ptr->readGraph(input, options);
+        auto& root = dynamic_cast<CTraversalCycle&>(graph.root());
+        check(graph.size() == 3 && root.m_pNext->m_pNext.get() == &root &&
+                  root.m_pExtra->m_point == marker, "selected cycle reconstruction failed");
+        const auto owner_ptr = graph.sharedRoot();
+        check(!owner_ptr.owner_before(root.m_pNext->m_pNext) &&
+                  !root.m_pNext->m_pNext.owner_before(owner_ptr), "cycle owner changed");
+        root.m_pNext->m_pNext.reset();
+    }
+    check(CTraversalCycle::sm_living == 0, "successful cycle leaked");
+    // Corrupt the final node's selected extent, after the earlier bodies
+    // have established an owning cycle in the graph reconstruction session.
+    const auto body = registry.selectInlineLayout(marker, mode)->encodeObject(marker);
+    std::ostringstream prefix, longer;
+    F::sequenceBeginWrite(prefix, body.size());
+    F::sequenceBeginWrite(longer, body.size() + 1);
+    const auto position = bytes.rfind(prefix.str() + body);
+    check(position != std::string::npos, "missing selected final body");
+    bytes.replace(position, prefix.str().size(), longer.str());
+    std::istringstream malformed(bytes);
+    rejects([&] { (void)plan_ptr->readGraph(malformed, options); });
+    check(CTraversalCycle::sm_living == 0, "failed selected cycle reconstruction leaked");
+}
 } // namespace
 int main() {
     try {
@@ -378,6 +539,12 @@ int main() {
         direct<CBinary>(Mode::BINARY);
         direct<CWire>(Mode::WIRE);
         direct<CWire>(Mode::WIRE, true);
+        traversal(Mode::BINARY, true);
+        traversal(Mode::BINARY, false);
+        traversal(Mode::WIRE, false);
+        traversal_rollback<CBinary>(Mode::BINARY, true);
+        traversal_rollback<CBinary>(Mode::BINARY, false);
+        traversal_rollback<CWire>(Mode::WIRE, false);
         std::cout << "bounded binary inline bodies passed\n";
         return 0;
     } catch (const std::exception& error) {

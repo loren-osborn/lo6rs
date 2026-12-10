@@ -132,7 +132,7 @@ public:
     /// registry snapshot; the same policy is required on the reader and writer.
     CContext textDocumentContext(unsigned int mode, const CContext& options = {}) const;
     /// Opt into length-delimited selected embedded bodies in eligible Binary or
-    /// byte-oriented Wire direct documents. Both peers need the same policy.
+    /// byte-oriented Wire documents. Both peers need the same policy.
     CContext binaryInlineContext(unsigned int mode, const CContext& options = {}) const;
     /// Register a new ID; existing IDs (including reserved ones) reject.
     void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
@@ -248,6 +248,22 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
     static CContext bodyOptions(const CContext& c) {
         auto child = c;
         child.m_pBinaryInlineBodies.reset();
+        // The selected record cannot carry reference identities. Keep only
+        // the traversal observer, including for nested structural records.
+        if (child.hasTraversalServices() || child.hasIdentityBindings()) {
+            if (!child.m_observeStructuralEmbedded)
+                throw CError("selected body requires a qualified embedded traversal observer");
+            child.m_writeObjectEdge = {};
+            child.m_readObjectEdge = {};
+            child.m_readObjectValue = {};
+            child.m_discoverObject = {};
+            child.m_resolveObject = {};
+            child.m_readGraphReference = {};
+            child.m_writeOpaqueGraphReference = {};
+            child.m_objectIds.clear();
+            child.m_objects.clear();
+            child.m_constObjects.clear();
+        }
         // The selected record owns its explicit field codecs. The surrounding
         // operation retains its configured services for ordinary fields.
         child.m_pBinaryDocument = nullptr;
@@ -289,6 +305,8 @@ public:
         verifySelection(object, layout_ptr, c);
         if (!layout_ptr)
             return false;
+        if (c.m_observeStructuralEmbedded)
+            c.m_observeStructuralEmbedded(object, c);
         const auto bytes = layout_ptr->encodeObject(object, bodyOptions(c));
         if (m_pGrammar == &format<CBinary>())
             CBinary::sequenceBeginWrite(out, bytes.size());
@@ -302,6 +320,8 @@ public:
         verifySelection(object, layout_ptr, c);
         if (!layout_ptr)
             return false;
+        if (c.m_observeStructuralEmbedded)
+            c.m_observeStructuralEmbedded(object, c);
         const auto size = m_pGrammar == &format<CBinary>() ? CBinary::sequenceBeginRead(in)
                                                             : CWire::sequenceBeginRead(in);
         layout_ptr->readObject(in, size, object, bodyOptions(c));
@@ -313,7 +333,8 @@ inline CContext CSerializationRegistry::binaryInlineContext(unsigned int mode,
                                                              const CContext& options) const {
     const auto plan_ptr = lookup(mode);
     const auto* grammar_ptr = plan_ptr->binaryInlineGrammar();
-    if (!grammar_ptr || options.m_pBinaryInlineBodies || options.hasRepresentationServices())
+    if (!grammar_ptr || options.m_pBinaryInlineBodies || options.hasRepresentationServices() ||
+        options.hasTraversalServices() || options.hasIdentityBindings() || options.m_observeStructuralEmbedded)
         throw CError("binary inline selection requires a fresh eligible Binary or byte-oriented Wire context");
     auto c = options;
     c.m_pBinaryInlineBodies =

@@ -19,6 +19,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     detail::check_format(f);
     detail::graph_context(options);
     detail::require_text_body_format(f, options);
+    detail::require_binary_inline_format(f, options);
     if (!detail::tree_headers(f))
         throw CError("format does not support self-describing trees");
     CContext c = options;
@@ -74,11 +75,12 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             write_node(out, edge.m_pObject, child, &edge.m_pDeclaredClass(), edge.m_kind == ObjectEdgeKind::EMBEDDED);
         return std::nullopt;
     };
-    if (c.m_pTextClassBodies) {
+    if (c.m_pTextClassBodies || c.m_pBinaryInlineBodies) {
         c.m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
             const auto& cls = value.classInfo();
             if (!child.classVisible(cls) || cls.recoveryOnly() ||
-                detail::graph_class(cls.name().m_human, f, child) != &cls ||
+                detail::graph_class(f.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
+                                    f, child) != &cls ||
                 (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
                 throw CError("unregistered or rejected structural embedded tree class");
             traversal.beginDefinition(value, child.m_maxCollection);

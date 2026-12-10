@@ -61,6 +61,11 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         write_object(out, value, f, child);
         return std::nullopt;
     };
+    if (c.m_pBinaryInlineBodies)
+        c.m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+            (void)detail::inline_class_name(value, f, child, original_ptr != nullptr);
+            traversal.rememberEmbedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
+        };
     c.m_discoverObject(root);
     memory::Vector<CInlineGraphRecord> records;
     auto remaining = c.m_maxGraphBytes;

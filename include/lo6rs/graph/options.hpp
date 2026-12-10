@@ -5,6 +5,8 @@
 #include <lo6rs/detail/reconstruction_context.hpp>
 #include <lo6rs/formats/registry.hpp>
 #include <lo6rs/serialization/text_body_dispatch.hpp>
+#include <lo6rs/serialization/binary_inline_dispatch.hpp>
+#include <lo6rs/stream/graph_envelopes.hpp>
 
 namespace lo6rs::serialization::detail {
 /// Definition placement and body scheduling, independent of pointer ownership.
@@ -45,6 +47,7 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
     check_format(f);
     graph_context(options);
     require_text_body_format(f, options);
+    require_binary_inline_format(f, options);
     if (options.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.m_pGraphAllocateIdentity)
         throw CError("format does not allocate custom graph identities");
@@ -70,6 +73,10 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
         plan.m_envelope = GraphEnvelope::FORMAT_RECORDS;
     else if (f.m_pSequenceHasItem)
         throw CError("count-free format needs a compatible graph envelope");
+    if (options.m_pBinaryInlineBodies &&
+        (plan.inlineDefinitions() || plan.m_envelope == GraphEnvelope::FORMAT_RECORDS ||
+         (options.m_pStreamGraphEnvelope && options.m_pStreamGraphEnvelope != table_graph_envelope().get())))
+        throw CError("selected binary bodies require an ordinary table graph envelope");
     return plan;
 }
 } // namespace lo6rs::serialization::detail

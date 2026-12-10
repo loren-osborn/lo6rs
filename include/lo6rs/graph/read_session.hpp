@@ -58,11 +58,16 @@ class CGraphReadSession {
     void authorizeEmbedded(const CObject& value, const CContext& child) const {
         const auto& cls = value.classInfo();
         if (!child.classVisible(cls) || cls.recoveryOnly() ||
-            graph_class(cls.name().m_human, m_format, child) != &cls ||
+            graph_class(m_format.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
+                        m_format, child) != &cls ||
             (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected embedded graph class");
     }
     void installInlineServices() {
+        if (m_context.m_pTextClassBodies || m_context.m_pBinaryInlineBodies)
+            m_context.m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
+                authorizeEmbedded(value, child);
+            };
         if (!m_plan.inlineDefinitions())
             return;
         m_context.m_readGraphReference = [this](std::istream& stream, const CContext& child) {
@@ -72,10 +77,6 @@ class CGraphReadSession {
                 throw CError("conflicting class labels for graph identity");
             return ref.m_identity;
         };
-        if (m_context.m_pTextClassBodies)
-            m_context.m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
-                authorizeEmbedded(value, child);
-            };
         m_context.m_readObjectValue = [this](std::istream& stream, CObject& value,
                                              const CContext& child) {
             if (child.m_pTextClassBodies) {

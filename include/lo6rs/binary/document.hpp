@@ -65,6 +65,7 @@ class CCompiledBinaryFormat {
         if (c.hasRepresentationServices())
             throw CError("nested configured binary document session");
         if (c.m_pBinaryInlineBodies) {
+            detail::require_binary_inline_fresh(c);
             if (!binaryInlineBodies() ||
                 c.m_pBinaryInlineBodies->usesSchemaDescriptions() != dictionaryInlineBodies())
                 throw CError("selected inline bodies require their matching Binary profile");

@@ -37,7 +37,8 @@ class CTreeReadSession {
         countDefinition(child);
         const auto& cls = value.classInfo();
         if (!child.classVisible(cls) || cls.recoveryOnly() ||
-            graph_class(cls.name().m_human, m_format, child) != &cls ||
+            graph_class(m_format.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
+                        m_format, child) != &cls ||
             (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
             throw CError("unregistered or rejected embedded tree class");
     }
@@ -133,7 +134,7 @@ public:
     void install(CContext& c, bool discovered_bool = false) {
         m_bDiscovered = discovered_bool;
         m_bRecover = c.m_pAssetContext || c.requestsUnknownRecovery();
-        if (c.m_pTextClassBodies)
+        if (c.m_pTextClassBodies || c.m_pBinaryInlineBodies)
             c.m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
                 authorizeEmbedded(value, child);
             };
@@ -159,6 +160,7 @@ inline void check_tree_read(const std::istream& s, const CFormat& f, const CCont
     check_format(f);
     graph_context(options);
     require_text_body_format(f, options);
+    require_binary_inline_format(f, options);
     if (!tree_headers(f))
         throw CError("format does not support self-describing trees");
     if (!s)

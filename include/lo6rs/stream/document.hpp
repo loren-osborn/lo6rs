@@ -65,6 +65,7 @@ class CCompiledStreamFormat {
                 detail::require_text_body_options(options);
             }
             if (options.m_pBinaryInlineBodies) {
+                detail::require_binary_inline_fresh(options);
                 if (!format.binaryInlineBodies())
                     throw CError("selected inline bodies require byte-oriented Wire");
                 detail::require_binary_inline_format(*format.m_pGrammar, options);

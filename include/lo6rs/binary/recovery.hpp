@@ -37,7 +37,8 @@ inline bool direct_opaque_shape(const CBinaryTypeLayout& type, std::size_t depth
 }
 inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) {
     const auto d = CBinaryConfiguration::dictionary();
-    return f.m_magic == d.m_magic && f.m_revision == d.m_revision && f.m_sections == d.m_sections &&
+    return !c.m_pBinaryInlineBodies && f.m_magic == d.m_magic && f.m_revision == d.m_revision &&
+           f.m_sections == d.m_sections &&
            f.m_strings == d.m_strings && !f.m_classNames && !f.m_schemaStrings && !f.m_enumNames &&
            !f.m_resourceNames && f.m_stringOffsets == d.m_stringOffsets &&
            f.m_indices == d.m_indices && f.m_collectionCounts == d.m_collectionCounts &&

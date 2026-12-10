@@ -26,8 +26,14 @@ inline void require_binary_inline_options(const CContext& c) {
         c.m_unknownFields != UnknownFieldPolicy::REJECT ||
         c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
         c.m_pAssetContext || !c.m_profiles.empty() || c.m_observeObjectLayout ||
-        c.m_observeStructuralEmbedded || c.hasIdentityBindings() || c.hasTraversalServices())
-        throw CError("bounded binary inline selection requires strict direct object options");
+        ((c.hasIdentityBindings() || c.hasTraversalServices()) && !c.m_observeStructuralEmbedded))
+        throw CError("bounded binary inline selection requires strict object options and a qualified traversal observer");
+}
+// Only document-local traversal sessions may add observers or identity services.
+inline void require_binary_inline_fresh(const CContext& c) {
+    if (c.m_pBinaryInlineBodies &&
+        (c.hasIdentityBindings() || c.hasTraversalServices() || c.m_observeStructuralEmbedded))
+        throw CError("bounded binary inline selection requires independent document options");
 }
 inline void require_binary_inline_format(const CFormat& f, const CContext& c) {
     if (!c.m_pBinaryInlineBodies)

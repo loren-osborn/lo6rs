@@ -211,6 +211,13 @@ public:
         const CClassInfo& cls, const CContext& c) override {
         if (!c.m_pBinaryInlineBodies || !c.m_pBinaryInlineBodies->usesSchemaDescriptions())
             throw CError("no dictionary embedded selection policy");
+        // A dictionary prototype is host construction, not an object definition.
+        // In traversal contexts authorize its declared class before invoking it.
+        if (c.m_observeStructuralEmbedded &&
+            (!c.classVisible(cls) || cls.recoveryOnly() ||
+             detail::graph_class(cls.name().m_programmatic, format<CBinary>(), c) != &cls ||
+             (c.m_allowGraphClass && !c.m_allowGraphClass(cls))))
+            throw CError("unregistered or rejected embedded schema class");
         if (auto entry = m_inlineDescriptions.find(&cls); entry != m_inlineDescriptions.end())
             return entry->second;
         if (m_inlineDescriptions.size() >= c.m_maxCollection)
