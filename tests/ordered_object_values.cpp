@@ -223,6 +223,67 @@ void exercise(bool asset) {
         wrong.replace(6, 1, declared);
         rejects([&] { decode_collection(wrong, context); });
     }
+    // A bounded Array block supplies an exact extent instead of a count.
+    CStreamRecordLayout<CCollectionValue> uncounted;
+    uncounted.value("children", &CCollectionValue::m_children,
+                    record_ordered_block_sequence<std::vector<std::unique_ptr<CObject>>>(
+                        grammar, "Children", "Array", codec, 0, 3))
+        .value("tail", &CCollectionValue::m_tail,
+               record_ordered_line(grammar, "Tail", record_scalar<int, CText>()));
+    const std::string uncounted_bytes =
+        "Children=Array\n{\n  Child=a\n  {\n    Detail=8\n    Count=7\n  }\n"
+        "  Child=NULL\n  Child=b\n  {\n    Count=12\n    Label=some=value\n  }\n}\nTail=19\n";
+    check(uncounted.encode(items, context) == uncounted_bytes);
+    auto read_uncounted = [&](std::istream& input, const CContext& c, bool exact) {
+        return read_asset_document(input, c, [&](auto& bounded, const auto& active) {
+            auto result = uncounted.readPrefix(bounded, active);
+            if (exact && bounded.rdbuf()->sgetc() != EOF)
+                throw CError("extra uncounted collection bytes");
+            return result;
+        });
+    };
+    auto decode_uncounted = [&](const std::string& data, const CContext& c) {
+        std::istringstream input(data);
+        return read_uncounted(input, c, true);
+    };
+    CNonseekableInput uncounted_buffer(uncounted_bytes + "!");
+    std::istream uncounted_input(&uncounted_buffer);
+    auto uncounted_items = read_uncounted(uncounted_input, context, false);
+    check(uncounted_input.get() == '!' && uncounted_items.m_children.size() == 3 &&
+          !uncounted_items.m_children[1] &&
+          &uncounted_items.m_children[0]->classInfo() == &CFirst::staticClassInfo() &&
+          &uncounted_items.m_children[2]->classInfo() == &CSecond::staticClassInfo());
+    check(uncounted.encode(uncounted_items, context) == uncounted_bytes);
+    const auto uncounted_live = first_live;
+    for (std::size_t n = 0; n < uncounted_bytes.size(); ++n) {
+        rejects([&] { decode_uncounted(uncounted_bytes.substr(0, n), context); });
+        check(first_live == uncounted_live);
+    }
+    auto unknown = uncounted_bytes;
+    unknown.replace(unknown.find("Child=b"), 7, "Child=z");
+    rejects([&] { decode_uncounted(unknown, context); });
+    auto extra = uncounted_bytes;
+    extra.insert(extra.find("  Child=b"), "  Child=NULL\n");
+    rejects([&] { decode_uncounted(extra, context); });
+    check(first_live == uncounted_live);
+    if (asset) {
+        auto staged = context;
+        staged.m_prepareAssetRead = [](const CContext& active) {
+            active.selectCompatibility(CSecond::staticClassInfo(), "alternate");
+        };
+        rejects([&] { decode_uncounted(uncounted_bytes, staged); });
+        check(first_live == uncounted_live && !context.selectedProfile(CSecond::staticClassInfo()));
+    }
+    check(decode_uncounted("Children=Array\n{\n}\nTail=19\n", context).m_children.empty());
+    rejects([&] { decode_uncounted("Children=NULL\nTail=19\n", context); });
+    rejects([&] {
+        (void)record_ordered_block_sequence<std::vector<std::unique_ptr<CObject>>>(
+            grammar, "Children", "Array", codec, 2, 1);
+    });
+    items.m_children.emplace_back();
+    rejects([&] { (void)uncounted.encode(items, context); });
+    items.m_children.pop_back();
+
     items.m_children.clear();
     check(collection.encode(items, context) == "Count=0\nTail=19\n");
     check(decode_collection("Count=0\nTail=19\n", context).m_children.empty());

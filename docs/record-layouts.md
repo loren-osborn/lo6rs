@@ -136,6 +136,7 @@ reference or value on write.
 | `record_bytes<String>(size)` | Raw bytes with a fixed extent |
 | `record_optional(element, presence)` | Optional value with independently selected Boolean encoding |
 | `record_sequence<Container>(count, element)` | Fixed-count sequence, no implicit count prefix |
+| `record_extent_sequence<Container>(extent, element, minimum, maximum)` | Count-free sequence occupying an exact byte extent |
 | `record_sequence<Container>(collection_codec, element)` | Existing counted or marker-delimited collection representation |
 | `child.asValue()` | Nested record with snapshotted field order |
 
@@ -149,6 +150,31 @@ is legitimate if the wire count omits an implicit final slot; that convention
 belongs to the application. The original `nullableRecords` convenience method
 composes `collection` with `record_optional(child.asValue(), record_boolean(codec))`.
 It snapshots the child when the field is added.
+
+For a sequence with a known byte extent but no item count, use
+`record_extent_sequence`. The extent is supplied by the application or a
+preceding typed local, not emitted again by this codec. For example, a field
+containing four bytes of little-endian 16-bit words can use:
+
+```cpp
+const auto word = record_integer<std::uint16_t>(little_endian_integer());
+const auto words = record_extent_sequence<std::vector<std::uint16_t>>(
+    4, word, 1, 3);
+```
+
+This representation is also usable with variable-size elements. The reader
+consumes the exact extent, leaving the next field untouched, and rejects a
+partial final element. The writer must produce exactly that extent; neither
+padding nor truncation is implicit. The optional minimum and maximum item
+counts default to zero and the largest representable `std::size_t`; the
+operation's collection limit further restricts the maximum. Every repeated
+element must consume and emit at least one byte. Zero-byte extents are
+permitted for empty collections if the minimum permits them. Unlike an
+operation byte budget, the supplied extent is an actual physical boundary.
+No stable Binary schema description is inferred by this initial codec.
+For a count-free named block, see the
+[ordered line grammar](ordered-line-grammar.md#count-free-bounded-block-collections-experimental).
+
 
 The methods `integer` and `string` bind the corresponding value components.
 `constant` emits and verifies an integral marker without semantic storage;

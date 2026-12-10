@@ -148,6 +148,27 @@ CStreamRecordValue<T> record_ordered_block(COrderedLineGrammar grammar, std::str
             }};
 }
 
+/// A count-free sequence inside one explicitly named and tagged block.
+/// The grammar establishes the exact child extent before decoding. Only a
+/// complete block ends the sequence; an unknown or malformed child fails.
+/// An empty block is a zero-element sequence, not a null occurrence.
+template <class Container, class T>
+CStreamRecordValue<Container> record_ordered_block_sequence(
+    COrderedLineGrammar grammar, std::string name, std::string tag, CStreamRecordValue<T> element,
+    std::size_t minimum = 0, std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
+    if (minimum > maximum)
+        throw CError("invalid record sequence cardinality");
+    CStreamRecordValue<Container> body{
+        [element, minimum, maximum](auto& in, Container& values, const CContext& c) {
+            stream_detail::read_extent_elements(in, values, element, minimum, maximum, c);
+        },
+        [element, minimum, maximum](auto& out, const Container& values, const CContext& c) {
+            stream_detail::write_extent_elements(out, values, element, minimum, maximum, c);
+        }};
+    return record_ordered_block(std::move(grammar), std::move(name), std::move(tag),
+                                std::move(body));
+}
+
 /// A required block occurrence which may instead be an explicit null field.
 /// Neither absence nor a different type tag is accepted as a null value.
 template <class T>

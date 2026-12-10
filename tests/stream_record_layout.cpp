@@ -709,6 +709,69 @@ void testFramedRecordValues() {
     rejects([&] { (void)layout.encode(record, context); });
     rejects([&] { (void)layout.decode(golden, context); });
 }
+void testExtentSequence() {
+    struct CExtentRecord {
+        std::vector<std::uint16_t> m_words;
+        std::uint8_t m_tail{};
+        bool operator==(const CExtentRecord&) const = default;
+    };
+    const auto word = record_integer<std::uint16_t>(little_endian_integer());
+    const auto byte = record_integer<std::uint8_t>(little_endian_integer());
+    CStreamRecordLayout<CExtentRecord> layout;
+    layout.value("words", &CExtentRecord::m_words,
+                 record_extent_sequence<std::vector<std::uint16_t>>(4, word, 1, 3))
+        .value("tail", &CExtentRecord::m_tail, byte);
+    const CExtentRecord value{{0x1234, 0x5678}, 0x42};
+    const std::string golden("\x34\x12\x78\x56\x42", 5);
+    check(layout.encode(value) == golden && layout.decode(golden) == value,
+          "count-free exact extent round trip");
+    std::istringstream adjacent(golden + "!");
+    check(layout.readPrefix(adjacent) == value && adjacent.get() == '!', "extent boundary");
+    for (std::size_t n = 0; n < golden.size(); ++n)
+        rejects([&] { (void)layout.decode(golden.substr(0, n)); });
+    rejects([&] { (void)layout.encode({{1}, 0}); });
+    rejects([&] { (void)layout.encode({{1, 2, 3}, 0}); });
+    rejects([&] { (void)record_extent_sequence<std::vector<std::uint16_t>>(4, word, 3, 2); });
+    CContext limited;
+    limited.m_maxCollection = 1;
+    rejects([&] { (void)layout.decode(golden, limited); });
+    rejects([&] { (void)layout.encode(value, limited); });
+    limited = {};
+    limited.m_maxGraphBytes = 3;
+    rejects([&] { (void)layout.encode(value, limited); });
+    rejects([&] { (void)layout.decode(golden, limited); });
+    CStreamRecordLayout<CExtentRecord> single_field;
+    single_field.value("words", &CExtentRecord::m_words,
+                       record_extent_sequence<std::vector<std::uint16_t>>(4, word, 2, 2));
+    check(single_field.decode(golden.substr(0, 4)).m_words == value.m_words,
+          "exact cardinality without count bytes");
+    limited = {};
+    limited.m_maxCollection = 1;
+    rejects([&] { (void)single_field.decode(golden.substr(0, 4), limited); });
+    rejects([&] { (void)single_field.encode(value, limited); });
+    CStreamRecordLayout<CExtentRecord> too_few;
+    too_few.value("words", &CExtentRecord::m_words,
+                  record_extent_sequence<std::vector<std::uint16_t>>(2, word, 2));
+    rejects([&] { (void)too_few.decode(golden.substr(0, 2)); });
+    rejects([&] { (void)too_few.encode({{1}, 0}); });
+    CStreamRecordLayout<CExtentRecord> empty;
+    empty.value("words", &CExtentRecord::m_words,
+                record_extent_sequence<std::vector<std::uint16_t>>(0, word))
+        .value("tail", &CExtentRecord::m_tail, byte);
+    check(empty.encode({{}, 0x42}) == "B" && empty.decode("B").m_words.empty(),
+          "zero-byte extent");
+    CStreamRecordLayout<CExtentRecord> partial;
+    partial.value("words", &CExtentRecord::m_words,
+                  record_extent_sequence<std::vector<std::uint16_t>>(3, word));
+    rejects([&] { (void)partial.decode(golden.substr(0, 3)); });
+    CStreamRecordLayout<CExtentRecord> no_progress;
+    const CStreamRecordValue<std::uint16_t> zero([](auto&, auto&, const auto&) {},
+                                                [](auto&, const auto&, const auto&) {});
+    no_progress.value("words", &CExtentRecord::m_words,
+                      record_extent_sequence<std::vector<std::uint16_t>>(1, zero));
+    rejects([&] { (void)no_progress.decode("x"); });
+    rejects([&] { (void)no_progress.encode({{1}, 0}); });
+}
 void testInvalidComponents() {
     CStreamRecordLayout<CItem> layout;
     rejects([&] { (void)record_boolean({}); });
@@ -733,6 +796,7 @@ int main() {
         testLocalMetadata();
         testMultipleLocalDependencies();
         testFramedRecordValues();
+        testExtentSequence();
         testLocalDiscriminator();
         testRootDepthAndSnapshot();
         testComposedValues();

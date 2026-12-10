@@ -307,6 +307,39 @@ void write_record_sequence(CRecordOutput& out, const Container& values, std::siz
     for (const auto& value : values)
         element.write(out, value, c);
 }
+// Only call the reader with an independently established exact byte extent,
+// never a budget that merely caps the possible size of a consecutive record.
+template <class Container, class T>
+void read_extent_elements(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
+                          std::size_t minimum, std::size_t maximum, const CContext& c) {
+    maximum = std::min(maximum, c.m_maxCollection);
+    if (minimum > maximum)
+        throw CError("record sequence cardinality exceeds limit");
+    values.clear();
+    while (in.remaining()) {
+        if (values.size() >= maximum)
+            throw CError("record sequence cardinality exceeds limit");
+        const auto before = in.remaining();
+        read_record_element(in, values, element, c);
+        if (in.remaining() == before)
+            throw CError("count-free record element consumed no bytes");
+    }
+    if (values.size() < minimum)
+        throw CError("record sequence has too few elements");
+}
+template <class Container, class T>
+void write_extent_elements(CRecordOutput& out, const Container& values,
+                           const CStreamRecordValue<T>& element, std::size_t minimum,
+                           std::size_t maximum, const CContext& c) {
+    if (values.size() < minimum || values.size() > std::min(maximum, c.m_maxCollection))
+        throw CError("record sequence cardinality exceeds limit");
+    for (const auto& value : values) {
+        const auto before = out.remaining();
+        element.write(out, value, c);
+        if (out.remaining() == before)
+            throw CError("count-free record element emitted no bytes");
+    }
+}
 } // namespace stream_detail
 /// Consecutive fixed array elements, with no count or additional framing.
 /// The exact cardinality is part of the type and of stable physical evidence.
@@ -336,6 +369,43 @@ CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordVa
             [count, element](auto& out, const Container& values, const CContext& c) {
                 stream_detail::write_record_sequence(out, values, count, element, c);
             }};
+}
+/// A count-free sequence occupying exactly the supplied byte extent, without
+/// emitting a count or length. Each element must consume and emit at least one
+/// byte. A partial final element is an error, not an end-of-sequence marker.
+/// The application may select the extent from a preceding typed local.
+template <class Container, class T>
+CStreamRecordValue<Container> record_extent_sequence(
+    std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
+    std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
+    if (minimum > maximum)
+        throw CError("invalid record sequence cardinality");
+    return {
+        [extent, element, minimum, maximum](auto& in, Container& values, const CContext& c) {
+            if (extent > std::min(in.remaining(), c.m_maxGraphBytes))
+                throw CError("record sequence extent exceeds byte budget");
+            detail::CLimitedInput bound(in.m_stream.rdbuf(), extent);
+            std::istream input(&bound);
+            stream_detail::CRecordInput operation{input, bound};
+            auto options = c;
+            options.m_maxGraphBytes = extent;
+            stream_detail::read_extent_elements(operation, values, element, minimum, maximum,
+                                                options);
+        },
+        [extent, element, minimum, maximum](auto& out, const Container& values, const CContext& c) {
+            if (extent > std::min(out.remaining(), c.m_maxGraphBytes))
+                throw CError("record sequence extent exceeds byte budget");
+            auto remaining = extent;
+            detail::CLimitedOutput bound(out.m_stream.rdbuf(), remaining);
+            std::ostream output(&bound);
+            stream_detail::CRecordOutput operation{output, remaining};
+            auto options = c;
+            options.m_maxGraphBytes = extent;
+            stream_detail::write_extent_elements(operation, values, element, minimum, maximum,
+                                                 options);
+            if (remaining)
+                throw CError("record sequence extent mismatch");
+        }};
 }
 /// A sequence using an existing count or item-marker boundary codec.
 /// The structural element representation remains independent of that boundary.

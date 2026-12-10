@@ -325,8 +325,9 @@ count is authoritative; a mismatch with distinguishable following fields
 rejects. A format with indistinguishable occurrence boundaries still needs
 adequate external framing or other evidence. This supports count-dependent
 sequences without adding an independent
-collection grammar. Count-free repetition, optional occurrence lookahead
-and unordered matching still require separate boundary rules.
+collection grammar. Count-free repetition within a complete block is supported
+by the following extension; optional occurrence lookahead and unordered
+matching still require separate boundary rules.
 
 When an asset context is used, call `read_asset_document()` around the
 **whole** enclosing record, including final boundary checks. Alternatively,
@@ -357,3 +358,41 @@ labels, nulls, counted collections, canonical replay, nonseekable input,
 malformed input, incorrect profiles, builder snapshot isolation and
 late-child failure cleanup. It verifies both local contexts and permissive
 asset contexts, including rollback of an application-installed profile.
+
+## Count-free bounded block collections (experimental)
+
+`record_ordered_block_sequence<Container>(grammar, name, tag, element,
+minimum, maximum)` composes an exact block boundary with repeated typed
+values. The block header and delimiters are selected by the application.
+There is no implicit count field, no trial parsing until failure and no
+search for a label in the following sibling scope. Each element must consume
+and emit at least one byte; malformed, unknown or incomplete elements fail
+rather than terminate the sequence. Null elements count as occurrences when
+the selected element codec permits them. The block itself must be present
+and non-null; an empty block represents zero elements. The optional
+cardinality bounds and the operation's collection limit apply independently
+of physical byte, depth, line and occurrence budgets.
+
+For example, with the approved polymorphic `child` codec from the preceding
+section and a native record containing a
+`std::vector<std::unique_ptr<CObject>> m_children`, bind:
+
+```cpp
+layout.value("children", &CParentRecord::m_children,
+    record_ordered_block_sequence<std::vector<std::unique_ptr<CObject>>>(
+        grammar, "Children", "Array", child, 0, 100));
+```
+
+This emits a `Children=Array` block with zero to 100 repeated child
+occurrences, subject to the configured resource limits. Subsequent fields
+remain independently ordered. As for counted polymorphic collections, an
+asset-context operation must keep the entire enclosing record and boundary
+checks in one transaction. The new sequence does not introduce shared-object
+identity, ownership-bearing reflected property bindings, optional occurrence
+lookahead, or retained lexical evidence for semantic edits. The grammar still
+stages the bounded block before semantic execution. See
+`tests/ordered_object_values.cpp` for complete local and asset-context examples,
+including late malformed children, excessive cardinality, null elements,
+nonseekable input and staged-profile rollback. For exact byte-sized sequences
+without a named block, use `record_extent_sequence` from
+`<lo6rs/stream/record_values.hpp>`.
