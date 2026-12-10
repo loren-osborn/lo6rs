@@ -76,7 +76,7 @@ class CTreeReadSession {
             if (!native_ptr->isA(base) || !allow_unknown_class(name, *native_ptr, child))
                 throw CError("incompatible or rejected unknown tree class: " + name);
             remember_tree_unknown_base(m_unknownBases, name, *native_ptr);
-            auto object_ptr = construct_unknown_object(name, *native_ptr, m_format);
+            auto object_ptr = construct_unknown_object(name, *native_ptr, m_format, child);
             read_tree_body(in, *object_ptr, m_format, child);
             m_nodes.push_back(object_ptr);
             return object_ptr;

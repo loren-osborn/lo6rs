@@ -16,8 +16,10 @@ struct CKnownRecovery : CRecoveryBase {
 namespace {
 enum class RecoveryResult { NULL_OBJECT, WRONG_CLASS, COMPATIBLE };
 RecoveryResult g_recoveryResult = RecoveryResult::NULL_OBJECT;
+int g_recoveryCalls = 0;
 } // namespace
 std::unique_ptr<CObject> CRecoveryBase::lo6rsMakeCustomUnknown() {
+    ++g_recoveryCalls;
     switch (g_recoveryResult) {
     case RecoveryResult::NULL_OBJECT:
         return {};
@@ -36,6 +38,7 @@ const bool REGISTERED = [] {
 }();
 } // namespace
 LO6RS_BEGIN_CLASS_NAMED(CRecoveryBase, "RecoveryBase", "Recovery Base")
+LO6RS_PROFILE("game", "Game", {});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CKnownRecovery, "KnownRecovery", "Known Recovery")
 LO6RS_END_CLASS()
@@ -97,6 +100,64 @@ static void check_recovery_factory(bool graph_bool) {
     }
 }
 
+static void check_selected_recovery(bool graph_bool) {
+    CKnownRecovery original;
+    const auto& f = format<CText>();
+    std::ostringstream out;
+    if (graph_bool)
+        write_graph(out, original, f);
+    else
+        write_tree(out, original, f);
+    auto bytes = out.str();
+    const auto position = bytes.find("Known Recovery");
+    check(position != std::string::npos, "missing expected class label");
+    bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
+    CContext native;
+    native.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
+    native.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    native.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    g_recoveryResult = RecoveryResult::COMPATIBLE;
+    std::istringstream valid(bytes);
+    auto check_export = [&](const auto& recovered) {
+        CContext selected = native;
+        selected.select(CRecoveryBase::staticClassInfo(), "game");
+        int authorization_calls = 0;
+        selected.m_allowUnknownGraphClass = [&](std::string_view, const CClassInfo&) {
+            ++authorization_calls;
+            return true;
+        };
+        g_recoveryCalls = 0;
+        std::istringstream denied(bytes);
+        rejects([&] {
+            if (graph_bool)
+                (void)read_graph_permissive<CRecoveryBase>(denied, f, selected);
+            else
+                (void)read_tree_permissive<CRecoveryBase>(denied, f, selected);
+        });
+        check(g_recoveryCalls == 0 && authorization_calls == 0,
+              "selected profile reached unknown class recovery callbacks");
+        std::ostringstream rejected;
+        rejects([&] {
+            if constexpr (std::is_same_v<std::remove_cvref_t<decltype(recovered)>, CObjectGraph>)
+                write_graph(rejected, recovered, f, selected);
+            else
+                write_tree(rejected, *recovered, f, selected);
+        });
+        check(rejected.str().empty() && authorization_calls == 0,
+              "selected profile reached opaque export authorization");
+        std::ostringstream replay;
+        if constexpr (std::is_same_v<std::remove_cvref_t<decltype(recovered)>, CObjectGraph>)
+            write_graph(replay, recovered, f, native);
+        else
+            write_tree(replay, *recovered, f, native);
+        check(replay.str() == bytes, "rejected context damaged native opaque replay");
+    };
+    if (graph_bool)
+        check_export(read_graph_permissive<CRecoveryBase>(valid, f, native));
+    else
+        check_export(read_tree_permissive<CRecoveryBase>(valid, f, native));
+}
+
 static void check_parameter_factory() {
     using lo6rs::serialization::detail::construct_document_object;
     using lo6rs::serialization::detail::ParameterFactory;
@@ -138,8 +199,11 @@ int main(int argc, char** argv_ptr) {
             check_recovery_factory(true);
         if (argc == 1 || std::string_view(argv_ptr[1]) == "tree")
             check_recovery_factory(false);
-        if (argc == 1)
+        if (argc == 1) {
+            check_selected_recovery(true);
+            check_selected_recovery(false);
             check_parameter_factory();
+        }
         std::cout << "reconstruction factory contracts PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

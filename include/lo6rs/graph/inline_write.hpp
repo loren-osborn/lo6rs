@@ -14,7 +14,8 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
                                      bool original_bool) {
     const auto& cls = object.classInfo();
     if (auto data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
-        if (!original_bool || c.unknownClasses() != UnknownClassPolicy::PRESERVE)
+        if (has_selected_profile(cls, c) || !original_bool ||
+            c.unknownClasses() != UnknownClassPolicy::PRESERVE)
             throw CError("unresolved class requires original graph preservation");
         auto& base = data_ptr->m_pUnknownBase ? *data_ptr->m_pUnknownBase : cls;
         if (!allow_unknown_class(*data_ptr->m_unknownClassName, base, c))

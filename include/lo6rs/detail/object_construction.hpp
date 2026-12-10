@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/reflection/unknown_object.hpp>
 #include <lo6rs/formats/descriptor.hpp>
+#include <lo6rs/serialization/field_selection.hpp>
 
 namespace lo6rs::serialization::detail {
 // The representation controls parameter framing and scheduling. Both kinds
@@ -26,9 +27,13 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
 /// Create a compatible placeholder and attach the original serialized class evidence.
 /// The caller must first authorize the missing class and choose its native base.
 inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
-                                                         const CClassInfo& base, const CFormat& f) {
+                                                         const CClassInfo& base, const CFormat& f,
+                                                         const CContext& c) {
+    if (has_selected_profile(base, c))
+        throw CError("selected class profile cannot reconstruct an unknown class");
     auto object_ptr = ::lo6rs::detail::make_unknown(base);
-    if (!object_ptr || !object_ptr->classInfo().isA(base))
+    if (!object_ptr || !object_ptr->classInfo().isA(base) ||
+        has_selected_profile(object_ptr->classInfo(), c))
         throw CError("rejected unknown placeholder: " + std::string(name));
     auto data_ptr = std::make_unique<CGenericData>();
     data_ptr->m_format = f.m_id;

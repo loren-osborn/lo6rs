@@ -2,7 +2,7 @@
  * @brief Native base constraints and authorization shared by unknown graph and tree classes.
  */
 #pragma once
-#include <lo6rs/reflection/class_info.hpp>
+#include <lo6rs/serialization/field_selection.hpp>
 
 namespace lo6rs::serialization::detail {
 /// A population may narrow to a more specific compatible native base. An explicit
@@ -17,9 +17,12 @@ inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted_bool,
     base = &expected;
     return true;
 }
-/// A known-class allowlist must explicitly authorize unknown classes as well.
+/// A selected profile is an authoritative class description, not a base for
+/// unresolved classes. A known-class allowlist must explicitly authorize
+/// unknown classes as well.
 inline bool allow_unknown_class(std::string_view name, const CClassInfo& base, const CContext& c) {
-    return (!c.m_allowGraphClass || c.m_allowUnknownGraphClass) &&
+    return !has_selected_profile(base, c) &&
+           (!c.m_allowGraphClass || c.m_allowUnknownGraphClass) &&
            (!c.m_allowUnknownGraphClass || c.m_allowUnknownGraphClass(name, base));
 }
 } // namespace lo6rs::serialization::detail

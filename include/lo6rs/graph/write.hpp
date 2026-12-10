@@ -86,7 +86,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             if (!original_ptr)
                 throw CError("opaque graph fields require the original ObjectGraph identity order");
             if (data_ptr->m_unknownClassName) {
-                if (c.unknownClasses() != UnknownClassPolicy::PRESERVE)
+                if (detail::has_selected_profile(cls, c) ||
+                    c.unknownClasses() != UnknownClassPolicy::PRESERVE)
                     throw CError("unresolved class requires original graph preservation");
                 if (f.m_pGraphParametersWrite || f.m_pGraphBodyWrite)
                     throw CError(

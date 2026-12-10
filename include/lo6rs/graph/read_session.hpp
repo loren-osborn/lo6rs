@@ -163,7 +163,7 @@ class CGraphReadSession {
             throw CError("incompatible unknown base hint");
         if (!allow_unknown_class(m_names[i], *base_ptr, m_context))
             throw CError("rejected unknown graph class: " + m_names[i]);
-        install(i, construct_unknown_object(m_names[i], *base_ptr, m_format));
+        install(i, construct_unknown_object(m_names[i], *base_ptr, m_format, m_context));
         return m_result.m_nodes[i].get();
     }
     void installRelationshipServices() {
