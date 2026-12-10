@@ -9,6 +9,25 @@
 #include <lo6rs/legacy_geometry.hpp>
 
 using namespace lo6rs;
+
+namespace {
+// Modern application constraints are independent of the historical storage
+// shape. Do not use the legacy descriptors as validators: their metadata
+// restrictions are representation limitations, not grid semantics.
+void require_grid_point(const CPoint<int>& point, int maximum) {
+    if (point.m_x < 0 || point.m_x > maximum || point.m_y < 0 || point.m_y > maximum)
+        throw std::invalid_argument("coordinate outside ALife grid bounds");
+}
+template <int Maximum> void require_grid_polygon(const CPolygon<int>& polygon) {
+    for (const auto& vertex : polygon.m_vertices.values())
+        require_grid_point(vertex, Maximum);
+}
+void require_grid_waypoint(const std::optional<CPoint<int>>& waypoint) {
+    if (waypoint)
+        require_grid_point(*waypoint, 63);
+}
+} // namespace
+
 LO6RS_BEGIN_CLASS_NAMED(alife::CLivingType, "alife::LivingType", "Living type")
 LO6RS_PROPERTY_NAMED(m_bPredator, "predator", "Predator", boolean_type());
 LO6RS_PROPERTY_NAMED(m_metabolism, "metabolism", "Metabolism", integer_type<int>(1, 20));
@@ -38,6 +57,7 @@ LO6RS_PROPERTY_NAMED(m_nutrition, "nutrition", "Nutrition", integer_type<int>(1,
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CFertilityZone, "alife::FertilityZone", "Fertility zone")
 LO6RS_PROPERTY_NAMED(m_vertices, "vertices", "Vertices", legacy_polygon_type(integer_type<int>(0, 63)));
+builder_ptr->addPropertyConstraint<CPolygon<int>>("vertices", require_grid_polygon<63>);
 LO6RS_PROPERTY_NAMED(m_bonus, "bonus", "Food bonus", integer_type<int>(1, 12, 3));
 LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
               {legacy_geometry_field("Vertices", &alife::CFertilityZone::m_vertices,
@@ -132,6 +152,7 @@ LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_preferredColor, "preferred_color", "Preferred prey color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_waypoint, "waypoint", "Waypoint",
                      optional_type(legacy_point_type(integer_type<int>(0, 63))));
+builder_ptr->addPropertyConstraint<std::optional<CPoint<int>>>("waypoint", require_grid_waypoint);
 LO6RS_PROPERTY_NAMED(m_pCompanion, "companion", "Companion",
                      object_pointer_type<alife::CCreature>());
 LO6RS_PROPERTY_NAMED(m_senses, "senses", "Senses", alife::ecology_senses_type());
@@ -197,6 +218,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CTerrainPreview, "alife::TerrainPreview", "ALife terrain preview")
 LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
 LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", legacy_polygon_type(integer_type<int>(0, 64)));
+builder_ptr->addPropertyConstraint<CPolygon<int>>("boundary", require_grid_polygon<64>);
 LO6RS_PROPERTY_NAMED(m_color, "color", "Color", legacy_color_type());
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(64, true));
 LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",

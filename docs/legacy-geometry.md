@@ -175,7 +175,11 @@ out-of-range old coordinate. Ordinary descriptors default to no special
 replacement restriction; this is not universal recursive object or reference
 preservation. Custom adapters still express their own constraints.
 
-The remaining consumer migration is to separate property-specific semantic
-constraints and editor presentation from the historical views, then switch
-to ordinary reflected descriptors where qualified. This does not promote a
-new default document format or complete automatic nested Binary/Wire dispatch.
+The native ALife fertility polygon, preview polygon and optional waypoint now
+also declare independent [property-local validation](semantic-types.md#property-local-validation)
+callbacks. They enforce the modern grid bounds without rejecting metadata that
+merely exceeds the historical representation. The historical descriptors
+continue to enforce their own wire constraints and retain indexed presentation.
+Next separate indexed presentation and default physical field selection, then
+switch to ordinary reflected descriptors where qualified. This does not promote
+a new default document format or complete automatic nested Binary/Wire dispatch.

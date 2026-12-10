@@ -138,6 +138,8 @@ void test_reflected_waypoint() {
     const auto& property = animal.classInfo().property("waypoint");
     require(property.type().elementType()->elementType()->numericBounds()->m_maximum == 63,
             "waypoint coordinate constraints changed");
+    require(property.hasConstraint(), "waypoint needs an independent native property constraint");
+    property.validateConstraint(animal);
     for (auto f_ptr : formats()) {
         // Exercise the migrated property with the exact old descriptor body,
         // without requiring unrelated creature resource/identity bindings.
@@ -159,6 +161,13 @@ void test_reflected_waypoint() {
             rejected_bool = true;
         }
         require(rejected_bool, "waypoint accepted an out-of-range coordinate");
+        rejected_bool = false;
+        try {
+            property.validateConstraint(copy);
+        } catch (const std::exception&) {
+            rejected_bool = true;
+        }
+        require(rejected_bool, "native waypoint constraint accepted an out-of-range coordinate");
     }
 }
 void test_reflected_preview_color() {
@@ -277,7 +286,13 @@ template <class Action> void reject_geometry(Action action) {
 void test_geometry_editor() {
     CFertilityZone zone;
     const auto initial = zone.m_vertices;
-    const auto& type = zone.classInfo().property("vertices").type();
+    const auto& property = zone.classInfo().property("vertices");
+    const auto& type = property.type();
+    require(property.hasConstraint(), "fertility polygon needs an independent native constraint");
+    property.validateConstraint(zone);
+    zone.m_vertices.m_vertices.at(0).m_x = 64;
+    reject_geometry([&] { property.validateConstraint(zone); });
+    zone.m_vertices = initial;
     require(type.semanticKind() == SemanticKind::POLYGON &&
                 type.elementType()->elementType()->numericBounds()->m_maximum == 63,
             "fertility editor presentation or constraint changed");
@@ -295,6 +310,12 @@ void test_geometry_editor() {
     CTerrainPreview preview;
     preview.m_boundary = CPolygon<int>({{0, 0}, {64, 64}});
     const auto before = preview.m_boundary;
+    const auto& boundary = preview.classInfo().property("boundary");
+    require(boundary.hasConstraint(), "preview polygon needs an independent native constraint");
+    boundary.validateConstraint(preview);
+    preview.m_boundary.m_vertices.at(0).m_x = 65;
+    reject_geometry([&] { boundary.validateConstraint(preview); });
+    preview.m_boundary = before;
     edit.select(preview);
     edit.editPath("boundary", {0, 0}, 64);
     require(preview.m_boundary.m_vertices.at(0).m_x == 64 && edit.undo() && preview.m_boundary == before,
@@ -310,6 +331,9 @@ void test_historical_geometry_preservation() {
     zone.m_x = 1;
     const auto bytes = plan.encodeObject(zone, options);
     zone.m_vertices.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("keep"));
+    // Coordinate policy must not conflate valid coordinates with metadata that
+    // the historical wire descriptor cannot represent.
+    zone.classInfo().property("vertices").validateConstraint(zone);
     reject_geometry([&] { (void)plan.encodeObject(zone, options); });
     reject_geometry([&] { (void)plan.encodeObject(zone); });
     zone.m_x = 3;
@@ -323,6 +347,7 @@ void test_historical_geometry_preservation() {
     creature.m_waypoint = CPoint<int>(3, 4);
     const auto creature_bytes = plan.encodeObject(creature, options);
     creature.m_waypoint->addDynamicProperty("Label", "string", std::string("waypoint"));
+    creature.classInfo().property("waypoint").validateConstraint(creature);
     reject_geometry([&] { (void)plan.encodeObject(creature, options); });
     std::istringstream replacement(creature_bytes);
     reject_geometry([&] { plan.readObject(replacement, creature_bytes.size(), creature, options); });
