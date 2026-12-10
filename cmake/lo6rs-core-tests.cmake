@@ -195,6 +195,10 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_metadata_coverage_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/metadata_coverage.cpp"
     "lo6rs/serialization/metadata_coverage.hpp" "" "")
+  lo6rs_test(lo6rs_supplementary_metadata_tests tests/supplementary_metadata.cpp)
+  lo6rs_header_probe(lo6rs_supplementary_metadata_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/supplementary_metadata.cpp"
+    "lo6rs/serialization/supplementary_metadata.hpp" "" "")
   lo6rs_test(lo6rs_reflected_record_layout_tests tests/reflected_record_layout.cpp)
   lo6rs_header_probe(lo6rs_reflected_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/reflected_record_layout.cpp"

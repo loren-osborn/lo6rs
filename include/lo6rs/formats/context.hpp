@@ -52,6 +52,7 @@ struct CObjectReadEdge {
 };
 class CTextClassBodyDispatch;
 class CBinaryInlineBodyDispatch;
+class CReflectedRecordLayout;
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
@@ -75,6 +76,21 @@ private:
         // Aggregate initialization may check access from the caller (MSVC).
         // Empty state is harmless; copying or mutating a live state is private.
         CAssetReadState() = default;
+    };
+
+    // Only a prepared structural record may activate supplementary coverage.
+    // Copies retained by application callbacks expire at the operation boundary.
+    class CRecordSupplementaryState {
+        friend struct CContext;
+        friend class CReflectedRecordLayout;
+        std::shared_ptr<bool> m_pActive;
+        CRecordSupplementaryState(const CRecordSupplementaryState&) = default;
+        CRecordSupplementaryState(CRecordSupplementaryState&&) noexcept = default;
+        CRecordSupplementaryState& operator=(const CRecordSupplementaryState&) = default;
+        CRecordSupplementaryState& operator=(CRecordSupplementaryState&&) noexcept = default;
+
+    public:
+        CRecordSupplementaryState() = default;
     };
 
 public:
@@ -177,6 +193,7 @@ public:
     std::function<bool(const CBinaryVersionMismatch&)> m_authorizeBinaryVersionMismatch{};
     // Internal opaque state. Public solely to preserve CContext's aggregate API.
     CAssetReadState m_assetReadState{};
+    CRecordSupplementaryState m_recordSupplementaryState{};
 
     CompatibilityMode compatibilityMode() const noexcept {
         return m_assetReadState.m_pState ? m_assetReadState.m_pState->m_mode
@@ -317,6 +334,7 @@ public:
         child.m_writeOpaqueGraphReference = {};
         child.m_pTextClassBodies.reset();
         child.m_pBinaryInlineBodies.reset();
+        child.m_recordSupplementaryState = {};
         child.m_bStructuralTextDocumentBody = false;
         child.m_observeStructuralEmbedded = {};
         child.m_field = {};
@@ -341,6 +359,7 @@ public:
             options.hasRepresentationServices() || options.m_pTextClassBodies ||
             options.m_pBinaryInlineBodies || options.m_bStructuralTextDocumentBody ||
             options.m_observeStructuralEmbedded || options.m_assetReadState.m_pState ||
+            options.m_recordSupplementaryState.m_pActive ||
             (m_pAssetContext && m_pAssetContext == options.m_pAssetContext))
             throw CError("isolated nested document requires independent options");
         auto child = options;

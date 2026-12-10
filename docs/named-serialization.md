@@ -401,7 +401,7 @@ profiles, asset contexts, opaque recovery and external identities remain
 unsupported and reject. Nonstandard graph envelopes remain outside this
 qualification. A schema is evidence for a reader
 that has the matching executable layout, not a general executable layout
-or portable declaration. No supplementary metadata carrier is selected.
+or portable declaration. No supplementary metadata carrier is selected by this document context.
 The regression suite `lo6rs_binary_inline_bodies_tests` covers both the
 prior native formats and dictionary schema reconciliation, including all five
 reflected geometry classes, malformed lengths and rollback, differing field
@@ -463,3 +463,71 @@ class denial, global tree definition limits, truncated input, metadata
 refusal, references into selected nested geometry in both encounter orders,
 malformed final body after constructing an owning cycle, and complete
 rollback of that cycle. Existing default serialization remains unchanged.
+
+### Separate supplementary metadata for structural records (experimental)
+
+The compact primary record can now be paired with a separately bounded
+inventory of typed dynamic properties. This is an explicit standalone record
+operation, not a new Binary/Wire document revision, and does not automatically
+change a class's chosen mode. Select the exact structural plan first. For
+example, after configuring the title's dynamic-property vocabulary with an
+`"int"` tag:
+
+```cpp
+CSerializationRegistry registry;
+using Mode = DefaultSerializationTypes;
+CLine<int> source(CPoint<int>{1, 2}, CPoint<int>{3, 4});
+source.m_start.addDynamicProperty("Score", "int", 7);
+const auto layout = registry.selectInlineLayout(source, Mode::BINARY);
+const auto buffers = layout->encodeSupplemented<CBinary>(source);
+std::istringstream primary(buffers.m_primary);
+std::istringstream metadata(buffers.m_supplementary);
+CLine<int> result;
+layout->readSupplemented<CBinary>(primary, buffers.m_primary.size(),
+                                 metadata, buffers.m_supplementary.size(), result);
+```
+
+The carrier grammar (`CBinary` or `CWire`) is independently specified and
+must match on read and write. The caller is responsible for associating the
+correct two extents and agreeing on the executable layout and registered
+vocabulary. No digest, authenticated pairing, version identifier or standalone
+file envelope is specified by this API. It is experimental; portable carrier
+configuration and document integration are still open.
+
+* The primary extent retains the original physical field codecs, framing and
+  bytes; for the qualified value-only layouts, adding or removing dynamic
+  metadata does not change it. Plain `encodeObject` / `readObject` retain
+  their refusal to discard metadata. `metadataCoverage()` still describes
+  the primary body alone.
+* A carrier record identifies an exact class and a sequence of selected
+  programmatic field names, each with an optional positional element index.
+  An empty path is the root. These are typed structural paths through bound
+  fields, not concatenated property strings or native addresses. The initial
+  implementation supports explicit inline objects, vectors and positional
+  lists (including nested polygon vertices). Only scalar/numeric/enumeration
+  and native string entries without reference or resource capabilities are
+  admitted. Application-supplied codecs are trusted to describe their actual
+  physical representation and preserve typed values.
+* `encodeSupplemented` stages both buffers and returns them together without
+  mutating the source. The reader resolves locations against privately decoded
+  values, validates tags and native property collisions, then publishes.
+  Unresolved/duplicate destinations, invalid indices, malformed values,
+  truncated or trailing bytes, and managed setters that discard carried
+  metadata fail. An empty complete inventory clears previous typed metadata.
+  Registered native storage is restored directly on a supplemented read
+  failure; arbitrary external side effects of a setter are not rolled back.
+* Each extent is bounded without seeking. Their combined size is subject to
+  `m_maxGraphBytes`, the carrier additionally to `m_maxBlobBytes`; aggregate
+  record, value and path-step counts to `m_maxCollection`, path depth to
+  `m_maxDepth`, and individual names, tags and strings to `m_maxString`.
+  The separate inventory does not use document dictionaries or object IDs.
+
+This slice requires described, non-Text, exact native structural layouts and
+independent options. Selected compatibility profiles, asset contexts,
+retained generic data, document/identity services and unsupported dynamic
+value types reject. Primary field codecs and nested invariants must not
+require supplementary metadata during the initial primary decode; arbitrary
+metadata-dependent callbacks are outside the qualification. Optional/map/variant
+object paths, dictionary sections, graph identities and contextual shim
+applicability remain to be designed and qualified. No legacy codec is granted
+supplementary coverage by this API.

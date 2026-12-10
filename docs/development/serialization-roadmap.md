@@ -24,8 +24,10 @@ work. Permissive mode grants only its declared recovery permissions; it never
 substitutes the native definition for an installed shim. No release gate is
 waived by these changes. Selected-base placeholder recovery/replay and
 inherited standalone Text preflight are now enforced, and supplied Text
-layout evidence cannot contradict an installed shim. The next bounded
-preservation slice is detailed in [the carrier worklist](supplementary-metadata.md).
+layout evidence cannot contradict an installed shim. The first standalone
+typed metadata carrier is implemented for described native structural records
+with separate packed Binary/Wire extents. The next bounded document integration
+slice is detailed in [the carrier worklist](supplementary-metadata.md).
 
 The later owner-approved [class representation and value-class migration](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08)
 sets the next concrete order: compound reflected values, nested class policy,

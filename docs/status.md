@@ -28,8 +28,11 @@ Text layout evidence cannot contradict a selected shim even under an advisory
 policy. Unshimmed advisory/recovery policies are unchanged. Eleven selected
 strict Clang contracts, both independent reconstruction helper header checks
 and 63 unchanged fixture hashes pass locally. The [metadata carrier worklist](development/supplementary-metadata.md)
-records the next planned preservation slice; no new Binary/Wire encoding is
-implemented. The earlier editor checkpoint's results below remain historical.
+records the preservation slices. The initial standalone experimental carrier
+now round-trips registered scalar/string metadata through explicit structural
+paths, including inline objects, vectors and positional lists, in separate
+packed Binary/Wire buffers. Existing primary and historical formats are
+unchanged. The preceding shim and editor results below remain historical.
 
 Contextual class profiles now have initial exclusive named-schema enforcement
 and a shared contextual instance-property/editor resolver. Direct mapped

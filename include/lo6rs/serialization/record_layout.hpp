@@ -8,6 +8,7 @@
 #include <lo6rs/serialization/inline_objects.hpp>
 #include <lo6rs/serialization/record_binding.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
+#include <lo6rs/serialization/supplementary_metadata.hpp>
 #include <lo6rs/serialization/text_dynamic_extension.hpp>
 #include <lo6rs/serialization/text_class_name.hpp>
 #include <lo6rs/stream/record_layout.hpp>
@@ -83,6 +84,101 @@ private:
     memory::Vector<std::function<void(const CValues&)>> m_checks;
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
     memory::Vector<InlineCheck> m_inlineChecks;
+    using CPath = detail::SupplementaryPath;
+    using CInventory = detail::CSupplementaryInventory;
+    struct CSupplementaryBinding {
+        std::function<void(const CObject&, CPath&, CInventory&, const CContext&)> m_collect;
+        std::function<void(CRecord*, CObject*, CPath&, CInventory&)> m_apply;
+    };
+    memory::Vector<CSupplementaryBinding> m_supplementaryBindings;
+
+    // The primary codecs remain unmodified. Only nested structural records
+    // participating in this prepared operation may omit their typed bags.
+    class CSupplementaryScope {
+        CContext m_context;
+
+    public:
+        explicit CSupplementaryScope(const CContext& c) : m_context(c) {
+            m_context.m_recordSupplementaryState.m_pActive = memory::make_shared<bool>(true);
+        }
+        ~CSupplementaryScope() {
+            *m_context.m_recordSupplementaryState.m_pActive = false;
+        }
+        CSupplementaryScope(const CSupplementaryScope&) = delete;
+        CSupplementaryScope& operator=(const CSupplementaryScope&) = delete;
+        const CContext& options() const noexcept {
+            return m_context;
+        }
+    };
+    static bool supplementaryActive(const CContext& c) noexcept {
+        const auto& active_ptr = c.m_recordSupplementaryState.m_pActive;
+        return active_ptr && *active_ptr;
+    }
+    static void requireOrdinaryEntry(const CContext& c) {
+        if (c.m_recordSupplementaryState.m_pActive)
+            throw CError("supplementary metadata context is private to its record operation");
+    }
+    void requireSupplementaryOptions(const CContext& c) const {
+        requireOrdinaryEntry(c);
+        if (!binaryDescription() || c.m_pAssetContext || !c.m_profiles.empty() ||
+            c.hasTraversalServices() || c.hasIdentityBindings() || c.hasRepresentationServices() ||
+            c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.m_bStructuralTextDocumentBody ||
+            c.m_observeStructuralEmbedded || c.m_observeObjectLayout)
+            throw CError("supplementary metadata requires an independent described native record");
+    }
+    template <class T, class Visit> static void visitSupplementaryValues(T& value, Visit visit) {
+        using Value = std::remove_cv_t<T>;
+        if constexpr (std::derived_from<Value, CObject>) {
+            visit(value, std::nullopt);
+        } else {
+            for (std::size_t i = 0; i < value.size(); ++i) {
+                if constexpr (std::derived_from<Value, CVirtualList>)
+                    visit(value.at(static_cast<std::int32_t>(i)), i);
+                else
+                    visit(value.at(i), i);
+            }
+        }
+    }
+    template <class T>
+    static CSupplementaryBinding
+    supplementaryBinding(const CProperty* property_ptr,
+                         std::shared_ptr<const CReflectedRecordLayout> child_ptr) {
+        const std::string name(property_ptr->name().m_programmatic);
+        return {
+            [property_ptr, child_ptr, name](const CObject& object, CPath& path,
+                                            CInventory& inventory, const CContext& c) {
+                visitSupplementaryValues(property_ptr->get<T>(object),
+                                         [&](const CObject& value, auto index) {
+                    path.push_back({name, index});
+                    child_ptr->collectSupplementary(value, path, inventory, c);
+                    path.pop_back();
+                });
+            },
+            [property_ptr, child_ptr, name](CRecord* record_ptr, CObject* object_ptr,
+                                            CPath& path, CInventory& inventory) {
+                auto& values = record_ptr
+                                   ? memory::any_cast<T&>(record_ptr->m_values.at(property_ptr))
+                                   : *static_cast<T*>(property_ptr->address(*object_ptr));
+                visitSupplementaryValues(values, [&](CObject& value, auto index) {
+                    path.push_back({name, index});
+                    child_ptr->applySupplementary(value, path, inventory);
+                    path.pop_back();
+                });
+            }};
+    }
+    void collectSupplementary(const CObject& object, CPath& path, CInventory& inventory,
+                              const CContext& c) const {
+        inventory.collect(path, object, c);
+        for (const auto& binding : m_supplementaryBindings)
+            binding.m_collect(object, path, inventory, c);
+    }
+    void applySupplementary(CObject& object, CPath& path, CInventory& inventory) const {
+        if (!object.dynamicProperties().empty())
+            throw CError("primary structural body already contains dynamic metadata");
+        object.setDynamicProperties(inventory.take(path, *m_pClass));
+        for (const auto& binding : m_supplementaryBindings)
+            binding.m_apply(nullptr, &object, path, inventory);
+    }
     bool m_bTextBody = false;
     bool m_bWholeTextList = false;
     bool m_bTextDynamicExtension = false;
@@ -146,10 +242,17 @@ private:
                     visit(element);
         });
         try {
+            m_supplementaryBindings.push_back(supplementaryBinding<T>(property_ptr, child_ptr));
+        } catch (...) {
+            m_inlineChecks.pop_back();
+            throw;
+        }
+        try {
             return bindChecked<T>(name, std::move(matches), [&](auto access) {
                 m_layout.value(std::string(name), access, std::move(codec));
             });
         } catch (...) {
+            m_supplementaryBindings.pop_back();
             m_inlineChecks.pop_back();
             throw;
         }
@@ -201,7 +304,11 @@ private:
         if (!c.classVisible(*m_pClass) || detail::has_selected_profile(*m_pClass, c))
             throw CError(
                 "reflected record requires its authoritative class without a field profile");
-        metadataCoverage().requireSupported(object);
+        if (supplementaryActive(c) && !textFramed())
+            CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
+                .requireSupported(object);
+        else
+            metadataCoverage().requireSupported(object);
         if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||
             c.hasIdentityBindings() || c.m_observeObjectLayout || c.m_pBinaryDocument ||
             c.m_pStreamValues || c.m_pStreamCollections || c.m_pStreamGraphEnvelope ||
@@ -231,7 +338,7 @@ private:
         try {
             for (auto property_ptr : m_properties)
                 property_ptr->assign(object, record.m_values.at(property_ptr));
-            if (m_bTextDynamicExtension)
+            if (m_bTextDynamicExtension || supplementaryActive(c))
                 object.setDynamicProperties(record.m_dynamic);
             for (auto property_ptr : m_properties)
                 property_ptr->validate(std::as_const(object));
@@ -242,8 +349,16 @@ private:
                 finalize();
         } catch (...) {
             try {
-                for (const auto& snapshot : snapshots)
-                    snapshot.restore(object);
+                for (const auto& snapshot : snapshots) {
+                    // A supplemented read promises exact native snapshots,
+                    // including metadata. Replaying a managed setter can
+                    // discard those bags again (or modify another field).
+                    if (supplementaryActive(c))
+                        snapshot.m_pProperty->type().restoreValue(
+                            snapshot.m_pProperty->address(object), snapshot.m_value);
+                    else
+                        snapshot.restore(object);
+                }
                 object.replaceGenericData(nullptr);
                 object.replaceDynamicData(std::move(previous_dynamic_ptr));
             } catch (...) {
@@ -533,12 +648,63 @@ public:
                 }};
     }
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
+        requireOrdinaryEntry(c);
         requireObject(object, c);
         return m_layout.encode(sourceRecord(object), c);
+    }
+    /// Prepare both extents without mutating the source. The explicitly chosen
+    /// carrier grammar is independent of the primary record's field codecs.
+    template <class F> requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
+    CSupplementedRecord encodeSupplemented(const CObject& object, const CContext& c = {}) const {
+        requireSupplementaryOptions(c);
+        CSupplementaryScope scope(c);
+        const auto& options = scope.options();
+        requireObject(object, options);
+        CInventory inventory;
+        CPath path;
+        collectSupplementary(object, path, inventory, c);
+        auto primary = m_layout.encode(sourceRecord(object), options);
+        auto metadata = inventory.template encode<F>(
+            c, std::min(c.m_maxBlobBytes, c.m_maxGraphBytes - primary.size()));
+        return {std::move(primary), std::move(metadata)};
+    }
+    /// Reconstruct both bounded extents into private values before publishing.
+    /// A complete empty inventory replaces rather than retains prior metadata.
+    template <class F> requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
+    void readSupplemented(std::istream& in, std::size_t size, std::istream& supplementary,
+                          std::size_t supplementary_size, CObject& object,
+                          const CContext& c = {}) const {
+        requireSupplementaryOptions(c);
+        if (size > c.m_maxGraphBytes || supplementary_size > c.m_maxGraphBytes - size ||
+            supplementary_size > c.m_maxBlobBytes || !in || !supplementary)
+            throw CError("supplementary record input exceeds byte budget or is unreadable");
+        CSupplementaryScope scope(c);
+        auto options = scope.options();
+        requireObject(object, options);
+        options.m_maxGraphBytes = size;
+        detail::CLimitedInput bounded(in.rdbuf(), size);
+        std::istream source(&bounded);
+        auto record = m_layout.readPrefix(source, options);
+        if (!source || bounded.remaining())
+            throw CError("reflected record extent mismatch");
+        auto inventory = CInventory::decode<F>(supplementary, supplementary_size, c);
+        const auto expected = inventory.template encode<F>(c, supplementary_size);
+        CPath path;
+        record.m_dynamic = inventory.take(path, *m_pClass);
+        for (const auto& binding : m_supplementaryBindings)
+            binding.m_apply(&record, nullptr, path, inventory);
+        inventory.requireConsumed();
+        publish(object, record, options, [&] {
+            CInventory actual;
+            collectSupplementary(object, path, actual, c);
+            if (actual.template encode<F>(c, supplementary_size) != expected)
+                throw CError("native assignment changed supplementary metadata");
+        });
     }
     /// Stage a framed Text body using the enclosing indentation before writing
     /// it. The caller owns the enclosing delimiter and transport budget.
     void writeTextPrefix(std::ostream& out, const CObject& object, const CContext& c = {}) const {
+        requireOrdinaryEntry(c);
         if (!textFramed() || !out)
             throw CError("Text prefix requires a writable framed Text body");
         requireObject(object, c);
@@ -551,6 +717,7 @@ public:
     void readTextPrefix(std::istream& in, CObject& object, const CContext& c = {},
                         const std::function<void()>& check_end = {},
                         const std::function<void()>& finalize = {}) const {
+        requireOrdinaryEntry(c);
         if (!textFramed() || !in)
             throw CError("Text prefix requires a readable framed Text body");
         detail::CAssetReadScope scope(c);
@@ -572,6 +739,7 @@ public:
     /// and consumed input cannot be rolled back.
     void readObject(std::istream& in, std::size_t size, CObject& object,
                     const CContext& c = {}) const {
+        requireOrdinaryEntry(c);
         if (size > c.m_maxGraphBytes || !in)
             throw CError("reflected record input exceeds byte budget or is unreadable");
         detail::CAssetReadScope scope(c);

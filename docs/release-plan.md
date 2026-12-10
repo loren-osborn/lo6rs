@@ -61,7 +61,10 @@ opaque replay preflight, inherited shims in standalone Text definitions, and
 contradictory Text layout inventories. These are focused local checks, not
 completion of the custom reconstruction or contextual editor release gates.
 The [supplementary metadata worklist](development/supplementary-metadata.md)
-keeps the next preservation increment separate from historical formats.
+keeps the preservation increments separate from historical formats. A standalone
+experimental typed carrier now preserves primary structural bytes and nested
+metadata; direct-document integration, dictionary/graph identity and contextual
+applicability remain release work.
 
 The initial 0.1.0 release is still gated on completion and qualification. The
 latest slice adds public fixed-extent Binary headers and recovery of unknown

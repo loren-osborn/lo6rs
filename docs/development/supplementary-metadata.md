@@ -1,8 +1,8 @@
 # Supplementary metadata carrier — implementation worklist
 
-This is a proposed decomposition of the owner-approved preservation requirement
-in [the roadmap](../roadmap.md), not an implemented API or a choice of wire
-encoding. Keep the primary physical body, its contextual field definition,
+This is the rolling worklist for the owner-approved preservation requirement
+in [the roadmap](../roadmap.md). The initial standalone record carrier is
+implemented experimentally; see [its programming guide](../named-serialization.md#separate-supplementary-metadata-for-structural-records-experimental). No general document encoding is selected. Keep the primary physical body, its contextual field definition,
 and the carrier's physical encoding independent. The active application
 context is authoritative: adding a metadata carrier must not re-enable a
 native field omitted by a selected shim, authorize recovery beyond the chosen
@@ -47,6 +47,28 @@ support this facility.
   identity or section services must be explicit and tested; no independently
   encoded IDs may be interpreted as IDs from an enclosing document.
 
+## Implemented first slice (December 9)
+
+`CReflectedRecordLayout::encodeSupplemented<F>` and `readSupplemented<F>`
+accept separate primary and supplementary extents (`F` is packed Binary or
+Wire). The typed inventory supports an empty root path, a selected inline
+field name, and positional vector/list steps, including nested polygon
+vertices. It admits registered scalar/string values only, with no object
+references, resources or retained generic data. Native profiles and asset
+contexts reject before I/O, rather than implicitly switching to a native
+layout. Source data is not mutated. The read stages decoded values and typed
+bags, reconciles all destinations, and verifies carried metadata after managed
+setters. Supplemented rollback restores exact native property storage directly;
+setter side effects outside reflected storage are not transactional.
+
+The carrier uses the chosen native grammar's count and string framing: record
+count; for each nonempty bag, path-step count, field name plus Boolean index
+presence and optional index, class name, value count, and key/tag/typed value
+triples. Records and keys are written in deterministic order. Aggregate path
+steps, values, records and physical bytes are bounded. This is a provisional
+standalone encoding, not a new on-disk revision or an independent document.
+The application pairs the extents; no hash or integrity binding is supplied.
+
 ## Incremental tests and qualification
 
 1. A fixed nested geometry body with one tagged scalar dynamic property must
@@ -70,9 +92,11 @@ support this facility.
    unsupported provenance. Do not claim whole-document preservation solely
    from a single body's capability report.
 
-Remaining design decisions: the concrete typed path encoding, physical section
-framing/placement, value codecs and dictionary scope, aggregate byte budgets,
-and how an explicitly contextual property mapping declares supplementary
-metadata applicability. Do not freeze these before the first end-to-end
-regression establishes the semantics. The current body rejection guard remains
-in force until such an opt-in plan is implemented and qualified.
+Remaining design decisions: general typed paths (including optional, variant
+and map values), document-section framing/placement and binding evidence,
+value codec extensions and dictionary scope, and how an explicitly contextual
+property mapping declares supplementary metadata applicability. The existing
+body rejection guard remains in force for all operations without an explicitly
+qualified carrier. Direct ordinary Binary/Wire document integration is next;
+no dictionary, graph, external catalog or contextual profile support is
+implied by the standalone experiment.

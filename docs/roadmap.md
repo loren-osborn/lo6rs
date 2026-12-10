@@ -26,7 +26,11 @@ restoring the native definition. Unknown-class recovery and replay now
 preflight selected base-class shims; standalone native Text definitions
 preflight inherited shims; supplied exact/supplementary Text layout evidence
 cannot contradict a selected shim. See the [carrier design worklist](development/supplementary-metadata.md)
-for the next preservation increment.
+for preservation progress. An experimental separate-buffer carrier is implemented
+for described standalone native structural Binary/Wire records, including
+nested vector/list values. Integrate it into ordinary direct document plans
+without changing their defaults, then qualify dictionary and graph identities,
+contextual applicability and portable declarations.
 
 ## Serialization implementation checklist
 
