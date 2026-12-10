@@ -235,6 +235,26 @@ if(lo6rs_testing)
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/knowledge.cpp"
     "lo6rs/stream/knowledge.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_knowledge_checksum_tests tests/knowledge_checksums.cpp)
+  lo6rs_test(lo6rs_byte_transform_tests tests/byte_transforms.cpp)
+  lo6rs_header_probe(lo6rs_byte_transform_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/byte_transforms.cpp"
+    "lo6rs/stream/byte_transforms.hpp" "" "")
+  lo6rs_test(lo6rs_transform_framing_tests tests/transform_framing.cpp)
+  foreach(component array_transforms checksum_fields byte_regions)
+    lo6rs_header_probe(lo6rs_transform_framing_tests
+      "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/${component}.cpp"
+      "lo6rs/stream/${component}.hpp" "" "")
+  endforeach()
+  option(LO6RS_TEST_ZLIB_ADAPTER "Build tests for the optional zlib byte-transform adapter" OFF)
+  if(LO6RS_TEST_ZLIB_ADAPTER)
+    find_package(ZLIB REQUIRED)
+    lo6rs_test(lo6rs_deflate_transform_tests tests/deflate_transform.cpp)
+    target_link_libraries(lo6rs_deflate_transform_tests PRIVATE ZLIB::ZLIB)
+    lo6rs_header_probe(lo6rs_deflate_transform_tests
+      "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/deflate_transform.cpp"
+      "lo6rs/stream/deflate_transform.hpp" "" "")
+  endif()
+
   lo6rs_header_probe(lo6rs_knowledge_checksum_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/checksums.cpp"
     "lo6rs/stream/checksums.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")

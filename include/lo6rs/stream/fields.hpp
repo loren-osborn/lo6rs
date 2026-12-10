@@ -8,6 +8,7 @@
 #include <lo6rs/stream/indices.hpp>
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <sstream>
 
 namespace lo6rs::serialization {
@@ -115,19 +116,37 @@ inline void skip_payload(std::istream& in, std::size_t n) {
 }
 class CLengthField final : public CStreamFieldCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
+    std::size_t m_prefixBytes = 0;
     std::size_t size(std::istream& in, const CContext& c) const {
-        auto n = m_pLength->read(in);
+        std::size_t n = 0;
+        if (m_prefixBytes) {
+            read_payload(in, m_prefixBytes, [&](std::istream& prefix) {
+                n = m_pLength->read(prefix);
+            });
+            if (n < m_prefixBytes)
+                throw CError("inclusive stream length smaller than its prefix");
+            n -= m_prefixBytes;
+        } else {
+            n = m_pLength->read(in);
+        }
         if (n > c.m_maxGraphBytes)
             throw CError("stream field byte limit exceeded");
         return n;
     }
 
 public:
-    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> length_ptr)
+    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                          bool inclusive = false)
         : m_pLength(std::move(length_ptr)) {
         if (!m_pLength)
             throw CError("missing field length codec");
-        require_stream_index_boundary(m_pLength->boundaryContract());
+        const auto boundary = m_pLength->boundaryContract();
+        require_stream_index_boundary(boundary);
+        if (inclusive) {
+            if (boundary.m_kind != StreamBoundaryKind::FIXED_BYTES)
+                throw CError("inclusive stream length requires fixed-width prefix");
+            m_prefixBytes = *boundary.m_fixedBytes;
+        }
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
@@ -141,7 +160,20 @@ public:
     void write(std::ostream& out, const CContext& c,
                const std::function<void(std::ostream&)>& value) const override {
         auto bytes = stage_payload(c, value);
-        m_pLength->write(out, bytes.size());
+        if (m_prefixBytes) {
+            if (bytes.size() > std::numeric_limits<std::size_t>::max() - m_prefixBytes)
+                throw CError("inclusive stream length overflow");
+            auto limit = c;
+            limit.m_maxGraphBytes = m_prefixBytes;
+            const auto prefix = stage_payload(limit, [&](std::ostream& encoded) {
+                m_pLength->write(encoded, bytes.size() + m_prefixBytes);
+            });
+            if (prefix.size() != m_prefixBytes)
+                throw CError("inclusive stream length prefix extent mismatch");
+            detail::literal(out, prefix);
+        } else {
+            m_pLength->write(out, bytes.size());
+        }
         detail::literal(out, bytes);
     }
     void read(std::istream& in, const CContext& c,
@@ -363,6 +395,12 @@ inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
 inline std::shared_ptr<const CStreamFieldCodec>
 length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
     return std::make_shared<stream_detail::CLengthField>(std::move(length_ptr));
+}
+/// A length prefix counts both its own fixed encoded width and payload bytes.
+/// Variable-width self-inclusive prefixes are deliberately unsupported.
+inline std::shared_ptr<const CStreamFieldCodec>
+inclusive_length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
+    return std::make_shared<stream_detail::CLengthField>(std::move(length_ptr), true);
 }
 inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
     return std::make_shared<stream_detail::CFixedField>(bytes);

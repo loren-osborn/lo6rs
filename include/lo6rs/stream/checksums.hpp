@@ -45,10 +45,33 @@ public:
         return result;
     }
 };
+class CAdler32 final : public CStreamDigest {
+public:
+    std::string_view identity() const noexcept override {
+        return "lo6rs.adler32.v1";
+    }
+    std::string digest(std::string_view bytes) const override {
+        std::uint32_t a = 1, b = 0;
+        for (const char byte : bytes) {
+            a = (a + static_cast<unsigned char>(byte)) % 65521u;
+            b = (b + a) % 65521u;
+        }
+        const auto checksum = (b << 16) | a;
+        std::string result(4, '\0');
+        for (std::size_t i = 0; i < result.size(); ++i)
+            result[i] = static_cast<char>((checksum >> (8 * (3 - i))) & 0xffu);
+        return result;
+    }
+};
 } // namespace checksum_detail
 /// Provisional CRC-32/ISO-HDLC (four big-endian digest bytes), not a security hash.
 inline std::shared_ptr<const CStreamDigest> crc32_digest() {
     static const auto instance = std::make_shared<const checksum_detail::CCRC32>();
+    return instance;
+}
+/// Adler-32 (four big-endian digest bytes), not a security hash.
+inline std::shared_ptr<const CStreamDigest> adler32_digest() {
+    static const auto instance = std::make_shared<const checksum_detail::CAdler32>();
     return instance;
 }
 inline CDigestEvidence make_digest_evidence(const CStreamDigest& algorithm,

@@ -79,6 +79,14 @@ contextual physical evidence and authentic downstream qualification remain open.
 Full nested named-field reconstruction, optional occurrence lookahead and
 preservation of lexical evidence through semantic edits remain required.
 
+The additional [derived serialization consumer assessment](development/derived-serialization-feedback.md)
+records initial generic transform, optional compression, array rearrangement,
+inclusive length, checksum and indexed-region implementations. They require
+normal core and explicitly enabled adapter qualification; the optional zlib
+adapter does not become a core dependency or a new required SDK. Retained
+physical evidence, coupled cursor plans and authentic consumer integration
+remain open. No existing release gate is changed.
+
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and
 contradictory Text layout inventories. These are focused local checks, not

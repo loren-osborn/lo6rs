@@ -115,6 +115,7 @@ in-house libraries instead of adopting the supplied dependencies.
 | Native object editing | ncurses (terminal), Qt 5/6 Widgets, Dear ImGui |
 | Scripting | Duktape 2.x and Node/V8 (JavaScript), Lua 5.4; the Node adapter currently supports Linux and macOS |
 | Virtual filesystem and archive access | PhysicsFS 3 or later |
+| Reversible DEFLATE byte transformations | zlib (explicit optional header and consumer linkage; [guide](docs/byte-transforms.md)) |
 
 Editing and scripting remain toolkit- and engine-independent in the core.
 The built-in stream editor does not require an external UI library. Some

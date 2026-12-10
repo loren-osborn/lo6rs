@@ -218,6 +218,16 @@ lexical evidence remain open. Do not switch shims
 automatically, invent unsupported schema knowledge or make compression/game-specific
 semantics core dependencies.
 
+The [derived serialization consumer assessment](development/derived-serialization-feedback.md)
+adds bounded reversible byte pipelines, modular delta, optional strict zlib-backed
+DEFLATE, reversible fixed-width array rearrangement, fixed-width inclusive
+lengths, computed bounded digest fields and checked borrowed byte regions.
+These extend the existing stream/record vocabulary, not native default formats.
+Next qualify real downstream use, coordinated multi-source cursors, retained
+physical fragments with typed dependencies, and deferred derived metadata.
+Keep contextual ownership, portable plans and supplementary document integration
+on the existing roadmap; no new release deferral is implied.
+
 ### Owner-approved class representation and value-class migration (2026-12-08)
 
 Class representation is separate from semantic class identity. An application

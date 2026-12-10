@@ -17,6 +17,14 @@ public:
     }
 };
 void fingerprints() {
+    const auto adler = adler32_digest();
+    const auto adler_evidence = make_digest_evidence(*adler, "123456789");
+    check(adler_evidence.m_algorithm == "lo6rs.adler32.v1" &&
+              adler_evidence.m_digest == std::string("\x09\x1e\x01\xde", 4),
+          "Adler32 golden vector");
+    check(adler->digest("") == std::string("\0\0\0\1", 4), "empty Adler32");
+    check(verify_digest(*adler, adler_evidence, "123456788") == DigestVerification::MISMATCH,
+          "incorrect Adler32 accepted");
     const auto crc = crc32_digest();
     const auto evidence = make_digest_evidence(*crc, "123456789");
     check(evidence.m_algorithm == "lo6rs.crc32-iso-hdlc.v1" &&

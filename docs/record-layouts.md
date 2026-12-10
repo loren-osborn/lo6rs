@@ -28,6 +28,11 @@ A value representation describes *how* one value is encoded; a layout describes
 object identity, schema and reconstruction policy. These layers share codecs;
 none of the typed record operations automatically adds a document envelope.
 
+For bounded reversible byte transforms, optional DEFLATE, planar/stride
+rearrangement, inclusive length framing, computed digest fields and checked
+indexed byte regions, see [byte transforms and computed framing](byte-transforms.md).
+These are opt-in physical components that compose with `record_framed()`.
+
 ## A complete record example
 
 This format contains a marker, byte extent, raw payload, signed coordinate,

@@ -105,6 +105,18 @@ with the existing asset transaction. Arbitrary unframed occurrence lookahead
 and reflected ownership-bearing properties remain open. See the record and
 ordered-line guides and their corresponding executable regressions.
 
+## Derived serialization consumer feedback
+
+The separate [R01–R11 assessment](derived-serialization-feedback.md) records
+new practical requirements, their feasibility, implemented primitives and
+remaining acceptance. The initial bounded byte-transform pipeline, modular
+delta, optional zlib adapter, planar rearrangement, inclusive lengths, bounded
+checksum fields and indexed regions are available through the existing stream
+interfaces. The [programming guide](../byte-transforms.md) explains their
+composition. Coordinate original-wire retention, cross-buffer traversal,
+external knowledge and derived metadata with the existing roadmap; do not
+introduce consumer-specific types or speculative portable callbacks.
+
 ## Next work and acceptance
 
 1. **Contextual structural plans:** use the same effective field resolver as

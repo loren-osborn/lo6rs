@@ -41,6 +41,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
 | [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar and value-only compound bindings |
+| [Bounded byte transformations](byte-transforms.md) | Reversible pipelines, optional DEFLATE, planar arrays, inclusive lengths, checksums and indexed regions |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
 | [Preparing and storing physical profiles](physical-profile-guide.md) | Bootstrap declarations, typed component parameters, validated plans and an exact-byte example |
 | [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |

@@ -18,6 +18,10 @@
 #include <lo6rs/stream/unicode.hpp>
 #include <lo6rs/stream/fields.hpp>
 #include <lo6rs/stream/base64.hpp>
+#include <lo6rs/stream/byte_transforms.hpp>
+#include <lo6rs/stream/array_transforms.hpp>
+#include <lo6rs/stream/byte_regions.hpp>
+#include <lo6rs/stream/checksum_fields.hpp>
 #include <lo6rs/stream/framed_values.hpp>
 #include <lo6rs/stream/graph_envelopes.hpp>
 #include <lo6rs/stream/values.hpp>
