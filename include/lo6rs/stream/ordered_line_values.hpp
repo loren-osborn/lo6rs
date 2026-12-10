@@ -1,0 +1,112 @@
+/** @file
+ * @brief Compose ordered lexical field occurrences with typed record values.
+ */
+#pragma once
+#include <lo6rs/stream/ordered_lines.hpp>
+#include <lo6rs/stream/record_values.hpp>
+#include <sstream>
+
+namespace lo6rs::serialization {
+namespace stream_detail {
+inline COrderedLineRecord read_ordered_field(const COrderedLineGrammar& grammar,
+                                              std::string_view name, CRecordInput& in,
+                                              const CContext& c) {
+    auto field = grammar.readField(in.m_stream, in.remaining(), c);
+    if (field.name() != name)
+        throw CError("unexpected ordered line field name");
+    return field;
+}
+template <class T>
+void decode_ordered_payload(const CStreamRecordValue<T>& codec, std::string_view payload,
+                            T& value, const CContext& c) {
+    auto options = c;
+    options.m_maxGraphBytes = payload.size();
+    std::istringstream storage{std::string(payload)};
+    detail::CLimitedInput bound(storage.rdbuf(), payload.size());
+    std::istream input(&bound);
+    CRecordInput operation{input, bound};
+    codec.read(operation, value, options);
+    if (bound.remaining())
+        throw CError("unconsumed ordered line payload");
+}
+template <class T>
+void encode_ordered_payload(const COrderedLineGrammar& grammar, std::string_view name,
+                            const CStreamRecordValue<T>& codec, const T& value, CRecordOutput& out,
+                            const CContext& c) {
+    auto remaining = grammar.fieldValueBudget(name, out.remaining(), c);
+    auto options = c;
+    options.m_maxGraphBytes = remaining;
+    std::ostringstream storage;
+    detail::CLimitedOutput bound(storage.rdbuf(), remaining);
+    std::ostream output(&bound);
+    CRecordOutput operation{output, remaining};
+    codec.write(operation, value, options);
+    const auto payload = storage.str();
+    detail::literal(out.m_stream, grammar.encodeField(name, payload, out.remaining(), c));
+}
+} // namespace stream_detail
+
+/// Raw text occupying the remainder of an independently bounded payload.
+/// Do not use directly before another value in the same unframed extent.
+/// No trimming, quoting, character conversion or terminator is implied.
+template <class String = std::string> CStreamRecordValue<String> record_remaining_text() {
+    return {[](auto& in, String& value, const CContext& c) {
+                const auto size = in.remaining();
+                if (size > c.m_maxString ||
+                    size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
+                    throw CError("record text exceeds string limit");
+                value.resize(size);
+                if (size && !in.m_stream.read(value.data(), static_cast<std::streamsize>(size)))
+                    throw CError("truncated record text");
+            },
+            [](auto& out, const String& value, const CContext& c) {
+                if (value.size() > c.m_maxString || value.size() > out.remaining())
+                    throw CError("record text exceeds byte or string limit");
+                detail::literal(out.m_stream, std::string_view(value));
+            }};
+}
+
+/// A required direct field with a separately chosen lexical label and typed
+/// payload. Repeated labels are legal across steps; order identifies them.
+/// Null, unexpected labels and trailing payload bytes are rejected. The
+/// caller's record plan supplies semantic validation and atomic publication.
+template <class T>
+CStreamRecordValue<T> record_ordered_line(COrderedLineGrammar grammar, std::string name,
+                                         CStreamRecordValue<T> codec) {
+    grammar.validateFieldName(name);
+    return {[grammar, name, codec](auto& in, T& value, const CContext& c) {
+                const auto field = stream_detail::read_ordered_field(grammar, name, in, c);
+                if (field.kind() != OrderedLineKind::FIELD)
+                    throw CError("unexpected null ordered line field");
+                stream_detail::decode_ordered_payload(codec, field.value(), value, c);
+            },
+            [grammar, name, codec](auto& out, const T& value, const CContext& c) {
+                stream_detail::encode_ordered_payload(grammar, name, codec, value, out, c);
+            }};
+}
+
+/// A required occurrence with an explicit null token. Empty payloads remain
+/// present values, and absent occurrences are not silently mapped to null.
+template <class T>
+CStreamRecordValue<std::optional<T>> record_ordered_optional_line(COrderedLineGrammar grammar,
+                                                                   std::string name,
+                                                                   CStreamRecordValue<T> codec) {
+    grammar.validateFieldName(name);
+    if (!grammar.hasNullToken())
+        throw CError("ordered optional field requires a null token");
+    return {[grammar, name, codec](auto& in, std::optional<T>& value, const CContext& c) {
+                const auto field = stream_detail::read_ordered_field(grammar, name, in, c);
+                if (field.kind() == OrderedLineKind::NULL_FIELD)
+                    value.reset();
+                else
+                    stream_detail::decode_ordered_payload(codec, field.value(), value.emplace(), c);
+            },
+            [grammar, name, codec](auto& out, const std::optional<T>& value, const CContext& c) {
+                if (value)
+                    stream_detail::encode_ordered_payload(grammar, name, codec, *value, out, c);
+                else
+                    detail::literal(out.m_stream,
+                                    grammar.encodeField(name, std::nullopt, out.remaining(), c));
+            }};
+}
+} // namespace lo6rs::serialization

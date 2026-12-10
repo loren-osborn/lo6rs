@@ -67,8 +67,9 @@ mechanisms; synthetic tests do not establish named-format compatibility.
 No release gate has been removed. The initial contextual structural direct-value
 binding is experimental; compound and synthetic bindings, schema evidence
 and authentic downstream qualification remain required. The independent ordered
-line grammar has initial lexical support; named-field reconstruction and
-contextual binding remain required.
+line grammar has initial lexical support and direct contextual typed
+occurrence bindings; full nested named-field reconstruction, variable occurrence
+rules and preservation of lexical evidence through semantic edits remain required.
 
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and

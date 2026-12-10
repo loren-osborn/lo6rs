@@ -75,8 +75,9 @@ reconstruction or arbitrary changes to an effective contextual schema.
 
 The application must select the grammar, effective class definition,
 occurrence rules, scalar interpretation, and applicable reconstruction
-permissions. This increment does not yet connect lexical occurrences to
-reflected named-field traversal, conditional type selection, graph identity,
+permissions. The lexical document API itself does not interpret reflected
+classes. The direct typed binding adapter described below handles ordered
+field occurrences, but not general named-field traversal, graph identity,
 resource retention, contextual editors, or supplementary document carriers.
 It does not infer boundaries for unknown unframed fields. Preserve original
 representation evidence only within a qualified application contract.
@@ -87,3 +88,86 @@ indices, checked edits, alternate markers and separators, every incomplete
 prefix of a nested fixture (excluding its complete header prefix),
 nonseekable input, and aggregate limits. No named historical format is
 claimed supported by these tests alone.
+
+## Binding ordered occurrences to reflected properties (experimental)
+
+`<lo6rs/stream/ordered_line_values.hpp>` composes the same lexical grammar
+with the existing typed record value and reflected record machinery. A field
+codec supplies its physical label independently of the binding name used by
+`CReflectedRecordLayout`. Multiple successive fields can therefore share a
+wire label while binding different semantic properties. For example, assume
+`CAsset` has a selected compatibility profile exposing `Horizontal`,
+`Vertical`, `Title` and `Comment` (an optional string):
+
+```cpp
+#include <lo6rs/serialization/record_layout.hpp>
+#include <lo6rs/stream/ordered_line_values.hpp>
+#include <sstream>
+
+using namespace lo6rs::serialization;
+
+void example(CAsset& asset, const CContext& selected_context) {
+    COrderedLineOptions options;
+    options.m_lineEnding = "\r\n";
+    options.m_separator = "::";
+    options.m_nullToken = "NULL";
+    const COrderedLineGrammar grammar(options);
+    CReflectedRecordLayout layout(CAsset::staticClassInfo(), selected_context);
+    auto point = record_ordered_line(grammar, "Point", record_scalar<int, CText>());
+    layout.value("Vertical", point)
+        .value("Horizontal", point)
+        .value("Title", record_ordered_line(grammar, "Name", record_remaining_text()))
+        .value("Comment", record_ordered_optional_line(grammar, "Note", record_remaining_text()));
+    const auto plan_ptr = layout.prepare();
+    const auto bytes = plan_ptr->encodeObject(asset, selected_context);
+    std::istringstream in(bytes);
+    plan_ptr->readObject(in, bytes.size(), asset, selected_context);
+}
+```
+
+The physical plan for that example contains four consecutive lines. The
+`Point` occurrences are resolved by their explicit positions, not a map lookup
+or a guessed interpretation of repeated names. Both are checked against the
+same selected class description; the profile's applicable properties must be
+bound exactly once and properties omitted by the profile remain unchanged.
+The native-layout constructor also supports these value codecs with its ordinary
+programmatic property bindings. The original lexical document API is unchanged.
+
+`record_ordered_line()` reads a required, non-null occurrence and runs its
+chosen typed codec against just the lexical value bytes. The inner codec must
+consume the complete value. `record_ordered_optional_line()` instead requires
+an explicitly configured null token and maps that exact spelling to a disengaged
+`std::optional<T>`. A present empty string is still a value; an absent occurrence
+is a structural error. To encode a literal equal to the null token, choose an
+inner codec with an appropriate escaping/quoting convention or a different
+null token; the raw spelling is otherwise ambiguous and rejected.
+`record_remaining_text()` reads/writes an unquoted string occupying a complete
+bounded payload; it is not a consecutive self-delimiting string codec.
+
+The physical label and separator cannot overlap ambiguously under the
+first-separator rule. Line reading is nonseekable and bounded; the writer stages
+the inner value within the remaining byte budget and line-length limit before
+emitting a canonical field. LF/CRLF and label/value spelling are governed by the
+selected grammar. No stable Binary schema evidence is inferred for these codecs.
+Native semantic validators can report their usual exception types, including
+`std::out_of_range`; malformed lexical or record input raises `CError`.
+
+This increment is for explicitly ordered direct occurrences, not general
+named-field or polymorphic block reconstruction. Required occurrences must
+match the prepared order; extra occurrences inside the record extent reject.
+It does not infer a context from repeated or byte-identical layouts, retain
+opaque fields in a semantic object, or preserve noncanonical numeric spellings
+or indentation during semantic re-encoding. The separate lexical document API
+still supports exact unedited replay and checked occurrence edits. Connecting
+that retained evidence to semantic edits, nested polymorphic blocks, variable
+occurrence cardinality, managed/synthetic mappings and graph reconstruction
+remains open. Do not advertise byte-exact semantic replay of arbitrary historical
+formats on this evidence alone.
+
+`tests/ordered_line_record.cpp` is a complete compilable example using two
+selected profiles of one reflected class, independent wire and semantic names,
+repeated labels, nullable raw strings, both local and permissive asset contexts,
+nonseekable input, constraint failure, truncated/mismatched input and preservation
+of omitted native state. The CMake target links the ordinary consumer-provided
+allocation and metadata providers. The independent header probe checks that the
+new lexical/typed-value adapter does not require a complete reflected object type.

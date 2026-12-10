@@ -200,9 +200,12 @@ frames. Follow-up qualification must exercise effective contextual field
 resolution in structural layouts, explicit schema selection, ordered
 repeated-field grammar and independent original/decoded representation
 preservation. An independent [ordered line grammar](ordered-line-grammar.md)
-now provides bounded lexical occurrences and exact replay; contextual semantic
-binding is still outstanding. Do not switch shims automatically, invent unsupported schema
-knowledge or make compression/game-specific semantics core dependencies.
+now provides bounded lexical occurrences and exact replay; direct contextual
+semantic bindings support explicitly ordered typed fields, repeated wire labels
+and nullable values. Polymorphic nested scopes, variable cardinality and
+semantic replay of retained lexical evidence remain open. Do not switch shims
+automatically, invent unsupported schema knowledge or make compression/game-specific
+semantics core dependencies.
 
 ### Owner-approved class representation and value-class migration (2026-12-08)
 

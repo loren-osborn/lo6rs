@@ -117,6 +117,43 @@ void exercise() {
         check(out.str().empty());
     }
 }
+void directFields() {
+    COrderedLineOptions options;
+    options.m_separator = "::";
+    options.m_lineEnding = "\r\n";
+    options.m_nullToken = "NULL";
+    const COrderedLineGrammar grammar(options);
+    const auto first = grammar.encodeField("Item", std::string_view(""), 8);
+    const auto second = grammar.encodeField("Item", std::nullopt, 12);
+    check(first == "Item::\r\n" && second == "Item::NULL\r\n");
+    CNonseekableInput buffer(first + second + "!");
+    std::istream in(&buffer);
+    const auto empty = grammar.readField(in, first.size() + second.size());
+    check(empty.kind() == OrderedLineKind::FIELD && empty.value().empty());
+    const auto null = grammar.readField(in, second.size());
+    check(null.kind() == OrderedLineKind::NULL_FIELD && null.value() == "NULL");
+    check(in.get() == '!');
+    rejects([&] { grammar.encodeField("Item", std::nullopt, 11); });
+    rejects([&] { grammar.encodeField("Item", std::string_view("NULL"), 12); });
+    rejects([&] { grammar.encodeField("Item:", std::string_view(""), 20); });
+    rejects([&] { grammar.encodeField("Item", std::string_view("a\nb"), 20); });
+    rejects([&] { COrderedLineGrammar{}.encodeField("Item", std::nullopt, 20); });
+    CContext limits;
+    limits.m_maxString = 5;
+    rejects([&] { grammar.encodeField("Item", std::string_view(""), 20, limits); });
+    std::istringstream truncated(first + "!");
+    rejects([&] { grammar.readField(truncated, first.size() - 1); });
+    check(truncated.get() == '\n');
+    std::istringstream block("{\r\n");
+    rejects([&] { grammar.readField(block, 3); });
+    // Non-repeating multi-byte separator: a suffix matching only its first
+    // byte does not itself create an overlapping delimiter.
+    options.m_separator = "=>";
+    const COrderedLineGrammar alternate(options);
+    const auto encoded = alternate.encodeField("A=", std::string_view("x"), 20);
+    std::istringstream alternate_input(encoded);
+    check(alternate.readField(alternate_input, encoded.size()).name() == "A=");
+}
 void defaultsAndConfiguration() {
     const COrderedLineGrammar grammar;
     const std::string bytes = "  Header=type\n {\n\tValue=a=b\n }\n";
@@ -143,6 +180,7 @@ void defaultsAndConfiguration() {
 int main() try {
     exercise();
     defaultsAndConfiguration();
+    directFields();
     std::cout << "ordered line grammar tests passed\n";
     return 0;
 } catch (const std::exception& error) {

@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/formats/byte_io.hpp>
+#include <algorithm>
 #include <istream>
 #include <optional>
 #include <ostream>
@@ -163,6 +164,36 @@ class COrderedLineGrammar {
         checkIndent(record);
         document.m_records.push_back(std::move(record));
     }
+    // A complete physical line, without its mandatory terminator. No lookahead
+    // past the current line or the remaining transport extent.
+    std::string readLine(std::istream& in, std::size_t& remaining, const CContext& c) const {
+        std::string line;
+        bool pending_cr = false;
+        while (remaining) {
+            const auto byte = in.get();
+            if (byte == std::char_traits<char>::eof())
+                throw CError("truncated ordered line extent");
+            --remaining;
+            const auto ch = static_cast<char>(byte);
+            if (ch == '\n') {
+                if (pending_cr != (m_options.m_lineEnding == "\r\n"))
+                    throw CError("incorrect ordered line terminator");
+                return line;
+            }
+            if (pending_cr || ch == '\0')
+                throw CError("invalid ordered line byte");
+            if (ch == '\r') {
+                if (m_options.m_lineEnding != "\r\n")
+                    throw CError("incorrect ordered line terminator");
+                pending_cr = true;
+            } else {
+                if (line.size() >= c.m_maxString)
+                    throw CError("ordered line exceeds string limit");
+                line.push_back(ch);
+            }
+        }
+        throw CError("unterminated ordered line");
+    }
     std::size_t validateDocument(const COrderedLineDocument& document, const CContext& c) const {
         if (document.m_options != m_options || !c.m_maxDepth ||
             document.m_records.size() > c.m_maxCollection)
@@ -193,35 +224,72 @@ public:
         COrderedLineDocument result;
         result.m_options = m_options;
         std::vector<std::size_t> parents;
-        std::string line;
-        bool pending_cr = false;
-        for (std::size_t index = 0; index < size; ++index) {
-            const auto byte = in.get();
-            if (byte == std::char_traits<char>::eof())
-                throw CError("truncated ordered line extent");
-            const auto ch = static_cast<char>(byte);
-            if (ch == '\n') {
-                if (pending_cr != (m_options.m_lineEnding == "\r\n"))
-                    throw CError("incorrect ordered line terminator");
-                append(result, parents, std::move(line), c);
-                line.clear();
-                pending_cr = false;
-            } else {
-                if (pending_cr || ch == '\0')
-                    throw CError("invalid ordered line byte");
-                if (ch == '\r') {
-                    if (m_options.m_lineEnding != "\r\n")
-                        throw CError("incorrect ordered line terminator");
-                    pending_cr = true;
-                } else {
-                    if (line.size() >= c.m_maxString)
-                        throw CError("ordered line exceeds string limit");
-                    line.push_back(ch);
-                }
-            }
-        }
-        if (pending_cr || !line.empty() || !parents.empty())
+        while (size)
+            append(result, parents, readLine(in, size, c), c);
+        if (!parents.empty())
             throw CError("unterminated ordered line document");
+        return result;
+    }
+    /// Validate a label before preparing a direct line-field binding.
+    void validateFieldName(std::string_view name) const {
+        if (!validToken(name) || name.find(m_options.m_separator) != std::string_view::npos)
+            throw CError("invalid ordered line field name");
+        // A separator overlapping the end of a name would change its identity
+        // under the grammar's first-occurrence splitting rule.
+        const auto separator = std::string_view(m_options.m_separator);
+        for (std::size_t n = 1; n < separator.size() && n <= name.size(); ++n)
+            if (name.substr(name.size() - n) == separator.substr(0, n) &&
+                separator.substr(0, separator.size() - n) == separator.substr(n))
+                throw CError("ambiguous ordered line field name");
+    }
+    bool hasNullToken() const noexcept {
+        return m_options.m_nullToken.has_value();
+    }
+    /// Bound the lexical payload independently of its label and terminator.
+    std::size_t fieldValueBudget(std::string_view name, std::size_t remaining,
+                                 const CContext& c = {}) const {
+        validateFieldName(name);
+        remaining = std::min(remaining, c.m_maxGraphBytes);
+        if (!c.m_maxDepth || !c.m_maxCollection || name.size() > c.m_maxString ||
+            name.size() > remaining || m_options.m_separator.size() > c.m_maxString - name.size() ||
+            m_options.m_separator.size() > remaining - name.size())
+            throw CError("ordered line field exceeds limit");
+        const auto prefix = name.size() + m_options.m_separator.size();
+        if (m_options.m_lineEnding.size() > remaining - prefix)
+            throw CError("ordered line field exceeds byte limit");
+        return std::min(c.m_maxString - prefix,
+                        remaining - prefix - m_options.m_lineEnding.size());
+    }
+    /// Consume exactly one standalone field occurrence. The remaining budget
+    /// may include later fields; neither their bytes nor their semantics are read.
+    COrderedLineRecord readField(std::istream& in, std::size_t remaining,
+                                 const CContext& c = {}) const {
+        remaining = std::min(remaining, c.m_maxGraphBytes);
+        if (!in || !c.m_maxDepth || !c.m_maxCollection)
+            throw CError("invalid ordered line field extent");
+        COrderedLineDocument document;
+        std::vector<std::size_t> parents;
+        append(document, parents, readLine(in, remaining, c), c);
+        if (!document.m_records.front().isField())
+            throw CError("expected ordered line field");
+        return std::move(document.m_records.front());
+    }
+    /// Construct one canonical field line. Disengaged value means an explicit
+    /// null, not an absent field. A present value cannot spell the null token.
+    std::string encodeField(std::string_view name, std::optional<std::string_view> value,
+                            std::size_t remaining, const CContext& c = {}) const {
+        const auto budget = fieldValueBudget(name, remaining, c);
+        if ((!value && !m_options.m_nullToken) ||
+            (value && (!clean(*value) ||
+                       (m_options.m_nullToken && *value == *m_options.m_nullToken))))
+            throw CError("invalid ordered line field value");
+        const auto payload = value ? *value : std::string_view(*m_options.m_nullToken);
+        if (payload.size() > budget)
+            throw CError("ordered line field payload exceeds limit");
+        std::string result(name);
+        result += m_options.m_separator;
+        result += payload;
+        result += m_options.m_lineEnding;
         return result;
     }
     /// Checked lexical edit of one occurrence; no native setter is invoked.

@@ -43,8 +43,15 @@ occurrences, exact spellings, explicit null versus empty values, nested field
 ownership and application-authorized opaque lines within a bounded extent.
 LF/CRLF, delimiter, standalone block markers and indentation are configurable.
 Checked value replacement and replay preserve unrelated lexical bytes.
-See [ordered line grammar](../ordered-line-grammar.md). This is the lexical
-stage only; semantic traversal and contextual binding remain open.
+See [ordered line grammar](../ordered-line-grammar.md). The initial direct
+semantic binding now composes `record_ordered_line()` and
+`record_ordered_optional_line()` with ordinary typed record values and
+`CReflectedRecordLayout`, including an explicitly selected contextual profile.
+Physical labels are independent of binding names, so repeated labels can
+identify distinct ordered occurrences. Null and present empty values remain
+distinct, absence rejects, and whole-record publication preserves omitted
+native state. This does not yet implement polymorphic nested traversal,
+variable occurrence rules or retained lexical evidence for semantic replay.
 
 ## Next work and acceptance
 
@@ -67,7 +74,9 @@ stage only; semantic traversal and contextual binding remain open.
    layouts of one native class, renamed/reordered fields and omitted state.
 3. **Ordered named grammars:** integrate the implemented independent line-oriented lexical
    component (configurable line endings, first-delimiter handling, block
-   markers, indentation rules) feeding ordered named-field traversal. Preserve
+   markers, indentation rules) feeding ordered named-field traversal. Direct
+   explicitly ordered scalar/value bindings are implemented; next extend to
+   bounded nested scopes and application-selected occurrence/cardinality rules. Preserve
    duplicates as distinct occurrences rather than collapsing into a map;
    distinguish explicit null, empty and absent values. Select occurrence rules
    and class definitions through the application. Preserve opaque text and
