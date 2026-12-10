@@ -53,6 +53,24 @@ distinct, absence rejects, and whole-record publication preserves omitted
 native state. This does not yet implement polymorphic nested traversal,
 variable occurrence rules or retained lexical evidence for semantic replay.
 
+## Explicit external structural schema checkpoint
+
+The experimental `prepare_external_record_schema()` resolves an explicitly
+selected scoped byte selector through one trusted provider. The provider
+supplies both actual external description bytes and a corresponding prepared
+reflected record; optional required digest evidence uses the existing
+`CStreamDigest` interface. Exact key, expected class, effective profile,
+completeness and limits are checked before body I/O. A selector-only format
+must explicitly omit verification; it must still supply the schema. The
+normal record execution rechecks the context, including staged asset changes.
+The initial regression covers two inherited game profiles with identical
+selector bytes in separate scopes and a nonseekable bounded body. See
+[external ordered schemas](../record-layouts.md#external-ordered-schema-selection-experimental).
+The provider remains responsible for schema-to-plan correspondence and its own
+bounded I/O. Portable schema compilation, contextual physical layout evidence,
+polymorphic nested dispatch, document integration and authentic consumer
+acceptance remain open.
+
 ## Next work and acceptance
 
 1. **Contextual structural plans:** use the same effective field resolver as

@@ -1150,3 +1150,72 @@ and are included in prepared snapshots. They do not contribute to the primary
 sequence count. The codec author must ensure the suffix is unambiguously
 separated from subsequent values; adding a suffix does not infer a grammar or
 change the semantic meaning of the primary fields.
+
+## External ordered schema selection (experimental)
+
+Use `<lo6rs/serialization/external_record_schema.hpp>` when the physical record
+contains an identifier but depends on a separately obtained ordered schema.
+This is a standalone direct-record extension, not a replacement for the
+existing versioned Binary class dictionaries. Four independent inputs are
+needed: the application-selected schema family/scope, the opaque selector bytes,
+the actual external description, and a trusted binding of that description to
+an executable `CReflectedRecordLayout`. An optional digest is evidence about
+those description bytes, not the description itself or permission to switch
+compatibility profiles.
+
+The host selects the class, context, provider and evidence algorithm. A
+provider returns `CExternalRecordSchema` (key, actual description bytes,
+layout), or `std::nullopt` if unavailable. It may reuse a prepared native or
+contextual record, or construct one from an approved external declaration.
+The provider is trusted application code; LO6RS does not interpret arbitrary
+external schema grammars or infer a mapping from a digest. The provider must
+bound external I/O and compilation, and ensure the executable layout describes
+exactly the supplied schema. A matching digest is not proof of that association
+or authentication. A canonicalization convention and digest algorithm must be
+agreed with the source of the evidence; LO6RS does not rewrite the description.
+
+For example, given the expected `cls`, the explicitly chosen `context`, a
+provider approved by the host, and a bounded body whose extent is known:
+
+```cpp
+// The host has already read the selector and evidence from its agreed header.
+CExternalRecordSchemaKey key{schema_family, selector_bytes};
+CExternalRecordSchemaVerification verification{digest_ptr, header_evidence};
+auto plan_ptr = prepare_external_record_schema(key, cls, provider,
+                                               verification, context);
+plan_ptr->readObject(body_stream, body_extent, destination, context);
+```
+
+For an explicitly selector-only format, pass `std::nullopt` instead of
+`verification`. No digest is checked in that case; supplying the actual schema
+is still mandatory. Keys include a scope so equal selector bytes in unrelated
+families need not identify the same schema. Selectors may contain zero bytes.
+`prepare_external_record_schema` invokes the provider once for the exact key,
+checks the returned identity, class, evidence, byte limits and completeness,
+and snapshots the prepared layout. Missing or contradictory information is an
+error; no other provider, profile or native plan is tried automatically.
+`CReflectedRecordLayout::requireEffectiveDefinition` is the same preflight
+used at record execution. If a staged asset-read callback changes the effective
+class definition incompatibly, the read rejects and rolls back that change.
+
+Key and evidence fields are subject to `m_maxString`; description bytes to
+`m_maxBlobBytes` and `m_maxGraphBytes`. Provider I/O itself is outside these
+checks and must be bounded by the provider. The body uses the usual independent
+record byte, depth, value and collection budgets. As with existing records,
+prepared layout structure is snapshotted; arbitrary mutable state captured by
+trusted callbacks is the application's responsibility. The provider is not
+called again by the plan's read or write operation.
+
+The complete executable example and error cases are in
+[`tests/external_record_schema.cpp`](../tests/external_record_schema.cpp),
+including identical binary selectors across two scopes, local and permissive
+asset contexts, inherited renamed fields, different physical order, omitted
+native fields, a nonseekable header/body stream, wrong evidence, wrong key or
+class, missing and incomplete plans, limits, snapshot lifetime and a staged
+profile change that rejects before consuming body bytes.
+
+This initial API does not supply a universal external-schema parser/compiler,
+automatic class discovery, dependent polymorphic factory selection, a document
+header grammar, automatic dictionary/graph integration or exact contextual
+Binary layout evidence. Those remain independent roadmap work. Neither the
+selector nor a digest can establish unknown unframed field boundaries.

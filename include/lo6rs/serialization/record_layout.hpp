@@ -417,13 +417,7 @@ private:
         requireComplete();
         if (&object.classInfo() != m_pClass || object.definitionObject())
             throw CError("reflected record class mismatch");
-        if (m_pSelection && ((c.m_pAssetContext && !c.m_profiles.empty()) ||
-                             c.m_bStructuralTextDocumentBody || c.m_observeStructuralEmbedded))
-            throw CError("contextual record requires independent effective class options");
-        if (!c.classVisible(*m_pClass) ||
-            (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
-                          : detail::has_selected_profile(*m_pClass, c)))
-            throw CError("reflected record requires its prepared effective class definition");
+        requireEffectiveDefinition(c);
         if (supplementaryActive(c) && !textFramed())
             CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
                 .requireSupported(object);
@@ -532,6 +526,17 @@ public:
     }
     const CClassInfo& targetClass() const noexcept {
         return *m_pClass;
+    }
+    /// Preflight the class and profile selection without constructing an object
+    /// or reading bytes. Execution repeats this check on its actual options.
+    void requireEffectiveDefinition(const CContext& c) const {
+        if (m_pSelection && ((c.m_pAssetContext && !c.m_profiles.empty()) ||
+                             c.m_bStructuralTextDocumentBody || c.m_observeStructuralEmbedded))
+            throw CError("contextual record requires independent effective class options");
+        if (!c.classVisible(*m_pClass) ||
+            (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
+                          : detail::has_selected_profile(*m_pClass, c)))
+            throw CError("reflected record requires its prepared effective class definition");
     }
     /// Physical shape of this prepared standalone body, when all serialized
     /// steps have stable Binary descriptions. Includes nested body structure.

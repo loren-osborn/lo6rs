@@ -209,6 +209,10 @@ if(lo6rs_testing)
     "lo6rs/serialization/supplementary_metadata.hpp" "" "")
   lo6rs_test(lo6rs_reflected_record_layout_tests tests/reflected_record_layout.cpp)
   lo6rs_test(lo6rs_contextual_record_layout_tests tests/contextual_record_layout.cpp)
+  lo6rs_test(lo6rs_external_record_schema_tests tests/external_record_schema.cpp)
+  lo6rs_header_probe(lo6rs_external_record_schema_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/external_record_schema.cpp"
+    "lo6rs/serialization/external_record_schema.hpp" "" "")
   lo6rs_test(lo6rs_reflected_array_layout_tests tests/reflected_array_layout.cpp)
   lo6rs_header_probe(lo6rs_reflected_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/reflected_record_layout.cpp"

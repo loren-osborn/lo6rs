@@ -68,7 +68,10 @@ No release gate has been removed. The initial contextual structural direct-value
 binding is experimental; compound and synthetic bindings, schema evidence
 and authentic downstream qualification remain required. The independent ordered
 line grammar has initial lexical support and direct contextual typed
-occurrence bindings; full nested named-field reconstruction, variable occurrence
+occurrence bindings. Explicit external ordered schema selection now has an initial
+provider/evidence preflight for standalone records; generic schema compilation,
+contextual physical evidence and authentic downstream qualification remain open.
+Full nested named-field reconstruction, variable occurrence
 rules and preservation of lexical evidence through semantic edits remain required.
 
 The contextual class qualification now includes unknown-class factory and
