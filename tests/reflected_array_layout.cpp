@@ -51,10 +51,7 @@ CReflectedRecordLayout makeLayout() {
     const auto codec_ptr = little_endian_integer();
     CStreamRecordLocal<std::uint16_t> rows;
     std::array<CStreamRecordLocal<std::uint8_t>, 3> lengths;
-    layout.local("row-count", rows, record_integer<std::uint16_t>(codec_ptr),
-                 [](const CReflectedRecordLayout::CValues& values) {
-                     return values.get<std::uint16_t>("m_rows");
-                 });
+    layout.valueAsLocal("m_rows", rows, record_integer<std::uint16_t>(codec_ptr));
     for (std::size_t i = 0; i < lengths.size(); ++i) {
         layout.local("length-" + std::to_string(i), lengths[i],
                      record_integer<std::uint8_t>(codec_ptr),
@@ -77,7 +74,6 @@ CReflectedRecordLayout makeLayout() {
                 return record_bytes<>(length ? std::size_t(row_count) : 0);
             });
     }
-    layout.value("m_rows", record_integer<std::uint16_t>(codec_ptr));
     return layout;
 }
 void testInterleaving() {
@@ -90,7 +86,7 @@ void testInterleaving() {
     target.m_rows = 3;
     target.m_payloads = {"old", "data", "values"};
     target.m_indices = {"123", "456", "789"};
-    const std::string golden("\x02\x00\x01\x00\x02XabYZcd\x02\x00", 14);
+    const std::string golden("\x02\x00\x01\x00\x02XabYZcd", 12);
     check(prepared_ptr->encodeObject(source) == golden);
     // A dynamic physical dependency is executable, not stable dictionary evidence.
     check(!prepared_ptr->binaryDescription());
@@ -122,7 +118,9 @@ void testInterleaving() {
     rejects([&] { prepared_ptr->readObject(too_many, golden.size(), target, limited); });
     unchanged();
     std::istringstream input(golden + "!");
+    const auto assignments = target.m_assignments;
     prepared_ptr->readObject(input, golden.size(), target);
+    check(target.m_assignments == assignments + 1);
     check(target.m_rows == source.m_rows && target.m_payloads == source.m_payloads &&
           target.m_indices == source.m_indices && input.get() == '!');
     source.m_indices[1] = "not permitted";

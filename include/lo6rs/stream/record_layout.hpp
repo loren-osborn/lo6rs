@@ -327,6 +327,31 @@ public:
              key.m_identity_ptr.get()});
         return *this;
     }
+    /// Encode a semantic field once and expose its value as a typed local for
+    /// later physical steps. The local is a copy, not a view of mutable storage.
+    template <class Access, class T>
+        requires std::copy_constructible<T>
+    CStreamRecordLayout& valueAsLocal(std::string name, Access access, CStreamRecordLocal<T> key,
+                                      CStreamRecordValue<T> codec) {
+        requireAccess<Access>();
+        static_assert(std::same_as<Value<Access>, T>);
+        if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
+            throw CError("invalid or duplicate record local declaration");
+        m_fields.push_back(
+            {std::move(name),
+             [access, key, codec](auto& in, auto& record, const auto& c, auto& locals) {
+                 auto& value = std::invoke(access, record);
+                 codec.read(in, value, c);
+                 locals.set(key, value);
+             },
+             [access, key, codec](auto& out, const auto& record, const auto& c, auto& locals) {
+                 const auto& value = std::invoke(access, record);
+                 codec.write(out, value, c);
+                 locals.set(key, value);
+             },
+             key.m_identity_ptr.get(), true, codec.binaryDescription()});
+        return *this;
+    }
     /// Bind a value representation selected using an explicitly declared earlier local.
     template <class Access, class T, class Factory>
     CStreamRecordLayout& valueFrom(std::string name, Access access, CStreamRecordLocal<T> key,

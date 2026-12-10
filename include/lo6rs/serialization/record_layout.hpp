@@ -667,6 +667,16 @@ public:
                        });
         return *this;
     }
+    /// Bind a semantic field and publish its value as an earlier local for
+    /// later representation selection without a second physical encoding.
+    template <class T>
+        requires(detail::CRecordBinding<T>::SUPPORTED && std::copy_constructible<T>)
+    CReflectedRecordLayout& valueAsLocal(std::string_view name, CStreamRecordLocal<T> key,
+                                         CStreamRecordValue<T> codec) {
+        return bind<T>(name, [&](auto access) {
+            m_layout.valueAsLocal(std::string(name), access, std::move(key), std::move(codec));
+        });
+    }
     /// Select a reflected property's representation using a declared earlier local.
     template <class Local, class Factory,
               class T = typename std::invoke_result_t<const Factory&, const Local&>::Value>

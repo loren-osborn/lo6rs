@@ -407,8 +407,12 @@ void testMultipleLocalDependencies() {
     rejects([&] {
         layout.valueFrom("premature", &CExtentRecord::m_payload, std::tuple{rows, width}, payload);
     });
-    layout.local("rows", rows, record_integer<std::uint8_t>(codec_ptr),
-                 [](const CExtentRecord& record) { return record.m_rows; });
+    layout.valueAsLocal("rows", &CExtentRecord::m_rows, rows,
+                        record_integer<std::uint8_t>(codec_ptr));
+    rejects([&] {
+        layout.valueAsLocal("duplicate", &CExtentRecord::m_rows, rows,
+                            record_integer<std::uint8_t>(codec_ptr));
+    });
     rejects([&] {
         layout.valueFrom("partial", &CExtentRecord::m_payload, std::tuple{rows, width}, payload);
     });
@@ -422,11 +426,10 @@ void testMultipleLocalDependencies() {
     rejects([&] {
         layout.valueFrom("foreign", &CExtentRecord::m_payload, std::tuple{missing, width}, payload);
     });
-    layout.valueFrom("payload", &CExtentRecord::m_payload, std::tuple{rows, width}, payload)
-        .integer("rows again", &CExtentRecord::m_rows, codec_ptr);
+    layout.valueFrom("payload", &CExtentRecord::m_payload, std::tuple{rows, width}, payload);
     auto prepared_ptr = layout.prepare();
     const CExtentRecord record{2, "abcdef"};
-    const std::string golden("\x02\x03\x00" "abcdef\x02", 10);
+    const std::string golden("\x02\x03\x00" "abcdef", 9);
     check(prepared_ptr->encode(record) == golden, "multiple dependencies physical bytes");
     check(prepared_ptr->decode(golden) == record, "multiple dependencies decode");
     for (std::size_t i = 0; i < golden.size(); ++i)
