@@ -202,6 +202,11 @@ changes participate in the same whole-property history as collection edits.
 ### Inspect the reflection system
 
 Include `<lo6rs/metadata.hpp>` and construct `metadata::CSnapshot snapshot;`.
+Snapshot construction resolves lazy class and list type accessors before freezing
+the published inventory, including nested element, associative, variant and
+metadata attribute types. As with registry operations generally, this is a
+single-threaded inspection operation; list accessors must retain their
+published lists. This does not load resource payloads.
 `snapshot.attach(session)` binds and selects a read-only reflected graph.
 Follow `children` by index and `references` to inspect class and type
 relationships. Keep the snapshot alive for the editor session; rebuild it to

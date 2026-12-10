@@ -214,36 +214,61 @@ public:
         auto& classes = make("classes", "Classes", "registry", &root);
         auto& lists = make("lists", "Lists", "registry", &root);
         auto& formats = make("formats", "Serialization Formats", "registry", &root);
-        for (auto class_ptr : class_registry())
-            m_classes.emplace(class_ptr, &make(class_ptr->name(), "class", classes));
-        // Resolve lazily constructed list accessors before taking the registry snapshot.
+        // Type accessors can publish classes and lists on first use. Walk the
+        // growing registries by index, copying each pointer before invoking
+        // an accessor; never hold an iterator into their reallocating storage.
         auto prepare = [&](auto&& self, const CType& t) -> void {
+            (void)t.referencedClass();
             (void)t.targetList();
             if (auto element_ptr = t.elementType())
                 self(self, *element_ptr);
+            if (auto key_ptr = t.keyType())
+                self(self, *key_ptr);
+            if (auto value_ptr = t.mappedType())
+                self(self, *value_ptr);
             for (std::size_t i = 0; i < t.alternativeCount(); ++i)
                 self(self, *t.alternativeType(i));
+            for (auto& field : t.bitfieldMembers())
+                self(self, *field.m_pType);
         };
-        for (auto class_ptr : class_registry()) {
-            for (auto& p : class_ptr->ownProperties())
-                prepare(prepare, p.type());
-            for (auto& m : class_ptr->ownMethods()) {
-                if (m.semanticReturnType())
-                    prepare(prepare, m.returnType());
-                for (auto& a : m.parameters())
-                    if (a.m_pType)
-                        prepare(prepare, *a.m_pType);
+        auto prepare_attributes = [&](const MetadataValues& values) {
+            for (const auto& value : values)
+                prepare(prepare, *value.m_pType);
+        };
+        std::size_t class_index = 0, list_index = 0;
+        while (class_index < class_registry().size() || list_index < list_registry().size()) {
+            while (class_index < class_registry().size()) {
+                const auto* class_ptr = class_registry()[class_index++];
+                prepare_attributes(class_ptr->metadataValues());
+                for (auto& p : class_ptr->ownProperties()) {
+                    prepare(prepare, p.type());
+                    prepare_attributes(p.metadataValues());
+                }
+                for (auto& m : class_ptr->ownMethods()) {
+                    if (m.semanticReturnType())
+                        prepare(prepare, m.returnType());
+                    for (auto& a : m.parameters())
+                        if (a.m_pType)
+                            prepare(prepare, *a.m_pType);
+                }
+                for (auto& p : class_ptr->profiles())
+                    for (auto& f : p.m_fields)
+                        if (f.m_pType)
+                            prepare(prepare, *f.m_pType);
             }
-            for (auto& p : class_ptr->profiles())
-                for (auto& f : p.m_fields)
-                    if (f.m_pType)
-                        prepare(prepare, *f.m_pType);
+            while (list_index < list_registry().size()) {
+                const auto* list_ptr = list_registry()[list_index++];
+                prepare(prepare, list_ptr->elementType());
+            }
         }
-        // Snapshot current registry entries.
-        auto registered_lists = list_registry();
+        // Freeze the discovered inventory before making nodes and references.
+        const auto registered_classes = class_registry();
+        const auto registered_lists = list_registry();
+        for (auto class_ptr : registered_classes)
+            m_classes.emplace(class_ptr, &make(class_ptr->name(), "class", classes));
         for (auto list_ptr : registered_lists)
             m_lists.emplace(list_ptr, &make(list_ptr->name(), "list", lists));
-        for (auto class_ptr : class_registry()) {
+        for (auto class_ptr : registered_classes) {
             auto& n = *m_classes.at(class_ptr);
             n.m_details.push_back(class_ptr->constructible() ? "constructible"
                                                              : "not constructible");
