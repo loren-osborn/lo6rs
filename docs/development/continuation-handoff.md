@@ -1,10 +1,10 @@
-# LO6RS continuation prompt — 2026-12-07
+# LO6RS continuation prompt — 2026-12-09
 
 > **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented, including explicit native inline structural bodies. The legacy image implementation is relocated to a deprecated header. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-canonical-geometry-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-bounded-binary-inline-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,62 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: canonical ALife geometry and independent bindings (December 9)
+## Active checkpoint: bounded Binary/Wire embedded bodies (December 9)
+
+Starting from `45295df4`, implementation commit `311a092e` adds strict,
+opt-in `CSerializationRegistry::binaryInlineContext(mode)` for definite
+native embedded object values in ordinary direct documents. See
+[named serialization](../named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
+
+- Bare positional Binary and byte-oriented Wire use an immutable registry
+  snapshot, with exact application override precedence and virtual class
+  defaults. An ordinary selection preserves ordinary reflected fields; a
+  structural selection uses its exact record layout. The root document
+  plan and historical defaults are unchanged.
+- A selected body is staged and byte-length prefixed using native uint32
+  (little endian for Binary, canonical varuint for Wire). The enclosing
+  bounded transport, blob/graph byte budgets, collection/depth limits and
+  ordinary staged publication remain authoritative. No independent document
+  envelope, automatic retry or guessed physical format. The reader and
+  writer must select the same layout independently of unread values.
+- Selected records use their own explicit codecs. Ordinary surrounding
+  fields retain the configured operation services; a custom fixed-integer
+  Wire test proves the distinction. Explicit structural child layouts
+  retain their own binding rather than receiving an extra automatic frame.
+- Dictionary Binary, bit-framed Wire, graph/tree, compatibility profiles,
+  asset contexts, recovery and external identities reject this policy.
+  Fixed structural bodies refuse unrepresented source metadata. Ordinary
+  replacement semantics remain unchanged; no supplementary metadata
+  carrier has been designed or selected.
+
+Verification: strict Clang 17 Debug selected CTest 9/9 (0.23 s), including
+new inline selection, Text bodies, serialization modes/dispatch, stream
+profiles, metadata coverage, property constraints, legacy geometry and
+context contracts. Strict GCC 14.2 Debug focused CMake/CTest 1/1 (0.04 s),
+including linked providers and a standalone header probe. The negative
+control failed as expected with selected write dispatch temporarily disabled;
+no red commit was made. All 63 historical fixture hashes unchanged. Python
+CI tooling 82 passed, two environment-dependent skips. Public type naming
+and style synchronization audits passed. Independent strict Clang ALife model contract passed (1/1, 0.04 s), including
+the 36 frozen ALife document round trips.
+No compiler-warning requirements or assertions were relaxed. Full external
+CI, complete local regression, full ALife CLI, optional SDKs, installed
+package, sanitizers, pinned clang-format 23.1.1 and Doxygen 1.18.0/reference
+regeneration remain outstanding. The two pinned tools are unavailable here.
+
+Next, prioritize any fresh CI failures. Design dictionary Binary schema
+representation for selected embedded bodies before enabling selection in
+that format: class/schema evidence must describe the actual encoded body,
+shared dictionaries must remain operation-local, and no independently
+serialized document envelope should be spliced into a field. Qualify
+Binary/Wire tree/graph traversal, indirect identity and ownership, bounds,
+reference fixups and rollback before enabling those contexts. Keep default
+bytes and explicit historical profiles unchanged. Then continue bridge
+retirement, deprecated image extraction, supplementary metadata design,
+portable declarations and release qualification as agreed. Do not introduce
+unrelated naming changes or new numerical coverage machinery.
+
+## Previous checkpoint: canonical ALife geometry and independent bindings (December 9)
 
 Starting from `84c37e15`, the ordinary property model now separates native
 semantic identity, validation, physical encoding and interaction presentation.
