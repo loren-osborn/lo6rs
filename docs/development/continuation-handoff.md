@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-dictionary-inline-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-binary-traversal-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,54 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: dictionary Binary embedded bodies (December 9)
+## Active checkpoint: bounded Binary/Wire traversal (December 9)
+
+Implementation commit `633cd16b` continues the verified `7f1b31a6` dictionary
+inline checkpoint. The same opt-in `binaryInlineContext(mode)` now works in
+strict direct, tree, forest and ordinary positional/standard streamed table
+graph documents for packed Binary, dictionary Binary and byte-oriented Wire.
+Exact embedded values alone select length-bounded structural bodies. Root and
+indirect definitions retain ordinary reflected bodies and class/identity
+framing. Selected bodies cannot carry references; their nested structural
+children and the selected object itself are observed by the surrounding
+traversal for authorization and address encounters. Tree counts include these
+values; graph node counts still count independently addressable nodes. Graph
+references to embedded values reject in either encounter order. Dictionary
+class schema authorization precedes traversal-local prototype selection.
+Caller-supplied identity bindings or observers, nonstandard graph envelopes,
+recovery provenance, compatibility/asset contexts and unsupported metadata
+remain rejected. Ordinary default documents are unchanged.
+
+Verification: strict Clang 17 Debug CTest 9/9 (0.42s), including bounded
+Binary/Wire traversal, graph rollback, tree sections, Text body dispatch,
+Binary schema validation, legacy geometry and ALife model contract. Strict
+GCC 14.2 Debug focused CTest 1/1 (0.24s). The new traversal regression failed
+on the unmodified checkpoint as expected; all selected tests passed after
+implementation. Tests cover shared pointer identity and ownership, forest
+boundaries, class denial, tree limits, metadata rejection, every truncated
+tree/graph prefix, two alias encounter orders and malformed final selected
+body after earlier graph nodes form an owning cycle (no leaked nodes).
+All 63 historical fixture SHA-256 hashes unchanged. CI tooling: 82 passed,
+two skips; public naming/style synchronization and Git diff check passed.
+No warnings or assertions relaxed. Full external CI, full regression suite,
+full ALife CLI, sanitizers, optional SDKs, installed package, pinned
+clang-format 23.1.1 and Doxygen 1.18.0 remain outstanding.
+
+Next: qualify retirement of transitional geometry bridges and extraction of
+the deprecated image implementation into an application example. Preserve
+explicit historical descriptors and default physical field/interaction
+bindings until the consumer contract and all frozen documents demonstrate
+safe replacements. Audit actual usages and metadata refusal; avoid blind
+removal or unrelated renames. Follow with explicit supplementary metadata
+carriers, portable declarations, generalized preservation, comprehensibility
+and release qualification. Custom envelopes, reference-bearing structural
+records, automatic selection of independently addressable definitions and
+additional physical description components remain separate open work; do not
+claim those are implemented. Prioritize fresh external CI failures. Continue
+TDD and independently green commits; the separate reader is out of scope.
+See [named serialization](../named-serialization.md#embedded-selection-in-trees-forests-and-table-graphs).
+
+## Previous checkpoint: dictionary Binary embedded bodies (December 9)
 
 Starting at `f607bac2`, `71e49e72` introduces stable optional physical
 record descriptions and `2d078dd7` enables strict dictionary Binary direct

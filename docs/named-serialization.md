@@ -193,9 +193,8 @@ the reader uses the matching plan's strict read operation. Structural direct
 plans report `directOnly()` and reject graph/tree operations. Do not expect a virtual call on a not-yet-created
 root to discover its own format. Explicit compiled APIs bypass named selection
 by design; this hook is not an authorization boundary. Nested independently
-bounded payloads may select a different plan explicitly. Initial opt-in bounded Binary and Wire direct-object selection is available below.
-Dictionary Binary, Binary/Wire tree and graph traversal, non-native Text
-profiles, new-root document-plan discovery and general mixed bit/byte graph
+bounded payloads may select a different plan explicitly. Opt-in bounded Binary and Wire embedded selection is available below for direct objects, trees, forests and ordinary table graphs.
+Non-native Text profiles, new-root document-plan discovery and general mixed bit/byte graph
 integration remain open. See [document operations](serialization.md#choose-a-document-operation)
 and [compatibility environments](asset-contexts.md).
 
@@ -307,7 +306,7 @@ bridges, and release qualification remain separate work.
 
 `CSerializationRegistry::binaryInlineContext(mode)` captures an immutable
 registry snapshot for automatic selection of exact native **embedded** object
-values in a strict direct document. The reader and writer must agree on the
+values in a strict document. The reader and writer must agree on the
 mode, the enclosing plan and the selected class layouts. The outer root uses
 ordinary reflection; this policy does not change the existing root selection
 API. For example, given an application-defined reflected `CEnvelope` with an
@@ -346,7 +345,7 @@ existing staged read and rollback contract. Stream position is not rolled
 back on malformed data. The same value-independent selection policy is
 required on the reader and writer; the prefix is not a schema discriminator.
 
-Dictionary Binary direct documents now support the same opt-in policy when
+Dictionary Binary documents support the same opt-in policy when
 using an embedded class dictionary and standard length-framed field codecs.
 Keep the registry's original Binary mode instead of replacing it with packed
 Binary. For example:
@@ -398,8 +397,9 @@ The supported sectioned profile requires embedded schemas, length-prefixed
 fields, no custom schema-description override, no external dictionaries or
 custom components/extra sections. Bare packed Binary and byte-oriented Wire
 retain their earlier behavior. Mixed bit/byte Wire, Text, compatibility
-profiles, asset contexts, recovery, external identities and tree/graph/forest
-traversal remain unsupported and reject. A schema is evidence for a reader
+profiles, asset contexts, opaque recovery and external identities remain
+unsupported and reject. Nonstandard graph envelopes remain outside this
+qualification. A schema is evidence for a reader
 that has the matching executable layout, not a general executable layout
 or portable declaration. No supplementary metadata carrier is selected.
 The regression suite `lo6rs_binary_inline_bodies_tests` covers both the
@@ -407,3 +407,59 @@ prior native formats and dictionary schema reconciliation, including all five
 reflected geometry classes, malformed lengths and rollback, differing field
 order, empty collections, metadata rejection, snapshot stability and
 value-dependent policy refusal.
+
+
+### Embedded selection in trees, forests and table graphs
+
+The same context works with `writeTree` / `readTree`, `encodeTreeSection` /
+`readTreeSection`, and `writeGraph` / `readGraph` on the matching compiled
+plan. For example, for a reflected `source` that owns ordinary child objects
+and embeds native geometry:
+
+```cpp
+CSerializationRegistry registry;
+const auto plan = registry.lookup(DefaultSerializationTypes::BINARY);
+const auto options = registry.binaryInlineContext(DefaultSerializationTypes::BINARY);
+std::ostringstream out;
+plan->writeGraph(out, source, options);
+std::istringstream input(out.str());
+auto graph = plan->readGraph(input, options);
+const CObject& root = graph.root();
+```
+
+Only exact native embedded **value** bodies are replaced. Factory-created
+root and indirect child definitions continue using ordinary reflected bodies
+and retain their enclosing class/identity headers. A selected body has no
+independent graph identity or class header; its declared native type and
+agreed layout identify it. References remain in ordinary surrounding fields.
+The traversal observes the outer selected object and all explicit structural
+children without forwarding reference discovery/resolution into detached
+record codecs. This preserves tree definition limits, graph identity and
+shared ownership, class authorization, and rejection of references to
+embedded values regardless of encounter order. Dictionary traversal also
+checks the declared class before preparing its schema prototype.
+
+The reader constructs ordinary graph nodes through the enclosing graph
+session, and selected embedded records decode in private staging values.
+Malformed selected extents reject the document; graph rollback restores
+previous node snapshots and breaks already reconstructed owning cycles.
+Tree and graph validation failures before emission do not publish staged
+output. The stream itself is not rewound after malformed input. The byte
+budget and count limits retain their existing meanings: graph node limits
+count independently addressable nodes, and record collection/depth limits
+apply to embedded values. Tree object limits count embedded definitions too.
+
+Supported graph envelopes are the existing positional table and standard
+streamed table component. No new graph envelope, dynamic reference-bearing
+structural record, opaque recovery replay, custom graph component, or
+selected root-definition representation is introduced. Packed/Wire peers
+must still agree on a value-independent selection policy; dictionary Binary
+additionally verifies physical schema evidence. A supplied observer or
+identity callback is not an independent compiled document context.
+
+The traversal tests cover direct/tree/forest and graph use on all three
+profiles, ordinary child construction, shared ownership, graph replay,
+class denial, global tree definition limits, truncated input, metadata
+refusal, references into selected nested geometry in both encounter orders,
+malformed final body after constructing an owning cycle, and complete
+rollback of that cycle. Existing default serialization remains unchanged.
