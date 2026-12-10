@@ -1,6 +1,6 @@
 # The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++
 
-![The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++ — six circular arrows surrounding three stacked squares](docs/images/lo6rs-hero.png)
+![The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++ — six circular arrows surrounding three stacked squares](docs/images/lo6rs-hero-halo-adaptive.svg)
 
 | CI status | Core requirements | Optional integrations |
 | :---: | :---: | :---: |
