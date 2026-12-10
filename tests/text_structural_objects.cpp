@@ -19,6 +19,12 @@ struct CFactoryProbe : CObject {
 };
 LO6RS_BEGIN_CLASS(CFactoryProbe, "Factory probe")
 LO6RS_PROPERTY(m_value, "Value", integer_type<int>());
+LO6RS_PROFILE("game", "Game", {{"m_value", "Historical value"}});
+LO6RS_END_CLASS()
+struct CDerivedFactoryProbe : CFactoryProbe {
+    LO6RS_DECLARE_CLASS(CDerivedFactoryProbe, CFactoryProbe);
+};
+LO6RS_BEGIN_CLASS(CDerivedFactoryProbe, "Derived factory probe")
 LO6RS_END_CLASS()
 struct CPointList : CObject {
     std::vector<Point> m_points;
@@ -246,12 +252,45 @@ void testDefinition() {
     rejects(
         [&] { (void)read_text_definition(ordinary_input, bytes.size(), ordinary, Mode::TEXT); });
 }
+void testInheritedProfileDefinition() {
+    using Mode = DefaultSerializationTypes;
+    CSerializationRegistry registry;
+    CReflectedRecordLayout layout(CDerivedFactoryProbe::staticClassInfo());
+    layout.textDelimitedFields('(', ')', ',').value("m_value", record_scalar<int, CText>());
+    registry.registerClassMode(Mode::TEXT, layout);
+    CDerivedFactoryProbe original;
+    original.m_value = 17;
+    const auto bytes = encode_text_definition(original, registry, Mode::TEXT);
+    CContext selected;
+    selected.select(CFactoryProbe::staticClassInfo(), "game");
+    CFactoryProbe::s_constructed = 0;
+    int authorization_calls = 0;
+    selected.m_allowGraphClass = [&](const CClassInfo&) {
+        ++authorization_calls;
+        return true;
+    };
+    std::istringstream denied(bytes);
+    rejects([&] {
+        (void)read_text_definition(denied, bytes.size(), registry, Mode::TEXT,
+                                   CObject::staticClassInfo(), selected);
+    });
+    check(CFactoryProbe::s_constructed == 0 && authorization_calls == 0,
+          "inherited profile reached native definition factory");
+    rejects([&] { (void)encode_text_definition(original, registry, Mode::TEXT, selected); });
+    std::istringstream allowed(bytes);
+    auto restored_ptr = read_text_definition(allowed, bytes.size(), registry, Mode::TEXT);
+    check(CFactoryProbe::s_constructed == 1 &&
+              dynamic_cast<CDerivedFactoryProbe&>(*restored_ptr).m_value == 17,
+          "unshimmed structural definition changed");
+}
+
 } // namespace
 int main() {
     try {
         configure_dynamic_properties({{"string", string_type()}});
         testExact();
         testDefinition();
+        testInheritedProfileDefinition();
         testEmbeddedCollection();
         std::cout << "Text structural objects passed\n";
     } catch (const std::exception& e) {

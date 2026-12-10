@@ -77,9 +77,10 @@ inline std::string encode_text_definition(const CObject& object,
                                           const CSerializationRegistry& registry, unsigned int mode,
                                           const CContext& c = {}) {
     detail::require_text_definition_context(c);
-    if (detail::structural_text_class(object.classInfo().name().m_programmatic, c) !=
-        &object.classInfo())
-        throw CError("Text definition class is not visible under its canonical name");
+    if (detail::has_selected_profile(object.classInfo(), c) ||
+        detail::structural_text_class(object.classInfo().name().m_programmatic, c) !=
+            &object.classInfo())
+        throw CError("Text definition requires an unshimmed visible canonical class");
     const auto layout_ptr = registry.selectInlineLayout(object, mode);
     return encode_text_object(*layout_ptr, object, {{}, true}, c);
 }
@@ -101,7 +102,7 @@ read_text_definition(std::istream& in, std::size_t size, const CSerializationReg
     const auto name = detail::required_text_name(source, active.m_maxString);
     const auto* cls_ptr = detail::structural_text_class(name, active);
     if (!cls_ptr || !cls_ptr->isA(expected) || !cls_ptr->constructible() ||
-        active.selectedProfile(*cls_ptr) ||
+        detail::has_selected_profile(*cls_ptr, active) ||
         (active.m_allowGraphClass && !active.m_allowGraphClass(*cls_ptr)))
         throw CError("unknown, incompatible or rejected Text definition class: " + name);
     auto object_ptr = cls_ptr->create();
