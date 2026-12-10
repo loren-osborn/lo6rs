@@ -50,10 +50,12 @@ LO6RS_PROPERTY(m_y, "Y", integer_type<int>(0, 100));
 LO6RS_PROPERTY(m_name, "Name", string_type());
 LO6RS_PROPERTY(m_note, "Note", optional_type(string_type()));
 LO6RS_PROPERTY(m_hidden, "Hidden", integer_type<int>());
-LO6RS_PROFILE("first", "First", {{"m_x", "Horizontal"}, {"m_y", "Vertical"},
-                                   {"m_name", "Title"}, {"m_note", "Comment"}});
-LO6RS_PROFILE("second", "Second", {{"m_y", "Vertical"}, {"m_x", "Horizontal"},
-                                     {"m_name", "Title"}, {"m_note", "Comment"}});
+LO6RS_PROFILE(
+    "first", "First",
+    {{"m_x", "Horizontal"}, {"m_y", "Vertical"}, {"m_name", "Title"}, {"m_note", "Comment"}});
+LO6RS_PROFILE(
+    "second", "Second",
+    {{"m_y", "Vertical"}, {"m_x", "Horizontal"}, {"m_name", "Title"}, {"m_note", "Comment"}});
 LO6RS_END_CLASS()
 COrderedLineGrammar grammar() {
     COrderedLineOptions options;
@@ -90,8 +92,8 @@ void exercise(bool asset) {
     std::istream input(&buffer);
     plan_ptr->readObject(input, bytes.size(), target, context);
     check(input.get() == '!');
-    check(target.m_x == 12 && target.m_y == 7 && target.m_name == "a::b" &&
-          !target.m_note && target.m_hidden == -8);
+    check(target.m_x == 12 && target.m_y == 7 && target.m_name == "a::b" && !target.m_note &&
+          target.m_hidden == -8);
     source.m_note = "";
     const auto empty = plan_ptr->encodeObject(source, context);
     check(empty == "Point::7\r\nPoint::12\r\nName::a::b\r\nNote::\r\n");
@@ -99,8 +101,8 @@ void exercise(bool asset) {
     plan_ptr->readObject(empty_input, empty.size(), target, context);
     check(target.m_note && target.m_note->empty());
     auto unchanged = [&] {
-        check(target.m_x == 12 && target.m_y == 7 && target.m_name == "a::b" &&
-              target.m_note && target.m_note->empty() && target.m_hidden == -8);
+        check(target.m_x == 12 && target.m_y == 7 && target.m_name == "a::b" && target.m_note &&
+              target.m_note->empty() && target.m_hidden == -8);
     };
     auto reject_read = [&](const std::string& bad, const CContext& options) {
         std::istringstream in(bad);
@@ -110,11 +112,11 @@ void exercise(bool asset) {
     for (std::size_t n = 0; n < bytes.size(); ++n)
         reject_read(bytes.substr(0, n), context);
     for (const std::string bad : {"Point::8\r\nPoint::101\r\nName::x\r\nNote::\r\n",
-                                 "Point::8x\r\nPoint::12\r\nName::x\r\nNote::\r\n",
-                                 "Point::8\r\nOther::12\r\nName::x\r\nNote::\r\n",
-                                 "Point::8\r\nPoint::12\r\nName::NULL\r\nNote::\r\n",
-                                 "Point::8\nPoint::12\nName::x\nNote::\n",
-                                 "Point::8\r\nPoint::12\r\nName::x\r\nNote::\r\nExtra::x\r\n"})
+                                  "Point::8x\r\nPoint::12\r\nName::x\r\nNote::\r\n",
+                                  "Point::8\r\nOther::12\r\nName::x\r\nNote::\r\n",
+                                  "Point::8\r\nPoint::12\r\nName::NULL\r\nNote::\r\n",
+                                  "Point::8\nPoint::12\nName::x\nNote::\n",
+                                  "Point::8\r\nPoint::12\r\nName::x\r\nNote::\r\nExtra::x\r\n"})
         reject_read(bad, context);
     auto limited = context;
     limited.m_maxString = 8;
@@ -171,8 +173,9 @@ void nestedValues() {
     child.value("count", &CChildValue::m_count,
                 record_ordered_line(syntax, "Count", record_scalar<int, CText>()));
     CStreamRecordLayout<CParentValue> parent;
-    parent.value("first", &CParentValue::m_first,
-                 record_ordered_block(syntax, "Child", "Value", child.asValue()))
+    parent
+        .value("first", &CParentValue::m_first,
+               record_ordered_block(syntax, "Child", "Value", child.asValue()))
         .value("second", &CParentValue::m_second,
                record_ordered_optional_block(syntax, "Child", "Value", child.asValue()))
         .value("tail", &CParentValue::m_tail,

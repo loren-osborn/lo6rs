@@ -44,10 +44,11 @@ struct CExternalRecordSchemaVerification {
  * The returned snapshot retains the normal layout's ownership and transaction
  * rules. Execution still requires compatible options and validates all values.
  */
-inline std::shared_ptr<const CReflectedRecordLayout> prepare_external_record_schema(
-    const CExternalRecordSchemaKey& key, const CClassInfo& cls,
-    const CExternalRecordSchemaProvider& provider,
-    const std::optional<CExternalRecordSchemaVerification>& verification, const CContext& c) {
+inline std::shared_ptr<const CReflectedRecordLayout>
+prepare_external_record_schema(const CExternalRecordSchemaKey& key, const CClassInfo& cls,
+                               const CExternalRecordSchemaProvider& provider,
+                               const std::optional<CExternalRecordSchemaVerification>& verification,
+                               const CContext& c) {
     const auto bounded_string = [&](std::string_view value) {
         return !value.empty() && value.size() <= c.m_maxString;
     };
@@ -56,8 +57,7 @@ inline std::shared_ptr<const CReflectedRecordLayout> prepare_external_record_sch
     if (!c.classVisible(cls))
         throw CError("external record schema class is not visible");
     if (verification &&
-        (!verification->m_pDigest ||
-         !bounded_string(verification->m_evidence.m_algorithm) ||
+        (!verification->m_pDigest || !bounded_string(verification->m_evidence.m_algorithm) ||
          !bounded_string(verification->m_evidence.m_digest) ||
          verification->m_pDigest->identity() != verification->m_evidence.m_algorithm))
         throw CError("invalid external record schema evidence");
@@ -68,9 +68,8 @@ inline std::shared_ptr<const CReflectedRecordLayout> prepare_external_record_sch
         throw CError("external record schema unavailable or invalid");
     if (&candidate->m_pLayout->targetClass() != &cls)
         throw CError("external record schema class mismatch");
-    if (verification &&
-        verify_digest(*verification->m_pDigest, verification->m_evidence,
-                      candidate->m_description) != DigestVerification::MATCH)
+    if (verification && verify_digest(*verification->m_pDigest, verification->m_evidence,
+                                      candidate->m_description) != DigestVerification::MATCH)
         throw CError("external record schema evidence mismatch");
     auto plan_ptr = candidate->m_pLayout->prepare();
     plan_ptr->requireEffectiveDefinition(c);

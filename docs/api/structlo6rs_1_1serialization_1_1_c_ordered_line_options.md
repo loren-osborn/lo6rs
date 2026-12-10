@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:18`](../../include/lo6rs/stream/ordered_lines.hpp#L18)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:20`](../../include/lo6rs/stream/ordered_lines.hpp#L20)
 
 Lexical policy only.
 Field applicability and class selection belong to the consuming effective class description, not this grammar.
@@ -21,7 +21,7 @@ Field applicability and class selection belong to the consuming effective class 
 std::string lo6rs::serialization::COrderedLineOptions::m_lineEnding = "\n"
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:19`](../../include/lo6rs/stream/ordered_lines.hpp#L19)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:21`](../../include/lo6rs/stream/ordered_lines.hpp#L21)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1af2e8f0049e8e3395f5e8fbefc8689a23"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:19`](../../include/lo6rs/stream
 std::string lo6rs::serialization::COrderedLineOptions::m_separator = "="
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:20`](../../include/lo6rs/stream/ordered_lines.hpp#L20)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:22`](../../include/lo6rs/stream/ordered_lines.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1abfe709f77d56d3389901a7efdb2a1f4f"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:20`](../../include/lo6rs/stream
 std::string lo6rs::serialization::COrderedLineOptions::m_open = "{"
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:21`](../../include/lo6rs/stream/ordered_lines.hpp#L21)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:23`](../../include/lo6rs/stream/ordered_lines.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1a93dd114b7e3fd3b1ae753f6bf1e64ec9"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:21`](../../include/lo6rs/stream
 std::string lo6rs::serialization::COrderedLineOptions::m_close = "}"
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:22`](../../include/lo6rs/stream/ordered_lines.hpp#L22)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:24`](../../include/lo6rs/stream/ordered_lines.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1a965bd35e7f32fcb8b12a73209724ddcc"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:22`](../../include/lo6rs/stream
 std::optional<std::string> lo6rs::serialization::COrderedLineOptions::m_nullToken
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:23`](../../include/lo6rs/stream/ordered_lines.hpp#L23)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:25`](../../include/lo6rs/stream/ordered_lines.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1a67f42c9877ab182f921312069d1d0fec"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:23`](../../include/lo6rs/stream
 std::string lo6rs::serialization::COrderedLineOptions::m_indentUnit
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:26`](../../include/lo6rs/stream/ordered_lines.hpp#L26)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:28`](../../include/lo6rs/stream/ordered_lines.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1a2ef63e4dfac48159b50c69eb0f10ef94"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:26`](../../include/lo6rs/stream
 bool lo6rs::serialization::COrderedLineOptions::m_bAllowOpaque = false
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:27`](../../include/lo6rs/stream/ordered_lines.hpp#L27)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:29`](../../include/lo6rs/stream/ordered_lines.hpp#L29)
 
 <a name="structlo6rs_1_1serialization_1_1_c_ordered_line_options_1aaec879c4e9dddaa1670fdc87b028a700"></a>
 
@@ -91,4 +91,4 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:27`](../../include/lo6rs/stream
 bool lo6rs::serialization::COrderedLineOptions::operator==(const COrderedLineOptions &) const =default
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:28`](../../include/lo6rs/stream/ordered_lines.hpp#L28)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:30`](../../include/lo6rs/stream/ordered_lines.hpp#L30)

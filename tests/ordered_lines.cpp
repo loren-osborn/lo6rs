@@ -168,7 +168,8 @@ void blocks() {
     const auto document = grammar.readBlock(input, bytes.size() + 17);
     check(encode(grammar, document) == bytes && grammar.blockBody(document) == body);
     const auto null = grammar.readBlock(input, 17);
-    check(null.records().size() == 1 && null.records().front().kind() == OrderedLineKind::NULL_FIELD);
+    check(null.records().size() == 1 &&
+          null.records().front().kind() == OrderedLineKind::NULL_FIELD);
     rejects([&] { grammar.blockBody(null); });
     check(grammar.readField(input, 7).name() == "Next");
     check(grammar.encodeBlock("Root", "Record", "", 30) == "Root=Record\n{\n}\n");
@@ -180,8 +181,8 @@ void blocks() {
     rejects([&] { grammar.encodeBlock("Root", "Record", "}\n", 100); });
     rejects([&] { grammar.encodeBlock("Root", "Record", body, bytes.size() - 1); });
     rejects([&] { grammar.blockBody(read(grammar, bytes + "Extra=x\n")); });
-    for (const auto field : {&CContext::m_maxCollection, &CContext::m_maxDepth,
-                             &CContext::m_maxString}) {
+    for (const auto field :
+         {&CContext::m_maxCollection, &CContext::m_maxDepth, &CContext::m_maxString}) {
         CContext small;
         small.*field = 2;
         std::istringstream in(bytes);

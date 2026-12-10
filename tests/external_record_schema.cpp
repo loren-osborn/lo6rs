@@ -76,8 +76,8 @@ void exercise(bool asset) {
     const CExternalRecordSchemaVerification evidence{
         digest_ptr, make_digest_evidence(*digest_ptr, first_description)};
     int calls = 0;
-    CExternalRecordSchemaProvider provider = [&](const auto& key)
-        -> std::optional<CExternalRecordSchema> {
+    CExternalRecordSchemaProvider provider =
+        [&](const auto& key) -> std::optional<CExternalRecordSchema> {
         ++calls;
         if (key == first_key)
             return CExternalRecordSchema{key, first_description, first_layout.prepare()};
@@ -119,8 +119,8 @@ void exercise(bool asset) {
     std::string selector(2, '\0');
     sequential.read(selector.data(), 2);
     check(static_cast<bool>(sequential));
-    auto selected_ptr = prepare_external_record_schema(
-        {second_key.m_scope, selector}, cls, provider, std::nullopt, second);
+    auto selected_ptr = prepare_external_record_schema({second_key.m_scope, selector}, cls,
+                                                       provider, std::nullopt, second);
     CAsset other;
     other.m_y = 42;
     other.m_hidden = -9;
@@ -128,15 +128,13 @@ void exercise(bool asset) {
     check(other.m_x == 9 && other.m_z == 22 && other.m_y == 42 && other.m_hidden == -9);
     check(sequential.get() == '!');
     rejects([&] { prepare_external_record_schema(second_key, cls, provider, evidence, second); });
-    rejects([&] {
-        prepare_external_record_schema({"missing", "1"}, cls, provider, evidence, first);
-    });
+    rejects(
+        [&] { prepare_external_record_schema({"missing", "1"}, cls, provider, evidence, first); });
     auto wrong_algorithm = evidence;
     wrong_algorithm.m_evidence.m_algorithm = "other";
     const auto before = calls;
-    rejects([&] {
-        prepare_external_record_schema(first_key, cls, provider, wrong_algorithm, first);
-    });
+    rejects(
+        [&] { prepare_external_record_schema(first_key, cls, provider, wrong_algorithm, first); });
     check(calls == before);
     rejects([&] { prepare_external_record_schema({"", "1"}, cls, provider, evidence, first); });
     rejects([&] { prepare_external_record_schema(first_key, cls, {}, evidence, first); });
@@ -169,7 +167,8 @@ void exercise(bool asset) {
     };
     rejects([&] { prepare_external_record_schema(first_key, cls, wrong_plan, evidence, first); });
     rejects([&] {
-        prepare_external_record_schema(first_key, CBase::staticClassInfo(), provider, evidence, first);
+        prepare_external_record_schema(first_key, CBase::staticClassInfo(), provider, evidence,
+                                       first);
     });
     auto incomplete_ptr = memory::make_shared<CReflectedRecordLayout>(cls, first);
     auto incomplete = [&](const auto& key) -> std::optional<CExternalRecordSchema> {

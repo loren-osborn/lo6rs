@@ -67,6 +67,9 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CDigestEvidence`](structlo6rs_1_1serialization_1_1_c_digest_evidence.md)
 - Class: [`lo6rs::serialization::CDocumentConfiguration`](structlo6rs_1_1serialization_1_1_c_document_configuration.md)
 - Class: [`lo6rs::serialization::CError`](structlo6rs_1_1serialization_1_1_c_error.md)
+- Class: [`lo6rs::serialization::CExternalRecordSchema`](structlo6rs_1_1serialization_1_1_c_external_record_schema.md)
+- Class: [`lo6rs::serialization::CExternalRecordSchemaKey`](structlo6rs_1_1serialization_1_1_c_external_record_schema_key.md)
+- Class: [`lo6rs::serialization::CExternalRecordSchemaVerification`](structlo6rs_1_1serialization_1_1_c_external_record_schema_verification.md)
 - Class: [`lo6rs::serialization::CFieldDelimiterOptions`](structlo6rs_1_1serialization_1_1_c_field_delimiter_options.md)
 - Class: [`lo6rs::serialization::CFieldEscapeMapping`](structlo6rs_1_1serialization_1_1_c_field_escape_mapping.md)
 - Class: [`lo6rs::serialization::CFieldHeader`](structlo6rs_1_1serialization_1_1_c_field_header.md)
@@ -1243,7 +1246,7 @@ Octet significance order, independent of the host's byte order.
 enum class OrderedLineKind { FIELD, NULL_FIELD, OPEN, CLOSE, BLANK, OPAQUE }
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:30`](../../include/lo6rs/stream/ordered_lines.hpp#L30)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:32`](../../include/lo6rs/stream/ordered_lines.hpp#L32)
 
 <a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aa552a541802e89c9f535247f725bd1c0d"></a>
 
@@ -1630,6 +1633,17 @@ using lo6rs::serialization::MergeText = CText
 ```
 
 Source: [`include/lo6rs/formats/text.hpp:167`](../../include/lo6rs/formats/text.hpp#L167)
+
+<a name="namespacelo6rs_1_1serialization_1a9926e18de6d1cc0ef936485faae71596"></a>
+
+### CExternalRecordSchemaProvider
+
+```cpp
+using lo6rs::serialization::CExternalRecordSchemaProvider =
+std::function<std::optional<CExternalRecordSchema>(const CExternalRecordSchemaKey&)>
+```
+
+Source: [`include/lo6rs/serialization/external_record_schema.hpp:29`](../../include/lo6rs/serialization/external_record_schema.hpp#L29)
 
 <a name="namespacelo6rs_1_1serialization_1ae00b5e590a9ef3cfd843c2864895cb71"></a>
 
@@ -2159,6 +2173,20 @@ Source: [`include/lo6rs/serialization/asset_context.hpp:16`](../../include/lo6rs
 Read a consumer-defined document header and payload in one context transaction.
 
 The reader may relax compatibility or select a profile after reading its version. Nested graph/tree operations share the working definitions. The callback must not publish its objects before returning successfully; only context state is rolled back by this wrapper, not arbitrary callback effects.
+
+<a name="namespacelo6rs_1_1serialization_1ab1413ba821f2fe281858f32253ddc9cf"></a>
+
+### prepare\_external\_record\_schema
+
+```cpp
+std::shared_ptr< const CReflectedRecordLayout > lo6rs::serialization::prepare_external_record_schema(const CExternalRecordSchemaKey &key, const CClassInfo &cls, const CExternalRecordSchemaProvider &provider, const std::optional< CExternalRecordSchemaVerification > &verification, const CContext &c)
+```
+
+Source: [`include/lo6rs/serialization/external_record_schema.hpp:48`](../../include/lo6rs/serialization/external_record_schema.hpp#L48)
+
+Resolve one explicitly selected schema, without reading the record body.
+
+A missing provider/definition, wrong key, failed evidence, incomplete layout, wrong class or incompatible effective profile rejects without fallback. Pass nullopt explicitly for a selector-only format; no digest is then checked. Description bytes must be nonempty and fit the blob/graph budgets. Key and evidence fields fit the string budget. The trusted provider is responsible for bounding its own acquisition/parsing of the external description. The returned snapshot retains the normal layout's ownership and transaction rules. Execution still requires compatible options and validates all values.
 
 <a name="namespacelo6rs_1_1serialization_1a94e1f412d12a246f6247a8cd3ead9fad"></a>
 
@@ -2810,6 +2838,81 @@ Source: [`include/lo6rs/stream/numeric.hpp:244`](../../include/lo6rs/stream/nume
 Create an integer codec with an independent physical width of 1–8 octets.
 
 Native shapes remain 1, 2, 4 or 8 octets. Signed values use two's complement and are sign extended when widened; narrowing is checked in both directions. Invalid values are rejected before publication; transport failures may leave partial output or consumed input, as with existing stream codecs.
+
+<a name="namespacelo6rs_1_1serialization_1a0010820595ea3d5ab296fa8a9a6db4b5"></a>
+
+### record\_remaining\_text
+
+```cpp
+template <class String = std::string>
+CStreamRecordValue< String > lo6rs::serialization::record_remaining_text()
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:52`](../../include/lo6rs/stream/ordered_line_values.hpp#L52)
+
+Raw text occupying the remainder of an independently bounded payload.
+
+Do not use directly before another value in the same unframed extent. No trimming, quoting, character conversion or terminator is implied.
+
+<a name="namespacelo6rs_1_1serialization_1a518563abc236a89bb5bbcd911790cae9"></a>
+
+### record\_ordered\_line
+
+```cpp
+template <class T>
+CStreamRecordValue< T > lo6rs::serialization::record_ordered_line(COrderedLineGrammar grammar, std::string name, CStreamRecordValue< T > codec)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:74`](../../include/lo6rs/stream/ordered_line_values.hpp#L74)
+
+A required direct field with a separately chosen lexical label and typed payload.
+
+Repeated labels are legal across steps; order identifies them. Null, unexpected labels and trailing payload bytes are rejected. The caller's record plan supplies semantic validation and atomic publication.
+
+<a name="namespacelo6rs_1_1serialization_1aeb55ef2b5940a06c029d30f18494c14e"></a>
+
+### record\_ordered\_optional\_line
+
+```cpp
+template <class T>
+CStreamRecordValue< std::optional< T > > lo6rs::serialization::record_ordered_optional_line(COrderedLineGrammar grammar, std::string name, CStreamRecordValue< T > codec)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:91`](../../include/lo6rs/stream/ordered_line_values.hpp#L91)
+
+A required occurrence with an explicit null token.
+
+Empty payloads remain present values, and absent occurrences are not silently mapped to null.
+
+<a name="namespacelo6rs_1_1serialization_1ab0e91fc3eed96d58a46b89aa5687ac67"></a>
+
+### record\_ordered\_block
+
+```cpp
+template <class T>
+CStreamRecordValue< T > lo6rs::serialization::record_ordered_block(COrderedLineGrammar grammar, std::string name, std::string tag, CStreamRecordValue< T > codec)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:134`](../../include/lo6rs/stream/ordered_line_values.hpp#L134)
+
+A complete non-null block with an explicit physical label and tag.
+
+The child codec runs on a private, exactly bounded, rebased extent. It may be another prepared record, including nested ordered blocks.
+
+<a name="namespacelo6rs_1_1serialization_1a07a9c7f0fa503d413a596d5c84cb58b3"></a>
+
+### record\_ordered\_optional\_block
+
+```cpp
+template <class T>
+CStreamRecordValue< std::optional< T > > lo6rs::serialization::record_ordered_optional_block(COrderedLineGrammar grammar, std::string name, std::string tag, CStreamRecordValue< T > codec)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:155`](../../include/lo6rs/stream/ordered_line_values.hpp#L155)
+
+A required block occurrence which may instead be an explicit null field.
+
+Neither absence nor a different type tag is accepted as a null value.
 
 <a name="namespacelo6rs_1_1serialization_1aad1b953c9d79d5a3d6b59f82639d8a7d"></a>
 

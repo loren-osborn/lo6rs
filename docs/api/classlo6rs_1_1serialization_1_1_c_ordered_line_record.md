@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:34`](../../include/lo6rs/stream/ordered_lines.hpp#L34)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:36`](../../include/lo6rs/stream/ordered_lines.hpp#L36)
 
 A physical occurrence.
 Offsets and parent indices refer to the document's original line order, not a native object identity or a field-name map.
@@ -21,7 +21,7 @@ Offsets and parent indices refer to the document's original line order, not a na
 std::string_view lo6rs::serialization::COrderedLineRecord::bytes() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:45`](../../include/lo6rs/stream/ordered_lines.hpp#L45)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:47`](../../include/lo6rs/stream/ordered_lines.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_record_1aa01bd6194aff5edc13832c6c2e69c541"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:45`](../../include/lo6rs/stream
 OrderedLineKind lo6rs::serialization::COrderedLineRecord::kind() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:48`](../../include/lo6rs/stream/ordered_lines.hpp#L48)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:50`](../../include/lo6rs/stream/ordered_lines.hpp#L50)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_record_1a70819ab6e1de17727ca8dab8ccae8227"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:48`](../../include/lo6rs/stream
 std::size_t lo6rs::serialization::COrderedLineRecord::depth() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:51`](../../include/lo6rs/stream/ordered_lines.hpp#L51)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:53`](../../include/lo6rs/stream/ordered_lines.hpp#L53)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_record_1a0ce3c9809291da9d0bb4cc6e6a89b7b5"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:51`](../../include/lo6rs/stream
 std::optional< std::size_t > lo6rs::serialization::COrderedLineRecord::parent() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:54`](../../include/lo6rs/stream/ordered_lines.hpp#L54)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:56`](../../include/lo6rs/stream/ordered_lines.hpp#L56)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_record_1a730957fa411a08db8221eeba1a9aa557"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:54`](../../include/lo6rs/stream
 bool lo6rs::serialization::COrderedLineRecord::isField() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:57`](../../include/lo6rs/stream/ordered_lines.hpp#L57)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:59`](../../include/lo6rs/stream/ordered_lines.hpp#L59)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_record_1a29475787ab4dd9bd8170e4f61942ff1b"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:57`](../../include/lo6rs/stream
 std::string_view lo6rs::serialization::COrderedLineRecord::name() const
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:60`](../../include/lo6rs/stream/ordered_lines.hpp#L60)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:62`](../../include/lo6rs/stream/ordered_lines.hpp#L62)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_record_1a9ba09e79d167999fed3ade3a66712bab"></a>
 
@@ -81,4 +81,4 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:60`](../../include/lo6rs/stream
 std::string_view lo6rs::serialization::COrderedLineRecord::value() const
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:65`](../../include/lo6rs/stream/ordered_lines.hpp#L65)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:67`](../../include/lo6rs/stream/ordered_lines.hpp#L67)

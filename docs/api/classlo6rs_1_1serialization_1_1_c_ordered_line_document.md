@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:74`](../../include/lo6rs/stream/ordered_lines.hpp#L74)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:76`](../../include/lo6rs/stream/ordered_lines.hpp#L76)
 
 A validated lexical document.
 Unknown opaque lines are preserved only when explicitly enabled; no semantic interpretation or unknown class recovery is implied. All lines have the selected terminator.
@@ -21,4 +21,4 @@ Unknown opaque lines are preserved only when explicitly enabled; no semantic int
 const std::vector< COrderedLineRecord > & lo6rs::serialization::COrderedLineDocument::records() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:80`](../../include/lo6rs/stream/ordered_lines.hpp#L80)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:82`](../../include/lo6rs/stream/ordered_lines.hpp#L82)

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:87`](../../include/lo6rs/stream/ordered_lines.hpp#L87)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:89`](../../include/lo6rs/stream/ordered_lines.hpp#L89)
 
 Read and write exact bounded byte extents, independent of stream seekability.
 An opening marker on its own line belongs to the immediately preceding non-null field. Duplicate labels remain separate ordered occurrences.
@@ -21,7 +21,7 @@ An opening marker on its own line belongs to the immediately preceding non-null 
 lo6rs::serialization::COrderedLineGrammar::COrderedLineGrammar(COrderedLineOptions options={})
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:185`](../../include/lo6rs/stream/ordered_lines.hpp#L185)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:217`](../../include/lo6rs/stream/ordered_lines.hpp#L217)
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1ab593dc8b5a4ba047acbf90e939ea1151"></a>
 
@@ -31,11 +31,115 @@ Source: [`include/lo6rs/stream/ordered_lines.hpp:185`](../../include/lo6rs/strea
 COrderedLineDocument lo6rs::serialization::COrderedLineGrammar::read(std::istream &in, std::size_t size, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:190`](../../include/lo6rs/stream/ordered_lines.hpp#L190)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:222`](../../include/lo6rs/stream/ordered_lines.hpp#L222)
 
 The byte extent includes line terminators.
 
 No implicit EOF-terminated final line, newline normalization, or lookahead outside this extent.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1ad5da68504c2cda33c427ecc4bb4ed4db"></a>
+
+### validateFieldName
+
+```cpp
+void lo6rs::serialization::COrderedLineGrammar::validateFieldName(std::string_view name) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:235`](../../include/lo6rs/stream/ordered_lines.hpp#L235)
+
+Validate a label before preparing a direct line-field binding.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1a4b30cc4ce9637b79cace1913a8bdd8ee"></a>
+
+### hasNullToken
+
+```cpp
+bool lo6rs::serialization::COrderedLineGrammar::hasNullToken() const noexcept
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:246`](../../include/lo6rs/stream/ordered_lines.hpp#L246)
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1a14c1879e6677ebe933733f61f482b3b4"></a>
+
+### fieldValueBudget
+
+```cpp
+std::size_t lo6rs::serialization::COrderedLineGrammar::fieldValueBudget(std::string_view name, std::size_t remaining, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:250`](../../include/lo6rs/stream/ordered_lines.hpp#L250)
+
+Bound the lexical payload independently of its label and terminator.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1a53db4d889739c4196053bf3f6f0d6fe1"></a>
+
+### readField
+
+```cpp
+COrderedLineRecord lo6rs::serialization::COrderedLineGrammar::readField(std::istream &in, std::size_t remaining, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:265`](../../include/lo6rs/stream/ordered_lines.hpp#L265)
+
+Consume exactly one standalone field occurrence.
+
+The remaining budget may include later fields; neither their bytes nor their semantics are read.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1aab228ec5212d4363d0ae6135ee692905"></a>
+
+### readBlock
+
+```cpp
+COrderedLineDocument lo6rs::serialization::COrderedLineGrammar::readBlock(std::istream &in, std::size_t remaining, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:280`](../../include/lo6rs/stream/ordered_lines.hpp#L280)
+
+Consume one block occurrence (header, markers and descendants), or one explicit null field.
+
+The budget may include later sibling occurrences; neither seeking nor reading beyond the matching closing line is needed.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1abf758a5d9ae1eefe6e32b918d5be4fcc"></a>
+
+### blockBody
+
+```cpp
+std::string lo6rs::serialization::COrderedLineGrammar::blockBody(const COrderedLineDocument &document, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:303`](../../include/lo6rs/stream/ordered_lines.hpp#L303)
+
+Extract the complete child extent, rebased by one configured indentation unit.
+
+Without an indentation rule, keep all child line bytes unchanged.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1a30b847e565d92959891e25ea7373fb65"></a>
+
+### encodeBlock
+
+```cpp
+std::string lo6rs::serialization::COrderedLineGrammar::encodeBlock(std::string_view name, std::string_view tag, std::string_view body, std::size_t remaining, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:323`](../../include/lo6rs/stream/ordered_lines.hpp#L323)
+
+Wrap a complete standalone child document in a non-null named block.
+
+Validate the combined physical line count, depth, strings and byte size before emitting anything; the child cannot escape its enclosing block.
+
+<a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1a2bd5e58784ce21a5cec2237eba2cbab3"></a>
+
+### encodeField
+
+```cpp
+std::string lo6rs::serialization::COrderedLineGrammar::encodeField(std::string_view name, std::optional< std::string_view > value, std::size_t remaining, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:350`](../../include/lo6rs/stream/ordered_lines.hpp#L350)
+
+Construct one canonical field line.
+
+Disengaged value means an explicit null, not an absent field. A present value cannot spell the null token.
 
 <a name="classlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1a6e59396a347a71bc2b38e8cc293d4367"></a>
 
@@ -45,7 +149,7 @@ No implicit EOF-terminated final line, newline normalization, or lookahead outsi
 COrderedLineDocument lo6rs::serialization::COrderedLineGrammar::withValue(const COrderedLineDocument &document, std::size_t index, std::string_view value, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:229`](../../include/lo6rs/stream/ordered_lines.hpp#L229)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:368`](../../include/lo6rs/stream/ordered_lines.hpp#L368)
 
 Checked lexical edit of one occurrence; no native setter is invoked.
 
@@ -59,7 +163,7 @@ Revalidate structure (e.g. a block header cannot become a null field).
 void lo6rs::serialization::COrderedLineGrammar::write(std::ostream &out, const COrderedLineDocument &document, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/stream/ordered_lines.hpp:259`](../../include/lo6rs/stream/ordered_lines.hpp#L259)
+Source: [`include/lo6rs/stream/ordered_lines.hpp:398`](../../include/lo6rs/stream/ordered_lines.hpp#L398)
 
 Validate policy and limits before writing; output I/O failure itself cannot be rolled back.
 

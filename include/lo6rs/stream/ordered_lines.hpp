@@ -258,8 +258,7 @@ public:
         const auto prefix = name.size() + m_options.m_separator.size();
         if (m_options.m_lineEnding.size() > remaining - prefix)
             throw CError("ordered line field exceeds byte limit");
-        return std::min(c.m_maxString - prefix,
-                        remaining - prefix - m_options.m_lineEnding.size());
+        return std::min(c.m_maxString - prefix, remaining - prefix - m_options.m_lineEnding.size());
     }
     /// Consume exactly one standalone field occurrence. The remaining budget
     /// may include later fields; neither their bytes nor their semantics are read.
@@ -279,7 +278,7 @@ public:
     /// explicit null field. The budget may include later sibling occurrences;
     /// neither seeking nor reading beyond the matching closing line is needed.
     COrderedLineDocument readBlock(std::istream& in, std::size_t remaining,
-                                  const CContext& c = {}) const {
+                                   const CContext& c = {}) const {
         remaining = std::min(remaining, c.m_maxGraphBytes);
         if (!in || !c.m_maxDepth || !c.m_maxCollection)
             throw CError("invalid ordered line block extent");
@@ -352,8 +351,8 @@ public:
                             std::size_t remaining, const CContext& c = {}) const {
         const auto budget = fieldValueBudget(name, remaining, c);
         if ((!value && !m_options.m_nullToken) ||
-            (value && (!clean(*value) ||
-                       (m_options.m_nullToken && *value == *m_options.m_nullToken))))
+            (value &&
+             (!clean(*value) || (m_options.m_nullToken && *value == *m_options.m_nullToken))))
             throw CError("invalid ordered line field value");
         const auto payload = value ? *value : std::string_view(*m_options.m_nullToken);
         if (payload.size() > budget)

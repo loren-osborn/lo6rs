@@ -232,6 +232,49 @@ bool lo6rs::serialization::stream_detail::fits_width(std::uint64_t bits, unsigne
 
 Source: [`include/lo6rs/stream/numeric.hpp:20`](../../include/lo6rs/stream/numeric.hpp#L20)
 
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a97c6727f153629314bfd13802510824f"></a>
+
+### read\_ordered\_field
+
+```cpp
+COrderedLineRecord lo6rs::serialization::stream_detail::read_ordered_field(const COrderedLineGrammar &grammar, std::string_view name, CRecordInput &in, const CContext &c)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:11`](../../include/lo6rs/stream/ordered_line_values.hpp#L11)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1af8325412f5ea44c6c66066efdfcd552c"></a>
+
+### decode\_ordered\_payload
+
+```cpp
+template <class T>
+void lo6rs::serialization::stream_detail::decode_ordered_payload(const CStreamRecordValue< T > &codec, std::string_view payload, T &value, const CContext &c)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:20`](../../include/lo6rs/stream/ordered_line_values.hpp#L20)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1aded132e7815056ce76e25257df63cb1f"></a>
+
+### encode\_ordered\_payload
+
+```cpp
+template <class T>
+void lo6rs::serialization::stream_detail::encode_ordered_payload(const COrderedLineGrammar &grammar, std::string_view name, const CStreamRecordValue< T > &codec, const T &value, CRecordOutput &out, const CContext &c)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:33`](../../include/lo6rs/stream/ordered_line_values.hpp#L33)
+
+<a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a6ddce2846b6194a470802403896f8281"></a>
+
+### write\_ordered\_block
+
+```cpp
+template <class T>
+void lo6rs::serialization::stream_detail::write_ordered_block(const COrderedLineGrammar &grammar, std::string_view name, std::string_view tag, const CStreamRecordValue< T > &codec, const T &value, CRecordOutput &out, const CContext &c)
+```
+
+Source: [`include/lo6rs/stream/ordered_line_values.hpp:114`](../../include/lo6rs/stream/ordered_line_values.hpp#L114)
+
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1aa6a1247e9ed8b9f85e860796385abab7"></a>
 
 ### require\_blob\_extent

@@ -29,8 +29,8 @@ LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CSample, CUnknownSample, "UnknownSample", "Unk
 LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 10));
 LO6RS_PROPERTY(m_polygon, "Polygon", object_type<CPolygon<double>>());
-LO6RS_PROPERTY(m_points, "Points", (map_type<std::string, CPoint<float>>(
-                                     string_type(), object_type<CPoint<float>>())));
+LO6RS_PROPERTY(m_points, "Points",
+               (map_type<std::string, CPoint<float>>(string_type(), object_type<CPoint<float>>())));
 LO6RS_PROPERTY_NAMED(m_pPeer, "peer", "Peer", object_pointer_type<const CSample>());
 LO6RS_END_CLASS()
 struct CCatalogTag {
@@ -71,7 +71,7 @@ int main() {
         Ref retained(base);
         list.preload(child);
         CList<CPoint<std::int16_t>> point_list({"metadata.points", "Metadata points"},
-                                              object_type<CPoint<std::int16_t>>());
+                                               object_type<CPoint<std::int16_t>>());
         const auto published = [](std::string_view name) {
             for (auto class_ptr : class_registry())
                 if (class_ptr->name().m_programmatic == name)
@@ -100,8 +100,9 @@ int main() {
         LO6RS_TEST_CHECK(polygon_field_ptr &&
                          polygon_field_ptr->m_children.at(0)->m_references.at(0) == polygon_ptr);
         const auto* vertices_ptr = find_node(*polygon_ptr, "m_vertices");
-        LO6RS_TEST_CHECK(vertices_ptr && vertices_ptr->m_children.at(0)->m_children.at(0)
-                             ->m_references.at(0) == vertex_ptr);
+        LO6RS_TEST_CHECK(vertices_ptr &&
+                         vertices_ptr->m_children.at(0)->m_children.at(0)->m_references.at(0) ==
+                             vertex_ptr);
         const auto* points_ptr = find_node(*sample_node_ptr, "m_points");
         LO6RS_TEST_CHECK(points_ptr);
         const auto* mapped_type_ptr = find_node(*points_ptr->m_children.at(0), "mapped");
