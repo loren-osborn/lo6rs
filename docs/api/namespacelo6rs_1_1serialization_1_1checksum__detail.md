@@ -12,3 +12,4 @@ Source: [`include/lo6rs/stream/checksums.hpp:27`](../../include/lo6rs/stream/che
 ## Related declarations
 
 - Class: [`lo6rs::serialization::checksum_detail::CCRC32`](classlo6rs_1_1serialization_1_1checksum__detail_1_1_c_c_r_c32.md)
+- Class: [`lo6rs::serialization::checksum_detail::CAdler32`](classlo6rs_1_1serialization_1_1checksum__detail_1_1_c_adler32.md)

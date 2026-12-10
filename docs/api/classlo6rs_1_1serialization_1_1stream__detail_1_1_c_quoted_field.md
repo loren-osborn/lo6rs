@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:302`](../../include/lo6rs/stream/fields.hpp#L302)
+Source: [`include/lo6rs/stream/fields.hpp:333`](../../include/lo6rs/stream/fields.hpp#L333)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/fields.hpp:302`](../../include/lo6rs/stream/field
 StreamRepresentation lo6rs::serialization::stream_detail::CQuotedField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:304`](../../include/lo6rs/stream/fields.hpp#L304)
+Source: [`include/lo6rs/stream/fields.hpp:335`](../../include/lo6rs/stream/fields.hpp#L335)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field_1ac894f1b26c56debd9f88d90188d0ae29"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/fields.hpp:304`](../../include/lo6rs/stream/field
 CStreamBoundary lo6rs::serialization::stream_detail::CQuotedField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:307`](../../include/lo6rs/stream/fields.hpp#L307)
+Source: [`include/lo6rs/stream/fields.hpp:338`](../../include/lo6rs/stream/fields.hpp#L338)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field_1abdd92715d957e6574e9f01fc06e58993"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:307`](../../include/lo6rs/stream/field
 StreamFieldSkipping lo6rs::serialization::stream_detail::CQuotedField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:310`](../../include/lo6rs/stream/fields.hpp#L310)
+Source: [`include/lo6rs/stream/fields.hpp:341`](../../include/lo6rs/stream/fields.hpp#L341)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field_1a1acf281b71af84b61c6d4a6ba06556c6"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/fields.hpp:310`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CQuotedField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:313`](../../include/lo6rs/stream/fields.hpp#L313)
+Source: [`include/lo6rs/stream/fields.hpp:344`](../../include/lo6rs/stream/fields.hpp#L344)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field_1af6caaabcceb2611b6a3bbfcf4b6b378f"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/stream/fields.hpp:313`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CQuotedField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:317`](../../include/lo6rs/stream/fields.hpp#L317)
+Source: [`include/lo6rs/stream/fields.hpp:348`](../../include/lo6rs/stream/fields.hpp#L348)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field_1a05e44219fbf238b8c9e04421706becd2"></a>
 
@@ -73,4 +73,4 @@ Source: [`include/lo6rs/stream/fields.hpp:317`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CQuotedField::skip(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:324`](../../include/lo6rs/stream/fields.hpp#L324)
+Source: [`include/lo6rs/stream/fields.hpp:355`](../../include/lo6rs/stream/fields.hpp#L355)

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:36`](../../include/lo6rs/stream/strings.hpp#L36)
+Source: [`include/lo6rs/stream/strings.hpp:39`](../../include/lo6rs/stream/strings.hpp#L39)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/strings.hpp:36`](../../include/lo6rs/stream/strin
 CStreamBoundary lo6rs::serialization::stream_detail::CQuotedString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:38`](../../include/lo6rs/stream/strings.hpp#L38)
+Source: [`include/lo6rs/stream/strings.hpp:41`](../../include/lo6rs/stream/strings.hpp#L41)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1a34dd305f0bea91aa0ed1c3a32a22a3d3"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/strings.hpp:38`](../../include/lo6rs/stream/strin
 StreamRepresentation lo6rs::serialization::stream_detail::CQuotedString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:41`](../../include/lo6rs/stream/strings.hpp#L41)
+Source: [`include/lo6rs/stream/strings.hpp:44`](../../include/lo6rs/stream/strings.hpp#L44)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1a71c130779139316e753a34bd3cfc168a"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/strings.hpp:41`](../../include/lo6rs/stream/strin
 void lo6rs::serialization::stream_detail::CQuotedString::write(std::ostream &out, std::string_view value, const CContext &, const CStreamStringServices &) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:44`](../../include/lo6rs/stream/strings.hpp#L44)
+Source: [`include/lo6rs/stream/strings.hpp:47`](../../include/lo6rs/stream/strings.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1adba446d9b2ddb30dfd8905d8f994a35b"></a>
 
@@ -53,4 +53,4 @@ Source: [`include/lo6rs/stream/strings.hpp:44`](../../include/lo6rs/stream/strin
 std::string lo6rs::serialization::stream_detail::CQuotedString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:48`](../../include/lo6rs/stream/strings.hpp#L48)
+Source: [`include/lo6rs/stream/strings.hpp:51`](../../include/lo6rs/stream/strings.hpp#L51)

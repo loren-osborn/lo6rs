@@ -718,8 +718,9 @@ void testExtentSequence() {
     const auto word = record_integer<std::uint16_t>(little_endian_integer());
     const auto byte = record_integer<std::uint8_t>(little_endian_integer());
     CStreamRecordLayout<CExtentRecord> layout;
-    layout.value("words", &CExtentRecord::m_words,
-                 record_extent_sequence<std::vector<std::uint16_t>>(4, word, 1, 3))
+    layout
+        .value("words", &CExtentRecord::m_words,
+               record_extent_sequence<std::vector<std::uint16_t>>(4, word, 1, 3))
         .value("tail", &CExtentRecord::m_tail, byte);
     const CExtentRecord value{{0x1234, 0x5678}, 0x42};
     const std::string golden("\x34\x12\x78\x56\x42", 5);
@@ -755,18 +756,18 @@ void testExtentSequence() {
     rejects([&] { (void)too_few.decode(golden.substr(0, 2)); });
     rejects([&] { (void)too_few.encode({{1}, 0}); });
     CStreamRecordLayout<CExtentRecord> empty;
-    empty.value("words", &CExtentRecord::m_words,
-                record_extent_sequence<std::vector<std::uint16_t>>(0, word))
+    empty
+        .value("words", &CExtentRecord::m_words,
+               record_extent_sequence<std::vector<std::uint16_t>>(0, word))
         .value("tail", &CExtentRecord::m_tail, byte);
-    check(empty.encode({{}, 0x42}) == "B" && empty.decode("B").m_words.empty(),
-          "zero-byte extent");
+    check(empty.encode({{}, 0x42}) == "B" && empty.decode("B").m_words.empty(), "zero-byte extent");
     CStreamRecordLayout<CExtentRecord> partial;
     partial.value("words", &CExtentRecord::m_words,
                   record_extent_sequence<std::vector<std::uint16_t>>(3, word));
     rejects([&] { (void)partial.decode(golden.substr(0, 3)); });
     CStreamRecordLayout<CExtentRecord> no_progress;
     const CStreamRecordValue<std::uint16_t> zero([](auto&, auto&, const auto&) {},
-                                                [](auto&, const auto&, const auto&) {});
+                                                 [](auto&, const auto&, const auto&) {});
     no_progress.value("words", &CExtentRecord::m_words,
                       record_extent_sequence<std::vector<std::uint16_t>>(1, zero));
     rejects([&] { (void)no_progress.decode("x"); });

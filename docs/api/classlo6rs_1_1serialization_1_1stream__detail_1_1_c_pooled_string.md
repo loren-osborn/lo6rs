@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:107`](../../include/lo6rs/stream/strings.hpp#L107)
+Source: [`include/lo6rs/stream/strings.hpp:174`](../../include/lo6rs/stream/strings.hpp#L174)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/strings.hpp:107`](../../include/lo6rs/stream/stri
 StreamRepresentation lo6rs::serialization::stream_detail::CPooledString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:111`](../../include/lo6rs/stream/strings.hpp#L111)
+Source: [`include/lo6rs/stream/strings.hpp:178`](../../include/lo6rs/stream/strings.hpp#L178)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string_1a13f388cdd65baa3175ad2832d9fbae93"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/strings.hpp:111`](../../include/lo6rs/stream/stri
 StreamPoolRequirement lo6rs::serialization::stream_detail::CPooledString::poolRequirement() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:114`](../../include/lo6rs/stream/strings.hpp#L114)
+Source: [`include/lo6rs/stream/strings.hpp:181`](../../include/lo6rs/stream/strings.hpp#L181)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string_1a197a8fc84c69f4b2a55a7eb5998ed268"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/strings.hpp:114`](../../include/lo6rs/stream/stri
 void lo6rs::serialization::stream_detail::CPooledString::write(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &s) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:117`](../../include/lo6rs/stream/strings.hpp#L117)
+Source: [`include/lo6rs/stream/strings.hpp:184`](../../include/lo6rs/stream/strings.hpp#L184)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string_1af4eed1b79b41912434c2833a464eeda0"></a>
 
@@ -53,4 +53,4 @@ Source: [`include/lo6rs/stream/strings.hpp:117`](../../include/lo6rs/stream/stri
 std::string lo6rs::serialization::stream_detail::CPooledString::read(std::istream &in, const CContext &, const CStreamStringServices &s) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:123`](../../include/lo6rs/stream/strings.hpp#L123)
+Source: [`include/lo6rs/stream/strings.hpp:190`](../../include/lo6rs/stream/strings.hpp#L190)

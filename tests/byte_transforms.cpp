@@ -42,8 +42,8 @@ public:
         if (input.size() % 2)
             throw CError("incomplete pair");
         for (std::size_t i = 0; i < input.size(); i += 2) {
-            if ((static_cast<unsigned char>(input[i]) ^
-                 static_cast<unsigned char>(input[i + 1])) != 255u)
+            if ((static_cast<unsigned char>(input[i]) ^ static_cast<unsigned char>(input[i + 1])) !=
+                255u)
                 throw CError("incorrect complement");
             out.put(input[i]);
         }
@@ -52,8 +52,12 @@ public:
 };
 class CPartialTransform final : public CByteTransform {
 public:
-    std::size_t encode(std::string_view, std::ostream&) const override { return 0; }
-    std::size_t decode(std::string_view, std::ostream&) const override { return 0; }
+    std::size_t encode(std::string_view, std::ostream&) const override {
+        return 0;
+    }
+    std::size_t decode(std::string_view, std::ostream&) const override {
+        return 0;
+    }
 };
 void exercise() {
     CContext context;
@@ -69,12 +73,13 @@ void exercise() {
     auto expected = delta;
     expected[4] = original[4];
     check(segmented.encode(original, context) == expected &&
-              segmented.decode(expected, context) == original, "segmented delta");
+              segmented.decode(expected, context) == original,
+          "segmented delta");
     rejects([] { (void)modular_byte_delta({0}); });
     rejects([] { (void)modular_byte_delta({2, 2}); });
     rejects([&] { (void)segmented.decode("abc", context); });
-    const CByteTransformPipeline composed(8, {{modular_byte_delta(), 8},
-                                               {std::make_shared<CPairTransform>(), 16}});
+    const CByteTransformPipeline composed(
+        8, {{modular_byte_delta(), 8}, {std::make_shared<CPairTransform>(), 16}});
     auto frame = transformed_field(composed, base64_field(length_framed_field(varuint_index())));
     std::ostringstream out;
     frame->write(out, context, [&](auto& stream) { stream.write(original.data(), 8); });
@@ -99,16 +104,16 @@ void exercise() {
         rejects([&] { frame->read(truncated, context, [&](auto&) { called = true; }); });
         check(!called, "invalid transformed payload published");
     }
-    const CByteTransformPipeline too_small(8, {{modular_byte_delta(), 7},
-                                               {std::make_shared<CPairTransform>(), 16}});
+    const CByteTransformPipeline too_small(
+        8, {{modular_byte_delta(), 7}, {std::make_shared<CPairTransform>(), 16}});
     rejects([&] { (void)too_small.encode(original, context); });
     rejects([&] { (void)too_small.decode(composed.encode(original, context), context); });
     rejects([&] { (void)composed.decode("bad", context); });
     const CByteTransformPipeline partial(8, {{std::make_shared<CPartialTransform>(), 8}});
     rejects([&] { (void)partial.encode("x", context); });
     rejects([&] { (void)partial.decode("x", context); });
-    const CByteTransformPipeline late_failure(8, {{modular_byte_delta(), 8},
-                                                    {std::make_shared<CPartialTransform>(), 8}});
+    const CByteTransformPipeline late_failure(
+        8, {{modular_byte_delta(), 8}, {std::make_shared<CPartialTransform>(), 8}});
     auto failing = transformed_field(late_failure, length_framed_field(varuint_index()));
     std::ostringstream failed;
     rejects([&] { failing->write(failed, context, [](auto& stream) { stream.put('x'); }); });

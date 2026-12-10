@@ -153,9 +153,10 @@ CStreamRecordValue<T> record_ordered_block(COrderedLineGrammar grammar, std::str
 /// complete block ends the sequence; an unknown or malformed child fails.
 /// An empty block is a zero-element sequence, not a null occurrence.
 template <class Container, class T>
-CStreamRecordValue<Container> record_ordered_block_sequence(
-    COrderedLineGrammar grammar, std::string name, std::string tag, CStreamRecordValue<T> element,
-    std::size_t minimum = 0, std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
+CStreamRecordValue<Container>
+record_ordered_block_sequence(COrderedLineGrammar grammar, std::string name, std::string tag,
+                              CStreamRecordValue<T> element, std::size_t minimum = 0,
+                              std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
     if (minimum > maximum)
         throw CError("invalid record sequence cardinality");
     CStreamRecordValue<Container> body{

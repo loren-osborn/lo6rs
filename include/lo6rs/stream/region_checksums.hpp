@@ -47,9 +47,9 @@ inline CDigestEvidence make_region_digest_evidence(const CStreamDigest& algorith
 /// Verify explicit selected coverage using the existing digest evidence contract.
 /// A wrong algorithm is reported without accessing the candidate regions.
 inline DigestVerification verify_region_digest(const CStreamDigest& algorithm,
-                                                const CDigestEvidence& evidence,
-                                                std::span<const CByteDigestRegion> regions,
-                                                const CContext& c = {}) {
+                                               const CDigestEvidence& evidence,
+                                               std::span<const CByteDigestRegion> regions,
+                                               const CContext& c = {}) {
     if (algorithm.identity().empty() || algorithm.identity() != evidence.m_algorithm)
         return DigestVerification::WRONG_ALGORITHM;
     return verify_digest(algorithm, evidence, stream_detail::gather_digest_regions(regions, c));

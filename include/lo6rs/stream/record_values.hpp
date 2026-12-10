@@ -375,9 +375,9 @@ CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordVa
 /// byte. A partial final element is an error, not an end-of-sequence marker.
 /// The application may select the extent from a preceding typed local.
 template <class Container, class T>
-CStreamRecordValue<Container> record_extent_sequence(
-    std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
-    std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
+CStreamRecordValue<Container>
+record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
+                       std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
     if (minimum > maximum)
         throw CError("invalid record sequence cardinality");
     return {

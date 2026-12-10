@@ -40,8 +40,8 @@ class CDeflateTransform final : public CByteTransform {
         if (forward && m_expectedDecodedBytes && bytes.size() != *m_expectedDecodedBytes)
             throw CError("DEFLATE decoded extent mismatch");
         z_stream stream{};
-        const auto initialized = forward ? deflateInit2(&stream, m_level, Z_DEFLATED,
-                                                         m_windowBits, 8, Z_DEFAULT_STRATEGY)
+        const auto initialized = forward ? deflateInit2(&stream, m_level, Z_DEFLATED, m_windowBits,
+                                                        8, Z_DEFAULT_STRATEGY)
                                          : inflateInit2(&stream, m_windowBits);
         if (initialized != Z_OK)
             throw CError("DEFLATE initialization failed");
@@ -50,26 +50,26 @@ class CDeflateTransform final : public CByteTransform {
         std::array<Bytef, 4096> buffer{};
         for (;;) {
             if (!stream.avail_in && assigned < bytes.size()) {
-                const auto take = std::min(bytes.size() - assigned,
-                                           static_cast<std::size_t>(std::numeric_limits<uInt>::max()));
+                const auto take =
+                    std::min(bytes.size() - assigned,
+                             static_cast<std::size_t>(std::numeric_limits<uInt>::max()));
                 // zlib's historical non-const next_in ABI does not modify input.
-                stream.next_in = reinterpret_cast<Bytef*>(
-                    const_cast<char*>(bytes.data() + assigned));
+                stream.next_in =
+                    reinterpret_cast<Bytef*>(const_cast<char*>(bytes.data() + assigned));
                 stream.avail_in = static_cast<uInt>(take);
                 assigned += take;
             }
             const auto before = stream.avail_in;
             stream.next_out = buffer.data();
             stream.avail_out = static_cast<uInt>(buffer.size());
-            const auto status = forward ? deflate(&stream, assigned == bytes.size() ? Z_FINISH
-                                                                                   : Z_NO_FLUSH)
-                                        : inflate(&stream, Z_NO_FLUSH);
+            const auto status =
+                forward ? deflate(&stream, assigned == bytes.size() ? Z_FINISH : Z_NO_FLUSH)
+                        : inflate(&stream, Z_NO_FLUSH);
             const auto count = buffer.size() - stream.avail_out;
             if (status != Z_OK && status != Z_STREAM_END)
                 throw CError("invalid or incomplete DEFLATE stream");
             if (count > std::numeric_limits<std::size_t>::max() - produced ||
-                (!forward && m_expectedDecodedBytes &&
-                 count > *m_expectedDecodedBytes - produced))
+                (!forward && m_expectedDecodedBytes && count > *m_expectedDecodedBytes - produced))
                 throw CError("DEFLATE decoded extent exceeded");
             produced += count;
             out.write(reinterpret_cast<const char*>(buffer.data()),
@@ -114,6 +114,6 @@ inline std::shared_ptr<const CByteTransform>
 deflate_transform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
                   std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
     return std::make_shared<stream_detail::CDeflateTransform>(wrapper, level,
-                                                            expected_decoded_bytes);
+                                                              expected_decoded_bytes);
 }
 } // namespace lo6rs::serialization

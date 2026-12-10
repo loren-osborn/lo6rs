@@ -124,8 +124,7 @@ checksummed_field(std::shared_ptr<const CStreamFieldCodec> frame_ptr,
                   std::shared_ptr<const CStreamDigest> digest_ptr, std::size_t digest_bytes,
                   DigestPlacement placement = DigestPlacement::TRAILER,
                   DigestByteOrder byte_order = DigestByteOrder::AS_PRODUCED) {
-    return std::make_shared<stream_detail::CChecksumField>(std::move(frame_ptr),
-                                                         std::move(digest_ptr), digest_bytes,
-                                                         placement, byte_order);
+    return std::make_shared<stream_detail::CChecksumField>(
+        std::move(frame_ptr), std::move(digest_ptr), digest_bytes, placement, byte_order);
 }
 } // namespace lo6rs::serialization

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:19`](../../include/lo6rs/stream/fields.hpp#L19)
+Source: [`include/lo6rs/stream/fields.hpp:20`](../../include/lo6rs/stream/fields.hpp#L20)
 
 Delimit one arbitrary payload.
 Read/write invoke the supplied continuation synchronously exactly once; a skippable frame can consume a payload without invoking a semantic decoder. The continuation and stream must not be retained. A frame must propagate continuation failure rather than treating it as success.
@@ -14,12 +14,14 @@ Read/write invoke the supplied continuation synchronously exactly once; a skippa
 ## Related declarations
 
 - Derived class: [`lo6rs::serialization::stream_detail::CBase64Field`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CChecksumField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFixedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CIndentedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CLengthField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CPositionalField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CQuotedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_field.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CTerminatorField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CTransformedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field.md)
 
 ## Members
 
@@ -31,7 +33,7 @@ Read/write invoke the supplied continuation synchronously exactly once; a skippa
 virtual lo6rs::serialization::CStreamFieldCodec::~CStreamFieldCodec()=default
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:21`](../../include/lo6rs/stream/fields.hpp#L21)
+Source: [`include/lo6rs/stream/fields.hpp:22`](../../include/lo6rs/stream/fields.hpp#L22)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1ae9756a501bcbe1c2d67ea61bd58a777d"></a>
 
@@ -41,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:21`](../../include/lo6rs/stream/fields
 virtual StreamRepresentation lo6rs::serialization::CStreamFieldCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:22`](../../include/lo6rs/stream/fields.hpp#L22)
+Source: [`include/lo6rs/stream/fields.hpp:23`](../../include/lo6rs/stream/fields.hpp#L23)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1aa237a60a9d26fd59c4eeab35ba6c35cc"></a>
 
@@ -51,7 +53,7 @@ Source: [`include/lo6rs/stream/fields.hpp:22`](../../include/lo6rs/stream/fields
 virtual StreamRepresentation lo6rs::serialization::CStreamFieldCodec::payloadRepresentation(StreamRepresentation payload) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:27`](../../include/lo6rs/stream/fields.hpp#L27)
+Source: [`include/lo6rs/stream/fields.hpp:28`](../../include/lo6rs/stream/fields.hpp#L28)
 
 Representation of the complete framed payload.
 
@@ -65,7 +67,7 @@ Ordinary framing cannot make arbitrary binary bytes text-compatible; transformin
 virtual std::size_t lo6rs::serialization::CStreamFieldCodec::payloadByteBudget(std::size_t decoded_limit) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:36`](../../include/lo6rs/stream/fields.hpp#L36)
+Source: [`include/lo6rs/stream/fields.hpp:37`](../../include/lo6rs/stream/fields.hpp#L37)
 
 Staging budget sufficient for a decoded payload of at most this size.
 
@@ -79,7 +81,7 @@ Transforming frames account for expansion; framing metadata is excluded. Saturat
 virtual StreamFieldSkipping lo6rs::serialization::CStreamFieldCodec::skipping() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:39`](../../include/lo6rs/stream/fields.hpp#L39)
+Source: [`include/lo6rs/stream/fields.hpp:40`](../../include/lo6rs/stream/fields.hpp#L40)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1a1be5c99b0a33939687f81946af1b0d94"></a>
 
@@ -89,7 +91,7 @@ Source: [`include/lo6rs/stream/fields.hpp:39`](../../include/lo6rs/stream/fields
 virtual CStreamBoundary lo6rs::serialization::CStreamFieldCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:41`](../../include/lo6rs/stream/fields.hpp#L41)
+Source: [`include/lo6rs/stream/fields.hpp:42`](../../include/lo6rs/stream/fields.hpp#L42)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1aa404129b2212b7560ae2d16b4e6d0df2"></a>
 
@@ -99,7 +101,7 @@ Source: [`include/lo6rs/stream/fields.hpp:41`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::CStreamFieldCodec::write(std::ostream &, const CContext &, const std::function< void(std::ostream &)> &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:45`](../../include/lo6rs/stream/fields.hpp#L45)
+Source: [`include/lo6rs/stream/fields.hpp:46`](../../include/lo6rs/stream/fields.hpp#L46)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1aa4ab10ddffa302d4593824a7f5978508"></a>
 
@@ -109,7 +111,7 @@ Source: [`include/lo6rs/stream/fields.hpp:45`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::CStreamFieldCodec::read(std::istream &, const CContext &, const std::function< void(std::istream &)> &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:47`](../../include/lo6rs/stream/fields.hpp#L47)
+Source: [`include/lo6rs/stream/fields.hpp:48`](../../include/lo6rs/stream/fields.hpp#L48)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_field_codec_1a36694f3d27c2b231d89d2c876d73df43"></a>
 
@@ -119,4 +121,4 @@ Source: [`include/lo6rs/stream/fields.hpp:47`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::CStreamFieldCodec::skip(std::istream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:49`](../../include/lo6rs/stream/fields.hpp#L49)
+Source: [`include/lo6rs/stream/fields.hpp:50`](../../include/lo6rs/stream/fields.hpp#L50)

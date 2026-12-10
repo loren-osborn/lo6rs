@@ -15,6 +15,7 @@ Pluggable byte fingerprints for identification and mismatch detection.
 - Class: [`lo6rs::serialization::CStreamDigest`](classlo6rs_1_1serialization_1_1_c_stream_digest.md)
 - Class: [`lo6rs::serialization::CDigestEvidence`](structlo6rs_1_1serialization_1_1_c_digest_evidence.md)
 - Class: [`lo6rs::serialization::checksum_detail::CCRC32`](classlo6rs_1_1serialization_1_1checksum__detail_1_1_c_c_r_c32.md)
+- Class: [`lo6rs::serialization::checksum_detail::CAdler32`](classlo6rs_1_1serialization_1_1checksum__detail_1_1_c_adler32.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::checksum_detail`](namespacelo6rs_1_1serialization_1_1checksum__detail.md)

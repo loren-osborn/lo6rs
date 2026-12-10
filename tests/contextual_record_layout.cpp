@@ -152,10 +152,17 @@ void mixedStringProfile() {
     source.m_name = "abc";
     source.m_value = 7;
     target.m_hidden = -3;
-    const std::string golden("\x03" "abc\0\x07", 6);
+    const std::string golden("\x03"
+                             "abc\0\x07",
+                             6);
     check(layout.encodeObject(source, c) == golden);
-    for (const auto& bad : {std::string("\x03" "abc!\x07", 6),
-                            std::string("\x03" "abc\0\x65", 6), golden.substr(0, 5)}) {
+    for (const auto& bad : {std::string("\x03"
+                                        "abc!\x07",
+                                        6),
+                            std::string("\x03"
+                                        "abc\0\x65",
+                                        6),
+                            golden.substr(0, 5)}) {
         std::istringstream input(bad);
         rejects([&] { layout.readObject(input, bad.size(), target, c); });
         check(target.m_name == "old" && target.m_value == 3 && target.m_hidden == -3);

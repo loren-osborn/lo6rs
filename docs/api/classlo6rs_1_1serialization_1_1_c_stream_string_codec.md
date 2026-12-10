@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:15`](../../include/lo6rs/stream/strings.hpp#L15)
+Source: [`include/lo6rs/stream/strings.hpp:18`](../../include/lo6rs/stream/strings.hpp#L18)
 
 Paired semantic string encoding and decoding.
 Implementations declare their external section dependencies and must honor the supplied Context limits.
@@ -16,6 +16,7 @@ Implementations declare their external section dependencies and must honor the s
 - Derived class: [`lo6rs::serialization::stream_detail::CFramedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CHexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CLengthTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CPooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CQuotedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string.md)
@@ -31,7 +32,7 @@ Implementations declare their external section dependencies and must honor the s
 virtual lo6rs::serialization::CStreamStringCodec::~CStreamStringCodec()=default
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:17`](../../include/lo6rs/stream/strings.hpp#L17)
+Source: [`include/lo6rs/stream/strings.hpp:20`](../../include/lo6rs/stream/strings.hpp#L20)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a78c84936dc23b14cfba75442fef95578"></a>
 
@@ -41,7 +42,7 @@ Source: [`include/lo6rs/stream/strings.hpp:17`](../../include/lo6rs/stream/strin
 virtual StreamRepresentation lo6rs::serialization::CStreamStringCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:18`](../../include/lo6rs/stream/strings.hpp#L18)
+Source: [`include/lo6rs/stream/strings.hpp:21`](../../include/lo6rs/stream/strings.hpp#L21)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a9268fd75e2e36153b48678419fcec72a"></a>
 
@@ -51,7 +52,7 @@ Source: [`include/lo6rs/stream/strings.hpp:18`](../../include/lo6rs/stream/strin
 virtual CStreamBoundary lo6rs::serialization::CStreamStringCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:19`](../../include/lo6rs/stream/strings.hpp#L19)
+Source: [`include/lo6rs/stream/strings.hpp:22`](../../include/lo6rs/stream/strings.hpp#L22)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a3cd77378818b506f037f5f7440e2046a"></a>
 
@@ -61,7 +62,7 @@ Source: [`include/lo6rs/stream/strings.hpp:19`](../../include/lo6rs/stream/strin
 virtual StreamPoolRequirement lo6rs::serialization::CStreamStringCodec::poolRequirement() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:22`](../../include/lo6rs/stream/strings.hpp#L22)
+Source: [`include/lo6rs/stream/strings.hpp:25`](../../include/lo6rs/stream/strings.hpp#L25)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a042a8b9988ae329739418cde4833803c"></a>
 
@@ -71,7 +72,7 @@ Source: [`include/lo6rs/stream/strings.hpp:22`](../../include/lo6rs/stream/strin
 virtual memory::Vector< std::string > lo6rs::serialization::CStreamStringCodec::sectionDependencies() const
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:27`](../../include/lo6rs/stream/strings.hpp#L27)
+Source: [`include/lo6rs/stream/strings.hpp:30`](../../include/lo6rs/stream/strings.hpp#L30)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1aa2e384ccb8ae2707a57e3c34fa4f742a"></a>
 
@@ -81,7 +82,7 @@ Source: [`include/lo6rs/stream/strings.hpp:27`](../../include/lo6rs/stream/strin
 virtual void lo6rs::serialization::CStreamStringCodec::write(std::ostream &, std::string_view, const CContext &, const CStreamStringServices &) const =0
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:30`](../../include/lo6rs/stream/strings.hpp#L30)
+Source: [`include/lo6rs/stream/strings.hpp:33`](../../include/lo6rs/stream/strings.hpp#L33)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1abcaab7121987d87c592cd23bb7d89b04"></a>
 
@@ -91,4 +92,4 @@ Source: [`include/lo6rs/stream/strings.hpp:30`](../../include/lo6rs/stream/strin
 virtual std::string lo6rs::serialization::CStreamStringCodec::read(std::istream &, const CContext &, const CStreamStringServices &) const =0
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:32`](../../include/lo6rs/stream/strings.hpp#L32)
+Source: [`include/lo6rs/stream/strings.hpp:35`](../../include/lo6rs/stream/strings.hpp#L35)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/fields.hpp:52`](../../include/lo6rs/stream/fields.hpp#L52)
+Source: [`include/lo6rs/stream/fields.hpp:53`](../../include/lo6rs/stream/fields.hpp#L53)
 
 One decoded byte and the byte following the configured escape prefix.
 
@@ -20,7 +20,7 @@ One decoded byte and the byte following the configured escape prefix.
 char lo6rs::serialization::CFieldEscapeMapping::m_decoded
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:53`](../../include/lo6rs/stream/fields.hpp#L53)
+Source: [`include/lo6rs/stream/fields.hpp:54`](../../include/lo6rs/stream/fields.hpp#L54)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_escape_mapping_1acdbf75038411ada6676e1bdb76cfa8cd"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/stream/fields.hpp:53`](../../include/lo6rs/stream/fields
 char lo6rs::serialization::CFieldEscapeMapping::m_code
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:54`](../../include/lo6rs/stream/fields.hpp#L54)
+Source: [`include/lo6rs/stream/fields.hpp:55`](../../include/lo6rs/stream/fields.hpp#L55)

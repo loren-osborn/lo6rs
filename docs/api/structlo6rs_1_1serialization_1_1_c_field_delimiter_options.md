@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/fields.hpp:59`](../../include/lo6rs/stream/fields.hpp#L59)
+Source: [`include/lo6rs/stream/fields.hpp:60`](../../include/lo6rs/stream/fields.hpp#L60)
 
 Exact single-byte delimiter framing; no implicit whitespace consumption.
 Explicit mappings override the default identity escapes for the closing delimiter and the escape prefix. Encoded escape codes must be unique.
@@ -21,7 +21,7 @@ Explicit mappings override the default identity escapes for the closing delimite
 std::optional<char> lo6rs::serialization::CFieldDelimiterOptions::m_open
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:60`](../../include/lo6rs/stream/fields.hpp#L60)
+Source: [`include/lo6rs/stream/fields.hpp:61`](../../include/lo6rs/stream/fields.hpp#L61)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_delimiter_options_1ad37a3d1570b8088b227e88f18183ee07"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/fields.hpp:60`](../../include/lo6rs/stream/fields
 char lo6rs::serialization::CFieldDelimiterOptions::m_close = '\0'
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:61`](../../include/lo6rs/stream/fields.hpp#L61)
+Source: [`include/lo6rs/stream/fields.hpp:62`](../../include/lo6rs/stream/fields.hpp#L62)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_delimiter_options_1a3a394075f198bd22cbe1f5870eee6d29"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/fields.hpp:61`](../../include/lo6rs/stream/fields
 std::optional<char> lo6rs::serialization::CFieldDelimiterOptions::m_escape
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:62`](../../include/lo6rs/stream/fields.hpp#L62)
+Source: [`include/lo6rs/stream/fields.hpp:63`](../../include/lo6rs/stream/fields.hpp#L63)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_delimiter_options_1a91fb8d283077dfd7cfde9ad13256f4f3"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/stream/fields.hpp:62`](../../include/lo6rs/stream/fields
 memory::Vector<CFieldEscapeMapping> lo6rs::serialization::CFieldDelimiterOptions::m_mappings
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:63`](../../include/lo6rs/stream/fields.hpp#L63)
+Source: [`include/lo6rs/stream/fields.hpp:64`](../../include/lo6rs/stream/fields.hpp#L64)

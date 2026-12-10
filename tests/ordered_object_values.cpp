@@ -50,7 +50,9 @@ struct CFirst : CBase {
         ++first_constructions;
         ++first_live;
     }
-    ~CFirst() override { --first_live; }
+    ~CFirst() override {
+        --first_live;
+    }
     LO6RS_DECLARE_CLASS(CFirst, CBase);
 };
 LO6RS_BEGIN_CLASS(CFirst, "First")
@@ -187,12 +189,14 @@ void exercise(bool asset) {
     // or an unbounded read-until-failure loop. Null slots count as elements.
     CStreamRecordLayout<CCollectionValue> collection;
     CStreamRecordLocal<std::size_t> size;
-    collection.local("count", size,
-                     record_ordered_line(grammar, "Count", record_scalar<std::size_t, CText>()),
-                     [](const CCollectionValue& value) { return value.m_children.size(); })
-        .valueFrom("children", &CCollectionValue::m_children, size, [codec](std::size_t n) {
-            return record_sequence<std::vector<std::unique_ptr<CObject>>>(n, codec);
-        })
+    collection
+        .local("count", size,
+               record_ordered_line(grammar, "Count", record_scalar<std::size_t, CText>()),
+               [](const CCollectionValue& value) { return value.m_children.size(); })
+        .valueFrom("children", &CCollectionValue::m_children, size,
+                   [codec](std::size_t n) {
+                       return record_sequence<std::vector<std::unique_ptr<CObject>>>(n, codec);
+                   })
         .value("tail", &CCollectionValue::m_tail,
                record_ordered_line(grammar, "Tail", record_scalar<int, CText>()));
     CCollectionValue items;
@@ -225,9 +229,10 @@ void exercise(bool asset) {
     }
     // A bounded Array block supplies an exact extent instead of a count.
     CStreamRecordLayout<CCollectionValue> uncounted;
-    uncounted.value("children", &CCollectionValue::m_children,
-                    record_ordered_block_sequence<std::vector<std::unique_ptr<CObject>>>(
-                        grammar, "Children", "Array", codec, 0, 3))
+    uncounted
+        .value("children", &CCollectionValue::m_children,
+               record_ordered_block_sequence<std::vector<std::unique_ptr<CObject>>>(
+                   grammar, "Children", "Array", codec, 0, 3))
         .value("tail", &CCollectionValue::m_tail,
                record_ordered_line(grammar, "Tail", record_scalar<int, CText>()));
     const std::string uncounted_bytes =
@@ -314,12 +319,10 @@ void exercise(bool asset) {
     rejects([&] {
         record_ordered_object(grammar, "Child", base, {{"a", first_ptr}, {"b", first_ptr}});
     });
-    rejects([&] {
-        record_ordered_object(grammar, "Child", CSecond::staticClassInfo(), alternatives);
-    });
-    rejects([&] {
-        record_ordered_object(COrderedLineGrammar{}, "Child", base, alternatives, true);
-    });
+    rejects(
+        [&] { record_ordered_object(grammar, "Child", CSecond::staticClassInfo(), alternatives); });
+    rejects(
+        [&] { record_ordered_object(COrderedLineGrammar{}, "Child", base, alternatives, true); });
     auto incomplete =
         memory::make_shared<CReflectedRecordLayout>(CFirst::staticClassInfo(), context);
     rejects([&] { record_ordered_object(grammar, "Child", base, {{"a", incomplete}}); });

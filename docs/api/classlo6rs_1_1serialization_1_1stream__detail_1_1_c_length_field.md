@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:116`](../../include/lo6rs/stream/fields.hpp#L116)
+Source: [`include/lo6rs/stream/fields.hpp:117`](../../include/lo6rs/stream/fields.hpp#L117)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/fields.hpp:116`](../../include/lo6rs/stream/field
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1ad16fe15edf00e98aec701d80477a28d0"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a12ef13d7287238fb09d5f09d800ca702"></a>
 
 ### CLengthField
 
 ```cpp
-lo6rs::serialization::stream_detail::CLengthField::CLengthField(std::shared_ptr< const CStreamIndexCodec > length_ptr)
+lo6rs::serialization::stream_detail::CLengthField::CLengthField(std::shared_ptr< const CStreamIndexCodec > length_ptr, bool inclusive=false)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:126`](../../include/lo6rs/stream/fields.hpp#L126)
+Source: [`include/lo6rs/stream/fields.hpp:137`](../../include/lo6rs/stream/fields.hpp#L137)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a04dd52a70a06294e79089bf882c9a6c9"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/fields.hpp:126`](../../include/lo6rs/stream/field
 CStreamBoundary lo6rs::serialization::stream_detail::CLengthField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:132`](../../include/lo6rs/stream/fields.hpp#L132)
+Source: [`include/lo6rs/stream/fields.hpp:150`](../../include/lo6rs/stream/fields.hpp#L150)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a3e6651c5dc87b058d638c33410db8ca3"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:132`](../../include/lo6rs/stream/field
 StreamRepresentation lo6rs::serialization::stream_detail::CLengthField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:135`](../../include/lo6rs/stream/fields.hpp#L135)
+Source: [`include/lo6rs/stream/fields.hpp:153`](../../include/lo6rs/stream/fields.hpp#L153)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a5bcc530e37982131e55901275553dfbd"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/fields.hpp:135`](../../include/lo6rs/stream/field
 StreamFieldSkipping lo6rs::serialization::stream_detail::CLengthField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:138`](../../include/lo6rs/stream/fields.hpp#L138)
+Source: [`include/lo6rs/stream/fields.hpp:156`](../../include/lo6rs/stream/fields.hpp#L156)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a3b30584f58eaf95e79f400f4e579716f"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/stream/fields.hpp:138`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CLengthField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:141`](../../include/lo6rs/stream/fields.hpp#L141)
+Source: [`include/lo6rs/stream/fields.hpp:159`](../../include/lo6rs/stream/fields.hpp#L159)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1aada82bda7b2ef121015b40d1bd959e32"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/stream/fields.hpp:141`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CLengthField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:147`](../../include/lo6rs/stream/fields.hpp#L147)
+Source: [`include/lo6rs/stream/fields.hpp:178`](../../include/lo6rs/stream/fields.hpp#L178)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_field_1a4ca73d69637b1b8af1f7437d342554bb"></a>
 
@@ -83,4 +83,4 @@ Source: [`include/lo6rs/stream/fields.hpp:147`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CLengthField::skip(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:151`](../../include/lo6rs/stream/fields.hpp#L151)
+Source: [`include/lo6rs/stream/fields.hpp:182`](../../include/lo6rs/stream/fields.hpp#L182)

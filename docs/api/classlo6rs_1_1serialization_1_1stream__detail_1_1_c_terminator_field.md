@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:195`](../../include/lo6rs/stream/fields.hpp#L195)
+Source: [`include/lo6rs/stream/fields.hpp:226`](../../include/lo6rs/stream/fields.hpp#L226)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/fields.hpp:195`](../../include/lo6rs/stream/field
 lo6rs::serialization::stream_detail::CTerminatorField::CTerminatorField(const CFieldDelimiterOptions &options, bool legacy=false)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:241`](../../include/lo6rs/stream/fields.hpp#L241)
+Source: [`include/lo6rs/stream/fields.hpp:272`](../../include/lo6rs/stream/fields.hpp#L272)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1af122eddf8daee1e2ce1c35073b5fd075"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/fields.hpp:241`](../../include/lo6rs/stream/field
 lo6rs::serialization::stream_detail::CTerminatorField::CTerminatorField(char end, std::optional< char > escape)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:261`](../../include/lo6rs/stream/fields.hpp#L261)
+Source: [`include/lo6rs/stream/fields.hpp:292`](../../include/lo6rs/stream/fields.hpp#L292)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1ac4ed9250ef12af31dbfa660ef33e1062"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:261`](../../include/lo6rs/stream/field
 StreamRepresentation lo6rs::serialization::stream_detail::CTerminatorField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:263`](../../include/lo6rs/stream/fields.hpp#L263)
+Source: [`include/lo6rs/stream/fields.hpp:294`](../../include/lo6rs/stream/fields.hpp#L294)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1a217be43bf9b49aef5a6d99f4faf00753"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/fields.hpp:263`](../../include/lo6rs/stream/field
 CStreamBoundary lo6rs::serialization::stream_detail::CTerminatorField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:266`](../../include/lo6rs/stream/fields.hpp#L266)
+Source: [`include/lo6rs/stream/fields.hpp:297`](../../include/lo6rs/stream/fields.hpp#L297)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1a13a35e2d66ad9ac363b4968a458f56f2"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/stream/fields.hpp:266`](../../include/lo6rs/stream/field
 StreamFieldSkipping lo6rs::serialization::stream_detail::CTerminatorField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:269`](../../include/lo6rs/stream/fields.hpp#L269)
+Source: [`include/lo6rs/stream/fields.hpp:300`](../../include/lo6rs/stream/fields.hpp#L300)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1ac714e7050f0ab3591f266d0b4149a62e"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/stream/fields.hpp:269`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CTerminatorField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:272`](../../include/lo6rs/stream/fields.hpp#L272)
+Source: [`include/lo6rs/stream/fields.hpp:303`](../../include/lo6rs/stream/fields.hpp#L303)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1a75691423793a7c00a79ad4debc3a7cfc"></a>
 
@@ -83,7 +83,7 @@ Source: [`include/lo6rs/stream/fields.hpp:272`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CTerminatorField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:289`](../../include/lo6rs/stream/fields.hpp#L289)
+Source: [`include/lo6rs/stream/fields.hpp:320`](../../include/lo6rs/stream/fields.hpp#L320)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminator_field_1aafcf4c2088c6d252438d3edb9bdf7d48"></a>
 
@@ -93,4 +93,4 @@ Source: [`include/lo6rs/stream/fields.hpp:289`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::CTerminatorField::skip(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:298`](../../include/lo6rs/stream/fields.hpp#L298)
+Source: [`include/lo6rs/stream/fields.hpp:329`](../../include/lo6rs/stream/fields.hpp#L329)

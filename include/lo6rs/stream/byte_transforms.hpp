@@ -53,8 +53,8 @@ class CByteTransformPipeline {
             bounded.m_maxGraphBytes = limit(forward ? stage + 1 : stage, c);
             auto next = stream_detail::stage_payload(bounded, [&](std::ostream& out) {
                 const auto& transform = *m_stages[stage].m_pTransform;
-                const auto consumed = forward ? transform.encode(current, out)
-                                              : transform.decode(current, out);
+                const auto consumed =
+                    forward ? transform.encode(current, out) : transform.decode(current, out);
                 if (consumed != current.size())
                     throw CError("transform did not consume complete input");
             });
@@ -71,7 +71,9 @@ public:
             if (!stage.m_pTransform)
                 throw CError("missing byte transform");
     }
-    std::size_t decodedLimit() const noexcept { return m_maxDecodedBytes; }
+    std::size_t decodedLimit() const noexcept {
+        return m_maxDecodedBytes;
+    }
     std::size_t encodedLimit() const noexcept {
         return m_stages.empty() ? m_maxDecodedBytes : m_stages.back().m_maxEncodedBytes;
     }
@@ -106,8 +108,7 @@ class CModularByteDelta final : public CByteTransform {
     }
 
 public:
-    explicit CModularByteDelta(memory::Vector<std::size_t> resets)
-        : m_resets(std::move(resets)) {
+    explicit CModularByteDelta(memory::Vector<std::size_t> resets) : m_resets(std::move(resets)) {
         std::size_t previous = 0;
         for (auto reset : m_resets) {
             if (reset <= previous)
@@ -131,8 +132,7 @@ class CTransformedField final : public CStreamFieldCodec {
         std::string bytes;
         const auto maximum = std::min(c.m_maxGraphBytes, m_pipeline.encodedLimit());
         read_framed_value(*m_pFrame, in, c, [&](std::istream& payload) {
-            for (auto ch = payload.rdbuf()->sbumpc(); ch != EOF;
-                 ch = payload.rdbuf()->sbumpc()) {
+            for (auto ch = payload.rdbuf()->sbumpc(); ch != EOF; ch = payload.rdbuf()->sbumpc()) {
                 if (bytes.size() == maximum)
                     throw CError("transformed field encoded byte limit exceeded");
                 bytes.push_back(static_cast<char>(ch));
@@ -201,6 +201,6 @@ inline std::shared_ptr<const CStreamFieldCodec>
 transformed_field(CByteTransformPipeline pipeline,
                   std::shared_ptr<const CStreamFieldCodec> frame_ptr) {
     return std::make_shared<stream_detail::CTransformedField>(std::move(pipeline),
-                                                            std::move(frame_ptr));
+                                                              std::move(frame_ptr));
 }
 } // namespace lo6rs::serialization

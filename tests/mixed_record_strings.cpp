@@ -29,19 +29,18 @@ enum class Choice : std::uint8_t { FIRST = 1, SECOND = 2 };
 // Use the existing public value extension point for a wider physical enum.
 auto choiceCodec() {
     const auto wire = record_integer<std::uint16_t>(little_endian_integer());
-    return CStreamRecordValue<Choice>{
-        [wire](auto& in, Choice& value, const auto& c) {
-            std::uint16_t bits{};
-            wire.read(in, bits, c);
-            if (bits != 1 && bits != 2)
-                throw CError("unknown choice");
-            value = static_cast<Choice>(bits);
-        },
-        [wire](auto& out, const Choice& value, const auto& c) {
-            if (value != Choice::FIRST && value != Choice::SECOND)
-                throw CError("unknown choice");
-            wire.write(out, static_cast<std::uint16_t>(value), c);
-        }};
+    return CStreamRecordValue<Choice>{[wire](auto& in, Choice& value, const auto& c) {
+                                          std::uint16_t bits{};
+                                          wire.read(in, bits, c);
+                                          if (bits != 1 && bits != 2)
+                                              throw CError("unknown choice");
+                                          value = static_cast<Choice>(bits);
+                                      },
+                                      [wire](auto& out, const Choice& value, const auto& c) {
+                                          if (value != Choice::FIRST && value != Choice::SECOND)
+                                              throw CError("unknown choice");
+                                          wire.write(out, static_cast<std::uint16_t>(value), c);
+                                      }};
 }
 struct CRecord {
     std::string m_plain;
@@ -68,8 +67,8 @@ auto layout() {
 void mixedRecord() {
     const auto codec = layout();
     const CRecord record{"abc", 0x7e, "abc", true, Choice::SECOND, ""};
-    const unsigned char bytes[] = {0, 'A', 0, 'B', 3, 0, 0, 0, 'a', 'b', 'c', 0x7e,
-                                   3, 0, 0, 0, 'a', 'b', 'c', 0, 0xff, 2, 0, 0};
+    const unsigned char bytes[] = {0, 'A', 0, 'B', 3,   0,   0,   0, 'a',  'b', 'c', 0x7e,
+                                   3, 0,   0, 0,   'a', 'b', 'c', 0, 0xff, 2,   0,   0};
     const std::string golden(reinterpret_cast<const char*>(bytes), sizeof(bytes));
     check(codec.encode(record) == golden, "mixed string golden bytes");
     check(codec.decode(golden) == record, "mixed record decode");
@@ -105,8 +104,8 @@ void mixedRecord() {
 void directCodec() {
     CContext c;
     const auto codec_ptr = length_prefixed_terminated_string(little_endian_index32());
-    const auto allow_ptr = length_prefixed_terminated_string(little_endian_index32(),
-                                                              EmbeddedNulPolicy::ALLOW);
+    const auto allow_ptr =
+        length_prefixed_terminated_string(little_endian_index32(), EmbeddedNulPolicy::ALLOW);
     const std::string multibyte("\xc3\xa9", 2);
     const std::string expected("\x02\0\0\0\xc3\xa9\0", 7);
     c.m_maxString = 2;
@@ -148,7 +147,7 @@ void directCodec() {
     rejects([] { (void)length_prefixed_terminated_string({}); });
     rejects([] {
         (void)length_prefixed_terminated_string(little_endian_index32(),
-                                                 static_cast<EmbeddedNulPolicy>(99));
+                                                static_cast<EmbeddedNulPolicy>(99));
     });
     const auto var_ptr = length_prefixed_terminated_string(varuint_index());
     c.m_maxString = 0;
@@ -157,7 +156,8 @@ void directCodec() {
     var_ptr->write(empty, "", c, {});
     std::istringstream empty_input(empty.str() + "!");
     check(empty.str() == std::string(2, '\0') && var_ptr->read(empty_input, c, {}).empty() &&
-              empty_input.get() == '!', "zero-length string still requires terminator");
+              empty_input.get() == '!',
+          "zero-length string still requires terminator");
 }
 } // namespace
 int main() {

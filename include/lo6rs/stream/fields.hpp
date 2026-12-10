@@ -120,9 +120,8 @@ class CLengthField final : public CStreamFieldCodec {
     std::size_t size(std::istream& in, const CContext& c) const {
         std::size_t n = 0;
         if (m_prefixBytes) {
-            read_payload(in, m_prefixBytes, [&](std::istream& prefix) {
-                n = m_pLength->read(prefix);
-            });
+            read_payload(in, m_prefixBytes,
+                         [&](std::istream& prefix) { n = m_pLength->read(prefix); });
             if (n < m_prefixBytes)
                 throw CError("inclusive stream length smaller than its prefix");
             n -= m_prefixBytes;

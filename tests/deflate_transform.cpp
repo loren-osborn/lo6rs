@@ -49,10 +49,9 @@ void exercise() {
     context.m_maxGraphBytes = 32768;
     // Python zlib.compressobj(level=9,wbits=-15/15/31), independent fixtures.
     const std::string source = "123456789";
-    const std::array fixtures{
-        hex("33343236313533b7b00400"),
-        hex("78da33343236313533b7b00400091e01de"),
-        hex("1f8b080000000000020333343236313533b7b004002639f4cb09000000")};
+    const std::array fixtures{hex("33343236313533b7b00400"),
+                              hex("78da33343236313533b7b00400091e01de"),
+                              hex("1f8b080000000000020333343236313533b7b004002639f4cb09000000")};
     const std::array wrappers{DeflateWrapper::RAW, DeflateWrapper::ZLIB, DeflateWrapper::GZIP};
     const std::array windows{-15, 15, 31};
     for (std::size_t i = 0; i < wrappers.size(); ++i) {
@@ -87,8 +86,8 @@ void exercise() {
         }
     }
     rejects([] { (void)deflate_transform(DeflateWrapper::RAW, 10); });
-    const CByteTransformPipeline chain(128, {{modular_byte_delta(), 128},
-                                             {deflate_transform(DeflateWrapper::ZLIB, 9), 256}});
+    const CByteTransformPipeline chain(
+        128, {{modular_byte_delta(), 128}, {deflate_transform(DeflateWrapper::ZLIB, 9), 256}});
     const auto frame = transformed_field(chain, base64_field(length_framed_field(varuint_index())));
     std::ostringstream out;
     frame->write(out, context, [&](auto& stream) { stream << source; });
@@ -101,8 +100,10 @@ void exercise() {
     check(decoded == source && in.get() == 'T', "delta/DEFLATE/Base64/length chain");
     const auto element = record_integer<std::uint8_t>(little_endian_integer());
     CStreamRecordLayout<CPacket> layout;
-    layout.value("samples", &CPacket::m_samples,
-                 record_framed(record_extent_sequence<std::vector<std::uint8_t>>(9, element), frame, 9))
+    layout
+        .value(
+            "samples", &CPacket::m_samples,
+            record_framed(record_extent_sequence<std::vector<std::uint8_t>>(9, element), frame, 9))
         .integer("tail", &CPacket::m_tail, little_endian_integer());
     const CPacket packet{{'1', '2', '3', '4', '5', '6', '7', '8', '9'}, 42};
     const auto wire = layout.encode(packet, context);

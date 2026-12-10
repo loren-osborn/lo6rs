@@ -16,6 +16,7 @@ String representation codecs and dictionary-backed string bindings.
 - Class: [`lo6rs::serialization::stream_detail::CQuotedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string.md)
+- Class: [`lo6rs::serialization::stream_detail::CLengthTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CPooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CHexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

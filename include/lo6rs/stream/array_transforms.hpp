@@ -70,8 +70,9 @@ public:
             const auto channel = m_shape.m_planeOrder.empty() ? plane : m_shape.m_planeOrder[plane];
             for (std::size_t row = 0; row < m_shape.m_rows; ++row)
                 for (std::size_t col = 0; col < m_shape.m_columns; ++col)
-                    emit(out, bytes, row * m_stride +
-                                        (col * m_shape.m_channels + channel) * m_shape.m_elementBytes,
+                    emit(out, bytes,
+                         row * m_stride +
+                             (col * m_shape.m_channels + channel) * m_shape.m_elementBytes,
                          m_shape.m_elementBytes);
         }
         for (std::size_t row = 0; row < m_shape.m_rows; ++row)
@@ -86,8 +87,9 @@ public:
             for (std::size_t col = 0; col < m_shape.m_columns; ++col)
                 for (std::size_t channel = 0; channel < m_shape.m_channels; ++channel) {
                     const auto plane = m_inverseOrder.empty() ? channel : m_inverseOrder[channel];
-                    emit(out, bytes, plane * m_planeBytes +
-                                        (row * m_shape.m_columns + col) * m_shape.m_elementBytes,
+                    emit(out, bytes,
+                         plane * m_planeBytes +
+                             (row * m_shape.m_columns + col) * m_shape.m_elementBytes,
                          m_shape.m_elementBytes);
                 }
             emit(out, bytes, m_sampleBytes + row * (m_stride - m_denseRow), m_stride - m_denseRow);
