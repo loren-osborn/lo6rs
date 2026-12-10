@@ -56,6 +56,16 @@ that surface; implementation details may remain flexible behind it.
 
 ## Current stabilization priorities
 
+The independent consumer-format workstream has exposed concrete usability and
+composition requirements. Initial generic implementations now cover unity
+registration, multi-input typed dependencies, semantic header dependencies,
+split fixed arrays and record-value framing. Continue the
+[consumer extension worklist](development/consumer-format-feedback.md) alongside
+contextual qualification and supplementary preservation. External consumer
+acceptance must exercise the actual historical format through these public
+mechanisms; synthetic tests do not establish named-format compatibility.
+No release gate has been removed.
+
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and
 contradictory Text layout inventories. These are focused local checks, not

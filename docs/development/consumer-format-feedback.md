@@ -1,0 +1,73 @@
+# Independent consumer format feedback and extension worklist
+
+The release acceptance objective is to express historical formats as prepared
+LO6RS plans, not merely construct native objects using bespoke parsers and
+serialize them with LO6RS defaults. Treat concrete consumer blockers as
+engineering evidence. Core definitions must remain application-neutral; no
+specific external game, class, archive, image format or compression library is
+required by the public library.
+
+## Initial qualified changes
+
+| Need | Reusable mechanism | Evidence |
+|---|---|---|
+| Same source lines in a unity translation unit | `__COUNTER__` for public registration, link anchor, custom unknown factory identifiers; supported GCC, Clang and MSVC preprocessors | `tests/unity_registration.cpp` includes two same-line fragments and checks class identity, property registration and unknown factories |
+| Physical field depends on multiple preceding values | `valueFrom(..., std::tuple{keys...}, factory)`, using typed per-operation locals | `tests/stream_record_layout.cpp`, `tests/reflected_record_layout.cpp` |
+| Earlier semantic field is also an extent/discriminator | `valueAsLocal()` binds and encodes once, captures the value for later steps | Native and reflected dependency regressions |
+| Interleaved arrays and length tables | `record_array<N>`, `arrayElement<T,N>`, `arrayElementFrom<T,N>`; enforce complete, nonoverlapping storage coverage; publish the whole property once | `tests/reflected_array_layout.cpp` |
+| Nested independent physical payload | `record_framed(inner, frame, decoded_max)` reuses the existing `CStreamFieldCodec` contract | Bounded transformed-value regression in the stream record suite |
+
+The new APIs are opt-in and preserve existing default formats. Prepared
+instance-dependent layouts and arbitrary frame callbacks do not automatically
+supply exact dictionary schema evidence. The initial split binding is limited
+to fixed native value arrays; ownership-bearing arrays remain unsupported.
+
+## Next work and acceptance
+
+1. **Contextual structural plans:** use the same effective field resolver as
+   named serializers and contextual editors. Prepare a plan against an explicit
+   effective class description, not all native storage. Bind applicable direct
+   fields, reject missing/duplicate applicable fields and preserve omitted
+   native state; qualify inherited and mapped fields, then synthetic/translated
+   mappings with explicit transactional state. Pin the selected shim throughout
+   execution. An incompatible selected description rejects rather than invoking
+   the native plan. Application-only transitions and already-authorized policy
+   apply. The current standalone reflected layout rejects selected shims; do
+   not remove the guard merely to enable a reader.
+2. **Schema selection and dependent polymorphism:** use independent approved
+   schema providers and application-selected contexts for ordered inherited
+   class definitions. Distinguish a selector/hash from the schema itself;
+   validate evidence before using it. Bound polymorphic/nullable definitions
+   and references using existing reconstruction and identity machinery. No
+   guessing boundaries of unknown unframed bodies. Add tests with two different
+   layouts of one native class, renamed/reordered fields and omitted state.
+3. **Ordered named grammars:** build an independent line-oriented lexical
+   component (configurable line endings, first-delimiter handling, block
+   markers, indentation rules) feeding ordered named-field traversal. Preserve
+   duplicates as distinct occurrences rather than collapsing into a map;
+   distinguish explicit null, empty and absent values. Select occurrence rules
+   and class definitions through the application. Preserve opaque text and
+   exact spelling/terminators only when provenance permits; reject unframed
+   unknown boundaries. Test alternate syntax and independent synthetic formats,
+   not an embedded copy of a consumer reader.
+4. **Transforms and preservation:** reuse existing payload framing and typed
+   value composition. A compression implementation belongs in a consumer or
+   optional adapter. Qualify compressed and decoded budgets, truncation,
+   trailing input, partial transform failure, independently bounded streams,
+   and whole-value publication. Provide separate retained original evidence
+   and explicit regeneration/invalidation policy for edited semantic data;
+   byte-exact unchanged replay is stronger than lossless recompression.
+   Preserve coupled payloads with a common layout/dependency contract rather
+   than specialized image storage. Integrate with supplementary carrier work;
+   do not conflate auxiliary original bytes with semantic properties.
+5. **Portable plans and independent acceptance:** introduce declarative typed
+   references to earlier fields/locals, checked expression nodes and approved
+   transform registries only after the executable contracts are stable. Use
+   neutral independently compiled read/edit/write examples. Consumer must
+   validate against authentic files and independent reference readers, not
+   simply round-trip through a private copy of the LO6RS grammar.
+
+Keep the existing standalone supplementary carrier roadmap active; this
+worklist complements, rather than replaces, the 0.1.0 release plan. No new
+release deferrals are implied. Continue TDD, frozen historical fixtures,
+strict compiler warnings, and exact-candidate qualification.

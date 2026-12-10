@@ -46,6 +46,49 @@ LO6RS_PROPERTY_CONSTRAINT(m_payloads, [](const CChannels::Channels& values) {
 });
 LO6RS_END_CLASS()
 
+struct CArrayOnly : CObject {
+    std::array<std::uint8_t, 3> m_values{};
+    LO6RS_DECLARE_CLASS(CArrayOnly, CObject);
+};
+LO6RS_BEGIN_CLASS(CArrayOnly, "Array only")
+LO6RS_PROPERTY(m_values, "Values", array_type<std::uint8_t, 3>(integer_type<std::uint8_t>()));
+LO6RS_END_CLASS()
+
+void testArrayLimitAndEvidence() {
+    const auto scalar = record_scalar<std::uint8_t, CBinary>();
+    CReflectedRecordLayout split(CArrayOnly::staticClassInfo());
+    split.arrayElement<std::uint8_t, 3>("m_values", 2, scalar)
+        .arrayElement<std::uint8_t, 3>("m_values", 0, scalar)
+        .arrayElement<std::uint8_t, 3>("m_values", 1, scalar);
+    CReflectedRecordLayout other(CArrayOnly::staticClassInfo());
+    other.arrayElement<std::uint8_t, 3>("m_values", 0, scalar)
+        .arrayElement<std::uint8_t, 3>("m_values", 1, scalar)
+        .arrayElement<std::uint8_t, 3>("m_values", 2, scalar);
+    CReflectedRecordLayout whole(CArrayOnly::staticClassInfo());
+    whole.value("m_values", record_array<3>(scalar));
+    check(split.binaryDescription() && other.binaryDescription() && whole.binaryDescription());
+    check(split.binaryDescription() != other.binaryDescription());
+    CArrayOnly source, target;
+    source.m_values = {1, 2, 3};
+    target.m_values = {4, 5, 6};
+    const std::string golden("\x03\x01\x02", 3);
+    check(split.encodeObject(source) == golden);
+    check(whole.encodeObject(source) == std::string("\x01\x02\x03", 3));
+    CContext context;
+    context.m_maxCollection = 2; // Only one property, but three array elements.
+    for (const auto* plan_ptr : {&split, &whole}) {
+        rejects([&] { (void)plan_ptr->encodeObject(source, context); });
+        std::istringstream input(golden);
+        rejects([&] { plan_ptr->readObject(input, golden.size(), target, context); });
+        check(target.m_values == std::array<std::uint8_t, 3>{4, 5, 6});
+    }
+    context.m_maxCollection = 3;
+    check(split.encodeObject(source, context) == golden);
+    std::istringstream input(golden);
+    split.readObject(input, golden.size(), target, context);
+    check(target.m_values == source.m_values);
+}
+
 CReflectedRecordLayout makeLayout() {
     CReflectedRecordLayout layout(CChannels::staticClassInfo());
     const auto codec_ptr = little_endian_integer();
@@ -164,6 +207,7 @@ int main() {
     try {
         testInterleaving();
         testBindings();
+        testArrayLimitAndEvidence();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

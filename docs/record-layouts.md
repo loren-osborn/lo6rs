@@ -174,6 +174,13 @@ it. A `CStreamRecordLocal<T>` is a typed identity for temporary metadata.
 storage; on write it calculates the value from the source record and encodes
 it using the same representation. `valueFrom(name, accessor, key, factory)`
 then binds a field to a representation selected by the earlier local.
+Use `valueFrom(name, accessor, std::tuple{key1, key2}, factory)` when a
+representation depends on multiple values; the factory receives the typed
+locals in tuple order. All keys must already be declared in this layout.
+`valueAsLocal(name, accessor, key, codec)` encodes an ordinary semantic field
+once and copies its read or write value into the same private local storage.
+The reflected counterparts omit the native accessor and use a programmatic
+property name.
 
 For example, a two-byte big-endian length followed by exactly that many raw
 payload bytes needs only a string in the native object. There is no second
@@ -272,6 +279,7 @@ Choose storage according to what must survive reconstruction:
 | Value is part of the semantic record | `value()` / `integer()` / `string()` and related native accessors |
 | Required invariant marker | `constant()` |
 | Length, count or choice that can be recomputed | `local()` followed by `valueFrom()` |
+| Semantic field also needed as a later dependency | `valueAsLocal()` followed by `valueFrom()` |
 | Original representation must be preserved independently | Stored metadata member with validation; general preserved-evidence support is pending |
 
 For example, a discriminator may select a one-byte or two-byte integer. If
@@ -279,13 +287,15 @@ both widths represent the same number, a derived writer can choose the shorter
 one. That is semantic round-trip fidelity, not preservation of the original
 width. Select a retained representation instead when byte equality matters.
 
-This initial interface declares one local dependency per dependent field. It
-does not analyze arbitrary callback captures, perform automatic expression
-inversion, retain original metadata as evidence, or serialize native callbacks.
-If an original physical count must survive editing independently of the value,
-use a stored field and explicit validation instead. Multi-local expressions,
-portable dependency names are future integration work. Reflected bindings use
-the same local mechanism below.
+The single-key overload remains supported. Multiple local dependencies are
+explicit and typed; no arbitrary callback capture analysis, automatic expression
+inversion, original-byte evidence retention, or serialized native callbacks
+are implied. If an original physical count must survive editing independently
+of the value, use a stored field and explicit validation. Portable expression
+and dependency declarations remain future integration work. Reflected bindings
+use the same local mechanism below. Read-side dependency factories must check
+untrusted values and arithmetic before selecting a codec; complete semantic
+validation still runs before publication.
 
 ## Validation and execution contract
 
@@ -466,11 +476,91 @@ retained generic/dynamic properties, selected compatibility field profiles,
 borrowed document traversal services and unsupported ownership-bearing
 properties rather than dropping them silently. Explicit inline object bodies
 and vectors are supported below; object references, resource indices,
-associative containers, fixed arrays and variants are not supported yet. Portable layout declarations,
-general Binary/Wire nested selection remains separate work. Native Text documents can opt into [nested class selection](named-serialization.md#opt-in-nested-text-document-bodies).
+associative containers and variants are not supported yet. Value-only fixed
+arrays support whole and interleaved element bindings as described below.
+Portable layout declarations and broader Binary/Wire nested selection remain
+separate work. Native Text documents can opt into [nested class selection](named-serialization.md#opt-in-nested-text-document-bodies).
 A compiled structural plan reports `directOnly()` and rejects unsupported
 configuration, graph/tree/forest or permissive recovery operations before I/O.
 
+
+## Fixed-array elements and transforming frames
+
+A single native property need not occupy a single consecutive extent. For a
+value-only `std::array<T, N>` with an exact `array_type<T, N>` semantic
+shape, use `value(name, record_array<N>(element))` for an unprefixed
+consecutive array, or `arrayElement<T, N>(name, index, element)` for each
+individual element in physical order. `arrayElementFrom<T, N>(name, index,
+std::tuple{keys...}, factory)` uses earlier typed locals to select the element
+codec. The resulting complete property is validated and assigned once, not
+edited element-by-element in the published object. Whole-property and split
+bindings cannot overlap. Missing or repeated indices, incompatible storage,
+invalid indices, and collection/byte limits reject. Prepared plans retain their
+own binding inventory. An element type with ownership/reference semantics is
+not made eligible by wrapping it in an array.
+
+For example, a reflected class has `std::uint16_t m_rows` and two
+`std::array<std::string, 3>` properties `m_payloads` and `m_indices`.
+The following declaration emits a row count, three lengths, then alternating
+payloads and indices. Empty payloads have empty indices; otherwise the index
+byte count is the row count. No temporary native record or game-specific
+codec is necessary. `CChannels` registers the fields using ordinary public
+reflection macros and `array_type<std::string, 3>(string_type())`.
+
+```cpp
+CReflectedRecordLayout layout(CChannels::staticClassInfo());
+auto integer_ptr = little_endian_integer();
+CStreamRecordLocal<std::uint16_t> rows;
+std::array<CStreamRecordLocal<std::uint8_t>, 3> lengths;
+layout.valueAsLocal("m_rows", rows, record_integer<std::uint16_t>(integer_ptr));
+for (std::size_t i = 0; i < lengths.size(); ++i) {
+    layout.local("length-" + std::to_string(i), lengths[i],
+                 record_integer<std::uint8_t>(integer_ptr),
+                 [i](const CReflectedRecordLayout::CValues& values) -> std::uint8_t {
+                     const auto size = values.get<std::array<std::string, 3>>("m_payloads")[i].size();
+                     if (size > 8)
+                         throw CError("payload length exceeds format limit");
+                     return static_cast<std::uint8_t>(size);
+                 });
+}
+for (std::size_t i = 0; i < lengths.size(); ++i) {
+    layout.arrayElementFrom<std::string, 3>(
+        "m_payloads", i, std::tuple{lengths[i]},
+        [](const std::uint8_t& length) { return record_bytes<>(length); });
+    layout.arrayElementFrom<std::string, 3>(
+        "m_indices", i, std::tuple{lengths[i], rows},
+        [](const std::uint8_t& length, const std::uint16_t& row_count) {
+            if (length > 8 || row_count < 1 || row_count > 8)
+                throw CError("invalid dependent extent");
+            return record_bytes<>(length ? std::size_t(row_count) : 0);
+        });
+}
+auto plan_ptr = layout.prepare();
+```
+
+The complete executable regression is
+[`tests/reflected_array_layout.cpp`](../tests/reflected_array_layout.cpp),
+including byte-exact expectations, invalid bindings, invalid values, failure
+atomicity and managed setters. No additional field names or counts are inserted
+by the structural machinery. Stable fixed-array and element descriptions include
+physical order; instance-dependent factories do not yet provide an automatic
+stable Binary schema description.
+
+`record_framed(inner, frame_ptr, maximum_decoded_bytes)` composes any typed
+record value with an existing independently bounded `CStreamFieldCodec`.
+For example, `record_framed(record_array<2>(word),
+base64_field(quoted_field()), 4)` wraps two 16-bit words in a quoted Base64
+payload. The outer record retains its physical byte budget; the decoded
+payload is separately bounded by the explicit maximum and the context limit,
+and must be consumed in full. A frame must support independent skipping and
+honor the existing exactly-once continuation and staging-budget contracts.
+No new framing grammar or compression dependency is implicit. Consumer-defined
+transforming frames may use this same adapter, subject to their own decoded
+allocation limits. Re-encoding is not a promise of preserving an original
+compressed extent. Retained original representations, codec-specific
+fidelity, contextual structural layouts, and portable transform descriptions
+remain separate work. The adapter conservatively reports no automatic stable
+Binary schema evidence for arbitrary frame callbacks.
 
 ## Object metadata preservation
 

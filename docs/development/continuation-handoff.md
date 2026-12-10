@@ -8,7 +8,39 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
-## Active checkpoint: standalone supplementary metadata carrier
+## Active checkpoint: consumer-driven physical record composition
+
+Starting from `ac1688bd`, the independent consumer extension workstream now
+covers unity-safe registrars (`3c586e1f`), multiple typed local dependencies
+(`8019cfc0`), complete and split fixed-array bindings (`f5343562`), semantic
+fields as locals (`0290721e`), and typed value framing (`6125c27f`). See
+[consumer extension worklist](consumer-format-feedback.md) and the
+[record layout guide](../record-layouts.md). All mechanisms remain generic;
+no consumer-specific data, classes or compression dependencies were added.
+Fixed-array bindings require complete nonoverlapping coverage and preserve
+whole-property validation. Only codecs declaring stable physical evidence
+contribute exact descriptions. The arbitrary callback and frame adapters do
+not automatically establish dictionary evidence.
+
+Qualification: final strict Clang 17 Debug selected CTest 10/10 (0.70 s);
+strict GCC 14.2 focused CTest 3/3 (0.02 s). Synthetic tests cover same-line
+registration, multi-local dependencies, interleaving, semantic header reuse,
+array collection limits, stable layout evidence and independently bounded
+Base64 payload composition. All 63 frozen historical fixture hashes remain
+unchanged; Python CI tooling 82 passed, 2 skipped, 29 subtests. No fresh
+full ALife or downstream consumer build, actual compression-codec tests,
+MSVC/unity qualification, pinned formatter/API generation, full CI,
+sanitation or installed-consumer qualification is claimed.
+
+Next: qualify structural layout binding against exclusive effective class
+profiles with preserved omitted state, approved schema providers and ordered
+named grammars. Resume supplementary direct-document integration from the
+checkpoint below; coordinate retained original physical evidence with that
+work rather than introduce game-specific storage. Keep all existing release
+gates. Independent consumer acceptance requires authentic-format comparisons
+and edits through the public APIs, not merely synthetic round trips.
+
+## Previous checkpoint: standalone supplementary metadata carrier
 
 Starting from `2d7ca68d` (descendant of the owner's `c1757c7b` format/API
 reference revision), `1bd9c176` implements the first explicit standalone

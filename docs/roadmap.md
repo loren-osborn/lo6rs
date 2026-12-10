@@ -186,6 +186,20 @@ asset-specific interpretation; LO6RS owns the generic mechanisms. No claim of
 a complete historical format implementation is made. Existing phase 4 coverage
 machinery stays deferred.
 
+### Consumer-driven format composition follow-up
+
+Prioritize external proof-of-concept failures as evidence of missing reusable
+contracts, not as reasons to special-case consumer classes. See the
+[consumer extension worklist](development/consumer-format-feedback.md).
+The initial implementation covers unity-safe public reflection macros,
+multiple typed dependencies, semantic header fields as dependencies,
+physically interleaved reflected fixed arrays and reusable transforming
+frames. Follow-up qualification must exercise effective contextual field
+resolution in structural layouts, explicit schema selection, ordered
+repeated-field grammar and independent original/decoded representation
+preservation. Do not switch shims automatically, invent unsupported schema
+knowledge or make compression/game-specific semantics core dependencies.
+
 ### Owner-approved class representation and value-class migration (2026-12-08)
 
 Class representation is separate from semantic class identity. An application
@@ -200,7 +214,7 @@ as permanent requirements. Continue in small independently green increments:
 | Increment | Exit criterion |
 |---|---|
 | A. Direct class policy and reflected structural values (initial implemented) | Native and runtime scalar layouts use the same descriptor checks; application policy takes precedence, can explicitly select ordinary mode, and supports independent registries and rollback. |
-| B. Compound reflected bindings (initial value-only implementation) | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. Explicit inline CObject bodies have initial support in C; fixed arrays, variants and associative storage remain unimplemented. |
+| B. Compound reflected bindings (initial value-only implementation) | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. Explicit inline CObject bodies have initial support in C. Consumer feedback now has initial value-only fixed-array whole and interleaved element bindings, multi-local/semantic-header dependencies and independently bounded typed framing. Variants, associative storage, portable dependency expressions and contextual structural layouts remain open. |
 | C. Nested class representation (native Text and bounded Binary/Wire traversal integration) | Known exact native inline bodies and vectors can use a prepared structural selection, shared bounded transport and outer publication; strict native Text direct/tree/inline-graph traversal supports automatic selection. Bare positional Binary, byte-oriented Wire and qualified dictionary Binary documents now support opt-in bounded selected embedded bodies in direct objects, trees, forests and ordinary table graphs. Dictionary schema descriptions include selected physical record layouts; selected independently addressable graph definitions, nonstandard graph envelopes, additional record description components, non-native Text profiles and asset/compatibility services remain open. Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
 | D. Geometry and color migration (all five reflected classes available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays (initial frozen historical acceptance passes for all five classes). Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
 | E. Application-owned image/frame (concrete extraction implemented) | Generic `CByteBuffer` lives in its own header. Ordinary reflected frame and structural frame examples demonstrate blobs and cross-property validation. ALife owns the former packed image value and codec in `examples/alife/model/image.hpp`. Explicit descriptor layout evidence retains `image-v1`; the core image headers are removed. Retain historical application codecs and qualify full simulation, installed consumers and release builds. |
