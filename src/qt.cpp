@@ -62,7 +62,7 @@ void CQtBackend::present(CSession& s) {
         QSignalBlocker block(tree_ptr);
         tree_ptr->clear();
         graph_ptr->clear();
-        title_ptr->setText(qtext(s.inspect().classInfo().name().m_human));
+        title_ptr->setText(qtext(s.className().m_human));
         for (auto& f : s.fields()) {
             auto* item_ptr = new QTreeWidgetItem(tree_ptr);
             item_ptr->setText(0, qtext(f.m_name.m_human));

@@ -13,6 +13,8 @@ inline void CSession::commit(const CProperty& p, memory::any next, bool composit
 }
 
 inline void CSession::editValue(const CReflectedPropertyView& p, memory::any next) {
+    if (p.readOnly())
+        throw std::invalid_argument("non-editable property");
     if (p.overridden() && p.presentation() != PropertyPresentation::NORMAL)
         throw std::invalid_argument("non-editable property override");
     if (auto native_ptr = p.nativeProperty())
@@ -40,10 +42,12 @@ inline void CSession::commitDynamicStructure(CDynamicPropertyBag before,
 }
 
 inline const auto& CSession::genericFields() const {
-    return inspect().genericProperties();
+    static const std::remove_cvref_t<decltype(inspect().genericProperties())> empty;
+    return hasSelectedProfile() ? empty : inspect().genericProperties();
 }
 
 inline void CSession::editGenericText(std::string_view key, std::string_view value) {
+    requireNativeExtensionEditing();
     auto& object = selected();
     auto data_ptr = object.genericData();
     if (!data_ptr)
@@ -64,6 +68,7 @@ inline void CSession::editGenericText(std::string_view key, std::string_view val
 }
 
 inline void CSession::editPromoted(std::string_view key, const memory::any& value) {
+    requireNativeExtensionEditing();
     auto& object = selected();
     auto data_ptr = object.genericData();
     if (!data_ptr)
@@ -77,6 +82,7 @@ inline void CSession::editPromoted(std::string_view key, const memory::any& valu
 }
 
 inline void CSession::addGenericText(std::string key, std::string_view value) {
+    requireNativeExtensionEditing();
     auto& object = selected();
     auto before = serialization::generic_snapshot(object);
     auto after = serialization::with_generic_added(object, key, value, m_pReadable, context());
@@ -84,6 +90,7 @@ inline void CSession::addGenericText(std::string key, std::string_view value) {
 }
 
 inline void CSession::eraseGeneric(std::string_view key) {
+    requireNativeExtensionEditing();
     auto before = serialization::generic_snapshot(selected());
     auto after = serialization::with_generic_erased(selected(), key);
     commitGenericStructure(std::move(before), std::move(after));
@@ -91,6 +98,7 @@ inline void CSession::eraseGeneric(std::string_view key) {
 
 inline void CSession::addDynamic(std::string_view key, std::string_view tag,
                                  const memory::any& value) {
+    requireNativeExtensionEditing();
     auto before = selected().dynamicSnapshot();
     auto after = before;
     after.add(key, tag, value);
@@ -98,6 +106,7 @@ inline void CSession::addDynamic(std::string_view key, std::string_view tag,
 }
 
 inline void CSession::renameDynamic(std::string_view key, std::string_view replacement) {
+    requireNativeExtensionEditing();
     auto before = selected().dynamicSnapshot();
     auto after = before;
     after.rename(key, replacement);
@@ -105,6 +114,7 @@ inline void CSession::renameDynamic(std::string_view key, std::string_view repla
 }
 
 inline void CSession::eraseDynamic(std::string_view key) {
+    requireNativeExtensionEditing();
     auto before = selected().dynamicSnapshot();
     auto after = before;
     after.erase(key);
@@ -125,6 +135,8 @@ inline void CSession::edit(std::string_view n, memory::any next) {
 inline void CSession::editText(std::string_view n, std::string_view value) {
     (void)selected();
     auto p = reflected(n);
+    if (p.readOnly())
+        throw std::invalid_argument("non-editable property");
     std::istringstream s{std::string(value)};
     auto next = p.interactionType().readValue(s, p.address(), readableFormat(), context());
     requireEnd(s);
@@ -133,8 +145,8 @@ inline void CSession::editText(std::string_view n, std::string_view value) {
 
 inline void CSession::reset(std::string_view n) {
     auto p = reflected(n);
-    if (p.inferred())
-        throw std::invalid_argument("inferred property has no authoritative default");
+    if (p.inferred() || p.projected())
+        throw std::invalid_argument("property has no authoritative editable default");
     editValue(p, p.type().defaultValue());
 }
 } // namespace lo6rs::editor

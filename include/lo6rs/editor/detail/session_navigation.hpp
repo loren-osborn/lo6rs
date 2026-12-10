@@ -52,9 +52,9 @@ inline std::vector<std::string> CSession::objectNames() const {
 
 inline CObject& CSession::create(std::string_view class_name, std::string id) {
     m_history.requireNoGroup();
-    for (auto cls_ptr : class_registry())
-        if (cls_ptr->name().m_programmatic == class_name)
-            return publishOwned(std::move(id), memory::share(cls_ptr->create()));
+    if (auto cls_ptr = serialization::detail::graph_class(
+            class_name, serialization::format<serialization::CBinary>(), m_compatibilityContext))
+        return publishOwned(std::move(id), memory::share(cls_ptr->create()));
     throw std::out_of_range("unknown class");
 }
 
@@ -117,7 +117,8 @@ inline void CSession::chooseObject(std::string_view n, std::optional<std::string
 }
 
 inline void CSession::selectView(CObjectView view) {
-    (void)view.read();
+    if (!m_compatibilityContext.classVisible(view.read().classInfo()))
+        throw std::invalid_argument("class not visible in editor context");
     if (m_selected.alive())
         m_navigation.push_back(m_selected);
     m_selected = view;

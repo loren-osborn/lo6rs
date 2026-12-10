@@ -8,6 +8,10 @@ namespace lo6rs::editor {
 inline bool CSession::trySpecializedEditor(std::string_view name, CBackend& backend) {
     auto p = reflected(name);
     (void)selected();
+    if (p.readOnly() || p.presentation() != PropertyPresentation::NORMAL)
+        throw std::invalid_argument("non-editable property");
+    if (hasSelectedProfile())
+        return false; // native controls may depend on excluded fields
     if (auto native_ptr = p.nativeProperty()) {
         requireEditable(*native_ptr);
         return m_pEditors && m_pEditors->resolve(*this, backend, *native_ptr);
@@ -20,7 +24,7 @@ inline bool CSession::editInteractively(std::string_view name, CBackend& backend
         return true;
     auto p = reflected(name);
     auto current = text(name);
-    auto input = p.nativeProperty() ? backend.prompt(*p.nativeProperty(), current)
+    auto input = p.nativeProperty() && !p.contextual() ? backend.prompt(*p.nativeProperty(), current)
                                     : backend.promptInferred(p, current);
     if (!input)
         return false;
@@ -46,7 +50,7 @@ inline void CSession::present(CBackend& backend) {
 
 inline std::vector<CField> CSession::fields() const {
     std::vector<CField> v;
-    for (auto& p : reflected_properties(m_selected))
+    for (auto& p : reflected_properties(m_selected, m_compatibilityContext))
         if (p.presentation() != PropertyPresentation::HIDDEN)
             v.push_back({p.name(), &p.interactionType(), p.boxed(), p.presentation(), p.inferred(),
                          p.interactionTypeDescriptor(), p.dynamic()});
@@ -54,11 +58,12 @@ inline std::vector<CField> CSession::fields() const {
 }
 
 inline bool CSession::editable(std::string_view name) const {
-    return !readOnly() && reflected(name).presentation() == PropertyPresentation::NORMAL;
+    const auto p = reflected(name);
+    return !p.readOnly() && p.presentation() == PropertyPresentation::NORMAL;
 }
 
 inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
-    return m_pEditors ? m_pEditors->composites(inspect().classInfo())
+    return m_pEditors && !hasSelectedProfile() ? m_pEditors->composites(inspect().classInfo())
                       : std::vector<CEditorRegistry::CComposite>{};
 }
 

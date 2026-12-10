@@ -18,7 +18,7 @@ void CImGuiBackend::present(CSession& s) {
         m_bOpen = result.m_bKeepOpen;
     };
     if (ImGui::Begin("LO6RS Object Graph", &m_bOpen)) {
-        ImGui::TextUnformatted(s.inspect().classInfo().name().m_human.c_str());
+        ImGui::TextUnformatted(s.className().m_human.c_str());
         std::string next_active;
         for (auto& f : s.fields()) {
             ImGui::PushID(f.m_name.m_programmatic.c_str());

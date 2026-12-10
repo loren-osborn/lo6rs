@@ -40,7 +40,7 @@ public:
     explicit CCommandModel(CSession& s, CBackend* backend_ptr = nullptr)
         : m_session(s), m_pBackend(backend_ptr) {}
     std::vector<std::string> rows() const {
-        std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().m_human)};
+        std::vector<std::string> lines{std::string(m_session.className().m_human)};
         for (auto& f : m_session.fields()) {
             std::string line = std::string(f.m_name.m_programmatic) + " (" +
                                std::string(f.m_name.m_human) + ") = ";

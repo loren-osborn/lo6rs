@@ -17,6 +17,8 @@ inline void CSession::modifyPath(std::string_view name, std::span<const std::siz
 inline std::pair<const CType*, const void*>
 CSession::locatePath(std::string_view name, std::span<const std::size_t> path) const {
     auto p = reflected(name);
+    if (p.projected())
+        throw std::invalid_argument("projected property has no editable native path");
     return internal::locate_value(p.interactionType(), p.address(), path);
 }
 

@@ -21,6 +21,7 @@ if(lo6rs_testing)
     tests/configured_binary/schema.cpp
     tests/configured_binary/validation.cpp)
   lo6rs_test(lo6rs_binary_compatibility_authority_tests tests/binary_compatibility_authority.cpp)
+  lo6rs_test(lo6rs_contextual_editor_tests tests/contextual_editor.cpp)
   lo6rs_test(lo6rs_binary_schema_validation_tests tests/binary_schema_validation.cpp)
   target_sources(lo6rs_binary_schema_validation_tests PRIVATE tests/configured_binary/fixture.cpp)
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests

@@ -32,6 +32,7 @@ class CSession {
     const serialization::CFormat* m_pReadable{};
     memory::any m_applicationContext;
     memory::any m_formatState;
+    serialization::CContext m_compatibilityContext;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
     static const serialization::CFormat*
@@ -39,6 +40,8 @@ class CSession {
     const serialization::CFormat& readableFormat() const;
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::CContext context() const;
+    bool hasSelectedProfile() const;
+    void requireNativeExtensionEditing() const;
     const CProperty& property(std::string_view n) const;
     CReflectedPropertyView reflected(std::string_view name) const;
     void requireEditable(const CProperty& p, bool composite_bool = false) const;
@@ -64,6 +67,20 @@ public:
                       HistoryRetention retention = HistoryRetention::RETAIN)
         : m_history(retention), m_pBackend(backend_ptr), m_pEditors(editors_ptr),
           m_pReadable(selectReadable(readable_ptr)) {}
+    /// Select an immutable contextual class-definition view for this session.
+    /// Only the compatibility selections and owned asset environment are copied;
+    /// editor identity bindings and readable codec state remain session-local.
+    explicit CSession(const serialization::CContext& compatibility,
+                      CBackend* backend_ptr = nullptr, CEditorRegistry* editors_ptr = nullptr,
+                      const serialization::CFormat* readable_ptr = nullptr,
+                      HistoryRetention retention = HistoryRetention::RETAIN)
+        : CSession(backend_ptr, editors_ptr, readable_ptr, retention) {
+        m_compatibilityContext.m_profiles = compatibility.m_profiles;
+        if (compatibility.m_pAssetContext)
+            m_compatibilityContext.m_pAssetContext = compatibility.m_pAssetContext->freeze();
+    }
+    /// Effective class name for contextual presentation, not native type identity.
+    CName className() const;
     /// Edit without retaining successful snapshots, if requested. Failed edits
     /// and transactions retain the same rollback guarantees in either mode.
     explicit CSession(HistoryRetention retention)

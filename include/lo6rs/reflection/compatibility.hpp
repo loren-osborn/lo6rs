@@ -16,6 +16,8 @@ struct CSerializedField {
     std::function<std::function<void()>(std::istream&, CObject&, const serialization::CFormat&,
                                         const serialization::CContext&)>
         m_customStage;
+    // Optional semantic projection for contextual inspection. No codec round trip.
+    std::function<memory::any(const CObject&)> m_inspect{};
     CSerializedField(std::string p, std::string h)
         : m_property(std::move(p)), m_human(std::move(h)) {}
     template <class C, class T, class Get, class Set>
@@ -30,6 +32,9 @@ struct CSerializedField {
             throw std::invalid_argument("null compatibility field type");
         CSerializedField field{"", std::move(human)};
         field.m_pType = type;
+        field.m_inspect = [getter](const CObject& o) -> memory::any {
+            return T(std::invoke(getter, dynamic_cast<const C&>(o)));
+        };
         field.m_customWrite = [type, getter](std::ostream& s, const CObject& o,
                                              const serialization::CFormat& f,
                                              const serialization::CContext& c) {
