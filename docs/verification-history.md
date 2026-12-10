@@ -4,6 +4,20 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Owner-confirmed CI and derived serialization checkpoint (2026-12-10)
+
+The owner reports `684d0a2df764f3164387606e9a30e09aa968de13` green in external
+CI. No individual new job logs or configuration inventory supplied with this
+confirmation. This supersedes the earlier current-green baseline references,
+not the historical results themselves. The subsequent baseline
+`f299f098533c223063403160ec5871ce262cd7ea` includes polymorphic child selection,
+count-free sequences and derived serialization additions. Its saved focused
+verification logs show 6/6 selected Clang CTest entries with zlib enabled and
+3/3 selected core/checksum CTest entries with zlib disabled. Its [handoff](development/derived-serialization-handoff.md)
+records the remaining GCC, sanitizer, fixtures and qualification boundaries.
+The present documentation-only reconciliation does not rerun the software
+matrix. See [current goals and roadmap](development/current-goals-and-roadmap.md).
+
 ## ALife geometry migration and collection replacement (2026-12-09)
 
 Recovered the last delivered `4eda1436` bundle after the interrupted working

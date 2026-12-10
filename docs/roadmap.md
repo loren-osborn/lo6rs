@@ -4,6 +4,13 @@ This is a planning document, not an API guide. The [agreed design specification]
 
 The [shared C++ naming conventions](development/naming-conventions.md) record the source/API refactor and qualification boundary. The serialized data and scripting contracts are unchanged. Complete external CI, pinned formatting and reference generation separately from invocation development.
 
+**Current checkpoint (December 10):** start with the [unified project goals and
+roadmap](development/current-goals-and-roadmap.md), which reconciles both
+consumer worklists with the original release gates and includes the owner
+confirmation that `684d0a2` is externally green. The subsequent derived
+serialization baseline `f299f098` is focused-qualified, not full CI-qualified.
+See the [continuation prompt](development/continuation-prompt.md).
+
 ## Contextual class descriptions — owner clarification (2026-12-09)
 
 The [multi-game editor contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)

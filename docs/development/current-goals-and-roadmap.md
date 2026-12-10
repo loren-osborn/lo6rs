@@ -1,0 +1,188 @@
+# LO6RS project goals and current roadmap — December 10, 2026
+
+**Purpose:** one current entry point for continuation, not a replacement for the
+agreed design or permission to narrow release scope. This document reconciles
+existing owner decisions with the completed bounded-transform increment and the
+owner's latest CI report. The underlying source baseline is
+`f299f098533c223063403160ec5871ce262cd7ea`; the subsequent documentation-only
+checkpoint changes no implementation or wire representation. Determine the
+actual new `main` HEAD using Git rather than assuming it equals this baseline.
+
+## 1. Evidence and authority
+
+- **Last owner-confirmed external CI green:**
+  `684d0a2df764f3164387606e9a30e09aa968de13` (December 10 owner report).
+  It contains the metadata snapshot fix, scoped external schemas and fixed-tag
+  nested/nullable blocks, plus the owner's format/reference regeneration.
+  No new individual job logs or run inventory accompanied this confirmation;
+  do not infer additional configurations or publish unsupported claims.
+- Subsequent implementation commits are `0ba0fc94` (approved polymorphic
+  child definitions and counted sequences), `7472d2f9` (exact-extent/count-free
+  sequences) and `9bf8a193` (bounded transforms and computed framing). They are
+  all ancestors of the recovered `f299f098` baseline. Their recorded focused
+  Clang, GCC, sanitizer, header-probe and historical fixture checks are useful
+  evidence, not a complete external run. The last slice's archived CTest logs
+  show 6/6 selected Clang tests with zlib enabled and 3/3 core/checksum tests
+  with it disabled. The handoff records GCC 4/4, sanitizer 3/3 and 65/65 frozen
+  checksums; this documentation update does not rerun those tests.
+- The normative sources are [agreed design](../design-decisions-2026-11-25.md),
+  [December 6–8 serialization design](../serialization-design-2026-12-07.md),
+  [application authority and exclusive shims](../asset-contexts.md),
+  [owner-approved roadmap](../roadmap.md) and [0.1.0 release plan](../release-plan.md).
+  Later owner clarifications supersede conflicting older descriptions. The
+  [implementation checklist](serialization-roadmap.md), [first consumer
+  worklist](consumer-format-feedback.md), [derived consumer assessment R01–R11](derived-serialization-feedback.md),
+  and [supplementary metadata worklist](supplementary-metadata.md) expand their
+  technical detail. They must not silently create or remove release gates.
+  Consumer recommendations, proposed implementations and historical checkpoints
+  are not new normative owner decisions. R01–R11 in the derived assessment
+  are distinct from earlier review numbering such as native-bridge R04.
+
+## 2. Durable project goals (traceability index)
+
+LO6RS is the **List Oriented Rich Resource Reflection Retention Revision and
+Reconstruction System for C++**. The objective is one extensible, application-
+controlled infrastructure layer for native objects, reflected and runtime class
+definitions, resource retention, serialization, reconstruction and editing.
+The important demonstration is one native class model serving multiple games
+with overlapping but divergent class descriptions, not just successive
+versions of one game. LO6RS is not a game engine or a repository of historical
+Velocity/Zax format knowledge. Maintain the following requirements together;
+none is marked complete merely by being listed here.
+
+| Goal | Contract and source of detail |
+|---|---|
+| Native model and semantic reflection | Ordinary C++20 members and direct access; static registration, single inheritance, semantic CType families, defaults, constraints, arrays, lists, maps, optional/variant, named enums and packed fields, native and contextual metadata; separate interaction and physical bindings. Read-only live descriptor self-reflection; portable trusted runtime declarations. See agreed design §§7, 9, 13–15, [semantic types](../semantic-types.md), [self-reflection](../self-reflection.md), [schema declarations](../schema-definitions.md). |
+| Collections and resources | Separate ordinary value/owning/weak collections from named static/dynamic catalogs. Stable in-run indices and canonical named persistent identity, tombstones and same-name reinstatement, nullable/nonnullable retaining indices, checked shared setters and callbacks, retention independent of load/residency; explicit purge, supported intra-list cycle collection and cross-list dependency DAG. Successful prerequisite loading is not rolled back merely because a dependent fails. See agreed design §§1–5, [catalogs](../catalogs.md), [collections](../collections.md). |
+| Application authority and multi-game shims | The application alone chooses validity permissions, profile and transitions. Already-permitted recovery needs no redundant approval; report outside-policy mismatches and reject if not authorized. Permissiveness is not authorization to replace the selected definition or ignore corruption. A per-class shim exclusively replaces the native class description in its context, across persistence and editing, including inheritance and repeated/nested encounters; no native retry/fallback. Different games need not be ordered by age. Do not mutate ordinary native reflection; preserve omitted state. See [asset contexts](../asset-contexts.md) and [authority clarification](compatibility-authority-2026-12-09.md). |
+| Editing and localization | Backend-neutral property enumeration, five-tier override resolution, constraints, checked transactions, undo/redo, nested/compound navigation, contextual names/order/controls and safe mapped/synthetic edits; display localization separate from persistent/programmatic identity. Optional terminal, Qt, ncurses and Dear ImGui integration where supported. Read-only projection when a safe edit is not established. See agreed design §§6, 10, 14 and [editing](../editor-scripting.md), [localization](../localization.md). |
+| Default persistence and identity | Useful merge-friendly Text, dictionary Binary (string/class information plus object data) and externally described Wire, alongside explicitly selected historical/packed profiles. Paired read/write, direct object, tree/forest (reject unsupported aliases/cycles), graph (shared identities and supported strong/weak/borrowed relationships and cycles), polymorphic factories, named resource mappings, exact boundaries and validation. Preserve frozen default/legacy bytes unless change explicitly agreed; product and format revisions are independent. See agreed design §7 and [serialization](../serialization.md), [configured Binary](../configured-binary.md). |
+| Extensible physical grammar | Compose encoding, framing, length/count units, bit/byte packing/order/alignment, character encoding and escaping, text-friendly or binary-only representations, dictionaries, independent buffers/files/sections, class/field and graph token representations. Keep physical plans fixed for an operation; named serialization modes and per-class selection may bind explicitly scoped nested plans. Prepare typed portable declarations through approved registries, not arbitrary executable input or runtime code generation. Default workflow stays simple; custom consumers can reuse components without editing core. See [serialization design](../serialization-design-2026-12-07.md), [stream formats](../stream-formats.md), [physical profiles](../physical-profile-guide.md), [record layouts](../record-layouts.md). |
+| Unknown/recovered data and knowledge | Distinguish authoritative runtime definitions, inferred classes/properties, typed generic values and raw opaque bytes; require explicit policy and provenance for recovery, promotion and replay. A hash/selector cannot supply missing schema or dictionary data. Identify required versus optional information, scope, availability order, provided/derived/verified/approximated facts, and external high-fidelity sources. Distinguish exact semantic, structural and byte-exact recovery. Unknown unframed boundaries cannot be guessed. See [unknown recovery](../unknown-recovery.md), [fallback values](../fallback-values.md), [serialization design](../serialization-design-2026-12-07.md). |
+| Retention of physical representations and supplementary metadata | Primary format remains independent of opt-in carrier; preserve primary bytes, provenance, typed destination paths, graph-node identity, schema applicability and transactional publication. Retain original physical fragments separately from ordinary semantic properties, with explicit dependency invalidation and regenerate/reject/archive policies. Multi-artifact publication and external data are application controlled. Never promise exact reconstruction from lossy data without adequate evidence. See [supplementary metadata](supplementary-metadata.md), derived assessment R09–R11. |
+| Runtime classes and interlanguage invocation | Trusted authoritative runtime definitions and generated native unknown/runtime bridges, registered virtual method signatures and defaults. ILCPL remains independently usable and owns native type identity, signatures, overload matching, conversions, lifetime and invocation; CType owns semantic reflected values. Opaque checked script handles, methods/functions, optional Node/V8, Duktape and Lua adapters, no-engine core. See [runtime classes](../runtime-classes.md), [ILCPL integration](../ilcpl-integration.md), [ILCPL roadmap](../../embedded/ilcpl/docs/roadmap.md), [scripting](../scripting.md). |
+| Compound migration | Reflected point/line/rectangle/polygon/color and general list/map/byte-buffer mechanisms; preserve historical bytes, constraints, dynamic metadata, editing and invocation. Concrete image/frame codecs and pixel/color conversion/dithering semantics belong to application/example or optional adapters, not core. Keep intentional historical profiles; retire transitional bridges only after qualification. See [legacy geometry](../legacy-geometry.md), [image extraction](image-extraction-2026-12-09.md). |
+| Portability, allocation and dependencies | C++20, CMake >=3.20, optional GNU Make launcher, directly embeddable core, one linked allocator and consumer metadata provider, static-init/teardown and PMR boundaries. No intended permanent mandatory third-party library; temporary MSVC Boost.Any workaround remains until qualified removal; optional UI, engines, PhysicsFS, zlib. Initial single-threaded contract, no unsupported concurrency or real-time guarantee. Current documented LO6RS core uses RTTI/exceptions; ILCPL separately supports disabled variants. Do not claim the core already supports disabled configurations or silently change that contract to satisfy an external request; any broader target requires explicit reconciliation/qualification. See [build](../build.md), [memory](../memory.md), agreed design §11 and ILCPL build/roadmap. |
+| Engineering, examples and release | Strict TDD, no known-red commits, no relaxed warnings/assertions or frozen fixtures, meaningful success/error/boundary/rollback tests, understandable cohesive sources and accurate docs, compiled examples, independent installed consumer, actual ALife and scene acceptance, independent historical/consumer format qualification within agreed scope, clean platform/SDK/optimized/sanitizer/fuzz matrix, pinned clang-format/Doxygen, license review and provisional MIT attribution. 45-second comparable serial-test goal remains visible, not a settled hard publication gate. Numerical 20%/80% branch coverage targets are explicitly deferred by the owner; retain tests and coverage diagnostics. Initial public release target is 0.1.0, not 1.0.0 or stable ABI/API promise. See [testing](../testing.md), [CI](../ci.md), [release plan](../release-plan.md), agreed design §§11–12,15. |
+
+Research into joint recovery from JPEG/dithered representations, arbitrary 3D
+reconstruction, additional codecs, arbitrary native vtable synthesis, general
+concurrency, networking/replication and other new integrations must not become
+unapproved release prerequisites. Distinguish existing negotiated-Wire protocol
+work and current static Wire behavior from a commitment to a networking stack.
+Keep consumer-specific historical research, proprietary fixtures and format
+constants in the consumer repositories. Public acceptance uses neutral,
+distributable fixtures, plus authentic consumer-side qualification where authorized.
+
+## 3. Where we are on the original roadmap
+
+No percentage is defensible: gates overlap and their remaining difficulty is not
+proportional to their count. Current position is **advanced alpha: active
+cross-subsystem implementation and qualification**, with the later release
+candidate gate still ahead. The old phase/checkpoint records remain historical.
+
+| Workstream | Current position and remaining scope |
+|---|---|
+| Gate A: default persistence | Initial exit evidence met at the recorded earlier full run, with explicit legacy migration, named enums, merge-friendly Text and polymorphic tree/graph operations. Preserve and requalify on exact final candidate. |
+| Gate B: recovery/reflection | Substantial foundations verified; remaining contextual ownership, synthetic/managed/compound changes and audit of custom/recovery paths. No general context-leak or rollback claim yet. |
+| Gate C: extension boundaries | Initial independent synthetic formats, named modes, mixed bit/byte reflected fixture, nested structural selection, records and portable components are implemented. Broader mixed/portable structural declarations, contextual evidence, retained representations and real consumer integration remain open. |
+| Gate D: integrated acceptance | Significant ALife, scene, resource, real engine and historical test history, with the metadata fix now covered by owner-green CI at `684d0a2`. New opt-in codecs are focused-tested, not fresh full-candidate qualification. Cross-subsystem ownership/preservation, geometry bridges, installed and SDK qualification still required. |
+| Gate E: release candidate | Not ready. Complete agreed open implementation and integration, review support/stability scope, regenerate pinned tools, then qualify exact candidate and publication materials. |
+
+Owner-approved December 8 phases 1–3 have their initial scoped implementations
+(mixed cursor fixture, mode registry, root/direct and selected nested dispatch);
+remaining combinations stay on the serialization checklist. Phase 4's numeric
+coverage gate is suspended, not failed or achieved. Earlier clarity closeout
+is recorded, but renewed phases 5–6 documentation/cohesion review continue
+alongside new functionality. Phase 7 behavioral testing is ongoing, with the
+numeric coverage goal deferred. The prior invocation Phase D was closed for
+its initial integration scope at `57383e4`; independent ILCPL follow-ups are
+not a restart of that work. See the original roadmap for exact boundaries.
+
+## 4. Current consumer functionality and remaining work
+
+The first consumer worklist has delivered unity registration, multi-local and
+semantic-header dependencies, split fixed arrays, conditional framing, direct
+contextual structural bindings, ordered lexical grammar and direct typed fields,
+scoped external schema-provider preflight, fixed-tag nested/nullable records,
+approved uniquely owned polymorphic children, counted collections and exact-
+extent/count-free collections in native record plans. These are experimental
+scopes, not proof that arbitrary historical graphs or editor mappings are supported.
+Ownership-bearing reflected parent fields and unframed optional occurrence
+lookahead remain open. Do not weaken the existing value-only eligibility guard
+merely to use a new child codec directly.
+
+The following table is a compact view of the latest **derived** consumer
+assessment. Use its detailed acceptance and dependency notes as the worklist;
+none of these features changes the application-authority contract.
+
+| Request | Current supported scope | Remaining scope |
+|---|---|---|
+| R01 (P0) bounded bidirectional composition | `CByteTransformPipeline`, `transformed_field`, exact consumption, independent stage budgets and Base64/field composition | Typed/stateful/streaming variants and portable declarations as qualified; not a universal zero-copy pipeline. |
+| R02 (P0) compression | Optional zlib `deflate_transform`, RAW/ZLIB/GZIP, levels, strict single-stream, exact decoded size | Dictionary policy, explicit permitted concatenation/other stream policies and portable unavailable-backend diagnostics; optional future codecs. |
+| R03 (P0) prediction | `modular_byte_delta`, per-call state and explicit positive reset offsets | Additional integer widths and predictors only with explicit arithmetic. |
+| R04 (P0) array layout | `planar_byte_transform`, checked shape/permutation, fixed-width elements, padded rows preserved | General views, additional stride/padding/bit layouts and consumer-driven use. |
+| R05 (P0) extents and derived metadata | Earlier typed dependencies and fixed-width self-inclusive length frame | Later dependencies, checked staged derivation/cycle rejection, retained arbitrary padding and redundant lengths; variable-width self-inclusive framing only with qualified solution. |
+| R06 (P0) computed evidence | CRC-32, Adler-32, contiguous checksummed field, prefix/trailer and digest byte order, explicit composition stage | Selected/disjoint/external coverage, schema-stamp callbacks over effective metadata, collisions, portable evidence and incremental processing as appropriate. |
+| R07 (P0/P1) indexed subregions and coupled streams | `checked_byte_region`, offset units/base/alignment, overlap, repeat, empty region | Coordinated control/data cursors, shared logical count, checked coverage, bounded assembly/writing and paired streams. |
+| R08 (P0) contextual variants | Explicit exclusive contexts and direct field bindings, approved variant selection building blocks | Grouped mask choices/unknown bits, reflected ownership, synthetic/mapped/managed transactions, contextual editor controls and physical schema evidence. |
+| R09 (P1) external knowledge and retained wire | Knowledge analysis, scoped external schema, sections, existing opaque and standalone supplementary preservation | Typed fragment identity/provenance/dependencies, exact original replay, selective invalidation, regenerate/reject/archive, external lookup/fidelity integration. |
+| R10 (P1) named text/multi-artifact | Ordered lexical and typed nested grammar, separate bounded sections | Semantic lexical evidence, optional lookahead, declared artifact dependencies/destinations and staged application-controlled publication. |
+| R11 (P2) candidate selection | Application-controlled plans and staging foundations | Explicit bounded deterministic candidate policy, fidelity, selected identity, unavailable candidates, cache invalidation, after R09. |
+
+R01–R04 are implemented in the initial byte-buffer scopes. R05–R07 have useful
+partial implementations; R08–R10 have existing foundations but substantial
+integration still open; R11 is primarily follow-on. Do not call all eleven
+complete. The consumer's own CFrame results do not qualify LO6RS's new API.
+
+## 5. Recommended continuation order (not a new scope decision)
+
+1. **Keep CI green.** Verify the new baseline's ancestry, consume any supplied
+   new CI logs first, fix causes with targeted regression and strict builds.
+   Run fresh core and application acceptance on subsequent changes; distinguish
+   confirmed `684d0a2` from later focused checkpoints. Preserve owner-generated
+   formatting/reference commits and regenerate on the new candidate.
+2. **Finish contextual ownership and transaction contracts.** Prioritize the
+   direct reflected-parent tree subset with explicit owning field eligibility,
+   correct reference type/class checks and private construction; detect
+   aliases/cycles rather than duplicating shared identity. Qualify replacement,
+   omitted native state, late failure cleanup, resource retention and scoped
+   profile rollback. Keep weak/borrowed/graph behavior separate unless proven.
+   Then qualify mapped/synthetic/managed/compound editing and contextual
+   metadata/control/navigation without native fallback. If this needs a design
+   decision, work on independent bounded R05–R07 increments without removing
+   the ownership blocker from the roadmap.
+3. **Use downstream evidence.** Exercise the new R01–R07 APIs on authentic
+   ZaxReadTest data in its separate project when available; prefer neutral
+   equivalent library tests for public acceptance. Implement the smallest
+   needed coordinated-cursor and staged derived/checksum metadata increments.
+   Explicitly document unsupported byte/bit/element units, bounds and policy.
+4. **Finish preservation.** Establish retained-fragment identity and dependency
+   invalidation/re-generation (R09), preserving original padding/compression
+   when unaffected and recomputing dependent lengths/checksums on edits.
+   Resume the already agreed supplementary direct Binary/Wire document carrier
+   before dictionary/graph carriers; validate association and typed paths,
+   contextual applicability, duplicate/missing/stale/invalid data, rollback.
+   Do not conflate the two preservation mechanisms or silently append new data
+   to existing default/historical formats. Continue external/multi-artifact
+   metadata and semantic lexical preservation (R10). Candidate selection (R11)
+   and optional neutral PNG example follow demand and qualified preservation;
+   do not implement PNG/JPEG or engine heuristics in core.
+5. **Complete agreed integration and clarity.** Geometry bridge retirement
+   only where replacements are proven; portable structural/physical component
+   descriptions and actual reader-knowledge/negotiated Wire gaps; independent
+   custom-format and multi-game editor acceptance, ongoing documentation/source
+   comprehensibility, native/runtime/ILCPL/resource audits and performance
+   evidence. Follow the original release plan and serialization checklist for
+   detailed exit criteria; no release obligation is waived here.
+6. **Freeze and qualify 0.1.0.** Clean full core Debug/Release, supported compiler
+   and standard library configurations, optional adapters separately, real
+   ALife and scene, fuzz/sanitizers and allocation failure where relevant,
+   installed/source consumers, compiled docs, format/reference generation,
+   license/attribution and version/stability review. Record exact candidate
+   status; classify unmet obligations and obtain owner agreement for deferrals.
+
+Update the relevant worklist, docs and verification history with each green
+increment. Export a complete `main` bundle and patch from the actual starting
+revision; verify independent clone, clean working tree and ancestor continuity.
+No automatic pushes, unrequested branch rewrite or new mandatory SDKs.

@@ -22,6 +22,13 @@ and remaining recovery paths are still open; no change to the 0.1.0 release
 scope or final qualification gates is implied. See the
 [governing contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09).
 
+**Latest qualification checkpoint (December 10):** the owner confirms
+external CI is green at `684d0a2`. Subsequent polymorphic, count-free and
+derived serialization work through `f299f098` has focused local evidence,
+not full external qualification. The [unified goals and current roadmap](development/current-goals-and-roadmap.md)
+records remaining integration and all unchanged release gates. The new
+consumer proposal has not independently expanded or reduced release scope.
+
 ## Contents
 
 - [Release work in order](#release-work-in-order)

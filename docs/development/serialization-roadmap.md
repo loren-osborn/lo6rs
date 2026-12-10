@@ -330,10 +330,12 @@ complete bundle and compact continuation prompt.
 - [ ] Joint inverse reconstruction of JPEG and independently dithered image representations.
 - [ ] Approximate 3D reconstruction from multiple animated/rotated renderings.
 
-The last owner-confirmed complete external CI checkpoint is `7d9ebdc`.
-The owner supplied `860a526` with pinned formatting and Doxygen regeneration
-for the extended Text layout checkpoint. Subsequent header edits need regeneration;
-full matrix qualification after `7d9ebdc` remains unconfirmed.
+The last owner-confirmed green external CI checkpoint is `684d0a2` (December 10),
+including the metadata snapshot repair and the owner's formatting/reference
+commit. Subsequent implementation through `f299f098` has focused qualification
+only; regenerate pinned reference/formatting and qualify the newer exact revision.
+See the [unified goals and current roadmap](current-goals-and-roadmap.md) and
+[derived serialization assessment](derived-serialization-feedback.md).
 See [verification history](../verification-history.md) for tested scope and
 [continuation handoff](continuation-handoff.md) for the next bounded task.
 

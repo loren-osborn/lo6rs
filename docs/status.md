@@ -8,6 +8,14 @@ The [agreed design decisions](design-decisions-2026-11-25.md) govern intended
 scope; the [roadmap](roadmap.md) tracks remaining requirements. They are not
 lists of already delivered functionality.
 
+**December 10 update:** owner-confirmed external CI green at `684d0a2`.
+Later `f299f098` includes explicit polymorphic child tables, bounded count-free
+collections, reversible transform pipelines, optional zlib, planar rearrangement,
+fixed-width inclusive lengths, computed checksum frames and checked byte regions.
+These are scoped experimental features, not a complete historical-format reader
+or release candidate. See the [current goals and roadmap](development/current-goals-and-roadmap.md)
+and [derived serialization handoff](development/derived-serialization-handoff.md).
+
 ## Contents
 
 - [Implemented capabilities and explicit boundaries](#implemented-capabilities-and-explicit-boundaries)
@@ -214,8 +222,8 @@ No universal portability, thread safety, real-time safety, stable binary ABI,
 security audit or third-party license audit is claimed. Native macOS has been
 exercised historically by the owner, but the current complete Debug/Release
 and SDK matrix remains outstanding for the current source. The owner
-confirmed all external CI jobs at `7d9ebdc`; subsequent changes, including a
-focused MSVC Debug repair, require a fresh external run. No external-format compatibility is implied by these results.
+confirmed external CI green at `684d0a2` on December 10; the subsequent
+implementation through `f299f098` requires a fresh full external run. No external-format compatibility is implied by these results.
 
 ## Initial public release target
 

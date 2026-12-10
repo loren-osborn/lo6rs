@@ -18,6 +18,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
 | Define a historical or custom encoding | [Ordered record layouts](record-layouts.md) → [stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
 | Build an editor or script host | [Editing](editor-scripting.md) → [scripting](scripting.md) → [runtime classes](runtime-classes.md) if defining classes at runtime |
+| Resume development and assess release progress | [Current goals and roadmap](development/current-goals-and-roadmap.md) → [continuation prompt](development/continuation-prompt.md) → [release plan](release-plan.md) |
 | Modify LO6RS itself | [Architecture](architecture.md) → [source layout](development/source-layout.md) → [testing](testing.md) and the relevant feature guide |
 
 ## Using the library today
