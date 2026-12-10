@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-property-constraints-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-canonical-geometry-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,52 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: native property constraints and rollback (December 9)
+## Active checkpoint: canonical ALife geometry and independent bindings (December 9)
+
+Starting from `84c37e15`, the ordinary property model now separates native
+semantic identity, validation, physical encoding and interaction presentation.
+
+- `f46ce400`: independent physical field descriptor (`fieldType`,
+  `LO6RS_PROPERTY_FIELD_TYPE`). Explicit same-storage binding preserves the
+  default physical schema, including dictionaries; explicit compatibility
+  layouts remain independent. Do not guess a contextual recovery codec for a
+  separately bound physical field.
+- `fad579df`: independent checked interaction descriptor (`interactionType`,
+  `LO6RS_PROPERTY_INTERACTION_TYPE`). Editor indexed paths and script values
+  use the presentation descriptor; native snapshots, validation and rollback
+  retain the semantic descriptor. Constrained embedded-child navigation is
+  read-only where borrowing would bypass the enclosing property checks.
+- `2a618b4f`: ALife polygons, colors and optional waypoint use canonical
+  reflected geometry descriptors. Independent historical physical and
+  interaction bindings preserve the default document bytes, explicit legacy
+  profiles, indexed editing, scripting arrays, and distinct 0–63/0–64 bounds.
+  See [legacy geometry](../legacy-geometry.md) and [semantic types](../semantic-types.md).
+
+Strict Clang 17 Debug selected CTest 10/10 passed (0.22 s): legacy geometry,
+property constraints, editor, scripting, compatibility, asset contexts,
+contextual overrides, editor collections, editor transactions and actual
+ALife model contract. Strict simulation translation-unit syntax check passed.
+All 63 frozen fixture hashes match; all 36 ALife historical documents round
+trip with unchanged default and explicit legacy profile bytes. Python tooling
+114 passed, two environment-dependent skips; naming and style-sync audits
+passed. An exploratory GCC 14.2 focused compilation reached linking but the
+standalone command omitted the allocator and metadata provider translation
+units; this is not a passing GCC qualification. No warnings or assertions
+were relaxed. Full current regression, external CI, full ALife CLI acceptance,
+optional SDKs, installed package, sanitizers, pinned clang-format 23.1.1 and
+Doxygen 1.18.0/reference regeneration remain outstanding.
+
+Next, prioritize new external CI failures if provided; otherwise integrate
+automatic nested Binary/Wire class representation selection in bounded field
+payloads, with strict framing, dictionary/identity/reference ownership and
+rollback tests. Retain historical defaults and explicit compatibility profiles.
+Retire transitional adapters only after replacements qualify, extract the
+deprecated image implementation, then continue supplementary metadata and
+portable declaration work, followed by release qualification. Native
+constraints and these descriptor bindings are not yet a portable declaration
+of application behavior. Do not silently erase metadata or widen bounds.
+
+## Previous checkpoint: native property constraints and rollback (December 9)
 
 Starting from `3f12ab5c`, this increment separates executable-local native
 property validation from reusable semantic and physical descriptors.
