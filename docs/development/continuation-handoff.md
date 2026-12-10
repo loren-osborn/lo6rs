@@ -1,10 +1,10 @@
 # LO6RS continuation prompt — 2026-12-09
 
-> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented, including explicit native inline structural bodies. The legacy image implementation is relocated to a deprecated header. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
+> **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented, including explicit native inline structural bodies. The legacy image implementation now belongs to the ALife application. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-compatibility-authority-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-image-extraction-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,57 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: application compatibility authority (December 9)
+## Active checkpoint: application-owned image extraction (December 9)
+
+Starting at `74cc2727`, `9b462fdb` replaces the Binary image type inference
+with an optional `CBinaryLayoutCapability` in the existing descriptor capability
+table. `CCapabilityType` binds `capBinaryTypeLayout() const` returning
+`std::optional<CBinaryTypeLayout>`; `CType::binaryTypeLayout()` exposes it to
+the erased resolver. An explicit `m_describeType` configuration result takes
+precedence; an absent declaration leaves existing built-in inference in charge.
+This is trusted codec evidence, not permission to accept incompatible input.
+Do not infer an `image-v1` schema from `TypeKind::IMAGE` or a native type.
+The old checkpoint fails the new undeclared-image regression; explicit
+application-owned evidence and configuration precedence pass.
+
+`eb866f90` moves the original concrete image value, pixel formats, codec and
+native descriptor into `examples/alife/model/image.hpp` under namespace
+`alife`. The two former public image headers are removed; `lo6rs.hpp` exposes
+`byte_buffer.hpp` instead. The existing historical `image-v1` tag, positional
+codec, resource limits, validation and rollback are unchanged. ALife preview,
+trail and mating-field values now use the application-owned type. The old tag
+remains recognized as historical opaque-replay evidence; no new generic opaque
+recovery permission is implied. `TypeKind::IMAGE` remains a semantic category.
+The example retains a native custom codec for old bytes; a new reflected frame
+may instead use the documented ordinary-property/structural examples.
+
+Verification: strict Clang 17 Debug selected CTest 6/6 (0.43s), including
+image/bulk, independent reflection, provider allocation-failure rollback,
+Binary compatibility authority, historical geometry and ALife model. Strict
+GCC 14.2 focused image suite 1/1. All 63 fixture hashes unchanged; 36 ALife
+frozen documents round-trip exactly in the default and explicitly selected
+historical profiles. Four image-using ALife simulation/scenario/replay sources
+pass strict syntax checks. CI tooling 82 passed/2 skipped; public type naming,
+style sync, diff check and 238 changed-guide relative file destinations pass.
+The broader configured Binary/inline traversal build was interrupted to
+prioritize the migration-specific checks; do not claim its fresh qualification.
+No warning or assertion relaxation. Full regression, ALife CLI, external CI,
+optional SDKs, installed package, sanitizers, pinned clang-format 23.1.1 and
+Doxygen 1.18.0 remain outstanding.
+
+Next: continue the explicit legacy geometry isolation, generalized application
+mismatch authority and supplementary Binary/Wire metadata carrier work. Keep
+actual legacy physical and interaction bindings until qualified replacements
+exist. Use an operation-local collector with typed structural paths or serialized
+identity; preserve exact information transactionally, refuse ambiguous targets,
+never mutate live objects or silently omit metadata. No Binary/Wire carrier
+encoding has been selected. The owner must remain final authority for input
+acceptance, independent of the library's ability to decode it. Continue portable
+declarations, comprehensibility audits and release qualification. Prefer fresh
+CI failures when supplied; do not recreate removed branches. Separate reader
+research remains out of scope.
+
+## Previous checkpoint: application compatibility authority (December 9)
 
 Starting at `e869d507`, the owner clarified that a compatibility/version
 mismatch is a decision for the application, not permission for LO6RS to
