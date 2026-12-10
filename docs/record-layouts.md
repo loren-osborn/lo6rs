@@ -145,6 +145,33 @@ reference or value on write.
 | `record_sequence<Container>(collection_codec, element)` | Existing counted or marker-delimited collection representation |
 | `child.asValue()` | Nested record with snapshotted field order |
 
+### Mixed byte-string and scalar conventions
+
+Different fields of the same semantic type may independently choose physical
+representations. For a neutral record with `std::string m_plain, m_label;`
+and `bool m_enabled;`, for example:
+
+```cpp
+CStreamRecordLayout<Record> layout;
+layout.constant("signature", std::uint32_t{0x42004100}, little_endian_integer())
+    .string("plain", &Record::m_plain, length_prefixed_string(little_endian_index32()))
+    .string("label", &Record::m_label,
+            length_prefixed_terminated_string(little_endian_index32()))
+    .value("enabled", &Record::m_enabled,
+           record_boolean(integer_boolean(little_endian_integer(), 1, 0, 0xff)));
+```
+
+The signature bytes are `00 41 00 42`; equal `abc` strings are encoded as
+`03 00 00 00 61 62 63` and `03 00 00 00 61 62 63 00` respectively.
+The Boolean uses exactly `00` or `FF`. No signature or terminator is stored
+as an extra semantic property. The same string value codec can be passed to
+`CReflectedRecordLayout::value()` for an eligible direct property selected by
+an exclusive class profile. `tests/mixed_record_strings.cpp` demonstrates a
+public `CStreamRecordValue` composition mapping an enum with an 8-bit underlying
+type to a 16-bit wire ordinal with an application-defined valid domain. This
+is not an automatically inferred portable schema description. The ordinary
+native defaults and graph/class discriminator contracts remain unchanged.
+
 Compose these operations for a sequence of optional integers, a single optional
 record, a sequence of nonnullable records, or a sequence of sequences. The
 layout's `collection(name, accessor, count, element)` obtains the count from

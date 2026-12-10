@@ -16,6 +16,16 @@ remaining technical checklist is not an alternative priority order.
 The [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) adds
 recursive body/edge, collection, scalar/string, dynamic grammar, editor, resource
 and aggregate composition objectives; see its delivery order and acceptance cases.
+The [mixed representation checkpoint](mixed-representation-handoff.md) adds:
+
+- [x] R14 independent counted byte string with required trailing NUL excluded
+  from length; embedded NUL policy; mixed scalar/string known-answer fixture
+  and exclusive direct contextual rollback.
+- [x] R06 bounded explicitly ordered selected-region evidence across available
+  byte buffers, including disjoint, repeated and overlapping selections.
+- [ ] R12 binary polymorphic class-name discriminator and safe ownership-bearing
+  reflected parents; R06 automatic record-range/schema evidence, R05 staged
+  later dependencies and R07 coordinated cursors remain open.
 
 The owner clarified on December 9 that the primary application is a multi-game
 editor with shared native implementations and independently reused class shims.

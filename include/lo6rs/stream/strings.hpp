@@ -6,10 +6,13 @@
 #include <lo6rs/formats/byte_io.hpp>
 #include <lo6rs/stream/indices.hpp>
 #include <lo6rs/stream/sections.hpp>
+#include <limits>
 #include <sstream>
 
 namespace lo6rs::serialization {
 enum class StreamPoolRequirement { NONE, STRING_POOL };
+/// Whether a length-delimited string payload may itself contain NUL bytes.
+enum class EmbeddedNulPolicy { REJECT, ALLOW };
 /// Paired semantic string encoding and decoding. Implementations declare their
 /// external section dependencies and must honor the supplied Context limits.
 class CStreamStringCodec {
@@ -102,6 +105,70 @@ public:
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         return detail::sized_string_read(in, m_pLength->read(in), c.m_maxString, std::string{});
+    }
+};
+class CLengthTerminatedString final : public CStreamStringCodec {
+    std::shared_ptr<const CStreamIndexCodec> m_pLength;
+    EmbeddedNulPolicy m_policy;
+
+    void validatePayload(std::string_view value) const {
+        if (m_policy == EmbeddedNulPolicy::REJECT && value.find('\0') != std::string_view::npos)
+            throw CError("embedded NUL in length-prefixed terminated string");
+    }
+    static void validateExtent(std::size_t size, std::size_t remaining, const CContext& c) {
+        // Subtraction-free check: one additional byte is mandatory, even for empty strings.
+        if (size >= remaining || size > c.m_maxString || size > std::string{}.max_size() ||
+            size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
+            throw CError("length-prefixed terminated string exceeds limit");
+    }
+
+public:
+    CLengthTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                            EmbeddedNulPolicy policy)
+        : m_pLength(std::move(length_ptr)), m_policy(policy) {
+        if (!m_pLength)
+            throw CError("missing string length codec");
+        require_stream_index_boundary(m_pLength->boundaryContract());
+        if (policy != EmbeddedNulPolicy::REJECT && policy != EmbeddedNulPolicy::ALLOW)
+            throw CError("invalid embedded NUL policy");
+    }
+    CStreamBoundary boundaryContract() const noexcept override {
+        return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::BINARY_ONLY;
+    }
+    void write(std::ostream& out, std::string_view value, const CContext& c,
+               const CStreamStringServices&) const override {
+        if (!out)
+            throw CError("invalid string output stream");
+        validatePayload(value);
+        auto remaining = c.m_maxGraphBytes;
+        validateExtent(value.size(), remaining, c);
+        detail::CLimitedOutput bound(out.rdbuf(), remaining);
+        std::ostream bounded(&bound);
+        m_pLength->write(bounded, value.size());
+        if (!bounded)
+            throw CError("string length write failed");
+        validateExtent(value.size(), remaining, c);
+        detail::literal(bounded, value);
+        detail::put(bounded, 0);
+    }
+    std::string read(std::istream& in, const CContext& c,
+                     const CStreamStringServices&) const override {
+        if (!in)
+            throw CError("invalid string input stream");
+        detail::CLimitedInput bound(in.rdbuf(), c.m_maxGraphBytes);
+        std::istream bounded(&bound);
+        const auto size = m_pLength->read(bounded);
+        if (!bounded)
+            throw CError("string length read failed");
+        validateExtent(size, bound.remaining(), c);
+        auto result = detail::sized_string_read(bounded, size, c.m_maxString, std::string{});
+        validatePayload(result);
+        if (detail::get(bounded) != 0)
+            throw CError("missing mandatory string NUL terminator");
+        return result;
     }
 };
 class CPooledString final : public CStreamStringCodec {
@@ -202,6 +269,14 @@ inline std::shared_ptr<const CStreamStringCodec> terminated_string() {
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
     return std::make_shared<stream_detail::CLengthString>(std::move(length_ptr));
+}
+/// Encode a byte count excluding a mandatory trailing NUL. The count codec is
+/// independent; embedded NULs are rejected by default or explicitly allowed.
+/// String and total byte budgets apply before allocating the payload on read.
+inline std::shared_ptr<const CStreamStringCodec>
+length_prefixed_terminated_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                                  EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
+    return std::make_shared<stream_detail::CLengthTerminatedString>(std::move(length_ptr), policy);
 }
 inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {
     static const auto v_ptr = std::make_shared<stream_detail::CPooledString>();

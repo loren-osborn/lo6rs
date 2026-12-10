@@ -3,10 +3,11 @@
 **Purpose:** one current entry point for continuation, not a replacement for the
 agreed design or permission to narrow release scope. This document reconciles
 existing owner decisions with the completed bounded-transform increment and the
-owner's latest CI report, and incorporates the subsequent R12–R19 consumer addendum. The underlying source baseline is
-`f299f098533c223063403160ec5871ce262cd7ea`; the subsequent documentation-only
-checkpoint changes no implementation or wire representation. Determine the
-actual new `main` HEAD using Git rather than assuming it equals this baseline.
+owner's latest CI report, the R12–R19 consumer addendum, and the subsequent
+mixed-string and selected-region digest increment. Its starting bundle HEAD
+was `5bcb49e1c0121f6d110a806e1fd5f5a27a67e83b`; see the
+[mixed representation handoff](mixed-representation-handoff.md) for the new
+qualification and limitations. Determine the actual `main` HEAD using Git.
 
 ## 1. Evidence and authority
 
@@ -124,7 +125,7 @@ none of these features changes the application-authority contract.
 | R03 (P0) prediction | `modular_byte_delta`, per-call state and explicit positive reset offsets | Additional integer widths and predictors only with explicit arithmetic. |
 | R04 (P0) array layout | `planar_byte_transform`, checked shape/permutation, fixed-width elements, padded rows preserved | General views, additional stride/padding/bit layouts and consumer-driven use. |
 | R05 (P0) extents and derived metadata | Earlier typed dependencies and fixed-width self-inclusive length frame | Later dependencies, checked staged derivation/cycle rejection, retained arbitrary padding and redundant lengths; variable-width self-inclusive framing only with qualified solution. |
-| R06 (P0) computed evidence | CRC-32, Adler-32, contiguous checksummed field, prefix/trailer and digest byte order, explicit composition stage | Selected/disjoint/external coverage, schema-stamp callbacks over effective metadata, collisions, portable evidence and incremental processing as appropriate. |
+| R06 (P0) computed evidence | CRC-32, Adler-32, contiguous checksummed field, prefix/trailer and digest byte order; explicit bounded selected regions across available buffers | Automatic record-range capture/placement, external provider integration, schema-stamp callbacks over effective metadata, collisions, portable evidence and incremental processing. |
 | R07 (P0/P1) indexed subregions and coupled streams | `checked_byte_region`, offset units/base/alignment, overlap, repeat, empty region | Coordinated control/data cursors, shared logical count, checked coverage, bounded assembly/writing and paired streams. |
 | R08 (P0) contextual variants | Explicit exclusive contexts and direct field bindings, approved variant selection building blocks | Grouped mask choices/unknown bits, reflected ownership, synthetic/mapped/managed transactions, contextual editor controls and physical schema evidence. |
 | R09 (P1) external knowledge and retained wire | Knowledge analysis, scoped external schema, sections, existing opaque and standalone supplementary preservation | Typed fragment identity/provenance/dependencies, exact original replay, selective invalidation, regenerate/reject/archive, external lookup/fidelity integration. |
@@ -140,14 +141,15 @@ complete. The consumer's own CFrame results do not qualify LO6RS's new API.
 
 See the [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) for the complete neutral requirements,
 acceptance cases, public API candidates and preliminary feasibility assessment.
-All eight are roadmap objectives; none is newly qualified by this documentation
-checkpoint. Priorities are the consumer's, not independent release mandates.
+All eight remain roadmap objectives. R14 has focused neutral typed and direct
+contextual record qualification; the R12–R19 integration milestone remains
+open. Priorities are the consumer's, not independent release mandates.
 
 | Request | Priority | Next scope |
 |---|---|---|
 | R12 | P0 | Independent exact, nullable owning polymorphic, class and graph reference representations; recursive contextual dispatch and bounded ownership. |
 | R13 | P0 | Independent element codecs, count/slot semantics, named items and explicit presence flags. |
-| R14 | P0 | Mixed scalar/string encodings, mandatory NUL excluded from length, fixed signatures, Boolean and enum policies. |
+| R14 | P0 | Mixed plain/NUL-terminated length strings, fixed signatures, Boolean patterns and explicit enum mapping qualified in neutral records. Continue authentic use, portable descriptions and broader recursive composition. |
 | R15 | P0/P1 | Context-selected dynamic entry placement, name/type resolution, order and collision policy. |
 | R16 | P0 | Recursive effective class bodies, inherited/custom section placement, derived metadata and independent schema verification. |
 | R17 | P1 | Typed nested editor projections, canonical validation/undo and rich contextual presentation metadata. |

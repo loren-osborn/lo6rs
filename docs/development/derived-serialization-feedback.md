@@ -124,9 +124,11 @@ Composition relative to a transform determines encoded versus decoded
 coverage. Independent CRC/Adler known answers, both CRC wire orders, covered
 byte corruption, wrong algorithm/order, truncation, different transform
 stages, and semantic edit/recomputed checksum are tested. Small extension
-implemented. Arbitrary selected record ranges, external-buffer evidence,
-streaming accumulation and variable/custom numeric digest wire codecs are
-remaining. A consumer-derived schema stamp should be a trusted callback over
+implemented. The later [mixed representation checkpoint](mixed-representation-handoff.md)
+adds `make_region_digest_evidence()` and `verify_region_digest()` for ordered,
+bounded disjoint or repeated checked ranges across already available buffers.
+Automatic record-range capture, external provider acquisition, streaming
+accumulation and variable/custom numeric digest wire codecs remain open. A consumer-derived schema stamp should be a trusted callback over
 the effective description; it remains selector/evidence, not a definition.
 Existing `external_record_schema.hpp` can select and verify supplied scoped
 schema descriptions. Next qualify collision ambiguity, explicitly selected

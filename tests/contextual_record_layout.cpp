@@ -48,6 +48,17 @@ builder_ptr->addManagedProperty(CName{"m_value", "Value"}, &Lo6rsSelf::m_value, 
                                 [](auto& object, const int& value) { object.m_value = value; });
 LO6RS_PROFILE("managed", "Managed", {{"m_value", "Value"}});
 LO6RS_END_CLASS()
+struct CNamedAsset : CObject {
+    std::string m_name = "old";
+    int m_value = 3, m_hidden = 99;
+    LO6RS_DECLARE_CLASS(CNamedAsset, CObject);
+};
+LO6RS_BEGIN_CLASS(CNamedAsset, "NamedAsset")
+LO6RS_PROPERTY(m_name, "Name", string_type());
+LO6RS_PROPERTY(m_value, "Value", integer_type<int>(0, 100));
+LO6RS_PROPERTY(m_hidden, "Hidden", integer_type<int>());
+LO6RS_PROFILE("named", "Named", {{"m_name", "Label"}, {"m_value", "Number"}});
+LO6RS_END_CLASS()
 auto small() {
     return record_integer<int>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
 }
@@ -130,6 +141,35 @@ void exercise(bool asset) {
         rejects([&] { plan_ptr->encodeObject(source, independent); });
     }
 }
+void mixedStringProfile() {
+    CContext c;
+    c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    c.select(CNamedAsset::staticClassInfo(), "named");
+    CReflectedRecordLayout layout(CNamedAsset::staticClassInfo(), c);
+    layout.value("Label", record_string(length_prefixed_terminated_string(varuint_index())))
+        .value("Number", small());
+    CNamedAsset source, target;
+    source.m_name = "abc";
+    source.m_value = 7;
+    target.m_hidden = -3;
+    const std::string golden("\x03" "abc\0\x07", 6);
+    check(layout.encodeObject(source, c) == golden);
+    for (const auto& bad : {std::string("\x03" "abc!\x07", 6),
+                            std::string("\x03" "abc\0\x65", 6), golden.substr(0, 5)}) {
+        std::istringstream input(bad);
+        rejects([&] { layout.readObject(input, bad.size(), target, c); });
+        check(target.m_name == "old" && target.m_value == 3 && target.m_hidden == -3);
+    }
+    std::istringstream input(golden + "!");
+    layout.readObject(input, golden.size(), target, c);
+    check(target.m_name == "abc" && target.m_value == 7 && target.m_hidden == -3);
+    check(input.get() == '!');
+    target.m_name = "";
+    check(layout.encodeObject(target, c) == std::string("\0\0\x07", 3));
+    std::istringstream native(golden);
+    rejects([&] { layout.readObject(native, golden.size(), target, CContext{}); });
+    check(native.tellg() == std::streampos(0));
+}
 void stagedProfileMismatch() {
     CContext c;
     c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
@@ -151,6 +191,7 @@ int main() try {
     exercise(false);
     exercise(true);
     stagedProfileMismatch();
+    mixedStringProfile();
     CContext managed;
     managed.select(CManaged::staticClassInfo(), "managed");
     rejects([&] { CReflectedRecordLayout plan(CManaged::staticClassInfo(), managed); });

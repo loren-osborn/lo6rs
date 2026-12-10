@@ -552,7 +552,7 @@ these interfaces without modifying LO6RS or adding an enum case.
 
 | Interface | Responsibility | Examples |
 | --- | --- | --- |
-| `CStreamStringCodec` | Paired semantic string reader/writer | `quoted_string`, `terminated_string`, `length_prefixed_string`, `dictionary_string`, `hex_text_string` |
+| `CStreamStringCodec` | Paired semantic string reader/writer | `quoted_string`, `terminated_string`, `length_prefixed_string`, `length_prefixed_terminated_string`, `dictionary_string`, `hex_text_string` |
 | `CStreamIntegerCodec` | Integral storage of explicit width and signedness | `decimal_integer`, `delimited_decimal_integer`, `little_endian_integer`, `zigzag_integer` |
 | `CStreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
 | `CStreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field`, `base64_field` |
@@ -573,6 +573,18 @@ A textual document rejects a binary-only component at its boundary. A
 it carries the child's dictionary dependencies through and requires complete
 consumption of the decoded payload. Representation capability is not a proof of
 arbitrary consumer code's behavior, nor a complete Unicode/lexical validator.
+`length_prefixed_terminated_string(length_codec, policy)` is a distinct
+binary-only string representation: an independent byte count, exactly that
+many bytes, then a required NUL not counted in the length. Empty values still
+have a terminator. `EmbeddedNulPolicy::REJECT` (default) disallows NUL within
+the counted payload; `ALLOW` explicitly permits arbitrary payload bytes.
+It does not interpret Unicode or change ordinary length-prefixed strings.
+The codec checks the string limit, remaining byte budget (including count and
+terminator), and stream-size range before allocating on read. The reader
+rejects truncated or nonzero terminators rather than scanning to a later NUL.
+Direct codec I/O may consume or write a prefix on failure; use a staged record
+or independent frame when publication must be atomic.
+
 The existing Text grammar still requires syntactically valid values; the
 legacy quoted codec preserves historical byte spellings (including non-UTF-8
 high bytes). The opt-in strict Unicode codecs below are separate from byte

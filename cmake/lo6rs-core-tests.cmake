@@ -151,6 +151,7 @@ if(lo6rs_testing)
     "lo6rs/stream/variable_integers.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
   lo6rs_test(lo6rs_stream_record_layout_tests tests/stream_record_layout.cpp)
+  lo6rs_test(lo6rs_mixed_record_strings_tests tests/mixed_record_strings.cpp)
   lo6rs_test(lo6rs_ordered_line_tests tests/ordered_lines.cpp)
   lo6rs_test(lo6rs_ordered_line_record_tests tests/ordered_line_record.cpp)
   lo6rs_test(lo6rs_ordered_object_value_tests tests/ordered_object_values.cpp)
@@ -235,6 +236,10 @@ if(lo6rs_testing)
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/knowledge.cpp"
     "lo6rs/stream/knowledge.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_knowledge_checksum_tests tests/knowledge_checksums.cpp)
+  lo6rs_test(lo6rs_region_checksum_tests tests/region_checksums.cpp)
+  lo6rs_header_probe(lo6rs_region_checksum_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/region_checksums.cpp"
+    "lo6rs/stream/region_checksums.hpp" "" "")
   lo6rs_test(lo6rs_byte_transform_tests tests/byte_transforms.cpp)
   lo6rs_header_probe(lo6rs_byte_transform_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/byte_transforms.cpp"

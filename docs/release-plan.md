@@ -28,6 +28,8 @@ derived serialization work through `f299f098` has focused local evidence,
 not full external qualification. The [unified goals and current roadmap](development/current-goals-and-roadmap.md)
 records remaining integration and all unchanged release gates. The new
 consumer proposal has not independently expanded or reduced release scope.
+The [mixed representation checkpoint](development/mixed-representation-handoff.md)
+adds focused R14 and R06 evidence without altering any release gate.
 
 ## Contents
 

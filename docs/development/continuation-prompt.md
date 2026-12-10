@@ -7,6 +7,13 @@ patches or restart from a prior green CI revision. The owner confirmed that
 `684d0a2df764f3164387606e9a30e09aa968de13` passed external CI. The newer derived
 serialization checkpoint `f299f098533c223063403160ec5871ce262cd7ea` has recorded
 focused qualification only; do not claim its entire CI matrix is green.
+The subsequent mixed representation increment started at `5bcb49e1`; see
+`docs/development/mixed-representation-handoff.md` for exact scoped verification.
+R14's mandatory-NUL string and neutral mixed record composition and R06's
+explicit bounded selected-region evidence are implemented. Do not reimplement
+these features; use them when integrating R12/R13/R16. Ownership-bearing
+reflected parents, contextual recursion, automatic schema stamps, later
+metadata dependencies and coordinated cursors remain open.
 
 First read `docs/development/current-goals-and-roadmap.md`, `docs/roadmap.md`,
 `docs/release-plan.md`, `docs/design-decisions-2026-11-25.md`,

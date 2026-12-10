@@ -7,9 +7,11 @@ and [latest derived serialization handoff](derived-serialization-handoff.md).
 The owner confirms `684d0a2` is externally green; the newer source baseline
 `f299f098` is focused-qualified only. The entries below are historical records,
 not newer instructions that supersede this checkpoint. No release scope change.
-R12–R19 are now recorded in the roadmap and prompt; this is documentation-only.
-Prioritize R12/R14 then R13/R16 with ownership and schema evidence; see the
-addendum for remaining sequencing and acceptance.
+R12–R19 are recorded in the roadmap and prompt. The subsequent
+[mixed representation checkpoint](mixed-representation-handoff.md) adds R14
+mandatory-NUL strings and R06 bounded selected-region evidence. Prioritize
+safe contextual ownership and the remaining R12 binary polymorphic composition,
+then R13/R16 with schema evidence; see the addendum for sequencing and acceptance.
 
 # Active owner clarification — 2026-12-09
 

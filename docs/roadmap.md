@@ -247,8 +247,12 @@ and parallel contextual nested editor projections (R17). Reuse existing public
 facilities; qualify ownership, rollback, exclusive shims and bounds before
 expanding support. A neutral synthetic historical-format integration fixture
 is a complementary acceptance milestone, not a new release gate. R01–R11 and
-all existing release obligations remain in force. No new implementation or
-qualification is claimed by this roadmap update.
+all existing release obligations remain in force. The
+[mixed representation checkpoint](development/mixed-representation-handoff.md)
+qualifies the R14 mandatory-NUL string and neutral mixed record composition,
+plus bounded explicit R06 selected-region evidence. Ownership-bearing parent
+bindings, recursive contextual class bodies and full historical acceptance
+are still open.
 
 ### Owner-approved class representation and value-class migration (2026-12-08)
 

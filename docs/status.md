@@ -15,6 +15,10 @@ fixed-width inclusive lengths, computed checksum frames and checked byte regions
 These are scoped experimental features, not a complete historical-format reader
 or release candidate. See the [current goals and roadmap](development/current-goals-and-roadmap.md)
 and [derived serialization handoff](development/derived-serialization-handoff.md).
+The subsequent [mixed representation increment](development/mixed-representation-handoff.md)
+adds opt-in counted strings with an excluded mandatory NUL and bounded ordered
+byte-region digest evidence. Focused local qualification only; reflected owning
+parent bindings and full consumer acceptance remain open.
 
 ## Contents
 

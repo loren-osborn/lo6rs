@@ -159,9 +159,42 @@ This emits a length including the prefix and checksum, followed by body and
 CRC. To verify encoded bytes, use the checksum field as the outer frame of
 `transformed_field()`. To verify pre-transform bytes, use a transformed frame
 as the outer frame of `checksummed_field()`. This selects the coverage stage
-explicitly; arbitrary discontinuous record ranges, cross-buffer checksums,
-variable-length digest encodings and portable plan compilation are not yet
-implemented. A checksum match is not authentication or schema authorization.
+explicitly. Variable-length digest encodings and portable plan compilation are
+not yet implemented. A checksum match is not authentication or schema authorization.
+
+### Explicit selected-region evidence
+
+`<lo6rs/stream/region_checksums.hpp>` composes the existing digest and checked
+region APIs. Supply already available buffers and explicitly ordered regions:
+
+```cpp
+const std::array<CByteDigestRegion, 3> regions{{
+    {"--456--123--", {7, 3}},
+    {"--456--123--", {2, 3}},
+    {"x789y", {1, 3}},
+}};
+const auto algorithm = crc32_digest();
+const auto evidence = make_region_digest_evidence(*algorithm, regions);
+assert(evidence.m_digest == std::string("\xcb\xf4\x39\x26", 4));
+assert(verify_region_digest(*algorithm, evidence, regions) == DigestVerification::MATCH);
+```
+
+This digests `123456789`, in supplied order, without implicit separators,
+lengths, source identity or deduplication. Overlaps and repeated regions are
+included each time; empty regions contribute no bytes. All region units,
+bounds and aggregate limits are checked before staging. The count is limited
+by `m_maxCollection`; staged coverage is limited by the lesser of
+`m_maxGraphBytes` and `m_maxBlobBytes`. Source buffers are borrowed and must
+remain alive and unchanged for the entire synchronous operation. Invalid
+coverage throws `CError`; an algorithm mismatch reports `WRONG_ALGORITHM`
+without inspecting regions, and unequal candidate digest reports `MISMATCH`.
+The existing algorithm identity contract is preserved.
+
+This is bounded evidence over available buffers, not an automatic record
+range recorder, external provider, checksum field placement, streaming digest,
+context selector or proof of schema identity. The application must establish
+coverage and verify before publishing reconstructed state. It may use this
+helper for explicitly chosen pre/post-transform stages and cross-buffer evidence.
 
 ## Indexed regions
 
