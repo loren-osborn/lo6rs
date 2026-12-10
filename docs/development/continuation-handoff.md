@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-binary-traversal-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-compatibility-authority-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,60 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: bounded Binary/Wire traversal (December 9)
+## Active checkpoint: application compatibility authority (December 9)
+
+Starting at `e869d507`, the owner clarified that a compatibility/version
+mismatch is a decision for the application, not permission for LO6RS to
+accept any interpretable input. `9cc24662` adds two read-context callbacks:
+`m_authorizeBinarySchemaMismatch` receives the ordered stored/expected
+physical field schemas (including inheritance); `m_authorizeBinaryVersionMismatch`
+receives stored/expected external class version evidence. Missing or reordered
+known dictionary fields require approval. Existing explicit ignore/preserve and
+permissive policies authorize their narrowly supported extra-field or typed
+recovery operations; a supplied callback may veto even these. EXACT evolution,
+incompatible representations, identity/authorization rules and validation are
+not waived. A version alias approval attests the selected physical layout is
+appropriate, not that arbitrary input can be converted. Real layout migration
+still requires the existing application envelope/profile selection seam. Do
+not add fallbacks that bypass rejection. These hooks cover reconcilable known
+Binary class schema/version mismatches, not every Text/Wire/value-level or
+custom recovery case; audit those separately. See [application authority](../asset-contexts.md#application-authority-over-binary-mismatches).
+
+`5f819c24` moves the old point and color descriptor factories from their
+canonical reflected class headers to `legacy_geometry.hpp`, alongside the
+polygon view and explicit historical projections. Existing explicit physical
+and interaction bindings, legacy encodings and metadata guards remain intact.
+ALife still needs those bindings; full bridge retirement is not claimed.
+
+Verification: strict Clang 17 Debug 10/10 selected CTest suites (0.51s),
+including configured Binary, new authority, bounded Binary/Wire traversal,
+metadata, geometry, property constraints, asset context, contextual overrides
+and ALife model contract. GCC 14.2 Debug focused authority suite passed. The
+baseline test reproduced unauthorized missing-field acceptance before the fix.
+Both accepted and rejected typed recovery, native rollback, staged asset mode
+rollback, explicit version alias and matching-schema/profile cases pass.
+All 63 historical fixture SHA-256 hashes unchanged; both historical geometry
+and ALife byte-exact document tests pass. Python CI tooling 82 passed/2 skipped;
+public naming, style configuration sync and Git diff check passed. No warning
+or assertion relaxation. Full external CI, full local suite, full ALife CLI,
+sanitizers, optional SDKs, installed package, pinned clang-format 23.1.1 and
+Doxygen 1.18.0 remain outstanding.
+
+Next: finish the transition toward application-owned image/frame values.
+The deprecated image descriptor is still referenced by ALife and by the core
+Binary `image-v1` type description. Separate trusted generic physical-schema
+evidence from the concrete image type without weakening historical evidence;
+then qualify actual ALife consumer replacements and preserve or explicitly
+migrate the frozen bytes. Keep explicit historical geometry adapters until
+independent generic interaction and physical bindings fully replace their
+consumer functions. Apply the owner authority rule to further compatibility
+and recovery paths; retain explicit version/profile selection and never infer
+application acceptance from mechanical decodability. Continue supplementary
+metadata carriers, portable declarations, generalized preservation, clarity
+and release qualification. Prefer new CI logs and independently green TDD
+increments; separate reader research remains out of scope.
+
+## Previous checkpoint: bounded Binary/Wire traversal (December 9)
 
 Implementation commit `633cd16b` continues the verified `7f1b31a6` dictionary
 inline checkpoint. The same opt-in `binaryInlineContext(mode)` now works in
