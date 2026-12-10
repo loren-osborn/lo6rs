@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-image-extraction-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-application-policy-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,52 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: application-owned image extraction (December 9)
+## Active checkpoint: application-selected compatibility permissions (December 9)
+
+The owner corrected the earlier interpretation: the application is final
+input authority, and its choice of mode or narrower explicit policy already
+permits the behaviors covered by that policy. Do not invoke a second approval
+callback or use it as a veto of a behavior the caller has enabled. LO6RS must
+never initiate a mode transition; a ceiling permits the application to
+request a transition but grants no recovery permission on its own. The
+application may use a parsed-header/active-context hook or explicitly retry
+with a new policy after a failed read. A one-shot mismatch approval does not
+itself change the mode.
+
+Starting at `27f43823`, `6c8406da` corrects the Binary dictionary path. The
+schema callback now runs only for a mechanically reconcilable known-field
+omission/reordering not already permitted. Extra-field and typed recovery
+remain subject to their existing policies and no longer trigger that callback
+just to obtain redundant approval. Explicit `PERMISSIVE` asset mode and the
+explicit permissive read entry points now permit known-field reconciliation;
+`CContext::m_bAllowBinaryKnownFieldMismatch` is a narrower independent
+permission. `IGNORE` alone does not authorize missing known fields. A ceiling
+or translated mode alone does not grant discovery. Exact schema contracts,
+framing, incompatible native types, resource bounds and validation are not
+waived. External version aliases still require evidence that the selected
+layout is correct, even in permissive mode; a version number alone is not a
+decoder. See [application authority](../asset-contexts.md#application-authority-over-binary-mismatches).
+
+Verification: the updated regression failed against the prior implementation
+and passed after the correction. Strict Clang 17 Debug 6/6 selected CTest
+contracts (0.22s): Binary compatibility authority, Binary schema validation,
+legacy geometry, asset contexts, contextual overrides and Text schema
+configuration. Strict GCC 14.2 Debug focused authority 1/1. All 63 frozen
+fixture SHA-256 hashes unchanged. Python CI tooling 82 passed/2 skipped;
+public type naming, style synchronization and diff checks passed. No warning
+or assertion relaxation. Full configured Binary/inline traversal, ALife model
+and CLI, full regression, external CI, sanitizers, optional SDKs, installed
+package and pinned clang-format/Doxygen remain outstanding for this checkpoint.
+
+Next: resume supplementary Binary/Wire metadata carriers and remaining
+geometry bridge qualification. Continue extending the corrected authority
+contract across other format/recovery paths. Do not assume every mismatch
+has a same-operation policy-change hook: the Binary schema callback currently
+provides one-shot approval of known-field discrepancies; the existing
+application header hooks or an explicit application retry are the mode-change
+seams. No universal automatic relaxation or carrier encoding is implied.
+
+## Previous checkpoint: application-owned image extraction (December 9)
 
 Starting at `74cc2727`, `9b462fdb` replaces the Binary image type inference
 with an optional `CBinaryLayoutCapability` in the existing descriptor capability
@@ -73,7 +118,9 @@ physical field schemas (including inheritance); `m_authorizeBinaryVersionMismatc
 receives stored/expected external class version evidence. Missing or reordered
 known dictionary fields require approval. Existing explicit ignore/preserve and
 permissive policies authorize their narrowly supported extra-field or typed
-recovery operations; a supplied callback may veto even these. EXACT evolution,
+recovery operations. The original implementation also allowed a callback to
+veto already permitted recovery; that behavior is superseded by `6c8406da`.
+EXACT evolution,
 incompatible representations, identity/authorization rules and validation are
 not waived. A version alias approval attests the selected physical layout is
 appropriate, not that arbitrary input can be converted. Real layout migration
