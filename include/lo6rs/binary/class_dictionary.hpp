@@ -13,6 +13,7 @@
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/stream/dictionary.hpp>
 #include <sstream>
+#include <limits>
 
 namespace lo6rs::serialization::binary_detail {
 /// Document-local class dictionary. Stored schemas are evidence, not native factories.
@@ -258,9 +259,17 @@ public:
             return m_classes[id - 1].m_name;
         }
         auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
-        if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
-            getIndex(in) != version(name, c))
-            throw CError("external binary class version mismatch: " + name);
+        if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
+            const auto stored = getIndex(in);
+            if (stored > std::numeric_limits<std::uint32_t>::max())
+                throw CError("external binary class version out of range: " + name);
+            const auto expected = version(name, c);
+            if (stored != expected &&
+                (!c.m_authorizeBinaryVersionMismatch ||
+                 !c.m_authorizeBinaryVersionMismatch(
+                     {name, static_cast<std::uint32_t>(stored), expected})))
+                throw CError("external binary class version mismatch: " + name);
+        }
         return name;
     }
     void registerObject(const CClassInfo& cls, const CContext& c,
@@ -311,6 +320,15 @@ public:
         flatten(id, stored, c, c.m_maxDepth);
         auto native = detail::fields(cls, c);
         memory::Vector<std::string> order;
+        memory::Vector<std::string_view> known_order;
+        memory::Vector<CBinaryPropertyLayout> expected;
+        if (native.size() > c.m_maxCollection)
+            throw CError("binary native property count exceeded");
+        expected.reserve(native.size());
+        for (const auto& field : native)
+            expected.push_back({std::string(field.m_name),
+                                describe(field.type(), m_configuration, c, c.m_maxDepth)});
+        bool type_mismatch_bool = false;
         RecoveryPlan recovery_plan;
         const bool typed_recovery_bool =
             recovery_ptr && (writing_recovery_bool || c.acceptsDiscoveredFields());
@@ -332,9 +350,11 @@ public:
                         recovery_plan.emplace(ptr->m_name,
                                               CBinaryRecoveredField{{std::move(type_ptr)}, true});
             } else {
-                auto& type = i->type();
-                const auto native_layout = describe(type, m_configuration, c, c.m_maxDepth);
+                known_order.push_back(i->m_name);
+                const auto& native_layout =
+                    expected[static_cast<std::size_t>(i - native.begin())].m_type;
                 const bool different_bool = ptr->m_type != native_layout;
+                type_mismatch_bool = type_mismatch_bool || different_bool;
                 CBinaryRecoveredField recovery{{}, different_bool};
                 if (typed_recovery_bool && i->m_pProperty && !i->m_pAdapter &&
                     !i->m_pProperty->hasFieldType()) {
@@ -367,11 +387,29 @@ public:
             }
             order.push_back(ptr->m_name);
         }
-        if (m_configuration.m_evolution == BinarySchemaEvolution::EXACT &&
-            (native.size() != order.size() ||
-             !std::equal(native.begin(), native.end(), order.begin(),
-                         [](auto& field, auto& n) { return field.m_name == n; })))
+        const bool known_order_mismatch_bool =
+            native.size() != known_order.size() ||
+            !std::equal(native.begin(), native.end(), known_order.begin(),
+                        [](const auto& field, auto field_name) { return field.m_name == field_name; });
+        const bool mismatch_bool = known_order_mismatch_bool || type_mismatch_bool ||
+                                   stored.size() != known_order.size();
+        if (mismatch_bool && m_configuration.m_evolution == BinarySchemaEvolution::EXACT)
             throw CError("exact binary property layout mismatch");
+        if (mismatch_bool && direction == StreamDirection::READ) {
+            // Explicit unknown-field/recovery policies already authorize their
+            // narrowly defined operations, not missing or reordered known fields.
+            // A callback, when installed, may veto even those recoveries.
+            if (c.m_authorizeBinarySchemaMismatch) {
+                memory::Vector<CBinaryPropertyLayout> actual;
+                actual.reserve(stored.size());
+                for (const auto* property_ptr : stored)
+                    actual.push_back(*property_ptr);
+                if (!c.m_authorizeBinarySchemaMismatch({name, actual, expected}))
+                    throw CError("application rejected binary class schema mismatch: " + name);
+            } else if (known_order_mismatch_bool)
+                throw CError("binary class schema mismatch requires application authorization: " +
+                             name);
+        }
         m_recoveryPlans.emplace(&cls, std::move(recovery_plan));
         auto [i, inserted] = m_plans.emplace(&cls, std::move(order));
         (void)inserted;

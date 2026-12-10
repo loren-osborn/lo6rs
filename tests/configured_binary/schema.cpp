@@ -34,6 +34,10 @@ void graph_and_schema() {
     LO6RS_TEST_CHECK(graph_bytes(f, g.root()) == bytes);
     CContext reordered;
     reordered.select(CEntry::staticClassInfo(), "reordered");
+    LO6RS_TEST_THROWS(load_graph(f, bytes, reordered));
+    reordered.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
+        return evidence.m_className == "Entry";
+    };
     auto reordered_graph = load_graph(f, bytes, reordered);
     check_graph(reordered_graph, a, b);
     auto exact_config = CBinaryConfiguration::dictionary();
@@ -43,7 +47,12 @@ void graph_and_schema() {
     CContext old;
     old.select(CEntry::staticClassInfo(), "old");
     auto old_bytes = graph_bytes(f, a, old);
-    auto new_graph = load_graph(f, old_bytes);
+    LO6RS_TEST_THROWS(load_graph(f, old_bytes));
+    CContext approved;
+    approved.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
+        return evidence.m_className == "Entry";
+    };
+    auto new_graph = load_graph(f, old_bytes, approved);
     LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(new_graph.root()).m_words ==
                      CEntry{}.m_words); // new field retains default
     LO6RS_TEST_THROWS(load_graph(exact, old_bytes));
@@ -60,7 +69,7 @@ void graph_and_schema() {
     CNonseekable buf(bytes + old_bytes);
     std::istream stream(&buf);
     check_graph(g = f.readGraph(stream), a, b);
-    LO6RS_TEST_CHECK(f.readGraph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
+    LO6RS_TEST_CHECK(f.readGraph(stream, approved).size() == 2 && stream.rdbuf()->sgetc() == EOF);
     CContext addresses;
     addresses.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     auto address_bytes = graph_bytes(f, a, addresses);

@@ -7,6 +7,8 @@
 #include <lo6rs/memory/any.hpp>
 
 namespace lo6rs::serialization {
+struct CBinarySchemaMismatch;
+struct CBinaryVersionMismatch;
 // A small configurable textual token vocabulary. Both enclosure pairs are
 // reserved by the lexer; the grammar assigns their semantic roles. Numeric
 // tokens already terminate at either closing delimiter or separator.
@@ -162,6 +164,13 @@ public:
     /// Trusted read-start callback, after the transaction begins. A format can
     /// also call transitionCompatibility/selectCompatibility in its header hooks.
     std::function<void(const CContext&)> m_prepareAssetRead;
+    /// Authorize an otherwise mechanically reconcilable Binary class schema
+    /// mismatch. A supplied callback is authoritative even in permissive mode.
+    /// Borrowed evidence is valid only during the synchronous callback.
+    std::function<bool(const CBinarySchemaMismatch&)> m_authorizeBinarySchemaMismatch{};
+    /// Authorize an external class version alias using the already selected
+    /// physical layout. This is not a decoder selection or migration callback.
+    std::function<bool(const CBinaryVersionMismatch&)> m_authorizeBinaryVersionMismatch{};
     // Internal opaque state. Public solely to preserve CContext's aggregate API.
     CAssetReadState m_assetReadState{};
 

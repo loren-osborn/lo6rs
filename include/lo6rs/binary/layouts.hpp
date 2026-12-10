@@ -9,6 +9,7 @@
 #include <string_view>
 #include <optional>
 #include <string>
+#include <span>
 
 namespace lo6rs::serialization {
 /// Semantic wire shape, not native memory layout or RTTI. Custom descriptors
@@ -29,6 +30,21 @@ struct CBinaryClassLayout {
     std::string m_name;
     std::optional<std::size_t> m_parent;
     memory::Vector<CBinaryPropertyLayout> m_properties;
+};
+/// Borrowed, flattened ordered physical schemas for one reconcilable class.
+/// Both spans include inherited fields. Approval never overrides hard format,
+/// identity, framing, recovery, or validation constraints.
+struct CBinarySchemaMismatch {
+    std::string_view m_className;
+    std::span<const CBinaryPropertyLayout> m_stored;
+    std::span<const CBinaryPropertyLayout> m_expected;
+};
+/// External version evidence. The application may attest that the stored
+/// version uses the already selected layout; LO6RS cannot infer that fact.
+struct CBinaryVersionMismatch {
+    std::string_view m_className;
+    std::uint32_t m_stored;
+    std::uint32_t m_expected;
 };
 /** Independently owned physical buffers from one sectioned Binary document.
  * Header bytes describe the ordinary concatenated representation. Named blobs

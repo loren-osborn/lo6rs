@@ -214,6 +214,18 @@ ordinary reflected bodies. Next qualify retirement of the transitional
 geometry bridges and deprecated image extraction, expanding record
 description components as needed. See [bounded embedded bodies](named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
 
+**Owner clarification, December 9: application authority over input.**
+Decodability is not authorization. Application policy decides whether a
+version or compatibility discrepancy is acceptable, including lossless
+reconstruction; no later fallback may defeat an explicit rejection. Initial
+Binary dictionary reconciliation and external class version hooks now expose
+stored/expected evidence and enforce application rejection. Missing/reordered
+known fields require explicit approval even when an unknown-field policy is
+set. Existing explicit recovery policy remains narrowly scoped; installed
+callbacks may veto it. Exact matches need no mismatch decision. Generalize
+this contract across physical formats and recovery/translation paths without
+silently changing historical bytes. See [application authority](asset-contexts.md#application-authority-over-binary-mismatches).
+
 **Owner priority, December 9: historical geometry acceptance before bridge retirement.**
 The [legacy geometry guide](legacy-geometry.md) and fixture suite establish
 actual pre-migration LO6RS bytes from `de1906c`: twelve direct/tree/graph

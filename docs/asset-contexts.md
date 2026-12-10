@@ -130,6 +130,51 @@ Binary plan, independent contexts, and byte-exact writes through the selected
 target contexts. It does not require embedded portable runtime schemas or
 establish compatibility with a real historical asset format.
 
+### Application authority over Binary mismatches
+
+Mechanical compatibility is not permission to import data. The consuming
+application is the final authority on whether a different schema or version
+is acceptable. The ordinary embedded-class Binary dictionary now requires
+explicit `CContext::m_authorizeBinarySchemaMismatch` approval for missing or
+reordered known fields. This is a read policy, not a new file format. Exact
+matches, including explicitly selected historical profiles, need no mismatch
+callback. A `CBinarySchemaMismatch` exposes the serialized class name and the
+ordered flattened stored and expected field layouts, including inherited
+fields and their physical type descriptions.
+
+```cpp
+CContext options;
+options.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
+    // Example policy: approve exactly one historical layout of a known class.
+    return evidence.m_className == "Character" &&
+           evidence.m_stored.size() == 1 && evidence.m_expected.size() == 2 &&
+           evidence.m_stored[0] == evidence.m_expected[0] &&
+           evidence.m_expected[1].m_name == "Maximum Health";
+};
+```
+
+Approval permits only the mechanically available reconciliation. It does not
+install a decoder, waive EXACT schema evolution, authorize ignoring unknown
+fields, or bypass class/identity checks, resource limits and value validation.
+Existing explicit ignore/preserve and permissive asset policies still authorize
+their supported additional-field/type recovery, but not missing/reordered
+known fields. When supplied, the callback has veto authority over those
+recovery policies too. Rejection occurs before caching the class field plan
+or decoding its body; native assignments and staged context state are not
+published. The decision is cached only for that class in that read session,
+not across documents. Evidence spans are borrowed for the synchronous call.
+Callbacks must not mutate the selected schema or retain the borrowed evidence.
+
+For `VERSIONED_EXTERNAL` Binary, `m_authorizeBinaryVersionMismatch` receives
+the serialized name and the stored and expected unsigned 32-bit versions. No
+callback means rejection. A positive response attests that the already chosen
+physical layout is appropriate for that version; it does not select a new
+layout. Use the application envelope/version notification above when a version
+needs a different profile or decoder. Other unsupported layouts and failed
+digest evidence remain hard errors. These two hooks do not replace the existing
+Text runtime-schema mismatch or application envelope policies, and do not
+constitute a general compatibility callback for every format.
+
 The Text runtime-schema envelope also supports a per-known-class layout
 mismatch callback (`withClassLayoutMismatchHandler`). It supplies the
 historical and effective current layout and the active context. The host may
