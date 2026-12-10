@@ -207,7 +207,7 @@ private:
     }
     CRecord sourceRecord(const CObject& object) const {
         for (auto property_ptr : m_properties)
-            property_ptr->type().validate(property_ptr->address(object));
+            property_ptr->validate(object);
         CRecord record{&object, {}};
         validateValues(record);
         return record;
@@ -216,7 +216,7 @@ private:
                  const std::function<void()>& finalize = {}) const {
         // Validate the complete decoded record before invoking any setter.
         for (auto property_ptr : m_properties)
-            property_ptr->type().validateBoxed(record.m_values.at(property_ptr));
+            property_ptr->validateBoxed(record.m_values.at(property_ptr));
         validateValues(record);
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
         for (auto property_ptr : m_pClass->properties())
@@ -228,7 +228,7 @@ private:
             if (m_bTextDynamicExtension)
                 object.setDynamicProperties(record.m_dynamic);
             for (auto property_ptr : m_properties)
-                property_ptr->type().validate(property_ptr->address(std::as_const(object)));
+                property_ptr->validate(std::as_const(object));
             requireObject(object, c);
             validateValues(CRecord{&object, {}});
             checkInline(object, c, true);

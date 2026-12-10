@@ -300,7 +300,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
   # Small independent regression families follow a one-file/one-test convention.
   foreach(area types type_capabilities semantic_expansion fallback_values self_reflection schema_definitions variant_types associative virtual_maps images geometric_values legacy_geometry reflected_polygon dynamic_properties methods
-      semantic_defaults lists virtual_lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
+      semantic_defaults property_constraints lists virtual_lists catalog_retention editor editor_backend_fixture scripting scripting_extensions native_boundary compatibility asset_context asset_catalogs contextual_overrides
       formats graph composition metadata list_editing catalogs resource_properties smart_objects
       editor_overrides editor_presentation unknown unknown_classes localization class_catalog
       catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates

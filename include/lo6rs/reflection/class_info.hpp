@@ -493,6 +493,30 @@ public:
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
+    /// Attach one read-only, deterministic validation callback to an own native
+    /// property before publication. Throw on rejection. This changes neither
+    /// the reusable CType nor its physical schema or semantic default.
+    /// Runtime, managed and read-only properties do not accept this policy.
+    template <class T>
+        requires std::same_as<T, std::remove_cvref_t<T>>
+    void addPropertyConstraint(std::string_view name, std::function<void(const T&)> constraint) {
+        requireUnpublished();
+        for (auto& property : m_properties) {
+            if (property.name().m_programmatic != name)
+                continue;
+            if (!constraint || property.isRuntime() || property.readOnly() || property.m_setter ||
+                property.hasConstraint() || property.type().nativeType() != typeid(T))
+                throw std::invalid_argument("invalid native property constraint");
+            property.m_constraint = [constraint = std::move(constraint)](const void* ptr) {
+                constraint(*static_cast<const T*>(ptr));
+            };
+            property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
+                return std::addressof(memory::any_cast<const T&>(value));
+            };
+            return;
+        }
+        throw std::out_of_range("no own property for constraint");
+    }
     template <class C, class T, class Setter>
     void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
                             PropertyPresentation presentation = PropertyPresentation::NORMAL) {

@@ -392,7 +392,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 throw CError("unhandled unknown property: " + std::string(p.m_key));
         }
         for (auto property_ptr : o.classInfo().properties())
-            property_ptr->type().validate(property_ptr->address(o));
+            property_ptr->validate(o);
         if (generic_ptr && generic_ptr->m_properties.empty() && !generic_ptr->m_unknownClassName)
             generic_ptr.reset();
         o.replaceGenericData(std::move(generic_ptr));

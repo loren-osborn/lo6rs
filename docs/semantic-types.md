@@ -486,6 +486,45 @@ assignment and restoration use the element descriptor's native assignment
 hooks, which default to its previous boxed snapshot behavior. Array assignment
 retains the rollback snapshot and semantic validation.
 
+### Property-local validation
+
+A reusable `CType` describes storage, semantic defaults and its codecs. A native
+property may additionally impose an application-specific restriction without
+changing the descriptor, class identity, dictionary schema or physical bytes:
+
+```cpp
+LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());
+LO6RS_PROPERTY_CONSTRAINT(m_cell, [](const CPoint<int>& point) {
+    if (point.m_x < 0 || point.m_x > 63 || point.m_y < 0 || point.m_y > 63)
+        throw std::invalid_argument("cell coordinate outside the grid");
+});
+```
+
+Register the callback after the member, before publishing the class. For
+programmatic registration, use `CClassInfo::addPropertyConstraint<T>(name,
+validator)` with the exact native type. One callback is allowed per own,
+writable, non-managed native property. It must be deterministic and inspect the
+proposed value without mutation or other side effects; throw to reject it.
+A callback is executable-local policy, not a portable schema declaration or an
+editor range hint.
+
+`CProperty::validate` and `validateBoxed` check both policies;
+`validateConstraint` checks only the additional property constraint. Reflected
+assignment (including typed `set`, editor and scripting assignment), standard
+reflected document writes/reads, compatibility-profile reconstruction and
+reflected structural layouts enforce it. An omitted compatibility-profile field
+still belongs to the native object and must satisfy its constraint. Ordinary
+inline-object validation also checks the constraints of its children. Exact
+rollback uses `restore`, not a new checked assignment. A CType's default is
+unchanged; choose a valid default if the property must support reset.
+
+This does not intercept direct C++ writes, raw addresses, independent edits of
+borrowed child objects, arbitrary native methods or application-owned custom
+codecs that bypass reflected operations. It does not yet publish numeric bounds
+for nested editor paths or support runtime declarations or managed setters.
+Historical codecs retain their independent wire constraints. The existing ALife
+transitional geometry descriptors are not removed by this API.
+
 ## Geometry and owned C strings
 
 `CPoint2<T>` and `point_type<T>(component)` expose two real native components

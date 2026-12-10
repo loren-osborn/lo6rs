@@ -33,7 +33,15 @@ class CProperty : public CObject {
     std::function<void*(CObject&)> m_mutable;
     std::function<const void*(const CObject&)> m_constAddress;
     std::function<void(CObject&, const memory::any&)> m_setter;
+    // Native-property constraint, independent of the reusable CType and its codecs.
+    std::function<void(const void*)> m_constraint;
+    const void* (*m_pConstraintAddress)(const memory::any&) = nullptr;
     bool m_bRuntime = false;
+
+    void validateConstraintBoxed(const memory::any& value) const {
+        if (m_constraint)
+            m_constraint(m_pConstraintAddress(value));
+    }
     CProperty(CName name, TypePtr type_ptr, PropertyPresentation presentation)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)),
           m_pType(std::move(type_ptr)), m_presentation(presentation), m_bRuntime(true) {
@@ -103,7 +111,30 @@ public:
             std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));
         };
     }
+    /// True when this native property has an additional application constraint.
+    bool hasConstraint() const noexcept {
+        return bool(m_constraint);
+    }
+    /// Check only the property-local constraint on initialized native storage.
+    /// Codecs continue to validate their own representation independently.
+    void validateConstraint(const CObject& obj) const {
+        if (m_constraint)
+            m_constraint(address(obj));
+    }
+    /// Validate initialized storage using both the CType and property policy.
+    void validate(const CObject& obj) const {
+        const auto* ptr = address(obj);
+        m_pType->validate(ptr);
+        if (m_constraint)
+            m_constraint(ptr);
+    }
+    /// Validate a proposed boxed value without changing live storage.
+    void validateBoxed(const memory::any& value) const {
+        m_pType->validateBoxed(value);
+        validateConstraintBoxed(value);
+    }
     void assign(CObject& obj, const memory::any& value) const {
+        validateConstraintBoxed(value);
         if (m_setter)
             m_setter(obj, value);
         else
@@ -179,6 +210,8 @@ public:
             if (!m_setter && m_pType->supportsDirectNativeAssignment()) {
                 auto* destination_ptr = address(obj);
                 if (destination_ptr != std::addressof(value)) {
+                    if (m_constraint)
+                        m_constraint(std::addressof(value));
                     m_pType->assignNativeValue(destination_ptr, std::addressof(value));
                     return;
                 }

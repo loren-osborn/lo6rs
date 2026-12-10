@@ -88,7 +88,7 @@ public:
         if (typeid(object) != typeid(T))
             throw std::invalid_argument("inline object must have exact type");
         for (auto prop : object.classInfo().properties())
-            prop->type().validate(prop->address(object));
+            prop->validate(object);
     }
 };
 template <class T>

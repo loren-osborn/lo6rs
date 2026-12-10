@@ -80,7 +80,7 @@ inline void CSession::editComposite(std::string_view name, const std::vector<mem
     if (values.size() != c.m_components.size())
         throw std::invalid_argument("wrong composite component count");
     for (std::size_t i = 0; i < values.size(); ++i)
-        c.m_components[i]->type().validateBoxed(values[i]);
+        c.m_components[i]->validateBoxed(values[i]);
     transaction([&](CSession&) {
         for (std::size_t i = 0; i < values.size(); ++i)
             commit(*c.m_components[i], values[i], true);

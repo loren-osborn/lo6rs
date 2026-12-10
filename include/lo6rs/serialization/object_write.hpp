@@ -18,6 +18,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         throw CError("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()))
         throw CError("object class is not available in this asset context");
+    // Profiles can project a member through an entirely different CType. The
+    // native property constraint still applies, even to fields omitted by a
+    // profile, just as it does at the end of a reflected read transaction.
+    for (auto cls_ptr = &o.classInfo(); cls_ptr; cls_ptr = cls_ptr->parent())
+        for (const auto& property : cls_ptr->ownProperties())
+            property.validateConstraint(o);
     detail::require_text_body_format(f, c);
     if (c.m_pTextClassBodies && o.genericData())
         throw CError("selected Text document bodies cannot preserve retained generic data");

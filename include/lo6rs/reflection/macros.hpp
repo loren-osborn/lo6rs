@@ -56,6 +56,10 @@ public:                                                                         
 /// Register a native pointer-to-member and a semantic descriptor of its exact type.
 /// The descriptor controls reflected operations, not direct C++ assignment.
 #define LO6RS_PROPERTY(MEMBER, HUMAN, ...) LO6RS_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, __VA_ARGS__)
+/// Attach a property-local validator to a previously declared native member.
+/// The callback takes a const reference to the native value and throws on rejection.
+#define LO6RS_PROPERTY_CONSTRAINT(MEMBER, ...)                                                     \
+    builder_ptr->addPropertyConstraint<decltype(Lo6rsSelf::MEMBER)>(#MEMBER, (__VA_ARGS__))
 /// Register a native method with its result descriptor and optional named parameters.
 /// Use LO6RS_METHOD_NAMED to disambiguate an overloaded native method pointer.
 #define LO6RS_METHOD(MEMBER, HUMAN, ...)                                                           \
