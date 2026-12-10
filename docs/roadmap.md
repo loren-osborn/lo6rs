@@ -210,8 +210,11 @@ use generic record layouts with property-local bounds. Dynamic and retained
 child metadata cannot silently disappear on legacy write/replacement. Keep
 native descriptors for compatibility. ALife polygon storage migration and
 explicit historical profiles use 36 additional frozen complete-document
-fixtures. Separate modern semantic constraints and editor presentation from
-the legacy views before retiring them. Propagate legacy metadata refusal
+fixtures. Executable-local native property constraints now validate ALife
+coordinate bounds independently of legacy metadata/physical layout checks;
+exact snapshot rollback handles failed editor operations. Separate indexed
+editor presentation and default physical field bindings from the legacy
+views before switching canonical descriptors or retiring those views. Propagate legacy metadata refusal
 through replacement of value collections. Continue Binary/Wire nested
 integration. The historical field adapter is not automatic nested class dispatch; no claim of
 arbitrary historical asset formats or completed bridge retirement.

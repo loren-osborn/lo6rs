@@ -51,8 +51,10 @@ LO6RS_PROPERTY_CONSTRAINT(m_numbers, [](const std::vector<int>& values) {
 });
 LO6RS_PROFILE("legacy", "Historical coordinates",
               {{"m_limit", "Limit"},
-               legacy_geometry_field("Cell", &Lo6rsSelf::m_cell, point_type(integer_type<std::int32_t>(0, 100))),
-               legacy_geometry_field("Edge", &Lo6rsSelf::m_edge, point_type(integer_type<std::int32_t>(0, 100))),
+               legacy_geometry_field("Cell", &Lo6rsSelf::m_cell,
+                                     point_type(integer_type<std::int32_t>(0, 100))),
+               legacy_geometry_field("Edge", &Lo6rsSelf::m_edge,
+                                     point_type(integer_type<std::int32_t>(0, 100))),
                {"m_numbers", "Numbers"}});
 LO6RS_END_CLASS()
 
@@ -71,8 +73,10 @@ LO6RS_PROPERTY(m_edge, "Edge", object_type<Point>());
 LO6RS_PROPERTY(m_numbers, "Numbers", sequence_type<int>(integer_type<int>()));
 LO6RS_PROFILE("legacy", "Historical coordinates",
               {{"m_limit", "Limit"},
-               legacy_geometry_field("Cell", &Lo6rsSelf::m_cell, point_type(integer_type<std::int32_t>(0, 100))),
-               legacy_geometry_field("Edge", &Lo6rsSelf::m_edge, point_type(integer_type<std::int32_t>(0, 100))),
+               legacy_geometry_field("Cell", &Lo6rsSelf::m_cell,
+                                     point_type(integer_type<std::int32_t>(0, 100))),
+               legacy_geometry_field("Edge", &Lo6rsSelf::m_edge,
+                                     point_type(integer_type<std::int32_t>(0, 100))),
                {"m_numbers", "Numbers"}});
 LO6RS_END_CLASS()
 
@@ -110,7 +114,8 @@ void assignment_and_editing() {
     rejects([&] { cell.set(value, Point(64, 0)); });
     rejects([&] { edge.assign(value, Point(0, 65)); });
     rejects([&] { cell.assign(value, 42); });
-    check(value.m_cell == Point(63, 63) && value.m_edge == Point(64, 64), "invalid assignment mutated storage");
+    check(value.m_cell == Point(63, 63) && value.m_edge == Point(64, 64),
+          "invalid assignment mutated storage");
     limit.set(value, 10); // Plain native descriptor's direct assignment path.
     rejects([&] { limit.set(value, 11); });
     check(value.m_limit == 10, "direct native set bypassed constraint");
@@ -126,12 +131,15 @@ void assignment_and_editing() {
     edit.select(value);
     edit.edit("m_cell", Point(4, 5));
     rejects([&] { edit.edit("m_cell", Point(-1, 0)); });
-    check(value.m_cell == Point(4, 5) && edit.undo() && value.m_cell == Point(63, 63), "failed edit polluted history");
+    check(value.m_cell == Point(4, 5) && edit.undo() && value.m_cell == Point(63, 63),
+          "failed edit polluted history");
     check(edit.redo() && value.m_cell == Point(4, 5), "redo failed");
     edit.editPath("m_numbers", {1}, 10);
     rejects([&] { edit.editPath("m_numbers", {0}, 11); });
     rejects([&] { edit.insertElement("m_numbers", 1, -1); });
-    check(value.m_numbers == std::vector<int>({1, 10}) && edit.undo() && value.m_numbers == std::vector<int>({1, 2}), "nested edit or rollback failed");
+    check(value.m_numbers == std::vector<int>({1, 10}) && edit.undo() &&
+              value.m_numbers == std::vector<int>({1, 2}),
+          "nested edit or rollback failed");
     value.m_limit = -1;
     rejects([&] {
         edit.transaction([](editor::CSession& session) {
@@ -166,28 +174,36 @@ void serialization_contract() {
             restored.m_cell = Point(-1, -1);
             std::istringstream good(actual.str());
             read_object(good, restored, *format_ptr, options);
-            check(restored.m_cell == value.m_cell, "valid read could not correct invalid old storage");
+            check(restored.m_cell == value.m_cell,
+                  "valid read could not correct invalid old storage");
             source.m_limit = 9;
             source.m_cell = Point(64, 1);
             std::ostringstream invalid;
             write_object(invalid, source, *format_ptr, source_options);
             std::istringstream bad(invalid.str());
             rejects([&] { read_object(bad, restored, *format_ptr, options); });
-            check(restored.m_limit == value.m_limit && restored.m_cell == value.m_cell, "read failure did not roll back earlier fields");
+            check(restored.m_limit == value.m_limit && restored.m_cell == value.m_cell,
+                  "read failure did not roll back earlier fields");
             source.m_limit = 2;
             source.m_cell = Point(1, 2);
             value.m_cell = Point(64, 1);
-            rejects([&] { std::ostringstream out; write_object(out, value, *format_ptr, options); });
+            rejects([&] {
+                std::ostringstream out;
+                write_object(out, value, *format_ptr, options);
+            });
             value.m_cell = Point(1, 2);
         }
     }
-    for (const auto& configuration : {CDocumentConfiguration::text(), CDocumentConfiguration::packed(), CDocumentConfiguration::wire(), CDocumentConfiguration::binary()}) {
+    for (const auto& configuration :
+         {CDocumentConfiguration::text(), CDocumentConfiguration::packed(),
+          CDocumentConfiguration::wire(), CDocumentConfiguration::binary()}) {
         CCompiledDocumentFormat plan(configuration);
         const auto bytes = plan.encodeObject(value);
         CConstrainedGeometry restored;
         std::istringstream input(bytes);
         plan.readObject(input, bytes.size(), restored);
-        check(restored.m_cell == value.m_cell && plan.encodeObject(restored) == bytes, "configured round trip failed");
+        check(restored.m_cell == value.m_cell && plan.encodeObject(restored) == bytes,
+              "configured round trip failed");
         value.m_edge = Point(65, 0);
         rejects([&] { (void)plan.encodeObject(value); });
         value.m_edge = Point(3, 4);
@@ -201,7 +217,8 @@ void serialization_contract() {
     CConstrainedGeometry restored;
     std::istringstream in(bytes);
     plan_ptr->readObject(in, bytes.size(), restored, options);
-    check(restored.m_cell.dynamicProperty("Label").m_value.get<std::string>() == "keep", "modern constraint lost metadata");
+    check(restored.m_cell.dynamicProperty("Label").m_value.get<std::string>() == "keep",
+          "modern constraint lost metadata");
     value.m_cell.m_x = 64;
     rejects([&] { (void)plan_ptr->encodeObject(value, options); });
 }
@@ -217,7 +234,8 @@ template <class F> void structural_record() {
     CCompiledDocumentFormat source_plan(layout(CUncheckedRecord::staticClassInfo()));
     CConstrainedRecord value;
     CUncheckedRecord source;
-    check(plan.encodeObject(value) == source_plan.encodeObject(source), "structural constraint changed bytes");
+    check(plan.encodeObject(value) == source_plan.encodeObject(source),
+          "structural constraint changed bytes");
     source.m_marker = 5;
     source.m_limit = 11;
     const auto invalid = source_plan.encodeObject(source);
@@ -230,11 +248,13 @@ template <class F> void structural_record() {
     const auto valid = source_plan.encodeObject(source);
     std::istringstream good(valid);
     plan.readObject(good, valid.size(), value);
-    check(value.m_marker == 5 && value.m_limit == 10, "structural read could not correct invalid storage");
+    check(value.m_marker == 5 && value.m_limit == 10,
+          "structural read could not correct invalid storage");
 }
 
 void registration_errors() {
-    CClassInfo builder({"UnpublishedConstraints", "Unpublished constraints"}, &CObject::staticClassInfo());
+    CClassInfo builder({"UnpublishedConstraints", "Unpublished constraints"},
+                       &CObject::staticClassInfo());
     builder.addProperty({"limit", "Limit"}, &CConstrainedGeometry::m_limit, value_type<int>());
     rejects([&] { builder.addPropertyConstraint<int>("missing", require_limit); });
     rejects([&] { builder.addPropertyConstraint<double>("limit", [](const double&) {}); });
@@ -242,11 +262,13 @@ void registration_errors() {
     builder.addPropertyConstraint<int>("limit", require_limit);
     rejects([&] { builder.addPropertyConstraint<int>("limit", require_limit); });
     builder.addManagedProperty({"managed", "Managed"}, &CConstrainedGeometry::m_limit,
-                               value_type<int>(), [](CConstrainedGeometry& owner, const int& value) {
+                               value_type<int>(),
+                               [](CConstrainedGeometry& owner, const int& value) {
                                    owner.m_limit = value;
                                });
     rejects([&] { builder.addPropertyConstraint<int>("managed", require_limit); });
-    CClassInfo derived({"DerivedConstraints", "Derived constraints"}, &CConstrainedGeometry::staticClassInfo());
+    CClassInfo derived({"DerivedConstraints", "Derived constraints"},
+                       &CConstrainedGeometry::staticClassInfo());
     rejects([&] { derived.addPropertyConstraint<int>("m_limit", require_limit); });
 }
 } // namespace

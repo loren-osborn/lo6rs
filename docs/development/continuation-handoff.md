@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-alife-geometry-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-property-constraints-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,44 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: ALife geometry migration and collection replacement (December 9)
+## Active checkpoint: native property constraints and rollback (December 9)
+
+Starting from `3f12ab5c`, this increment separates executable-local native
+property validation from reusable semantic and physical descriptors.
+
+- `6296115a`: `CClassInfo::addPropertyConstraint<T>()` and
+  `LO6RS_PROPERTY_CONSTRAINT` register pure native-value validators for own
+  writable native properties. Checked assignment, reflected reads/writes,
+  scripting and structural record operations enforce them without changing
+  wire schemas. See [semantic types](../semantic-types.md).
+- `021f60a3`: failed editor operations restore exact prior native snapshots
+  even when the prior value violates a constraint; explicit undo/redo remain
+  checked edits. Red regression reproduced the original rollback failure.
+- `3574ee16`: ALife vertices and waypoint use independent 0–63 bounds;
+  preview boundary uses 0–64. These constraints do not reject geometry
+  metadata merely because a historical layout cannot carry it.
+
+Strict Clang 17 Debug (`-O0 -g0`) selected CTest 8/8 passed, including the
+actual ALife model and historical document contracts, legacy geometry,
+property constraints, editor, editor transactions, editor collections,
+compatibility and scripting. Strict GCC 14.2 focused property-constraint
+suite passed. Python tooling: 114 passes and two environment-dependent
+skips across 116 cases; public type-name and style-sync audits passed.
+All 63 frozen historical fixture hashes remain unchanged. No warnings or
+assertions were relaxed. Full current regression, external CI, pinned
+clang-format 23.1.1 and Doxygen 1.18.0 (including reference regeneration),
+sanitisers, optional SDK and installed-package qualification remain open.
+
+Constraints are executable-local, not portable schema declarations. Raw
+native writes and arbitrary native methods are not automatically intercepted;
+independent borrowed-child edits and custom codecs require their own checks.
+Retain the transitional default descriptors until independent indexed
+presentation and physical default field bindings are qualified. Then proceed
+with nested Binary/Wire integration and the previous roadmap. Prioritize new
+external CI failures ahead of features. Do not silently change historical
+bytes, remove metadata, or widen ALife bounds.
+
+## Previous checkpoint: ALife geometry migration and collection replacement (December 9)
 
 The prior working environment was reset before the final bundle was delivered.
 Recovered the complete `4eda1436` checkpoint from the file library and rebuilt
