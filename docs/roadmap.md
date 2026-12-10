@@ -199,7 +199,9 @@ physically interleaved reflected fixed arrays and reusable transforming
 frames. Follow-up qualification must exercise effective contextual field
 resolution in structural layouts, explicit schema selection, ordered
 repeated-field grammar and independent original/decoded representation
-preservation. Do not switch shims automatically, invent unsupported schema
+preservation. An independent [ordered line grammar](ordered-line-grammar.md)
+now provides bounded lexical occurrences and exact replay; contextual semantic
+binding is still outstanding. Do not switch shims automatically, invent unsupported schema
 knowledge or make compression/game-specific semantics core dependencies.
 
 ### Owner-approved class representation and value-class migration (2026-12-08)

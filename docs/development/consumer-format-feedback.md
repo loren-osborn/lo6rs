@@ -36,6 +36,16 @@ integration. It does not advertise exact dictionary schema evidence. See the
 The complete consumer request is still open; qualify the remaining mapping,
 identity and composition cases before downstream migration claims.
 
+## Ordered line grammar checkpoint
+
+The independent `COrderedLineGrammar` component now preserves ordered field
+occurrences, exact spellings, explicit null versus empty values, nested field
+ownership and application-authorized opaque lines within a bounded extent.
+LF/CRLF, delimiter, standalone block markers and indentation are configurable.
+Checked value replacement and replay preserve unrelated lexical bytes.
+See [ordered line grammar](../ordered-line-grammar.md). This is the lexical
+stage only; semantic traversal and contextual binding remain open.
+
 ## Next work and acceptance
 
 1. **Contextual structural plans:** use the same effective field resolver as
@@ -55,7 +65,7 @@ identity and composition cases before downstream migration claims.
    and references using existing reconstruction and identity machinery. No
    guessing boundaries of unknown unframed bodies. Add tests with two different
    layouts of one native class, renamed/reordered fields and omitted state.
-3. **Ordered named grammars:** build an independent line-oriented lexical
+3. **Ordered named grammars:** integrate the implemented independent line-oriented lexical
    component (configurable line endings, first-delimiter handling, block
    markers, indentation rules) feeding ordered named-field traversal. Preserve
    duplicates as distinct occurrences rather than collapsing into a map;

@@ -22,3 +22,4 @@
 #include <lo6rs/stream/graph_envelopes.hpp>
 #include <lo6rs/stream/values.hpp>
 #include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/ordered_lines.hpp>

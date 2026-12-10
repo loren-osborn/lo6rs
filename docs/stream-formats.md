@@ -3,7 +3,8 @@
 For trusted, application-specified byte-oriented records without a native document
 envelope, see [ordered positional record layouts](record-layouts.md). They bind
 composed value representations in an explicit field order and can use earlier
-values to determine later extents. Reflected integration is still planned.
+values to determine later extents. For independent line-oriented lexical
+records, see [bounded ordered line grammar](ordered-line-grammar.md).
 
 LO6RS separates reflected traversal, semantic values, representation
 components, per-document state and physical layout. The common component
@@ -602,6 +603,7 @@ profiles often use several component families together.
 | `record_blob.hpp` | Fixed-extent and counted `CByteBuffer` representations |
 | `record_layout.hpp` | Typed ordered field binding and bounded record operations |
 | `record_locals.hpp` | Typed local metadata identities and per-record storage |
+| `ordered_lines.hpp` | Bounded lexical line occurrences, nesting and exact replay |
 
 The graph-envelope family uses physical record and identity helpers in
 `formats/graph_table.hpp`, not native object reconstruction. Other families
