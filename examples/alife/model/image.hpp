@@ -1,8 +1,13 @@
+/** @file
+ * @brief ALife-owned packed image value and historical image-v1 codec.
+ * This example is not part of the installed LO6RS core.
+ */
 #pragma once
 #include <lo6rs/byte_buffer.hpp>
 #include <span>
 
-namespace lo6rs {
+namespace alife {
+using lo6rs::CByteBuffer;
 enum class PixelFormat { INDEXED8, RGB565_LE, RGB8, RGBA8 };
 inline std::string_view pixel_format_name(PixelFormat f) {
     switch (f) {
@@ -94,10 +99,11 @@ struct CImage {
         return result;
     }
 };
-} // namespace lo6rs
+} // namespace alife
 
 namespace lo6rs::serialization {
-template <class F> struct CCodec<CImage, F> {
+template <class F> struct CCodec<alife::CImage, F> {
+    using CImage = alife::CImage;
     static void write(std::ostream& s, const CImage& image, const CContext& c) {
         image.validate();
         auto size = image.packedSize();
@@ -136,7 +142,7 @@ template <class F> struct CCodec<CImage, F> {
         CImage image;
         image.m_width = item.template operator()<std::uint32_t>(child);
         image.m_height = item.template operator()<std::uint32_t>(child);
-        image.m_format = pixel_format_from_name(item.template operator()<std::string>(child));
+        image.m_format = alife::pixel_format_from_name(item.template operator()<std::string>(child));
         auto size = image.packedSize();
         if (size > c.m_maxBlobBytes)
             throw CError("image byte limit exceeded");
@@ -146,7 +152,7 @@ template <class F> struct CCodec<CImage, F> {
         if (image.m_pixels.m_bytes.size() != size)
             throw CError("image pixel size mismatch");
         auto palette = child;
-        palette.m_maxBlobBytes = image.m_format == PixelFormat::INDEXED8
+        palette.m_maxBlobBytes = image.m_format == alife::PixelFormat::INDEXED8
                                      ? std::min<std::size_t>(1024, c.m_maxBlobBytes - size)
                                      : 0;
         image.m_palette = item.template operator()<CByteBuffer>(palette);
@@ -157,24 +163,25 @@ template <class F> struct CCodec<CImage, F> {
 };
 } // namespace lo6rs::serialization
 
-namespace lo6rs {
-class CImageType final : public CCapabilityType<CImageType, CNativeType<CImage>> {
+namespace alife {
+class CImageType final
+    : public lo6rs::CCapabilityType<CImageType, lo6rs::CNativeType<CImage>> {
 public:
-    std::optional<serialization::CBinaryTypeLayout> capBinaryTypeLayout() const {
-        return serialization::CBinaryTypeLayout{"image-v1", {}, {}};
+    std::optional<lo6rs::serialization::CBinaryTypeLayout> capBinaryTypeLayout() const {
+        return lo6rs::serialization::CBinaryTypeLayout{"image-v1", {}, {}};
     }
-    TypeKind kind() const noexcept override {
-        return TypeKind::IMAGE;
+    lo6rs::TypeKind kind() const noexcept override {
+        return lo6rs::TypeKind::IMAGE;
     }
     void validate(const void* ptr) const override {
         static_cast<const CImage*>(ptr)->validate();
     }
-    void restoreValue(void* ptr, const memory::any& value) const override {
-        auto next = memory::any_cast<const CImage&>(value);
+    void restoreValue(void* ptr, const lo6rs::memory::any& value) const override {
+        auto next = lo6rs::memory::any_cast<const CImage&>(value);
         *static_cast<CImage*>(ptr) = std::move(next);
     }
 };
-inline TypedType<CImage> image_type() {
-    return make_type<CImageType>();
+inline lo6rs::TypedType<CImage> image_type() {
+    return lo6rs::make_type<CImageType>();
 }
-} // namespace lo6rs
+} // namespace alife

@@ -1,5 +1,6 @@
 #include "../noninteractive_errors.hpp"
 #include <lo6rs/lo6rs.hpp>
+#include "../../examples/alife/model/image.hpp"
 #include <iostream>
 namespace probe {
 std::size_t outstanding();
@@ -8,6 +9,9 @@ void cancel_failure();
 } // namespace probe
 using namespace lo6rs;
 using namespace lo6rs::serialization;
+using alife::CImage;
+using alife::PixelFormat;
+using alife::image_type;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \

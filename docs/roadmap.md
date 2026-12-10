@@ -175,7 +175,7 @@ as permanent requirements. Continue in small independently green increments:
 | B. Compound reflected bindings (initial value-only implementation) | Reuse typed sequence/optional/byte-buffer values and existing `CType` retention/validation; support reflected layout-local values and cross-property checks. Reject unsupported ownership before publication. Explicit inline CObject bodies have initial support in C; fixed arrays, variants and associative storage remain unimplemented. |
 | C. Nested class representation (native Text and bounded Binary/Wire traversal integration) | Known exact native inline bodies and vectors can use a prepared structural selection, shared bounded transport and outer publication; strict native Text direct/tree/inline-graph traversal supports automatic selection. Bare positional Binary, byte-oriented Wire and qualified dictionary Binary documents now support opt-in bounded selected embedded bodies in direct objects, trees, forests and ordinary table graphs. Dictionary schema descriptions include selected physical record layouts; selected independently addressable graph definitions, nonstandard graph envelopes, additional record description components, non-native Text profiles and asset/compatibility services remain open. Distinguish an inline/self-delimiting body representation from a complete document plan. Resolve application and class default policy before child values; preserve framing, shared resource budgets, text indentation, configured dictionary services, graph identity and rollback. Explicitly reject unsupported shapes rather than inserting an independent envelope silently. |
 | D. Geometry and color migration (all five reflected classes available) | Adapt point, line, rectangle, polygon and color to reflected objects using public generic structural mechanisms. Capture and preserve Text, packed Binary and Wire value bodies (initial golden fixtures added), then qualify configured default document bytes, dictionaries and nested arrays (initial frozen historical acceptance passes for all five classes). Preserve property-specific constraints, defaults, presentation/editor and scripting capabilities; benchmark inline object storage overhead and retain lightweight native structures where needed. |
-| E. Application-owned image/frame | Generic `CByteBuffer` now lives in its own header. Demonstrate an application-defined reflected frame using ordinary properties; custom layouts for blobs and cross-property validation now demonstrated. The legacy implementation now lives in `include/lo6rs/deprecated/image.hpp`, with a transitional forwarding include and legacy schema support. Migrate ALife and tests to consumer-owned image classes, preserve or explicitly migrate legacy image type evidence, then remove core `CImage`/`image_type()` without dropping generic byte storage. |
+| E. Application-owned image/frame (concrete extraction implemented) | Generic `CByteBuffer` lives in its own header. Ordinary reflected frame and structural frame examples demonstrate blobs and cross-property validation. ALife owns the former packed image value and codec in `examples/alife/model/image.hpp`. Explicit descriptor layout evidence retains `image-v1`; the core image headers are removed. Retain historical application codecs and qualify full simulation, installed consumers and release builds. |
 | F. Portable and generalized execution | Portable reflected layout declarations, stable dependency IDs, bit/byte composition, external knowledge, multi-buffer placement, migration and independent consumer acceptance as above. |
 
 **Owner priority, December 9:** accelerate actual compound class migration rather
@@ -196,8 +196,8 @@ reflected storage through a transitional indexed view, retaining existing
 property constraints and default bytes. Native Text nested class selection
 is now implemented as an opt-in policy. Prioritize qualification and remaining Binary/Wire selection
 with preserved dictionary, identity and lexical services before bridge
-retirement. No claim of complete automatic nested selection or completed
-image extraction. The separate reader application stays out of scope.
+retirement. No claim of complete automatic nested selection or full geometry
+bridge retirement. The separate reader application stays out of scope.
 
 **December 9: initial bounded Binary/Wire nested selection.** The ordinary
 bare positional Binary and byte-oriented Wire direct plans may now use
@@ -211,7 +211,7 @@ Tree, forest and ordinary table graph traversal now use the same bounded
 embedded-body policy and preserve the enclosing identity/ownership and
 class authorization contracts. Roots and indirect definitions remain
 ordinary reflected bodies. Next qualify retirement of the transitional
-geometry bridges and deprecated image extraction, expanding record
+geometry bridges and generalized preservation, expanding record
 description components as needed. See [bounded embedded bodies](named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
 
 **Owner clarification, December 9: application authority over input.**
@@ -225,6 +225,20 @@ set. Existing explicit recovery policy remains narrowly scoped; installed
 callbacks may veto it. Exact matches need no mismatch decision. Generalize
 this contract across physical formats and recovery/translation paths without
 silently changing historical bytes. See [application authority](asset-contexts.md#application-authority-over-binary-mismatches).
+
+**December 9: application-owned image extraction.** The explicit
+`CBinaryLayoutCapability` gives native descriptors an optional stable physical
+schema declaration. Application configuration overrides take precedence; a
+declaration describes the codec, not permission to reconcile mismatches.
+`image-v1` remains an exact historical wire tag and opaque replay evidence,
+not an inference from semantic `TypeKind::IMAGE` or native image storage.
+ALife and the image/allocation-failure tests now consume the application-owned
+header. The public umbrella exposes generic byte storage, not `CImage`.
+This is an intentional source migration while retaining the existing image
+codec, limits and validation. Full ALife and cross-platform qualification remain
+necessary. Continue explicit legacy geometry isolation, generalized application
+authority and supplementary metadata carriers, without changing old default
+formats. See [image migration](semantic-types.md#migrating-the-former-core-image-implementation).
 
 **Owner priority, December 9: historical geometry acceptance before bridge retirement.**
 The [legacy geometry guide](legacy-geometry.md) and fixture suite establish

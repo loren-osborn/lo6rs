@@ -333,6 +333,9 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_images_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/byte_buffer.cpp"
     "lo6rs/byte_buffer.hpp" "" "")
+  lo6rs_header_probe(lo6rs_images_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/no_core_image.cpp"
+    "lo6rs/lo6rs.hpp" "" "namespace lo6rs { struct CImage; }\ntemplate<class T> concept CompleteImageProbe = requires { sizeof(T); };\nstatic_assert(!CompleteImageProbe<lo6rs::CImage>);\n")
   lo6rs_test(lo6rs_events_tests tests/events.cpp)
   lo6rs_header_probe(lo6rs_events_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/event.cpp"

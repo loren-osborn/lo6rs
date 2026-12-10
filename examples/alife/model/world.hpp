@@ -4,7 +4,7 @@
 #pragma once
 #include "level.hpp"
 #include "genome.hpp"
-#include <lo6rs/deprecated/image.hpp>
+#include "image.hpp"
 #include <lo6rs/cstring.hpp>
 
 namespace alife {

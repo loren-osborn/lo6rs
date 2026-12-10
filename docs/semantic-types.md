@@ -345,14 +345,16 @@ widgets are not yet implemented. No default encoding for preexisting types chang
 ## Image and byte-buffer values
 
 `<lo6rs/byte_buffer.hpp>` provides `CByteBuffer` (owned provider-backed bytes)
-and `byte_buffer_type()` independently of image policy. The compatibility
-legacy header `<lo6rs/deprecated/image.hpp>` provides `CImage` (dimensions, named
-pixel format, packed pixel bytes and optional inline RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
+and `byte_buffer_type()` independently of image policy. The ALife example owns
+its own `alife::CImage` (dimensions, named pixel format,
+packed pixel bytes and optional inline RGBA palette), defined in
+[`examples/alife/model/image.hpp`](../examples/alife/model/image.hpp).
+`lo6rs::byte_buffer_type()` and `alife::image_type()` are normal copyable
 semantic descriptors; typed replacement participates in ordinary editor undo.
 
 ```cpp
 const std::array<std::uint8_t, 8> rows{1, 2, 3, 0, 4, 5, 6, 0};
-auto image = lo6rs::CImage::fromRows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
+auto image = alife::CImage::fromRows(1, 2, alife::PixelFormat::RGB8, rows, 4);
 // image.m_pixels.m_bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
 ```
 
@@ -375,9 +377,9 @@ script value conversion registration works for these descriptors.
 
 ### Application-owned frame classes
 
-The image abstraction is being moved out of the core. `CByteBuffer` is a
-separate generic facility now; the deprecated `CImage` remains available during
-migration of its current consumers. A new application need not use it.
+The concrete image abstraction has moved out of the core. `CByteBuffer` is a
+generic facility; the ALife example retains its own native image codec for
+historical compatibility. A new application need not use it.
 
 This example uses only ordinary reflected properties and generic bulk storage.
 It defines a grayscale frame with one byte per pixel; the dimensions and pixel
@@ -458,17 +460,18 @@ for independent byte-buffer encodings, derived lengths and cross-property
 validation. Nested custom object layouts remain a migration prerequisite.
 Neither example promises legacy `CImage` file bytes.
 
-### Deprecated image implementation
+### Migrating the former core image implementation
 
-The former core `CImage`, `PixelFormat`, image codec and `image_type()` implementation
-now live together in [`include/lo6rs/deprecated/image.hpp`](../include/lo6rs/deprecated/image.hpp).
-It is a copyable header depending on the public generic byte-buffer facility.
-Consumers may vendor it, subject to the repository license, or include the deprecated
-path during migration. Do not include two definitions of the same types in one program.
-The old `<lo6rs/image.hpp>` path forwards to the deprecated implementation for now.
-The umbrella header and legacy Binary type-description resolver still expose it to
-preserve existing source and schema compatibility; moving the header does not yet
-remove those dependencies. New application images should use ordinary reflected
+The former core `CImage`, `PixelFormat`, codec and `image_type()` now live in
+[`examples/alife/model/image.hpp`](../examples/alife/model/image.hpp), under
+`alife`, outside the installed library. Consumers may vendor the example
+under the repository license or implement their own image value. The former
+`<lo6rs/image.hpp>` and `<lo6rs/deprecated/image.hpp>` paths have been removed;
+this is a source/API migration, not a file-format change. `TypeKind::IMAGE`
+remains an available presentation category; it no longer implies a particular
+Binary wire shape. The example descriptor explicitly declares `image-v1`
+using the [Binary schema capability](configured-binary.md#composition-vocabulary)
+for the unchanged codec. New application images should use ordinary reflected
 properties and application-owned layouts as shown above. The generic
 `CByteBuffer` is not deprecated.
 

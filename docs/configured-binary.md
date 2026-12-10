@@ -188,6 +188,22 @@ shape for a custom `CType` codec; existing custom codecs remain trusted code.
 A custom codec that changes the standard representation must supply its own
 shape even if it uses the same native storage type as a built-in.
 
+A native descriptor deriving from `CCapabilityType` may implement
+`capBinaryTypeLayout() const` returning `std::optional<CBinaryTypeLayout>`.
+The erased `CType::binaryTypeLayout()` exposes this declaration; an absent
+capability or `nullopt` leaves the ordinary resolver in charge. The explicit
+configuration hook `m_describeType` takes precedence when it returns a layout.
+This is trusted evidence for the descriptor's actual codec, not a migration
+callback, an assertion supplied by the input, or authorization to accept a
+schema mismatch. Descriptions must include all physically significant
+parameters and nested shapes. For example, the application-owned ALife image
+codec explicitly declares the historical `image-v1` tag (no settings or
+children), so its existing dictionary documents remain valid. The tag is no
+longer inferred from native image storage or `TypeKind::IMAGE`.
+The existing opaque-recovery allowlist still recognizes historical `image-v1`
+evidence; custom tags do not automatically become eligible for opaque replay.
+See [application authority](asset-contexts.md#application-authority-over-binary-mismatches).
+
 For the newer consumer-defined stream components and revision-2 auxiliary
 sections, see [stream format composition](stream-formats.md). The examples in
 this document retain the original revision-1 byte contract.

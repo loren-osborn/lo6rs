@@ -1,5 +1,10 @@
 # ALife — LO6RS integration demonstration
 
+The example owns its packed `alife::CImage` value and historical codec in
+[`model/image.hpp`](model/image.hpp). LO6RS provides generic byte-buffer
+storage and explicit Binary layout declarations; the example's `image-v1`
+representation and validation remain unchanged. No core image header is required.
+
 A small deterministic terminal-based artificial-life simulation. Its purpose is
 to exercise the library with persistent data, named resource dependencies,
 interactive editing and a changing population, not to model real ecosystems or

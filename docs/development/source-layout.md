@@ -103,9 +103,10 @@ per-record metadata storage, not a second physical codec family.
 Explicit inline bodies are selected through `serialization/modes.hpp` and
 share the enclosing structural layout's bounded operation. Opt-in native Text document traversal resolves
 selected bodies through `serialization/text_body_dispatch.hpp`, with native
-identity/class handling in the existing tree and graph traversals. The legacy image implementation
-is in `deprecated/image.hpp`; `image.hpp` is a transitional forwarding include.
-Generic bulk storage is in `byte_buffer.hpp`.
+identity/class handling in the existing tree and graph traversals. The historical image implementation belongs to the ALife application in
+`examples/alife/model/image.hpp`; the former core image headers are removed.
+Generic bulk storage remains in `byte_buffer.hpp`, and explicit descriptor
+layout evidence is resolved by `binary/type_description.hpp`.
 
 The actual reflected RGBA class lives in `color.hpp`, with default bodies built
 from generic structural values and sequence framing. `geometry.hpp` retains

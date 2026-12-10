@@ -3,8 +3,8 @@
  */
 #pragma once
 #include "terrain.hpp"
+#include "image.hpp"
 #include <lo6rs/color.hpp>
-#include <lo6rs/deprecated/image.hpp>
 #include <lo6rs/cstring.hpp>
 
 namespace alife {

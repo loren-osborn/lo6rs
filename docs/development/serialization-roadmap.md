@@ -23,8 +23,8 @@ including record-local metadata and complete-record checks. Initial explicit exa
 structural layout selected by the application registry. Opt-in strict native Text direct/tree/inline-graph traversal now selects
 structural bodies. Other profiles, external services and additional compound
 families remain open.
-The image implementation has moved to `deprecated/image.hpp`, with transitional
-source and legacy schema support; no legacy geometry type has been removed.
+The image implementation has moved to `examples/alife/model/image.hpp`, with
+explicit historical Binary schema evidence; no legacy geometry type has been removed.
 
 The owner accelerated value-class migration on December 9. `CColor` now has
 ordinary reflected channel properties, static sequence-framed compact default

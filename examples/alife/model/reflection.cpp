@@ -227,7 +227,7 @@ LO6RS_PROPERTY_NAMED(m_position, "position", "Position", value_type<alife::CCell
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CTerrainPreview, "alife::TerrainPreview", "ALife terrain preview")
-LO6RS_PROPERTY_NAMED(m_image, "image", "Image", image_type());
+LO6RS_PROPERTY_NAMED(m_image, "image", "Image", alife::image_type());
 LO6RS_PROPERTY_NAMED(m_boundary, "boundary", "Boundary", object_type<CPolygon<int>>());
 const auto boundary_view_ptr = legacy_polygon_type(integer_type<int>(0, 64));
 builder_ptr->setPropertyFieldType("boundary", boundary_view_ptr);
@@ -277,7 +277,7 @@ LO6RS_PROFILE("legacy_save", "Legacy save",
                {"tracked", "Tracked creature"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CTrailGame, "alife::TrailGame", "Trail world")
-LO6RS_PROPERTY_NAMED(m_trails, "trails", "Pheromone field", image_type());
+LO6RS_PROPERTY_NAMED(m_trails, "trails", "Pheromone field", alife::image_type());
 LO6RS_PROPERTY_NAMED(m_history, "history", "Peak history", byte_buffer_type());
 LO6RS_PROPERTY_NAMED(m_kernel, "kernel", "Diffusion kernel",
                      array_type<std::array<int, 3>, 3>(array_type<int, 3>(integer_type<int>(0,
@@ -296,7 +296,7 @@ LO6RS_PROPERTY_NAMED(m_label, "label", "Label", cstring_type(64, true));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(alife::CReproductiveGame, "alife::ReproductiveGame", "Reproductive ecology")
 LO6RS_PROPERTY_NAMED(m_matingFields, "mating_fields", "Mating fields",
-                     array_type<CImage, 2>(image_type()));
+                     array_type<alife::CImage, 2>(alife::image_type()));
 LO6RS_PROPERTY_NAMED(m_transitionPerMillion, "transition_per_million",
                      "Strategy mutation per million", integer_type<int>(0, 1000000, 10));
 LO6RS_PRESENTED_PROPERTY_NAMED(m_clonalBirths, "clonal_births", "Clonal births",

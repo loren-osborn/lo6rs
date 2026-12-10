@@ -1006,7 +1006,7 @@ On failed graph reconstruction, restoration is attempted for every captured nati
 and Wire (their ordinary `uint32_t` count encoding), or a lowercase hex string
 in Text, LegacyText and generic custom-format fallback. The reader also accepts
 uppercase hex. Hex must be even-length and contain only hex digits. Independent
-formats may specialize this codec (or `CCodec<CImage,F>`) to supply a different
+formats may specialize this codec (or `CCodec<alife::CImage,F>`) to supply a different
 encoding; a custom NUL-terminated string codec never receives arbitrary raw
 pixel bytes by default. The default image value is a fixed five-element
 sequence: width, height, pixel-format name, packed pixels, inline palette.

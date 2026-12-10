@@ -1,9 +1,11 @@
-#include <lo6rs/deprecated/image.hpp>
-#include <lo6rs/image.hpp>
+#include "../examples/alife/model/image.hpp"
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
+using alife::CImage;
+using alife::PixelFormat;
+using alife::image_type;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
