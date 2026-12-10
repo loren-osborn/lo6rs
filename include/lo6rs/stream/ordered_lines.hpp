@@ -8,6 +8,7 @@
 #include <istream>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -273,6 +274,77 @@ public:
         if (!document.m_records.front().isField())
             throw CError("expected ordered line field");
         return std::move(document.m_records.front());
+    }
+    /// Consume one block occurrence (header, markers and descendants), or one
+    /// explicit null field. The budget may include later sibling occurrences;
+    /// neither seeking nor reading beyond the matching closing line is needed.
+    COrderedLineDocument readBlock(std::istream& in, std::size_t remaining,
+                                  const CContext& c = {}) const {
+        remaining = std::min(remaining, c.m_maxGraphBytes);
+        if (!in || !c.m_maxDepth || !c.m_maxCollection)
+            throw CError("invalid ordered line block extent");
+        COrderedLineDocument result;
+        result.m_options = m_options;
+        std::vector<std::size_t> parents;
+        append(result, parents, readLine(in, remaining, c), c);
+        const auto kind = result.m_records.front().kind();
+        if (kind == OrderedLineKind::NULL_FIELD)
+            return result;
+        if (kind != OrderedLineKind::FIELD)
+            throw CError("expected ordered block header");
+        append(result, parents, readLine(in, remaining, c), c);
+        if (result.m_records.back().kind() != OrderedLineKind::OPEN)
+            throw CError("expected ordered block opening");
+        while (!parents.empty())
+            append(result, parents, readLine(in, remaining, c), c);
+        return result;
+    }
+    /// Extract the complete child extent, rebased by one configured indentation
+    /// unit. Without an indentation rule, keep all child line bytes unchanged.
+    std::string blockBody(const COrderedLineDocument& document, const CContext& c = {}) const {
+        validateDocument(document, c);
+        const auto& records = document.m_records;
+        if (records.size() < 3 || records.front().kind() != OrderedLineKind::FIELD ||
+            records[1].kind() != OrderedLineKind::OPEN || records[1].parent() != 0 ||
+            records.back().kind() != OrderedLineKind::CLOSE || records.back().parent() != 0)
+            throw CError("expected complete ordered block");
+        std::string result;
+        for (std::size_t i = 2; i + 1 < records.size(); ++i) {
+            auto bytes = records[i].bytes();
+            if (bytes.starts_with(m_options.m_indentUnit))
+                bytes.remove_prefix(m_options.m_indentUnit.size());
+            result.append(bytes);
+            result += m_options.m_lineEnding;
+        }
+        return result;
+    }
+    /// Wrap a complete standalone child document in a non-null named block.
+    /// Validate the combined physical line count, depth, strings and byte size
+    /// before emitting anything; the child cannot escape its enclosing block.
+    std::string encodeBlock(std::string_view name, std::string_view tag, std::string_view body,
+                            std::size_t remaining, const CContext& c = {}) const {
+        remaining = std::min(remaining, c.m_maxGraphBytes);
+        if (body.size() > remaining)
+            throw CError("ordered block body exceeds byte limit");
+        std::istringstream source{std::string(body)};
+        const auto child = read(source, body.size(), c);
+        auto result = encodeField(name, tag, remaining, c);
+        auto add_line = [&](std::string_view prefix, std::string_view line) {
+            auto budget = remaining - result.size();
+            if (prefix.size() > budget || line.size() > budget - prefix.size() ||
+                m_options.m_lineEnding.size() > budget - prefix.size() - line.size())
+                throw CError("ordered block exceeds byte limit");
+            result.append(prefix);
+            result.append(line);
+            result += m_options.m_lineEnding;
+        };
+        add_line({}, m_options.m_open);
+        for (const auto& record : child.records())
+            add_line(m_options.m_indentUnit, record.bytes());
+        add_line({}, m_options.m_close);
+        std::istringstream combined(result);
+        (void)read(combined, result.size(), c);
+        return result;
     }
     /// Construct one canonical field line. Disengaged value means an explicit
     /// null, not an absent field. A present value cannot spell the null token.

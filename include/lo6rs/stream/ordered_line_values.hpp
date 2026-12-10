@@ -109,4 +109,77 @@ CStreamRecordValue<std::optional<T>> record_ordered_optional_line(COrderedLineGr
                                     grammar.encodeField(name, std::nullopt, out.remaining(), c));
             }};
 }
+namespace stream_detail {
+template <class T>
+void write_ordered_block(const COrderedLineGrammar& grammar, std::string_view name,
+                         std::string_view tag, const CStreamRecordValue<T>& codec, const T& value,
+                         CRecordOutput& out, const CContext& c) {
+    auto remaining = std::min(out.remaining(), c.m_maxGraphBytes);
+    auto options = c;
+    options.m_maxGraphBytes = remaining;
+    std::ostringstream storage;
+    detail::CLimitedOutput bound(storage.rdbuf(), remaining);
+    std::ostream output(&bound);
+    CRecordOutput operation{output, remaining};
+    codec.write(operation, value, options);
+    detail::literal(out.m_stream,
+                    grammar.encodeBlock(name, tag, storage.str(), out.remaining(), c));
+}
+} // namespace stream_detail
+
+/// A complete non-null block with an explicit physical label and tag. The
+/// child codec runs on a private, exactly bounded, rebased extent. It may be
+/// another prepared record, including nested ordered blocks.
+template <class T>
+CStreamRecordValue<T> record_ordered_block(COrderedLineGrammar grammar, std::string name,
+                                          std::string tag, CStreamRecordValue<T> codec) {
+    grammar.validateFieldName(name);
+    (void)grammar.encodeField(name, tag, std::numeric_limits<std::size_t>::max());
+    return {[grammar, name, tag, codec](auto& in, T& value, const CContext& c) {
+                const auto block = grammar.readBlock(in.m_stream, in.remaining(), c);
+                const auto& header = block.records().front();
+                if (header.name() != name || header.kind() != OrderedLineKind::FIELD ||
+                    header.value() != tag)
+                    throw CError("unexpected ordered block header");
+                stream_detail::decode_ordered_payload(codec, grammar.blockBody(block, c), value, c);
+            },
+            [grammar, name, tag, codec](auto& out, const T& value, const CContext& c) {
+                stream_detail::write_ordered_block(grammar, name, tag, codec, value, out, c);
+            }};
+}
+
+/// A required block occurrence which may instead be an explicit null field.
+/// Neither absence nor a different type tag is accepted as a null value.
+template <class T>
+CStreamRecordValue<std::optional<T>> record_ordered_optional_block(COrderedLineGrammar grammar,
+                                                                    std::string name,
+                                                                    std::string tag,
+                                                                    CStreamRecordValue<T> codec) {
+    grammar.validateFieldName(name);
+    if (!grammar.hasNullToken())
+        throw CError("ordered optional block requires a null token");
+    (void)grammar.encodeField(name, tag, std::numeric_limits<std::size_t>::max());
+    return {[grammar, name, tag, codec](auto& in, std::optional<T>& value, const CContext& c) {
+                const auto block = grammar.readBlock(in.m_stream, in.remaining(), c);
+                const auto& header = block.records().front();
+                if (header.name() != name)
+                    throw CError("unexpected ordered block label");
+                if (header.kind() == OrderedLineKind::NULL_FIELD)
+                    value.reset();
+                else {
+                    if (header.value() != tag)
+                        throw CError("unexpected ordered block tag");
+                    stream_detail::decode_ordered_payload(codec, grammar.blockBody(block, c),
+                                                          value.emplace(), c);
+                }
+            },
+            [grammar, name, tag, codec](auto& out, const std::optional<T>& value,
+                                         const CContext& c) {
+                if (value)
+                    stream_detail::write_ordered_block(grammar, name, tag, codec, *value, out, c);
+                else
+                    detail::literal(out.m_stream,
+                                    grammar.encodeField(name, std::nullopt, out.remaining(), c));
+            }};
+}
 } // namespace lo6rs::serialization

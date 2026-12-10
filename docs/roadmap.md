@@ -202,7 +202,9 @@ repeated-field grammar and independent original/decoded representation
 preservation. An independent [ordered line grammar](ordered-line-grammar.md)
 now provides bounded lexical occurrences and exact replay; direct contextual
 semantic bindings support explicitly ordered typed fields, repeated wire labels
-and nullable values. Initial [external ordered schema selection](record-layouts.md#external-ordered-schema-selection-experimental)
+and nullable values. Fixed-tag nested typed blocks and explicit nullable
+child blocks now compose through the same lexical grammar and prepared values.
+Initial [external ordered schema selection](record-layouts.md#external-ordered-schema-selection-experimental)
 resolves a scoped selector through an approved provider, checks the supplied
 schema evidence and pins a compatible prepared record before body I/O. Generic
 schema compilation, contextual layout evidence and polymorphic nested scopes,

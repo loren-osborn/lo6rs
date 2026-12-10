@@ -154,6 +154,41 @@ void directFields() {
     std::istringstream alternate_input(encoded);
     check(alternate.readField(alternate_input, encoded.size()).name() == "A=");
 }
+void blocks() {
+    COrderedLineOptions options;
+    options.m_indentUnit = "  ";
+    options.m_nullToken = "NULL";
+    COrderedLineGrammar grammar(options);
+    const std::string body = "Item=x\nChild=Nested\n{\n  Item=y\n}\n";
+    const std::string bytes = "Root=Record\n{\n  Item=x\n  Child=Nested\n  {\n"
+                              "    Item=y\n  }\n}\n";
+    check(grammar.encodeBlock("Root", "Record", body, bytes.size()) == bytes);
+    CNonseekableInput buffer(bytes + "Root=NULL\nNext=x\n");
+    std::istream input(&buffer);
+    const auto document = grammar.readBlock(input, bytes.size() + 17);
+    check(encode(grammar, document) == bytes && grammar.blockBody(document) == body);
+    const auto null = grammar.readBlock(input, 17);
+    check(null.records().size() == 1 && null.records().front().kind() == OrderedLineKind::NULL_FIELD);
+    rejects([&] { grammar.blockBody(null); });
+    check(grammar.readField(input, 7).name() == "Next");
+    check(grammar.encodeBlock("Root", "Record", "", 30) == "Root=Record\n{\n}\n");
+    for (std::size_t size = 0; size < bytes.size(); ++size) {
+        std::istringstream truncated(bytes + "!");
+        rejects([&] { grammar.readBlock(truncated, size); });
+    }
+    rejects([&] { grammar.encodeBlock("Root", "NULL", body, 100); });
+    rejects([&] { grammar.encodeBlock("Root", "Record", "}\n", 100); });
+    rejects([&] { grammar.encodeBlock("Root", "Record", body, bytes.size() - 1); });
+    rejects([&] { grammar.blockBody(read(grammar, bytes + "Extra=x\n")); });
+    for (const auto field : {&CContext::m_maxCollection, &CContext::m_maxDepth,
+                             &CContext::m_maxString}) {
+        CContext small;
+        small.*field = 2;
+        std::istringstream in(bytes);
+        rejects([&] { grammar.readBlock(in, bytes.size(), small); });
+        rejects([&] { grammar.encodeBlock("Root", "Record", body, bytes.size(), small); });
+    }
+}
 void defaultsAndConfiguration() {
     const COrderedLineGrammar grammar;
     const std::string bytes = "  Header=type\n {\n\tValue=a=b\n }\n";
@@ -181,6 +216,7 @@ int main() try {
     exercise();
     defaultsAndConfiguration();
     directFields();
+    blocks();
     std::cout << "ordered line grammar tests passed\n";
     return 0;
 } catch (const std::exception& error) {

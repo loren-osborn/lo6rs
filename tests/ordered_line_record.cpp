@@ -1,5 +1,6 @@
 #include <lo6rs/serialization/record_layout.hpp>
 #include <lo6rs/stream/ordered_line_values.hpp>
+#include <lo6rs/stream/record_layout.hpp>
 #include <iostream>
 #include <sstream>
 #include <source_location>
@@ -150,10 +151,77 @@ void exercise(bool asset) {
         record_ordered_optional_line(COrderedLineGrammar{}, "Name", record_remaining_text());
     });
 }
+struct CChildValue {
+    int m_count{};
+};
+struct CParentValue {
+    CChildValue m_first;
+    std::optional<CChildValue> m_second;
+    std::string m_tail;
+};
+struct COuterValue {
+    CParentValue m_parent;
+};
+void nestedValues() {
+    COrderedLineOptions options;
+    options.m_indentUnit = "  ";
+    options.m_nullToken = "NULL";
+    const COrderedLineGrammar syntax(options);
+    CStreamRecordLayout<CChildValue> child;
+    child.value("count", &CChildValue::m_count,
+                record_ordered_line(syntax, "Count", record_scalar<int, CText>()));
+    CStreamRecordLayout<CParentValue> parent;
+    parent.value("first", &CParentValue::m_first,
+                 record_ordered_block(syntax, "Child", "Value", child.asValue()))
+        .value("second", &CParentValue::m_second,
+               record_ordered_optional_block(syntax, "Child", "Value", child.asValue()))
+        .value("tail", &CParentValue::m_tail,
+               record_ordered_line(syntax, "Tail", record_remaining_text()));
+    CStreamRecordLayout<COuterValue> outer;
+    outer.value("parent", &COuterValue::m_parent,
+                record_ordered_block(syntax, "Root", "Parent", parent.asValue()));
+    COuterValue source{{{7}, CChildValue{9}, "done"}};
+    const std::string bytes = "Root=Parent\n{\n  Child=Value\n  {\n    Count=7\n  }\n"
+                              "  Child=Value\n  {\n    Count=9\n  }\n  Tail=done\n}\n";
+    check(outer.encode(source) == bytes);
+    CNonseekableInput buffer(bytes + "!");
+    std::istream in(&buffer);
+    const auto restored = outer.readPrefix(in);
+    check(restored.m_parent.m_first.m_count == 7 && restored.m_parent.m_second &&
+          restored.m_parent.m_second->m_count == 9 && restored.m_parent.m_tail == "done" &&
+          in.get() == '!');
+    source.m_parent.m_second.reset();
+    const auto absent = outer.encode(source);
+    check(absent.find("  Child=NULL\n") != std::string::npos);
+    check(!outer.decode(absent).m_parent.m_second);
+    for (std::size_t n = 0; n < bytes.size(); ++n)
+        rejects([&] { outer.decode(bytes.substr(0, n)); });
+    auto wrong = bytes;
+    wrong.replace(wrong.find("Child=Value"), 11, "Child=Other");
+    rejects([&] { outer.decode(wrong); });
+    wrong = bytes;
+    wrong.insert(wrong.find("    Count=7") + 12, "    Extra=x\n");
+    rejects([&] { outer.decode(wrong); });
+    rejects([&] { outer.decode(bytes + "Extra=x\n"); });
+    auto limited = CContext{};
+    limited.m_maxGraphBytes = bytes.size() - 1;
+    rejects([&] { outer.decode(bytes, limited); });
+    source.m_parent.m_second = CChildValue{9};
+    rejects([&] { outer.encode(source, limited); });
+    limited = CContext{};
+    limited.m_maxDepth = 2;
+    rejects([&] { outer.decode(bytes, limited); });
+    rejects([&] { outer.encode(source, limited); });
+    rejects([&] { record_ordered_block(syntax, "Child", "NULL", child.asValue()); });
+    rejects([&] {
+        record_ordered_optional_block(COrderedLineGrammar{}, "Child", "Value", child.asValue());
+    });
+}
 } // namespace
 int main() try {
     exercise(false);
     exercise(true);
+    nestedValues();
     std::cout << "ordered line record tests passed\n";
     return 0;
 } catch (const std::exception& error) {

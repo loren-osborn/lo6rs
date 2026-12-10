@@ -50,8 +50,11 @@ semantic binding now composes `record_ordered_line()` and
 Physical labels are independent of binding names, so repeated labels can
 identify distinct ordered occurrences. Null and present empty values remain
 distinct, absence rejects, and whole-record publication preserves omitted
-native state. This does not yet implement polymorphic nested traversal,
-variable occurrence rules or retained lexical evidence for semantic replay.
+native state. Fixed-tag typed nested blocks and explicit nullable child blocks now compose
+through `record_ordered_block()` and `record_ordered_optional_block()` with
+prepared record values, bounded lexical child extents and configured
+indentation. They do not implement polymorphic class dispatch, variable
+occurrence rules or retained lexical evidence for semantic replay.
 
 ## Explicit external structural schema checkpoint
 
@@ -93,8 +96,9 @@ acceptance remain open.
 3. **Ordered named grammars:** integrate the implemented independent line-oriented lexical
    component (configurable line endings, first-delimiter handling, block
    markers, indentation rules) feeding ordered named-field traversal. Direct
-   explicitly ordered scalar/value bindings are implemented; next extend to
-   bounded nested scopes and application-selected occurrence/cardinality rules. Preserve
+   explicitly ordered scalar/value bindings and fixed-tag bounded nested scopes
+   are implemented; next extend to application-selected polymorphic class
+   dispatch and occurrence/cardinality rules. Preserve
    duplicates as distinct occurrences rather than collapsing into a map;
    distinguish explicit null, empty and absent values. Select occurrence rules
    and class definitions through the application. Preserve opaque text and

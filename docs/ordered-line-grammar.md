@@ -152,14 +152,14 @@ selected grammar. No stable Binary schema evidence is inferred for these codecs.
 Native semantic validators can report their usual exception types, including
 `std::out_of_range`; malformed lexical or record input raises `CError`.
 
-This increment is for explicitly ordered direct occurrences, not general
+The direct field API is for explicitly ordered occurrences, not general
 named-field or polymorphic block reconstruction. Required occurrences must
 match the prepared order; extra occurrences inside the record extent reject.
 It does not infer a context from repeated or byte-identical layouts, retain
 opaque fields in a semantic object, or preserve noncanonical numeric spellings
 or indentation during semantic re-encoding. The separate lexical document API
 still supports exact unedited replay and checked occurrence edits. Connecting
-that retained evidence to semantic edits, nested polymorphic blocks, variable
+that retained evidence to semantic edits, polymorphic class dispatch, variable
 occurrence cardinality, managed/synthetic mappings and graph reconstruction
 remains open. Do not advertise byte-exact semantic replay of arbitrary historical
 formats on this evidence alone.
@@ -171,3 +171,78 @@ nonseekable input, constraint failure, truncated/mismatched input and preservati
 of omitted native state. The CMake target links the ordinary consumer-provided
 allocation and metadata providers. The independent header probe checks that the
 new lexical/typed-value adapter does not require a complete reflected object type.
+
+## Bounded nested blocks and nullable child records (experimental)
+
+`COrderedLineGrammar::readBlock()` reads exactly one complete block occurrence
+(or one explicit null field) from a bounded, possibly nonseekable stream. A
+non-null header requires its opening marker immediately afterward; the reader
+stops at the matching closing marker, leaving the next sibling untouched.
+`blockBody()` extracts a validated non-null child extent and removes one
+configured indentation unit from each child line where present. With no
+indentation rule, child lines retain their original bytes. The original
+lexical document can still be replayed exactly. `encodeBlock()` validates the
+standalone child document, inserts the selected markers and indentation, and
+validates the combined occurrence before returning its bytes. The child
+cannot terminate its enclosing block early. A null occurrence is encoded as
+an ordinary field with the configured null token.
+
+The typed `record_ordered_block()` and `record_ordered_optional_block()`
+combinators accept an explicit wire label and tag, plus a child value codec
+(e.g. a prepared native `CStreamRecordLayout<T>::asValue()`). They do not
+interpret the tag as a native class name. The child codec reads an exactly
+bounded, private, rebased extent; surplus child bytes, wrong labels/tags,
+missing markers and null for a non-null block reject. Optional blocks require
+a configured null token and do not treat absence as null.
+
+```cpp
+#include <lo6rs/stream/ordered_line_values.hpp>
+#include <lo6rs/stream/record_layout.hpp>
+
+using namespace lo6rs::serialization;
+
+struct CChildValue { int m_count{}; };
+struct CParentValue {
+    CChildValue m_first;
+    std::optional<CChildValue> m_second;
+};
+
+void nested_example() {
+    COrderedLineOptions options;
+    options.m_indentUnit = "  ";
+    options.m_nullToken = "NULL";
+    COrderedLineGrammar grammar(options);
+    CStreamRecordLayout<CChildValue> child;
+    child.value("count", &CChildValue::m_count,
+                record_ordered_line(grammar, "Count", record_scalar<int, CText>()));
+    CStreamRecordLayout<CParentValue> parent;
+    parent.value("first", &CParentValue::m_first,
+                 record_ordered_block(grammar, "Child", "Value", child.asValue()))
+        .value("second", &CParentValue::m_second,
+               record_ordered_optional_block(grammar, "Child", "Value", child.asValue()));
+    const auto bytes = parent.encode({{7}, std::nullopt});
+    const auto restored = parent.decode(bytes);
+    // Child=Value\n{\n  Count=7\n}\nChild=NULL\n
+    (void)restored;
+}
+```
+
+Every complete block is bounded by the outer transport budget, physical
+line lengths, occurrence count and nesting depth. Child codecs retain their
+own semantic validation and ordinary record depth rules. The current
+implementation stages lexical bytes and rebased child bodies in bounded
+buffers; it is not a zero-copy streaming tree cursor. Whole-document byte
+budgets remain shared by the enclosing record. Aggregate occurrence limits
+are checked within each complete lexical block, not across an arbitrary
+sequence of independent typed root values. No stable Binary schema evidence
+is inferred. Repeated child labels can bind distinct typed values, but
+variable cardinality, automatic contextual class/factory selection, graph
+identity, compound contextual mappings, and original lexical evidence
+attached to semantic objects remain outstanding. The new API does not
+authorize any compatibility transition or introduce a historical game format.
+
+`tests/ordered_lines.cpp` and `tests/ordered_line_record.cpp` exercise complete
+and truncated blocks, nested indentation, nonseekable sibling boundaries,
+null versus non-null occurrences, mismatched tags, surplus child fields and
+limits. The typed tests compose two levels of child layouts without an
+application-owned parse loop.
