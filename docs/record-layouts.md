@@ -359,7 +359,7 @@ as `lo6rs_doc_ordered_record_layout` and `lo6rs_doc_record_local_metadata`.
 ## Bind an ordered layout to reflected properties
 
 Use `<lo6rs/serialization/record_layout.hpp>` when the storage is an actual
-`CObject` rather than an ordinary native record. `CReflectedRecordLayout`
+`CObject` rather than an ordinary native record. `CReflectedRecordLayout(cls)`
 selects properties by their **programmatic** names, independent of member
 address, human label or declaration order. Supported storage includes arithmetic
 and enum scalars, ordinary and allocator-aware strings, `CByteBuffer`, and
@@ -371,8 +371,8 @@ structure; an opaque descriptor with identical native storage is not enough.
 The semantic `CType` still validates the
 value; the physical `CStreamRecordValue<T>` only describes its representation.
 
-Every authoritative property must be bound exactly once in this first direct
-implementation. A constant marker is additional physical data, not a semantic
+Every property of the authoritative native definition must be bound exactly
+once for the native constructor. A constant marker is additional physical data, not a semantic
 property. Missing, duplicate, incompatible or unsupported property bindings
 are rejected. The layout retains context-local class definitions and verifies
 exact class identity. `prepare()` snapshots the field list. Trusted callback
@@ -471,7 +471,7 @@ Read a reflected record with a known byte extent. All decoded property values
 and the extent are validated before invoking setters. Publication uses
 `CProperty::assign` and the existing `CPropertySnapshot` restore contract;
 failed assignments restore registered values. Unregistered callback side
-effects and input position are not rolled back. The layout currently rejects
+effects and input position are not rolled back. The native constructor rejects
 retained generic/dynamic properties, selected compatibility field profiles,
 borrowed document traversal services and unsupported ownership-bearing
 properties rather than dropping them silently. Explicit inline object bodies
@@ -483,6 +483,54 @@ separate work. Native Text documents can opt into [nested class selection](named
 A compiled structural plan reports `directOnly()` and rejects unsupported
 configuration, graph/tree/forest or permissive recovery operations before I/O.
 
+
+## Direct structural layouts for selected class shims (experimental)
+
+`CReflectedRecordLayout(cls, context)` binds an exact, explicitly selected
+contextual class description instead of the native property list. The effective
+names and inherited fields come from the shared `detail::fields` resolver used
+by named serialization. In this overload, use **effective serialized field
+names**, including the human names of unshimmed inherited fields, not native
+programmatic identifiers. The physical order remains under application control.
+For example, if the selected profile exposes `Width` and `Height`:
+
+```cpp
+CReflectedRecordLayout layout(Asset::staticClassInfo(), game_context);
+auto scalar = record_integer<int>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+layout.value("Height", scalar).value("Width", scalar);
+auto plan_ptr = layout.prepare();
+auto bytes = plan_ptr->encodeObject(source, game_context);
+std::istringstream input(bytes);
+plan_ptr->readObject(input, bytes.size(), destination, game_context);
+```
+
+This fragment assumes the application has registered `Asset`, selected its
+profile in `game_context`, and has exact-class `source` and `destination`
+instances. `tests/contextual_record_layout.cpp` is a complete compiled consumer
+example with independent game contexts, inherited profiles, constraints and
+failure cases.
+
+- Preparation requires at least one selected profile in the class hierarchy.
+  The layout retains a frozen snapshot of asset profile definitions (or
+  permanent registered profiles). It requires the same selected definition
+  identities at execution. Independently installed lookalike definitions are
+  not interchangeable. Preparing inside an active asset read is unsupported.
+- Every applicable direct property must be bound exactly once (or completely
+  split into array elements). Names outside the selected description, duplicate
+  mappings, synthetic adapters, and managed setters are rejected. Native
+  omitted fields are untouched on success and failure. Typed dependency and
+  complete-record validation callbacks use the same contextual field names.
+- Reads require the exact supplied extent. Wrong context and malformed fields
+  reject before publication; if a read-start callback changes a selected
+  definition, the mismatch rejects and the staged change is rolled back.
+  Positional formats without schema evidence cannot detect two byte-identical
+  interpretations; the application is responsible for selecting the context.
+- Only standalone, direct value-only records are qualified. Embedded compound
+  replacement, synthetic or translated mappings, Text structural envelopes,
+  supplementary carriers, automatic nested selection and dictionary evidence
+  remain unsupported. `binaryDescription()` intentionally returns no exact
+  description for this contextual API until schema integration is qualified.
+  No default serializer or editor behavior changes.
 
 ## Fixed-array elements and transforming frames
 

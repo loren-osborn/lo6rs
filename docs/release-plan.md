@@ -64,7 +64,9 @@ split fixed arrays and record-value framing. Continue the
 contextual qualification and supplementary preservation. External consumer
 acceptance must exercise the actual historical format through these public
 mechanisms; synthetic tests do not establish named-format compatibility.
-No release gate has been removed.
+No release gate has been removed. The initial contextual structural direct-value
+binding is experimental; compound and synthetic bindings, schema evidence
+and authentic downstream qualification remain required.
 
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and

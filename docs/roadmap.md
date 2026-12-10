@@ -22,7 +22,9 @@ transactional synthetic/translated property editing, contextual control and
 label declarations, safe compound replacement preserving omitted native state,
 and audit of remaining schema/opaque/custom reconstruction paths. Qualify
 these alongside supplementary metadata carriers, without automatically
-restoring the native definition. Unknown-class recovery and replay now
+restoring the native definition. A first experimental direct structural
+layout now binds exclusively selected contextual value fields (see the
+[record layout guide](record-layouts.md#direct-structural-layouts-for-selected-class-shims-experimental)); synthetic, managed and nested bindings remain open. Unknown-class recovery and replay now
 preflight selected base-class shims; standalone native Text definitions
 preflight inherited shims; supplied exact/supplementary Text layout evidence
 cannot contradict a selected shim. See the [carrier design worklist](development/supplementary-metadata.md)

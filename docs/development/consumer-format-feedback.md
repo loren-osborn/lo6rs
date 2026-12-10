@@ -22,6 +22,20 @@ instance-dependent layouts and arbitrary frame callbacks do not automatically
 supply exact dictionary schema evidence. The initial split binding is limited
 to fixed native value arrays; ownership-bearing arrays remain unsupported.
 
+## Direct contextual structural record checkpoint
+
+The experimental `CReflectedRecordLayout(cls, context)` overload prepares a
+standalone direct-value plan against the shared effective field resolver.
+It accepts renamed and reordered applicable fields, including inherited
+shims, rejects omitted names and wrong profile identities, and preserves
+omitted native fields. No native fallback occurs, even in permissive mode.
+The first increment deliberately rejects managed setters, synthetic/translated
+fields, compound inline bodies, dynamic metadata and automatic document
+integration. It does not advertise exact dictionary schema evidence. See the
+[record layout guide](../record-layouts.md#direct-structural-layouts-for-selected-class-shims-experimental).
+The complete consumer request is still open; qualify the remaining mapping,
+identity and composition cases before downstream migration claims.
+
 ## Next work and acceptance
 
 1. **Contextual structural plans:** use the same effective field resolver as
@@ -32,8 +46,8 @@ to fixed native value arrays; ownership-bearing arrays remain unsupported.
    mappings with explicit transactional state. Pin the selected shim throughout
    execution. An incompatible selected description rejects rather than invoking
    the native plan. Application-only transitions and already-authorized policy
-   apply. The current standalone reflected layout rejects selected shims; do
-   not remove the guard merely to enable a reader.
+   apply. The native standalone constructor continues to reject selected shims; the
+   new contextual direct constructor is the first explicitly selected path.
 2. **Schema selection and dependent polymorphism:** use independent approved
    schema providers and application-selected contexts for ordered inherited
    class definitions. Distinguish a selector/hash from the schema itself;

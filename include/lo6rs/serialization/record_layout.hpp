@@ -59,18 +59,50 @@ class CReflectedRecordLayout {
         CDynamicPropertyBag m_dynamic{};
     };
 
+    // Keep the effective names and profile identities independent of mutable
+    // application options. A frozen asset context retains its immutable profiles.
+    struct CFieldSelection {
+        CContext m_context;
+        struct CField {
+            std::string m_name;
+            const CProperty* m_pProperty;
+        };
+        memory::Vector<CField> m_fields;
+
+        const CProperty& property(std::string_view name) const {
+            for (const auto& field : m_fields)
+                if (field.m_name == name)
+                    return *field.m_pProperty;
+            throw CError("property is absent from the selected record definition");
+        }
+        bool matches(const CClassInfo& cls, const CContext& c) const {
+            for (auto cls_ptr = &cls; cls_ptr; cls_ptr = cls_ptr->parent())
+                if (m_context.selectedProfile(*cls_ptr) != c.selectedProfile(*cls_ptr))
+                    return false;
+            return true;
+        }
+    };
+    static const CProperty& resolveProperty(const CClassInfo& cls,
+                                             const CFieldSelection* selection_ptr,
+                                             std::string_view name) {
+        return selection_ptr ? selection_ptr->property(name) : cls.property(name);
+    }
+
 public:
     /// Borrowed read-only view of the complete source or privately decoded record.
     /// Valid only during a derivation or validation callback; do not retain it.
     class CValues {
         const CClassInfo& m_class;
         const CRecord& m_record;
+        const CFieldSelection* m_pSelection;
         friend class CReflectedRecordLayout;
-        CValues(const CClassInfo& cls, const CRecord& record) : m_class(cls), m_record(record) {}
+        CValues(const CClassInfo& cls, const CRecord& record,
+                const CFieldSelection* selection_ptr)
+            : m_class(cls), m_record(record), m_pSelection(selection_ptr) {}
 
     public:
         template <class T> const T& get(std::string_view name) const {
-            const auto& property = m_class.property(name);
+            const auto& property = resolveProperty(m_class, m_pSelection, name);
             if (property.type().nativeType() != typeid(T))
                 throw CError("reflected record value type mismatch");
             if (m_record.m_pSource)
@@ -108,6 +140,7 @@ private:
     };
     std::shared_ptr<const CClassInfo> m_pOwner;
     const CClassInfo* m_pClass;
+    std::shared_ptr<const CFieldSelection> m_pSelection;
     CStreamRecordLayout<CRecord> m_layout;
     memory::Vector<const CProperty*> m_properties;
     memory::Vector<CArrayBinding> m_arrayBindings;
@@ -218,10 +251,20 @@ private:
             throw CError(
                 "a complete Text list body cannot acquire additional physical fields or framing");
     }
+    const CProperty& resolveProperty(std::string_view name) const {
+        return resolveProperty(*m_pClass, m_pSelection.get(), name);
+    }
+    std::size_t requiredPropertyCount() const {
+        return m_pSelection ? m_pSelection->m_fields.size() : m_pClass->properties().size();
+    }
+    void requireNativePlan() const {
+        if (m_pSelection)
+            throw CError("contextual structural records currently support direct value fields only");
+    }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
         requireAdditionalFields();
-        const auto& property = m_pClass->property(name);
+        const auto& property = resolveProperty(name);
         if (property.readOnly() || !matches(property.type()))
             throw CError("unsupported reflected record property binding");
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
@@ -243,7 +286,7 @@ private:
     CReflectedRecordLayout& bindArrayElement(std::string_view name, std::size_t index,
                                              Bind action) {
         requireAdditionalFields();
-        const auto& property = m_pClass->property(name);
+        const auto& property = resolveProperty(name);
         if (index >= N || property.readOnly() ||
             !detail::CRecordBinding<std::array<T, N>>::matches(property.type()))
             throw CError("unsupported reflected record array element binding");
@@ -292,7 +335,8 @@ private:
     template <class T, class Match>
     CReflectedRecordLayout& bindInline(std::string_view name, const CReflectedRecordLayout& child,
                                        Match matches, CStreamRecordValue<T> codec) {
-        const auto* property_ptr = &m_pClass->property(name);
+        requireNativePlan();
+        const auto* property_ptr = &resolveProperty(name);
         auto child_ptr = child.prepare();
         m_inlineChecks.push_back([property_ptr, child_ptr](const CObject& object, const CContext& c,
                                                            bool check_values_bool) {
@@ -359,13 +403,13 @@ private:
             check(object, c, check_values_bool);
     }
     void validateValues(const CRecord& record) const {
-        const CValues values(*m_pClass, record);
+        const CValues values(*m_pClass, record, m_pSelection.get());
         for (const auto& check : m_checks)
             check(values);
     }
 
     void requireComplete() const {
-        if (m_properties.size() != m_pClass->properties().size())
+        if (m_properties.size() != requiredPropertyCount())
             throw CError("reflected record must bind every property exactly once");
         for (const auto& group : m_arrayBindings)
             if (std::find(group.m_bound.begin(), group.m_bound.end(), 0) != group.m_bound.end())
@@ -375,9 +419,13 @@ private:
         requireComplete();
         if (&object.classInfo() != m_pClass || object.definitionObject())
             throw CError("reflected record class mismatch");
-        if (!c.classVisible(*m_pClass) || detail::has_selected_profile(*m_pClass, c))
-            throw CError(
-                "reflected record requires its authoritative class without a field profile");
+        if (m_pSelection && ((c.m_pAssetContext && !c.m_profiles.empty()) ||
+                             c.m_bStructuralTextDocumentBody || c.m_observeStructuralEmbedded))
+            throw CError("contextual record requires independent effective class options");
+        if (!c.classVisible(*m_pClass) ||
+            (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
+                          : detail::has_selected_profile(*m_pClass, c)))
+            throw CError("reflected record requires its prepared effective class definition");
         if (supplementaryActive(c) && !textFramed())
             CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
                 .requireSupported(object);
@@ -409,8 +457,15 @@ private:
             property_ptr->validateBoxed(record.m_values.at(property_ptr));
         validateValues(record);
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-        for (auto property_ptr : m_pClass->properties())
-            snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+        // Contextual plans admit only direct, value-only bindings. Omitted
+        // native fields are neither assigned nor copied for these operations.
+        if (m_pSelection) {
+            for (auto property_ptr : m_properties)
+                snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+        } else {
+            for (auto property_ptr : m_pClass->properties())
+                snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+        }
         auto previous_dynamic_ptr = object.copyDynamicData();
         try {
             for (auto property_ptr : m_properties)
@@ -450,6 +505,31 @@ public:
         : m_pOwner(detail::retain_serialization_class(cls)), m_pClass(&cls) {
         m_properties.reserve(cls.properties().size());
     }
+    /// Prepare direct structural fields against an explicitly selected shim.
+    /// Binding names are the effective serialized field names. The same
+    /// selected definitions must be supplied at execution; no native fallback.
+    /// Only direct, unmanaged value fields are supported in this initial API.
+    CReflectedRecordLayout(const CClassInfo& cls, const CContext& context)
+        : CReflectedRecordLayout(cls) {
+        if (!context.classVisible(cls) || !detail::has_selected_profile(cls, context) ||
+            (context.m_pAssetContext && !context.m_profiles.empty()))
+            throw CError("contextual record requires an explicit effective class profile");
+        auto selection_ptr = memory::make_shared<CFieldSelection>();
+        selection_ptr->m_context.m_profiles = context.m_profiles;
+        if (context.m_pAssetContext)
+            selection_ptr->m_context.m_pAssetContext = context.m_pAssetContext->freeze();
+        for (const auto& field : detail::fields(cls, selection_ptr->m_context)) {
+            const auto* property_ptr = field.m_pProperty;
+            if (!property_ptr || property_ptr->readOnly() || property_ptr->hasManagedSetter() ||
+                std::any_of(selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
+                            [property_ptr](const auto& entry) {
+                                return entry.m_pProperty == property_ptr;
+                            }))
+                throw CError("contextual record requires distinct direct unmanaged properties");
+            selection_ptr->m_fields.push_back({std::string(field.m_name), property_ptr});
+        }
+        m_pSelection = std::move(selection_ptr);
+    }
     const CClassInfo& targetClass() const noexcept {
         return *m_pClass;
     }
@@ -457,7 +537,7 @@ public:
     /// steps have stable Binary descriptions. Includes nested body structure.
     std::optional<CBinaryTypeLayout> binaryDescription() const {
         requireComplete();
-        if (textFramed())
+        if (m_pSelection || textFramed())
             return {};
         auto body = m_layout.binaryDescription();
         if (!body)
@@ -475,6 +555,8 @@ public:
     /// Use checkValues() for non-serialized semantic invariants.
     template <class F> CReflectedRecordLayout& sequenceFields() {
         requireAdditionalFields();
+        if constexpr (std::same_as<F, CText>)
+            requireNativePlan();
         if (m_bTextDynamicExtension && !std::same_as<F, CText>)
             throw CError("dynamic extension requires native Text framing");
         m_layout.template sequenceFields<F>();
@@ -483,6 +565,7 @@ public:
     }
     /// Compose a punctuation-delimited native Text body, independent of class identity.
     CReflectedRecordLayout& textDelimitedFields(char open, char close, char separator) {
+        requireNativePlan();
         requireAdditionalFields();
         m_layout.textDelimitedFields(open, close, separator);
         m_bTextBody = true;
@@ -661,8 +744,9 @@ public:
         requireAdditionalFields();
         static_assert(std::same_as<std::invoke_result_t<const Derive&, const CValues&>, T>);
         m_layout.local(std::move(name), std::move(key), std::move(codec),
-                       [cls_ptr = m_pClass, derive = std::move(derive)](const CRecord& record) {
-                           const CValues values(*cls_ptr, record);
+                       [cls_ptr = m_pClass, selection_ptr = m_pSelection,
+                        derive = std::move(derive)](const CRecord& record) {
+                           const CValues values(*cls_ptr, record, selection_ptr.get());
                            return std::invoke(derive, values);
                        });
         return *this;
@@ -725,6 +809,7 @@ public:
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
     CStreamRecordValue<T> asValue() const {
+        requireNativePlan();
         if (m_pClass != &T::staticClassInfo())
             throw CError("inline record class mismatch");
         auto layout_ptr = prepare();

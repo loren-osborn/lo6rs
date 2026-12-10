@@ -113,6 +113,10 @@ public:
             std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));
         };
     }
+    /// Whether assignment invokes an application-managed setter.
+    bool hasManagedSetter() const noexcept {
+        return bool(m_setter);
+    }
     /// True when this native property has an additional application constraint.
     bool hasConstraint() const noexcept {
         return bool(m_constraint);
