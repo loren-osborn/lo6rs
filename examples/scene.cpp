@@ -174,7 +174,7 @@ int main(int argc, char** argv_ptr) try {
         CScene document;
         auto actor_ptr = std::make_shared<CActor>();
         actor_ptr->m_label = "Scout";
-        actor_ptr->m_waypoints = {CPoint{2, 3}, std::nullopt, CPoint{5, 8}};
+        actor_ptr->m_waypoints = {scene::CPoint{2, 3}, std::nullopt, scene::CPoint{5, 8}};
         actor_ptr->setAsset(assets().findCanonicalId(argv_ptr[4]));
         document.m_actors = {actor_ptr, actor_ptr};
         document.m_pFocus = actor_ptr;
