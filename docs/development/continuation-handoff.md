@@ -8,7 +8,62 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
-## Active checkpoint: selected shim preflight and Text evidence
+## Active checkpoint: standalone supplementary metadata carrier
+
+Starting from `2d7ca68d` (descendant of the owner's `c1757c7b` format/API
+reference revision), `1bd9c176` implements the first explicit standalone
+carrier slice. Read [the programming guide](../named-serialization.md#separate-supplementary-metadata-for-structural-records-experimental)
+and [the rolling carrier worklist](supplementary-metadata.md).
+
+- `CReflectedRecordLayout::encodeSupplemented<F>` returns both primary and
+  supplementary extents; `readSupplemented<F>` consumes explicit bounded
+  extents and publishes only after reconciliation. F is `CBinary` or `CWire`,
+  independent of the primary layout's field codecs. Ordinary record and
+  document formats/metadata guards remain unchanged.
+- Typed root-relative paths resolve explicit inline fields, vector indices
+  and positional list indices; class and tag checks, native field collision
+  checks, aggregate record/value/path-step limits and byte bounds apply.
+  Source data is untouched; malformed, duplicate, unresolved or trailing
+  carrier data rejects. A complete empty carrier clears stale typed bags.
+- Scope is exact described native value-only structural records, registered
+  scalar/numeric/enumeration/string metadata; no selected profile, asset
+  context, retained generic data, external reference/resource services or
+  dictionary/graph integration. No implicit mode selection. Separate extents
+  must be correctly associated by the application; no digest or portable
+  document/version framing is selected. Primary codecs and initial nested
+  invariants must be independent of the supplemental data.
+- Managed setter metadata loss caused the red regression. Supplemented read
+  rollback now restores native property storage directly instead of replaying
+  setters. Arbitrary external setter side effects and repeated allocation
+  failure during rollback remain outside the guarantee. Ordinary structural
+  record restoration retains its previous semantics.
+
+Qualification: strict Clang 17 Debug `-O0 -g0`, optional SDKs disabled, eight
+selected regression suites passed (0.60 s), including standalone carrier,
+metadata coverage, structural layouts/Text, Binary inline traversal, Binary
+application authority and frozen historical geometry. Strict GCC 14.2 focused
+carrier test passed (0.29 s). The custom provider sweep passed an independent strict Clang build and its
+integrated CTest target (0.10 s), rolling back 141 injected failures for each grammar
+(282 total), without leaked provider allocations. All 63 geometry/ALife
+fixture hashes unchanged, Python CI tooling 82 passed/2 skipped/29 subtests,
+public type naming and style configuration audits passed. New header probe
+compiled. Do not infer a fresh full ALife or cross-platform CI result from
+these checks. Pinned formatter/API generation, optional SDKs, sanitizers,
+installed consumer, broader regressions and external CI remain outstanding.
+
+Next: integrate the separate carrier into explicitly selected ordinary direct
+packed Binary/Wire document plans, including operation-local paths across
+ordinary and selected embedded bodies. Retain primary bytes and verify
+carrier correspondence, schema evidence, validation and single transaction
+publication. Extend dictionary sections only with qualified physical evidence
+and independent/shared dictionary semantics; then graph identities, optional,
+variant and map paths, and contextual shim applicability. Continue synthetic
+editor mappings, remaining geometry bridge qualification, portable declaration
+and source clarity work, independent consumers and strict release gates. Use
+newer owner-supplied bundles and CI logs first; do not change defaults, relax
+warnings or reintroduce numerical coverage machinery.
+
+## Historical checkpoint: selected shim preflight and Text evidence
 
 The owner supplied `lo6rs-dump-2026-12-09-21-20.gitbundle` with complete
 main history at `c1757c7b7dc527b626913786865ae1f580da9844`, including the

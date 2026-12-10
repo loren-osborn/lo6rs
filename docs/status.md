@@ -21,7 +21,7 @@ lists of already delivered functionality.
 
 ## Implemented capabilities and explicit boundaries
 
-The latest focused checkpoint starts from the owner's `c1757c7b` format/API
+The preceding shim preflight checkpoint starts from the owner's `c1757c7b` format/API
 reference revision. Unknown-class recovery and opaque replay preflight selected
 shims; standalone native Text definitions preflight inherited shims; supplied
 Text layout evidence cannot contradict a selected shim even under an advisory
