@@ -264,10 +264,9 @@ public:
             if (stored > std::numeric_limits<std::uint32_t>::max())
                 throw CError("external binary class version out of range: " + name);
             const auto expected = version(name, c);
-            if (stored != expected &&
-                (!c.m_authorizeBinaryVersionMismatch ||
-                 !c.m_authorizeBinaryVersionMismatch(
-                     {name, static_cast<std::uint32_t>(stored), expected})))
+            if (stored != expected && (!c.m_authorizeBinaryVersionMismatch ||
+                                       !c.m_authorizeBinaryVersionMismatch(
+                                           {name, static_cast<std::uint32_t>(stored), expected})))
                 throw CError("external binary class version mismatch: " + name);
         }
         return name;
@@ -332,16 +331,14 @@ public:
         // the complete named physical schema before considering any recovery.
         if (detail::has_selected_profile(cls, c) &&
             (stored.size() != expected.size() ||
-             !std::equal(stored.begin(), stored.end(), expected.begin(),
-                         [](const auto* stored_ptr, const auto& field) {
-                             return *stored_ptr == field;
-                         })))
+             !std::equal(
+                 stored.begin(), stored.end(), expected.begin(),
+                 [](const auto* stored_ptr, const auto& field) { return *stored_ptr == field; })))
             throw CError("selected binary class profile mismatch: " + name);
         bool type_mismatch_bool = false;
         RecoveryPlan recovery_plan;
-        const bool typed_recovery_bool =
-            recovery_ptr && !detail::has_selected_profile(cls, c) &&
-            (writing_recovery_bool || c.acceptsDiscoveredFields());
+        const bool typed_recovery_bool = recovery_ptr && !detail::has_selected_profile(cls, c) &&
+                                         (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
                                   [&](auto& field) { return field.m_name == ptr->m_name; });
@@ -399,10 +396,11 @@ public:
         }
         const bool known_order_mismatch_bool =
             native.size() != known_order.size() ||
-            !std::equal(native.begin(), native.end(), known_order.begin(),
-                        [](const auto& field, auto field_name) { return field.m_name == field_name; });
-        const bool mismatch_bool = known_order_mismatch_bool || type_mismatch_bool ||
-                                   stored.size() != known_order.size();
+            !std::equal(
+                native.begin(), native.end(), known_order.begin(),
+                [](const auto& field, auto field_name) { return field.m_name == field_name; });
+        const bool mismatch_bool =
+            known_order_mismatch_bool || type_mismatch_bool || stored.size() != known_order.size();
         if (mismatch_bool && m_configuration.m_evolution == BinarySchemaEvolution::EXACT)
             throw CError("exact binary property layout mismatch");
         // Unknown fields and alternate types have already been checked against

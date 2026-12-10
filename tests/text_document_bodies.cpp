@@ -14,7 +14,11 @@ void check(bool condition, const char* message_ptr) {
         throw std::runtime_error(message_ptr);
 }
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const CError&) { return; }
+    try {
+        action();
+    } catch (const CError&) {
+        return;
+    }
     throw std::runtime_error("expected Text document body error");
 }
 struct CEnvelope : CObject {
@@ -31,7 +35,9 @@ void direct() {
     using Mode = DefaultSerializationTypes;
     CReflectedRecordLayout point(Point::staticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
-    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+    point.textDelimitedFields('(', ')', ',')
+        .value("m_x", coordinate)
+        .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     registry.registerClassMode(Mode::TEXT, point);
     const auto plan_ptr = registry.lookup(Mode::TEXT);
@@ -42,13 +48,17 @@ void direct() {
     source.m_tail = 17;
     const auto original = plan_ptr->encodeObject(source);
     const auto specialized = plan_ptr->encodeObject(source, options);
-    check(specialized.find("(-3, 4) + {") != std::string::npos && specialized != original, "selected embedded Text body not used");
+    check(specialized.find("(-3, 4) + {") != std::string::npos && specialized != original,
+          "selected embedded Text body not used");
     CEnvelope target;
     std::istringstream input(specialized + "!");
     plan_ptr->readObject(input, specialized.size(), target, options);
-    check(target.m_point == source.m_point && target.m_tail == 17 && input.get() == '!', "ordinary direct round trip");
-    check(target.m_point.dynamicProperty("Label").m_value.get<std::string>() == "Start", "embedded metadata dropped");
-    check(specialized.find("\n        \"Label\"") != std::string::npos, "selected body did not inherit indentation");
+    check(target.m_point == source.m_point && target.m_tail == 17 && input.get() == '!',
+          "ordinary direct round trip");
+    check(target.m_point.dynamicProperty("Label").m_value.get<std::string>() == "Start",
+          "embedded metadata dropped");
+    check(specialized.find("\n        \"Label\"") != std::string::npos,
+          "selected body did not inherit indentation");
     auto named = specialized;
     const auto name_pos = named.find("(-3, 4)");
     named.insert(name_pos, "\"lo6rs::CPoint<std::int32_t>\" ");
@@ -61,7 +71,8 @@ void direct() {
     rejects([&] { plan_ptr->readObject(bad_name_in, bad_name.size(), target, options); });
     std::istringstream wrong(specialized + "!");
     rejects([&] { plan_ptr->readObject(wrong, specialized.size() + 1, target, options); });
-    check(target.m_tail == 17 && target.m_point == source.m_point, "direct extent rejection changed target");
+    check(target.m_tail == 17 && target.m_point == source.m_point,
+          "direct extent rejection changed target");
     const auto direct_point = plan_ptr->encodeObject(source.m_point, options);
     check(direct_point == point.encodeObject(source.m_point), "root body selection");
     Point restored{10, 11};
@@ -70,14 +81,17 @@ void direct() {
     check(restored == Point(10, 11), "root extent failure committed");
     std::istringstream root_good(direct_point);
     plan_ptr->readObject(root_good, direct_point.size(), restored, options);
-    check(restored == source.m_point && restored.dynamicProperties().size() == 1, "root reconstruction");
+    check(restored == source.m_point && restored.dynamicProperties().size() == 1,
+          "root reconstruction");
     rejects([&] { (void)point.encodeObject(source.m_point, options); });
     registry.replaceClassMode(Mode::TEXT, Point::staticClassInfo(), CDocumentConfiguration::wire());
-    rejects([&] { (void)plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)); });
+    rejects(
+        [&] { (void)plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)); });
     registry.removeClassMode(Mode::TEXT, Point::staticClassInfo());
     registry.registerClassMode(Mode::TEXT, Point::staticClassInfo());
     check(plan_ptr->encodeObject(source, options) == specialized, "policy snapshot changed");
-    check(plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)) == original, "ordinary override ignored");
+    check(plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)) == original,
+          "ordinary override ignored");
     auto binary_ptr = registry.lookup(Mode::BINARY);
     rejects([&] { (void)binary_ptr->encodeObject(source, options); });
     rejects([&] { (void)registry.lookup(Mode::WIRE)->encodeObject(source, options); });
@@ -108,7 +122,9 @@ void tree() {
     using Mode = DefaultSerializationTypes;
     CReflectedRecordLayout point(Point::staticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
-    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+    point.textDelimitedFields('(', ')', ',')
+        .value("m_x", coordinate)
+        .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     registry.registerClassMode(Mode::TEXT, point);
     const auto plan_ptr = registry.lookup(Mode::TEXT);
@@ -124,11 +140,15 @@ void tree() {
     const auto bytes = out.str();
     check(bytes.find("(-3, 4) + {") != std::string::npos, "tree did not select endpoint body");
     check(bytes.find("\"Line\" = [") != std::string::npos, "embedded class header not omitted");
-    check(bytes.find("\"Child\" = \"Point (std::int32_t)\" (55, 66)") != std::string::npos, "factory class header missing");
+    check(bytes.find("\"Child\" = \"Point (std::int32_t)\" (55, 66)") != std::string::npos,
+          "factory class header missing");
     auto verify = [&](const CTreeHolder& target) {
-        check(target.m_line == source.m_line && target.m_points == source.m_points, "tree geometry mismatch");
-        check(target.m_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
-              target.m_line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "tree metadata mismatch");
+        check(target.m_line == source.m_line && target.m_points == source.m_points,
+              "tree geometry mismatch");
+        check(target.m_line.m_start.dynamicProperty("Label").m_value.get<std::string>() ==
+                      "Start" &&
+                  target.m_line.dynamicProperty("Label").m_value.get<std::string>() == "Line",
+              "tree metadata mismatch");
         auto child_ptr = dynamic_cast<const Point*>(target.m_pChild.get());
         check(child_ptr && *child_ptr == Point(55, 66), "tree factory mismatch");
     };
@@ -160,7 +180,9 @@ void tree() {
     std::istringstream limited_in(bytes);
     rejects([&] { (void)plan_ptr->readTree(limited_in, limited); });
     auto denied = options;
-    denied.m_allowGraphClass = [](const CClassInfo& cls) { return &cls != &Point::staticClassInfo(); };
+    denied.m_allowGraphClass = [](const CClassInfo& cls) {
+        return &cls != &Point::staticClassInfo();
+    };
     rejects([&] { plan_ptr->writeTree(untouched, source, denied); });
     std::istringstream denied_in(bytes);
     rejects([&] { (void)plan_ptr->readTree(denied_in, denied); });
@@ -180,7 +202,8 @@ void tree() {
     const auto forest = plan_ptr->encodeTreeSection(roots, options);
     std::istringstream section(forest + "!");
     auto nodes = plan_ptr->readTreeSection(section, forest.size(), options);
-    check(nodes.size() == 2 && section.get() == '!' && dynamic_cast<const Line&>(*nodes[0]) == source.m_line,
+    check(nodes.size() == 2 && section.get() == '!' &&
+              dynamic_cast<const Line&>(*nodes[0]) == source.m_line,
           "selected forest boundaries");
     std::ostringstream null_out;
     plan_ptr->writeTree(null_out, source, options);
@@ -190,14 +213,18 @@ void tree() {
 }
 class CNonseekableInput final : public std::streambuf {
 public:
-    explicit CNonseekableInput(std::string& bytes) { setg(bytes.data(), bytes.data(), bytes.data() + bytes.size()); }
+    explicit CNonseekableInput(std::string& bytes) {
+        setg(bytes.data(), bytes.data(), bytes.data() + bytes.size());
+    }
 };
 void graph() {
     CSerializationRegistry registry;
     using Mode = DefaultSerializationTypes;
     CReflectedRecordLayout point(Point::staticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
-    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+    point.textDelimitedFields('(', ')', ',')
+        .value("m_x", coordinate)
+        .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     registry.registerClassMode(Mode::TEXT, point);
     const auto plan_ptr = registry.lookup(Mode::TEXT);
@@ -214,16 +241,22 @@ void graph() {
     plan_ptr->writeGraph(out, source, options);
     const auto bytes = out.str();
     check(bytes.find("(55, 66) + {") != std::string::npos, "graph selected definition absent");
-    check(bytes.find("\"Line\" = [") != std::string::npos, "graph embedded class header not omitted");
+    check(bytes.find("\"Line\" = [") != std::string::npos,
+          "graph embedded class header not omitted");
     auto verify = [&](const CObjectGraph& restored) {
         const auto& target = dynamic_cast<const CTreeHolder&>(restored.root());
-        check(restored.size() == 2 && target.m_pChild == target.m_pAlias, "graph shared identity lost");
-        check(target.m_line == source.m_line && target.m_points == source.m_points, "graph geometry mismatch");
-        check(target.m_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
-              target.m_line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "graph embedded metadata mismatch");
+        check(restored.size() == 2 && target.m_pChild == target.m_pAlias,
+              "graph shared identity lost");
+        check(target.m_line == source.m_line && target.m_points == source.m_points,
+              "graph geometry mismatch");
+        check(target.m_line.m_start.dynamicProperty("Label").m_value.get<std::string>() ==
+                      "Start" &&
+                  target.m_line.dynamicProperty("Label").m_value.get<std::string>() == "Line",
+              "graph embedded metadata mismatch");
         auto target_ptr = dynamic_cast<const Point*>(target.m_pChild.get());
         check(target_ptr && *target_ptr == *child_ptr &&
-              target_ptr->dynamicProperty("Label").m_value.get<std::string>() == "Child", "graph definition metadata mismatch");
+                  target_ptr->dynamicProperty("Label").m_value.get<std::string>() == "Child",
+              "graph definition metadata mismatch");
     };
     std::istringstream in(bytes);
     auto reconstructed = plan_ptr->readGraph(in, options);
@@ -252,23 +285,28 @@ void graph() {
     auto line_graph = plan_ptr->readGraph(roots, options);
     const auto& line = dynamic_cast<const Line&>(line_graph.root());
     check(line_graph.size() == 1 && line == source.m_line &&
-          line.dynamicProperty("Label").m_value.get<std::string>() == "Line", "selected graph root lost extension");
+              line.dynamicProperty("Label").m_value.get<std::string>() == "Line",
+          "selected graph root lost extension");
     verify(plan_ptr->readGraph(roots, options));
     auto forward = bytes;
-    const auto first_header = forward.find("\"Child\" = ") + std::string_view("\"Child\" = ").size();
-    const auto first_end = forward.find("\n    };", first_header) + std::string_view("\n    }").size();
+    const auto first_header =
+        forward.find("\"Child\" = ") + std::string_view("\"Child\" = ").size();
+    const auto first_end =
+        forward.find("\n    };", first_header) + std::string_view("\n    }").size();
     const auto identity_end = forward.find(" (55, 66)", first_header);
     const auto definition = forward.substr(first_header, first_end - first_header);
     const auto reference = forward.substr(first_header, identity_end - first_header);
     forward.replace(first_header, first_end - first_header, reference);
-    const auto alias_header = forward.find("\"Alias\" = ") + std::string_view("\"Alias\" = ").size();
+    const auto alias_header =
+        forward.find("\"Alias\" = ") + std::string_view("\"Alias\" = ").size();
     forward.replace(alias_header, reference.size(), definition);
     std::istringstream forward_in(forward);
     verify(plan_ptr->readGraph(forward_in, options));
     auto conflict = bytes;
     const auto alias_pos = conflict.find("\"Alias\" = \"Point (std::int32_t)\"");
     check(alias_pos != std::string::npos, "missing graph alias");
-    conflict.replace(alias_pos + std::string_view("\"Alias\" = ").size(), std::string_view("\"Point (std::int32_t)\"").size(), "\"Wrong class\"");
+    conflict.replace(alias_pos + std::string_view("\"Alias\" = ").size(),
+                     std::string_view("\"Point (std::int32_t)\"").size(), "\"Wrong class\"");
     std::istringstream conflicting(conflict);
     rejects([&] { (void)plan_ptr->readGraph(conflicting, options); });
     auto boundary = options;
@@ -318,7 +356,8 @@ void collections() {
     auto verify = [&](const CCollections& target) {
         for (auto ptr : {&target.m_fixed.at(1), &target.m_list.at(1), &*target.m_optional,
                          &target.m_map.at(7), &target.m_polygon.m_vertices.at(0)})
-            check(*ptr == decorated && ptr->dynamicProperty("Label").m_value.get<std::string>() == "Decorated",
+            check(*ptr == decorated &&
+                      ptr->dynamicProperty("Label").m_value.get<std::string>() == "Decorated",
                   "collection selected body lost metadata");
     };
     auto direct_bytes = plan_ptr->encodeObject(source, options);
@@ -354,26 +393,36 @@ void collections() {
     plan_ptr->writeGraph(dynamic_out, source, options);
     std::istringstream dynamic_in(dynamic_out.str());
     auto dynamic_graph = plan_ptr->readGraph(dynamic_in, options);
-    const auto* value_ptr = dynamic_graph.root().dynamicProperty("Target").m_value.get<std::shared_ptr<CObject>>().get();
-    check(value_ptr && dynamic_graph.size() == 2 && dynamic_cast<const Point&>(*value_ptr) == decorated,
+    const auto* value_ptr = dynamic_graph.root()
+                                .dynamicProperty("Target")
+                                .m_value.get<std::shared_ptr<CObject>>()
+                                .get();
+    check(value_ptr && dynamic_graph.size() == 2 &&
+              dynamic_cast<const Point&>(*value_ptr) == decorated,
           "ordinary dynamic reference did not use selected graph definition");
 }
 void prefix() {
     CReflectedRecordLayout layout(Point::staticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
-    layout.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+    layout.textDelimitedFields('(', ')', ',')
+        .value("m_x", coordinate)
+        .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     Point source{-3, 4}, target{7, 8};
     source.addDynamicProperty("Label", "string", std::string("Start"));
     auto body = layout.encodeObject(source);
     std::istringstream in(body + ";next");
     layout.readTextPrefix(in, target);
-    check(target == source && target.dynamicProperty("Label").m_value.get<std::string>() == "Start", "prefix reconstruction");
+    check(target == source && target.dynamicProperty("Label").m_value.get<std::string>() == "Start",
+          "prefix reconstruction");
     check(in.get() == ';', "prefix consumed enclosing separator");
     std::istringstream rejected(body + "!");
     target = Point{7, 8};
-    rejects([&] { layout.readTextPrefix(rejected, target, {}, [] { throw CError("outer extent mismatch"); }); });
-    check(target == Point(7, 8) && target.dynamicProperties().empty(), "extent check committed partial record");
+    rejects([&] {
+        layout.readTextPrefix(rejected, target, {}, [] { throw CError("outer extent mismatch"); });
+    });
+    check(target == Point(7, 8) && target.dynamicProperties().empty(),
+          "extent check committed partial record");
     CContext limited;
     limited.m_maxGraphBytes = body.find(" + {");
     std::istringstream exhausted(body);
@@ -383,7 +432,9 @@ void prefix() {
     rejects([&] { layout.readTextPrefix(truncated, target); });
     check(target == Point(7, 8), "truncated prefix replaced target");
     CReflectedRecordLayout binary(Point::staticClassInfo());
-    binary.sequenceFields<CBinary>().value("m_x", record_scalar<std::int32_t, CBinary>()).value("m_y", record_scalar<std::int32_t, CBinary>());
+    binary.sequenceFields<CBinary>()
+        .value("m_x", record_scalar<std::int32_t, CBinary>())
+        .value("m_y", record_scalar<std::int32_t, CBinary>());
     std::istringstream wrong(body);
     rejects([&] { binary.readTextPrefix(wrong, target); });
     check(wrong.tellg() == 0, "non-Text prefix consumed input");
@@ -391,7 +442,8 @@ void prefix() {
 } // namespace
 int main() {
     try {
-        configure_dynamic_properties({{"string", string_type()}, {"reference", shared_object_type<CObject>()}});
+        configure_dynamic_properties(
+            {{"string", string_type()}, {"reference", shared_object_type<CObject>()}});
         prefix();
         direct();
         tree();
@@ -399,6 +451,7 @@ int main() {
         collections();
         return 0;
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n'; return 1;
+        std::cerr << error.what() << '\n';
+        return 1;
     }
 }

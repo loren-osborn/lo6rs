@@ -8,13 +8,10 @@ Kind: file
 
 Source: [`include/lo6rs/configured_stream.hpp`](../../include/lo6rs/configured_stream.hpp)
 
-Composed Text/Wire profiles and common compiled document facade.
+Common compiled document facade for Text, Wire and composed Binary.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::CStreamConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_configuration.md)
-- Class: [`lo6rs::serialization::CCompiledStreamFormat`](classlo6rs_1_1serialization_1_1_c_compiled_stream_format.md)
-- Class: [`lo6rs::serialization::CCompiledStreamFormat::COperation`](structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation.md)
 - Class: [`lo6rs::serialization::CDocumentConfiguration`](structlo6rs_1_1serialization_1_1_c_document_configuration.md)
 - Class: [`lo6rs::serialization::CCompiledDocumentFormat`](classlo6rs_1_1serialization_1_1_c_compiled_document_format.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

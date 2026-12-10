@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/tree/read_session.hpp:22`](../../include/lo6rs/tree/read_session.hpp#L22)
+Source: [`include/lo6rs/tree/read_session.hpp:23`](../../include/lo6rs/tree/read_session.hpp#L23)
 
 A document-local reader.
 Context callbacks borrow this session; it must outlive all nested reads and the final population recovery pass.
@@ -21,7 +21,7 @@ Context callbacks borrow this session; it must outlive all nested reads and the 
 lo6rs::serialization::detail::CTreeReadSession::CTreeReadSession(const CFormat &f)
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:108`](../../include/lo6rs/tree/read_session.hpp#L108)
+Source: [`include/lo6rs/tree/read_session.hpp:127`](../../include/lo6rs/tree/read_session.hpp#L127)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session_1a5f8b6e8e88df6f503bb1e8ad62d98b9a"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/tree/read_session.hpp:108`](../../include/lo6rs/tree/rea
 lo6rs::serialization::detail::CTreeReadSession::CTreeReadSession(const CTreeReadSession &)=delete
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:109`](../../include/lo6rs/tree/read_session.hpp#L109)
+Source: [`include/lo6rs/tree/read_session.hpp:128`](../../include/lo6rs/tree/read_session.hpp#L128)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session_1a8e7793c6e24ab62eef63e1b70fe832df"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/tree/read_session.hpp:109`](../../include/lo6rs/tree/rea
 CTreeReadSession & lo6rs::serialization::detail::CTreeReadSession::operator=(const CTreeReadSession &)=delete
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:110`](../../include/lo6rs/tree/read_session.hpp#L110)
+Source: [`include/lo6rs/tree/read_session.hpp:129`](../../include/lo6rs/tree/read_session.hpp#L129)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session_1ad6277d030e7bfed785ffa868ca3c734e"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/tree/read_session.hpp:110`](../../include/lo6rs/tree/rea
 TreeUnknownBases & lo6rs::serialization::detail::CTreeReadSession::unknownBases() noexcept
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:112`](../../include/lo6rs/tree/read_session.hpp#L112)
+Source: [`include/lo6rs/tree/read_session.hpp:131`](../../include/lo6rs/tree/read_session.hpp#L131)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session_1a56370187ce6bc41b84bc0a9662608959"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/tree/read_session.hpp:112`](../../include/lo6rs/tree/rea
 void lo6rs::serialization::detail::CTreeReadSession::install(CContext &c, bool discovered_bool=false)
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:115`](../../include/lo6rs/tree/read_session.hpp#L115)
+Source: [`include/lo6rs/tree/read_session.hpp:134`](../../include/lo6rs/tree/read_session.hpp#L134)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session_1aa3bd11dc345ca0dd0302679f1820d085"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/tree/read_session.hpp:115`](../../include/lo6rs/tree/rea
 std::shared_ptr< CObject > lo6rs::serialization::detail::CTreeReadSession::readRoot(std::istream &in, const CClassInfo &expected, const CContext &c)
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:125`](../../include/lo6rs/tree/read_session.hpp#L125)
+Source: [`include/lo6rs/tree/read_session.hpp:148`](../../include/lo6rs/tree/read_session.hpp#L148)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_read_session_1a5ff448b961cbdab660a923d1d5a00a23"></a>
 
@@ -81,4 +81,4 @@ Source: [`include/lo6rs/tree/read_session.hpp:125`](../../include/lo6rs/tree/rea
 void lo6rs::serialization::detail::CTreeReadSession::finalize(const CContext &c)
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:132`](../../include/lo6rs/tree/read_session.hpp#L132)
+Source: [`include/lo6rs/tree/read_session.hpp:155`](../../include/lo6rs/tree/read_session.hpp#L155)

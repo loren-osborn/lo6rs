@@ -21,9 +21,9 @@ public:
         return m_vertices.values() == other.m_vertices.values();
     }
     LO6RS_DECLARE_CLASS(CPolygon, CObject);
-    serialization::CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const serialization::CSerializationRegistry& registry,
-        serialization::CSerializationRegistry::Plan plan_ptr) const override;
+    serialization::CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                        serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
 template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::staticClassInfo() {
@@ -42,9 +42,10 @@ template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::staticClassInfo(
     return *info_ptr;
 }
 template <ReflectedCoordinate T>
-serialization::CSerializationRegistry::Plan CPolygon<T>::selectSerialization(
-    unsigned int mode, const serialization::CSerializationRegistry& registry,
-    serialization::CSerializationRegistry::Plan plan_ptr) const {
+serialization::CSerializationRegistry::Plan
+CPolygon<T>::selectSerialization(unsigned int mode,
+                                 const serialization::CSerializationRegistry& registry,
+                                 serialization::CSerializationRegistry::Plan plan_ptr) const {
     using namespace serialization;
     using Mode = DefaultSerializationTypes;
     if (mode != Mode::TEXT && mode != Mode::BINARY && mode != Mode::WIRE)
@@ -55,7 +56,8 @@ serialization::CSerializationRegistry::Plan CPolygon<T>::selectSerialization(
         layout.template textListBody<Point>("m_vertices", *point_ptr).textDynamicExtension();
     } else {
         auto count_ptr = mode == Mode::BINARY ? little_endian_index32() : varuint_index();
-        layout.template inlineList<Point>("m_vertices", counted_collection(std::move(count_ptr)), *point_ptr);
+        layout.template inlineList<Point>("m_vertices", counted_collection(std::move(count_ptr)),
+                                          *point_ptr);
     }
     return memory::make_shared<const CCompiledDocumentFormat>(layout);
 }

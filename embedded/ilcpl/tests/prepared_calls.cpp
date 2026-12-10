@@ -45,15 +45,16 @@ int main() {
     auto arguments = std::tuple{CIntHolder{amount}};
     CCounter counter;
     auto method = &CCounter::add;
-    static_assert(std::is_same_v<decltype(ilcpl::invoke_prepared_member(method, counter, arguments)),
-                                 int&>);
+    static_assert(
+        std::is_same_v<decltype(ilcpl::invoke_prepared_member(method, counter, arguments)), int&>);
     auto& result = ilcpl::invoke_prepared_member(method, counter, arguments);
     ILCPL_TEST_CHECK(&result == &counter.m_value && result == 4 && amount == 5);
     result = 8;
     const auto& const_counter = counter;
     std::tuple<> empty;
-    static_assert(std::is_same_v<decltype(ilcpl::invoke_prepared_member(
-                                     &CCounter::current, const_counter, empty)), const int&>);
+    static_assert(std::is_same_v<decltype(ilcpl::invoke_prepared_member(&CCounter::current,
+                                                                        const_counter, empty)),
+                                 const int&>);
     ILCPL_TEST_CHECK(&ilcpl::invoke_prepared_member(&CCounter::current, const_counter, empty) ==
                      &counter.m_value);
     auto increment = [](int& value) { ++value; };
@@ -64,7 +65,12 @@ int main() {
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     bool caught_bool = false;
     try {
-        ilcpl::invoke_prepared([](int& value) { ++value; throw 23; }, arguments);
+        ilcpl::invoke_prepared(
+            [](int& value) {
+                ++value;
+                throw 23;
+            },
+            arguments);
     } catch (int error) {
         caught_bool = error == 23;
     }

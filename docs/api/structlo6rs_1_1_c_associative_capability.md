@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:94`](../../include/lo6rs/reflection/type_capabilities.hpp#L94)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6rs/reflection/type_capabilities.hpp#L95)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:94`](../../include/lo6r
 const CType *(*) lo6rs::CAssociativeCapability::m_pKeyType(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6rs/reflection/type_capabilities.hpp#L95)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:96`](../../include/lo6rs/reflection/type_capabilities.hpp#L96)
 
 <a name="structlo6rs_1_1_c_associative_capability_1a491a558fa3b59eb38a76231ef50b0828"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6r
 const CType *(*) lo6rs::CAssociativeCapability::m_pMappedType(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:96`](../../include/lo6rs/reflection/type_capabilities.hpp#L96)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:97`](../../include/lo6rs/reflection/type_capabilities.hpp#L97)
 
 <a name="structlo6rs_1_1_c_associative_capability_1aa720a7f818742907d738a7a37d6297dc"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:96`](../../include/lo6r
 bool(*) lo6rs::CAssociativeCapability::m_pOrderedKeys(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:97`](../../include/lo6rs/reflection/type_capabilities.hpp#L97)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:98`](../../include/lo6rs/reflection/type_capabilities.hpp#L98)
 
 <a name="structlo6rs_1_1_c_associative_capability_1ad27de106131f71d99a8631d199162f9b"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:97`](../../include/lo6r
 AssociativeEntries(*) lo6rs::CAssociativeCapability::m_pEntries(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:98`](../../include/lo6rs/reflection/type_capabilities.hpp#L98)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:99`](../../include/lo6rs/reflection/type_capabilities.hpp#L99)
 
 <a name="structlo6rs_1_1_c_associative_capability_1a543f063391c53534b7a336f1a5fc8438"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:98`](../../include/lo6r
 memory::any(*) lo6rs::CAssociativeCapability::m_pComposeEntries(const CType &, const AssociativeEntries &)(const CType &, const AssociativeEntries &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:99`](../../include/lo6rs/reflection/type_capabilities.hpp#L99)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:100`](../../include/lo6rs/reflection/type_capabilities.hpp#L100)
 
 <a name="structlo6rs_1_1_c_associative_capability_1a77f9478feae921dfd07a0b61c8bc119b"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:99`](../../include/lo6r
 memory::any(*) lo6rs::CAssociativeCapability::m_pMapSet(const CType &, const memory::any &, const memory::any &, const memory::any &)(const CType &, const memory::any &, const memory::any &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:100`](../../include/lo6rs/reflection/type_capabilities.hpp#L100)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:101`](../../include/lo6rs/reflection/type_capabilities.hpp#L101)
 
 <a name="structlo6rs_1_1_c_associative_capability_1ad30b65a97f6ed4d346503b69ffc327fb"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:100`](../../include/lo6
 memory::any(*) lo6rs::CAssociativeCapability::m_pMapErase(const CType &, const memory::any &, const memory::any &)(const CType &, const memory::any &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:102`](../../include/lo6rs/reflection/type_capabilities.hpp#L102)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
 
 <a name="structlo6rs_1_1_c_associative_capability_1a761aa5721dca2a0cafea14bbf23bb405"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:102`](../../include/lo6
 memory::any(*) lo6rs::CAssociativeCapability::m_pMapRename(const CType &, const memory::any &, const memory::any &, const memory::any &)(const CType &, const memory::any &, const memory::any &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:104`](../../include/lo6rs/reflection/type_capabilities.hpp#L104)
 
 <a name="structlo6rs_1_1_c_associative_capability_1a17ac66e96c101f81a8500ffeab72ef02"></a>
 
@@ -99,4 +99,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6
 void(*) lo6rs::CAssociativeCapability::m_pVisitMappedValues(const CType &, void *, const std::function< void(void *)> &)(const CType &, void *, const std::function< void(void *)> &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:105`](../../include/lo6rs/reflection/type_capabilities.hpp#L105)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:106`](../../include/lo6rs/reflection/type_capabilities.hpp#L106)

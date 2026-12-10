@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:243`](../../include/lo6rs/physical_profiles.hpp#L243)
+Source: [`include/lo6rs/physical/declarations.hpp:212`](../../include/lo6rs/physical/declarations.hpp#L212)
 
 Versioned envelope for profile-local definitions and ordinary named slots.
 The legacy [CPhysicalProfile](structlo6rs_1_1serialization_1_1_c_physical_profile.md) schema and its wire representation are unchanged. Serialize this envelope as a graph under an independently selected plan.
@@ -25,7 +25,7 @@ The legacy [CPhysicalProfile](structlo6rs_1_1serialization_1_1_c_physical_profil
 std::uint32_t lo6rs::serialization::CParameterizedPhysicalProfile::m_version = 1
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:244`](../../include/lo6rs/physical_profiles.hpp#L244)
+Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/physical/declarations.hpp#L213)
 
 <a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1af9731e7af9e1dcf8ea009723f4828aad"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:244`](../../include/lo6rs/physical
 CPhysicalProfile lo6rs::serialization::CParameterizedPhysicalProfile::m_profile
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:245`](../../include/lo6rs/physical_profiles.hpp#L245)
+Source: [`include/lo6rs/physical/declarations.hpp:214`](../../include/lo6rs/physical/declarations.hpp#L214)
 
 <a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a11241cd6ec10199ef82f980b685af1fa"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:245`](../../include/lo6rs/physical
 std::vector<std::shared_ptr<CPhysicalComponentDefinition> > lo6rs::serialization::CParameterizedPhysicalProfile::m_definitions
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:246`](../../include/lo6rs/physical_profiles.hpp#L246)
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
 
 <a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1adec8c6d768c0f5f5a7e7639098dd2444"></a>
 
@@ -55,4 +55,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:246`](../../include/lo6rs/physical
 lo6rs::serialization::CParameterizedPhysicalProfile::LO6RS_DECLARE_CLASS_NO_BRIDGES(CParameterizedPhysicalProfile, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:247`](../../include/lo6rs/physical_profiles.hpp#L247)
+Source: [`include/lo6rs/physical/declarations.hpp:216`](../../include/lo6rs/physical/declarations.hpp#L216)

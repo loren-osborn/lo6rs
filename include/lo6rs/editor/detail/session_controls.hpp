@@ -24,8 +24,9 @@ inline bool CSession::editInteractively(std::string_view name, CBackend& backend
         return true;
     auto p = reflected(name);
     auto current = text(name);
-    auto input = p.nativeProperty() && !p.contextual() ? backend.prompt(*p.nativeProperty(), current)
-                                    : backend.promptInferred(p, current);
+    auto input = p.nativeProperty() && !p.contextual()
+                     ? backend.prompt(*p.nativeProperty(), current)
+                     : backend.promptInferred(p, current);
     if (!input)
         return false;
     editText(name, *input);
@@ -64,15 +65,15 @@ inline bool CSession::editable(std::string_view name) const {
 
 inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
     return m_pEditors && !hasSelectedProfile() ? m_pEditors->composites(inspect().classInfo())
-                      : std::vector<CEditorRegistry::CComposite>{};
+                                               : std::vector<CEditorRegistry::CComposite>{};
 }
 
 inline std::vector<std::string> CSession::compositeText(std::string_view name) const {
     std::vector<std::string> result;
     for (auto component_ptr : compositeNamed(name).m_components) {
         std::ostringstream out;
-        component_ptr->interactionType().write(out, component_ptr->address(inspect()), readableFormat(),
-                                    context());
+        component_ptr->interactionType().write(out, component_ptr->address(inspect()),
+                                               readableFormat(), context());
         result.push_back(out.str());
     }
     return result;
@@ -100,8 +101,8 @@ inline void CSession::editCompositeText(std::string_view name, std::istream& inp
     (void)selected();
     std::vector<memory::any> values;
     for (auto component_ptr : c.m_components)
-        values.push_back(component_ptr->interactionType().readValue(input, component_ptr->address(inspect()),
-                                                         readableFormat(), context()));
+        values.push_back(component_ptr->interactionType().readValue(
+            input, component_ptr->address(inspect()), readableFormat(), context()));
     requireEnd(input);
     editComposite(name, values, validate);
 }
@@ -124,8 +125,8 @@ inline bool CSession::editCompositeInteractively(std::string_view name, CBackend
         if (!input)
             return false;
         std::istringstream in(*input);
-        values.push_back(component_ptr->interactionType().readValue(in, component_ptr->address(inspect()),
-                                                         readableFormat(), context()));
+        values.push_back(component_ptr->interactionType().readValue(
+            in, component_ptr->address(inspect()), readableFormat(), context()));
         requireEnd(in);
     }
     editComposite(name, values);

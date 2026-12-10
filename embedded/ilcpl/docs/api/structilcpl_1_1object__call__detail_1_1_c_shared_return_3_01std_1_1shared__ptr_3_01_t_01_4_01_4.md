@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:424`](../../include/ilcpl/native_function.hpp#L424)
+Source: [`include/ilcpl/native_call.hpp:399`](../../include/ilcpl/native_call.hpp#L399)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct ilcpl::object_call_detail::CSharedReturn< std::shared_ptr< T > >
 bool ilcpl::object_call_detail::CSharedReturn< std::shared_ptr< T > >::SHARED = true
 ```
 
-Source: [`include/ilcpl/native_function.hpp:425`](../../include/ilcpl/native_function.hpp#L425)
+Source: [`include/ilcpl/native_call.hpp:400`](../../include/ilcpl/native_call.hpp#L400)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_shared_return_3_01std_1_1shared__ptr_3_01_t_01_4_01_4_1a566b99bd6d097cfbd29128ec8093ba7c"></a>
 
@@ -35,4 +35,4 @@ bool ilcpl::object_call_detail::CSharedReturn< std::shared_ptr< T > >::SUPPORTED
 std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:426`](../../include/ilcpl/native_function.hpp#L426)
+Source: [`include/ilcpl/native_call.hpp:401`](../../include/ilcpl/native_call.hpp#L401)

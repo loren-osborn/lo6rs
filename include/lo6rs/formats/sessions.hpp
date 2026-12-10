@@ -136,8 +136,8 @@ public:
     virtual std::string readClass(std::istream&, const CContext&) = 0;
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;
     /// One stable description (or ordinary reflection) per class and operation.
-    virtual const std::optional<CBinaryTypeLayout>& inlineClassDescription(
-        const CClassInfo&, const CContext&) {
+    virtual const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo&,
+                                                                           const CContext&) {
         throw CError("selected embedded class schema unavailable in this session");
     }
     virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;

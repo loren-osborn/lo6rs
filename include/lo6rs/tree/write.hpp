@@ -72,14 +72,16 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (edge.m_kind == ObjectEdgeKind::SHARED)
             write_node(out, edge.m_pObject, child.nested(), &edge.m_pDeclaredClass());
         else
-            write_node(out, edge.m_pObject, child, &edge.m_pDeclaredClass(), edge.m_kind == ObjectEdgeKind::EMBEDDED);
+            write_node(out, edge.m_pObject, child, &edge.m_pDeclaredClass(),
+                       edge.m_kind == ObjectEdgeKind::EMBEDDED);
         return std::nullopt;
     };
     if (c.m_pTextClassBodies || c.m_pBinaryInlineBodies) {
         c.m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
             const auto& cls = value.classInfo();
             if (!child.classVisible(cls) || cls.recoveryOnly() ||
-                detail::graph_class(f.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
+                detail::graph_class(f.m_bHumanReadable ? cls.name().m_human
+                                                       : cls.name().m_programmatic,
                                     f, child) != &cls ||
                 (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
                 throw CError("unregistered or rejected structural embedded tree class");

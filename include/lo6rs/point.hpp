@@ -11,26 +11,38 @@ namespace lo6rs {
 /// remain available through CPoint2.
 template <class T>
 concept ReflectedCoordinate = std::same_as<T, std::int8_t> || std::same_as<T, std::uint8_t> ||
-    std::same_as<T, std::int16_t> || std::same_as<T, std::uint16_t> ||
-    std::same_as<T, std::int32_t> || std::same_as<T, std::uint32_t> ||
-    std::same_as<T, std::int64_t> || std::same_as<T, std::uint64_t> ||
-    std::same_as<T, float> || std::same_as<T, double>;
+                              std::same_as<T, std::int16_t> || std::same_as<T, std::uint16_t> ||
+                              std::same_as<T, std::int32_t> || std::same_as<T, std::uint32_t> ||
+                              std::same_as<T, std::int64_t> || std::same_as<T, std::uint64_t> ||
+                              std::same_as<T, float> || std::same_as<T, double>;
 namespace detail {
 template <ReflectedCoordinate T> constexpr std::string_view point_coordinate_name() {
-    if constexpr (std::same_as<T, std::int8_t>) return "std::int8_t";
-    else if constexpr (std::same_as<T, std::uint8_t>) return "std::uint8_t";
-    else if constexpr (std::same_as<T, std::int16_t>) return "std::int16_t";
-    else if constexpr (std::same_as<T, std::uint16_t>) return "std::uint16_t";
-    else if constexpr (std::same_as<T, std::int32_t>) return "std::int32_t";
-    else if constexpr (std::same_as<T, std::uint32_t>) return "std::uint32_t";
-    else if constexpr (std::same_as<T, std::int64_t>) return "std::int64_t";
-    else if constexpr (std::same_as<T, std::uint64_t>) return "std::uint64_t";
-    else if constexpr (std::same_as<T, float>) return "float";
-    else return "double";
+    if constexpr (std::same_as<T, std::int8_t>)
+        return "std::int8_t";
+    else if constexpr (std::same_as<T, std::uint8_t>)
+        return "std::uint8_t";
+    else if constexpr (std::same_as<T, std::int16_t>)
+        return "std::int16_t";
+    else if constexpr (std::same_as<T, std::uint16_t>)
+        return "std::uint16_t";
+    else if constexpr (std::same_as<T, std::int32_t>)
+        return "std::int32_t";
+    else if constexpr (std::same_as<T, std::uint32_t>)
+        return "std::uint32_t";
+    else if constexpr (std::same_as<T, std::int64_t>)
+        return "std::int64_t";
+    else if constexpr (std::same_as<T, std::uint64_t>)
+        return "std::uint64_t";
+    else if constexpr (std::same_as<T, float>)
+        return "float";
+    else
+        return "double";
 }
 template <ReflectedCoordinate T> TypedType<T> point_coordinate_type() {
-    if constexpr (std::integral<T>) return integer_type<T>();
-    else return float_type<T>();
+    if constexpr (std::integral<T>)
+        return integer_type<T>();
+    else
+        return float_type<T>();
 }
 } // namespace detail
 
@@ -46,9 +58,9 @@ public:
         return m_x == other.m_x && m_y == other.m_y;
     }
     LO6RS_DECLARE_CLASS(CPoint, CObject);
-    serialization::CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const serialization::CSerializationRegistry& registry,
-        serialization::CSerializationRegistry::Plan plan_ptr) const override;
+    serialization::CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                        serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
 template <ReflectedCoordinate T> const CClassInfo& CPoint<T>::staticClassInfo() {
@@ -83,9 +95,10 @@ serialization::CSerializationRegistry::Plan point_default_plan() {
 } // namespace detail
 
 template <ReflectedCoordinate T>
-serialization::CSerializationRegistry::Plan CPoint<T>::selectSerialization(
-    unsigned int mode, const serialization::CSerializationRegistry& registry,
-    serialization::CSerializationRegistry::Plan plan_ptr) const {
+serialization::CSerializationRegistry::Plan
+CPoint<T>::selectSerialization(unsigned int mode,
+                               const serialization::CSerializationRegistry& registry,
+                               serialization::CSerializationRegistry::Plan plan_ptr) const {
     using namespace serialization;
     switch (mode) {
     case DefaultSerializationTypes::TEXT:

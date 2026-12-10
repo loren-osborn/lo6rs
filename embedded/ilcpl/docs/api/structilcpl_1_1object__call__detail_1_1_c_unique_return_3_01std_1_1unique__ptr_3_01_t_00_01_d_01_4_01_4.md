@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:414`](../../include/ilcpl/native_function.hpp#L414)
+Source: [`include/ilcpl/native_call.hpp:389`](../../include/ilcpl/native_call.hpp#L389)
 
 ```cpp
 template <class T, class D>
@@ -24,7 +24,7 @@ struct ilcpl::object_call_detail::CUniqueReturn< std::unique_ptr< T, D > >
 bool ilcpl::object_call_detail::CUniqueReturn< std::unique_ptr< T, D > >::UNIQUE = true
 ```
 
-Source: [`include/ilcpl/native_function.hpp:415`](../../include/ilcpl/native_function.hpp#L415)
+Source: [`include/ilcpl/native_call.hpp:390`](../../include/ilcpl/native_call.hpp#L390)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_unique_return_3_01std_1_1unique__ptr_3_01_t_00_01_d_01_4_01_4_1a4632809857503d841e148865ac1b164f"></a>
 
@@ -36,4 +36,4 @@ bool ilcpl::object_call_detail::CUniqueReturn< std::unique_ptr< T, D > >::SUPPOR
   !std::is_volatile_v<T> && !std::is_array_v<T>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:416`](../../include/ilcpl/native_function.hpp#L416)
+Source: [`include/ilcpl/native_call.hpp:391`](../../include/ilcpl/native_call.hpp#L391)

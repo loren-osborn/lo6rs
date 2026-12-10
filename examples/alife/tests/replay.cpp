@@ -281,9 +281,9 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 preview.m_image.m_pixels.m_bytes.assign(expected_preview.begin(),
                                                         expected_preview.end());
                 preview.m_boundary = CPolygon<int>({{0, 0},
-                                      {asset_source.m_width, 0},
-                                      {asset_source.m_width, asset_source.m_height},
-                                      {0, asset_source.m_height}});
+                                                    {asset_source.m_width, 0},
+                                                    {asset_source.m_width, asset_source.m_height},
+                                                    {0, asset_source.m_height}});
                 preview.m_color = {50, 80, 120, 255};
                 preview.m_label = CString("Terrain occupancy");
                 for (auto f_ptr : formats()) {

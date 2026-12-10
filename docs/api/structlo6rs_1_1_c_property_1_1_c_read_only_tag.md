@@ -6,4 +6,4 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/property.hpp:49`](../../include/lo6rs/reflection/property.hpp#L49)
+Source: [`include/lo6rs/reflection/property.hpp:59`](../../include/lo6rs/reflection/property.hpp#L59)

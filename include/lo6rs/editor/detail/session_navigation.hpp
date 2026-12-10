@@ -90,7 +90,8 @@ inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::st
 
 inline void CSession::chooseListItem(std::string_view n, std::int32_t id) {
     auto& p = property(n);
-    commit(p, p.interactionType().listValueLike(id, p.interactionType().copyValue(p.address(inspect()))));
+    commit(p, p.interactionType().listValueLike(
+                  id, p.interactionType().copyValue(p.address(inspect()))));
 }
 
 inline std::vector<std::string> CSession::objectChoices(std::string_view n) const {

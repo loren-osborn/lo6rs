@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:16`](../../include/lo6rs/binary/layouts.hpp#L16)
+Source: [`include/lo6rs/binary/layouts.hpp:17`](../../include/lo6rs/binary/layouts.hpp#L17)
 
 Semantic wire shape, not native memory layout or RTTI.
 Custom descriptors must supply a stable shape identifier and parameters for their own codecs.
@@ -21,7 +21,7 @@ Custom descriptors must supply a stable shape identifier and parameters for thei
 std::string lo6rs::serialization::CBinaryTypeLayout::m_tag
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:17`](../../include/lo6rs/binary/layouts.hpp#L17)
+Source: [`include/lo6rs/binary/layouts.hpp:18`](../../include/lo6rs/binary/layouts.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_type_layout_1ad56f51837e155100abc2b37c411cbb59"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:17`](../../include/lo6rs/binary/layou
 memory::Vector<std::string> lo6rs::serialization::CBinaryTypeLayout::m_settings
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:18`](../../include/lo6rs/binary/layouts.hpp#L18)
+Source: [`include/lo6rs/binary/layouts.hpp:19`](../../include/lo6rs/binary/layouts.hpp#L19)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_type_layout_1a9513a4a569316a2429fb16ac86215363"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:18`](../../include/lo6rs/binary/layou
 memory::Vector<CBinaryTypeLayout> lo6rs::serialization::CBinaryTypeLayout::m_children
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:19`](../../include/lo6rs/binary/layouts.hpp#L19)
+Source: [`include/lo6rs/binary/layouts.hpp:20`](../../include/lo6rs/binary/layouts.hpp#L20)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_type_layout_1a73ae8251bbe972adf5c2f462f48a1105"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:19`](../../include/lo6rs/binary/layou
 bool lo6rs::serialization::CBinaryTypeLayout::operator==(const CBinaryTypeLayout &) const =default
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:20`](../../include/lo6rs/binary/layouts.hpp#L20)
+Source: [`include/lo6rs/binary/layouts.hpp:21`](../../include/lo6rs/binary/layouts.hpp#L21)

@@ -65,7 +65,8 @@ class CGraphReadSession {
     }
     void installInlineServices() {
         if (m_context.m_pTextClassBodies || m_context.m_pBinaryInlineBodies)
-            m_context.m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
+            m_context.m_observeStructuralEmbedded = [this](const CObject& value,
+                                                           const CContext& child) {
                 authorizeEmbedded(value, child);
             };
         if (!m_plan.inlineDefinitions())
@@ -83,8 +84,9 @@ class CGraphReadSession {
                 read_known_text_class_name(stream, value.classInfo().name().m_programmatic,
                                            value.classInfo().name().m_human, child);
                 authorizeEmbedded(value, child);
-            } else if (!m_format.m_pTreeClassRead || graph_class(m_format.m_pTreeClassRead(stream, child),
-                                                          m_format, child) != &value.classInfo())
+            } else if (!m_format.m_pTreeClassRead ||
+                       graph_class(m_format.m_pTreeClassRead(stream, child), m_format, child) !=
+                           &value.classInfo())
                 throw CError("incompatible embedded graph class");
             read_object(stream, value, m_format, child);
         };

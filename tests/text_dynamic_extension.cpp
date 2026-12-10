@@ -15,11 +15,11 @@ struct CManagedPair : CObject {
 LO6RS_BEGIN_CLASS(CManagedPair, "Managed pair")
 LO6RS_PROPERTY(m_first, "First", integer_type<int>());
 builder_ptr->addManagedProperty(CName{"m_second", "Second"}, &Lo6rsSelf::m_second,
-    integer_type<int>(), [](auto& object, const int& value) {
-        object.m_second = value;
-        if (object.m_bDistort && value == 9)
-            object.m_first = 10;
-    });
+                                integer_type<int>(), [](auto& object, const int& value) {
+                                    object.m_second = value;
+                                    if (object.m_bDistort && value == 9)
+                                        object.m_first = 10;
+                                });
 LO6RS_END_CLASS()
 class CNonseekableInput final : public std::streambuf {
 public:
@@ -52,12 +52,14 @@ void testComponent() {
     check(empty.str().empty(), "absent extension emits nothing");
     std::istringstream disabled(" + {}");
     rejects([&] { (void)extension.read(disabled, CColor::staticClassInfo(), {}); });
-    configure_dynamic_properties({{"text", string_type()}, {"int", integer_type<int>(0, 10)}, {"other tag", string_type()}});
+    configure_dynamic_properties(
+        {{"text", string_type()}, {"int", integer_type<int>(0, 10)}, {"other tag", string_type()}});
     color.addDynamicProperty("Label", "text", std::string("Sunset"));
     color.addDynamicProperty("Level", "int", 7);
     std::ostringstream out;
     extension.write(out, color, {});
-    const std::string expected = " + {\n    \"Label\" = \"text\" \"Sunset\";\n    \"Level\" = \"int\" 7;\n}";
+    const std::string expected =
+        " + {\n    \"Label\" = \"text\" \"Sunset\";\n    \"Level\" = \"int\" 7;\n}";
     check(out.str() == expected, "canonical named extension grammar");
     std::istringstream in(expected + ";!");
     const auto bag = extension.read(in, CColor::staticClassInfo(), {});
@@ -65,41 +67,53 @@ void testComponent() {
     check(bag.at("Level").m_value.get<int>() == 7 && in.get() == ';' && in.get() == '!',
           "extension extent and integer value");
     std::istringstream no_suffix(";!");
-    check(extension.read(no_suffix, CColor::staticClassInfo(), {}).empty() && no_suffix.get() == ';',
+    check(extension.read(no_suffix, CColor::staticClassInfo(), {}).empty() &&
+              no_suffix.get() == ';',
           "leave enclosing delimiter untouched");
     std::istringstream eof;
     check(extension.read(eof, CColor::staticClassInfo(), {}).empty() && eof.good(),
           "optional EOF must not poison stream state");
-    for (const std::string malformed : {
-             "+", "+[", "+{", "+{\"Label\" = \"missing\" 1;}",
-             "+{\"Label\" = \"text\" \"x\"; \"Label\" = \"text\" \"y\";}",
-             "+{\"Red\" = \"int\" 1;}", "+{\"m_r\" = \"int\" 1;}",
-             "+{\"Dynamic Properties\" = \"int\" 1;}", "+{\"\" = \"int\" 1;}",
-             "+{\"Level\" = \"int\" 11;}", "+{\"Label\" = \"text\" \"x\"}"}) {
+    for (const std::string malformed :
+         {"+", "+[", "+{", "+{\"Label\" = \"missing\" 1;}",
+          "+{\"Label\" = \"text\" \"x\"; \"Label\" = \"text\" \"y\";}", "+{\"Red\" = \"int\" 1;}",
+          "+{\"m_r\" = \"int\" 1;}", "+{\"Dynamic Properties\" = \"int\" 1;}",
+          "+{\"\" = \"int\" 1;}", "+{\"Level\" = \"int\" 11;}", "+{\"Label\" = \"text\" \"x\"}"}) {
         std::istringstream bad(malformed);
         rejects([&] { (void)extension.read(bad, CColor::staticClassInfo(), {}); });
     }
     CContext limited;
     limited.m_maxCollection = 1;
-    rejects([&] { std::ostringstream dest; extension.write(dest, color, limited); });
+    rejects([&] {
+        std::ostringstream dest;
+        extension.write(dest, color, limited);
+    });
     std::istringstream excessive(expected);
     rejects([&] { (void)extension.read(excessive, CColor::staticClassInfo(), limited); });
     limited = {};
     limited.m_maxString = 4;
-    rejects([&] { std::ostringstream dest; extension.write(dest, color, limited); });
+    rejects([&] {
+        std::ostringstream dest;
+        extension.write(dest, color, limited);
+    });
     std::istringstream oversized(expected);
     rejects([&] { (void)extension.read(oversized, CColor::staticClassInfo(), limited); });
     limited = {};
     limited.m_maxDepth = 1;
-    rejects([&] { std::ostringstream dest; extension.write(dest, color, limited); });
+    rejects([&] {
+        std::ostringstream dest;
+        extension.write(dest, color, limited);
+    });
     std::istringstream shallow(expected);
     rejects([&] { (void)extension.read(shallow, CColor::staticClassInfo(), limited); });
 }
 CReflectedRecordLayout compactColor() {
     CReflectedRecordLayout layout(CColor::staticClassInfo());
     auto byte = record_scalar<std::uint8_t, CText>();
-    layout.sequenceFields<CText>().value("m_r", byte).value("m_g", byte)
-        .value("m_b", byte).value("m_a", byte);
+    layout.sequenceFields<CText>()
+        .value("m_r", byte)
+        .value("m_g", byte)
+        .value("m_b", byte)
+        .value("m_a", byte);
     return layout;
 }
 void testCallSyntax() {
@@ -109,11 +123,15 @@ void testCallSyntax() {
     source.addDynamicProperty("Other", "other tag", std::string("quoted)"));
     auto scalar = record_scalar<std::uint8_t, CText>();
     CReflectedRecordLayout layout(CColor::staticClassInfo());
-    layout.textDelimitedFields('(', ')', ',').value("m_r", scalar).value("m_g", scalar)
-        .value("m_b", scalar).value("m_a", scalar)
+    layout.textDelimitedFields('(', ')', ',')
+        .value("m_r", scalar)
+        .value("m_g", scalar)
+        .value("m_b", scalar)
+        .value("m_a", scalar)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     const auto bytes = layout.encodeObject(source);
-    const std::string expected = "(1, 2, 3, 4) + {\n    \"Label\" = text(\"Sunset\");\n"
+    const std::string expected =
+        "(1, 2, 3, 4) + {\n    \"Label\" = text(\"Sunset\");\n"
         "    \"Level\" = int(7);\n    \"Other\" = \"other tag\"(\"quoted)\");\n}";
     check(bytes == expected, "typed call golden");
     CColor target;
@@ -122,16 +140,17 @@ void testCallSyntax() {
     check(target == source && in.get() == '!', "typed call round trip");
     checkLabel(target.dynamicSnapshot());
     check(target.dynamicProperty("Level").m_value.get<int>() == 7 &&
-          target.dynamicProperty("Other").m_value.get<std::string>() == "quoted)", "call values");
-    for (const std::string malformed : {
-        "(1,2,3,4)+{\"Level\"=int(11);}", "(1,2,3,4)+{\"Label\"=text(\"Sunset\";}",
-        "(1,2,3,4)+{\"Level\"=missing(1);}", "(1,2,3,4)+{\"Level\"=\"int\" 7;}",
-        "(1,2,3,4)+{\"Level\"=int(7);\"Level\"=int(8);}"}) {
+              target.dynamicProperty("Other").m_value.get<std::string>() == "quoted)",
+          "call values");
+    for (const std::string malformed :
+         {"(1,2,3,4)+{\"Level\"=int(11);}", "(1,2,3,4)+{\"Label\"=text(\"Sunset\";}",
+          "(1,2,3,4)+{\"Level\"=missing(1);}", "(1,2,3,4)+{\"Level\"=\"int\" 7;}",
+          "(1,2,3,4)+{\"Level\"=int(7);\"Level\"=int(8);}"}) {
         std::istringstream invalid(malformed);
         rejects([&] { layout.readObject(invalid, malformed.size(), target); });
         check(target == source && target.dynamicProperties().size() == 3, "bad call rollback");
     }
-    check(layout.encodeObject(CColor{1,2,3,4}) == "(1, 2, 3, 4)", "empty call suffix");
+    check(layout.encodeObject(CColor{1, 2, 3, 4}) == "(1, 2, 3, 4)", "empty call suffix");
     rejects([&] { layout.sequenceFields<CBinary>(); });
     rejects([&] { layout.textDelimitedFields('(', ')', '+'); });
 }
@@ -141,8 +160,9 @@ void testLayout() {
     layout.textDynamicExtension();
     auto plan_ptr = layout.prepare();
     check(old_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE &&
-          plan_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::TAGGED_VOCABULARY &&
-          plan_ptr->metadataCoverage().m_retainedData == RetainedDataCoverage::NONE,
+              plan_ptr->metadataCoverage().m_dynamicProperties ==
+                  DynamicPropertyCoverage::TAGGED_VOCABULARY &&
+              plan_ptr->metadataCoverage().m_retainedData == RetainedDataCoverage::NONE,
           "metadata coverage follows composed extension");
     rejects([&] { layout.textDynamicExtension(); });
     rejects([&] { layout.sequenceFields<CBinary>(); });
@@ -153,7 +173,8 @@ void testLayout() {
     check(plan_ptr->encodeObject(source) == plain, "identical old bytes without metadata");
     source.addDynamicProperty("Label", "text", std::string("Sunset"));
     const auto bytes = plan_ptr->encodeObject(source);
-    check(bytes == plain + " + {\n    \"Label\" = \"text\" \"Sunset\";\n}", "extension suffix golden");
+    check(bytes == plain + " + {\n    \"Label\" = \"text\" \"Sunset\";\n}",
+          "extension suffix golden");
     rejects([&] { (void)old_ptr->encodeObject(source); });
     CColor target{8, 7, 6, 5};
     target.addDynamicProperty("Previous", "int", 9);
@@ -162,7 +183,8 @@ void testLayout() {
         std::istringstream truncated(bytes.substr(0, size));
         rejects([&] { plan_ptr->readObject(truncated, bytes.size(), target); });
         check(target == CColor(8, 7, 6, 5) && target.dynamicProperties().size() == 1 &&
-              target.dynamicProperty("Previous").m_value.get<int>() == 9, "atomic failed read");
+                  target.dynamicProperty("Previous").m_value.get<int>() == 9,
+              "atomic failed read");
     }
     std::istringstream bad(plain + " + {\"Red\" = \"int\" 1;}");
     rejects([&] { plan_ptr->readObject(bad, bad.str().size(), target); });
@@ -197,8 +219,11 @@ void testLayout() {
 void testManagedRollback() {
     CReflectedRecordLayout layout(CManagedPair::staticClassInfo());
     auto number = record_scalar<int, CText>();
-    layout.sequenceFields<CText>().value("m_first", number).value("m_second", number)
-        .textDynamicExtension().checkValues([](const auto& values) {
+    layout.sequenceFields<CText>()
+        .value("m_first", number)
+        .value("m_second", number)
+        .textDynamicExtension()
+        .checkValues([](const auto& values) {
             if (values.template get<int>("m_first") >= values.template get<int>("m_second"))
                 throw CError("pair order violated");
         });
@@ -213,7 +238,7 @@ void testManagedRollback() {
     std::istringstream distorted(bytes);
     rejects([&] { layout.readObject(distorted, bytes.size(), target); });
     check(target.m_first == 1 && target.m_second == 2 && target.dynamicProperties().size() == 1 &&
-          target.dynamicProperty("Previous").m_value.get<int>() == 3,
+              target.dynamicProperty("Previous").m_value.get<int>() == 3,
           "post-setter rejection must restore primary and dynamic state");
     target.m_bDistort = false;
     std::istringstream valid(bytes);

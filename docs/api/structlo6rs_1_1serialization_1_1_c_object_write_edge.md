@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/context.hpp:36`](../../include/lo6rs/formats/context.hpp#L36)
+Source: [`include/lo6rs/formats/context.hpp:38`](../../include/lo6rs/formats/context.hpp#L38)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/context.hpp:36`](../../include/lo6rs/formats/con
 const CObject* lo6rs::serialization::CObjectWriteEdge::m_pObject
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:37`](../../include/lo6rs/formats/context.hpp#L37)
+Source: [`include/lo6rs/formats/context.hpp:39`](../../include/lo6rs/formats/context.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_write_edge_1ac84c31ce83729c130e715dd48b47a5ce"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/context.hpp:37`](../../include/lo6rs/formats/con
 ObjectEdgeKind lo6rs::serialization::CObjectWriteEdge::m_kind
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:38`](../../include/lo6rs/formats/context.hpp#L38)
+Source: [`include/lo6rs/formats/context.hpp:40`](../../include/lo6rs/formats/context.hpp#L40)
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_write_edge_1a7e7fa1cfc69bb3d1ad9fef2a58f6c490"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/formats/context.hpp:38`](../../include/lo6rs/formats/con
 const CClassInfo &(*) lo6rs::serialization::CObjectWriteEdge::m_pDeclaredClass()()
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:41`](../../include/lo6rs/formats/context.hpp#L41)
+Source: [`include/lo6rs/formats/context.hpp:43`](../../include/lo6rs/formats/context.hpp#L43)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:52`](../../include/lo6rs/reflection/compatibility.hpp#L52)
+Source: [`include/lo6rs/reflection/compatibility.hpp:57`](../../include/lo6rs/reflection/compatibility.hpp#L57)
 
 Bidirectional translation of a complete class's selected fields.
 A source object is private scratch storage, never a replacement graph identity.
@@ -21,7 +21,7 @@ A source object is private scratch storage, never a replacement graph identity.
 std::function<std::unique_ptr<CObject>()> lo6rs::CClassTranslation::m_createSource
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:53`](../../include/lo6rs/reflection/compatibility.hpp#L53)
+Source: [`include/lo6rs/reflection/compatibility.hpp:58`](../../include/lo6rs/reflection/compatibility.hpp#L58)
 
 <a name="structlo6rs_1_1_c_class_translation_1a4a9538d6c7e2ccea36787e792fa3dc60"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:53`](../../include/lo6rs/re
 std::function<std::unique_ptr<CObject>(const CObject&)> lo6rs::CClassTranslation::m_projectSource
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:54`](../../include/lo6rs/reflection/compatibility.hpp#L54)
+Source: [`include/lo6rs/reflection/compatibility.hpp:59`](../../include/lo6rs/reflection/compatibility.hpp#L59)
 
 <a name="structlo6rs_1_1_c_class_translation_1ae134c299d4bc7c213ab660d3f2eeef4e"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:54`](../../include/lo6rs/re
 std::function<void(CObject&, const CObject&)> lo6rs::CClassTranslation::m_applySource
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:55`](../../include/lo6rs/reflection/compatibility.hpp#L55)
+Source: [`include/lo6rs/reflection/compatibility.hpp:60`](../../include/lo6rs/reflection/compatibility.hpp#L60)
 
 <a name="structlo6rs_1_1_c_class_translation_1ab0805836b61ed55bc0f7fcf844658fc9"></a>
 
@@ -53,4 +53,4 @@ static std::shared_ptr< const CClassTranslation > lo6rs::CClassTranslation::betw
 requires std::derived_from<Native, CObject> && std::derived_from<Source, CObject> && std::default_initializable<Source>
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:60`](../../include/lo6rs/reflection/compatibility.hpp#L60)
+Source: [`include/lo6rs/reflection/compatibility.hpp:65`](../../include/lo6rs/reflection/compatibility.hpp#L65)

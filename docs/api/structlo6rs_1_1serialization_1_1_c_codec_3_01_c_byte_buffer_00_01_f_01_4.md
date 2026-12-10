@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/image.hpp:110`](../../include/lo6rs/image.hpp#L110)
+Source: [`include/lo6rs/byte_buffer.hpp:21`](../../include/lo6rs/byte_buffer.hpp#L21)
 
 ```cpp
 template <class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< CByteBuffer, F >
 bool lo6rs::serialization::CCodec< CByteBuffer, F >::RAW = std::same_as<F, CBinary> || std::same_as<F, CWire>
 ```
 
-Source: [`include/lo6rs/image.hpp:111`](../../include/lo6rs/image.hpp#L111)
+Source: [`include/lo6rs/byte_buffer.hpp:22`](../../include/lo6rs/byte_buffer.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_byte_buffer_00_01_f_01_4_1a2e445a19f92bae04ef611a74234d2579"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/image.hpp:111`](../../include/lo6rs/image.hpp#L111)
 static void lo6rs::serialization::CCodec< CByteBuffer, F >::write(std::ostream &s, const CByteBuffer &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/image.hpp:112`](../../include/lo6rs/image.hpp#L112)
+Source: [`include/lo6rs/byte_buffer.hpp:23`](../../include/lo6rs/byte_buffer.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_byte_buffer_00_01_f_01_4_1acc4d224638ba9be2db3b4357daa5d14f"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/image.hpp:112`](../../include/lo6rs/image.hpp#L112)
 static CByteBuffer lo6rs::serialization::CCodec< CByteBuffer, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/image.hpp:139`](../../include/lo6rs/image.hpp#L139)
+Source: [`include/lo6rs/byte_buffer.hpp:50`](../../include/lo6rs/byte_buffer.hpp#L50)

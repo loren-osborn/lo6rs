@@ -17,27 +17,33 @@ namespace lo6rs::serialization {
 template <class Record> class CStreamRecordLayout {
     struct CField {
         std::string m_name;
-        std::function<void(stream_detail::CRecordInput&, Record&, const CContext&, stream_detail::CRecordLocals&)> m_read;
-        std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&, stream_detail::CRecordLocals&)> m_write;
+        std::function<void(stream_detail::CRecordInput&, Record&, const CContext&,
+                           stream_detail::CRecordLocals&)>
+            m_read;
+        std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&,
+                           stream_detail::CRecordLocals&)>
+            m_write;
         const void* m_local_ptr = nullptr;
         bool m_bPhysical = true;
         std::optional<CBinaryTypeLayout> m_description{};
     };
     memory::Vector<CField> m_fields;
     memory::Vector<CField> m_suffixes;
-    struct CTextDelimiters { char m_open, m_close, m_separator; };
+    struct CTextDelimiters {
+        char m_open, m_close, m_separator;
+    };
     std::optional<CTextDelimiters> m_textDelimiters;
     // Optional framing of the complete ordered list of physical steps.
-    void (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&,
-                           Record&, const CContext&, stream_detail::CRecordLocals&) = nullptr;
+    void (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&, Record&,
+                            const CContext&, stream_detail::CRecordLocals&) = nullptr;
     void (*m_pWriteSequence)(const CStreamRecordLayout&, stream_detail::CRecordOutput&,
-                            const Record&, const CContext&, stream_detail::CRecordLocals&) = nullptr;
-
+                             const Record&, const CContext&,
+                             stream_detail::CRecordLocals&) = nullptr;
 
     bool hasLocal(const void* identity_ptr) const {
-        return identity_ptr && std::any_of(m_fields.begin(), m_fields.end(), [&](const auto& field) {
-            return field.m_local_ptr == identity_ptr;
-        });
+        return identity_ptr &&
+               std::any_of(m_fields.begin(), m_fields.end(),
+                           [&](const auto& field) { return field.m_local_ptr == identity_ptr; });
     }
 
     template <class Access>
@@ -77,8 +83,8 @@ template <class Record> class CStreamRecordLayout {
         }
     }
     std::size_t physicalFieldCount() const {
-        return static_cast<std::size_t>(std::count_if(m_fields.begin(), m_fields.end(),
-            [](const auto& field) { return field.m_bPhysical; }));
+        return static_cast<std::size_t>(std::count_if(
+            m_fields.begin(), m_fields.end(), [](const auto& field) { return field.m_bPhysical; }));
     }
     template <class F>
     static void readSequence(const CStreamRecordLayout& layout, stream_detail::CRecordInput& in,
@@ -132,7 +138,7 @@ template <class Record> class CStreamRecordLayout {
         const auto syntax = *m_textDelimiters;
         const auto child = c.sequenceElement();
         detail::CTextTokenBoundary boundary(in.m_stream, syntax.m_close,
-            syntax.m_separator == '-' ? 0 : syntax.m_separator);
+                                            syntax.m_separator == '-' ? 0 : syntax.m_separator);
         detail::expect(in.m_stream, syntax.m_open);
         bool first_bool = true;
         for (const auto& field : m_fields) {
@@ -176,7 +182,8 @@ template <class Record> class CStreamRecordLayout {
         for (const auto& suffix : m_suffixes)
             readField(suffix, in, record, c, locals);
     }
-    void writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c) const {
+    void writeFields(stream_detail::CRecordOutput& out, const Record& record,
+                     const CContext& c) const {
         requireDepth(c);
         stream_detail::CRecordLocals locals;
         if (m_textDelimiters)
@@ -235,9 +242,10 @@ public:
     std::optional<CBinaryTypeLayout> binaryDescription() const {
         if (m_textDelimiters || !m_suffixes.empty())
             return {};
-        const char* framing = !m_pReadSequence ? "positional" :
-            m_pReadSequence == &readSequence<CBinary> ? "uint32-le-count" :
-            m_pReadSequence == &readSequence<CWire> ? "uint32-varuint-count" : nullptr;
+        const char* framing = !m_pReadSequence                            ? "positional"
+                              : m_pReadSequence == &readSequence<CBinary> ? "uint32-le-count"
+                              : m_pReadSequence == &readSequence<CWire>   ? "uint32-varuint-count"
+                                                                          : nullptr;
         if (!framing)
             return {};
         CBinaryTypeLayout result{"record", {framing}, {}};
@@ -291,7 +299,8 @@ public:
                             },
                             [access, codec](auto& out, const auto& record, const auto& c, auto&) {
                                 codec.write(out, std::invoke(access, record), c);
-                            }, nullptr, true, codec.binaryDescription()});
+                            },
+                            nullptr, true, codec.binaryDescription()});
         return *this;
     }
     /// Read physical metadata into a private slot; derive it from the source record on write.
@@ -302,18 +311,19 @@ public:
         static_assert(std::same_as<std::invoke_result_t<const Derive&, const Record&>, T>);
         if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
             throw CError("invalid or duplicate record local declaration");
-        m_fields.push_back({std::move(name),
-                            [key, codec](auto& in, auto&, const auto& c, auto& locals) {
-                                T value{};
-                                codec.read(in, value, c);
-                                locals.set(key, std::move(value));
-                            },
-                            [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals) {
-                                T value = std::invoke(derive, record);
-                                codec.write(out, value, c);
-                                locals.set(key, std::move(value));
-                            },
-                            key.m_identity_ptr.get()});
+        m_fields.push_back(
+            {std::move(name),
+             [key, codec](auto& in, auto&, const auto& c, auto& locals) {
+                 T value{};
+                 codec.read(in, value, c);
+                 locals.set(key, std::move(value));
+             },
+             [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals) {
+                 T value = std::invoke(derive, record);
+                 codec.write(out, value, c);
+                 locals.set(key, std::move(value));
+             },
+             key.m_identity_ptr.get()});
         return *this;
     }
     /// Bind a value representation selected using an explicitly declared earlier local.
@@ -322,16 +332,18 @@ public:
     CStreamRecordLayout& valueFrom(std::string name, Access access, CStreamRecordLocal<T> key,
                                    Factory factory) {
         requireAccess<Access>();
-        static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&>, CStreamRecordValue<Value<Access>>>);
+        static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&>,
+                                   CStreamRecordValue<Value<Access>>>);
         if (!hasLocal(key.m_identity_ptr.get()))
             throw CError("record local dependency must be declared first");
-        m_fields.push_back({std::move(name),
-                            [key, access, factory](auto& in, auto& record, const auto& c, auto& locals) {
-                                std::invoke(factory, locals.get(key)).read(in, std::invoke(access, record), c);
-                            },
-                            [key, access, factory](auto& out, const auto& record, const auto& c, auto& locals) {
-                                std::invoke(factory, locals.get(key)).write(out, std::invoke(access, record), c);
-                            }});
+        m_fields.push_back(
+            {std::move(name),
+             [key, access, factory](auto& in, auto& record, const auto& c, auto& locals) {
+                 std::invoke(factory, locals.get(key)).read(in, std::invoke(access, record), c);
+             },
+             [key, access, factory](auto& out, const auto& record, const auto& c, auto& locals) {
+                 std::invoke(factory, locals.get(key)).write(out, std::invoke(access, record), c);
+             }});
         return *this;
     }
     /// Bind a native integral field to an existing physical integer codec.
@@ -361,16 +373,18 @@ public:
     template <class Access, class Extent>
     CStreamRecordLayout& bytes(std::string name, Access access, Extent extent) {
         requireAccess<Access>();
-        static_assert(std::same_as<std::invoke_result_t<const Extent&, const Record&>, std::size_t>);
-        m_fields.push_back({std::move(name),
-                            [access, extent](auto& in, auto& record, const auto& c, auto&) {
-                                const auto size = std::invoke(extent, std::as_const(record));
-                                stream_detail::read_record_bytes(in, std::invoke(access, record), size, c);
-                            },
-                            [access, extent](auto& out, const auto& record, const auto& c, auto&) {
-                                const auto size = std::invoke(extent, record);
-                                stream_detail::write_record_bytes(out, std::invoke(access, record), size, c);
-                            }});
+        static_assert(
+            std::same_as<std::invoke_result_t<const Extent&, const Record&>, std::size_t>);
+        m_fields.push_back(
+            {std::move(name),
+             [access, extent](auto& in, auto& record, const auto& c, auto&) {
+                 const auto size = std::invoke(extent, std::as_const(record));
+                 stream_detail::read_record_bytes(in, std::invoke(access, record), size, c);
+             },
+             [access, extent](auto& out, const auto& record, const auto& c, auto&) {
+                 const auto size = std::invoke(extent, record);
+                 stream_detail::write_record_bytes(out, std::invoke(access, record), size, c);
+             }});
         return *this;
     }
     /// Bind a string using a self-delimiting, context-independent string codec.
@@ -385,28 +399,31 @@ public:
                                     CStreamRecordValue<T> element) {
         requireAccess<Access>();
         static_assert(std::same_as<std::invoke_result_t<const Count&, const Record&>, std::size_t>);
-        m_fields.push_back({std::move(name),
-                            [access, count, element](auto& in, auto& record, const auto& c, auto&) {
-                                const auto size = std::invoke(count, std::as_const(record));
-                                stream_detail::read_record_sequence(in, std::invoke(access, record), size, element, c);
-                            },
-                            [access, count, element](auto& out, const auto& record, const auto& c, auto&) {
-                                const auto size = std::invoke(count, record);
-                                stream_detail::write_record_sequence(out, std::invoke(access, record), size, element, c);
-                            }});
+        m_fields.push_back(
+            {std::move(name),
+             [access, count, element](auto& in, auto& record, const auto& c, auto&) {
+                 const auto size = std::invoke(count, std::as_const(record));
+                 stream_detail::read_record_sequence(in, std::invoke(access, record), size, element,
+                                                     c);
+             },
+             [access, count, element](auto& out, const auto& record, const auto& c, auto&) {
+                 const auto size = std::invoke(count, record);
+                 stream_detail::write_record_sequence(out, std::invoke(access, record), size,
+                                                      element, c);
+             }});
         return *this;
     }
     /// Convenience composition: a dependent sequence of optional nested records.
     /// The supplied nested builder is snapshotted when this field is added.
     template <class Access, class Count, class Item>
-    CStreamRecordLayout& nullableRecords(
-        std::string name, Access access, Count count,
-        std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
-        std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
+    CStreamRecordLayout& nullableRecords(std::string name, Access access, Count count,
+                                         std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
+                                         std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
         if (!item_ptr)
             throw CError("missing nested record");
-        return collection(std::move(name), access, count,
-                          record_optional(item_ptr->asValue(), record_boolean(std::move(presence_ptr))));
+        return collection(
+            std::move(name), access, count,
+            record_optional(item_ptr->asValue(), record_boolean(std::move(presence_ptr))));
     }
     /// Validate a record at an explicit point in the layout, without consuming bytes.
     template <class Predicate> CStreamRecordLayout& check(std::string name, Predicate predicate) {
@@ -418,7 +435,8 @@ public:
                             [predicate](auto&, const auto& record, const auto&, auto&) {
                                 if (!std::invoke(predicate, record))
                                     throw CError("record constraint failed");
-                            }, nullptr, false});
+                            },
+                            nullptr, false});
         return *this;
     }
     /// Read a single record from a consecutive stream; leave the next record untouched.

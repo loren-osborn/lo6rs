@@ -14,11 +14,10 @@ void save_fixture(const std::filesystem::path& path, std::string_view bytes) {
         throw std::runtime_error("cannot write fixture");
 }
 void freeze(const std::filesystem::path& directory, std::string_view name, const CObject& value) {
-    const std::array plans{
-        std::pair{"text", CDocumentConfiguration::text()},
-        std::pair{"packed", CDocumentConfiguration::packed()},
-        std::pair{"wire", CDocumentConfiguration::wire()},
-        std::pair{"dictionary", CDocumentConfiguration::binary()}};
+    const std::array plans{std::pair{"text", CDocumentConfiguration::text()},
+                           std::pair{"packed", CDocumentConfiguration::packed()},
+                           std::pair{"wire", CDocumentConfiguration::wire()},
+                           std::pair{"dictionary", CDocumentConfiguration::binary()}};
     for (const auto& [encoding, configuration] : plans) {
         CCompiledDocumentFormat plan(configuration);
         const auto prefix = std::string(name) + "-" + encoding;

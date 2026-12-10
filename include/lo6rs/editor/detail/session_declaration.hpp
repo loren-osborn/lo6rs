@@ -70,8 +70,8 @@ public:
     /// Select an immutable contextual class-definition view for this session.
     /// Only the compatibility selections and owned asset environment are copied;
     /// editor identity bindings and readable codec state remain session-local.
-    explicit CSession(const serialization::CContext& compatibility,
-                      CBackend* backend_ptr = nullptr, CEditorRegistry* editors_ptr = nullptr,
+    explicit CSession(const serialization::CContext& compatibility, CBackend* backend_ptr = nullptr,
+                      CEditorRegistry* editors_ptr = nullptr,
                       const serialization::CFormat* readable_ptr = nullptr,
                       HistoryRetention retention = HistoryRetention::RETAIN)
         : CSession(backend_ptr, editors_ptr, readable_ptr, retention) {

@@ -160,6 +160,20 @@ void * lo6rs::CArrayType< T, N >::capElementAddress(void *ptr, std::size_t i) co
 
 Source: [`include/lo6rs/reflection/array.hpp:87`](../../include/lo6rs/reflection/array.hpp#L87)
 
+<a name="classlo6rs_1_1_c_array_type_1a1b01f8865b92d65552ffce255d93a8da"></a>
+
+### requireReadReplacement
+
+```cpp
+void lo6rs::CArrayType< T, N >::requireReadReplacement(const void *ptr) const override
+```
+
+Source: [`include/lo6rs/reflection/array.hpp:90`](../../include/lo6rs/reflection/array.hpp#L90)
+
+Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
+
+Independent of ordinary value validation: a read may correct an otherwise invalid scalar value. The address is non-null.
+
 <a name="classlo6rs_1_1_c_array_type_1aa7e9bbec17364596e897f9e246e497d3"></a>
 
 ### validate
@@ -168,7 +182,7 @@ Source: [`include/lo6rs/reflection/array.hpp:87`](../../include/lo6rs/reflection
 void lo6rs::CArrayType< T, N >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:90`](../../include/lo6rs/reflection/array.hpp#L90)
+Source: [`include/lo6rs/reflection/array.hpp:94`](../../include/lo6rs/reflection/array.hpp#L94)
 
 <a name="classlo6rs_1_1_c_array_type_1aa35a2dffb0e1f1b6e44cc242017cb359"></a>
 
@@ -178,7 +192,7 @@ Source: [`include/lo6rs/reflection/array.hpp:90`](../../include/lo6rs/reflection
 void lo6rs::CArrayType< T, N >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:94`](../../include/lo6rs/reflection/array.hpp#L94)
+Source: [`include/lo6rs/reflection/array.hpp:98`](../../include/lo6rs/reflection/array.hpp#L98)
 
 <a name="classlo6rs_1_1_c_array_type_1af740b0b44a898f9c9bef3e7d7e333996"></a>
 
@@ -188,7 +202,7 @@ Source: [`include/lo6rs/reflection/array.hpp:94`](../../include/lo6rs/reflection
 Storage lo6rs::CArrayType< T, N >::nativeReadDefault(std::istream &s, const serialization::CFormat &f, const serialization::CContext &c) const
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:109`](../../include/lo6rs/reflection/array.hpp#L109)
+Source: [`include/lo6rs/reflection/array.hpp:113`](../../include/lo6rs/reflection/array.hpp#L113)
 
 <a name="classlo6rs_1_1_c_array_type_1a35fdcf05cb40fe84a2beab464dcccad4"></a>
 
@@ -198,17 +212,17 @@ Source: [`include/lo6rs/reflection/array.hpp:109`](../../include/lo6rs/reflectio
 memory::any lo6rs::CArrayType< T, N >::readDefault(std::istream &s, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:127`](../../include/lo6rs/reflection/array.hpp#L127)
+Source: [`include/lo6rs/reflection/array.hpp:131`](../../include/lo6rs/reflection/array.hpp#L131)
 
-<a name="classlo6rs_1_1_c_array_type_1aeb7aaaa6200472f28d7b05a62e722511"></a>
+<a name="classlo6rs_1_1_c_array_type_1a6054c8321990b18159588fce30a62ff5"></a>
 
 ### readValue
 
 ```cpp
-memory::any lo6rs::CArrayType< T, N >::readValue(std::istream &s, const void *, const serialization::CFormat &f, const serialization::CContext &c) const override
+memory::any lo6rs::CArrayType< T, N >::readValue(std::istream &s, const void *current_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:136`](../../include/lo6rs/reflection/array.hpp#L136)
+Source: [`include/lo6rs/reflection/array.hpp:140`](../../include/lo6rs/reflection/array.hpp#L140)
 
 <a name="classlo6rs_1_1_c_array_type_1adbd2de0d0f547aa1c991d78454a0c9ff"></a>
 
@@ -218,7 +232,7 @@ Source: [`include/lo6rs/reflection/array.hpp:136`](../../include/lo6rs/reflectio
 void lo6rs::CArrayType< T, N >::restoreValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:140`](../../include/lo6rs/reflection/array.hpp#L140)
+Source: [`include/lo6rs/reflection/array.hpp:146`](../../include/lo6rs/reflection/array.hpp#L146)
 
 <a name="classlo6rs_1_1_c_array_type_1a195bb92d1b16e29b87e3f5473f6ce43b"></a>
 
@@ -228,7 +242,7 @@ Source: [`include/lo6rs/reflection/array.hpp:140`](../../include/lo6rs/reflectio
 void lo6rs::CArrayType< T, N >::assignValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:145`](../../include/lo6rs/reflection/array.hpp#L145)
+Source: [`include/lo6rs/reflection/array.hpp:151`](../../include/lo6rs/reflection/array.hpp#L151)
 
 <a name="classlo6rs_1_1_c_array_type_1ab9b2f1eefa127efcf5c458b8c182d9fb"></a>
 
@@ -238,4 +252,4 @@ Source: [`include/lo6rs/reflection/array.hpp:145`](../../include/lo6rs/reflectio
 void lo6rs::CArrayType< T, N >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:157`](../../include/lo6rs/reflection/array.hpp#L157)
+Source: [`include/lo6rs/reflection/array.hpp:163`](../../include/lo6rs/reflection/array.hpp#L163)

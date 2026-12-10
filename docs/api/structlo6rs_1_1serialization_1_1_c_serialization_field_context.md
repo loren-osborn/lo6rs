@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/sessions.hpp:20`](../../include/lo6rs/formats/sessions.hpp#L20)
+Source: [`include/lo6rs/formats/sessions.hpp:21`](../../include/lo6rs/formats/sessions.hpp#L21)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:20`](../../include/lo6rs/formats/se
 const CClassInfo* lo6rs::serialization::CSerializationFieldContext::m_pOwner {}
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:21`](../../include/lo6rs/formats/sessions.hpp#L21)
+Source: [`include/lo6rs/formats/sessions.hpp:22`](../../include/lo6rs/formats/sessions.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_field_context_1a81929ae2f821454a493e1bf659508d57"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:21`](../../include/lo6rs/formats/se
 const CProperty* lo6rs::serialization::CSerializationFieldContext::m_pProperty {}
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:22`](../../include/lo6rs/formats/sessions.hpp#L22)
+Source: [`include/lo6rs/formats/sessions.hpp:23`](../../include/lo6rs/formats/sessions.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_field_context_1a7f93b8032145531b48f2612ce04eb7bb"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:22`](../../include/lo6rs/formats/se
 const CType* lo6rs::serialization::CSerializationFieldContext::m_pType {}
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:23`](../../include/lo6rs/formats/sessions.hpp#L23)
+Source: [`include/lo6rs/formats/sessions.hpp:24`](../../include/lo6rs/formats/sessions.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_field_context_1a67c66027a99c91c97b042833b27b289a"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:23`](../../include/lo6rs/formats/se
 std::string_view lo6rs::serialization::CSerializationFieldContext::m_name {}
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:24`](../../include/lo6rs/formats/sessions.hpp#L24)
+Source: [`include/lo6rs/formats/sessions.hpp:25`](../../include/lo6rs/formats/sessions.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_field_context_1a6c0d6e7f1c75d04e798b5391b31e187d"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:24`](../../include/lo6rs/formats/se
 std::size_t lo6rs::serialization::CSerializationFieldContext::m_sequenceDepth {}
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:25`](../../include/lo6rs/formats/sessions.hpp#L25)
+Source: [`include/lo6rs/formats/sessions.hpp:26`](../../include/lo6rs/formats/sessions.hpp#L26)

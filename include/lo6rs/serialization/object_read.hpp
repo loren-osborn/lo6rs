@@ -97,8 +97,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                             (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
         throw CError("object field limit exceeded");
     auto field_policy = [&] {
-        return shim_bool ? UnknownFieldPolicy::REJECT
-                         : unknown_class ? UnknownFieldPolicy::PRESERVE : c.unknownFields();
+        return shim_bool       ? UnknownFieldPolicy::REJECT
+               : unknown_class ? UnknownFieldPolicy::PRESERVE
+                               : c.unknownFields();
     };
     if (unknown_class && !f.m_pNextField)
         throw CError("unknown object requires a named-field format");

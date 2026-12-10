@@ -6,8 +6,9 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:21`](../../include/lo6rs/geometry.hpp#L21)
+Source: [`include/lo6rs/geometry.hpp:25`](../../include/lo6rs/geometry.hpp#L25)
 
+Legacy lightweight RGBA storage. Prefer [CColor](classlo6rs_1_1_c_color.md) for reflected class policy.
 
 ## Members
 
@@ -19,7 +20,7 @@ Source: [`include/lo6rs/geometry.hpp:21`](../../include/lo6rs/geometry.hpp#L21)
 std::uint8_t lo6rs::CRgba8::m_r = 0
 ```
 
-Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
+Source: [`include/lo6rs/geometry.hpp:26`](../../include/lo6rs/geometry.hpp#L26)
 
 <a name="structlo6rs_1_1_c_rgba8_1a18df5fc1923d3187b6356e61425a5d96"></a>
 
@@ -29,7 +30,7 @@ Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 std::uint8_t lo6rs::CRgba8::m_g = 0
 ```
 
-Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
+Source: [`include/lo6rs/geometry.hpp:26`](../../include/lo6rs/geometry.hpp#L26)
 
 <a name="structlo6rs_1_1_c_rgba8_1ada8404a31c3f4e2c743e4f7a10e2691c"></a>
 
@@ -39,7 +40,7 @@ Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 std::uint8_t lo6rs::CRgba8::m_b = 0
 ```
 
-Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
+Source: [`include/lo6rs/geometry.hpp:26`](../../include/lo6rs/geometry.hpp#L26)
 
 <a name="structlo6rs_1_1_c_rgba8_1a9ea3e80738d06f6cd6e2a11128fae508"></a>
 
@@ -49,7 +50,7 @@ Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 std::uint8_t lo6rs::CRgba8::m_a = 255
 ```
 
-Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
+Source: [`include/lo6rs/geometry.hpp:26`](../../include/lo6rs/geometry.hpp#L26)
 
 <a name="structlo6rs_1_1_c_rgba8_1ad0ebd1194dd93d232712c0fe4b66183d"></a>
 
@@ -59,4 +60,4 @@ Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)
 bool lo6rs::CRgba8::operator==(const CRgba8 &) const =default
 ```
 
-Source: [`include/lo6rs/geometry.hpp:23`](../../include/lo6rs/geometry.hpp#L23)
+Source: [`include/lo6rs/geometry.hpp:27`](../../include/lo6rs/geometry.hpp#L27)

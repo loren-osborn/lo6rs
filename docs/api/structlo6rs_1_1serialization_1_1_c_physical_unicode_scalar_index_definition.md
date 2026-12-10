@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:157`](../../include/lo6rs/physical_profiles.hpp#L157)
+Source: [`include/lo6rs/physical/declarations.hpp:151`](../../include/lo6rs/physical/declarations.hpp#L151)
 
 A numeric Unicode scalar encoded in the selected character encoding.
 
@@ -24,7 +24,7 @@ A numeric Unicode scalar encoded in the selected character encoding.
 StreamCharacterEncoding lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::m_encoding = StreamCharacterEncoding::UTF8
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:158`](../../include/lo6rs/physical_profiles.hpp#L158)
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a4b817f755447c16e6cf7181122ea6d7e"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:158`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeScalarIndexDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:159`](../../include/lo6rs/physical_profiles.hpp#L159)
+Source: [`include/lo6rs/physical/declarations.hpp:153`](../../include/lo6rs/physical/declarations.hpp#L153)

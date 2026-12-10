@@ -24,7 +24,7 @@ Records and replays reflected changes independently of selection and UI.
 lo6rs::editor::internal::CHistory::CHistory(HistoryRetention retention=HistoryRetention::RETAIN)
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:70`](../../include/lo6rs/editor/detail/history.hpp#L70)
+Source: [`include/lo6rs/editor/detail/history.hpp:72`](../../include/lo6rs/editor/detail/history.hpp#L72)
 
 <a name="classlo6rs_1_1editor_1_1internal_1_1_c_history_1ab8039d485f4175dd2cee8a47f9e7e95a"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/editor/detail/history.hpp:70`](../../include/lo6rs/edito
 void lo6rs::editor::internal::CHistory::record(CChange change)
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:74`](../../include/lo6rs/editor/detail/history.hpp#L74)
+Source: [`include/lo6rs/editor/detail/history.hpp:76`](../../include/lo6rs/editor/detail/history.hpp#L76)
 
 Reserve storage for rollback or retained history before mutating.
 
@@ -46,7 +46,7 @@ Reserve storage for rollback or retained history before mutating.
 void lo6rs::editor::internal::CHistory::requireNoGroup() const
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:91`](../../include/lo6rs/editor/detail/history.hpp#L91)
+Source: [`include/lo6rs/editor/detail/history.hpp:93`](../../include/lo6rs/editor/detail/history.hpp#L93)
 
 <a name="classlo6rs_1_1editor_1_1internal_1_1_c_history_1a8e7ebe1f449ac89845c7ba5ada1af3c1"></a>
 
@@ -57,7 +57,7 @@ template <class Edit>
 void lo6rs::editor::internal::CHistory::transaction(Edit &&edit)
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:99`](../../include/lo6rs/editor/detail/history.hpp#L99)
+Source: [`include/lo6rs/editor/detail/history.hpp:101`](../../include/lo6rs/editor/detail/history.hpp#L101)
 
 <a name="classlo6rs_1_1editor_1_1internal_1_1_c_history_1a345bcf7bbd65ad611abb374206549f22"></a>
 
@@ -67,7 +67,7 @@ Source: [`include/lo6rs/editor/detail/history.hpp:99`](../../include/lo6rs/edito
 void lo6rs::editor::internal::CHistory::clearHistory()
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:126`](../../include/lo6rs/editor/detail/history.hpp#L126)
+Source: [`include/lo6rs/editor/detail/history.hpp:128`](../../include/lo6rs/editor/detail/history.hpp#L128)
 
 <a name="classlo6rs_1_1editor_1_1internal_1_1_c_history_1a0cb646c0f236fa0ab871057143252547"></a>
 
@@ -77,7 +77,7 @@ Source: [`include/lo6rs/editor/detail/history.hpp:126`](../../include/lo6rs/edit
 bool lo6rs::editor::internal::CHistory::undo()
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:131`](../../include/lo6rs/editor/detail/history.hpp#L131)
+Source: [`include/lo6rs/editor/detail/history.hpp:133`](../../include/lo6rs/editor/detail/history.hpp#L133)
 
 <a name="classlo6rs_1_1editor_1_1internal_1_1_c_history_1a9d01e3a20e30d1ba6a25e21dd0d7719a"></a>
 
@@ -87,4 +87,4 @@ Source: [`include/lo6rs/editor/detail/history.hpp:131`](../../include/lo6rs/edit
 bool lo6rs::editor::internal::CHistory::redo()
 ```
 
-Source: [`include/lo6rs/editor/detail/history.hpp:142`](../../include/lo6rs/editor/detail/history.hpp#L142)
+Source: [`include/lo6rs/editor/detail/history.hpp:144`](../../include/lo6rs/editor/detail/history.hpp#L144)

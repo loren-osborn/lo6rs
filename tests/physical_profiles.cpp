@@ -162,8 +162,7 @@ void reflected_digest_profiles() {
 // The portable records have a persistent identity and ordered property schema.
 // Keep these contracts independent of the host's executable component registry.
 void declaration_contracts() {
-    const auto verify = [](const CClassInfo& cls, const CClassInfo& parent,
-                           std::string_view name,
+    const auto verify = [](const CClassInfo& cls, const CClassInfo& parent, std::string_view name,
                            std::initializer_list<std::string_view> properties) {
         check(cls.name().m_programmatic == name && cls.parent() == &parent,
               "physical declaration class identity changed");
@@ -178,10 +177,9 @@ void declaration_contracts() {
               "physical declaration factory changed");
     };
     const auto& object = CObject::staticClassInfo();
-    verify(CPhysicalBinding::staticClassInfo(), object,
-           "lo6rs::serialization::CPhysicalBinding", {"slot", "component"});
-    verify(CPhysicalProfile::staticClassInfo(), object,
-           "lo6rs::serialization::CPhysicalProfile",
+    verify(CPhysicalBinding::staticClassInfo(), object, "lo6rs::serialization::CPhysicalBinding",
+           {"slot", "component"});
+    verify(CPhysicalProfile::staticClassInfo(), object, "lo6rs::serialization::CPhysicalProfile",
            {"version", "base", "binaryRevision", "bindings", "extraSections", "sectionOrder"});
     const auto& component = CPhysicalComponentDefinition::staticClassInfo();
     verify(component, object, "lo6rs::serialization::CPhysicalComponentDefinition", {"id"});

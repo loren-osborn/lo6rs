@@ -10,7 +10,8 @@ using namespace lo6rs::serialization;
 namespace {
 void check(bool condition_bool, std::source_location where = std::source_location::current()) {
     if (!condition_bool)
-        throw std::runtime_error("reflected record check failed at line " + std::to_string(where.line()));
+        throw std::runtime_error("reflected record check failed at line " +
+                                 std::to_string(where.line()));
 }
 template <class F> void rejects(F action) {
     try {
@@ -25,18 +26,20 @@ struct CCoordinates : CObject {
     bool m_bReject = false;
     unsigned int m_assignments = 0;
     LO6RS_DECLARE_CLASS(CCoordinates, CObject);
-    CSerializationRegistry::Plan selectSerialization(unsigned int mode,
-        const CSerializationRegistry& registry, CSerializationRegistry::Plan plan_ptr) const override;
+    CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const CSerializationRegistry& registry,
+                        CSerializationRegistry::Plan plan_ptr) const override;
 };
 LO6RS_BEGIN_CLASS(CCoordinates, "Coordinates")
 LO6RS_PROPERTY(m_x, "X", integer_type<std::int32_t>(-100, 100));
 builder_ptr->addManagedProperty(CName{"m_y", "Y"}, &Lo6rsSelf::m_y,
-    integer_type<std::int32_t>(-100, 100), [](auto& object, const std::int32_t& value) {
-        if (object.m_bReject && value == 9)
-            throw CError("setter rejected value");
-        object.m_y = value;
-        ++object.m_assignments;
-    });
+                                integer_type<std::int32_t>(-100, 100),
+                                [](auto& object, const std::int32_t& value) {
+                                    if (object.m_bReject && value == 9)
+                                        throw CError("setter rejected value");
+                                    object.m_y = value;
+                                    ++object.m_assignments;
+                                });
 LO6RS_END_CLASS()
 struct COther : CObject {
     std::int32_t m_x = 1;
@@ -61,8 +64,9 @@ CReflectedRecordLayout layout() {
     result.value("m_y", coordinate_codec()).value("m_x", coordinate_codec());
     return result;
 }
-CSerializationRegistry::Plan CCoordinates::selectSerialization(unsigned int mode,
-    const CSerializationRegistry& registry, CSerializationRegistry::Plan plan_ptr) const {
+CSerializationRegistry::Plan
+CCoordinates::selectSerialization(unsigned int mode, const CSerializationRegistry& registry,
+                                  CSerializationRegistry::Plan plan_ptr) const {
     if (mode == DefaultSerializationTypes::WIRE) {
         static const auto custom_ptr = std::make_shared<const CCompiledDocumentFormat>(layout());
         return custom_ptr;
@@ -89,7 +93,7 @@ void direct() {
         check(target.m_x == 3 && target.m_y == 5 && target.m_assignments == assignments);
     }
     std::istringstream trailing(golden + "!");
-    rejects([&] { plan_ptr->readObject(trailing, golden.size()+1, target); });
+    rejects([&] { plan_ptr->readObject(trailing, golden.size() + 1, target); });
     check(target.m_x == 3 && target.m_y == 5);
     // A valid first field and invalid second field must not invoke the setter.
     std::istringstream invalid(std::string("\x00\x09\x00\x65", 4));
@@ -121,12 +125,16 @@ void direct() {
     rejects([&] { builder.value("m_x", coordinate_codec()); });
     rejects([&] { builder.value("missing", coordinate_codec()); });
     CReflectedRecordLayout incomplete(CCoordinates::staticClassInfo());
-    rejects([&] { incomplete.value("m_x", record_integer<std::uint32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER))); });
+    rejects([&] {
+        incomplete.value("m_x", record_integer<std::uint32_t>(
+                                    fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    });
     incomplete.value("m_x", coordinate_codec());
     rejects([&] { (void)incomplete.prepare(); });
     CReflectedRecordLayout unsupported(CReference::staticClassInfo());
     rejects([&] { (void)unsupported.prepare(); });
-    builder.constant("suffix", std::uint8_t(0x42), fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
+    builder.constant("suffix", std::uint8_t(0x42),
+                     fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
     check(builder.encodeObject(source) == golden + "B" && plan_ptr->encodeObject(source) == golden);
 }
 void dispatch() {
@@ -168,12 +176,14 @@ LO6RS_BEGIN_CLASS(CEnvelope, "Envelope")
 LO6RS_PROPERTY(m_point, "Point", object_type<CCoordinates>());
 LO6RS_PROPERTY(m_points, "Points", sequence_type<CCoordinates>(object_type<CCoordinates>()));
 builder_ptr->addManagedProperty(CName{"m_marker", "Marker"}, &Lo6rsSelf::m_marker,
-    integer_type<std::uint8_t>(0, 9), [](auto& object, const std::uint8_t& value) {
-        object.m_marker = value;
-        // Restoring the previous marker (4) does not repeat the side effect.
-        if (object.m_bCorruptPoint && value == 7)
-            object.m_point.m_x = 50;
-    });
+                                integer_type<std::uint8_t>(0, 9),
+                                [](auto& object, const std::uint8_t& value) {
+                                    object.m_marker = value;
+                                    // Restoring the previous marker (4) does not repeat the side
+                                    // effect.
+                                    if (object.m_bCorruptPoint && value == 7)
+                                        object.m_point.m_x = 50;
+                                });
 LO6RS_END_CLASS()
 void nestedBodies() {
     constexpr auto mode = DefaultSerializationTypes::WIRE;
@@ -182,8 +192,9 @@ void nestedBodies() {
     const auto child_ptr = registry.selectInlineLayout(prototype, mode);
     CReflectedRecordLayout parent(CEnvelope::staticClassInfo());
     parent.inlineObject<CCoordinates>("m_point", *child_ptr)
-          .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), *child_ptr)
-          .value("m_marker", record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+        .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), *child_ptr)
+        .value("m_marker", record_integer<std::uint8_t>(
+                               fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
     CEnvelope source, target;
     source.m_point.m_x = -4;
     source.m_point.m_y = 9;
@@ -195,7 +206,8 @@ void nestedBodies() {
     std::istringstream input(golden + "!");
     parent.readObject(input, golden.size(), target);
     check(target.m_point.m_x == -4 && target.m_point.m_y == 9 && target.m_points.size() == 1 &&
-          target.m_points.front().m_x == 3 && target.m_points.front().m_y == 5 && input.get() == '!');
+          target.m_points.front().m_x == 3 && target.m_points.front().m_y == 5 &&
+          input.get() == '!');
     for (std::size_t size = 0; size < golden.size(); ++size) {
         target.m_point.m_x = 12;
         target.m_marker = 4;
@@ -224,9 +236,12 @@ void nestedBodies() {
     const auto replacement_ptr = registry.selectInlineLayout(prototype, mode);
     CReflectedRecordLayout replacement(CEnvelope::staticClassInfo());
     replacement.inlineObject<CCoordinates>("m_point", *replacement_ptr)
-               .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), *replacement_ptr)
-               .value("m_marker", record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
-    check(replacement.encodeObject(source) == std::string("\xff\xfc\x00\x09\x01\x00\x03\x00\x05\x07", 10));
+        .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()),
+                                     *replacement_ptr)
+        .value("m_marker", record_integer<std::uint8_t>(
+                               fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    check(replacement.encodeObject(source) ==
+          std::string("\xff\xfc\x00\x09\x01\x00\x03\x00\x05\x07", 10));
     check(parent.encodeObject(source) == golden);
     registry.removeClassMode(mode, CCoordinates::staticClassInfo());
     registry.registerClassMode(mode, CCoordinates::staticClassInfo());
@@ -255,15 +270,18 @@ void nestedBodies() {
     });
     CReflectedRecordLayout guarded(CEnvelope::staticClassInfo());
     guarded.inlineObject<CCoordinates>("m_point", constrained)
-           .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), constrained)
-           .value("m_marker", record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+        .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), constrained)
+        .value("m_marker", record_integer<std::uint8_t>(
+                               fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
     target.m_bCorruptPoint = true;
     std::istringstream setter_failure(golden);
     rejects([&] { guarded.readObject(setter_failure, golden.size(), target); });
     check(target.m_point.m_x == 12 && target.m_marker == 4 && target.m_points.front().m_x == 3);
     target.m_bCorruptPoint = false;
     // The same prepared body is usable in a non-reflected native record.
-    struct CNativeRecord { CCoordinates m_point; };
+    struct CNativeRecord {
+        CCoordinates m_point;
+    };
     CStreamRecordLayout<CNativeRecord> native;
     native.value("point", &CNativeRecord::m_point, child_ptr->asValue<CCoordinates>());
     CNativeRecord value;
@@ -281,8 +299,10 @@ void runtimeBindings() {
         return std::make_unique<CRuntimeDefined<COther>>(info);
     });
     CReflectedRecordLayout builder(cls);
-    builder.value("extra", record_integer<std::uint16_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)))
-           .value("m_x", coordinate_codec());
+    builder
+        .value("extra", record_integer<std::uint16_t>(
+                            fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)))
+        .value("m_x", coordinate_codec());
     CSerializationRegistry registry;
     constexpr auto mode = DefaultSerializationTypes::BINARY;
     registry.registerClassMode(mode, builder);
@@ -320,17 +340,18 @@ struct CCompound : CObject {
 };
 LO6RS_BEGIN_CLASS(CCompound, "Compound")
 LO6RS_PROPERTY(m_name, "Name", string_type());
-LO6RS_PROPERTY(m_items, "Items", sequence_type<std::optional<std::uint16_t>>(
-    optional_type(integer_type<std::uint16_t>(0, 100))));
-builder_ptr->addManagedProperty(CName{"m_data", "Data"}, &Lo6rsSelf::m_data,
-    byte_buffer_type(), [](auto& object, const CByteBuffer& value) {
-        if (object.m_bReject && value.m_bytes.size() == 3)
-            throw CError("blob setter rejected value");
-        object.m_data = value;
-        ++object.m_assignments;
-        if (object.m_bDistort && value.m_bytes.size() == 3)
-            object.m_data.m_bytes.pop_back();
-    });
+LO6RS_PROPERTY(m_items, "Items",
+               sequence_type<std::optional<std::uint16_t>>(
+                   optional_type(integer_type<std::uint16_t>(0, 100))));
+builder_ptr->addManagedProperty(CName{"m_data", "Data"}, &Lo6rsSelf::m_data, byte_buffer_type(),
+                                [](auto& object, const CByteBuffer& value) {
+                                    if (object.m_bReject && value.m_bytes.size() == 3)
+                                        throw CError("blob setter rejected value");
+                                    object.m_data = value;
+                                    ++object.m_assignments;
+                                    if (object.m_bDistort && value.m_bytes.size() == 3)
+                                        object.m_data.m_bytes.pop_back();
+                                });
 LO6RS_END_CLASS()
 
 void compoundBindings() {
@@ -339,13 +360,16 @@ void compoundBindings() {
                                 record_boolean(integer_boolean(byte_ptr, 1, 0, 1)));
     CReflectedRecordLayout builder(CCompound::staticClassInfo());
     builder.value("m_name", record_string(length_prefixed_string(varuint_index())))
-           .value("m_items", record_sequence<CCompound::Items>(counted_collection(varuint_index()), item))
-           .value("m_data", record_blob(varuint_index()));
+        .value("m_items",
+               record_sequence<CCompound::Items>(counted_collection(varuint_index()), item))
+        .value("m_data", record_blob(varuint_index()));
     CCompound source, target;
     source.m_name = "AB";
     source.m_items = {std::uint16_t(7), std::nullopt, std::uint16_t(19)};
     source.m_data.m_bytes = {0, 255, 66};
-    const std::string golden("\x02" "AB\x03\x01\x07\x00\x01\x13\x03\x00\xff\x42", 13);
+    const std::string golden("\x02"
+                             "AB\x03\x01\x07\x00\x01\x13\x03\x00\xff\x42",
+                             13);
     check(builder.encodeObject(source) == golden);
     target.m_name = "old";
     target.m_items = {std::uint16_t(5)};
@@ -387,33 +411,39 @@ void compoundBindings() {
     unchanged();
     std::istringstream input(golden + "!");
     builder.readObject(input, golden.size(), target);
-    check(target.m_name == source.m_name && target.m_items == source.m_items && target.m_data == source.m_data && input.get() == '!');
+    check(target.m_name == source.m_name && target.m_items == source.m_items &&
+          target.m_data == source.m_data && input.get() == '!');
     CStreamRecordLocal<std::uint16_t> size;
     CReflectedRecordLayout dependent(CCompound::staticClassInfo());
     const auto blob = [](const std::uint16_t& count) { return record_blob(count); };
     rejects([&] { dependent.valueFrom("m_data", size, blob); });
     dependent.local("blob-size", size, record_integer<std::uint16_t>(byte_ptr),
-        [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
-            const auto count = values.get<CByteBuffer>("m_data").m_bytes.size();
-            if (count > UINT16_MAX)
-                throw CError("blob size exceeds native width");
-            return static_cast<std::uint16_t>(count);
-        });
+                    [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
+                        const auto count = values.get<CByteBuffer>("m_data").m_bytes.size();
+                        if (count > UINT16_MAX)
+                            throw CError("blob size exceeds native width");
+                        return static_cast<std::uint16_t>(count);
+                    });
     dependent.valueFrom("m_data", size, blob)
-             .value("m_name", record_string(length_prefixed_string(varuint_index())))
-             .value("m_items", record_sequence<CCompound::Items>(counted_collection(varuint_index()), item));
+        .value("m_name", record_string(length_prefixed_string(varuint_index())))
+        .value("m_items",
+               record_sequence<CCompound::Items>(counted_collection(varuint_index()), item));
     // Rule depends on complete semantic values, not physical field order.
     dependent.checkValues([](const CReflectedRecordLayout::CValues& values) {
-        if (values.get<CByteBuffer>("m_data").m_bytes.size() != values.get<std::string>("m_name").size() + 1)
+        if (values.get<CByteBuffer>("m_data").m_bytes.size() !=
+            values.get<std::string>("m_name").size() + 1)
             throw CError("inconsistent name and payload size");
     });
     rejects([&] { dependent.checkValues({}); });
     rejects([&] { dependent.valueFrom("m_data", size, blob); });
     auto prepared_ptr = dependent.prepare();
-    const std::string dependent_golden("\x03\x00\xff\x42\x02" "AB\x03\x01\x07\x00\x01\x13", 13);
+    const std::string dependent_golden("\x03\x00\xff\x42\x02"
+                                       "AB\x03\x01\x07\x00\x01\x13",
+                                       13);
     check(dependent.encodeObject(source) == dependent_golden);
     check(prepared_ptr->encodeObject(source) == dependent_golden);
-    dependent.checkValues([](const CReflectedRecordLayout::CValues&) { throw CError("later rule"); });
+    dependent.checkValues(
+        [](const CReflectedRecordLayout::CValues&) { throw CError("later rule"); });
     rejects([&] { (void)dependent.encodeObject(source); });
     dependent = *prepared_ptr;
     target.m_name = "old";
@@ -441,7 +471,8 @@ void compoundBindings() {
     source.m_items = {std::uint16_t(101)};
     rejects([&] { (void)builder.encodeObject(source); });
 }
-template <class T> concept RecordBindable = requires(CReflectedRecordLayout& layout, CStreamRecordValue<T> codec) {
+template <class T>
+concept RecordBindable = requires(CReflectedRecordLayout& layout, CStreamRecordValue<T> codec) {
     layout.value("field", codec);
 };
 static_assert(!RecordBindable<CCoordinates*>);
@@ -453,13 +484,15 @@ void runtimeCompoundBindings() {
     auto asset_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"RuntimeItems", "Runtime Items"}, &COther::staticClassInfo());
-    definition_ptr->addRuntimeProperty({"items", "Items"},
+    definition_ptr->addRuntimeProperty(
+        {"items", "Items"},
         sequence_type<std::uint16_t, std::pmr::polymorphic_allocator<std::uint16_t>>(
             integer_type<std::uint16_t>(0, 100)));
     const auto& cls = asset_ptr->addClass(std::move(definition_ptr), [](const CClassInfo& info) {
         return std::make_unique<CRuntimeDefined<COther>>(info);
     });
-    auto codec = record_sequence<Items>(counted_collection(varuint_index()),
+    auto codec = record_sequence<Items>(
+        counted_collection(varuint_index()),
         record_integer<std::uint16_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
     CReflectedRecordLayout builder(cls);
     builder.value("items", codec).value("m_x", coordinate_codec());
@@ -483,8 +516,8 @@ void runtimeCompoundBindings() {
 
     // Native storage equality alone is not permission to bypass the semantic
     // element descriptor of a collection.
-    auto opaque_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"OpaqueItems", "Opaque Items"}, &COther::staticClassInfo());
+    auto opaque_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"OpaqueItems", "Opaque Items"},
+                                                             &COther::staticClassInfo());
     opaque_ptr->addRuntimeProperty({"items", "Items"}, value_type<Items>());
     const auto& opaque = asset_ptr->addClass(std::move(opaque_ptr), [](const CClassInfo& info) {
         return std::make_unique<CRuntimeDefined<COther>>(info);

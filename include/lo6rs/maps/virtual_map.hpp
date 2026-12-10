@@ -20,12 +20,16 @@ public:
     memory::any copyMapped(const memory::any& key) const {
         return mappedType().copyValue(mappedAddress(key));
     }
-    virtual bool editable() const noexcept { return false; }
+    virtual bool editable() const noexcept {
+        return false;
+    }
     /// Insert or replace a mapped value, preserving key uniqueness.
     virtual void set(const memory::any&, const memory::any&) {
         throw std::logic_error("read-only map");
     }
-    virtual void erase(const memory::any&) { throw std::logic_error("read-only map"); }
+    virtual void erase(const memory::any&) {
+        throw std::logic_error("read-only map");
+    }
     virtual void rename(const memory::any&, const memory::any&) {
         throw std::logic_error("read-only map");
     }

@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/binary/class_dictionary.hpp#L16)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/binary/class_dictionary.hpp#L18)
 
 
 ## Related declarations
@@ -17,12 +17,15 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CBinaryConfiguration`](structlo6rs_1_1serialization_1_1_c_binary_configuration.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentInfo`](structlo6rs_1_1serialization_1_1_c_binary_document_info.md)
 - Class: [`lo6rs::serialization::CBinaryDocumentSession`](classlo6rs_1_1serialization_1_1_c_binary_document_session.md)
+- Class: [`lo6rs::serialization::CBinaryInlineBodyDispatch`](classlo6rs_1_1serialization_1_1_c_binary_inline_body_dispatch.md)
 - Class: [`lo6rs::serialization::CBinaryLayoutPolicy`](structlo6rs_1_1serialization_1_1_c_binary_layout_policy.md)
 - Class: [`lo6rs::serialization::CBinaryPropertyLayout`](structlo6rs_1_1serialization_1_1_c_binary_property_layout.md)
 - Class: [`lo6rs::serialization::CBinaryRecoveredField`](structlo6rs_1_1serialization_1_1_c_binary_recovered_field.md)
+- Class: [`lo6rs::serialization::CBinarySchemaMismatch`](structlo6rs_1_1serialization_1_1_c_binary_schema_mismatch.md)
 - Class: [`lo6rs::serialization::CBinarySectionBuffers`](structlo6rs_1_1serialization_1_1_c_binary_section_buffers.md)
 - Class: [`lo6rs::serialization::CBinarySectionDestination`](classlo6rs_1_1serialization_1_1_c_binary_section_destination.md)
 - Class: [`lo6rs::serialization::CBinaryTypeLayout`](structlo6rs_1_1serialization_1_1_c_binary_type_layout.md)
+- Class: [`lo6rs::serialization::CBinaryVersionMismatch`](structlo6rs_1_1serialization_1_1_c_binary_version_mismatch.md)
 - Class: [`lo6rs::serialization::CBitBooleanCodec`](classlo6rs_1_1serialization_1_1_c_bit_boolean_codec.md)
 - Class: [`lo6rs::serialization::CBitFloatingCodec`](classlo6rs_1_1serialization_1_1_c_bit_floating_codec.md)
 - Class: [`lo6rs::serialization::CBitLengthFrame`](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md)
@@ -33,10 +36,11 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CCodec`](structlo6rs_1_1serialization_1_1_c_codec.md)
 - Class: [`lo6rs::serialization::CCodec< CByteBuffer, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_byte_buffer_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CContextListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_context_list_index_3_01_tag_01_4_00_01_f_01_4.md)
-- Class: [`lo6rs::serialization::CCodec< CImage, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_image_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CLine2< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_line2_3_01_t_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CListIndex< Tag >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_list_index_3_01_tag_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CMap< K, V >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_map_3_01_k_00_01_v_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CPoint2< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_point2_3_01_t_01_4_00_01_f_01_4.md)
+- Class: [`lo6rs::serialization::CCodec< CPositionalList< Storage >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_positional_list_3_01_storage_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CRect< T >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rect_3_01_t_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CRgba8, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rgba8_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< CString, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01_c_string_00_01_f_01_4.md)
@@ -83,6 +87,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CNamedFieldLayoutCodec`](structlo6rs_1_1serialization_1_1_c_named_field_layout_codec.md)
 - Class: [`lo6rs::serialization::CObjectGraph`](classlo6rs_1_1serialization_1_1_c_object_graph.md)
 - Class: [`lo6rs::serialization::CObjectLayout`](structlo6rs_1_1serialization_1_1_c_object_layout.md)
+- Class: [`lo6rs::serialization::CObjectMetadataCoverage`](structlo6rs_1_1serialization_1_1_c_object_metadata_coverage.md)
 - Class: [`lo6rs::serialization::CObjectReadEdge`](structlo6rs_1_1serialization_1_1_c_object_read_edge.md)
 - Class: [`lo6rs::serialization::CObjectWriteEdge`](structlo6rs_1_1serialization_1_1_c_object_write_edge.md)
 - Class: [`lo6rs::serialization::COpaqueStreamProvenance`](structlo6rs_1_1serialization_1_1_c_opaque_stream_provenance.md)
@@ -119,6 +124,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CReconciliationQuery`](structlo6rs_1_1serialization_1_1_c_reconciliation_query.md)
 - Class: [`lo6rs::serialization::CReconciliationRange`](structlo6rs_1_1serialization_1_1_c_reconciliation_range.md)
 - Class: [`lo6rs::serialization::CReconciliationSnapshot`](classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout`](classlo6rs_1_1serialization_1_1_c_reflected_record_layout.md)
 - Class: [`lo6rs::serialization::CResourceIndexMapping`](classlo6rs_1_1serialization_1_1_c_resource_index_mapping.md)
 - Class: [`lo6rs::serialization::CSchemaFingerprintLimits`](structlo6rs_1_1serialization_1_1_c_schema_fingerprint_limits.md)
 - Class: [`lo6rs::serialization::CSerializationFieldContext`](structlo6rs_1_1serialization_1_1_c_serialization_field_context.md)
@@ -143,6 +149,9 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStreamIndexCodec`](classlo6rs_1_1serialization_1_1_c_stream_index_codec.md)
 - Class: [`lo6rs::serialization::CStreamIntegerCodec`](classlo6rs_1_1serialization_1_1_c_stream_integer_codec.md)
 - Class: [`lo6rs::serialization::CStreamIntegerShape`](structlo6rs_1_1serialization_1_1_c_stream_integer_shape.md)
+- Class: [`lo6rs::serialization::CStreamRecordLayout`](classlo6rs_1_1serialization_1_1_c_stream_record_layout.md)
+- Class: [`lo6rs::serialization::CStreamRecordLocal`](classlo6rs_1_1serialization_1_1_c_stream_record_local.md)
+- Class: [`lo6rs::serialization::CStreamRecordValue`](classlo6rs_1_1serialization_1_1_c_stream_record_value.md)
 - Class: [`lo6rs::serialization::CStreamSectionComponent`](classlo6rs_1_1serialization_1_1_c_stream_section_component.md)
 - Class: [`lo6rs::serialization::CStreamSectionKnowledge`](structlo6rs_1_1serialization_1_1_c_stream_section_knowledge.md)
 - Class: [`lo6rs::serialization::CStreamSectionPlan`](classlo6rs_1_1serialization_1_1_c_stream_section_plan.md)
@@ -156,7 +165,10 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStreamValueConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_value_configuration.md)
 - Class: [`lo6rs::serialization::CStreamValueSession`](classlo6rs_1_1serialization_1_1_c_stream_value_session.md)
 - Class: [`lo6rs::serialization::CText`](structlo6rs_1_1serialization_1_1_c_text.md)
+- Class: [`lo6rs::serialization::CTextClassBodyDispatch`](classlo6rs_1_1serialization_1_1_c_text_class_body_dispatch.md)
 - Class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
+- Class: [`lo6rs::serialization::CTextDynamicExtension`](classlo6rs_1_1serialization_1_1_c_text_dynamic_extension.md)
+- Class: [`lo6rs::serialization::CTextKnownClassName`](structlo6rs_1_1serialization_1_1_c_text_known_class_name.md)
 - Class: [`lo6rs::serialization::CTextRuntimeSchemaEnvelope`](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md)
 - Class: [`lo6rs::serialization::CTextSchemaConfiguration`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration.md)
 - Class: [`lo6rs::serialization::CTextSchemaConfigurationV2`](structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2.md)
@@ -384,26 +396,6 @@ Source: [`include/lo6rs/binary/policies.hpp:15`](../../include/lo6rs/binary/poli
 **`COMPATIBLE`**
 
 
-<a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59d"></a>
-
-### StreamGrammar
-
-```cpp
-enum class StreamGrammar { TEXT, WIRE }
-```
-
-Source: [`include/lo6rs/configured_stream.hpp:13`](../../include/lo6rs/configured_stream.hpp#L13)
-
-<a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59da61a96ffcb251bb9bf0abf8fec19d0ea8"></a>
-
-**`TEXT`**
-
-
-<a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59da42ee4959b75f8347e0c2c511d0c45f57"></a>
-
-**`WIRE`**
-
-
 <a name="namespacelo6rs_1_1serialization_1abd965eef7897ba06ad820efd7d78bff1"></a>
 
 ### TextClassLayoutMismatchPolicy
@@ -486,7 +478,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:15`](../../include/lo6rs/forma
 enum class ObjectEdgeKind { BORROWED, SHARED, WEAK, EMBEDDED }
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:35`](../../include/lo6rs/formats/context.hpp#L35)
+Source: [`include/lo6rs/formats/context.hpp:37`](../../include/lo6rs/formats/context.hpp#L37)
 
 Native relationship presented by an object codec, independent of topology.
 
@@ -593,7 +585,7 @@ Source: [`include/lo6rs/formats/contracts.hpp:28`](../../include/lo6rs/formats/c
 enum class BinaryIntegerEncoding { FIXED_LITTLE_ENDIAN, ZIGZAG_VARUINT }
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:30`](../../include/lo6rs/formats/sessions.hpp#L30)
+Source: [`include/lo6rs/formats/sessions.hpp:31`](../../include/lo6rs/formats/sessions.hpp#L31)
 
 <a name="namespacelo6rs_1_1serialization_1af2c746a4b2a6a146681524aded835e39a149d72f34df381905478c94cf84f1753"></a>
 
@@ -613,7 +605,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:30`](../../include/lo6rs/formats/se
 enum class StreamStringRole { VALUE, CLASS_NAME, SCHEMA, ENUM_NAME, RESOURCE_NAME }
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:31`](../../include/lo6rs/formats/sessions.hpp#L31)
+Source: [`include/lo6rs/formats/sessions.hpp:32`](../../include/lo6rs/formats/sessions.hpp#L32)
 
 <a name="namespacelo6rs_1_1serialization_1a87e3f31f251642d6eb55a5385e4b7c2faecc2e9c313faddb07e7da223c1dc5c3f"></a>
 
@@ -648,7 +640,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:31`](../../include/lo6rs/formats/se
 enum class StreamSignedness { UNSIGNED_VALUE, SIGNED_VALUE }
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:34`](../../include/lo6rs/formats/sessions.hpp#L34)
+Source: [`include/lo6rs/formats/sessions.hpp:35`](../../include/lo6rs/formats/sessions.hpp#L35)
 
 <a name="namespacelo6rs_1_1serialization_1a50b01c1dd8042586a2b63f1d11df42bda44dafe6d3f3681af94c2660fe90b9950"></a>
 
@@ -668,7 +660,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:34`](../../include/lo6rs/formats/se
 enum class StreamGraphBodyMode { STREAMED, STAGED }
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:86`](../../include/lo6rs/formats/sessions.hpp#L86)
+Source: [`include/lo6rs/formats/sessions.hpp:87`](../../include/lo6rs/formats/sessions.hpp#L87)
 
 <a name="namespacelo6rs_1_1serialization_1a8fa9b1b546dfa6ecc394db5099c37896ae888fa65a5fadf83ff82db69402ea3cd"></a>
 
@@ -678,6 +670,78 @@ Source: [`include/lo6rs/formats/sessions.hpp:86`](../../include/lo6rs/formats/se
 <a name="namespacelo6rs_1_1serialization_1a8fa9b1b546dfa6ecc394db5099c37896aeed342b6b3210e5c4952b8eb7ae33ede"></a>
 
 **`STAGED`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a0d4de527802a88e395a12d29eaa622bc"></a>
+
+### DynamicPropertyCoverage
+
+```cpp
+enum class DynamicPropertyCoverage { NONE, TAGGED_VOCABULARY }
+```
+
+Source: [`include/lo6rs/serialization/metadata_coverage.hpp:11`](../../include/lo6rs/serialization/metadata_coverage.hpp#L11)
+
+Whether the body grammar includes a dynamic property section.
+
+Tagged values require the same registered type vocabulary on the reader and writer.
+
+<a name="namespacelo6rs_1_1serialization_1a0d4de527802a88e395a12d29eaa622bcab50339a10e1de285ac99d4c3990b8693"></a>
+
+**`NONE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a0d4de527802a88e395a12d29eaa622bcaf84b937e757e5e8254a83880c6eaad16"></a>
+
+**`TAGGED_VOCABULARY`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a930e2f777edbd8312dc2b5b0710ec519"></a>
+
+### RetainedDataCoverage
+
+```cpp
+enum class RetainedDataCoverage { NONE, COMPATIBLE_PROVENANCE }
+```
+
+Source: [`include/lo6rs/serialization/metadata_coverage.hpp:14`](../../include/lo6rs/serialization/metadata_coverage.hpp#L14)
+
+Whether the body has a replay mechanism for retained generic information.
+
+Compatible source provenance and the existing context checks are still required.
+
+<a name="namespacelo6rs_1_1serialization_1a930e2f777edbd8312dc2b5b0710ec519ab50339a10e1de285ac99d4c3990b8693"></a>
+
+**`NONE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a930e2f777edbd8312dc2b5b0710ec519a814d65c5024a85c2e06465bd7e13dad6"></a>
+
+**`COMPATIBLE_PROVENANCE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a6907b2eaf6e21702a3fa88b2c51bb5f0"></a>
+
+### TextDynamicValueSyntax
+
+```cpp
+enum class TextDynamicValueSyntax { TAG_THEN_VALUE, TYPE_CALL }
+```
+
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:14`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L14)
+
+Two explicitly selected spellings for the same tagged dynamic vocabulary.
+
+TAG\_THEN\_VALUE preserves the original extension bytes; TYPE\_CALL uses tag(value).
+
+<a name="namespacelo6rs_1_1serialization_1a6907b2eaf6e21702a3fa88b2c51bb5f0a1f666f9d07d3a7fcc97f5f50d1822d1c"></a>
+
+**`TAG_THEN_VALUE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a6907b2eaf6e21702a3fa88b2c51bb5f0ad8adc2a02aed0166aaf714b8996efec5"></a>
+
+**`TYPE_CALL`**
 
 
 <a name="namespacelo6rs_1_1serialization_1a1e612b53835acf00bd38430cf4c7e7a5"></a>
@@ -993,7 +1057,7 @@ Source: [`include/lo6rs/stream/checksums.hpp:26`](../../include/lo6rs/stream/che
 enum class TextCollectionLayout { INDENTED, COMPACT }
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:116`](../../include/lo6rs/stream/collections.hpp#L116)
+Source: [`include/lo6rs/stream/collections.hpp:119`](../../include/lo6rs/stream/collections.hpp#L119)
 
 <a name="namespacelo6rs_1_1serialization_1a4515dc70e84584c565d9f462af8d8fa1a372f0cb6f22c7a19714d654a607579be"></a>
 
@@ -1003,6 +1067,26 @@ Source: [`include/lo6rs/stream/collections.hpp:116`](../../include/lo6rs/stream/
 <a name="namespacelo6rs_1_1serialization_1a4515dc70e84584c565d9f462af8d8fa1abbd53c25a2b976c1757ce1f9dbe8bd1f"></a>
 
 **`COMPACT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59d"></a>
+
+### StreamGrammar
+
+```cpp
+enum class StreamGrammar { TEXT, WIRE }
+```
+
+Source: [`include/lo6rs/stream/document.hpp:12`](../../include/lo6rs/stream/document.hpp#L12)
+
+<a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59da61a96ffcb251bb9bf0abf8fec19d0ea8"></a>
+
+**`TEXT`**
+
+
+<a name="namespacelo6rs_1_1serialization_1a061da9a2644ca5d950bf6bafa95ba59da42ee4959b75f8347e0c2c511d0c45f57"></a>
+
+**`WIRE`**
 
 
 <a name="namespacelo6rs_1_1serialization_1acc40a8adbe6d0e767a2b0576755afc4d"></a>
@@ -1429,7 +1513,7 @@ using lo6rs::serialization::BinarySectionSource =
 std::function<std::optional<std::string>(std::string_view, std::size_t)>
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:44`](../../include/lo6rs/binary/layouts.hpp#L44)
+Source: [`include/lo6rs/binary/layouts.hpp:60`](../../include/lo6rs/binary/layouts.hpp#L60)
 
 Trusted host callback selecting a named physical section of the exact requested extent.
 
@@ -1490,7 +1574,7 @@ Source: [`include/lo6rs/formats/registry.hpp:14`](../../include/lo6rs/formats/re
 using lo6rs::serialization::BinaryStringRole = StreamStringRole
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:32`](../../include/lo6rs/formats/sessions.hpp#L32)
+Source: [`include/lo6rs/formats/sessions.hpp:33`](../../include/lo6rs/formats/sessions.hpp#L33)
 
 <a name="namespacelo6rs_1_1serialization_1a2946bcc243f8e4c9d96f6143cd9f72c7"></a>
 
@@ -1736,7 +1820,7 @@ Both callback and codec are retained; no I/O occurs during configuration.
 const CCompiledBinaryFormat & lo6rs::serialization::default_binary_format()
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:626`](../../include/lo6rs/binary/document.hpp#L626)
+Source: [`include/lo6rs/binary/document.hpp:583`](../../include/lo6rs/binary/document.hpp#L583)
 
 <a name="namespacelo6rs_1_1serialization_1ac6984fa97e0bd5d28a945379d22bcf95"></a>
 
@@ -1854,7 +1938,7 @@ The catalog identity and every slot are significant; absent slots are distinct f
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_text()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:450`](../../include/lo6rs/configured_stream.hpp#L450)
+Source: [`include/lo6rs/configured_stream.hpp:216`](../../include/lo6rs/configured_stream.hpp#L216)
 
 <a name="namespacelo6rs_1_1serialization_1a8ddf64b399f3f8fd9f20c00cef5ef763"></a>
 
@@ -1864,7 +1948,7 @@ Source: [`include/lo6rs/configured_stream.hpp:450`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_binary()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:454`](../../include/lo6rs/configured_stream.hpp#L454)
+Source: [`include/lo6rs/configured_stream.hpp:220`](../../include/lo6rs/configured_stream.hpp#L220)
 
 <a name="namespacelo6rs_1_1serialization_1abad4eb705b838ec7a999dda528bb600e"></a>
 
@@ -1874,7 +1958,7 @@ Source: [`include/lo6rs/configured_stream.hpp:454`](../../include/lo6rs/configur
 const CCompiledDocumentFormat & lo6rs::serialization::default_stream_wire()
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:458`](../../include/lo6rs/configured_stream.hpp#L458)
+Source: [`include/lo6rs/configured_stream.hpp:224`](../../include/lo6rs/configured_stream.hpp#L224)
 
 <a name="namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8"></a>
 
@@ -2002,7 +2086,7 @@ Source: [`include/lo6rs/graph/write.hpp:10`](../../include/lo6rs/graph/write.hpp
 void lo6rs::serialization::write_graph(std::ostream &s, const CObject &root, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/write.hpp:137`](../../include/lo6rs/graph/write.hpp#L137)
+Source: [`include/lo6rs/graph/write.hpp:142`](../../include/lo6rs/graph/write.hpp#L142)
 
 Serialize reachable objects and assign document-local identities.
 
@@ -2014,7 +2098,7 @@ Serialize reachable objects and assign document-local identities.
 void lo6rs::serialization::write_graph(std::ostream &s, const CObjectGraph &graph, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/write.hpp:144`](../../include/lo6rs/graph/write.hpp#L144)
+Source: [`include/lo6rs/graph/write.hpp:149`](../../include/lo6rs/graph/write.hpp#L149)
 
 <a name="namespacelo6rs_1_1serialization_1a18f69497e1c0f6e520f6997c81170db8"></a>
 
@@ -2145,7 +2229,7 @@ Stage an edit to a recovered field, including typed Binary fields whose physical
 void lo6rs::serialization::read_object_strict(std::istream &s, CObject &object, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:44`](../../include/lo6rs/serialization/inline_objects.hpp#L44)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:55`](../../include/lo6rs/serialization/inline_objects.hpp#L55)
 
 <a name="namespacelo6rs_1_1serialization_1af59c8f2d8b052301ef58deb894161bb1"></a>
 
@@ -2156,7 +2240,7 @@ template <class... Bases>
 void lo6rs::serialization::read_object_permissive(std::istream &s, CObject &object, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:52`](../../include/lo6rs/serialization/inline_objects.hpp#L52)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:63`](../../include/lo6rs/serialization/inline_objects.hpp#L63)
 
 <a name="namespacelo6rs_1_1serialization_1a0013db8e3bc70661440c71b3be000a1d"></a>
 
@@ -2166,7 +2250,7 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:52`](../../include/lo6r
 const CSerializationRegistry & lo6rs::serialization::default_serialization_registry()
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:60`](../../include/lo6rs/serialization/modes.hpp#L60)
+Source: [`include/lo6rs/serialization/modes.hpp:363`](../../include/lo6rs/serialization/modes.hpp#L363)
 
 Read-only standard registry for consumers without application-specific modes.
 
@@ -2178,7 +2262,7 @@ Read-only standard registry for consumers without application-specific modes.
 void lo6rs::serialization::read_object(std::istream &s, CObject &o, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/serialization/object_read.hpp:417`](../../include/lo6rs/serialization/object_read.hpp#L417)
+Source: [`include/lo6rs/serialization/object_read.hpp:436`](../../include/lo6rs/serialization/object_read.hpp#L436)
 
 Parse and validate a body before publishing native values.
 
@@ -2192,9 +2276,65 @@ Roll back registered state on failure; arbitrary external side effects of user c
 void lo6rs::serialization::write_object(std::ostream &s, const CObject &o, const CFormat &f, const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:11`](../../include/lo6rs/serialization/object_write.hpp#L11)
+Source: [`include/lo6rs/serialization/object_write.hpp:13`](../../include/lo6rs/serialization/object_write.hpp#L13)
 
 Emit an object body; reference identities and outer framing belong to its caller.
+
+<a name="namespacelo6rs_1_1serialization_1a104fcf29dcb3d12832f7c1ecb9fdc8f8"></a>
+
+### encode\_text\_object
+
+```cpp
+std::string lo6rs::serialization::encode_text_object(const CReflectedRecordLayout &layout, const CObject &object, const CTextKnownClassName &identity={}, const CContext &c={})
+```
+
+Source: [`include/lo6rs/serialization/text_object.hpp:19`](../../include/lo6rs/serialization/text_object.hpp#L19)
+
+Encode a definite-type object with an independently chosen Text class-name envelope.
+
+The byte budget includes the optional identifier. No stream is published before the complete body succeeds.
+
+<a name="namespacelo6rs_1_1serialization_1a8aaf8975d413a8fb24c08a9537826687"></a>
+
+### read\_text\_object
+
+```cpp
+void lo6rs::serialization::read_text_object(const CReflectedRecordLayout &layout, std::istream &in, std::size_t size, CObject &object, const CTextKnownClassName &identity={}, const CContext &c={})
+```
+
+Source: [`include/lo6rs/serialization/text_object.hpp:35`](../../include/lo6rs/serialization/text_object.hpp#L35)
+
+Deserialize into an already-known native value.
+
+A supplied class name must match exactly; no factory dispatch or replacement of object identity occurs. The enclosing operation supplies the complete byte extent, not a terminator.
+
+<a name="namespacelo6rs_1_1serialization_1aacb05f48cb05ef5ec6c7601984ad6b42"></a>
+
+### encode\_text\_definition
+
+```cpp
+std::string lo6rs::serialization::encode_text_definition(const CObject &object, const CSerializationRegistry &registry, unsigned int mode, const CContext &c={})
+```
+
+Source: [`include/lo6rs/serialization/text_object.hpp:76`](../../include/lo6rs/serialization/text_object.hpp#L76)
+
+A new standalone object definition, rather than a known embedded value.
+
+The actual canonical class identifier is mandatory. The selected layout must be a framed native Text structural body. Not a graph identity envelope.
+
+<a name="namespacelo6rs_1_1serialization_1aabb314c462eb9a569308eb54c17bdeb8"></a>
+
+### read\_text\_definition
+
+```cpp
+std::unique_ptr< CObject > lo6rs::serialization::read_text_definition(std::istream &in, std::size_t size, const CSerializationRegistry &registry, unsigned int mode, const CClassInfo &expected=CObject::staticClassInfo(), const CContext &c={})
+```
+
+Source: [`include/lo6rs/serialization/text_object.hpp:91`](../../include/lo6rs/serialization/text_object.hpp#L91)
+
+Resolve the required name and declared base before construction.
+
+Decode into a privately owned instance and publish only after the exact body succeeds. Selection must be independent of unread values. Graph aliases, nulls, reference identities and recovery placeholders belong to other envelopes.
 
 <a name="namespacelo6rs_1_1serialization_1a999699b87fdea5e179ed4a0c0420e1ce"></a>
 
@@ -2368,7 +2508,7 @@ Does not obtain the candidate or promote it to an exact knowledge fact.
 std::shared_ptr< const CStreamCollectionCodec > lo6rs::serialization::counted_collection(std::shared_ptr< const CStreamIndexCodec > count_ptr)
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:107`](../../include/lo6rs/stream/collections.hpp#L107)
+Source: [`include/lo6rs/stream/collections.hpp:110`](../../include/lo6rs/stream/collections.hpp#L110)
 
 <a name="namespacelo6rs_1_1serialization_1a9b6b5deec14d77ab1db2523784dffa17"></a>
 
@@ -2378,7 +2518,7 @@ Source: [`include/lo6rs/stream/collections.hpp:107`](../../include/lo6rs/stream/
 std::shared_ptr< const CStreamCollectionCodec > lo6rs::serialization::marked_collection(char begin, char item, char end)
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:110`](../../include/lo6rs/stream/collections.hpp#L110)
+Source: [`include/lo6rs/stream/collections.hpp:113`](../../include/lo6rs/stream/collections.hpp#L113)
 
 <a name="namespacelo6rs_1_1serialization_1a65fcc4686aa421620b381e674f4c17cd"></a>
 
@@ -2388,7 +2528,7 @@ Source: [`include/lo6rs/stream/collections.hpp:110`](../../include/lo6rs/stream/
 std::shared_ptr< const CStreamCollectionCodec > lo6rs::serialization::text_collection(TextCollectionLayout layout=TextCollectionLayout::INDENTED)
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:175`](../../include/lo6rs/stream/collections.hpp#L175)
+Source: [`include/lo6rs/stream/collections.hpp:178`](../../include/lo6rs/stream/collections.hpp#L178)
 
 <a name="namespacelo6rs_1_1serialization_1ab02d45097c3134dd153227e84db972de"></a>
 
@@ -2625,6 +2765,142 @@ Source: [`include/lo6rs/stream/numeric.hpp:244`](../../include/lo6rs/stream/nume
 Create an integer codec with an independent physical width of 1–8 octets.
 
 Native shapes remain 1, 2, 4 or 8 octets. Signed values use two's complement and are sign extended when widened; narrowing is checked in both directions. Invalid values are rejected before publication; transport failures may leave partial output or consumed input, as with existing stream codecs.
+
+<a name="namespacelo6rs_1_1serialization_1aad1b953c9d79d5a3d6b59f82639d8a7d"></a>
+
+### record\_blob
+
+```cpp
+CStreamRecordValue< CByteBuffer > lo6rs::serialization::record_blob(std::size_t size)
+```
+
+Source: [`include/lo6rs/stream/record_blob.hpp:19`](../../include/lo6rs/stream/record_blob.hpp#L19)
+
+Unprefixed bulk bytes with an externally determined extent.
+
+Unlike strings, byte buffers use the blob limit and preserve every byte without text decoding.
+
+<a name="namespacelo6rs_1_1serialization_1a73eea10357fa7f73791186d2c7cdff03"></a>
+
+### record\_blob
+
+```cpp
+CStreamRecordValue< CByteBuffer > lo6rs::serialization::record_blob(std::shared_ptr< const CStreamIndexCodec > count_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_blob.hpp:38`](../../include/lo6rs/stream/record_blob.hpp#L38)
+
+Bulk bytes preceded by an independently selected count codec.
+
+<a name="namespacelo6rs_1_1serialization_1a5c80b5a95596c0fcc60f8d727db6f54a"></a>
+
+### record\_integer
+
+```cpp
+template <std::integral T>
+CStreamRecordValue< T > lo6rs::serialization::record_integer(std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:116`](../../include/lo6rs/stream/record_values.hpp#L116)
+
+Bind an integral semantic value to a consecutive physical integer codec.
+
+<a name="namespacelo6rs_1_1serialization_1a2a64ef0954cb6c072d2f73df98dd77f3"></a>
+
+### record\_scalar
+
+```cpp
+template <class T, class F>
+CStreamRecordValue< T > lo6rs::serialization::record_scalar()
+requires std::is_arithmetic_v<T> && SerializableIn<T, F>
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:136`](../../include/lo6rs/stream/record_values.hpp#L136)
+
+Use a native scalar codec within an explicitly selected grammar.
+
+Text scalars require a separator supplied by the enclosing layout. Unlike [record\_integer()](namespacelo6rs_1_1serialization.md#namespacelo6rs_1_1serialization_1a5c80b5a95596c0fcc60f8d727db6f54a), this adapter does not promise self-delimitation.
+
+<a name="namespacelo6rs_1_1serialization_1aaef9cf2f52303c3ccb4eb89fbe741434"></a>
+
+### record\_boolean
+
+```cpp
+CStreamRecordValue< bool > lo6rs::serialization::record_boolean(std::shared_ptr< const CStreamBooleanCodec > codec_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:161`](../../include/lo6rs/stream/record_values.hpp#L161)
+
+An independent Boolean representation (also usable as an optional-value marker).
+
+<a name="namespacelo6rs_1_1serialization_1a2fffcbd1f49df02cfff4bc4f1b3a555f"></a>
+
+### record\_string
+
+```cpp
+template <class String = std::string>
+CStreamRecordValue< String > lo6rs::serialization::record_string(std::shared_ptr< const CStreamStringCodec > codec_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:172`](../../include/lo6rs/stream/record_values.hpp#L172)
+
+A string representation independent of document pools and external sections.
+
+Assignment preserves the destination string's allocator.
+
+<a name="namespacelo6rs_1_1serialization_1a53723710418e4117b8cfedfe04230dcd"></a>
+
+### record\_bytes
+
+```cpp
+template <class String = std::string>
+CStreamRecordValue< String > lo6rs::serialization::record_bytes(std::size_t size)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:194`](../../include/lo6rs/stream/record_values.hpp#L194)
+
+Unprefixed bytes with a fixed physical extent; no independent length field.
+
+<a name="namespacelo6rs_1_1serialization_1a9b2bd06c937b959b053f9ca159010473"></a>
+
+### record\_optional
+
+```cpp
+template <class T>
+CStreamRecordValue< std::optional< T > > lo6rs::serialization::record_optional(CStreamRecordValue< T > element, CStreamRecordValue< bool > presence)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:204`](../../include/lo6rs/stream/record_values.hpp#L204)
+
+Compose nullability independently of the element representation or its containing collection.
+
+<a name="namespacelo6rs_1_1serialization_1a724a19148cd10f51150aa77a6810e557"></a>
+
+### record\_sequence
+
+```cpp
+template <class Container, class T>
+CStreamRecordValue< Container > lo6rs::serialization::record_sequence(std::size_t count, CStreamRecordValue< T > element)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:264`](../../include/lo6rs/stream/record_values.hpp#L264)
+
+A fixed-count sequence of any composed value, without an encoded count.
+
+<a name="namespacelo6rs_1_1serialization_1a2f6d0e9b0e54cda0f0df68b75de44577"></a>
+
+### record\_sequence
+
+```cpp
+template <class Container, class T>
+CStreamRecordValue< Container > lo6rs::serialization::record_sequence(std::shared_ptr< const CStreamCollectionCodec > codec_ptr, CStreamRecordValue< T > element)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:276`](../../include/lo6rs/stream/record_values.hpp#L276)
+
+A sequence using an existing count or item-marker boundary codec.
+
+The structural element representation remains independent of that boundary.
 
 <a name="namespacelo6rs_1_1serialization_1acec2498c17cf8cb28dcd97be8a4ffd11"></a>
 
@@ -3034,7 +3310,7 @@ Reconstruct one owning tree; repeated identities and borrowed links are not repr
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section(std::istream &s, std::size_t byte_count, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:44`](../../include/lo6rs/tree/read.hpp#L44)
+Source: [`include/lo6rs/tree/read.hpp:46`](../../include/lo6rs/tree/read.hpp#L46)
 
 Read exactly the externally framed byte count, with no seeking or reads.
 
@@ -3046,7 +3322,7 @@ Read exactly the externally framed byte count, with no seeking or reads.
 std::shared_ptr< CObject > lo6rs::serialization::read_tree_strict(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:95`](../../include/lo6rs/tree/read.hpp#L95)
+Source: [`include/lo6rs/tree/read.hpp:97`](../../include/lo6rs/tree/read.hpp#L97)
 
 <a name="namespacelo6rs_1_1serialization_1a81e0c5a64031ab038dc4763c2df1ff13"></a>
 
@@ -3057,7 +3333,7 @@ template <class... Bases>
 std::shared_ptr< CObject > lo6rs::serialization::read_tree_permissive(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:101`](../../include/lo6rs/tree/read.hpp#L101)
+Source: [`include/lo6rs/tree/read.hpp:103`](../../include/lo6rs/tree/read.hpp#L103)
 
 <a name="namespacelo6rs_1_1serialization_1ad3cfff643bad3d7612e67340f099db21"></a>
 
@@ -3067,7 +3343,7 @@ Source: [`include/lo6rs/tree/read.hpp:101`](../../include/lo6rs/tree/read.hpp#L1
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_strict(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:106`](../../include/lo6rs/tree/read.hpp#L106)
+Source: [`include/lo6rs/tree/read.hpp:108`](../../include/lo6rs/tree/read.hpp#L108)
 
 <a name="namespacelo6rs_1_1serialization_1a28b630aa03122ffe791764236b4e2509"></a>
 
@@ -3078,7 +3354,7 @@ template <class... Bases>
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_permissive(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
 ```
 
-Source: [`include/lo6rs/tree/read.hpp:113`](../../include/lo6rs/tree/read.hpp#L113)
+Source: [`include/lo6rs/tree/read.hpp:115`](../../include/lo6rs/tree/read.hpp#L115)
 
 <a name="namespacelo6rs_1_1serialization_1accd047e7bbeaeed624a91a23b062b681"></a>
 
@@ -3100,4 +3376,4 @@ Tree documents own their children through shared\_ptr or embedded values.
 void lo6rs::serialization::write_tree(std::ostream &s, const CObject &root, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/tree/write.hpp:93`](../../include/lo6rs/tree/write.hpp#L93)
+Source: [`include/lo6rs/tree/write.hpp:111`](../../include/lo6rs/tree/write.hpp#L111)

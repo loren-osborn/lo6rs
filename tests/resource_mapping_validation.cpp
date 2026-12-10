@@ -209,12 +209,12 @@ void indexed_mapping_snapshot() {
 void knowledge_without_io() {
     auto cfg = CBinaryConfiguration::selfDescribing();
     int calls = 0;
-    cfg.m_extraSections.push_back(resource_mapping_digest_section(
-        "textures.mapping", "textures", crc32_digest(),
-        [&](const CContext&) -> std::optional<ResourceMapping> {
-            ++calls;
-            return ResourceMapping{"wood"};
-        }));
+    cfg.m_extraSections.push_back(
+        resource_mapping_digest_section("textures.mapping", "textures", crc32_digest(),
+                                        [&](const CContext&) -> std::optional<ResourceMapping> {
+                                            ++calls;
+                                            return ResourceMapping{"wood"};
+                                        }));
     cfg.m_sectionOrder = {"objects", "classes", "strings", "textures.mapping"};
     const CCompiledBinaryFormat format(cfg);
     const CKnowledgeFact mapping{{KnowledgeKind::RESOURCE_MAPPING, "textures"},

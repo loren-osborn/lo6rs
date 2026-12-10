@@ -132,14 +132,15 @@ void test_bookmark_codec() {
     }
 }
 void test_reflected_waypoint() {
-    static_assert(std::derived_from<decltype(CEcologicalCreature::m_waypoint)::value_type,
-                                    CObject>);
+    static_assert(
+        std::derived_from<decltype(CEcologicalCreature::m_waypoint)::value_type, CObject>);
     CEcologicalCreature animal;
     animal.m_waypoint = CPoint<int>{7, 12};
     const auto& property = animal.classInfo().property("waypoint");
     require(property.type().elementType()->referencedClass() == &CPoint<int>::staticClassInfo(),
             "waypoint lost canonical reflected point identity");
-    require(property.interactionType().elementType()->elementType()->numericBounds()->m_maximum == 63,
+    require(property.interactionType().elementType()->elementType()->numericBounds()->m_maximum ==
+                63,
             "waypoint coordinate constraints changed");
     require(property.hasConstraint(), "waypoint needs an independent native property constraint");
     property.validateConstraint(animal);
@@ -184,7 +185,8 @@ void test_reflected_preview_color() {
         CTerrainPreview copy;
         if (f_ptr->m_pTreeClassWrite) {
             write_tree(bytes, preview, *f_ptr);
-            auto restored_ptr = read_tree_strict(bytes, *f_ptr, {}, CTerrainPreview::staticClassInfo());
+            auto restored_ptr =
+                read_tree_strict(bytes, *f_ptr, {}, CTerrainPreview::staticClassInfo());
             copy = dynamic_cast<const CTerrainPreview&>(*restored_ptr);
         } else {
             write_object(bytes, preview, *f_ptr);
@@ -196,18 +198,18 @@ void test_reflected_preview_color() {
     }
 }
 std::string geometry_fixture(const std::string& name) {
-    const auto path = std::filesystem::path(__FILE__).parent_path() / "../../../tests/fixtures/alife-geometry" / name;
+    const auto path = std::filesystem::path(__FILE__).parent_path() /
+                      "../../../tests/fixtures/alife-geometry" / name;
     std::ifstream input(path, std::ios::binary);
     require(input.is_open(), "missing ALife geometry fixture: " + name);
     return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
 }
 template <class T, class Check>
 void verify_geometry_documents(std::string_view name, Check check, const CContext& options = {}) {
-    const std::array plans{
-        std::pair{"text", CDocumentConfiguration::text()},
-        std::pair{"packed", CDocumentConfiguration::packed()},
-        std::pair{"wire", CDocumentConfiguration::wire()},
-        std::pair{"dictionary", CDocumentConfiguration::binary()}};
+    const std::array plans{std::pair{"text", CDocumentConfiguration::text()},
+                           std::pair{"packed", CDocumentConfiguration::packed()},
+                           std::pair{"wire", CDocumentConfiguration::wire()},
+                           std::pair{"dictionary", CDocumentConfiguration::binary()}};
     for (const auto& [encoding, configuration] : plans) {
         CCompiledDocumentFormat plan(configuration);
         const auto prefix = std::string(name) + "-" + encoding;
@@ -249,26 +251,36 @@ void verify_geometry_documents(std::string_view name, Check check, const CContex
 void test_historical_geometry_documents(const CContext& options = {}) {
     static_assert(std::same_as<decltype(CFertilityZone::m_vertices), CPolygon<int>>);
     static_assert(std::same_as<decltype(CTerrainPreview::m_boundary), CPolygon<int>>);
-    verify_geometry_documents<CFertilityZone>("fertility", [](const CFertilityZone& zone) {
-        require(zone.m_x == 2 && zone.m_y == 3 && zone.m_bonus == 7 &&
-                    zone.m_vertices == CPolygon<int>({{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}}) &&
-                    zone.contains({2, 2}) && !zone.contains({8, 8}),
-                "legacy fertility reconstruction changed shape or behavior");
-    }, options);
-    verify_geometry_documents<CTerrainPreview>("preview", [](const CTerrainPreview& preview) {
-        require(preview.m_boundary == CPolygon<int>({{0, 0}, {64, 0}, {64, 32}, {0, 32}}) &&
-                    preview.m_color == CColor(50, 80, 120, 127) &&
-                    preview.m_label == CString("Historical preview"),
-                "legacy preview reconstruction changed values");
-    }, options);
-    verify_geometry_documents<CEcologicalCreature>("ecological", [](const CEcologicalCreature& creature) {
-        require(creature.m_id == 42 && creature.m_x == 2 && creature.m_y == 3 &&
-                    creature.m_color == CColor(1, 2, 3, 4) &&
-                    creature.m_preferredColor == CColor(12, 34, 56, 78) &&
-                    creature.m_waypoint == CPoint<int>(7, 12) &&
-                    creature.m_livingType.index() == living_types().findCanonicalId("scout"),
-                "legacy creature reconstruction changed values or resource binding");
-    }, options);
+    verify_geometry_documents<CFertilityZone>(
+        "fertility",
+        [](const CFertilityZone& zone) {
+            require(zone.m_x == 2 && zone.m_y == 3 && zone.m_bonus == 7 &&
+                        zone.m_vertices ==
+                            CPolygon<int>({{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}}) &&
+                        zone.contains({2, 2}) && !zone.contains({8, 8}),
+                    "legacy fertility reconstruction changed shape or behavior");
+        },
+        options);
+    verify_geometry_documents<CTerrainPreview>(
+        "preview",
+        [](const CTerrainPreview& preview) {
+            require(preview.m_boundary == CPolygon<int>({{0, 0}, {64, 0}, {64, 32}, {0, 32}}) &&
+                        preview.m_color == CColor(50, 80, 120, 127) &&
+                        preview.m_label == CString("Historical preview"),
+                    "legacy preview reconstruction changed values");
+        },
+        options);
+    verify_geometry_documents<CEcologicalCreature>(
+        "ecological",
+        [](const CEcologicalCreature& creature) {
+            require(creature.m_id == 42 && creature.m_x == 2 && creature.m_y == 3 &&
+                        creature.m_color == CColor(1, 2, 3, 4) &&
+                        creature.m_preferredColor == CColor(12, 34, 56, 78) &&
+                        creature.m_waypoint == CPoint<int>(7, 12) &&
+                        creature.m_livingType.index() == living_types().findCanonicalId("scout"),
+                    "legacy creature reconstruction changed values or resource binding");
+        },
+        options);
 }
 CContext historical_geometry_context() {
     CContext options;
@@ -329,7 +341,8 @@ void test_geometry_editor() {
     preview.m_boundary = before;
     edit.select(preview);
     edit.editPath("boundary", {0, 0}, 64);
-    require(preview.m_boundary.m_vertices.at(0).m_x == 64 && edit.undo() && preview.m_boundary == before,
+    require(preview.m_boundary.m_vertices.at(0).m_x == 64 && edit.undo() &&
+                preview.m_boundary == before,
             "preview-specific coordinate bound lost");
     reject_geometry([&] { edit.editPath("boundary", {0, 0}, 65); });
     require(preview.m_boundary == before, "invalid preview edit changed geometry");
@@ -342,9 +355,11 @@ void test_geometry_editor() {
                 std::get<scripting::Array>(script.get(zone_token, "vertices")).size() == 2,
             "historical polygon script array failed");
     reject_geometry([&] {
-        script.set(zone_token, "vertices", scripting::Array{scripting::CValue(scripting::Array{64.0, 0.0})});
+        script.set(zone_token, "vertices",
+                   scripting::Array{scripting::CValue(scripting::Array{64.0, 0.0})});
     });
-    script.set(preview_token, "boundary", scripting::Array{scripting::CValue(scripting::Array{64.0, 0.0})});
+    script.set(preview_token, "boundary",
+               scripting::Array{scripting::CValue(scripting::Array{64.0, 0.0})});
     require(zone.m_vertices == CPolygon<int>({{1, 2}, {63, 0}}) &&
                 preview.m_boundary == CPolygon<int>({{64, 0}}),
             "polygon script bounds diverged from editor bounds");
@@ -378,8 +393,11 @@ void test_historical_geometry_preservation() {
     zone.m_x = 3;
     std::istringstream input(bytes);
     reject_geometry([&] { plan.readObject(input, bytes.size(), zone, options); });
-    require(zone.m_x == 3 && zone.m_vertices.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() == "keep",
-            "legacy profile discarded metadata or failed rollback");
+    require(
+        zone.m_x == 3 &&
+            zone.m_vertices.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() ==
+                "keep",
+        "legacy profile discarded metadata or failed rollback");
     CEcologicalCreature creature;
     creature.m_id = 1;
     creature.setType(living_types().findCanonicalId("scout"));
@@ -389,7 +407,8 @@ void test_historical_geometry_preservation() {
     creature.classInfo().property("waypoint").validateConstraint(creature);
     reject_geometry([&] { (void)plan.encodeObject(creature, options); });
     std::istringstream replacement(creature_bytes);
-    reject_geometry([&] { plan.readObject(replacement, creature_bytes.size(), creature, options); });
+    reject_geometry(
+        [&] { plan.readObject(replacement, creature_bytes.size(), creature, options); });
     require(creature.m_waypoint->dynamicProperty("Label").m_value.get<std::string>() == "waypoint",
             "legacy waypoint profile discarded metadata");
     std::istringstream default_replacement(creature_bytes);

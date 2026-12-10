@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:22`](../../include/lo6rs/binary/layouts.hpp#L22)
+Source: [`include/lo6rs/binary/layouts.hpp:23`](../../include/lo6rs/binary/layouts.hpp#L23)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:22`](../../include/lo6rs/binary/layou
 std::string lo6rs::serialization::CBinaryPropertyLayout::m_name
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:23`](../../include/lo6rs/binary/layouts.hpp#L23)
+Source: [`include/lo6rs/binary/layouts.hpp:24`](../../include/lo6rs/binary/layouts.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_property_layout_1a62eb165896440e2d77d9d2a206666051"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:23`](../../include/lo6rs/binary/layou
 CBinaryTypeLayout lo6rs::serialization::CBinaryPropertyLayout::m_type
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:24`](../../include/lo6rs/binary/layouts.hpp#L24)
+Source: [`include/lo6rs/binary/layouts.hpp:25`](../../include/lo6rs/binary/layouts.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_property_layout_1aa2a9296c9b545a2330b1382f6fb9f698"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:24`](../../include/lo6rs/binary/layou
 bool lo6rs::serialization::CBinaryPropertyLayout::operator==(const CBinaryPropertyLayout &) const =default
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:25`](../../include/lo6rs/binary/layouts.hpp#L25)
+Source: [`include/lo6rs/binary/layouts.hpp:26`](../../include/lo6rs/binary/layouts.hpp#L26)

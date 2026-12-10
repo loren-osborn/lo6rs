@@ -12,6 +12,7 @@ Text numbers, exact inference witnesses, little-endian and varint primitives.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::detail::CTextTokenBoundary`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_token_boundary.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

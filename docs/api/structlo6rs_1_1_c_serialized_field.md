@@ -62,6 +62,16 @@ std::function<std::function<void()>(std::istream&, CObject&, const serialization
 
 Source: [`include/lo6rs/reflection/compatibility.hpp:18`](../../include/lo6rs/reflection/compatibility.hpp#L18)
 
+<a name="structlo6rs_1_1_c_serialized_field_1ae814930645ab1f760512b1ed15e2822b"></a>
+
+### m\_inspect
+
+```cpp
+std::function<memory::any(const CObject&)> lo6rs::CSerializedField::m_inspect {}
+```
+
+Source: [`include/lo6rs/reflection/compatibility.hpp:20`](../../include/lo6rs/reflection/compatibility.hpp#L20)
+
 <a name="structlo6rs_1_1_c_serialized_field_1af1b5395d0d1c2c9f7320b8940a1ef282"></a>
 
 ### CSerializedField
@@ -70,7 +80,7 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:18`](../../include/lo6rs/re
 lo6rs::CSerializedField::CSerializedField(std::string p, std::string h)
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:19`](../../include/lo6rs/reflection/compatibility.hpp#L19)
+Source: [`include/lo6rs/reflection/compatibility.hpp:21`](../../include/lo6rs/reflection/compatibility.hpp#L21)
 
 <a name="structlo6rs_1_1_c_serialized_field_1a6f42d0fe95f05d1df712a9f2319e5ca4"></a>
 
@@ -82,4 +92,4 @@ static CSerializedField lo6rs::CSerializedField::adapt(std::string human, TypedT
 requires std::derived_from<C, CObject> && std::default_initializable<T> && std::copy_constructible<T>
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:24`](../../include/lo6rs/reflection/compatibility.hpp#L24)
+Source: [`include/lo6rs/reflection/compatibility.hpp:26`](../../include/lo6rs/reflection/compatibility.hpp#L26)

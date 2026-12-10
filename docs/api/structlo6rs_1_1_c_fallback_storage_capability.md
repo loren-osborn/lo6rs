@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:146`](../../include/lo6rs/reflection/type_capabilities.hpp#L146)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:147`](../../include/lo6rs/reflection/type_capabilities.hpp#L147)
 
 Lossless storage adapters generated from the concrete native type.
 These do not change the descriptor's semantic identity or wire representation.
@@ -21,7 +21,7 @@ These do not change the descriptor's semantic identity or wire representation.
 bool lo6rs::CFallbackStorageCapability::m_bRequiresDirectNativeStorage = false
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:149`](../../include/lo6rs/reflection/type_capabilities.hpp#L149)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:150`](../../include/lo6rs/reflection/type_capabilities.hpp#L150)
 
 <a name="structlo6rs_1_1_c_fallback_storage_capability_1a092e3aece342dccf26cc17ba69f03591"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:149`](../../include/lo6
 std::optional< double >(*) lo6rs::CFallbackStorageCapability::m_pToDouble(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:149`](../../include/lo6rs/reflection/type_capabilities.hpp#L149)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:150`](../../include/lo6rs/reflection/type_capabilities.hpp#L150)
 
 <a name="structlo6rs_1_1_c_fallback_storage_capability_1a7424eaf0563191f0684cde30e70b2e0e"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:149`](../../include/lo6
 memory::any(*) lo6rs::CFallbackStorageCapability::m_pFromDouble(const CType &, double)(const CType &, double) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:151`](../../include/lo6rs/reflection/type_capabilities.hpp#L151)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:152`](../../include/lo6rs/reflection/type_capabilities.hpp#L152)
 
 <a name="structlo6rs_1_1_c_fallback_storage_capability_1ab34128075bd7f68bc596dcd662826638"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:151`](../../include/lo6
 std::uint64_t(*) lo6rs::CFallbackStorageCapability::m_pToWord(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:152`](../../include/lo6rs/reflection/type_capabilities.hpp#L152)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:153`](../../include/lo6rs/reflection/type_capabilities.hpp#L153)
 
 <a name="structlo6rs_1_1_c_fallback_storage_capability_1a80a31846f850e92218f1f0b75544fe03"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:152`](../../include/lo6
 memory::any(*) lo6rs::CFallbackStorageCapability::m_pFromWord(const CType &, std::uint64_t)(const CType &, std::uint64_t) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:153`](../../include/lo6rs/reflection/type_capabilities.hpp#L153)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:154`](../../include/lo6rs/reflection/type_capabilities.hpp#L154)
 
 <a name="structlo6rs_1_1_c_fallback_storage_capability_1abcac62bd83792702a34809b39298bf0b"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:153`](../../include/lo6
 std::shared_ptr< CObject >(*) lo6rs::CFallbackStorageCapability::m_pToObject(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:153`](../../include/lo6rs/reflection/type_capabilities.hpp#L153)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:154`](../../include/lo6rs/reflection/type_capabilities.hpp#L154)
 
 <a name="structlo6rs_1_1_c_fallback_storage_capability_1ab214155be111c7686a1b2ae4194f7383"></a>
 
@@ -81,4 +81,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:153`](../../include/lo6
 memory::any(*) lo6rs::CFallbackStorageCapability::m_pFromObject(const CType &, const std::shared_ptr< CObject > &)(const CType &, const std::shared_ptr< CObject > &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:155`](../../include/lo6rs/reflection/type_capabilities.hpp#L155)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:156`](../../include/lo6rs/reflection/type_capabilities.hpp#L156)

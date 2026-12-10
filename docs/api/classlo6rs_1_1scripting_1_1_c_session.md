@@ -322,7 +322,7 @@ Source: [`include/lo6rs/scripting/session.hpp:311`](../../include/lo6rs/scriptin
 CValue lo6rs::scripting::CSession::invoke(CObjectToken t, std::string_view n, const std::vector< CValue > &args) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:319`](../../include/lo6rs/scripting/session.hpp#L319)
+Source: [`include/lo6rs/scripting/session.hpp:320`](../../include/lo6rs/scripting/session.hpp#L320)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1a33b9b4b9e9a287f22d3934a31cd8d676"></a>
 

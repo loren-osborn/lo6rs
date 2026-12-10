@@ -14,8 +14,8 @@ class CClassMetadataCodec {
     const CStreamValueSession& m_values;
 
 public:
-    CClassMetadataCodec(const CBinaryConfiguration& configuration,
-                        const CStreamIndexCodec& index, const CStreamValueSession& values)
+    CClassMetadataCodec(const CBinaryConfiguration& configuration, const CStreamIndexCodec& index,
+                        const CStreamValueSession& values)
         : m_configuration(configuration), m_index(index), m_values(values) {}
     const CStreamIndexCodec& index() const noexcept {
         return m_configuration.m_pClassIndexComponent ? *m_configuration.m_pClassIndexComponent

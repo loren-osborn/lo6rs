@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:38`](../../include/ilcpl/native_function.hpp#L38)
+Source: [`include/ilcpl/native_call.hpp:39`](../../include/ilcpl/native_call.hpp#L39)
 
 A smaller score is preferable for one argument. Never sum scores over arguments.
 
@@ -20,7 +20,7 @@ A smaller score is preferable for one argument. Never sum scores over arguments.
 ConversionRank ilcpl::CArgumentScore::m_rank = ConversionRank::INCOMPATIBLE
 ```
 
-Source: [`include/ilcpl/native_function.hpp:39`](../../include/ilcpl/native_function.hpp#L39)
+Source: [`include/ilcpl/native_call.hpp:40`](../../include/ilcpl/native_call.hpp#L40)
 
 <a name="structilcpl_1_1_c_argument_score_1a13a10ac37230dc770855175512c1060f"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/ilcpl/native_function.hpp:39`](../../include/ilcpl/native_func
 unsigned ilcpl::CArgumentScore::m_notationPenalty = 0
 ```
 
-Source: [`include/ilcpl/native_function.hpp:40`](../../include/ilcpl/native_function.hpp#L40)
+Source: [`include/ilcpl/native_call.hpp:41`](../../include/ilcpl/native_call.hpp#L41)
 
 <a name="structilcpl_1_1_c_argument_score_1ac1702867811a1bbc790e8df07dbfc27d"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/ilcpl/native_function.hpp:40`](../../include/ilcpl/native_func
 unsigned ilcpl::CArgumentScore::m_narrowingPenalty = 0
 ```
 
-Source: [`include/ilcpl/native_function.hpp:41`](../../include/ilcpl/native_function.hpp#L41)
+Source: [`include/ilcpl/native_call.hpp:42`](../../include/ilcpl/native_call.hpp#L42)
 
 <a name="structilcpl_1_1_c_argument_score_1a35cc41020a80ba5d1a8f9ca0bd080001"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/ilcpl/native_function.hpp:41`](../../include/ilcpl/native_func
 unsigned ilcpl::CArgumentScore::m_widthDistance = 0
 ```
 
-Source: [`include/ilcpl/native_function.hpp:42`](../../include/ilcpl/native_function.hpp#L42)
+Source: [`include/ilcpl/native_call.hpp:43`](../../include/ilcpl/native_call.hpp#L43)
 
 <a name="structilcpl_1_1_c_argument_score_1a13aa5d60f1fc20d5b5779119731dbf99"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/ilcpl/native_function.hpp:42`](../../include/ilcpl/native_func
 unsigned ilcpl::CArgumentScore::m_qualificationPenalty = 0
 ```
 
-Source: [`include/ilcpl/native_function.hpp:43`](../../include/ilcpl/native_function.hpp#L43)
+Source: [`include/ilcpl/native_call.hpp:44`](../../include/ilcpl/native_call.hpp#L44)
 
 <a name="structilcpl_1_1_c_argument_score_1a913aa4917986bc38a627ebdf8cb4222b"></a>
 
@@ -70,4 +70,4 @@ Source: [`include/ilcpl/native_function.hpp:43`](../../include/ilcpl/native_func
 auto ilcpl::CArgumentScore::operator<=>(const CArgumentScore &) const =default
 ```
 
-Source: [`include/ilcpl/native_function.hpp:44`](../../include/ilcpl/native_function.hpp#L44)
+Source: [`include/ilcpl/native_call.hpp:45`](../../include/ilcpl/native_call.hpp#L45)

@@ -25,7 +25,8 @@ struct CPalette : CObject {
 };
 LO6RS_BEGIN_CLASS(CPalette, "Palette")
 LO6RS_PROPERTY(m_color, "Color", object_type<CColor>());
-LO6RS_PROPERTY(m_colors, "Colors", sequence_type<CColor, memory::CAllocator<CColor>>(object_type<CColor>()));
+LO6RS_PROPERTY(m_colors, "Colors",
+               sequence_type<CColor, memory::CAllocator<CColor>>(object_type<CColor>()));
 LO6RS_END_CLASS()
 
 struct CLegacyPalette : CObject {
@@ -37,8 +38,7 @@ LO6RS_PROPERTY(m_color, "Color", legacy_color_type());
 LO6RS_END_CLASS()
 
 static void check_label(const CColor& color) {
-    check(color.dynamicProperties().size() == 1 &&
-          color.dynamicProperty("Label").m_tag == "text" &&
+    check(color.dynamicProperties().size() == 1 && color.dynamicProperty("Label").m_tag == "text" &&
           color.dynamicProperty("Label").m_value.descriptor() ==
               dynamic_property_schema()->require("text").m_pType &&
           color.dynamicProperty("Label").m_value.get<std::string>() == "Sunset");
@@ -62,7 +62,8 @@ int main() {
               RetainedDataCoverage::NONE);
         // A packed document still has a dynamic section but not opaque replay.
         auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
-        check(packed.metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::TAGGED_VOCABULARY);
+        check(packed.metadataCoverage().m_dynamicProperties ==
+              DynamicPropertyCoverage::TAGGED_VOCABULARY);
         check(packed.metadataCoverage().m_retainedData == RetainedDataCoverage::NONE);
         const auto golden = color.serialize(Mode::WIRE);
         configure_dynamic_properties({{"text", string_type()}, {"int", integer_type<int>(0, 10)}});
@@ -86,9 +87,11 @@ int main() {
                 check_label(target);
                 std::istringstream absent(bytes + "!");
                 target.deserialize(absent, bytes.size(), mode, registry);
-                check(target == CColor(9, 8, 7, 6) && target.dynamicProperties().empty() && absent.get() == '!');
+                check(target == CColor(9, 8, 7, 6) && target.dynamicProperties().empty() &&
+                      absent.get() == '!');
             } else {
-                check(plan_ptr->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
+                check(plan_ptr->metadataCoverage().m_dynamicProperties ==
+                      DynamicPropertyCoverage::NONE);
                 rejects([&] { (void)color.serialize(mode, registry); });
                 std::istringstream input(bytes + "!");
                 rejects([&] { color.deserialize(input, bytes.size(), mode, registry); });
@@ -126,14 +129,16 @@ int main() {
         check_label(packed_target);
         CReflectedRecordLayout bgra(CColor::staticClassInfo());
         check(bgra.metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
-        auto byte = record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
+        auto byte =
+            record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
         bgra.value("m_b", byte).value("m_g", byte).value("m_r", byte).value("m_a", byte);
         registry.registerClassMode(Mode::WIRE, bgra);
         rejects([&] { (void)color.serialize(Mode::WIRE, registry); });
         const auto child_ptr = registry.selectInlineLayout(CColor{}, Mode::WIRE);
         CReflectedRecordLayout layout(CPalette::staticClassInfo());
         layout.inlineObject<CColor>("m_color", *child_ptr)
-            .inlineObjects<CColor, memory::CAllocator<CColor>>("m_colors", counted_collection(varuint_index()), *child_ptr);
+            .inlineObjects<CColor, memory::CAllocator<CColor>>(
+                "m_colors", counted_collection(varuint_index()), *child_ptr);
         CPalette palette;
         palette.m_color = color;
         rejects([&] { (void)layout.encodeObject(palette); });

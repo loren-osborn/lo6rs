@@ -13,5 +13,9 @@ Application-owned named serialization configurations.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CSerializationRegistry`](classlo6rs_1_1serialization_1_1_c_serialization_registry.md)
+- Class: [`lo6rs::serialization::CSerializationRegistry::CClassOverride`](structlo6rs_1_1serialization_1_1_c_serialization_registry_1_1_c_class_override.md)
+- Class: [`lo6rs::serialization::detail::CRegisteredTextClassBodies`](classlo6rs_1_1serialization_1_1detail_1_1_c_registered_text_class_bodies.md)
+- Class: [`lo6rs::serialization::detail::CRegisteredBinaryInlineBodies`](classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

@@ -41,6 +41,26 @@ lo6rs::resources::CMasterResourceList< Lists >::CMasterResourceList(CName name, 
 
 Source: [`include/lo6rs/resources/master.hpp:69`](../../include/lo6rs/resources/master.hpp#L69)
 
+<a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1ae9d4a7efc03ccdef84a37dbb52fe8422"></a>
+
+### indexSemantics
+
+```cpp
+ListIndexSemantics lo6rs::resources::CMasterResourceList< Lists >::indexSemantics() const noexcept override
+```
+
+Source: [`include/lo6rs/resources/master.hpp:78`](../../include/lo6rs/resources/master.hpp#L78)
+
+<a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a9a8409a95c6e9f36f5a5d965aa58cb6f"></a>
+
+### fixedExtent
+
+```cpp
+std::optional< std::size_t > lo6rs::resources::CMasterResourceList< Lists >::fixedExtent() const noexcept override
+```
+
+Source: [`include/lo6rs/resources/master.hpp:81`](../../include/lo6rs/resources/master.hpp#L81)
+
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1aff5467573d5682134ef851248d37b495"></a>
 
 ### size
@@ -49,7 +69,7 @@ Source: [`include/lo6rs/resources/master.hpp:69`](../../include/lo6rs/resources/
 std::size_t lo6rs::resources::CMasterResourceList< Lists >::size() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:78`](../../include/lo6rs/resources/master.hpp#L78)
+Source: [`include/lo6rs/resources/master.hpp:84`](../../include/lo6rs/resources/master.hpp#L84)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a49dee8b2990884991b9df891ca2b6fb1"></a>
 
@@ -59,7 +79,7 @@ Source: [`include/lo6rs/resources/master.hpp:78`](../../include/lo6rs/resources/
 bool lo6rs::resources::CMasterResourceList< Lists >::validId(std::int32_t i) const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:81`](../../include/lo6rs/resources/master.hpp#L81)
+Source: [`include/lo6rs/resources/master.hpp:87`](../../include/lo6rs/resources/master.hpp#L87)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a6fe153f300ee4f60d5891cbce62f8480"></a>
 
@@ -69,7 +89,7 @@ Source: [`include/lo6rs/resources/master.hpp:81`](../../include/lo6rs/resources/
 std::vector< std::int32_t > lo6rs::resources::CMasterResourceList< Lists >::ids() const override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:84`](../../include/lo6rs/resources/master.hpp#L84)
+Source: [`include/lo6rs/resources/master.hpp:90`](../../include/lo6rs/resources/master.hpp#L90)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1ab08434722c2c46a18951f04f9a935f3f"></a>
 
@@ -79,7 +99,7 @@ Source: [`include/lo6rs/resources/master.hpp:84`](../../include/lo6rs/resources/
 const CName & lo6rs::resources::CMasterResourceList< Lists >::itemName(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:91`](../../include/lo6rs/resources/master.hpp#L91)
+Source: [`include/lo6rs/resources/master.hpp:97`](../../include/lo6rs/resources/master.hpp#L97)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a0d53224ea3190c966c61b6f4be166ffb"></a>
 
@@ -89,7 +109,7 @@ Source: [`include/lo6rs/resources/master.hpp:91`](../../include/lo6rs/resources/
 const void * lo6rs::resources::CMasterResourceList< Lists >::itemAddress(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:95`](../../include/lo6rs/resources/master.hpp#L95)
+Source: [`include/lo6rs/resources/master.hpp:101`](../../include/lo6rs/resources/master.hpp#L101)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1aba257e9125504e8400d24d28e79cbbe4"></a>
 
@@ -99,7 +119,7 @@ Source: [`include/lo6rs/resources/master.hpp:95`](../../include/lo6rs/resources/
 const CType & lo6rs::resources::CMasterResourceList< Lists >::elementType() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:99`](../../include/lo6rs/resources/master.hpp#L99)
+Source: [`include/lo6rs/resources/master.hpp:105`](../../include/lo6rs/resources/master.hpp#L105)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1ac8b3ccd70eb635e3b96aa66cf7492dba"></a>
 
@@ -109,7 +129,7 @@ Source: [`include/lo6rs/resources/master.hpp:99`](../../include/lo6rs/resources/
 std::int32_t lo6rs::resources::CMasterResourceList< Lists >::findId(std::string_view n, bool human_bool=false) const override
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:102`](../../include/lo6rs/resources/master.hpp#L102)
+Source: [`include/lo6rs/resources/master.hpp:108`](../../include/lo6rs/resources/master.hpp#L108)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1ac307fcac2d31b6592fcd4c7ae393a48b"></a>
 
@@ -119,7 +139,7 @@ Source: [`include/lo6rs/resources/master.hpp:102`](../../include/lo6rs/resources
 const auto & lo6rs::resources::CMasterResourceList< Lists >::order() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:110`](../../include/lo6rs/resources/master.hpp#L110)
+Source: [`include/lo6rs/resources/master.hpp:116`](../../include/lo6rs/resources/master.hpp#L116)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a4f4a35dbc432f842853dca3da76f64d4"></a>
 
@@ -129,7 +149,7 @@ Source: [`include/lo6rs/resources/master.hpp:110`](../../include/lo6rs/resources
 auto lo6rs::resources::CMasterResourceList< Lists >::begin() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:113`](../../include/lo6rs/resources/master.hpp#L113)
+Source: [`include/lo6rs/resources/master.hpp:119`](../../include/lo6rs/resources/master.hpp#L119)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1af8d79618cbf03a0bf99dda41917a18cb"></a>
 
@@ -139,7 +159,7 @@ Source: [`include/lo6rs/resources/master.hpp:113`](../../include/lo6rs/resources
 auto lo6rs::resources::CMasterResourceList< Lists >::end() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:116`](../../include/lo6rs/resources/master.hpp#L116)
+Source: [`include/lo6rs/resources/master.hpp:122`](../../include/lo6rs/resources/master.hpp#L122)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a39353f27f0c6e2b60bd68972777af9b0"></a>
 
@@ -149,7 +169,7 @@ Source: [`include/lo6rs/resources/master.hpp:116`](../../include/lo6rs/resources
 auto lo6rs::resources::CMasterResourceList< Lists >::rbegin() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:119`](../../include/lo6rs/resources/master.hpp#L119)
+Source: [`include/lo6rs/resources/master.hpp:125`](../../include/lo6rs/resources/master.hpp#L125)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1aea1f01a11ac0438dcbaa2bfdde512373"></a>
 
@@ -159,7 +179,7 @@ Source: [`include/lo6rs/resources/master.hpp:119`](../../include/lo6rs/resources
 auto lo6rs::resources::CMasterResourceList< Lists >::rend() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:122`](../../include/lo6rs/resources/master.hpp#L122)
+Source: [`include/lo6rs/resources/master.hpp:128`](../../include/lo6rs/resources/master.hpp#L128)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a9b2333ebca96d78b87eea187e8fc7373"></a>
 
@@ -169,7 +189,7 @@ Source: [`include/lo6rs/resources/master.hpp:122`](../../include/lo6rs/resources
 void lo6rs::resources::CMasterResourceList< Lists >::preloadAll()
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:125`](../../include/lo6rs/resources/master.hpp#L125)
+Source: [`include/lo6rs/resources/master.hpp:131`](../../include/lo6rs/resources/master.hpp#L131)
 
 <a name="classlo6rs_1_1resources_1_1_c_master_resource_list_1a939c1a5e4eec6d35c7e5ddb34330aead"></a>
 
@@ -179,4 +199,4 @@ Source: [`include/lo6rs/resources/master.hpp:125`](../../include/lo6rs/resources
 std::size_t lo6rs::resources::CMasterResourceList< Lists >::purge()
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:130`](../../include/lo6rs/resources/master.hpp#L130)
+Source: [`include/lo6rs/resources/master.hpp:136`](../../include/lo6rs/resources/master.hpp#L136)

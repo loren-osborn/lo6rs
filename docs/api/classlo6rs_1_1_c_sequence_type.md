@@ -131,6 +131,16 @@ void * lo6rs::CSequenceType< T, A, Semantic >::capElementAddress(void *ptr, std:
 
 Source: [`include/lo6rs/reflection/sequence.hpp:71`](../../include/lo6rs/reflection/sequence.hpp#L71)
 
+<a name="classlo6rs_1_1_c_sequence_type_1a8c03f21403428cca3a393f9f170e35b3"></a>
+
+### requireReadReplacement
+
+```cpp
+void lo6rs::CSequenceType< T, A, Semantic >::requireReadReplacement(const void *ptr) const override
+```
+
+Source: [`include/lo6rs/reflection/sequence.hpp:74`](../../include/lo6rs/reflection/sequence.hpp#L74)
+
 <a name="classlo6rs_1_1_c_sequence_type_1abe562550a5276e2d4e0e3bb413a5e0b9"></a>
 
 ### validate
@@ -139,7 +149,7 @@ Source: [`include/lo6rs/reflection/sequence.hpp:71`](../../include/lo6rs/reflect
 void lo6rs::CSequenceType< T, A, Semantic >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/sequence.hpp:74`](../../include/lo6rs/reflection/sequence.hpp#L74)
+Source: [`include/lo6rs/reflection/sequence.hpp:78`](../../include/lo6rs/reflection/sequence.hpp#L78)
 
 <a name="classlo6rs_1_1_c_sequence_type_1a79c280429e353e4bdfcb111e3ecb0b6b"></a>
 
@@ -149,7 +159,7 @@ Source: [`include/lo6rs/reflection/sequence.hpp:74`](../../include/lo6rs/reflect
 void lo6rs::CSequenceType< T, A, Semantic >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/sequence.hpp:78`](../../include/lo6rs/reflection/sequence.hpp#L78)
+Source: [`include/lo6rs/reflection/sequence.hpp:82`](../../include/lo6rs/reflection/sequence.hpp#L82)
 
 <a name="classlo6rs_1_1_c_sequence_type_1a34d6b1e991044642c2f9e9cb183acaee"></a>
 
@@ -159,4 +169,4 @@ Source: [`include/lo6rs/reflection/sequence.hpp:78`](../../include/lo6rs/reflect
 void lo6rs::CSequenceType< T, A, Semantic >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/sequence.hpp:94`](../../include/lo6rs/reflection/sequence.hpp#L94)
+Source: [`include/lo6rs/reflection/sequence.hpp:98`](../../include/lo6rs/reflection/sequence.hpp#L98)

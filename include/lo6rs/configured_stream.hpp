@@ -50,12 +50,14 @@ class CCompiledDocumentFormat {
     // Document-only operations must reject before touching the transport.
     template <class Action> decltype(auto) withDocument(Action&& action) const {
         using Result = std::invoke_result_t<Action, const CCompiledStreamFormat&>;
-        return std::visit([&](const auto& plan) -> Result {
-            if constexpr (std::same_as<std::remove_cvref_t<decltype(plan)>, RecordPlan>)
-                throw CError("direct record plan does not support document operation");
-            else
-                return std::invoke(action, plan);
-        }, m_plan);
+        return std::visit(
+            [&](const auto& plan) -> Result {
+                if constexpr (std::same_as<std::remove_cvref_t<decltype(plan)>, RecordPlan>)
+                    throw CError("direct record plan does not support document operation");
+                else
+                    return std::invoke(action, plan);
+            },
+            m_plan);
     }
     void requireDocument() const {
         if (directOnly())
@@ -85,7 +87,9 @@ public:
         const auto* binary_ptr = std::get_if<CCompiledBinaryFormat>(&m_plan);
         return binary_ptr && binary_ptr->dictionaryInlineBodies();
     }
-    bool directOnly() const noexcept { return std::holds_alternative<RecordPlan>(m_plan); }
+    bool directOnly() const noexcept {
+        return std::holds_alternative<RecordPlan>(m_plan);
+    }
     /// Return a structural body snapshot; ordinary document plans are not bodies.
     std::shared_ptr<const CReflectedRecordLayout> inlineLayout() const {
         if (const auto* record_ptr = std::get_if<RecordPlan>(&m_plan))
@@ -94,7 +98,8 @@ public:
     }
     /// Direct structural plans do not yet have portable document configurations.
     CDocumentConfiguration configuration() const {
-        return withDocument([](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; });
+        return withDocument(
+            [](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; });
     }
     /// Query the selected body mechanism, not the requested mode ID. Child
     /// bodies and existing provenance checks remain authoritative at execution.
@@ -126,7 +131,8 @@ public:
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSection(std::istream& in, std::size_t size, const CContext& c = {},
                     const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return withDocument([&](const auto& p) { return p.readTreeSection(in, size, c, expected); });
+        return withDocument(
+            [&](const auto& p) { return p.readTreeSection(in, size, c, expected); });
     }
     void readObject(std::istream& in, std::size_t size, CObject& object,
                     const CContext& c = {}) const {
@@ -171,7 +177,8 @@ public:
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& c = {},
                           const CClassInfo& expected = CObject::staticClassInfo()) const {
-        return withDocument([&](const auto& p) { return p.readTreeSectionStrict(in, size, c, expected); });
+        return withDocument(
+            [&](const auto& p) { return p.readTreeSectionStrict(in, size, c, expected); });
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>

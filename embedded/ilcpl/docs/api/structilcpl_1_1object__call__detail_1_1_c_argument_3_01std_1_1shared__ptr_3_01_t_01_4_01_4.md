@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:272`](../../include/ilcpl/native_function.hpp#L272)
+Source: [`include/ilcpl/native_call.hpp:247`](../../include/ilcpl/native_call.hpp#L247)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >
 using ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >::Storage = std::shared_ptr<T>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:273`](../../include/ilcpl/native_function.hpp#L273)
+Source: [`include/ilcpl/native_call.hpp:248`](../../include/ilcpl/native_call.hpp#L248)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_1a3b8f143470392929a7949cd07284cfa3"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/ilcpl/native_function.hpp:273`](../../include/ilcpl/native_fun
 using ilcpl::object_call_detail::CArgument< T >::U =
 ```
 
-Source: [`include/ilcpl/native_function.hpp:207`](../../include/ilcpl/native_function.hpp#L207)
+Source: [`include/ilcpl/native_call.hpp:182`](../../include/ilcpl/native_call.hpp#L182)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_1a80a8ccb70bf3b11ee9e6949a30037ff5"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/ilcpl/native_function.hpp:207`](../../include/ilcpl/native_fun
 using ilcpl::object_call_detail::CArgument< T >::Target =
 ```
 
-Source: [`include/ilcpl/native_function.hpp:211`](../../include/ilcpl/native_function.hpp#L211)
+Source: [`include/ilcpl/native_call.hpp:186`](../../include/ilcpl/native_call.hpp#L186)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4_1a7d0b57f37c1cd19726c2ce9cb28954a4"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/ilcpl/native_function.hpp:211`](../../include/ilcpl/native_fun
 CConversionResult<Storage> ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >::m_converted
 ```
 
-Source: [`include/ilcpl/native_function.hpp:276`](../../include/ilcpl/native_function.hpp#L276)
+Source: [`include/ilcpl/native_call.hpp:251`](../../include/ilcpl/native_call.hpp#L251)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4_1a4ab0d552ad8c6c46ee91f269ba55254e"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/ilcpl/native_function.hpp:276`](../../include/ilcpl/native_fun
 CObjectHandle ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >::m_retained
 ```
 
-Source: [`include/ilcpl/native_function.hpp:277`](../../include/ilcpl/native_function.hpp#L277)
+Source: [`include/ilcpl/native_call.hpp:252`](../../include/ilcpl/native_call.hpp#L252)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4_1af8afd5d8f959079ebfca35c1a1dc6f1a"></a>
 
@@ -74,7 +74,7 @@ Source: [`include/ilcpl/native_function.hpp:277`](../../include/ilcpl/native_fun
 static CArgument ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >::prepare(const BoundaryValue &value, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:279`](../../include/ilcpl/native_function.hpp#L279)
+Source: [`include/ilcpl/native_call.hpp:254`](../../include/ilcpl/native_call.hpp#L254)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4_1ae15d0d5d9e3e525c644840a41725ed79"></a>
 
@@ -84,7 +84,7 @@ Source: [`include/ilcpl/native_function.hpp:279`](../../include/ilcpl/native_fun
 static CArgumentMatch ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >::assess(const BoundaryValue &value, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:297`](../../include/ilcpl/native_function.hpp#L297)
+Source: [`include/ilcpl/native_call.hpp:272`](../../include/ilcpl/native_call.hpp#L272)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4_1a4e3faa3f3c2dc89b48e488609caa80e8"></a>
 
@@ -94,7 +94,7 @@ Source: [`include/ilcpl/native_function.hpp:297`](../../include/ilcpl/native_fun
 Storage ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >::get()
 ```
 
-Source: [`include/ilcpl/native_function.hpp:307`](../../include/ilcpl/native_function.hpp#L307)
+Source: [`include/ilcpl/native_call.hpp:282`](../../include/ilcpl/native_call.hpp#L282)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_1a49dd08954252a44c386fa6d214e733d4"></a>
 
@@ -104,7 +104,7 @@ Source: [`include/ilcpl/native_function.hpp:307`](../../include/ilcpl/native_fun
 bool ilcpl::object_call_detail::CArgument< T >::DIRECT
 ```
 
-Source: [`include/ilcpl/native_function.hpp:208`](../../include/ilcpl/native_function.hpp#L208)
+Source: [`include/ilcpl/native_call.hpp:183`](../../include/ilcpl/native_call.hpp#L183)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_1ab06cee00b2e88c286991e9eb5a39d025"></a>
 
@@ -114,7 +114,7 @@ Source: [`include/ilcpl/native_function.hpp:208`](../../include/ilcpl/native_fun
 bool ilcpl::object_call_detail::CArgument< T >::POINTER
 ```
 
-Source: [`include/ilcpl/native_function.hpp:209`](../../include/ilcpl/native_function.hpp#L209)
+Source: [`include/ilcpl/native_call.hpp:184`](../../include/ilcpl/native_call.hpp#L184)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_argument_1ad246ec79eeca8700e6d971f032059483"></a>
 
@@ -124,4 +124,4 @@ Source: [`include/ilcpl/native_function.hpp:209`](../../include/ilcpl/native_fun
 bool ilcpl::object_call_detail::CArgument< T >::REFERENCE
 ```
 
-Source: [`include/ilcpl/native_function.hpp:210`](../../include/ilcpl/native_function.hpp#L210)
+Source: [`include/ilcpl/native_call.hpp:185`](../../include/ilcpl/native_call.hpp#L185)

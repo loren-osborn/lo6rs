@@ -9,7 +9,11 @@ void check(bool condition) {
         throw std::runtime_error("reflected polygon check failed");
 }
 template <class Action> void reject(Action action) {
-    try { action(); } catch (const std::exception&) { return; }
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("invalid polygon representation accepted");
 }
 using Point = CPoint<std::int32_t>;
@@ -25,8 +29,9 @@ void defaults() {
     check(property.type().elementType()->referencedClass() == &Point::staticClassInfo());
     check(&CPolygon<double>::staticClassInfo() != &Polygon::staticClassInfo());
     for (auto mode : {Mode::TEXT, Mode::BINARY, Mode::WIRE}) {
-        const auto& format_ref = mode == Mode::TEXT ? format<CText>() :
-            mode == Mode::BINARY ? format<CBinary>() : format<CWire>();
+        const auto& format_ref = mode == Mode::TEXT     ? format<CText>()
+                                 : mode == Mode::BINARY ? format<CBinary>()
+                                                        : format<CWire>();
         std::ostringstream old;
         legacy_ptr->write(old, &legacy, format_ref, {});
         const auto bytes = source.serialize(mode);
@@ -49,7 +54,8 @@ void defaults() {
     CSerializationRegistry registry;
     const auto original_ptr = registry.select(source, Mode::WIRE);
     CReflectedRecordLayout point(Point::staticClassInfo());
-    const auto coordinate = record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    const auto coordinate =
+        record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     point.value("m_y", coordinate).value("m_x", coordinate);
     registry.registerClassMode(Mode::WIRE, point);
     const std::string alternate("\x02\x00\x04\xff\xfd\xff\xfe\x00\x01", 9);
@@ -87,8 +93,13 @@ void metadata() {
     Polygon restored;
     std::istringstream full_in(full);
     restored.deserialize(full_in, full.size(), Mode::WIRE, registry);
-    check(restored == source && restored.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() == "Corner");
+    check(restored == source &&
+          restored.m_vertices.at(0).dynamicProperty("Label").m_value.get<std::string>() ==
+              "Corner");
     check(restored.dynamicProperty("Description").m_value.get<std::string>() == "Boundary");
 }
 } // namespace
-int main() { defaults(); metadata(); }
+int main() {
+    defaults();
+    metadata();
+}

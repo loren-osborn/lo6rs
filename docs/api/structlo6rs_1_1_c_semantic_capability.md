@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:66`](../../include/lo6rs/reflection/type_capabilities.hpp#L66)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:67`](../../include/lo6rs/reflection/type_capabilities.hpp#L67)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:66`](../../include/lo6r
 SemanticKind(*) lo6rs::CSemanticCapability::m_pSemanticKind(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:67`](../../include/lo6rs/reflection/type_capabilities.hpp#L67)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:68`](../../include/lo6rs/reflection/type_capabilities.hpp#L68)

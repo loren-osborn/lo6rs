@@ -191,7 +191,7 @@ void resource_view() {
 }
 void named() {
     CList<int, CTag> named({"local", "Local"}, integer_type<int>(0, 10), true,
-                         ListRegistration::CONTEXT_LOCAL);
+                           ListRegistration::CONTEXT_LOCAL);
     CVirtualList& view = named;
     check(view.indexSemantics() == ListIndexSemantics::STABLE_SLOTS);
     auto first = named.insert({"a", "A"}, 1);

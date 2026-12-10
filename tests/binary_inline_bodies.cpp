@@ -43,8 +43,9 @@ LO6RS_END_CLASS()
 struct CConditional : CObject {
     int m_value{};
     LO6RS_DECLARE_CLASS(CConditional, CObject);
-    CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const CSerializationRegistry&, CSerializationRegistry::Plan plan_ptr) const override {
+    CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const CSerializationRegistry&,
+                        CSerializationRegistry::Plan plan_ptr) const override {
         if (mode == Mode::BINARY && m_value != 0) {
             CReflectedRecordLayout layout(staticClassInfo());
             layout.value("m_value", record_scalar<int, CBinary>());
@@ -88,16 +89,21 @@ void record_descriptions() {
               fields[0].m_children.at(0).m_settings.at(0) == "little-endian",
           "record evidence does not describe physical fields");
     CReflectedRecordLayout swapped(Point::staticClassInfo());
-    swapped.sequenceFields<CBinary>().value("m_y", record_scalar<std::int32_t, CBinary>())
+    swapped.sequenceFields<CBinary>()
+        .value("m_y", record_scalar<std::int32_t, CBinary>())
         .value("m_x", record_scalar<std::int32_t, CBinary>());
     check(swapped.binaryDescription() != native, "record order not described");
     CReflectedRecordLayout unknown(Point::staticClassInfo());
     unknown.value("m_x", record_integer<std::int32_t>(little_endian_integer()))
         .value("m_y", record_scalar<std::int32_t, CBinary>());
     check(!unknown.binaryDescription(), "unknown codec advertised as described");
-    check(registry.selectInlineLayout(CLine<std::int32_t>{}, Mode::BINARY)->binaryDescription().has_value(),
+    check(registry.selectInlineLayout(CLine<std::int32_t>{}, Mode::BINARY)
+              ->binaryDescription()
+              .has_value(),
           "nested record evidence missing");
-    check(registry.selectInlineLayout(CPolygon<std::int32_t>{}, Mode::BINARY)->binaryDescription().has_value(),
+    check(registry.selectInlineLayout(CPolygon<std::int32_t>{}, Mode::BINARY)
+              ->binaryDescription()
+              .has_value(),
           "counted nested list evidence missing");
 }
 template <class F> void direct(unsigned int mode, bool custom_bool = false) {
@@ -119,7 +125,8 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     source.m_tail = 17;
     const auto original = plan_ptr->encodeObject(source);
     const auto bytes = plan_ptr->encodeObject(source, options);
-    const auto body = registry.selectInlineLayout(source.m_point, mode)->encodeObject(source.m_point);
+    const auto body =
+        registry.selectInlineLayout(source.m_point, mode)->encodeObject(source.m_point);
     std::ostringstream prefix;
     F::sequenceBeginWrite(prefix, body.size());
     check(bytes.starts_with(prefix.str() + body) && bytes != original,
@@ -179,7 +186,8 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     rejects([&] { (void)plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)); });
     registry.removeClassMode(mode, Point::staticClassInfo());
     CReflectedRecordLayout text(Point::staticClassInfo());
-    text.sequenceFields<CText>().value("m_x", record_scalar<std::int32_t, CText>())
+    text.sequenceFields<CText>()
+        .value("m_x", record_scalar<std::int32_t, CText>())
         .value("m_y", record_scalar<std::int32_t, CText>());
     registry.registerClassMode(mode, text);
     rejects([&] { (void)plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)); });
@@ -235,13 +243,13 @@ void dictionary() {
     unchanged();
     std::istringstream inspection(bytes);
     const auto info = default_binary_format().inspect(inspection);
-    const auto found = std::find_if(info.m_classes.begin(), info.m_classes.end(), [](const auto& cls) {
-        return cls.m_name == "CEnvelope";
-    });
+    const auto found = std::find_if(info.m_classes.begin(), info.m_classes.end(),
+                                    [](const auto& cls) { return cls.m_name == "CEnvelope"; });
     check(found != info.m_classes.end(), "root class evidence missing");
     const auto& point = found->m_properties.at(0).m_type;
     check(point.m_tag == "bounded-record" && point.m_settings.at(1) == "uint32-le-byte-count" &&
-              point.m_children.at(0) == *registry.selectInlineLayout(source.m_point, Mode::BINARY)->binaryDescription(),
+              point.m_children.at(0) ==
+                  *registry.selectInlineLayout(source.m_point, Mode::BINARY)->binaryDescription(),
           "dictionary does not describe actual selected body");
     check(found->m_properties.at(1).m_type.m_children.at(0) == point &&
               found->m_properties.at(2).m_type.m_children.at(0) == point,
@@ -297,7 +305,8 @@ void dictionary() {
     }
     // Exact schema reconciliation must reject same-class, different physical order.
     CReflectedRecordLayout swapped(Point::staticClassInfo());
-    swapped.sequenceFields<CBinary>().value("m_y", record_scalar<std::int32_t, CBinary>())
+    swapped.sequenceFields<CBinary>()
+        .value("m_y", record_scalar<std::int32_t, CBinary>())
         .value("m_x", record_scalar<std::int32_t, CBinary>());
     registry.registerClassMode(Mode::BINARY, swapped);
     rejects([&] { read(bytes, registry.binaryInlineContext(Mode::BINARY)); });
@@ -320,8 +329,10 @@ void dictionary_compounds_and_policy() {
     CCompoundEnvelope target;
     std::istringstream input(bytes);
     plan_ptr->readObject(input, bytes.size(), target, options);
-    check(target.m_polygon == source.m_polygon && target.m_rectangle.m_first == source.m_rectangle.m_first &&
-          target.m_rectangle.m_second == source.m_rectangle.m_second && target.m_color == source.m_color,
+    check(target.m_polygon == source.m_polygon &&
+              target.m_rectangle.m_first == source.m_rectangle.m_first &&
+              target.m_rectangle.m_second == source.m_rectangle.m_second &&
+              target.m_color == source.m_color,
           "compound dictionary selection failed");
     CConditionalEnvelope conditional;
     auto original = plan_ptr->encodeObject(conditional, options);
@@ -349,7 +360,9 @@ void dictionary_compounds_and_policy() {
     undescribed.value("m_value", record_integer<int>(little_endian_integer()));
     registry.replaceClassMode(Mode::BINARY, undescribed);
     conditional.m_values.clear();
-    rejects([&] { (void)plan_ptr->encodeObject(conditional, registry.binaryInlineContext(Mode::BINARY)); });
+    rejects([&] {
+        (void)plan_ptr->encodeObject(conditional, registry.binaryInlineContext(Mode::BINARY));
+    });
 }
 struct CTraversalEnvelope : CObject {
     std::shared_ptr<CObject> m_pBefore;
@@ -380,7 +393,8 @@ void traversal(unsigned int mode, bool packed_bool) {
     source.m_pBefore = memory::make_shared<Point>(55, 66);
     auto verify = [&](const CTraversalEnvelope& target) {
         check(target.m_line == source.m_line && target.m_points == source.m_points &&
-                  target.m_label == source.m_label, "traversal embedded round trip failed");
+                  target.m_label == source.m_label,
+              "traversal embedded round trip failed");
         check(target.m_pBefore && dynamic_cast<const Point&>(*target.m_pBefore) == Point(55, 66),
               "traversal factory child failed");
     };
@@ -470,8 +484,12 @@ struct CTraversalCycle : CObject {
     std::shared_ptr<CTraversalCycle> m_pNext;
     std::shared_ptr<CTraversalCycle> m_pExtra;
     Point m_point;
-    CTraversalCycle() { ++sm_living; }
-    ~CTraversalCycle() override { --sm_living; }
+    CTraversalCycle() {
+        ++sm_living;
+    }
+    ~CTraversalCycle() override {
+        --sm_living;
+    }
     LO6RS_DECLARE_CLASS(CTraversalCycle, CObject);
 };
 LO6RS_BEGIN_CLASS(CTraversalCycle, "Traversal Cycle")
@@ -507,10 +525,12 @@ template <class F> void traversal_rollback(unsigned int mode, bool packed_bool) 
         auto graph = plan_ptr->readGraph(input, options);
         auto& root = dynamic_cast<CTraversalCycle&>(graph.root());
         check(graph.size() == 3 && root.m_pNext->m_pNext.get() == &root &&
-                  root.m_pExtra->m_point == marker, "selected cycle reconstruction failed");
+                  root.m_pExtra->m_point == marker,
+              "selected cycle reconstruction failed");
         const auto owner_ptr = graph.sharedRoot();
         check(!owner_ptr.owner_before(root.m_pNext->m_pNext) &&
-                  !root.m_pNext->m_pNext.owner_before(owner_ptr), "cycle owner changed");
+                  !root.m_pNext->m_pNext.owner_before(owner_ptr),
+              "cycle owner changed");
         root.m_pNext->m_pNext.reset();
     }
     check(CTraversalCycle::sm_living == 0, "successful cycle leaked");

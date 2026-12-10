@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:106`](../../include/lo6rs/physical_profiles.hpp#L106)
+Source: [`include/lo6rs/physical/declarations.hpp:100`](../../include/lo6rs/physical/declarations.hpp#L100)
 
 Checked 32-bit index/count encoding with independently selected byte order.
 
@@ -24,7 +24,7 @@ Checked 32-bit index/count encoding with independently selected byte order.
 StreamByteOrder lo6rs::serialization::CPhysicalFixedIndexDefinition::m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:107`](../../include/lo6rs/physical_profiles.hpp#L107)
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition_1ae8621632764502556e458434123c14bc"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:107`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalFixedIndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFixedIndexDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:108`](../../include/lo6rs/physical_profiles.hpp#L108)
+Source: [`include/lo6rs/physical/declarations.hpp:102`](../../include/lo6rs/physical/declarations.hpp#L102)

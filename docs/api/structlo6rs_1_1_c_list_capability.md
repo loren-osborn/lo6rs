@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:115`](../../include/lo6rs/reflection/type_capabilities.hpp#L115)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:116`](../../include/lo6rs/reflection/type_capabilities.hpp#L116)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:115`](../../include/lo6
 const CListBase *(*) lo6rs::CListCapability::m_pTargetList(const CType &)(const CType &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:116`](../../include/lo6rs/reflection/type_capabilities.hpp#L116)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:117`](../../include/lo6rs/reflection/type_capabilities.hpp#L117)
 
 <a name="structlo6rs_1_1_c_list_capability_1ad3a73972c22ea9c9c0da4dd1c60976a8"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:116`](../../include/lo6
 const CListBase *(*) lo6rs::CListCapability::m_pTargetListFor(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:117`](../../include/lo6rs/reflection/type_capabilities.hpp#L117)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:118`](../../include/lo6rs/reflection/type_capabilities.hpp#L118)
 
 <a name="structlo6rs_1_1_c_list_capability_1a212372eadf23ecfcbe52837885569849"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:117`](../../include/lo6
 const CListBase *(*) lo6rs::CListCapability::m_pContextTargetList(const CType &, const serialization::CContext &)(const CType &, const serialization::CContext &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:118`](../../include/lo6rs/reflection/type_capabilities.hpp#L118)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:119`](../../include/lo6rs/reflection/type_capabilities.hpp#L119)
 
 <a name="structlo6rs_1_1_c_list_capability_1a8ee0ef030f2eef2e71265e145ec87bbf"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:118`](../../include/lo6
 memory::any(*) lo6rs::CListCapability::m_pListValueLike(const CType &, std::int32_t, const memory::any &)(const CType &, std::int32_t, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:120`](../../include/lo6rs/reflection/type_capabilities.hpp#L120)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:121`](../../include/lo6rs/reflection/type_capabilities.hpp#L121)
 
 <a name="structlo6rs_1_1_c_list_capability_1a06098923fff2f9e19645fdf5a84edef0"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:120`](../../include/lo6
 std::int32_t(*) lo6rs::CListCapability::m_pListIndex(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:121`](../../include/lo6rs/reflection/type_capabilities.hpp#L121)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:122`](../../include/lo6rs/reflection/type_capabilities.hpp#L122)
 
 <a name="structlo6rs_1_1_c_list_capability_1a8a5775374be856b3e39a65ec17a0d7ca"></a>
 
@@ -69,4 +69,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:121`](../../include/lo6
 memory::any(*) lo6rs::CListCapability::m_pListValue(const CType &, std::int32_t)(const CType &, std::int32_t) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:122`](../../include/lo6rs/reflection/type_capabilities.hpp#L122)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:123`](../../include/lo6rs/reflection/type_capabilities.hpp#L123)

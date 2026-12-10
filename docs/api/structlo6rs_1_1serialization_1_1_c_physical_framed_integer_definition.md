@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:101`](../../include/lo6rs/physical_profiles.hpp#L101)
+Source: [`include/lo6rs/physical/declarations.hpp:95`](../../include/lo6rs/physical/declarations.hpp#L95)
 
 Integer encoding wrapped in a named field component.
 
@@ -24,7 +24,7 @@ Integer encoding wrapped in a named field component.
 std::string lo6rs::serialization::CPhysicalFramedIntegerDefinition::m_integer
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:102`](../../include/lo6rs/physical_profiles.hpp#L102)
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a5a3cf328d15d13acb371e49b51ac16f5"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:102`](../../include/lo6rs/physical
 std::string lo6rs::serialization::CPhysicalFramedIntegerDefinition::m_frame
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:102`](../../include/lo6rs/physical_profiles.hpp#L102)
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a2f6ad8e6f824a6110e28ca97a1f3d97f"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:102`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalFramedIntegerDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedIntegerDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:103`](../../include/lo6rs/physical_profiles.hpp#L103)
+Source: [`include/lo6rs/physical/declarations.hpp:97`](../../include/lo6rs/physical/declarations.hpp#L97)

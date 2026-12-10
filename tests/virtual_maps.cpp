@@ -8,15 +8,18 @@ struct CMapHolder : CObject {
     LO6RS_DECLARE_CLASS(CMapHolder, CObject);
 };
 LO6RS_BEGIN_CLASS(CMapHolder, "Map holder")
-LO6RS_PROPERTY(m_scores, "Scores", map_value_type(integer_type<int>(1, 9), integer_type<int>(0, 10)));
+LO6RS_PROPERTY(m_scores, "Scores",
+               map_value_type(integer_type<int>(1, 9), integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 struct CMapGraphHolder : CObject {
-    CMap<int, std::shared_ptr<CColor>> m_references{integer_type<int>(), shared_object_type<CColor>()};
+    CMap<int, std::shared_ptr<CColor>> m_references{integer_type<int>(),
+                                                    shared_object_type<CColor>()};
     CMap<int, CColor> m_embedded{integer_type<int>(), object_type<CColor>()};
     LO6RS_DECLARE_CLASS(CMapGraphHolder, CObject);
 };
 LO6RS_BEGIN_CLASS(CMapGraphHolder, "Map graph holder")
-LO6RS_PROPERTY(m_references, "References", map_value_type(integer_type<int>(), shared_object_type<CColor>()));
+LO6RS_PROPERTY(m_references, "References",
+               map_value_type(integer_type<int>(), shared_object_type<CColor>()));
 LO6RS_PROPERTY(m_embedded, "Embedded", map_value_type(integer_type<int>(), object_type<CColor>()));
 LO6RS_END_CLASS()
 namespace {
@@ -70,13 +73,17 @@ void reflected_map() {
     auto key_ptr = integer_type<int>(1, 9);
     auto mapped_ptr = integer_type<int>(0, 10);
     auto descriptor_ptr = map_value_type(key_ptr, mapped_ptr);
-    auto native_ptr = map_type<int, int, std::less<int>, CMap<int, int>::NativeStorage::allocator_type>(key_ptr, mapped_ptr);
+    auto native_ptr =
+        map_type<int, int, std::less<int>, CMap<int, int>::NativeStorage::allocator_type>(
+            key_ptr, mapped_ptr);
     CMapHolder source;
     source.m_scores.set(2, 8);
     check(descriptor_ptr->kind() == TypeKind::ASSOCIATIVE && descriptor_ptr->orderedKeys());
-    check(descriptor_ptr->keyType()->equals(*key_ptr) && descriptor_ptr->mappedType()->equals(*mapped_ptr));
+    check(descriptor_ptr->keyType()->equals(*key_ptr) &&
+          descriptor_ptr->mappedType()->equals(*mapped_ptr));
     auto entries = descriptor_ptr->entries(source.m_scores);
-    check(memory::any_cast<CMap<int, int>>(descriptor_ptr->composeEntries(entries)).values() == source.m_scores.values());
+    check(memory::any_cast<CMap<int, int>>(descriptor_ptr->composeEntries(entries)).values() ==
+          source.m_scores.values());
     entries.push_back(entries.front());
     reject([&] { (void)descriptor_ptr->composeEntries(entries); });
     for (auto format_ptr : formats()) {
@@ -84,7 +91,8 @@ void reflected_map() {
         descriptor_ptr->write(bytes, &source.m_scores, *format_ptr, {});
         native_ptr->write(native, &source.m_scores.values(), *format_ptr, {});
         check(bytes.str() == native.str());
-        auto decoded = memory::any_cast<CMap<int, int>>(descriptor_ptr->readDefault(bytes, *format_ptr, {}));
+        auto decoded =
+            memory::any_cast<CMap<int, int>>(descriptor_ptr->readDefault(bytes, *format_ptr, {}));
         check(decoded.values() == source.m_scores.values());
         auto original = decoded.values();
         for (std::size_t i = 0; i < native.str().size(); ++i) {
@@ -128,8 +136,10 @@ void reflected_map() {
     auto token = script.bind(source);
     script.set(token, "m_scores", scripting::Array{scripting::CValue{scripting::Array{2.0, 6.0}}});
     check(source.m_scores.size() == 1 && source.m_scores.at(2) == 6);
-    reject([&] { script.set(token, "m_scores", scripting::Array{
-        scripting::Array{2.0, 3.0}, scripting::Array{2.0, 4.0}}); });
+    reject([&] {
+        script.set(token, "m_scores",
+                   scripting::Array{scripting::Array{2.0, 3.0}, scripting::Array{2.0, 4.0}});
+    });
     check(source.m_scores.size() == 1 && source.m_scores.at(2) == 6);
 }
 void graph_and_metadata() {
@@ -150,9 +160,11 @@ void graph_and_metadata() {
         const auto& target = dynamic_cast<const CMapGraphHolder&>(graph.root());
         check(target.m_references.at(1) == target.m_references.at(2));
         check(*target.m_references.at(1) == *shared_ptr);
-        check(target.m_references.at(1)->dynamicProperty("Label").m_value.get<std::string>() == "shared");
+        check(target.m_references.at(1)->dynamicProperty("Label").m_value.get<std::string>() ==
+              "shared");
         check(target.m_embedded.at(7) == color);
-        check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() == "embedded");
+        check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() ==
+              "embedded");
         std::ostringstream tree;
         reject([&] { write_tree(tree, source, *format_ptr); });
     }
@@ -164,8 +176,13 @@ void graph_and_metadata() {
         auto graph = registry.lookup(mode)->readGraph(bytes);
         const auto& target = dynamic_cast<const CMapGraphHolder&>(graph.root());
         check(target.m_references.at(1) == target.m_references.at(2));
-        check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() == "embedded");
+        check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() ==
+              "embedded");
     }
 }
 } // namespace
-int main() { map_access(); reflected_map(); graph_and_metadata(); }
+int main() {
+    map_access();
+    reflected_map();
+    graph_and_metadata();
+}

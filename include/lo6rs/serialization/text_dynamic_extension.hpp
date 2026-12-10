@@ -56,7 +56,8 @@ class CTextDynamicExtension {
             if (!type.hasCapability<CResourceTraversalCapability>())
                 return;
             break;
-        default: break;
+        default:
+            break;
         }
         throw CError("selected Text body requires value-only dynamic properties");
     }
@@ -73,9 +74,11 @@ class CTextDynamicExtension {
     }
 
 public:
-    explicit CTextDynamicExtension(TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE)
+    explicit CTextDynamicExtension(
+        TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE)
         : m_syntax(syntax) {
-        if (syntax != TextDynamicValueSyntax::TAG_THEN_VALUE && syntax != TextDynamicValueSyntax::TYPE_CALL)
+        if (syntax != TextDynamicValueSyntax::TAG_THEN_VALUE &&
+            syntax != TextDynamicValueSyntax::TYPE_CALL)
             throw CError("unsupported dynamic value syntax");
     }
     static constexpr CObjectMetadataCoverage metadataCoverage() noexcept {
@@ -111,7 +114,8 @@ public:
                 detail::quoted_write(out, entry_ptr->m_tag);
                 detail::put(out, ' ');
             }
-            entry_ptr->m_value.type().write(out, entry_ptr->m_value.address(), format<CText>(), child);
+            entry_ptr->m_value.type().write(out, entry_ptr->m_value.address(), format<CText>(),
+                                            child);
             if (m_syntax == TextDynamicValueSyntax::TYPE_CALL)
                 detail::put(out, ')');
             CText::fieldEndWrite(out);
@@ -136,7 +140,8 @@ public:
             if (!keys.insert(memory::String(*key)).second)
                 throw CError("duplicate dynamic extension property name");
             const auto tag = m_syntax == TextDynamicValueSyntax::TYPE_CALL
-                ? detail::required_text_name(in, c.m_maxString) : detail::quoted_read(in, c.m_maxString);
+                                 ? detail::required_text_name(in, c.m_maxString)
+                                 : detail::quoted_read(in, c.m_maxString);
             const auto* type_ptr = schema_ptr->find(tag);
             if (!type_ptr)
                 throw CError("unregistered dynamic property type: " + tag);

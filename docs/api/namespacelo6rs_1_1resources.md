@@ -182,7 +182,7 @@ template <class... L>
 lo6rs::resources::CMasterResourceList(CName, L &...) -> CMasterResourceList< L... >
 ```
 
-Source: [`include/lo6rs/resources/master.hpp:137`](../../include/lo6rs/resources/master.hpp#L137)
+Source: [`include/lo6rs/resources/master.hpp:143`](../../include/lo6rs/resources/master.hpp#L143)
 
 <a name="namespacelo6rs_1_1resources_1a47802204381978c99b1a228a32f43573"></a>
 

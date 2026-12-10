@@ -26,8 +26,9 @@ private:
 
     void insertClassMode(unsigned int mode, const CClassInfo& cls, Plan plan_ptr) {
         auto owner_ptr = detail::retain_serialization_class(cls);
-        if (!m_classOverrides[mode].emplace(&cls, CClassOverride{std::move(owner_ptr),
-                                                               std::move(plan_ptr)}).second)
+        if (!m_classOverrides[mode]
+                 .emplace(&cls, CClassOverride{std::move(owner_ptr), std::move(plan_ptr)})
+                 .second)
             throw CError("duplicate class serialization override");
     }
     CClassOverride& requireClassMode(unsigned int mode, const CClassInfo& cls) {
@@ -121,8 +122,8 @@ public:
     /// Freeze a structural class body for an enclosing layout, using the same
     /// application-before-class precedence. Supply a prototype independent of
     /// unread field values. Whole-document selections are not inline bodies.
-    std::shared_ptr<const CReflectedRecordLayout> selectInlineLayout(
-        const CObject& prototype, unsigned int mode) const {
+    std::shared_ptr<const CReflectedRecordLayout> selectInlineLayout(const CObject& prototype,
+                                                                     unsigned int mode) const {
         auto layout_ptr = select(prototype, mode)->inlineLayout();
         if (&layout_ptr->targetClass() != &prototype.classInfo())
             throw CError("selected inline body class mismatch");
@@ -198,7 +199,8 @@ public:
         return false;
     }
     bool read(std::istream& in, CObject& object, const CContext& c,
-              const std::function<void()>& check_end, const std::function<void()>& finalize) const override {
+              const std::function<void()>& check_end,
+              const std::function<void()>& finalize) const override {
         if (const auto layout_ptr = select(object)) {
             layout_ptr->readTextPrefix(in, object, bodyOptions(c), check_end, finalize);
             return true;
@@ -226,8 +228,8 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
             throw CError("selected embedded body requires an exact non-Text record layout");
         return layout_ptr;
     }
-    static std::optional<CBinaryTypeLayout> describeLayout(
-        const std::shared_ptr<const CReflectedRecordLayout>& layout_ptr) {
+    static std::optional<CBinaryTypeLayout>
+    describeLayout(const std::shared_ptr<const CReflectedRecordLayout>& layout_ptr) {
         if (!layout_ptr)
             return {};
         auto description = layout_ptr->binaryDescription();
@@ -242,7 +244,8 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
             return;
         if (!c.m_pBinaryDocument)
             throw CError("dictionary embedded selection requires a document session");
-        if (describeLayout(layout_ptr) != c.m_pBinaryDocument->inlineClassDescription(object.classInfo(), c))
+        if (describeLayout(layout_ptr) !=
+            c.m_pBinaryDocument->inlineClassDescription(object.classInfo(), c))
             throw CError("embedded selection differs from the class schema prototype");
     }
     static CContext bodyOptions(const CContext& c) {
@@ -297,7 +300,8 @@ public:
             return describeLayout(override_ptr->inlineLayout());
         }
         if (!cls.constructible())
-            throw CError("dictionary embedded selection requires a class prototype or exact override");
+            throw CError(
+                "dictionary embedded selection requires a class prototype or exact override");
         return describeLayout(select(*cls.create()));
     }
     bool write(std::ostream& out, const CObject& object, const CContext& c) const override {
@@ -323,29 +327,32 @@ public:
         if (c.m_observeStructuralEmbedded)
             c.m_observeStructuralEmbedded(object, c);
         const auto size = m_pGrammar == &format<CBinary>() ? CBinary::sequenceBeginRead(in)
-                                                            : CWire::sequenceBeginRead(in);
+                                                           : CWire::sequenceBeginRead(in);
         layout_ptr->readObject(in, size, object, bodyOptions(c));
         return true;
     }
 };
 } // namespace detail
 inline CContext CSerializationRegistry::binaryInlineContext(unsigned int mode,
-                                                             const CContext& options) const {
+                                                            const CContext& options) const {
     const auto plan_ptr = lookup(mode);
     const auto* grammar_ptr = plan_ptr->binaryInlineGrammar();
     if (!grammar_ptr || options.m_pBinaryInlineBodies || options.hasRepresentationServices() ||
-        options.hasTraversalServices() || options.hasIdentityBindings() || options.m_observeStructuralEmbedded)
-        throw CError("binary inline selection requires a fresh eligible Binary or byte-oriented Wire context");
+        options.hasTraversalServices() || options.hasIdentityBindings() ||
+        options.m_observeStructuralEmbedded)
+        throw CError("binary inline selection requires a fresh eligible Binary or byte-oriented "
+                     "Wire context");
     auto c = options;
-    c.m_pBinaryInlineBodies =
-        std::make_shared<const detail::CRegisteredBinaryInlineBodies>(
-            *this, mode, *grammar_ptr, plan_ptr->dictionaryInlineBodies());
+    c.m_pBinaryInlineBodies = std::make_shared<const detail::CRegisteredBinaryInlineBodies>(
+        *this, mode, *grammar_ptr, plan_ptr->dictionaryInlineBodies());
     detail::require_binary_inline_options(c);
     return c;
 }
-inline CContext CSerializationRegistry::textDocumentContext(unsigned int mode, const CContext& options) const {
+inline CContext CSerializationRegistry::textDocumentContext(unsigned int mode,
+                                                            const CContext& options) const {
     if (!lookup(mode)->nativeTextClassBodies() || options.m_pTextClassBodies ||
-        options.m_pBinaryInlineBodies || options.hasTraversalServices() || options.m_observeStructuralEmbedded)
+        options.m_pBinaryInlineBodies || options.hasTraversalServices() ||
+        options.m_observeStructuralEmbedded)
         throw CError("Text class selection requires a fresh native Text document context");
     auto c = options;
     c.m_pTextClassBodies = std::make_shared<const detail::CRegisteredTextClassBodies>(*this, mode);

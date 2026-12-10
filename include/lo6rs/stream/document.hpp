@@ -164,8 +164,10 @@ public:
     bool nativeTextClassBodies() const noexcept {
         return m_bOpaqueCompatible && !m_configuration.m_bitObject &&
                !m_configuration.m_pGraphEnvelope &&
-               (!m_configuration.m_pCollections || m_configuration.m_pCollections == text_collection()) &&
-               (!m_configuration.m_textSyntax || m_configuration.m_textSyntax->m_indentation == "    ");
+               (!m_configuration.m_pCollections ||
+                m_configuration.m_pCollections == text_collection()) &&
+               (!m_configuration.m_textSyntax ||
+                m_configuration.m_textSyntax->m_indentation == "    ");
     }
     /// Byte-oriented Wire can surround explicit bounded structural bodies.
     bool binaryInlineBodies() const noexcept {

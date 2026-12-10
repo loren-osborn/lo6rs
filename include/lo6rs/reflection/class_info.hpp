@@ -517,7 +517,8 @@ public:
             if (property.name().m_programmatic != name)
                 continue;
             if (!type_ptr || property.isRuntime() || property.readOnly() || property.m_setter ||
-                property.m_pInteractionType || type_ptr->nativeType() != property.type().nativeType())
+                property.m_pInteractionType ||
+                type_ptr->nativeType() != property.type().nativeType())
                 throw std::invalid_argument("invalid native property interaction type");
             property.m_pInteractionType = std::move(type_ptr);
             return;

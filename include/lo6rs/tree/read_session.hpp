@@ -108,7 +108,7 @@ class CTreeReadSession {
     void readValue(std::istream& in, CObject& object, const CContext& child) {
         if (child.m_pTextClassBodies) {
             read_known_text_class_name(in, object.classInfo().name().m_programmatic,
-                                           object.classInfo().name().m_human, child);
+                                       object.classInfo().name().m_human, child);
             authorizeEmbedded(object, child);
         } else {
             auto name = tree_header_read(in, m_format, &object.classInfo(), child);

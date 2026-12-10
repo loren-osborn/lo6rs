@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/configured_stream.hpp:15`](../../include/lo6rs/configured_stream.hpp#L15)
+Source: [`include/lo6rs/stream/document.hpp:14`](../../include/lo6rs/stream/document.hpp#L14)
 
 Select an existing native grammar and compatible physical representation components.
 
@@ -20,7 +20,7 @@ Select an existing native grammar and compatible physical representation compone
 StreamGrammar lo6rs::serialization::CStreamConfiguration::m_grammar
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:16`](../../include/lo6rs/configured_stream.hpp#L16)
+Source: [`include/lo6rs/stream/document.hpp:15`](../../include/lo6rs/stream/document.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_configuration_1a3f0e1ec6e6f0c8eb2f77dd188b77c949"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/configured_stream.hpp:16`](../../include/lo6rs/configure
 CStreamValueConfiguration lo6rs::serialization::CStreamConfiguration::m_values
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:17`](../../include/lo6rs/configured_stream.hpp#L17)
+Source: [`include/lo6rs/stream/document.hpp:16`](../../include/lo6rs/stream/document.hpp#L16)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_configuration_1a35e1a63052c190fbde032d63e17a337c"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/configured_stream.hpp:17`](../../include/lo6rs/configure
 std::shared_ptr<const CStreamCollectionCodec> lo6rs::serialization::CStreamConfiguration::m_pCollections
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:18`](../../include/lo6rs/configured_stream.hpp#L18)
+Source: [`include/lo6rs/stream/document.hpp:17`](../../include/lo6rs/stream/document.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_configuration_1ab95b2980bc8f6a9c850b5a9c8125b2a7"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/configured_stream.hpp:18`](../../include/lo6rs/configure
 std::shared_ptr<const CStreamGraphEnvelopeCodec> lo6rs::serialization::CStreamConfiguration::m_pGraphEnvelope
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:19`](../../include/lo6rs/configured_stream.hpp#L19)
+Source: [`include/lo6rs/stream/document.hpp:18`](../../include/lo6rs/stream/document.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_configuration_1a3eefe41b95cbbd196c9e704ec0d20aff"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/configured_stream.hpp:19`](../../include/lo6rs/configure
 std::optional<CTextSyntax> lo6rs::serialization::CStreamConfiguration::m_textSyntax
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:20`](../../include/lo6rs/configured_stream.hpp#L20)
+Source: [`include/lo6rs/stream/document.hpp:19`](../../include/lo6rs/stream/document.hpp#L19)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_configuration_1a209e4ad4e2d46a6bfe91e10a6e6912a6"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/configured_stream.hpp:20`](../../include/lo6rs/configure
 std::optional<CStreamBitObjectConfiguration> lo6rs::serialization::CStreamConfiguration::m_bitObject {}
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:22`](../../include/lo6rs/configured_stream.hpp#L22)
+Source: [`include/lo6rs/stream/document.hpp:21`](../../include/lo6rs/stream/document.hpp#L21)
 
 Opt-in bit-framed direct objects only; other document shapes reject this plan.
 
@@ -82,4 +82,4 @@ Opt-in bit-framed direct objects only; other document shapes reject this plan.
 static CStreamConfiguration lo6rs::serialization::CStreamConfiguration::native(StreamGrammar grammar)
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:23`](../../include/lo6rs/configured_stream.hpp#L23)
+Source: [`include/lo6rs/stream/document.hpp:22`](../../include/lo6rs/stream/document.hpp#L22)

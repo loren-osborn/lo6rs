@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:195`](../../include/lo6rs/physical_profiles.hpp#L195)
+Source: [`include/lo6rs/physical/declarations.hpp:189`](../../include/lo6rs/physical/declarations.hpp#L189)
 
 Structural Binary choices applied before individual component bindings.
 
@@ -24,7 +24,7 @@ Structural Binary choices applied before individual component bindings.
 std::string lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_magic = "LO6B"
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:196`](../../include/lo6rs/physical_profiles.hpp#L196)
+Source: [`include/lo6rs/physical/declarations.hpp:190`](../../include/lo6rs/physical/declarations.hpp#L190)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a56e5122397cbf6fef1228a9b02905706"></a>
 
@@ -35,7 +35,7 @@ std::vector<BinarySection> lo6rs::serialization::CPhysicalBinaryLayoutDefinition
                                           BinarySection::OBJECTS}
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:197`](../../include/lo6rs/physical_profiles.hpp#L197)
+Source: [`include/lo6rs/physical/declarations.hpp:191`](../../include/lo6rs/physical/declarations.hpp#L191)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1ae142066ffbbe26959ec0be547130dacf"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:197`](../../include/lo6rs/physical
 StringRepresentation lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_strings = StringRepresentation::DICTIONARY
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:199`](../../include/lo6rs/physical_profiles.hpp#L199)
+Source: [`include/lo6rs/physical/declarations.hpp:193`](../../include/lo6rs/physical/declarations.hpp#L193)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a67ba6578e36b40780b6c84d4dac0ac71"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:199`](../../include/lo6rs/physical
 BinaryOffsetEncoding lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_stringOffsets = BinaryOffsetEncoding::FIXED32
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:200`](../../include/lo6rs/physical_profiles.hpp#L200)
+Source: [`include/lo6rs/physical/declarations.hpp:194`](../../include/lo6rs/physical/declarations.hpp#L194)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a02b38c17eff361cec4aa1cc711cd4985"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:200`](../../include/lo6rs/physical
 BinaryReferenceEncoding lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_references = BinaryReferenceEncoding::NUMERIC
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:201`](../../include/lo6rs/physical_profiles.hpp#L201)
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1afdb733ddd779a307d30408141d2f4703"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:201`](../../include/lo6rs/physical
 BinarySchemaSource lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_schemas = BinarySchemaSource::EMBEDDED
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:202`](../../include/lo6rs/physical_profiles.hpp#L202)
+Source: [`include/lo6rs/physical/declarations.hpp:196`](../../include/lo6rs/physical/declarations.hpp#L196)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1acff97d80b17b3f8923d09c885d5208e0"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:202`](../../include/lo6rs/physical
 BinaryFieldFraming lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_framing = BinaryFieldFraming::LENGTH_PREFIXED
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:203`](../../include/lo6rs/physical_profiles.hpp#L203)
+Source: [`include/lo6rs/physical/declarations.hpp:197`](../../include/lo6rs/physical/declarations.hpp#L197)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a6af88c3366fdbea09ae39747ac19f2d4"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:203`](../../include/lo6rs/physical
 BinarySchemaEvolution lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_evolution = BinarySchemaEvolution::COMPATIBLE
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:204`](../../include/lo6rs/physical_profiles.hpp#L204)
+Source: [`include/lo6rs/physical/declarations.hpp:198`](../../include/lo6rs/physical/declarations.hpp#L198)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a80d671f2a3d02dcb300fc77c0b93f1af"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:204`](../../include/lo6rs/physical
 std::vector<CPhysicalClassVersion> lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_classVersions
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:205`](../../include/lo6rs/physical_profiles.hpp#L205)
+Source: [`include/lo6rs/physical/declarations.hpp:199`](../../include/lo6rs/physical/declarations.hpp#L199)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a572e25261c2aee335add17a43426d01d"></a>
 
@@ -115,4 +115,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:205`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalBinaryLayoutDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBinaryLayoutDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:206`](../../include/lo6rs/physical_profiles.hpp#L206)
+Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)

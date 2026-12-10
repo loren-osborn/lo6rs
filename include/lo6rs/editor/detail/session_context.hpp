@@ -42,7 +42,7 @@ inline serialization::CContext CSession::context() const {
 
 inline bool CSession::hasSelectedProfile() const {
     return serialization::detail::has_selected_profile(inspect().classInfo(),
-                                                        m_compatibilityContext);
+                                                       m_compatibilityContext);
 }
 inline void CSession::requireNativeExtensionEditing() const {
     if (hasSelectedProfile())

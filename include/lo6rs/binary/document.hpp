@@ -250,10 +250,11 @@ public:
     }
     /// Bare positional or qualified embedded dictionary Binary.
     bool binaryInlineBodies() const noexcept {
-        return dictionaryInlineBodies() || (m_configuration.m_magic.empty() &&
-               m_configuration.m_schemas == BinarySchemaSource::EXTERNAL &&
-               m_configuration.m_framing == BinaryFieldFraming::POSITIONAL &&
-               !m_configuration.usesStringDictionary() && !m_configuration.customComponents());
+        return dictionaryInlineBodies() ||
+               (m_configuration.m_magic.empty() &&
+                m_configuration.m_schemas == BinarySchemaSource::EXTERNAL &&
+                m_configuration.m_framing == BinaryFieldFraming::POSITIONAL &&
+                !m_configuration.usesStringDictionary() && !m_configuration.customComponents());
     }
     const CBinaryConfiguration& configuration() const noexcept {
         return m_configuration;

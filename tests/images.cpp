@@ -4,8 +4,8 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using alife::CImage;
-using alife::PixelFormat;
 using alife::image_type;
+using alife::PixelFormat;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \

@@ -171,9 +171,11 @@ public:
                             const serialization::CContext& c) const override {
         return pack(m_array.nativeReadDefault(in, f, c));
     }
-    memory::any readValue(std::istream& in, const void* current_ptr, const serialization::CFormat& f,
+    memory::any readValue(std::istream& in, const void* current_ptr,
+                          const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
-        if (current_ptr) requireReadReplacement(current_ptr);
+        if (current_ptr)
+            requireReadReplacement(current_ptr);
         return readDefault(in, f, c);
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& f,

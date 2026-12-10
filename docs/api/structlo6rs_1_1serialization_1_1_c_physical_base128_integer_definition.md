@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:147`](../../include/lo6rs/physical_profiles.hpp#L147)
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
 
 Canonical variable-length integer with selected group significance.
 
@@ -24,7 +24,7 @@ Canonical variable-length integer with selected group significance.
 StreamByteOrder lo6rs::serialization::CPhysicalBase128IntegerDefinition::m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:148`](../../include/lo6rs/physical_profiles.hpp#L148)
+Source: [`include/lo6rs/physical/declarations.hpp:142`](../../include/lo6rs/physical/declarations.hpp#L142)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1ac9eae6821d1627ce2077ff725f1cd1a2"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:148`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalBase128IntegerDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase128IntegerDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:149`](../../include/lo6rs/physical_profiles.hpp#L149)
+Source: [`include/lo6rs/physical/declarations.hpp:143`](../../include/lo6rs/physical/declarations.hpp#L143)

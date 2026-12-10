@@ -42,7 +42,8 @@ LO6RS_PROPERTY(m_location, "Location", object_type<CLocation>());
 LO6RS_END_CLASS()
 CCompatibilityProfile game_a() {
     return {CName{"game_a", "Game A"},
-            {{"m_location", "Position"}, {"m_health", "Hit points"},
+            {{"m_location", "Position"},
+             {"m_health", "Hit points"},
              CSerializedField::adapt<CActor, int>(
                  "Total", integer_type<int>(),
                  [](const CActor& actor) { return actor.m_health + actor.m_armor; },
@@ -50,7 +51,8 @@ CCompatibilityProfile game_a() {
             CName{"GameAActor", "Game A Actor"}};
 }
 CCompatibilityProfile game_b() {
-    return {CName{"game_b", "Game B"}, {{"m_armor", "Shield"}, {"m_location", "Location"}},
+    return {CName{"game_b", "Game B"},
+            {{"m_armor", "Shield"}, {"m_location", "Location"}},
             CName{"GameBActor", "Game B Actor"}};
 }
 CContext context_a() {
@@ -78,10 +80,12 @@ void editors() {
     const auto fields = first.fields();
     check(fields.size() == 3 && fields[0].m_name.m_programmatic == "Position" &&
               fields[1].m_name.m_programmatic == "Hit points" &&
-              fields[2].m_name.m_programmatic == "Total", "wrong contextual field order");
+              fields[2].m_name.m_programmatic == "Total",
+          "wrong contextual field order");
     check(first.className().m_programmatic == "GameAActor" &&
               second.className().m_programmatic == "GameBActor" &&
-              native.className().m_programmatic == "CActor", "wrong contextual class name");
+              native.className().m_programmatic == "CActor",
+          "wrong contextual class name");
     check(second.fields().size() == 2 && native.fields().size() == 3 &&
               actor.classInfo().property("m_health").name().m_human == "Health",
           "context changed native definition");
@@ -99,10 +103,12 @@ void editors() {
           "undo changed unrelated native field");
     check(first.redo() && actor.m_health == 30 && actor.m_armor == 25, "mapped redo failed");
     rejects([&] { first.editText("Hit points", "101"); });
-    rejects([&] { first.transaction([&](CSession& session) {
-        session.editText("Hit points", "40");
-        session.editText("Hit points", "101");
-    }); });
+    rejects([&] {
+        first.transaction([&](CSession& session) {
+            session.editText("Hit points", "40");
+            session.editText("Hit points", "101");
+        });
+    });
     check(actor.m_health == 30 && actor.m_armor == 25, "mapped transaction rollback failed");
     first.follow("Position");
     check(first.fields().size() == 1 && first.fields()[0].m_name.m_programmatic == "Horizontal",

@@ -18,15 +18,15 @@ Source: [`include/lo6rs/editor/detail/change.hpp:10`](../../include/lo6rs/editor
 
 ## Members
 
-<a name="namespacelo6rs_1_1editor_1_1internal_1af29f04e18945d9aa630a24f8f02042fe"></a>
+<a name="namespacelo6rs_1_1editor_1_1internal_1a76c2ba8a1cb76187bb1d7d584a4d197c"></a>
 
 ### assign\_transaction
 
 ```cpp
-void lo6rs::editor::internal::assign_transaction(const CProperty &p, CObject &o, const memory::any &next, const memory::any &before)
+void lo6rs::editor::internal::assign_transaction(const CProperty &p, CObject &o, const memory::any &next, const memory::any &before, bool restore_bool)
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:25`](../../include/lo6rs/editor/detail/change.hpp#L25)
+Source: [`include/lo6rs/editor/detail/change.hpp:27`](../../include/lo6rs/editor/detail/change.hpp#L27)
 
 <a name="namespacelo6rs_1_1editor_1_1internal_1aa69c74768916c231a7a9b6fc702c39fc"></a>
 

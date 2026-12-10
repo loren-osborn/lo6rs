@@ -169,11 +169,12 @@ LO6RS_PROPERTY_NAMED(m_pCompanion, "companion", "Companion",
 LO6RS_PROPERTY_NAMED(m_senses, "senses", "Senses", alife::ecology_senses_type());
 LO6RS_PROFILE("legacy_geometry", "Legacy native geometry",
               {legacy_geometry_field("Color", &alife::CEcologicalCreature::m_color, rgba8_type()),
-               legacy_geometry_field("Preferred prey color", &alife::CEcologicalCreature::m_preferredColor,
-                                     rgba8_type()),
+               legacy_geometry_field("Preferred prey color",
+                                     &alife::CEcologicalCreature::m_preferredColor, rgba8_type()),
                legacy_geometry_field("Waypoint", &alife::CEcologicalCreature::m_waypoint,
                                      optional_type(point_type(integer_type<int>(0, 63)))),
-               {"companion", "Companion"}, {"senses", "Senses"}});
+               {"companion", "Companion"},
+               {"senses", "Senses"}});
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS_NAMED(alife::CEvolvingTrailCreature, "alife::EvolvingTrailCreature",

@@ -30,8 +30,8 @@ private:
     }
 
 public:
-    explicit CMap(TypedType<K> key_ptr = value_type<K>(),
-                  TypedType<V> mapped_ptr = value_type<V>(), NativeStorage values = {})
+    explicit CMap(TypedType<K> key_ptr = value_type<K>(), TypedType<V> mapped_ptr = value_type<V>(),
+                  NativeStorage values = {})
         : m_pStorage(map_type<K, V, std::less<K>, typename NativeStorage::allocator_type>(
               std::move(key_ptr), std::move(mapped_ptr))),
           m_values(std::move(values)) {
@@ -47,17 +47,33 @@ public:
         }
         return *this;
     }
-    const CType& keyType() const noexcept override { return *m_pStorage->keyType(); }
-    const CType& mappedType() const noexcept override { return *m_pStorage->mappedType(); }
-    std::size_t size() const noexcept override { return m_values.size(); }
-    bool orderedKeys() const noexcept override { return true; }
-    bool editable() const noexcept override { return true; }
+    const CType& keyType() const noexcept override {
+        return *m_pStorage->keyType();
+    }
+    const CType& mappedType() const noexcept override {
+        return *m_pStorage->mappedType();
+    }
+    std::size_t size() const noexcept override {
+        return m_values.size();
+    }
+    bool orderedKeys() const noexcept override {
+        return true;
+    }
+    bool editable() const noexcept override {
+        return true;
+    }
     bool contains(const memory::any& key) const override {
         return m_values.contains(checkedKey(key));
     }
-    const V& at(const K& key) const { return m_values.at(key); }
-    V& at(const K& key) { return m_values.at(key); }
-    const NativeStorage& values() const noexcept { return m_values; }
+    const V& at(const K& key) const {
+        return m_values.at(key);
+    }
+    V& at(const K& key) {
+        return m_values.at(key);
+    }
+    const NativeStorage& values() const noexcept {
+        return m_values;
+    }
     const void* mappedAddress(const memory::any& key) const override {
         return &at(checkedKey(key));
     }

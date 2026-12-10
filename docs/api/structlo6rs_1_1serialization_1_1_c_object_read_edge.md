@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/context.hpp:45`](../../include/lo6rs/formats/context.hpp#L45)
+Source: [`include/lo6rs/formats/context.hpp:47`](../../include/lo6rs/formats/context.hpp#L47)
 
 A native pointer codec supplies its relationship and identity decoder.
 The document representation chooses whether to decode a definition or a reference.
@@ -21,7 +21,7 @@ The document representation chooses whether to decode a definition or a referenc
 ObjectEdgeKind lo6rs::serialization::CObjectReadEdge::m_kind
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:46`](../../include/lo6rs/formats/context.hpp#L46)
+Source: [`include/lo6rs/formats/context.hpp:48`](../../include/lo6rs/formats/context.hpp#L48)
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_read_edge_1a61b3f77d1d4d1056e568b8f1b8071fba"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/formats/context.hpp:46`](../../include/lo6rs/formats/con
 const CClassInfo &(*) lo6rs::serialization::CObjectReadEdge::m_pDeclaredClass()()
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:47`](../../include/lo6rs/formats/context.hpp#L47)
+Source: [`include/lo6rs/formats/context.hpp:49`](../../include/lo6rs/formats/context.hpp#L49)
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_read_edge_1aba25d8a1c3d1d111cb8a3ecfba9f97f4"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/formats/context.hpp:47`](../../include/lo6rs/formats/con
 const CFormat &(*) lo6rs::serialization::CObjectReadEdge::m_pCodecFormat()()
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:48`](../../include/lo6rs/formats/context.hpp#L48)
+Source: [`include/lo6rs/formats/context.hpp:50`](../../include/lo6rs/formats/context.hpp#L50)
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_read_edge_1a035fa1bc1dd9a1faec5647d96c01e3f1"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/formats/context.hpp:48`](../../include/lo6rs/formats/con
 std::string(*) lo6rs::serialization::CObjectReadEdge::m_pReadIdentity(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:49`](../../include/lo6rs/formats/context.hpp#L49)
+Source: [`include/lo6rs/formats/context.hpp:51`](../../include/lo6rs/formats/context.hpp#L51)

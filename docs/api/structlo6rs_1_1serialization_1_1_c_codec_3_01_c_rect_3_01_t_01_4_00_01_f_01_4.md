@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:52`](../../include/lo6rs/geometry.hpp#L52)
+Source: [`include/lo6rs/geometry.hpp:56`](../../include/lo6rs/geometry.hpp#L56)
 
 ```cpp
 template <Coordinate T, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< CRect< T >, F >
 static void lo6rs::serialization::CCodec< CRect< T >, F >::write(std::ostream &s, const CRect< T > &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/geometry.hpp:53`](../../include/lo6rs/geometry.hpp#L53)
+Source: [`include/lo6rs/geometry.hpp:57`](../../include/lo6rs/geometry.hpp#L57)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_rect_3_01_t_01_4_00_01_f_01_4_1a24e033704707957df2f72c4f23192d44"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/geometry.hpp:53`](../../include/lo6rs/geometry.hpp#L53)
 static CRect< T > lo6rs::serialization::CCodec< CRect< T >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/geometry.hpp:56`](../../include/lo6rs/geometry.hpp#L56)
+Source: [`include/lo6rs/geometry.hpp:60`](../../include/lo6rs/geometry.hpp#L60)

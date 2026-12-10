@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:58`](../../include/lo6rs/reflection/type_capabilities.hpp#L58)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:59`](../../include/lo6rs/reflection/type_capabilities.hpp#L59)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:58`](../../include/lo6r
 CName lo6rs::CBitfieldMember::m_name
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:59`](../../include/lo6rs/reflection/type_capabilities.hpp#L59)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:60`](../../include/lo6rs/reflection/type_capabilities.hpp#L60)
 
 <a name="structlo6rs_1_1_c_bitfield_member_1a643b1a8e368e5e6699e1b8405d187e40"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:59`](../../include/lo6r
 std::size_t lo6rs::CBitfieldMember::m_offset
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:60`](../../include/lo6rs/reflection/type_capabilities.hpp#L60)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:61`](../../include/lo6rs/reflection/type_capabilities.hpp#L61)
 
 <a name="structlo6rs_1_1_c_bitfield_member_1a8cf0c4ea9a0dec7ccec1fa7eb7a2911a"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:60`](../../include/lo6r
 std::size_t lo6rs::CBitfieldMember::m_width
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:60`](../../include/lo6rs/reflection/type_capabilities.hpp#L60)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:61`](../../include/lo6rs/reflection/type_capabilities.hpp#L61)
 
 <a name="structlo6rs_1_1_c_bitfield_member_1aca747d0251a4d4cc5a58689ca3cd437a"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:60`](../../include/lo6r
 std::shared_ptr<const CType> lo6rs::CBitfieldMember::m_pType
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:61`](../../include/lo6rs/reflection/type_capabilities.hpp#L61)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:62`](../../include/lo6rs/reflection/type_capabilities.hpp#L62)

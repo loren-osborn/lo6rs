@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/configured_stream.hpp:55`](../../include/lo6rs/configured_stream.hpp#L55)
+Source: [`include/lo6rs/stream/document.hpp:54`](../../include/lo6rs/stream/document.hpp#L54)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/configured_stream.hpp:55`](../../include/lo6rs/configure
 CStreamValueSession lo6rs::serialization::CCompiledStreamFormat::COperation::m_session
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:56`](../../include/lo6rs/configured_stream.hpp#L56)
+Source: [`include/lo6rs/stream/document.hpp:55`](../../include/lo6rs/stream/document.hpp#L55)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a9165bed6e139d9b15b2f8758fe0c5354"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/configured_stream.hpp:56`](../../include/lo6rs/configure
 CContext lo6rs::serialization::CCompiledStreamFormat::COperation::m_context
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:57`](../../include/lo6rs/configured_stream.hpp#L57)
+Source: [`include/lo6rs/stream/document.hpp:56`](../../include/lo6rs/stream/document.hpp#L56)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a327507265837ce51231e7927c3145a1a"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/configured_stream.hpp:57`](../../include/lo6rs/configure
 static void lo6rs::serialization::CCompiledStreamFormat::COperation::validate(const CCompiledStreamFormat &format, const CContext &options, bool mixed)
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:59`](../../include/lo6rs/configured_stream.hpp#L59)
+Source: [`include/lo6rs/stream/document.hpp:58`](../../include/lo6rs/stream/document.hpp#L58)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1adcf172d8ca4c9f19026f34261f6c84aa"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/configured_stream.hpp:59`](../../include/lo6rs/configure
 static CContext lo6rs::serialization::CCompiledStreamFormat::COperation::bind(const CCompiledStreamFormat &format, const CContext &options, const CStreamValueSession &session, bool mixed=false)
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:69`](../../include/lo6rs/configured_stream.hpp#L69)
+Source: [`include/lo6rs/stream/document.hpp:79`](../../include/lo6rs/stream/document.hpp#L79)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a2e826f43c629f30d0646508d2bcc34be"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/configured_stream.hpp:69`](../../include/lo6rs/configure
 lo6rs::serialization::CCompiledStreamFormat::COperation::COperation(const CCompiledStreamFormat &format, const CContext &options)
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:81`](../../include/lo6rs/configured_stream.hpp#L81)
+Source: [`include/lo6rs/stream/document.hpp:95`](../../include/lo6rs/stream/document.hpp#L95)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1ae534dfb30d81b67475161f6cd713c71d"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/configured_stream.hpp:81`](../../include/lo6rs/configure
 lo6rs::serialization::CCompiledStreamFormat::COperation::COperation(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:86`](../../include/lo6rs/configured_stream.hpp#L86)
+Source: [`include/lo6rs/stream/document.hpp:100`](../../include/lo6rs/stream/document.hpp#L100)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a99f15c061ec2668feb01a60f5a19d24e"></a>
 
@@ -79,4 +79,4 @@ Source: [`include/lo6rs/configured_stream.hpp:86`](../../include/lo6rs/configure
 COperation & lo6rs::serialization::CCompiledStreamFormat::COperation::operator=(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/configured_stream.hpp:87`](../../include/lo6rs/configured_stream.hpp#L87)
+Source: [`include/lo6rs/stream/document.hpp:101`](../../include/lo6rs/stream/document.hpp#L101)

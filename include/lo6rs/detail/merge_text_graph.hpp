@@ -154,7 +154,8 @@ class CMergeGraphScanner {
             throw CError("expected graph object body");
         put(body, open);
         const auto close = open == '(' ? ')' : open == '[' ? ']' : '}';
-        walk(body, m_context.m_pTextClassBodies ? close : text_syntax(m_context).m_objectClose, depth);
+        walk(body, m_context.m_pTextClassBodies ? close : text_syntax(m_context).m_objectClose,
+             depth);
         if (m_context.m_pTextClassBodies)
             captureExtension(body, depth);
         m_records[index].m_body = body.str();

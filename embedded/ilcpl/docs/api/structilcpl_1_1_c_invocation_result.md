@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:56`](../../include/ilcpl/native_function.hpp#L56)
+Source: [`include/ilcpl/native_call.hpp:57`](../../include/ilcpl/native_call.hpp#L57)
 
 A successful void invocation has no value; null is a distinct value.
 
@@ -20,7 +20,7 @@ A successful void invocation has no value; null is a distinct value.
 std::optional<BoundaryValue> ilcpl::CInvocationResult::m_value
 ```
 
-Source: [`include/ilcpl/native_function.hpp:57`](../../include/ilcpl/native_function.hpp#L57)
+Source: [`include/ilcpl/native_call.hpp:58`](../../include/ilcpl/native_call.hpp#L58)
 
 <a name="structilcpl_1_1_c_invocation_result_1ab66d9932db692892edc52a2cea8ed837"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/ilcpl/native_function.hpp:57`](../../include/ilcpl/native_func
 InvocationError ilcpl::CInvocationResult::m_error = InvocationError::NONE
 ```
 
-Source: [`include/ilcpl/native_function.hpp:58`](../../include/ilcpl/native_function.hpp#L58)
+Source: [`include/ilcpl/native_call.hpp:59`](../../include/ilcpl/native_call.hpp#L59)
 
 <a name="structilcpl_1_1_c_invocation_result_1a9a6e66f7b15d4749589b88b5562366e7"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/ilcpl/native_function.hpp:58`](../../include/ilcpl/native_func
 std::optional<std::size_t> ilcpl::CInvocationResult::m_argumentIndex
 ```
 
-Source: [`include/ilcpl/native_function.hpp:59`](../../include/ilcpl/native_function.hpp#L59)
+Source: [`include/ilcpl/native_call.hpp:60`](../../include/ilcpl/native_call.hpp#L60)
 
 <a name="structilcpl_1_1_c_invocation_result_1aaa0deb5e536add24f78f13264ceec718"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/ilcpl/native_function.hpp:59`](../../include/ilcpl/native_func
 ConversionError ilcpl::CInvocationResult::m_conversionError = ConversionError::NONE
 ```
 
-Source: [`include/ilcpl/native_function.hpp:60`](../../include/ilcpl/native_function.hpp#L60)
+Source: [`include/ilcpl/native_call.hpp:61`](../../include/ilcpl/native_call.hpp#L61)
 
 <a name="structilcpl_1_1_c_invocation_result_1a8296dbdc48249f0a0ff8a719f44fbe95"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/ilcpl/native_function.hpp:60`](../../include/ilcpl/native_func
 std::optional<std::pmr::string> ilcpl::CInvocationResult::m_message = {}
 ```
 
-Source: [`include/ilcpl/native_function.hpp:61`](../../include/ilcpl/native_function.hpp#L61)
+Source: [`include/ilcpl/native_call.hpp:62`](../../include/ilcpl/native_call.hpp#L62)
 
 <a name="structilcpl_1_1_c_invocation_result_1a45e82c36aab2eff34ec0e0a72fea2bc3"></a>
 
@@ -70,4 +70,4 @@ Source: [`include/ilcpl/native_function.hpp:61`](../../include/ilcpl/native_func
 ilcpl::CInvocationResult::operator bool() const noexcept
 ```
 
-Source: [`include/ilcpl/native_function.hpp:62`](../../include/ilcpl/native_function.hpp#L62)
+Source: [`include/ilcpl/native_call.hpp:63`](../../include/ilcpl/native_call.hpp#L63)

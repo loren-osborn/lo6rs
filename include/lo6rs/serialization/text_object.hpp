@@ -6,7 +6,8 @@
 
 namespace lo6rs::serialization {
 namespace detail {
-inline void require_text_object_layout(const CReflectedRecordLayout& layout, const CObject& object) {
+inline void require_text_object_layout(const CReflectedRecordLayout& layout,
+                                       const CObject& object) {
     if (!layout.textFramed() || &layout.targetClass() != &object.classInfo())
         throw CError("Text object envelope requires its exact framed class body");
 }
@@ -16,7 +17,8 @@ inline void require_text_object_layout(const CReflectedRecordLayout& layout, con
 /// envelope. The byte budget includes the optional identifier. No stream is
 /// published before the complete body succeeds.
 inline std::string encode_text_object(const CReflectedRecordLayout& layout, const CObject& object,
-                                      const CTextKnownClassName& identity = {}, const CContext& c = {}) {
+                                      const CTextKnownClassName& identity = {},
+                                      const CContext& c = {}) {
     detail::require_text_object_layout(layout, object);
     std::ostringstream prefix;
     auto remaining = c.m_maxGraphBytes;
@@ -30,9 +32,9 @@ inline std::string encode_text_object(const CReflectedRecordLayout& layout, cons
 /// Deserialize into an already-known native value. A supplied class name must
 /// match exactly; no factory dispatch or replacement of object identity occurs.
 /// The enclosing operation supplies the complete byte extent, not a terminator.
-inline void read_text_object(const CReflectedRecordLayout& layout, std::istream& in, std::size_t size,
-                             CObject& object, const CTextKnownClassName& identity = {},
-                             const CContext& c = {}) {
+inline void read_text_object(const CReflectedRecordLayout& layout, std::istream& in,
+                             std::size_t size, CObject& object,
+                             const CTextKnownClassName& identity = {}, const CContext& c = {}) {
     detail::require_text_object_layout(layout, object);
     if (!in || size > c.m_maxGraphBytes)
         throw CError("Text object extent exceeds budget or source is unreadable");
@@ -44,8 +46,8 @@ inline void read_text_object(const CReflectedRecordLayout& layout, std::istream&
 namespace detail {
 inline void require_text_definition_context(const CContext& c) {
     if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||
-        c.hasIdentityBindings() || c.hasRepresentationServices() ||
-        c.m_observeObjectLayout || !c.m_maxDepth || !c.m_maxCollection)
+        c.hasIdentityBindings() || c.hasRepresentationServices() || c.m_observeObjectLayout ||
+        !c.m_maxDepth || !c.m_maxCollection)
         throw CError("Text definition requires a standalone direct operation");
 }
 // Exact canonical names only. Contextual definitions shadow native definitions
@@ -71,10 +73,12 @@ inline const CClassInfo* structural_text_class(std::string_view name, const CCon
 /// A new standalone object definition, rather than a known embedded value.
 /// The actual canonical class identifier is mandatory. The selected layout must
 /// be a framed native Text structural body. Not a graph identity envelope.
-inline std::string encode_text_definition(const CObject& object, const CSerializationRegistry& registry,
-                                          unsigned int mode, const CContext& c = {}) {
+inline std::string encode_text_definition(const CObject& object,
+                                          const CSerializationRegistry& registry, unsigned int mode,
+                                          const CContext& c = {}) {
     detail::require_text_definition_context(c);
-    if (detail::structural_text_class(object.classInfo().name().m_programmatic, c) != &object.classInfo())
+    if (detail::structural_text_class(object.classInfo().name().m_programmatic, c) !=
+        &object.classInfo())
         throw CError("Text definition class is not visible under its canonical name");
     const auto layout_ptr = registry.selectInlineLayout(object, mode);
     return encode_text_object(*layout_ptr, object, {{}, true}, c);
@@ -83,9 +87,10 @@ inline std::string encode_text_definition(const CObject& object, const CSerializ
 /// a privately owned instance and publish only after the exact body succeeds.
 /// Selection must be independent of unread values. Graph aliases, nulls,
 /// reference identities and recovery placeholders belong to other envelopes.
-inline std::unique_ptr<CObject> read_text_definition(
-    std::istream& in, std::size_t size, const CSerializationRegistry& registry, unsigned int mode,
-    const CClassInfo& expected = CObject::staticClassInfo(), const CContext& c = {}) {
+inline std::unique_ptr<CObject>
+read_text_definition(std::istream& in, std::size_t size, const CSerializationRegistry& registry,
+                     unsigned int mode, const CClassInfo& expected = CObject::staticClassInfo(),
+                     const CContext& c = {}) {
     detail::require_text_definition_context(c);
     if (!in || size > c.m_maxGraphBytes)
         throw CError("Text definition extent exceeds budget or source is unreadable");

@@ -26,8 +26,11 @@ struct CTextKnownClassName {
         if (c.hasRepresentationServices())
             throw CError("class name envelope requires native Text grammar");
         if (m_bEmit)
-            detail::text_name_write(out, m_alias.empty() ? std::string_view(expected.name().m_programmatic)
-                                                         : std::string_view(m_alias), c.m_maxString);
+            detail::text_name_write(out,
+                                    m_alias.empty()
+                                        ? std::string_view(expected.name().m_programmatic)
+                                        : std::string_view(m_alias),
+                                    c.m_maxString);
     }
 };
 } // namespace lo6rs::serialization

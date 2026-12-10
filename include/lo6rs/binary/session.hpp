@@ -207,8 +207,8 @@ public:
     std::string readClass(std::istream& in, const CContext& c) override {
         return m_classes.readClass(in, c);
     }
-    const std::optional<CBinaryTypeLayout>& inlineClassDescription(
-        const CClassInfo& cls, const CContext& c) override {
+    const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
+                                                                   const CContext& c) override {
         if (!c.m_pBinaryInlineBodies || !c.m_pBinaryInlineBodies->usesSchemaDescriptions())
             throw CError("no dictionary embedded selection policy");
         // A dictionary prototype is host construction, not an object definition.

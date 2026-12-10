@@ -55,8 +55,7 @@ inline CKnowledgePlan reader_knowledge(const CBinaryConfiguration& configuration
             // been decoded, including unrelated custom sections.
             for (const auto& prerequisite : layout.m_plan.sections()) {
                 if (prerequisite.m_name != "objects" &&
-                    std::find(section.m_readDependencies.begin(),
-                              section.m_readDependencies.end(),
+                    std::find(section.m_readDependencies.begin(), section.m_readDependencies.end(),
                               prerequisite.m_name) == section.m_readDependencies.end())
                     step.m_requires.push_back(
                         exact(KnowledgeKind::SECTION_STATE, prerequisite.m_name));

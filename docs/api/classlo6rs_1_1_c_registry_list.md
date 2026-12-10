@@ -30,6 +30,16 @@ lo6rs::CRegistryList< T, Source >::CRegistryList(CName n)
 
 Source: [`include/lo6rs/lists/registry.hpp:20`](../../include/lo6rs/lists/registry.hpp#L20)
 
+<a name="classlo6rs_1_1_c_registry_list_1a6427148e5ff4f4cfa410ec13c8e05bdb"></a>
+
+### indexSemantics
+
+```cpp
+ListIndexSemantics lo6rs::CRegistryList< T, Source >::indexSemantics() const noexcept override
+```
+
+Source: [`include/lo6rs/lists/registry.hpp:21`](../../include/lo6rs/lists/registry.hpp#L21)
+
 <a name="classlo6rs_1_1_c_registry_list_1a64abef101f95aeb9bf2d1a9b9e6f75e1"></a>
 
 ### size
@@ -38,7 +48,7 @@ Source: [`include/lo6rs/lists/registry.hpp:20`](../../include/lo6rs/lists/regist
 std::size_t lo6rs::CRegistryList< T, Source >::size() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:21`](../../include/lo6rs/lists/registry.hpp#L21)
+Source: [`include/lo6rs/lists/registry.hpp:24`](../../include/lo6rs/lists/registry.hpp#L24)
 
 <a name="classlo6rs_1_1_c_registry_list_1aea2dc7b7de64910df3b74c05d1eb2c34"></a>
 
@@ -48,7 +58,7 @@ Source: [`include/lo6rs/lists/registry.hpp:21`](../../include/lo6rs/lists/regist
 bool lo6rs::CRegistryList< T, Source >::validId(std::int32_t id) const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:24`](../../include/lo6rs/lists/registry.hpp#L24)
+Source: [`include/lo6rs/lists/registry.hpp:27`](../../include/lo6rs/lists/registry.hpp#L27)
 
 <a name="classlo6rs_1_1_c_registry_list_1a8e629aff72a26760ba75fb6f2fbac86e"></a>
 
@@ -58,7 +68,7 @@ Source: [`include/lo6rs/lists/registry.hpp:24`](../../include/lo6rs/lists/regist
 std::vector< std::int32_t > lo6rs::CRegistryList< T, Source >::ids() const override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:27`](../../include/lo6rs/lists/registry.hpp#L27)
+Source: [`include/lo6rs/lists/registry.hpp:30`](../../include/lo6rs/lists/registry.hpp#L30)
 
 <a name="classlo6rs_1_1_c_registry_list_1a4b7aeef462d5de0273e1e0b2c5df85dc"></a>
 
@@ -68,7 +78,7 @@ Source: [`include/lo6rs/lists/registry.hpp:27`](../../include/lo6rs/lists/regist
 const CName & lo6rs::CRegistryList< T, Source >::itemName(std::int32_t id) const override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:35`](../../include/lo6rs/lists/registry.hpp#L35)
+Source: [`include/lo6rs/lists/registry.hpp:38`](../../include/lo6rs/lists/registry.hpp#L38)
 
 <a name="classlo6rs_1_1_c_registry_list_1a84def0c784f9f3452e24e6201c04eb16"></a>
 
@@ -78,7 +88,7 @@ Source: [`include/lo6rs/lists/registry.hpp:35`](../../include/lo6rs/lists/regist
 const void * lo6rs::CRegistryList< T, Source >::itemAddress(std::int32_t id) const override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:40`](../../include/lo6rs/lists/registry.hpp#L40)
+Source: [`include/lo6rs/lists/registry.hpp:43`](../../include/lo6rs/lists/registry.hpp#L43)
 
 <a name="classlo6rs_1_1_c_registry_list_1a01f2b209583e2c2b9131e846fa5ad832"></a>
 
@@ -88,7 +98,7 @@ Source: [`include/lo6rs/lists/registry.hpp:40`](../../include/lo6rs/lists/regist
 const CType & lo6rs::CRegistryList< T, Source >::elementType() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:45`](../../include/lo6rs/lists/registry.hpp#L45)
+Source: [`include/lo6rs/lists/registry.hpp:48`](../../include/lo6rs/lists/registry.hpp#L48)
 
 <a name="classlo6rs_1_1_c_registry_list_1ad8a6a714e930013f1e29a2dc6c455145"></a>
 
@@ -98,4 +108,4 @@ Source: [`include/lo6rs/lists/registry.hpp:45`](../../include/lo6rs/lists/regist
 std::int32_t lo6rs::CRegistryList< T, Source >::findId(std::string_view n, bool human_bool=false) const override
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:48`](../../include/lo6rs/lists/registry.hpp#L48)
+Source: [`include/lo6rs/lists/registry.hpp:51`](../../include/lo6rs/lists/registry.hpp#L51)

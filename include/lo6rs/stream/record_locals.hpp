@@ -37,7 +37,8 @@ class CRecordLocals {
 
 public:
     template <class T> void set(const CStreamRecordLocal<T>& key, T value) {
-        if (!key.m_identity_ptr || std::any_of(m_entries.begin(), m_entries.end(), [&](const auto& entry) {
+        if (!key.m_identity_ptr ||
+            std::any_of(m_entries.begin(), m_entries.end(), [&](const auto& entry) {
                 return entry.m_identity_ptr == key.m_identity_ptr;
             }))
             throw CError("invalid or duplicate record local");

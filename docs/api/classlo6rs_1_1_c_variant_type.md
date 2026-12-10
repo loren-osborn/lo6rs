@@ -130,6 +130,20 @@ bool lo6rs::CVariantType< T >::equals(const CType &other) const noexcept overrid
 
 Source: [`include/lo6rs/reflection/variant.hpp:90`](../../include/lo6rs/reflection/variant.hpp#L90)
 
+<a name="classlo6rs_1_1_c_variant_type_1a2a0434991aeb5c11d4800684ba5ee784"></a>
+
+### requireReadReplacement
+
+```cpp
+void lo6rs::CVariantType< T >::requireReadReplacement(const void *storage_ptr) const override
+```
+
+Source: [`include/lo6rs/reflection/variant.hpp:99`](../../include/lo6rs/reflection/variant.hpp#L99)
+
+Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
+
+Independent of ordinary value validation: a read may correct an otherwise invalid scalar value. The address is non-null.
+
 <a name="classlo6rs_1_1_c_variant_type_1aa10fd3772fae79bb0e7deb6408eecd5d"></a>
 
 ### validate
@@ -138,7 +152,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:90`](../../include/lo6rs/reflecti
 void lo6rs::CVariantType< T >::validate(const void *storage_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:99`](../../include/lo6rs/reflection/variant.hpp#L99)
+Source: [`include/lo6rs/reflection/variant.hpp:106`](../../include/lo6rs/reflection/variant.hpp#L106)
 
 <a name="classlo6rs_1_1_c_variant_type_1acd20425032d9aa63133efd75fc18c214"></a>
 
@@ -148,7 +162,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:99`](../../include/lo6rs/reflecti
 memory::any lo6rs::CVariantType< T >::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:104`](../../include/lo6rs/reflection/variant.hpp#L104)
+Source: [`include/lo6rs/reflection/variant.hpp:111`](../../include/lo6rs/reflection/variant.hpp#L111)
 
 <a name="classlo6rs_1_1_c_variant_type_1ae4d6c8a464e12bfd11db39768e471c28"></a>
 
@@ -158,7 +172,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:104`](../../include/lo6rs/reflect
 memory::any lo6rs::CVariantType< T >::copyValue(const void *storage_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:107`](../../include/lo6rs/reflection/variant.hpp#L107)
+Source: [`include/lo6rs/reflection/variant.hpp:114`](../../include/lo6rs/reflection/variant.hpp#L114)
 
 <a name="classlo6rs_1_1_c_variant_type_1ae3ce9b1d39ce9821d19352e8241bfdcf"></a>
 
@@ -168,7 +182,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:107`](../../include/lo6rs/reflect
 memory::any lo6rs::CVariantType< T >::copyBoxed(const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:110`](../../include/lo6rs/reflection/variant.hpp#L110)
+Source: [`include/lo6rs/reflection/variant.hpp:117`](../../include/lo6rs/reflection/variant.hpp#L117)
 
 <a name="classlo6rs_1_1_c_variant_type_1ab1515ae81c6582a77db6a00a77f387f5"></a>
 
@@ -178,7 +192,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:110`](../../include/lo6rs/reflect
 void lo6rs::CVariantType< T >::restoreValue(void *storage_ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:113`](../../include/lo6rs/reflection/variant.hpp#L113)
+Source: [`include/lo6rs/reflection/variant.hpp:120`](../../include/lo6rs/reflection/variant.hpp#L120)
 
 <a name="classlo6rs_1_1_c_variant_type_1aa47261a147f0229178d57375dc8b9eec"></a>
 
@@ -188,7 +202,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:113`](../../include/lo6rs/reflect
 void lo6rs::CVariantType< T >::assignValue(void *storage_ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:119`](../../include/lo6rs/reflection/variant.hpp#L119)
+Source: [`include/lo6rs/reflection/variant.hpp:126`](../../include/lo6rs/reflection/variant.hpp#L126)
 
 <a name="classlo6rs_1_1_c_variant_type_1ab91d01210e039f63999b90f27e1740c8"></a>
 
@@ -198,7 +212,7 @@ Source: [`include/lo6rs/reflection/variant.hpp:119`](../../include/lo6rs/reflect
 void lo6rs::CVariantType< T >::write(std::ostream &out, const void *storage_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:123`](../../include/lo6rs/reflection/variant.hpp#L123)
+Source: [`include/lo6rs/reflection/variant.hpp:130`](../../include/lo6rs/reflection/variant.hpp#L130)
 
 <a name="classlo6rs_1_1_c_variant_type_1a77770f4d47076ce7cc63733e26d1ca97"></a>
 
@@ -208,17 +222,17 @@ Source: [`include/lo6rs/reflection/variant.hpp:123`](../../include/lo6rs/reflect
 memory::any lo6rs::CVariantType< T >::readDefault(std::istream &in, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:142`](../../include/lo6rs/reflection/variant.hpp#L142)
+Source: [`include/lo6rs/reflection/variant.hpp:149`](../../include/lo6rs/reflection/variant.hpp#L149)
 
-<a name="classlo6rs_1_1_c_variant_type_1a947791e7990e19887984b43f8abd69ab"></a>
+<a name="classlo6rs_1_1_c_variant_type_1a7df3d6a8acefcf3f6604116732ff5375"></a>
 
 ### readValue
 
 ```cpp
-memory::any lo6rs::CVariantType< T >::readValue(std::istream &in, const void *, const serialization::CFormat &f, const serialization::CContext &c) const override
+memory::any lo6rs::CVariantType< T >::readValue(std::istream &in, const void *current_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:164`](../../include/lo6rs/reflection/variant.hpp#L164)
+Source: [`include/lo6rs/reflection/variant.hpp:171`](../../include/lo6rs/reflection/variant.hpp#L171)
 
 <a name="classlo6rs_1_1_c_variant_type_1ae336727db6055f90951b22baa7180577"></a>
 
@@ -228,4 +242,4 @@ Source: [`include/lo6rs/reflection/variant.hpp:164`](../../include/lo6rs/reflect
 void lo6rs::CVariantType< T >::read(std::istream &in, void *storage_ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:168`](../../include/lo6rs/reflection/variant.hpp#L168)
+Source: [`include/lo6rs/reflection/variant.hpp:178`](../../include/lo6rs/reflection/variant.hpp#L178)

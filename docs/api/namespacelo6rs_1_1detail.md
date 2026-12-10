@@ -30,7 +30,20 @@ Source: [`include/lo6rs/bitfield.hpp:6`](../../include/lo6rs/bitfield.hpp#L6)
 - Class: [`lo6rs::detail::CIsStructuredCollection< std::optional< T > >`](structlo6rs_1_1detail_1_1_c_is_structured_collection_3_01std_1_1optional_3_01_t_01_4_01_4.md)
 - Class: [`lo6rs::detail::CIsVector`](structlo6rs_1_1detail_1_1_c_is_vector.md)
 - Class: [`lo6rs::detail::CIsVector< std::vector< T, A > >`](structlo6rs_1_1detail_1_1_c_is_vector_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< CColor, CRgba8 >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_color_00_01_c_rgba8_01_4.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< CLine< T >, CLine2< T > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_line_3_01_t_01_4_00_01_c_line2_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< CPoint< T >, CPoint2< T > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_point_3_01_t_01_4_00_01_c_point2_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< CPolygon< T >, std::vector< CPoint2< T >, A > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_polygon_3_01_t_01_4_00_01std_1_1vea526532e11156d6ad5790128b2048f59.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< CRectangle< T >, CRect< T > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_rectangle_3_01_t_01_4_00_01_c_rect_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< std::optional< Modern >, std::optional< Legacy > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01std_1_1optional_3_01_modern_01_4_00_0d595285f3343f0413f111aec85aa989d.md)
+- Class: [`lo6rs::detail::CLegacyGeometryProjection< std::vector< Modern, A >, std::vector< Legacy, B > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01std_1_1vector_3_01_modern_00_01_a_01_81d71966047a58da0c5fa0b318ddadf7.md)
+- Class: [`lo6rs::detail::CLegacyPointPairProjection`](structlo6rs_1_1detail_1_1_c_legacy_point_pair_projection.md)
+- Class: [`lo6rs::detail::CLegacyPolygonType`](classlo6rs_1_1detail_1_1_c_legacy_polygon_type.md)
 - Class: [`lo6rs::detail::CListSource`](structlo6rs_1_1detail_1_1_c_list_source.md)
+- Class: [`lo6rs::detail::CPositionalListStorage`](structlo6rs_1_1detail_1_1_c_positional_list_storage.md)
+- Class: [`lo6rs::detail::CPositionalListStorage< memory::Vector< T > >`](structlo6rs_1_1detail_1_1_c_positional_list_storage_3_01memory_1_1_vector_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::detail::CPositionalListStorage< std::array< T, N > >`](structlo6rs_1_1detail_1_1_c_positional_list_storage_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::detail::CPropertySnapshot`](structlo6rs_1_1detail_1_1_c_property_snapshot.md)
 - Class: [`lo6rs::detail::CRuntimePropertyAccess`](classlo6rs_1_1detail_1_1_c_runtime_property_access.md)
 - Class: [`lo6rs::detail::CSafeCopyAssignment`](structlo6rs_1_1detail_1_1_c_safe_copy_assignment.md)
@@ -89,6 +102,16 @@ using lo6rs::detail::StorageType = std::remove_cvref_t<T>
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:89`](../../include/lo6rs/reflection/method_parameters.hpp#L89)
 
+<a name="namespacelo6rs_1_1detail_1ab572350e8a83499aeff0d0cf89e6d473"></a>
+
+### COLOR\_REGISTRATION
+
+```cpp
+const auto* const lo6rs::detail::COLOR_REGISTRATION = &CColor::staticClassInfo()
+```
+
+Source: [`include/lo6rs/color.hpp:44`](../../include/lo6rs/color.hpp#L44)
+
 <a name="namespacelo6rs_1_1detail_1aa6d2e8970c389d0eee45aa2461ad9e68"></a>
 
 ### EVENT\_REGISTRATION
@@ -107,7 +130,7 @@ Source: [`include/lo6rs/event.hpp:29`](../../include/lo6rs/event.hpp#L29)
 const auto* const lo6rs::detail::CLASS_LIST_REGISTRATION = &class_list()
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:73`](../../include/lo6rs/lists/registry.hpp#L73)
+Source: [`include/lo6rs/lists/registry.hpp:76`](../../include/lo6rs/lists/registry.hpp#L76)
 
 <a name="namespacelo6rs_1_1detail_1a0b39667d681943fde1fd00bb5e807c35"></a>
 
@@ -117,7 +140,7 @@ Source: [`include/lo6rs/lists/registry.hpp:73`](../../include/lo6rs/lists/regist
 const auto* const lo6rs::detail::LIST_LIST_REGISTRATION = &list_list()
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:74`](../../include/lo6rs/lists/registry.hpp#L74)
+Source: [`include/lo6rs/lists/registry.hpp:77`](../../include/lo6rs/lists/registry.hpp#L77)
 
 <a name="namespacelo6rs_1_1detail_1a54cc68548698d71f5a2ff524c5304c5a"></a>
 
@@ -320,6 +343,17 @@ auto lo6rs::detail::bind_fallback_storage_table = bind_fallback_storage<D>()
 
 Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:292`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L292)
 
+<a name="namespacelo6rs_1_1detail_1a270fe362e7a9818d51a9ca68ba74d5b4"></a>
+
+### bind\_binary\_layout\_capability\_table
+
+```cpp
+template <class D>
+auto lo6rs::detail::bind_binary_layout_capability_table = bind_binary_layout_capability<D>()
+```
+
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:309`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L309)
+
 <a name="namespacelo6rs_1_1detail_1a36d1b4833c0b861058c570ed2e770a5f"></a>
 
 ### descriptor\_capabilities
@@ -333,10 +367,11 @@ CTypeCapabilities lo6rs::detail::descriptor_capabilities {
     bind_associative_capability_pointer<D>(),  bind_object_capability_pointer<D>(),
     bind_list_capability_pointer<D>(),         bind_reference_capability_pointer<D>(),
     bind_nullable_capability_pointer<D>(),     bind_resource_traversal_capability_pointer<D>(),
-    bind_variant_capability_pointer<D>(),      bind_fallback_storage_pointer<D>()}
+    bind_variant_capability_pointer<D>(),      bind_fallback_storage_pointer<D>(),
+    bind_binary_layout_capability_pointer<D>()}
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:308`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L308)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:324`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L324)
 
 <a name="namespacelo6rs_1_1detail_1a595fb9a76d8ac5a5100a471d8a5c233a"></a>
 
@@ -358,6 +393,17 @@ std::uint64_t lo6rs::detail::bitfield_mask(std::size_t width)
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:14`](../../include/lo6rs/bitfield.hpp#L14)
+
+<a name="namespacelo6rs_1_1detail_1a54af0b5d7502c3886e5505240c3a0b33"></a>
+
+### color\_default\_plan
+
+```cpp
+template <class F>
+serialization::CSerializationRegistry::Plan lo6rs::detail::color_default_plan()
+```
+
+Source: [`include/lo6rs/color.hpp:45`](../../include/lo6rs/color.hpp#L45)
 
 <a name="namespacelo6rs_1_1detail_1aca0599bc5bdf1e121360393c7c115590"></a>
 
@@ -438,6 +484,16 @@ const CClassInfo & lo6rs::detail::native_runtime_base(const CClassInfo &cls)
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:327`](../../include/lo6rs/detail/runtime_class_impl.hpp#L327)
 
+<a name="namespacelo6rs_1_1detail_1ad52f747fbf6311e9b648e7398bf04672"></a>
+
+### require\_legacy\_geometry\_metadata
+
+```cpp
+void lo6rs::detail::require_legacy_geometry_metadata(const CObject &object)
+```
+
+Source: [`include/lo6rs/legacy_geometry.hpp:29`](../../include/lo6rs/legacy_geometry.hpp#L29)
+
 <a name="namespacelo6rs_1_1detail_1aebfa565ed3342e20ed9319d6c0fdd97d"></a>
 
 ### lists
@@ -447,6 +503,81 @@ auto & lo6rs::detail::lists()
 ```
 
 Source: [`include/lo6rs/lists/base.hpp:12`](../../include/lo6rs/lists/base.hpp#L12)
+
+<a name="namespacelo6rs_1_1detail_1ae8b89383bdc2e0e997ad43d9c97cd4ca"></a>
+
+### point\_coordinate\_name
+
+```cpp
+template <ReflectedCoordinate T>
+std::string_view lo6rs::detail::point_coordinate_name()
+```
+
+Source: [`include/lo6rs/point.hpp:19`](../../include/lo6rs/point.hpp#L19)
+
+<a name="namespacelo6rs_1_1detail_1a3592ed9b32cad7a07af1400474581d1b"></a>
+
+### point\_coordinate\_type
+
+```cpp
+template <ReflectedCoordinate T>
+TypedType< T > lo6rs::detail::point_coordinate_type()
+```
+
+Source: [`include/lo6rs/point.hpp:41`](../../include/lo6rs/point.hpp#L41)
+
+<a name="namespacelo6rs_1_1detail_1afdb744afe4e65786bd40107f593e9c05"></a>
+
+### point\_default\_plan
+
+```cpp
+template <ReflectedCoordinate T, class F>
+serialization::CSerializationRegistry::Plan lo6rs::detail::point_default_plan()
+```
+
+Source: [`include/lo6rs/point.hpp:83`](../../include/lo6rs/point.hpp#L83)
+
+<a name="namespacelo6rs_1_1detail_1aba7171a891b1d338840994a217b68c68"></a>
+
+### contextual\_replacement\_restricted
+
+```cpp
+bool lo6rs::detail::contextual_replacement_restricted(const CType &type, const serialization::CContext &context, std::vector< const CType * > &visited)
+```
+
+Source: [`include/lo6rs/property_view.hpp:13`](../../include/lo6rs/property_view.hpp#L13)
+
+<a name="namespacelo6rs_1_1detail_1a4106b7c33c1e1680c942103c1d590224"></a>
+
+### contextual\_replacement\_restricted
+
+```cpp
+bool lo6rs::detail::contextual_replacement_restricted(const CProperty &property, const serialization::CContext &context)
+```
+
+Source: [`include/lo6rs/property_view.hpp:41`](../../include/lo6rs/property_view.hpp#L41)
+
+<a name="namespacelo6rs_1_1detail_1a05d0095989a1a480fbe2f883266e1d18"></a>
+
+### point\_pair\_class
+
+```cpp
+template <class Shape, ReflectedCoordinate T>
+std::unique_ptr< CClassInfo > lo6rs::detail::point_pair_class(std::string_view name, std::string_view label, CName first, CPoint< T > Shape::*first_ptr, CName second, CPoint< T > Shape::*second_ptr)
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:42`](../../include/lo6rs/reflected_geometry.hpp#L42)
+
+<a name="namespacelo6rs_1_1detail_1af33a70e0e0354c174494dd508bee4c11"></a>
+
+### point\_pair\_plan
+
+```cpp
+template <class Shape, ReflectedCoordinate T>
+serialization::CSerializationRegistry::Plan lo6rs::detail::point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry &registry, std::string_view first, std::string_view second)
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:63`](../../include/lo6rs/reflected_geometry.hpp#L63)
 
 <a name="namespacelo6rs_1_1detail_1a895c079a1077eaa229f704ee1838ed2f"></a>
 
@@ -538,7 +669,7 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:56`](../../include/lo6rs/r
 bool lo6rs::detail::valid_owned_value_layout(const TypePtr &type) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:398`](../../include/lo6rs/reflection/type.hpp#L398)
+Source: [`include/lo6rs/reflection/type.hpp:410`](../../include/lo6rs/reflection/type.hpp#L410)
 
 Validate the common layout preconditions before accepting an owned value type.
 
@@ -873,6 +1004,28 @@ const CFallbackStorageCapability * lo6rs::detail::bind_fallback_storage_pointer(
 ```
 
 Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:293`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L293)
+
+<a name="namespacelo6rs_1_1detail_1a490fc203980b4d32094a80965bd1a286"></a>
+
+### bind\_binary\_layout\_capability
+
+```cpp
+template <class D>
+CBinaryLayoutCapability lo6rs::detail::bind_binary_layout_capability()
+```
+
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:303`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L303)
+
+<a name="namespacelo6rs_1_1detail_1a994791e57b4916296d8a4df7224f3648"></a>
+
+### bind\_binary\_layout\_capability\_pointer
+
+```cpp
+template <class D>
+const CBinaryLayoutCapability * lo6rs::detail::bind_binary_layout_capability_pointer()
+```
+
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:311`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L311)
 
 <a name="namespacelo6rs_1_1detail_1a6b351f367e970dd67d9698800193975b"></a>
 

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:96`](../../include/lo6rs/physical_profiles.hpp#L96)
+Source: [`include/lo6rs/physical/declarations.hpp:90`](../../include/lo6rs/physical/declarations.hpp#L90)
 
 Base64 transformation around a named outer field component.
 
@@ -24,7 +24,7 @@ Base64 transformation around a named outer field component.
 std::string lo6rs::serialization::CPhysicalBase64FieldDefinition::m_outer
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:97`](../../include/lo6rs/physical_profiles.hpp#L97)
+Source: [`include/lo6rs/physical/declarations.hpp:91`](../../include/lo6rs/physical/declarations.hpp#L91)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ada03f14ad634b66209ba6751e8b32ed5"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:97`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalBase64FieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase64FieldDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:98`](../../include/lo6rs/physical_profiles.hpp#L98)
+Source: [`include/lo6rs/physical/declarations.hpp:92`](../../include/lo6rs/physical/declarations.hpp#L92)

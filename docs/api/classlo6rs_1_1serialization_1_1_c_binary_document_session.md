@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/sessions.hpp:113`](../../include/lo6rs/formats/sessions.hpp#L113)
+Source: [`include/lo6rs/formats/sessions.hpp:114`](../../include/lo6rs/formats/sessions.hpp#L114)
 
 Per-document services for configured Binary, including schema and opaque evidence.
 Default recovery hooks fail closed; an implementation must opt in to replay.
@@ -25,7 +25,7 @@ Default recovery hooks fail closed; an implementation must opt in to replay.
 virtual lo6rs::serialization::CBinaryDocumentSession::~CBinaryDocumentSession()=default
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:115`](../../include/lo6rs/formats/sessions.hpp#L115)
+Source: [`include/lo6rs/formats/sessions.hpp:116`](../../include/lo6rs/formats/sessions.hpp#L116)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a323c534ba27f566ed924ebbac89dd042"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:115`](../../include/lo6rs/formats/s
 virtual BinaryIntegerEncoding lo6rs::serialization::CBinaryDocumentSession::integerEncoding() const noexcept=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:116`](../../include/lo6rs/formats/sessions.hpp#L116)
+Source: [`include/lo6rs/formats/sessions.hpp:117`](../../include/lo6rs/formats/sessions.hpp#L117)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1aa31b9612f687d93a355bdb152feb15e6"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:116`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::writeCount(std::ostream &, std::size_t)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:117`](../../include/lo6rs/formats/sessions.hpp#L117)
+Source: [`include/lo6rs/formats/sessions.hpp:118`](../../include/lo6rs/formats/sessions.hpp#L118)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a4ebeaf41f76229d8ec69aaba7c3746b9"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:117`](../../include/lo6rs/formats/s
 virtual std::size_t lo6rs::serialization::CBinaryDocumentSession::readCount(std::istream &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:118`](../../include/lo6rs/formats/sessions.hpp#L118)
+Source: [`include/lo6rs/formats/sessions.hpp:119`](../../include/lo6rs/formats/sessions.hpp#L119)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1ad6fcefe382e93ab474f3e4a44d566a54"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:118`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::writeReference(std::ostream &, std::string_view, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:119`](../../include/lo6rs/formats/sessions.hpp#L119)
+Source: [`include/lo6rs/formats/sessions.hpp:120`](../../include/lo6rs/formats/sessions.hpp#L120)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1abb3d4b6fecaf3db0b1b2562989d583af"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:119`](../../include/lo6rs/formats/s
 virtual std::string lo6rs::serialization::CBinaryDocumentSession::readReference(std::istream &, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:120`](../../include/lo6rs/formats/sessions.hpp#L120)
+Source: [`include/lo6rs/formats/sessions.hpp:121`](../../include/lo6rs/formats/sessions.hpp#L121)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a8fa3f7ca59b228e8b3223ce2834b538d"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:120`](../../include/lo6rs/formats/s
 virtual bool lo6rs::serialization::CBinaryDocumentSession::requiresDocumentEnd() const noexcept=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:121`](../../include/lo6rs/formats/sessions.hpp#L121)
+Source: [`include/lo6rs/formats/sessions.hpp:122`](../../include/lo6rs/formats/sessions.hpp#L122)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1af474c2d76275c429d8df4295e8ea04f6"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:121`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::writeString(std::ostream &, std::string_view, const CContext &, BinaryStringRole=BinaryStringRole::VALUE)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:122`](../../include/lo6rs/formats/sessions.hpp#L122)
+Source: [`include/lo6rs/formats/sessions.hpp:123`](../../include/lo6rs/formats/sessions.hpp#L123)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1ad83d216a469eb38520eea27ad27332d5"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:122`](../../include/lo6rs/formats/s
 virtual std::string lo6rs::serialization::CBinaryDocumentSession::readString(std::istream &, const CContext &, BinaryStringRole=BinaryStringRole::VALUE)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:124`](../../include/lo6rs/formats/sessions.hpp#L124)
+Source: [`include/lo6rs/formats/sessions.hpp:125`](../../include/lo6rs/formats/sessions.hpp#L125)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1ae9a04ade0c77e46ec4259000608cae89"></a>
 
@@ -115,7 +115,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:124`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::writeResourceName(std::ostream &out, std::string_view, std::string_view name, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:127`](../../include/lo6rs/formats/sessions.hpp#L127)
+Source: [`include/lo6rs/formats/sessions.hpp:128`](../../include/lo6rs/formats/sessions.hpp#L128)
 
 Catalog-aware resource references retain the named representation by default.
 
@@ -127,7 +127,7 @@ Catalog-aware resource references retain the named representation by default.
 virtual std::string lo6rs::serialization::CBinaryDocumentSession::readResourceName(std::istream &in, std::string_view, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:131`](../../include/lo6rs/formats/sessions.hpp#L131)
+Source: [`include/lo6rs/formats/sessions.hpp:132`](../../include/lo6rs/formats/sessions.hpp#L132)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1ae124b88d8190f2b4fff2be333e435add"></a>
 
@@ -137,7 +137,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:131`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::writeClass(std::ostream &, std::string_view, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:134`](../../include/lo6rs/formats/sessions.hpp#L134)
+Source: [`include/lo6rs/formats/sessions.hpp:135`](../../include/lo6rs/formats/sessions.hpp#L135)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a781c5950033c04f6e4e8c419c8c9d295"></a>
 
@@ -147,7 +147,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:134`](../../include/lo6rs/formats/s
 virtual std::string lo6rs::serialization::CBinaryDocumentSession::readClass(std::istream &, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:135`](../../include/lo6rs/formats/sessions.hpp#L135)
+Source: [`include/lo6rs/formats/sessions.hpp:136`](../../include/lo6rs/formats/sessions.hpp#L136)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a280f423598c3ae2179dbe75975e2f0cd"></a>
 
@@ -157,7 +157,19 @@ Source: [`include/lo6rs/formats/sessions.hpp:135`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::registerObject(const CClassInfo &, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:136`](../../include/lo6rs/formats/sessions.hpp#L136)
+Source: [`include/lo6rs/formats/sessions.hpp:137`](../../include/lo6rs/formats/sessions.hpp#L137)
+
+<a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1aadd901cb6ee41089539f3731a8eff682"></a>
+
+### inlineClassDescription
+
+```cpp
+virtual const std::optional< CBinaryTypeLayout > & lo6rs::serialization::CBinaryDocumentSession::inlineClassDescription(const CClassInfo &, const CContext &)
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:139`](../../include/lo6rs/formats/sessions.hpp#L139)
+
+One stable description (or ordinary reflection) per class and operation.
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a792024cc762d7143ffda7c55ace9a1fd"></a>
 
@@ -167,7 +179,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:136`](../../include/lo6rs/formats/s
 virtual const memory::Vector< std::string > * lo6rs::serialization::CBinaryDocumentSession::readOrder(const CClassInfo &, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:137`](../../include/lo6rs/formats/sessions.hpp#L137)
+Source: [`include/lo6rs/formats/sessions.hpp:143`](../../include/lo6rs/formats/sessions.hpp#L143)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a44aa971a9428bb03c35b29b94a120b61"></a>
 
@@ -177,7 +189,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:137`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::writePayload(std::ostream &, const CContext &, const std::function< void(std::ostream &)> &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:138`](../../include/lo6rs/formats/sessions.hpp#L138)
+Source: [`include/lo6rs/formats/sessions.hpp:144`](../../include/lo6rs/formats/sessions.hpp#L144)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1aebb568c46763a8c90f0d2da65da8bd1f"></a>
 
@@ -187,7 +199,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:138`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::readPayload(std::istream &, const CContext &, const std::function< void(std::istream &)> &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:140`](../../include/lo6rs/formats/sessions.hpp#L140)
+Source: [`include/lo6rs/formats/sessions.hpp:146`](../../include/lo6rs/formats/sessions.hpp#L146)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1afea9747f493b1f92011b107ae009a1c2"></a>
 
@@ -197,7 +209,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:140`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::skipPayload(std::istream &, const CContext &)=0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:142`](../../include/lo6rs/formats/sessions.hpp#L142)
+Source: [`include/lo6rs/formats/sessions.hpp:148`](../../include/lo6rs/formats/sessions.hpp#L148)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1ac43390ff13a81f14a9ed495bcfc58041"></a>
 
@@ -207,7 +219,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:142`](../../include/lo6rs/formats/s
 virtual std::shared_ptr< const COpaqueStreamProvenance > lo6rs::serialization::CBinaryDocumentSession::opaqueProvenance() const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:145`](../../include/lo6rs/formats/sessions.hpp#L145)
+Source: [`include/lo6rs/formats/sessions.hpp:151`](../../include/lo6rs/formats/sessions.hpp#L151)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1adb8911607343334f86f52a53225186f1"></a>
 
@@ -217,7 +229,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:145`](../../include/lo6rs/formats/s
 virtual std::string_view lo6rs::serialization::CBinaryDocumentSession::opaqueFormatId() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:148`](../../include/lo6rs/formats/sessions.hpp#L148)
+Source: [`include/lo6rs/formats/sessions.hpp:154`](../../include/lo6rs/formats/sessions.hpp#L154)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a70c427d6c4e3d6287b0991f58b3c5f02"></a>
 
@@ -227,7 +239,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:148`](../../include/lo6rs/formats/s
 virtual bool lo6rs::serialization::CBinaryDocumentSession::acceptsOpaque(const CGenericData &) const noexcept
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:151`](../../include/lo6rs/formats/sessions.hpp#L151)
+Source: [`include/lo6rs/formats/sessions.hpp:157`](../../include/lo6rs/formats/sessions.hpp#L157)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a39f77c00d26c84d4129295c46f38b282"></a>
 
@@ -237,7 +249,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:151`](../../include/lo6rs/formats/s
 virtual CGenericValue lo6rs::serialization::CBinaryDocumentSession::captureOpaque(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:154`](../../include/lo6rs/formats/sessions.hpp#L154)
+Source: [`include/lo6rs/formats/sessions.hpp:160`](../../include/lo6rs/formats/sessions.hpp#L160)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1af2024d068028a7bcc70d97816e56319d"></a>
 
@@ -247,7 +259,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:154`](../../include/lo6rs/formats/s
 virtual const CBinaryRecoveredField * lo6rs::serialization::CBinaryDocumentSession::recoveredField(const CClassInfo &, std::string_view) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:157`](../../include/lo6rs/formats/sessions.hpp#L157)
+Source: [`include/lo6rs/formats/sessions.hpp:163`](../../include/lo6rs/formats/sessions.hpp#L163)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a9936ed1ee640d45bd6b57ab38a1ba9b3"></a>
 
@@ -257,7 +269,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:157`](../../include/lo6rs/formats/s
 virtual void lo6rs::serialization::CBinaryDocumentSession::noteTypedRecovery()
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:160`](../../include/lo6rs/formats/sessions.hpp#L160)
+Source: [`include/lo6rs/formats/sessions.hpp:166`](../../include/lo6rs/formats/sessions.hpp#L166)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_document_session_1a3dd97ab4e0a0bf937ef84ba80d9a9078"></a>
 
@@ -267,4 +279,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:160`](../../include/lo6rs/formats/s
 virtual const memory::Vector< std::string > * lo6rs::serialization::CBinaryDocumentSession::writeOrder(const CObject &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:163`](../../include/lo6rs/formats/sessions.hpp#L163)
+Source: [`include/lo6rs/formats/sessions.hpp:169`](../../include/lo6rs/formats/sessions.hpp#L169)

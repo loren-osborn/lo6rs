@@ -10,9 +10,10 @@
 namespace lo6rs {
 /// Transitional fixed-array property preserving the old point schema, local
 /// coordinate constraints and physical encoding. Does not dispatch class policy.
-template <ReflectedCoordinate T> TypedType<CPoint<T>> legacy_point_type(TypedType<T> coordinate_ptr) {
-    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint<T>, T,
-        &CPoint<T>::m_x, &CPoint<T>::m_y>>(std::move(coordinate_ptr));
+template <ReflectedCoordinate T>
+TypedType<CPoint<T>> legacy_point_type(TypedType<T> coordinate_ptr) {
+    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint<T>, T, &CPoint<T>::m_x,
+                                             &CPoint<T>::m_y>>(std::move(coordinate_ptr));
 }
 /// Transitional array-shaped property descriptor for existing color fields.
 /// The native value is now a CObject, but the old portable schema and physical
@@ -62,9 +63,8 @@ template <> struct CLegacyGeometryProjection<CColor, CRgba8> {
 };
 
 // Reuse the point projection for any historical pair of endpoints.
-template <ReflectedCoordinate T, class Modern, class Legacy,
-          CPoint<T> Modern::* First, CPoint<T> Modern::* Second,
-          CPoint2<T> Legacy::* OldFirst, CPoint2<T> Legacy::* OldSecond>
+template <ReflectedCoordinate T, class Modern, class Legacy, CPoint<T> Modern::* First,
+          CPoint<T> Modern::* Second, CPoint2<T> Legacy::* OldFirst, CPoint2<T> Legacy::* OldSecond>
 struct CLegacyPointPairProjection {
     using Point = CLegacyGeometryProjection<CPoint<T>, CPoint2<T>>;
     static void requirePreservable(const Modern& shape) {
@@ -80,12 +80,15 @@ struct CLegacyPointPairProjection {
         return {Point::reconstruct(shape.*OldFirst), Point::reconstruct(shape.*OldSecond)};
     }
 };
-template <ReflectedCoordinate T> struct CLegacyGeometryProjection<CLine<T>, CLine2<T>>
+template <ReflectedCoordinate T>
+struct CLegacyGeometryProjection<CLine<T>, CLine2<T>>
     : CLegacyPointPairProjection<T, CLine<T>, CLine2<T>, &CLine<T>::m_start, &CLine<T>::m_end,
                                  &CLine2<T>::m_start, &CLine2<T>::m_end> {};
-template <ReflectedCoordinate T> struct CLegacyGeometryProjection<CRectangle<T>, CRect<T>>
+template <ReflectedCoordinate T>
+struct CLegacyGeometryProjection<CRectangle<T>, CRect<T>>
     : CLegacyPointPairProjection<T, CRectangle<T>, CRect<T>, &CRectangle<T>::m_first,
-                                 &CRectangle<T>::m_second, &CRect<T>::m_first, &CRect<T>::m_second> {};
+                                 &CRectangle<T>::m_second, &CRect<T>::m_first,
+                                 &CRect<T>::m_second> {};
 
 template <ReflectedCoordinate T, class A>
 struct CLegacyGeometryProjection<CPolygon<T>, std::vector<CPoint2<T>, A>> {
@@ -179,9 +182,15 @@ public:
     explicit CLegacyPolygonType(TypedType<T> coordinate_ptr)
         : m_pPoint(legacy_point_type(std::move(coordinate_ptr))),
           m_pStorage(sequence_type<Point, memory::CAllocator<Point>>(m_pPoint)) {}
-    TypeKind kind() const noexcept override { return TypeKind::SEQUENCE; }
-    SemanticKind capSemanticKind() const noexcept { return SemanticKind::POLYGON; }
-    const CType* capElementType() const noexcept { return m_pPoint.get(); }
+    TypeKind kind() const noexcept override {
+        return TypeKind::SEQUENCE;
+    }
+    SemanticKind capSemanticKind() const noexcept {
+        return SemanticKind::POLYGON;
+    }
+    const CType* capElementType() const noexcept {
+        return m_pPoint.get();
+    }
     bool equals(const CType& rhs) const noexcept override {
         const auto* other_ptr = dynamic_cast<const CLegacyPolygonType*>(&rhs);
         return other_ptr && m_pPoint->equals(*other_ptr->m_pPoint);
@@ -205,7 +214,9 @@ public:
     memory::any capCompose(const std::vector<memory::any>& values) const {
         return wrap(m_pStorage->compose(values));
     }
-    memory::any defaultValue() const override { return Polygon{}; }
+    memory::any defaultValue() const override {
+        return Polygon{};
+    }
     void requireReadReplacement(const void* ptr) const override {
         requirePreservable(*static_cast<const Polygon*>(ptr));
     }
@@ -223,8 +234,8 @@ public:
     memory::any readDefault(std::istream& in, const serialization::CFormat& f,
                             const serialization::CContext& context) const override {
         auto bounded = context;
-        bounded.m_maxCollection = std::min(context.m_maxCollection,
-                                           static_cast<std::size_t>(INT32_MAX));
+        bounded.m_maxCollection =
+            std::min(context.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
         return wrap(m_pStorage->readDefault(in, f, bounded));
     }
     memory::any readValue(std::istream& in, const void* current_ptr,
@@ -244,7 +255,8 @@ public:
 /// Transitional polygon view preserving the historical sequence schema and
 /// indexed coordinate editing. Prefer ordinary object descriptors with explicit
 /// compatibility profiles when the consumer no longer requires this view.
-template <ReflectedCoordinate T> TypedType<CPolygon<T>> legacy_polygon_type(TypedType<T> coordinate_ptr) {
+template <ReflectedCoordinate T>
+TypedType<CPolygon<T>> legacy_polygon_type(TypedType<T> coordinate_ptr) {
     return make_type<detail::CLegacyPolygonType<T>>(std::move(coordinate_ptr));
 }
 

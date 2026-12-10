@@ -32,7 +32,9 @@ int main() {
     CPath source;
     CReflectedRecordLayout point(Point::staticClassInfo());
     const auto coordinate = record_scalar<std::int32_t, CText>();
-    point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
+    point.textDelimitedFields('(', ')', ',')
+        .value("m_x", coordinate)
+        .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     CReflectedRecordLayout path(CPath::staticClassInfo());
     path.textListBody<Point>("m_points", point, {"CPoint", false})

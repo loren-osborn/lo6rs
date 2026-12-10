@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:7`](../../include/lo6rs/geometry.hpp#L7)
+Source: [`include/lo6rs/geometry.hpp:10`](../../include/lo6rs/geometry.hpp#L10)
 
 ```cpp
 template <Coordinate T>
@@ -24,7 +24,7 @@ struct lo6rs::CPoint2
 T lo6rs::CPoint2< T >::m_x {}
 ```
 
-Source: [`include/lo6rs/geometry.hpp:8`](../../include/lo6rs/geometry.hpp#L8)
+Source: [`include/lo6rs/geometry.hpp:11`](../../include/lo6rs/geometry.hpp#L11)
 
 <a name="structlo6rs_1_1_c_point2_1a006c2837283e06a10774e089f59a632f"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/geometry.hpp:8`](../../include/lo6rs/geometry.hpp#L8)
 T lo6rs::CPoint2< T >::m_y {}
 ```
 
-Source: [`include/lo6rs/geometry.hpp:8`](../../include/lo6rs/geometry.hpp#L8)
+Source: [`include/lo6rs/geometry.hpp:11`](../../include/lo6rs/geometry.hpp#L11)
 
 <a name="structlo6rs_1_1_c_point2_1a8c12d94bb6bc2814e79b119c1152ef03"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/geometry.hpp:8`](../../include/lo6rs/geometry.hpp#L8)
 bool lo6rs::CPoint2< T >::operator==(const CPoint2 &) const =default
 ```
 
-Source: [`include/lo6rs/geometry.hpp:9`](../../include/lo6rs/geometry.hpp#L9)
+Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)

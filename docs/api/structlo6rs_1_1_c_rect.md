@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:17`](../../include/lo6rs/geometry.hpp#L17)
+Source: [`include/lo6rs/geometry.hpp:20`](../../include/lo6rs/geometry.hpp#L20)
 
 ```cpp
 template <Coordinate T>
@@ -25,7 +25,7 @@ Opposing corners. Their order and coordinate orientation are application policy.
 CPoint2<T> lo6rs::CRect< T >::m_first {}
 ```
 
-Source: [`include/lo6rs/geometry.hpp:18`](../../include/lo6rs/geometry.hpp#L18)
+Source: [`include/lo6rs/geometry.hpp:21`](../../include/lo6rs/geometry.hpp#L21)
 
 <a name="structlo6rs_1_1_c_rect_1afb17f775799bf2534aedef237087d0f2"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/geometry.hpp:18`](../../include/lo6rs/geometry.hpp#L18)
 CPoint2<T> lo6rs::CRect< T >::m_second {}
 ```
 
-Source: [`include/lo6rs/geometry.hpp:18`](../../include/lo6rs/geometry.hpp#L18)
+Source: [`include/lo6rs/geometry.hpp:21`](../../include/lo6rs/geometry.hpp#L21)
 
 <a name="structlo6rs_1_1_c_rect_1a88f164a2d9fc9cf7894e5012a838d4ee"></a>
 
@@ -45,4 +45,4 @@ Source: [`include/lo6rs/geometry.hpp:18`](../../include/lo6rs/geometry.hpp#L18)
 bool lo6rs::CRect< T >::operator==(const CRect &) const =default
 ```
 
-Source: [`include/lo6rs/geometry.hpp:19`](../../include/lo6rs/geometry.hpp#L19)
+Source: [`include/lo6rs/geometry.hpp:22`](../../include/lo6rs/geometry.hpp#L22)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:77`](../../include/lo6rs/reflection/type_capabilities.hpp#L77)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:78`](../../include/lo6rs/reflection/type_capabilities.hpp#L78)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:77`](../../include/lo6r
 std::span< const CBitfieldMember >(*) lo6rs::CBitfieldCapability::m_pBitfieldMembers(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:75`](../../include/lo6rs/reflection/type_capabilities.hpp#L75)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:76`](../../include/lo6rs/reflection/type_capabilities.hpp#L76)
 
 <a name="structlo6rs_1_1_c_bitfield_capability_1a12507f50c6dae740d5a60d296c8b4ccb"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:75`](../../include/lo6r
 memory::any(*) lo6rs::CBitfieldCapability::m_pBitfieldGet(const CType &, const memory::any &, std::string_view)(const CType &, const memory::any &, std::string_view) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:79`](../../include/lo6rs/reflection/type_capabilities.hpp#L79)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:80`](../../include/lo6rs/reflection/type_capabilities.hpp#L80)
 
 <a name="structlo6rs_1_1_c_bitfield_capability_1ae1ab791c10e30d877deaa42cf2125b72"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:79`](../../include/lo6r
 memory::any(*) lo6rs::CBitfieldCapability::m_pBitfieldSet(const CType &, const memory::any &, std::string_view, const memory::any &)(const CType &, const memory::any &, std::string_view, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:80`](../../include/lo6rs/reflection/type_capabilities.hpp#L80)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:81`](../../include/lo6rs/reflection/type_capabilities.hpp#L81)

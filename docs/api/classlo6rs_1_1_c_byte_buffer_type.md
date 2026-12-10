@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/image.hpp:235`](../../include/lo6rs/image.hpp#L235)
+Source: [`include/lo6rs/byte_buffer.hpp:88`](../../include/lo6rs/byte_buffer.hpp#L88)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/image.hpp:235`](../../include/lo6rs/image.hpp#L235)
 TypeKind lo6rs::CByteBufferType::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/image.hpp:237`](../../include/lo6rs/image.hpp#L237)
+Source: [`include/lo6rs/byte_buffer.hpp:90`](../../include/lo6rs/byte_buffer.hpp#L90)
 
 <a name="classlo6rs_1_1_c_byte_buffer_type_1ae2f07f7719f191c0eb5a04d628bb866a"></a>
 
@@ -33,4 +33,4 @@ Source: [`include/lo6rs/image.hpp:237`](../../include/lo6rs/image.hpp#L237)
 void lo6rs::CByteBufferType::restoreValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/image.hpp:241`](../../include/lo6rs/image.hpp#L241)
+Source: [`include/lo6rs/byte_buffer.hpp:94`](../../include/lo6rs/byte_buffer.hpp#L94)

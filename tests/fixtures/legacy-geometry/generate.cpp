@@ -15,23 +15,29 @@ struct CLegacyGeometryDocument : CObject {
     std::string m_label = "legacy geometry";
     LO6RS_DECLARE_CLASS(CLegacyGeometryDocument, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CLegacyGeometryDocument, "LegacyGeometryDocument", "Legacy Geometry Document")
+LO6RS_BEGIN_CLASS_NAMED(CLegacyGeometryDocument, "LegacyGeometryDocument",
+                        "Legacy Geometry Document")
 LO6RS_PROPERTY(m_point, "Point", point_type(integer_type<std::int32_t>(-10, 10)));
 LO6RS_PROPERTY(m_line, "Line", line_type(integer_type<std::int32_t>(-10, 10)));
 LO6RS_PROPERTY(m_rect, "Rectangle", rect_type(integer_type<std::int32_t>(0, 10)));
 LO6RS_PROPERTY(m_polygon, "Polygon", polygon_type(integer_type<std::int32_t>(0, 10)));
 LO6RS_PROPERTY(m_color, "Color", rgba8_type());
-LO6RS_PROPERTY(m_optional, "Optional", optional_type(point_type(integer_type<std::int32_t>(0, 10))));
-LO6RS_PROPERTY(m_points, "Points", sequence_type<CPoint2<std::int32_t>>(point_type(integer_type<std::int32_t>(-10, 10))));
+LO6RS_PROPERTY(m_optional, "Optional",
+               optional_type(point_type(integer_type<std::int32_t>(0, 10))));
+LO6RS_PROPERTY(m_points, "Points",
+               sequence_type<CPoint2<std::int32_t>>(point_type(integer_type<std::int32_t>(-10,
+                                                                                          10))));
 LO6RS_PROPERTY(m_label, "Label", string_type());
 LO6RS_END_CLASS()
 int main(int argc, char** argv) {
-    if (argc != 2) return 1;
+    if (argc != 2)
+        return 1;
     const std::filesystem::path directory(argv[1]);
     auto save = [&](std::string filename, const std::string& bytes) {
         std::ofstream out(directory / filename, std::ios::binary);
         out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-        if (!out) throw std::runtime_error("fixture write failed");
+        if (!out)
+            throw std::runtime_error("fixture write failed");
     };
     CLegacyGeometryDocument source;
     // Capture individual bodies from the original descriptors as well. These
@@ -45,14 +51,14 @@ int main(int argc, char** argv) {
             std::ostringstream body;
             property_ptr->type().write(body, property_ptr->address(source), *format_ptr, {});
             save(std::string(format_ptr->m_id) + "-" +
-                std::string(property_ptr->name().m_programmatic) + "-body.fixture", body.str());
+                     std::string(property_ptr->name().m_programmatic) + "-body.fixture",
+                 body.str());
         }
     }
-    const std::array plans{
-        std::pair{"text", CDocumentConfiguration::text()},
-        std::pair{"packed", CDocumentConfiguration::packed()},
-        std::pair{"wire", CDocumentConfiguration::wire()},
-        std::pair{"dictionary", CDocumentConfiguration::binary()}};
+    const std::array plans{std::pair{"text", CDocumentConfiguration::text()},
+                           std::pair{"packed", CDocumentConfiguration::packed()},
+                           std::pair{"wire", CDocumentConfiguration::wire()},
+                           std::pair{"dictionary", CDocumentConfiguration::binary()}};
     for (const auto& [name, configuration] : plans) {
         CCompiledDocumentFormat plan(configuration);
         save(std::string(name) + "-object.fixture", plan.encodeObject(source));

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:410`](../../include/ilcpl/native_function.hpp#L410)
+Source: [`include/ilcpl/native_call.hpp:385`](../../include/ilcpl/native_call.hpp#L385)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct ilcpl::object_call_detail::CUniqueReturn
 bool ilcpl::object_call_detail::CUniqueReturn< T >::SUPPORTED = false
 ```
 
-Source: [`include/ilcpl/native_function.hpp:411`](../../include/ilcpl/native_function.hpp#L411)
+Source: [`include/ilcpl/native_call.hpp:386`](../../include/ilcpl/native_call.hpp#L386)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_unique_return_1aae27c7921d6a23a5e97b225e1335171e"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/ilcpl/native_function.hpp:411`](../../include/ilcpl/native_fun
 bool ilcpl::object_call_detail::CUniqueReturn< T >::UNIQUE = false
 ```
 
-Source: [`include/ilcpl/native_function.hpp:412`](../../include/ilcpl/native_function.hpp#L412)
+Source: [`include/ilcpl/native_call.hpp:387`](../../include/ilcpl/native_call.hpp#L387)

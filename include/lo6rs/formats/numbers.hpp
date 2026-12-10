@@ -21,15 +21,19 @@ inline int text_token_boundary_slot() {
 class CTextTokenBoundary {
     std::ios_base& m_stream;
     long m_previous;
+
 public:
     CTextTokenBoundary(std::ios_base& stream, char closing, char separator = 0)
         : m_stream(stream), m_previous(stream.iword(text_token_boundary_slot())) {
-        m_stream.iword(text_token_boundary_slot()) = static_cast<unsigned char>(closing) |
+        m_stream.iword(text_token_boundary_slot()) =
+            static_cast<unsigned char>(closing) |
             (static_cast<long>(static_cast<unsigned char>(separator)) << 8);
     }
     CTextTokenBoundary(const CTextTokenBoundary&) = delete;
     CTextTokenBoundary& operator=(const CTextTokenBoundary&) = delete;
-    ~CTextTokenBoundary() { m_stream.iword(text_token_boundary_slot()) = m_previous; }
+    ~CTextTokenBoundary() {
+        m_stream.iword(text_token_boundary_slot()) = m_previous;
+    }
 };
 inline std::string token(std::istream& s) {
     s >> std::ws;
@@ -38,8 +42,8 @@ inline std::string token(std::istream& s) {
     while (true) {
         int c = s.peek();
         if (c == EOF || c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ';' || c == '}' ||
-            c == ']' || c == ',' || (boundary && (c == (boundary & 255) ||
-            ((boundary >> 8) && c == (boundary >> 8)))))
+            c == ']' || c == ',' ||
+            (boundary && (c == (boundary & 255) || ((boundary >> 8) && c == (boundary >> 8)))))
             break;
         if (v.size() == 128)
             throw CError("numeric token too long");

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/native_function.hpp:520`](../../include/ilcpl/native_function.hpp#L520)
+Source: [`include/ilcpl/native_function.hpp:74`](../../include/ilcpl/native_function.hpp#L74)
 
 Descriptor of an explicitly registered ordinary C++ free/static function.
 The exact typed function is selected by the application at compile time. Signature metadata has static storage and does not borrow the catalog.
@@ -22,7 +22,7 @@ template <auto Function, ReturnLifetime Lifetime = ReturnLifetime::NONE>
 static CFunction ilcpl::CFunction::bind(CTypeCatalog &catalog)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:523`](../../include/ilcpl/native_function.hpp#L523)
+Source: [`include/ilcpl/native_function.hpp:77`](../../include/ilcpl/native_function.hpp#L77)
 
 <a name="classilcpl_1_1_c_function_1a14c48f08d4bf2ed70ec100389b61dd68"></a>
 
@@ -32,7 +32,7 @@ Source: [`include/ilcpl/native_function.hpp:523`](../../include/ilcpl/native_fun
 const CFunctionSignature & ilcpl::CFunction::signature() const noexcept
 ```
 
-Source: [`include/ilcpl/native_function.hpp:529`](../../include/ilcpl/native_function.hpp#L529)
+Source: [`include/ilcpl/native_function.hpp:83`](../../include/ilcpl/native_function.hpp#L83)
 
 <a name="classilcpl_1_1_c_function_1a422fc5fbd9b1f8e4fb928db8255614d8"></a>
 
@@ -42,7 +42,7 @@ Source: [`include/ilcpl/native_function.hpp:529`](../../include/ilcpl/native_fun
 CArgumentMatch ilcpl::CFunction::assessArgument(std::size_t index, const BoundaryValue &value, CConversionPolicy policy={}) const
 ```
 
-Source: [`include/ilcpl/native_function.hpp:532`](../../include/ilcpl/native_function.hpp#L532)
+Source: [`include/ilcpl/native_function.hpp:86`](../../include/ilcpl/native_function.hpp#L86)
 
 <a name="classilcpl_1_1_c_function_1ab3349eb7f9975f268d5eede6459c1a06"></a>
 
@@ -52,7 +52,7 @@ Source: [`include/ilcpl/native_function.hpp:532`](../../include/ilcpl/native_fun
 CInvocationResult ilcpl::CFunction::invoke(std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
-Source: [`include/ilcpl/native_function.hpp:537`](../../include/ilcpl/native_function.hpp#L537)
+Source: [`include/ilcpl/native_function.hpp:91`](../../include/ilcpl/native_function.hpp#L91)
 
 <a name="classilcpl_1_1_c_function_1ab8850ef1a3701f2ffa0cefa46916aaef"></a>
 
@@ -62,4 +62,4 @@ Source: [`include/ilcpl/native_function.hpp:537`](../../include/ilcpl/native_fun
 CInvocationResult ilcpl::CFunction::invoke(CObjectRegistry &objects, std::span< const BoundaryValue > arguments, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource()) const
 ```
 
-Source: [`include/ilcpl/native_function.hpp:542`](../../include/ilcpl/native_function.hpp#L542)
+Source: [`include/ilcpl/native_function.hpp:96`](../../include/ilcpl/native_function.hpp#L96)

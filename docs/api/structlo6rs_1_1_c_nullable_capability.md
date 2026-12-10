@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:128`](../../include/lo6rs/reflection/type_capabilities.hpp#L128)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:129`](../../include/lo6rs/reflection/type_capabilities.hpp#L129)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:128`](../../include/lo6
 bool(*) lo6rs::CNullableCapability::m_pNullable(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:129`](../../include/lo6rs/reflection/type_capabilities.hpp#L129)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:130`](../../include/lo6rs/reflection/type_capabilities.hpp#L130)

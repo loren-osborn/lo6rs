@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/lists/registry.hpp:58`](../../include/lo6rs/lists/registry.hpp#L58)
+Source: [`include/lo6rs/lists/registry.hpp:61`](../../include/lo6rs/lists/registry.hpp#L61)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/lists/registry.hpp:58`](../../include/lo6rs/lists/regist
 static const auto & lo6rs::detail::CListSource::entries()
 ```
 
-Source: [`include/lo6rs/lists/registry.hpp:59`](../../include/lo6rs/lists/registry.hpp#L59)
+Source: [`include/lo6rs/lists/registry.hpp:62`](../../include/lo6rs/lists/registry.hpp#L62)

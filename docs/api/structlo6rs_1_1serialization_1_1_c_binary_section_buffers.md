@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:38`](../../include/lo6rs/binary/layouts.hpp#L38)
+Source: [`include/lo6rs/binary/layouts.hpp:54`](../../include/lo6rs/binary/layouts.hpp#L54)
 
 Independently owned physical buffers from one sectioned Binary document.
 Header bytes describe the ordinary concatenated representation. Named blobs can be stored or transferred independently; the prepared profile determines their physical ordering. This is not a self-describing file-location manifest.
@@ -21,7 +21,7 @@ Header bytes describe the ordinary concatenated representation. Named blobs can 
 std::string lo6rs::serialization::CBinarySectionBuffers::m_header
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:39`](../../include/lo6rs/binary/layouts.hpp#L39)
+Source: [`include/lo6rs/binary/layouts.hpp:55`](../../include/lo6rs/binary/layouts.hpp#L55)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_section_buffers_1a8a31ec953a2ce97a251453e6b52538e2"></a>
 
@@ -31,4 +31,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:39`](../../include/lo6rs/binary/layou
 memory::Map<std::string, std::string, std::less<> > lo6rs::serialization::CBinarySectionBuffers::m_sections
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:40`](../../include/lo6rs/binary/layouts.hpp#L40)
+Source: [`include/lo6rs/binary/layouts.hpp:56`](../../include/lo6rs/binary/layouts.hpp#L56)

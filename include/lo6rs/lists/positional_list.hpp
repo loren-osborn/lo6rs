@@ -108,8 +108,12 @@ public:
         return &at(id);
     }
     // Read-only iteration; native mutation remains explicit through at().
-    auto begin() const noexcept { return m_values.cbegin(); }
-    auto end() const noexcept { return m_values.cend(); }
+    auto begin() const noexcept {
+        return m_values.cbegin();
+    }
+    auto end() const noexcept {
+        return m_values.cend();
+    }
     const Storage& values() const noexcept {
         return m_values;
     }
@@ -171,8 +175,8 @@ struct CCodec<CPositionalList<Storage>, F> {
     }
     static List read(std::istream& in, const CContext& context) {
         auto bounded = context;
-        bounded.m_maxCollection = std::min(context.m_maxCollection,
-                                           static_cast<std::size_t>(INT32_MAX));
+        bounded.m_maxCollection =
+            std::min(context.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
         return List(value_type<T>(), CCodec<Storage, F>::read(in, bounded));
     }
 };

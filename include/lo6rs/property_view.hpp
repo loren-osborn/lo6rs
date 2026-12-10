@@ -11,8 +11,8 @@ namespace detail {
 // defaults. Until contextual merge/undo is qualified, permit navigation but
 // refuse wholesale replacement of values containing a selected class shim.
 inline bool contextual_replacement_restricted(const CType& type,
-                                               const serialization::CContext& context,
-                                               std::vector<const CType*>& visited) {
+                                              const serialization::CContext& context,
+                                              std::vector<const CType*>& visited) {
     if (type.objectReferenceKind() != ObjectReferenceKind::NONE ||
         type.kind() == TypeKind::POINTER || type.kind() == TypeKind::REFERENCE ||
         type.kind() == TypeKind::LIST_ITEM)
@@ -26,7 +26,7 @@ inline bool contextual_replacement_restricted(const CType& type,
         for (const auto* property_ptr : cls_ptr->properties())
             if (contextual_replacement_restricted(property_ptr->type(), context, visited) ||
                 contextual_replacement_restricted(property_ptr->interactionType(), context,
-                                                   visited))
+                                                  visited))
                 return true;
     }
     for (const auto* child_ptr : {type.elementType(), type.keyType(), type.mappedType()})
@@ -39,7 +39,7 @@ inline bool contextual_replacement_restricted(const CType& type,
     return false;
 }
 inline bool contextual_replacement_restricted(const CProperty& property,
-                                               const serialization::CContext& context) {
+                                              const serialization::CContext& context) {
     if (context.m_profiles.empty() && !context.m_pAssetContext)
         return false;
     std::vector<const CType*> visited;
@@ -67,8 +67,8 @@ class CReflectedPropertyView {
     bool m_bReplacementRestricted = false;
 
     void restrictContextualReplacement(const serialization::CContext& context) {
-        m_bReplacementRestricted = m_pNative &&
-            detail::contextual_replacement_restricted(*m_pNative, context);
+        m_bReplacementRestricted =
+            m_pNative && detail::contextual_replacement_restricted(*m_pNative, context);
     }
 
     const CObject& object() const {
@@ -115,19 +115,18 @@ class CReflectedPropertyView {
         m_name = std::move(name);
         m_bContextual = true;
     }
-    CReflectedPropertyView(CObjectView o, CName name, TypePtr type_ptr,
-                           const memory::any& value)
+    CReflectedPropertyView(CObjectView o, CName name, TypePtr type_ptr, const memory::any& value)
         : m_object(o), m_pContextOwner(o.read().classInfo().contextOwner()),
           m_pCls(&o.read().classInfo()), m_pNative(nullptr), m_name(std::move(name)),
           m_pInferredType(type_ptr),
           m_pProjection(memory::make_shared<CRuntimeValue>(std::move(type_ptr), value)),
           m_bContextual(true) {}
     friend std::vector<CReflectedPropertyView> reflected_properties(CObjectView);
-    friend std::vector<CReflectedPropertyView> reflected_properties(
-        CObjectView, const serialization::CContext&);
+    friend std::vector<CReflectedPropertyView> reflected_properties(CObjectView,
+                                                                    const serialization::CContext&);
     friend CReflectedPropertyView reflected_property(CObjectView, std::string_view);
-    friend CReflectedPropertyView reflected_property(
-        CObjectView, std::string_view, const serialization::CContext&);
+    friend CReflectedPropertyView reflected_property(CObjectView, std::string_view,
+                                                     const serialization::CContext&);
 
 public:
     const CName& name() const noexcept {
@@ -138,7 +137,7 @@ public:
     }
     std::string_view wireName() const noexcept {
         return m_pNative || m_bDynamic || m_pProjection ? std::string_view(m_name.m_human)
-                                       : std::string_view(m_wireName);
+                                                        : std::string_view(m_wireName);
     }
     bool inferred() const noexcept {
         return m_pNative == nullptr && !m_bDynamic && !m_pProjection;
@@ -188,8 +187,8 @@ public:
     PropertyPresentation presentation() const noexcept {
         if (m_bReplacementRestricted && m_pNative->presentation() != PropertyPresentation::HIDDEN)
             return PropertyPresentation::NON_EDITABLE;
-        return m_pProjection ? PropertyPresentation::NON_EDITABLE
-               : m_pNative           ? m_pNative->presentation()
+        return m_pProjection       ? PropertyPresentation::NON_EDITABLE
+               : m_pNative         ? m_pNative->presentation()
                : m_pOverrideNative ? m_pOverrideNative->presentation()
                                    : PropertyPresentation::NORMAL;
     }
@@ -295,8 +294,8 @@ inline CReflectedPropertyView reflected_property(CObjectView view, std::string_v
 /// Resolve the same effective fields used by persistence. Ordinary native
 /// reflection is intentionally unaffected. Adapter projections are read-only
 /// snapshots until a transactional mapped-edit contract is available.
-inline std::vector<CReflectedPropertyView> reflected_properties(
-    CObjectView view, const serialization::CContext& context) {
+inline std::vector<CReflectedPropertyView>
+reflected_properties(CObjectView view, const serialization::CContext& context) {
     const auto& object = view.read();
     const auto& cls = object.classInfo();
     if (!context.classVisible(cls))
@@ -320,12 +319,12 @@ inline std::vector<CReflectedPropertyView> reflected_properties(
             const auto& source = field.m_pTranslationProfile
                                      ? translated.source(*field.m_pTranslationProfile)
                                      : object;
-            result.push_back(CReflectedPropertyView(
-                view, CName{field.m_name, field.m_name}, field.m_pAdapter->m_pType,
-                field.m_pAdapter->m_inspect(source)));
+            result.push_back(CReflectedPropertyView(view, CName{field.m_name, field.m_name},
+                                                    field.m_pAdapter->m_pType,
+                                                    field.m_pAdapter->m_inspect(source)));
         } else if (field.m_pProfile) {
-            result.push_back(CReflectedPropertyView(
-                view, *field.m_pProperty, CName{field.m_name, field.m_name}));
+            result.push_back(CReflectedPropertyView(view, *field.m_pProperty,
+                                                    CName{field.m_name, field.m_name}));
         } else
             result.push_back(CReflectedPropertyView(view, *field.m_pProperty));
         result.back().restrictContextualReplacement(context);
@@ -338,7 +337,7 @@ inline std::vector<CReflectedPropertyView> reflected_properties(
     return result;
 }
 inline CReflectedPropertyView reflected_property(CObjectView view, std::string_view name,
-                                                  const serialization::CContext& context) {
+                                                 const serialization::CContext& context) {
     if (!serialization::detail::has_selected_profile(view.read().classInfo(), context)) {
         if (!context.classVisible(view.read().classInfo()))
             throw serialization::CError("class is not visible in the reflection context");

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:63`](../../include/lo6rs/binary/layouts.hpp#L63)
+Source: [`include/lo6rs/binary/layouts.hpp:79`](../../include/lo6rs/binary/layouts.hpp#L79)
 
 Inspected dictionaries and physical section offsets; no native objects are created.
 
@@ -20,7 +20,7 @@ Inspected dictionaries and physical section offsets; no native objects are creat
 memory::Vector<std::string> lo6rs::serialization::CBinaryDocumentInfo::m_strings
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:64`](../../include/lo6rs/binary/layouts.hpp#L64)
+Source: [`include/lo6rs/binary/layouts.hpp:80`](../../include/lo6rs/binary/layouts.hpp#L80)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_document_info_1a7672d187d4e10c93c191f16590a4a367"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:64`](../../include/lo6rs/binary/layou
 memory::Vector<CBinaryClassLayout> lo6rs::serialization::CBinaryDocumentInfo::m_classes
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:65`](../../include/lo6rs/binary/layouts.hpp#L65)
+Source: [`include/lo6rs/binary/layouts.hpp:81`](../../include/lo6rs/binary/layouts.hpp#L81)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_document_info_1a9867717cd1dc49cc84e388263e91dccf"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:65`](../../include/lo6rs/binary/layou
 memory::Vector<CBinaryPropertyLayout> lo6rs::serialization::CBinaryDocumentInfo::m_dynamicTypes
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:66`](../../include/lo6rs/binary/layouts.hpp#L66)
+Source: [`include/lo6rs/binary/layouts.hpp:82`](../../include/lo6rs/binary/layouts.hpp#L82)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_document_info_1a5e1cd9e56d06f5a8ab71a48c7dffed1b"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:66`](../../include/lo6rs/binary/layou
 std::array<std::uint64_t, 3> lo6rs::serialization::CBinaryDocumentInfo::m_sectionOffsets {}
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:67`](../../include/lo6rs/binary/layouts.hpp#L67)
+Source: [`include/lo6rs/binary/layouts.hpp:83`](../../include/lo6rs/binary/layouts.hpp#L83)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_document_info_1a770fe2980597980485c7bcba36aa5e51"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:67`](../../include/lo6rs/binary/layou
 memory::Map<std::string, std::uint64_t> lo6rs::serialization::CBinaryDocumentInfo::m_extraSectionOffsets
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:68`](../../include/lo6rs/binary/layouts.hpp#L68)
+Source: [`include/lo6rs/binary/layouts.hpp:84`](../../include/lo6rs/binary/layouts.hpp#L84)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_document_info_1a37815ea840a96ff26da45a6267ff2dbc"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:68`](../../include/lo6rs/binary/layou
 std::uint64_t lo6rs::serialization::CBinaryDocumentInfo::m_size {}
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:69`](../../include/lo6rs/binary/layouts.hpp#L69)
+Source: [`include/lo6rs/binary/layouts.hpp:85`](../../include/lo6rs/binary/layouts.hpp#L85)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_document_info_1a94c277fa56352187584f4b9a3ea1ae7b"></a>
 
@@ -80,7 +80,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:69`](../../include/lo6rs/binary/layou
 std::optional<CDigestEvidence> lo6rs::serialization::CBinaryDocumentInfo::m_stringDictionaryEvidence
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:71`](../../include/lo6rs/binary/layouts.hpp#L71)
+Source: [`include/lo6rs/binary/layouts.hpp:87`](../../include/lo6rs/binary/layouts.hpp#L87)
 
 Present only after successful external string mapping verification.
 
@@ -92,7 +92,7 @@ Present only after successful external string mapping verification.
 std::optional<CDigestEvidence> lo6rs::serialization::CBinaryDocumentInfo::m_classDictionaryEvidence
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:73`](../../include/lo6rs/binary/layouts.hpp#L73)
+Source: [`include/lo6rs/binary/layouts.hpp:89`](../../include/lo6rs/binary/layouts.hpp#L89)
 
 Present only after successful embedded or externally supplied class dictionary verification.
 
@@ -104,7 +104,7 @@ Present only after successful embedded or externally supplied class dictionary v
 std::optional<CDigestEvidence> lo6rs::serialization::CBinaryDocumentInfo::m_dynamicVocabularyEvidence
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:75`](../../include/lo6rs/binary/layouts.hpp#L75)
+Source: [`include/lo6rs/binary/layouts.hpp:91`](../../include/lo6rs/binary/layouts.hpp#L91)
 
 Present only after successful embedded dynamic vocabulary verification.
 
@@ -116,7 +116,7 @@ Present only after successful embedded dynamic vocabulary verification.
 memory::Map<std::string, CDigestEvidence> lo6rs::serialization::CBinaryDocumentInfo::m_classDescriptionEvidence
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:77`](../../include/lo6rs/binary/layouts.hpp#L77)
+Source: [`include/lo6rs/binary/layouts.hpp:93`](../../include/lo6rs/binary/layouts.hpp#L93)
 
 Verified per-class evidence, keyed by serialized class identity.
 
@@ -128,6 +128,6 @@ Verified per-class evidence, keyed by serialized class identity.
 memory::Map<std::string, CDigestEvidence> lo6rs::serialization::CBinaryDocumentInfo::m_unverifiedClassDescriptionEvidence
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:79`](../../include/lo6rs/binary/layouts.hpp#L79)
+Source: [`include/lo6rs/binary/layouts.hpp:95`](../../include/lo6rs/binary/layouts.hpp#L95)
 
 External candidate evidence collected without consulting native bindings.

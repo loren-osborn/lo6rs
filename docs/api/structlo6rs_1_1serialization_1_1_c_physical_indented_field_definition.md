@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:170`](../../include/lo6rs/physical_profiles.hpp#L170)
+Source: [`include/lo6rs/physical/declarations.hpp:164`](../../include/lo6rs/physical/declarations.hpp#L164)
 
 Line enclosure with an exact one-to-sixteen-byte space/tab prefix.
 
@@ -24,7 +24,7 @@ Line enclosure with an exact one-to-sixteen-byte space/tab prefix.
 std::string lo6rs::serialization::CPhysicalIndentedFieldDefinition::m_indent = "  "
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:171`](../../include/lo6rs/physical_profiles.hpp#L171)
+Source: [`include/lo6rs/physical/declarations.hpp:165`](../../include/lo6rs/physical/declarations.hpp#L165)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a8e7934825514176138d9ee3ba952a08b"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:171`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalIndentedFieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndentedFieldDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:172`](../../include/lo6rs/physical_profiles.hpp#L172)
+Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)

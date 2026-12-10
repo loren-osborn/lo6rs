@@ -15,17 +15,19 @@ LO6RS_PROPERTY(m_second, "Second", integer_type<int>());
 LO6RS_PROFILE("older", "Older", {{"m_first", "First"}});
 LO6RS_PROFILE("reordered", "Reordered", {{"m_second", "Second"}, {"m_first", "First"}});
 LO6RS_PROFILE("extra", "Extra",
-              {{"m_first", "First"}, {"m_second", "Second"},
+              {{"m_first", "First"},
+               {"m_second", "Second"},
                CSerializedField::adapt<CAuthorityRecord, int>(
                    "Extra", integer_type<int>(),
                    [](const CAuthorityRecord& object) { return object.m_extra; },
                    [](CAuthorityRecord& object, int value) { object.m_extra = value; })});
-LO6RS_PROFILE("wrong", "Wrong",
-              {CSerializedField::adapt<CAuthorityRecord, float>(
-                   "First", float_type<float>(),
-                   [](const CAuthorityRecord& object) { return static_cast<float>(object.m_first); },
-                   [](CAuthorityRecord& object, float value) { object.m_first = static_cast<int>(value); }),
-               {"m_second", "Second"}});
+LO6RS_PROFILE(
+    "wrong", "Wrong",
+    {CSerializedField::adapt<CAuthorityRecord, float>(
+         "First", float_type<float>(),
+         [](const CAuthorityRecord& object) { return static_cast<float>(object.m_first); },
+         [](CAuthorityRecord& object, float value) { object.m_first = static_cast<int>(value); }),
+     {"m_second", "Second"}});
 LO6RS_END_CLASS()
 
 namespace {
@@ -48,7 +50,8 @@ std::string tree_bytes(const CCompiledBinaryFormat& format, const CAuthorityReco
     return output.str();
 }
 std::shared_ptr<CAuthorityRecord> read_tree(const CCompiledBinaryFormat& format,
-                                           const std::string& bytes, const CContext& context = {}) {
+                                            const std::string& bytes,
+                                            const CContext& context = {}) {
     std::istringstream input(bytes);
     auto result_ptr = std::dynamic_pointer_cast<CAuthorityRecord>(format.readTree(input, context));
     check(result_ptr && input.rdbuf()->sgetc() == EOF, "tree reconstruction failed");
@@ -75,7 +78,8 @@ void schema_authority() {
         check(evidence.m_stored.size() == 1 && evidence.m_expected.size() == 2,
               "incorrect field counts");
         check(evidence.m_stored[0] == evidence.m_expected[0] &&
-                  evidence.m_expected[1].m_name == "Second", "incorrect physical evidence");
+                  evidence.m_expected[1].m_name == "Second",
+              "incorrect physical evidence");
         return true;
     };
     auto restored_ptr = read_tree(format, old_bytes, approval);
@@ -134,15 +138,19 @@ void schema_authority() {
     std::ostringstream native_text;
     write_object(native_text, source, lo6rs::serialization::format<CText>());
     std::istringstream native_input(native_text.str());
-    rejects([&] { read_object(native_input, target_shim, lo6rs::serialization::format<CText>(),
-                              permissive_shim); });
+    rejects([&] {
+        read_object(native_input, target_shim, lo6rs::serialization::format<CText>(),
+                    permissive_shim);
+    });
     check(target_shim.m_first == -1, "native-only Text modified shim destination");
     CContext ignoring_shim;
     ignoring_shim.select(source.classInfo(), "older");
     ignoring_shim.m_unknownFields = UnknownFieldPolicy::IGNORE;
     std::istringstream ignored_input(native_text.str());
-    rejects([&] { read_object(ignored_input, target_shim, lo6rs::serialization::format<CText>(),
-                              ignoring_shim); });
+    rejects([&] {
+        read_object(ignored_input, target_shim, lo6rs::serialization::format<CText>(),
+                    ignoring_shim);
+    });
     auto configuration = CBinaryConfiguration::dictionary();
     configuration.m_evolution = BinarySchemaEvolution::EXACT;
     const CCompiledBinaryFormat exact(configuration);
@@ -181,8 +189,8 @@ void mode_authority() {
     older.select(source.classInfo(), "older");
     const auto bytes = tree_bytes(format, source, older);
     CContext reader;
-    reader.m_pAssetContext = memory::make_shared<CAssetContext>(
-        CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+    reader.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+                                                                CompatibilityMode::PERMISSIVE);
     unsigned calls = 0;
     reader.m_authorizeBinarySchemaMismatch = [&](const CBinarySchemaMismatch&) {
         ++calls;
@@ -232,8 +240,8 @@ void typed_recovery_authority() {
     const auto bytes = format.encodeObject(source, historical);
     auto fresh = [] {
         CContext context;
-        context.m_pAssetContext = memory::make_shared<CAssetContext>(
-            CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+        context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+                                                                     CompatibilityMode::PERMISSIVE);
         context.m_prepareAssetRead = [](const CContext& active) {
             active.transitionCompatibility(CompatibilityMode::PERMISSIVE);
         };

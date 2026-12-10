@@ -10,15 +10,14 @@ template <ReflectedCoordinate T> class CLine final : public CObject {
 public:
     CPoint<T> m_start, m_end;
     CLine() = default;
-    CLine(CPoint<T> start, CPoint<T> end)
-        : m_start(std::move(start)), m_end(std::move(end)) {}
+    CLine(CPoint<T> start, CPoint<T> end) : m_start(std::move(start)), m_end(std::move(end)) {}
     bool operator==(const CLine& other) const noexcept {
         return m_start == other.m_start && m_end == other.m_end;
     }
     LO6RS_DECLARE_CLASS(CLine, CObject);
-    serialization::CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const serialization::CSerializationRegistry& registry,
-        serialization::CSerializationRegistry::Plan plan_ptr) const override;
+    serialization::CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                        serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
 /// Reflected rectangle defined by two opposing corners. No corner normalization.
@@ -32,21 +31,22 @@ public:
         return m_first == other.m_first && m_second == other.m_second;
     }
     LO6RS_DECLARE_CLASS(CRectangle, CObject);
-    serialization::CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const serialization::CSerializationRegistry& registry,
-        serialization::CSerializationRegistry::Plan plan_ptr) const override;
+    serialization::CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                        serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
 namespace detail {
 // Ordinary reflected property descriptors; no geometry-specific CType.
 template <class Shape, ReflectedCoordinate T>
 std::unique_ptr<CClassInfo> point_pair_class(std::string_view name, std::string_view label,
-                                            CName first, CPoint<T> Shape::* first_ptr,
-                                            CName second, CPoint<T> Shape::* second_ptr) {
+                                             CName first, CPoint<T> Shape::* first_ptr,
+                                             CName second, CPoint<T> Shape::* second_ptr) {
     const std::string suffix(point_coordinate_name<T>());
-    auto builder_ptr = std::make_unique<CClassInfo>(
-        CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
-              std::string(label) + " (" + suffix + ")"}, &CObject::staticClassInfo());
+    auto builder_ptr =
+        std::make_unique<CClassInfo>(CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
+                                           std::string(label) + " (" + suffix + ")"},
+                                     &CObject::staticClassInfo());
     (void)CPoint<T>::staticClassInfo();
     auto point_ptr = object_type<CPoint<T>>();
     builder_ptr->addProperty(std::move(first), first_ptr, point_ptr);
@@ -59,21 +59,27 @@ std::unique_ptr<CClassInfo> point_pair_class(std::string_view name, std::string_
 // The selected point bodies must be compatible with the outer sequence grammar.
 // A full document plan is not an inline body and must reject, never fall back.
 template <class Shape, ReflectedCoordinate T>
-serialization::CSerializationRegistry::Plan point_pair_plan(
-    unsigned int mode, const serialization::CSerializationRegistry& registry,
-    std::string_view first, std::string_view second) {
+serialization::CSerializationRegistry::Plan
+point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                std::string_view first, std::string_view second) {
     using namespace serialization;
     const auto child_ptr = registry.selectInlineLayout(CPoint<T>{}, mode);
     CReflectedRecordLayout layout(Shape::staticClassInfo());
     switch (mode) {
     case DefaultSerializationTypes::TEXT:
-        layout.sequenceFields<CText>().textDynamicExtension()
+        layout.sequenceFields<CText>()
+            .textDynamicExtension()
             .template inlineTextObject<CPoint<T>>(first, *child_ptr)
             .template inlineTextObject<CPoint<T>>(second, *child_ptr);
         return memory::make_shared<const CCompiledDocumentFormat>(layout);
-    case DefaultSerializationTypes::BINARY: layout.sequenceFields<CBinary>(); break;
-    case DefaultSerializationTypes::WIRE: layout.sequenceFields<CWire>(); break;
-    default: throw CError("unsupported default point-pair mode");
+    case DefaultSerializationTypes::BINARY:
+        layout.sequenceFields<CBinary>();
+        break;
+    case DefaultSerializationTypes::WIRE:
+        layout.sequenceFields<CWire>();
+        break;
+    default:
+        throw CError("unsupported default point-pair mode");
     }
     layout.inlineObject<CPoint<T>>(first, *child_ptr)
         .template inlineObject<CPoint<T>>(second, *child_ptr);
@@ -83,8 +89,7 @@ serialization::CSerializationRegistry::Plan point_pair_plan(
 
 template <ReflectedCoordinate T> const CClassInfo& CLine<T>::staticClassInfo() {
     static const auto info_ptr = detail::point_pair_class<CLine<T>, T>(
-        "CLine", "Line", {"m_start", "Start"}, &CLine::m_start,
-        {"m_end", "End"}, &CLine::m_end);
+        "CLine", "Line", {"m_start", "Start"}, &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
     return *info_ptr;
 }
 template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::staticClassInfo() {
@@ -95,18 +100,20 @@ template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::staticClassInf
 }
 
 template <ReflectedCoordinate T>
-serialization::CSerializationRegistry::Plan CLine<T>::selectSerialization(
-    unsigned int mode, const serialization::CSerializationRegistry& registry,
-    serialization::CSerializationRegistry::Plan plan_ptr) const {
+serialization::CSerializationRegistry::Plan
+CLine<T>::selectSerialization(unsigned int mode,
+                              const serialization::CSerializationRegistry& registry,
+                              serialization::CSerializationRegistry::Plan plan_ptr) const {
     using Mode = serialization::DefaultSerializationTypes;
     if (mode == Mode::TEXT || mode == Mode::BINARY || mode == Mode::WIRE)
         return detail::point_pair_plan<CLine<T>, T>(mode, registry, "m_start", "m_end");
     return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
 }
 template <ReflectedCoordinate T>
-serialization::CSerializationRegistry::Plan CRectangle<T>::selectSerialization(
-    unsigned int mode, const serialization::CSerializationRegistry& registry,
-    serialization::CSerializationRegistry::Plan plan_ptr) const {
+serialization::CSerializationRegistry::Plan
+CRectangle<T>::selectSerialization(unsigned int mode,
+                                   const serialization::CSerializationRegistry& registry,
+                                   serialization::CSerializationRegistry::Plan plan_ptr) const {
     using Mode = serialization::DefaultSerializationTypes;
     if (mode == Mode::TEXT || mode == Mode::BINARY || mode == Mode::WIRE)
         return detail::point_pair_plan<CRectangle<T>, T>(mode, registry, "m_first", "m_second");

@@ -167,20 +167,25 @@ static void applicationOverrides() {
     registry.registerClassMode(mode, cls, CDocumentConfiguration::wire());
     auto snapshot_ptr = registry.lookupClassOverride(mode, cls);
     LO6RS_TEST_CHECK(snapshot_ptr && registry.select(source, mode) == snapshot_ptr);
-    LO6RS_TEST_CHECK(source.serialize(mode, registry) == default_stream_wire().encodeObject(source));
+    LO6RS_TEST_CHECK(source.serialize(mode, registry) ==
+                     default_stream_wire().encodeObject(source));
     roundtrip(source, target, mode, registry);
     rejects([&] { (void)source.serialize(mode, independent); });
     rejects([&] { (void)child.serialize(mode, registry); });
     LO6RS_TEST_CHECK(registry.select(grandchild, mode) == registry.lookup(mode));
     rejects([&] { registry.registerClassMode(mode, cls, CDocumentConfiguration::text()); });
-    rejects([&] { registry.replaceClassMode(mode, child.classInfo(), CDocumentConfiguration::text()); });
+    rejects([&] {
+        registry.replaceClassMode(mode, child.classInfo(), CDocumentConfiguration::text());
+    });
     auto invalid = CStreamConfiguration::native(StreamGrammar::WIRE);
     invalid.m_grammar = static_cast<StreamGrammar>(99);
     rejects([&] { registry.replaceClassMode(mode, cls, CDocumentConfiguration{invalid}); });
     LO6RS_TEST_CHECK(registry.lookupClassOverride(mode, cls) == snapshot_ptr);
     registry.replaceClassMode(mode, cls, CDocumentConfiguration::text());
-    LO6RS_TEST_CHECK(source.serialize(mode, registry) == default_stream_text().encodeObject(source));
-    LO6RS_TEST_CHECK(snapshot_ptr->encodeObject(source) == default_stream_wire().encodeObject(source));
+    LO6RS_TEST_CHECK(source.serialize(mode, registry) ==
+                     default_stream_text().encodeObject(source));
+    LO6RS_TEST_CHECK(snapshot_ptr->encodeObject(source) ==
+                     default_stream_wire().encodeObject(source));
     registry.removeClassMode(mode, cls);
     registry.registerClassMode(mode, cls);
     const auto ordinary_ptr = registry.lookup(mode);
@@ -196,9 +201,12 @@ static void contextualOverrides() {
     CSerializationRegistry registry;
     constexpr auto mode = DefaultSerializationTypes::TEXT;
     auto make_class = [](CAssetContext& asset) -> const CClassInfo& {
-        return asset.addClass(std::make_unique<CRuntimeDefinedClass>(
-            CName{"LocalDispatch", "Local Dispatch"}, &CDispatchBase::staticClassInfo()),
-            [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefined<CDispatchBase>>(cls); });
+        return asset.addClass(
+            std::make_unique<CRuntimeDefinedClass>(CName{"LocalDispatch", "Local Dispatch"},
+                                                   &CDispatchBase::staticClassInfo()),
+            [](const CClassInfo& cls) {
+                return std::make_unique<CRuntimeDefined<CDispatchBase>>(cls);
+            });
     };
     auto first_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto second_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);

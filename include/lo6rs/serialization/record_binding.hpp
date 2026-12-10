@@ -28,8 +28,8 @@ template <class T> struct CRecordBinding {
 };
 template <class A> struct CRecordBinding<std::basic_string<char, std::char_traits<char>, A>> {
     using Storage = std::basic_string<char, std::char_traits<char>, A>;
-    static constexpr bool SUPPORTED = std::is_copy_constructible_v<Storage> &&
-                                      std::default_initializable<Storage>;
+    static constexpr bool SUPPORTED =
+        std::is_copy_constructible_v<Storage> && std::default_initializable<Storage>;
     static bool matches(const CType& type) {
         return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::VALUE &&
                record_unowned_type(type) && !type.hasCapability<CResourceTraversalCapability>();
@@ -44,14 +44,14 @@ template <> struct CRecordBinding<CByteBuffer> {
 };
 template <class T, class A> struct CRecordBinding<std::vector<T, A>> {
     using Storage = std::vector<T, A>;
-    static constexpr bool SUPPORTED = CRecordBinding<T>::SUPPORTED &&
-        !std::same_as<T, bool> && std::default_initializable<A> &&
+    static constexpr bool SUPPORTED =
+        CRecordBinding<T>::SUPPORTED && !std::same_as<T, bool> && std::default_initializable<A> &&
         (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>);
     static bool matches(const CType& type) {
         const auto* element_ptr = type.elementType();
         return SUPPORTED && type.nativeType() == typeid(Storage) &&
-               type.kind() == TypeKind::SEQUENCE && record_unowned_type(type) &&
-               element_ptr && CRecordBinding<T>::matches(*element_ptr);
+               type.kind() == TypeKind::SEQUENCE && record_unowned_type(type) && element_ptr &&
+               CRecordBinding<T>::matches(*element_ptr);
     }
 };
 template <class T> struct CRecordBinding<std::optional<T>> {
@@ -59,8 +59,8 @@ template <class T> struct CRecordBinding<std::optional<T>> {
     static bool matches(const CType& type) {
         const auto* element_ptr = type.elementType();
         return SUPPORTED && type.nativeType() == typeid(std::optional<T>) &&
-               type.kind() == TypeKind::OPTIONAL && record_unowned_type(type) &&
-               element_ptr && CRecordBinding<T>::matches(*element_ptr);
+               type.kind() == TypeKind::OPTIONAL && record_unowned_type(type) && element_ptr &&
+               CRecordBinding<T>::matches(*element_ptr);
     }
 };
 } // namespace lo6rs::serialization::detail

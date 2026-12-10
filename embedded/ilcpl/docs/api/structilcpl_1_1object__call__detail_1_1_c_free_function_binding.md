@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:456`](../../include/ilcpl/native_function.hpp#L456)
+Source: [`include/ilcpl/native_function.hpp:10`](../../include/ilcpl/native_function.hpp#L10)
 
 ```cpp
 template <auto Function, ReturnLifetime Lifetime, class R, bool Noexcept, class... Args>
@@ -30,7 +30,7 @@ bool ilcpl::object_call_detail::CFreeFunctionBinding< Function, Lifetime, R, Noe
 (!std::is_void_v<R> && !function_detail::DIRECT_TYPE<R>)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:462`](../../include/ilcpl/native_function.hpp#L462)
+Source: [`include/ilcpl/native_function.hpp:16`](../../include/ilcpl/native_function.hpp#L16)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_free_function_binding_1adfb9eddb268580fcdd9f5a3ab55f741c"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/ilcpl/native_function.hpp:462`](../../include/ilcpl/native_fun
 static void ilcpl::object_call_detail::CFreeFunctionBinding< Function, Lifetime, R, Noexcept, Args >::registerTypes(CTypeCatalog &catalog)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:465`](../../include/ilcpl/native_function.hpp#L465)
+Source: [`include/ilcpl/native_function.hpp:19`](../../include/ilcpl/native_function.hpp#L19)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_free_function_binding_1a389bcdada6657fd14f8fa0f46bfc9bbc"></a>
 
@@ -50,4 +50,4 @@ Source: [`include/ilcpl/native_function.hpp:465`](../../include/ilcpl/native_fun
 static CInvocationResult ilcpl::object_call_detail::CFreeFunctionBinding< Function, Lifetime, R, Noexcept, Args >::invoke(CObjectRegistry *objects_ptr, std::span< const BoundaryValue > arguments, CConversionPolicy policy, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:469`](../../include/ilcpl/native_function.hpp#L469)
+Source: [`include/ilcpl/native_function.hpp:23`](../../include/ilcpl/native_function.hpp#L23)

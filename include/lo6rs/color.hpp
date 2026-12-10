@@ -20,9 +20,9 @@ public:
         return m_r == other.m_r && m_g == other.m_g && m_b == other.m_b && m_a == other.m_a;
     }
     LO6RS_DECLARE_CLASS(CColor, CObject);
-    serialization::CSerializationRegistry::Plan selectSerialization(
-        unsigned int mode, const serialization::CSerializationRegistry& registry,
-        serialization::CSerializationRegistry::Plan plan_ptr) const override;
+    serialization::CSerializationRegistry::Plan
+    selectSerialization(unsigned int mode, const serialization::CSerializationRegistry& registry,
+                        serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
 inline const CClassInfo& CColor::staticClassInfo() {
@@ -47,8 +47,11 @@ template <class F> serialization::CSerializationRegistry::Plan color_default_pla
     static const auto plan_ptr = [] {
         CReflectedRecordLayout layout(CColor::staticClassInfo());
         auto channel = record_scalar<std::uint8_t, F>();
-        layout.sequenceFields<F>().value("m_r", channel).value("m_g", channel)
-            .value("m_b", channel).value("m_a", channel);
+        layout.sequenceFields<F>()
+            .value("m_r", channel)
+            .value("m_g", channel)
+            .value("m_b", channel)
+            .value("m_a", channel);
         if constexpr (std::same_as<F, CText>)
             layout.textDynamicExtension();
         return memory::make_shared<const CCompiledDocumentFormat>(layout);
@@ -56,9 +59,10 @@ template <class F> serialization::CSerializationRegistry::Plan color_default_pla
     return plan_ptr;
 }
 } // namespace detail
-inline serialization::CSerializationRegistry::Plan CColor::selectSerialization(
-    unsigned int mode, const serialization::CSerializationRegistry& registry,
-    serialization::CSerializationRegistry::Plan plan_ptr) const {
+inline serialization::CSerializationRegistry::Plan
+CColor::selectSerialization(unsigned int mode,
+                            const serialization::CSerializationRegistry& registry,
+                            serialization::CSerializationRegistry::Plan plan_ptr) const {
     using namespace serialization;
     switch (mode) {
     case DefaultSerializationTypes::TEXT:

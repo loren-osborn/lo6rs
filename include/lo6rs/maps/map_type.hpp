@@ -33,11 +33,20 @@ class CMapType final : public CCapabilityType<CMapType<K, V>, CNativeType<CMap<K
 public:
     CMapType(TypedType<K> key_ptr, TypedType<V> mapped_ptr)
         : m_pKey(std::move(key_ptr)), m_pMapped(std::move(mapped_ptr)),
-          m_pStorage(map_type<K, V, std::less<K>, typename Storage::allocator_type>(m_pKey, m_pMapped)) {}
-    TypeKind kind() const noexcept override { return TypeKind::ASSOCIATIVE; }
-    bool capOrderedKeys() const noexcept { return true; }
-    const CType* capKeyType() const noexcept { return m_pKey.get(); }
-    const CType* capMappedType() const noexcept { return m_pMapped.get(); }
+          m_pStorage(
+              map_type<K, V, std::less<K>, typename Storage::allocator_type>(m_pKey, m_pMapped)) {}
+    TypeKind kind() const noexcept override {
+        return TypeKind::ASSOCIATIVE;
+    }
+    bool capOrderedKeys() const noexcept {
+        return true;
+    }
+    const CType* capKeyType() const noexcept {
+        return m_pKey.get();
+    }
+    const CType* capMappedType() const noexcept {
+        return m_pMapped.get();
+    }
     bool equals(const CType& other) const noexcept override {
         const auto* map_ptr = dynamic_cast<const CMapType*>(&other);
         return map_ptr && m_pStorage->equals(*map_ptr->m_pStorage);
@@ -48,7 +57,9 @@ public:
     void validate(const void* ptr) const override {
         m_pStorage->validate(&checked(ptr).m_values);
     }
-    memory::any defaultValue() const override { return Map(m_pKey, m_pMapped); }
+    memory::any defaultValue() const override {
+        return Map(m_pKey, m_pMapped);
+    }
     void restoreValue(void* ptr, const memory::any& value) const override {
         const auto& next = checked(&memory::any_cast<const Map&>(value));
         m_pStorage->restoreNativeValue(&checked(ptr).m_values, &next.m_values);
@@ -96,8 +107,8 @@ public:
         m_pStorage->read(in, &map.m_values, format, context);
     }
 };
-template <class K, class V> TypedType<CMap<K, V>> map_value_type(TypedType<K> key_ptr,
-                                                              TypedType<V> mapped_ptr) {
+template <class K, class V>
+TypedType<CMap<K, V>> map_value_type(TypedType<K> key_ptr, TypedType<V> mapped_ptr) {
     return make_type<CMapType<K, V>>(std::move(key_ptr), std::move(mapped_ptr));
 }
 } // namespace lo6rs

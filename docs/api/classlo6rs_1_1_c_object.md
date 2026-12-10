@@ -18,11 +18,16 @@ Copy construction establishes a distinct identity; assignment preserves the dest
 - Base class: [`lo6rs::CEventListener`](classlo6rs_1_1_c_event_listener.md)
 - Derived class: [`lo6rs::CRuntimeDefined< CObject >`](classlo6rs_1_1_c_runtime_defined.md)
 - Derived class: [`lo6rs::CClassInfo`](classlo6rs_1_1_c_class_info.md)
+- Derived class: [`lo6rs::CColor`](classlo6rs_1_1_c_color.md)
 - Derived class: [`lo6rs::CEvent`](classlo6rs_1_1_c_event.md)
 - Derived class: [`lo6rs::CFallbackObject`](classlo6rs_1_1_c_fallback_object.md)
+- Derived class: [`lo6rs::CLine< T >`](classlo6rs_1_1_c_line.md)
 - Derived class: [`lo6rs::CMethod`](classlo6rs_1_1_c_method.md)
 - Derived class: [`lo6rs::CParameter`](structlo6rs_1_1_c_parameter.md)
+- Derived class: [`lo6rs::CPoint< T >`](classlo6rs_1_1_c_point.md)
+- Derived class: [`lo6rs::CPolygon< T >`](classlo6rs_1_1_c_polygon.md)
 - Derived class: [`lo6rs::CProperty`](classlo6rs_1_1_c_property.md)
+- Derived class: [`lo6rs::CRectangle< T >`](classlo6rs_1_1_c_rectangle.md)
 - Derived class: [`lo6rs::CType`](classlo6rs_1_1_c_type.md)
 - Derived class: [`lo6rs::CUnknownObject`](classlo6rs_1_1_c_unknown_object.md)
 - Derived class: [`lo6rs::metadata::CNode`](structlo6rs_1_1metadata_1_1_c_node.md)
@@ -304,9 +309,9 @@ Source: [`include/lo6rs/reflection/object_base.hpp:138`](../../include/lo6rs/ref
 virtual std::shared_ptr< const serialization::CCompiledDocumentFormat > lo6rs::CObject::selectSerialization(unsigned int, const serialization::CSerializationRegistry &, std::shared_ptr< const serialization::CCompiledDocumentFormat > plan_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:149`](../../include/lo6rs/reflection/object_base.hpp#L149)
+Source: [`include/lo6rs/reflection/object_base.hpp:150`](../../include/lo6rs/reflection/object_base.hpp#L150)
 
-Select a prepared plan for a named request, before any I/O.
+Select a prepared plan for a named request when no application class override applies, before any I/O.
 
 Return null to reject the mode. Inherit this policy or override it in a derived class.
 
@@ -318,7 +323,7 @@ Return null to reject the mode. Inherit this policy or override it in a derived 
 std::string lo6rs::CObject::serialize(unsigned int mode, const serialization::CSerializationRegistry &registry, const serialization::CContext &context) const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:155`](../../include/lo6rs/reflection/object_base.hpp#L155)
+Source: [`include/lo6rs/reflection/object_base.hpp:156`](../../include/lo6rs/reflection/object_base.hpp#L156)
 
 Encode a direct object using named dispatch. Include [serialization/modes.hpp](modes_8hpp.md).
 
@@ -330,7 +335,7 @@ Encode a direct object using named dispatch. Include [serialization/modes.hpp](m
 std::string lo6rs::CObject::serialize(unsigned int mode, const serialization::CSerializationRegistry &registry) const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:157`](../../include/lo6rs/reflection/object_base.hpp#L157)
+Source: [`include/lo6rs/reflection/object_base.hpp:158`](../../include/lo6rs/reflection/object_base.hpp#L158)
 
 <a name="classlo6rs_1_1_c_object_1a5d7ad6dbb15cfdcab40a93e1c771e0ec"></a>
 
@@ -340,7 +345,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:157`](../../include/lo6rs/ref
 std::string lo6rs::CObject::serialize(unsigned int mode) const
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:159`](../../include/lo6rs/reflection/object_base.hpp#L159)
+Source: [`include/lo6rs/reflection/object_base.hpp:160`](../../include/lo6rs/reflection/object_base.hpp#L160)
 
 <a name="classlo6rs_1_1_c_object_1ad4abf25cbaad810569be1679539a5e9a"></a>
 
@@ -350,7 +355,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:159`](../../include/lo6rs/ref
 void lo6rs::CObject::deserialize(std::istream &in, std::size_t size, unsigned int mode, const serialization::CSerializationRegistry &registry, const serialization::CContext &context)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:161`](../../include/lo6rs/reflection/object_base.hpp#L161)
+Source: [`include/lo6rs/reflection/object_base.hpp:162`](../../include/lo6rs/reflection/object_base.hpp#L162)
 
 Restore this existing object from an explicitly bounded direct-object payload.
 
@@ -362,7 +367,7 @@ Restore this existing object from an explicitly bounded direct-object payload.
 void lo6rs::CObject::deserialize(std::istream &in, std::size_t size, unsigned int mode, const serialization::CSerializationRegistry &registry)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:164`](../../include/lo6rs/reflection/object_base.hpp#L164)
+Source: [`include/lo6rs/reflection/object_base.hpp:165`](../../include/lo6rs/reflection/object_base.hpp#L165)
 
 <a name="classlo6rs_1_1_c_object_1ab0b83ab22de47b28c17ce54a05d1e2ee"></a>
 
@@ -372,7 +377,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:164`](../../include/lo6rs/ref
 void lo6rs::CObject::deserialize(std::istream &in, std::size_t size, unsigned int mode)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:166`](../../include/lo6rs/reflection/object_base.hpp#L166)
+Source: [`include/lo6rs/reflection/object_base.hpp:167`](../../include/lo6rs/reflection/object_base.hpp#L167)
 
 <a name="classlo6rs_1_1_c_object_1a926310b0b2699113a3a32efd5f4fa65c"></a>
 
@@ -382,7 +387,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:166`](../../include/lo6rs/ref
 virtual bool lo6rs::CObject::handleUnknownProperty(std::string_view, const serialization::CGenericValue &)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:167`](../../include/lo6rs/reflection/object_base.hpp#L167)
+Source: [`include/lo6rs/reflection/object_base.hpp:168`](../../include/lo6rs/reflection/object_base.hpp#L168)
 
 <a name="classlo6rs_1_1_c_object_1af76a97f67998d140cd18d88199ce3823"></a>
 
@@ -392,7 +397,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:167`](../../include/lo6rs/ref
 virtual lo6rs::CObject::~CObject()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:170`](../../include/lo6rs/reflection/object_base.hpp#L170)
+Source: [`include/lo6rs/reflection/object_base.hpp:171`](../../include/lo6rs/reflection/object_base.hpp#L171)
 
 <a name="classlo6rs_1_1_c_object_1a7042601013020daa2f06949586bdd97b"></a>
 
@@ -402,7 +407,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:170`](../../include/lo6rs/ref
 virtual const CClassInfo & lo6rs::CObject::classInfo() const =0
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:173`](../../include/lo6rs/reflection/object_base.hpp#L173)
+Source: [`include/lo6rs/reflection/object_base.hpp:174`](../../include/lo6rs/reflection/object_base.hpp#L174)
 
 <a name="classlo6rs_1_1_c_object_1a85768460458baa1dc10ab46f4f26f2ee"></a>
 
@@ -412,7 +417,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:173`](../../include/lo6rs/ref
 const CClassInfo & lo6rs::CObject::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:174`](../../include/lo6rs/reflection/object_base.hpp#L174)
+Source: [`include/lo6rs/reflection/object_base.hpp:175`](../../include/lo6rs/reflection/object_base.hpp#L175)
 
 <a name="classlo6rs_1_1_c_object_1ae457bc3daea5e83c25db0185942ca033"></a>
 
@@ -422,4 +427,4 @@ Source: [`include/lo6rs/reflection/object_base.hpp:174`](../../include/lo6rs/ref
 std::unique_ptr< CObject > lo6rs::CObject::lo6rsMakeUnknown()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:175`](../../include/lo6rs/reflection/object_base.hpp#L175)
+Source: [`include/lo6rs/reflection/object_base.hpp:176`](../../include/lo6rs/reflection/object_base.hpp#L176)

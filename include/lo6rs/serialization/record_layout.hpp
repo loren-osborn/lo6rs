@@ -89,7 +89,8 @@ private:
 
     void requireAdditionalFields() const {
         if (m_bWholeTextList)
-            throw CError("a complete Text list body cannot acquire additional physical fields or framing");
+            throw CError(
+                "a complete Text list body cannot acquire additional physical fields or framing");
     }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
@@ -108,7 +109,8 @@ private:
         }
         return *this;
     }
-    template <class T, class Bind> CReflectedRecordLayout& bind(std::string_view name, Bind action) {
+    template <class T, class Bind>
+    CReflectedRecordLayout& bind(std::string_view name, Bind action) {
         return bindChecked<T>(name, detail::CRecordBinding<T>::matches, std::move(action));
     }
     template <class T> static bool inlineTypeMatches(const CType& type) {
@@ -126,7 +128,7 @@ private:
         const auto* property_ptr = &m_pClass->property(name);
         auto child_ptr = child.prepare();
         m_inlineChecks.push_back([property_ptr, child_ptr](const CObject& object, const CContext& c,
-                                                         bool check_values_bool) {
+                                                           bool check_values_bool) {
             auto visit = [&](const CObject& value) {
                 const auto context = c.nested();
                 if (check_values_bool) {
@@ -153,9 +155,9 @@ private:
         }
     }
     template <class T>
-    CReflectedRecordLayout& bindList(std::string_view name,
-        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
-        const CReflectedRecordLayout& child, CStreamRecordValue<T> element) {
+    CReflectedRecordLayout&
+    bindList(std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+             const CReflectedRecordLayout& child, CStreamRecordValue<T> element) {
         using List = CVariableList<T>;
         using Storage = typename List::NativeStorage;
         auto element_ptr = object_type<T>();
@@ -164,17 +166,19 @@ private:
         CStreamRecordValue<List> codec{
             [sequence, element_ptr](auto& in, List& list, const CContext& c) {
                 auto bounded = c;
-                bounded.m_maxCollection = std::min(c.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
+                bounded.m_maxCollection =
+                    std::min(c.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
                 Storage values;
                 sequence.read(in, values, bounded);
                 list = List(element_ptr, std::move(values));
             },
             [sequence](auto& out, const List& list, const CContext& c) {
                 sequence.write(out, list.values(), c);
-            }, sequence.binaryDescription()};
-        return bindInline<List>(name, child, [type_ptr](const CType& type) {
-            return type_ptr->equals(type);
-        }, std::move(codec));
+            },
+            sequence.binaryDescription()};
+        return bindInline<List>(
+            name, child, [type_ptr](const CType& type) { return type_ptr->equals(type); },
+            std::move(codec));
     }
     void checkInline(const CObject& object, const CContext& c, bool check_values_bool) const {
         for (const auto& check : m_inlineChecks)
@@ -195,12 +199,13 @@ private:
         if (&object.classInfo() != m_pClass || object.definitionObject())
             throw CError("reflected record class mismatch");
         if (!c.classVisible(*m_pClass) || detail::has_selected_profile(*m_pClass, c))
-            throw CError("reflected record requires its authoritative class without a field profile");
+            throw CError(
+                "reflected record requires its authoritative class without a field profile");
         metadataCoverage().requireSupported(object);
         if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||
-            c.hasIdentityBindings() || c.m_observeObjectLayout ||
-            c.m_pBinaryDocument || c.m_pStreamValues || c.m_pStreamCollections ||
-            c.m_pStreamGraphEnvelope || c.m_pStreamTextSyntax)
+            c.hasIdentityBindings() || c.m_observeObjectLayout || c.m_pBinaryDocument ||
+            c.m_pStreamValues || c.m_pStreamCollections || c.m_pStreamGraphEnvelope ||
+            c.m_pStreamTextSyntax)
             throw CError("reflected record requires a standalone direct operation");
         if (!c.m_maxDepth || m_properties.size() > c.m_maxCollection)
             throw CError("reflected record depth or field limit exceeded");
@@ -253,7 +258,9 @@ public:
         : m_pOwner(detail::retain_serialization_class(cls)), m_pClass(&cls) {
         m_properties.reserve(cls.properties().size());
     }
-    const CClassInfo& targetClass() const noexcept { return *m_pClass; }
+    const CClassInfo& targetClass() const noexcept {
+        return *m_pClass;
+    }
     /// Physical shape of this prepared standalone body, when all serialized
     /// steps have stable Binary descriptions. Includes nested body structure.
     std::optional<CBinaryTypeLayout> binaryDescription() const {
@@ -263,8 +270,8 @@ public:
         auto body = m_layout.binaryDescription();
         if (!body)
             return {};
-        return CBinaryTypeLayout{"reflected-record",
-            {std::string(m_pClass->name().m_programmatic)}, {std::move(*body)}};
+        return CBinaryTypeLayout{
+            "reflected-record", {std::string(m_pClass->name().m_programmatic)}, {std::move(*body)}};
     }
     /// The primary fixed fields alone cannot represent additional properties.
     /// An installed extension contributes its own metadata coverage.
@@ -289,12 +296,14 @@ public:
         m_bTextBody = true;
         return *this;
     }
-    bool textFramed() const noexcept { return m_bTextBody; }
+    bool textFramed() const noexcept {
+        return m_bTextBody;
+    }
     /// Preserve typed dynamic properties in an optional suffix following a
     /// complete framed native Text body. Absence represents an empty property bag.
     /// Other grammars must supply a separately qualified metadata mechanism.
-    CReflectedRecordLayout& textDynamicExtension(
-        TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE) {
+    CReflectedRecordLayout&
+    textDynamicExtension(TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE) {
         if (!m_bTextBody || m_bTextDynamicExtension)
             throw CError("dynamic extension requires a single framed native Text suffix");
         const CTextDynamicExtension extension(syntax);
@@ -305,8 +314,8 @@ public:
             [extension](auto& out, const CRecord& record, const CContext& c) {
                 extension.write(out.m_stream, *record.m_pSource, c);
             }};
-        m_layout.suffix("dynamic extension", [](auto& record) -> auto& { return record; },
-                        std::move(codec));
+        m_layout.suffix(
+            "dynamic extension", [](auto& record) -> auto& { return record; }, std::move(codec));
         m_bTextDynamicExtension = true;
         return *this;
     }
@@ -323,7 +332,8 @@ public:
     template <class T>
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
-    CReflectedRecordLayout& inlineObject(std::string_view name, const CReflectedRecordLayout& child) {
+    CReflectedRecordLayout& inlineObject(std::string_view name,
+                                         const CReflectedRecordLayout& child) {
         auto codec = child.asValue<T>();
         return bindInline<T>(name, child, inlineTypeMatches<T>, std::move(codec));
     }
@@ -332,25 +342,33 @@ public:
     template <class T>
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
-    CReflectedRecordLayout& inlineTextObject(std::string_view name, const CReflectedRecordLayout& child,
-                                            CTextKnownClassName identity = {}) {
-        return bindInline<T>(name, child, inlineTypeMatches<T>, child.asTextValue<T>(std::move(identity)));
+    CReflectedRecordLayout& inlineTextObject(std::string_view name,
+                                             const CReflectedRecordLayout& child,
+                                             CTextKnownClassName identity = {}) {
+        return bindInline<T>(name, child, inlineTypeMatches<T>,
+                             child.asTextValue<T>(std::move(identity)));
     }
     /// Embed a counted or marker-delimited sequence of exact native class bodies.
     template <class T, class A = std::allocator<T>>
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T> &&
                  std::default_initializable<A> &&
-                 (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
-    CReflectedRecordLayout& inlineObjects(std::string_view name,
-        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child) {
+                 (std::allocator_traits<A>::is_always_equal::value ||
+                  memory::is_pmr_allocator<A, T>)
+    CReflectedRecordLayout&
+    inlineObjects(std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+                  const CReflectedRecordLayout& child) {
         using Storage = std::vector<T, A>;
         auto codec = record_sequence<Storage>(std::move(boundary_ptr), child.asValue<T>());
-        return bindInline<Storage>(name, child, [](const CType& type) {
-            const auto* element_ptr = type.elementType();
-            return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
-                   detail::record_unowned_type(type) && element_ptr && inlineTypeMatches<T>(*element_ptr);
-        }, std::move(codec));
+        return bindInline<Storage>(
+            name, child,
+            [](const CType& type) {
+                const auto* element_ptr = type.elementType();
+                return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
+                       detail::record_unowned_type(type) && element_ptr &&
+                       inlineTypeMatches<T>(*element_ptr);
+            },
+            std::move(codec));
     }
     /// Embed a native vector of definite-type Text objects. The collection
     /// grammar supplies its boundaries; each element independently accepts an
@@ -359,19 +377,26 @@ public:
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T> &&
                  std::default_initializable<A> &&
-                 (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
-    CReflectedRecordLayout& inlineTextObjects(std::string_view name,
-        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child,
-        CTextKnownClassName identity = {}) {
+                 (std::allocator_traits<A>::is_always_equal::value ||
+                  memory::is_pmr_allocator<A, T>)
+    CReflectedRecordLayout&
+    inlineTextObjects(std::string_view name,
+                      std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+                      const CReflectedRecordLayout& child, CTextKnownClassName identity = {}) {
         using Storage = std::vector<T, A>;
         stream_detail::require_record_codec(boundary_ptr);
         require_stream_representation(boundary_ptr->representation(), StreamDocumentKind::TEXT);
-        auto codec = record_sequence<Storage>(std::move(boundary_ptr), child.asTextValue<T>(std::move(identity)));
-        return bindInline<Storage>(name, child, [](const CType& type) {
-            const auto* element_ptr = type.elementType();
-            return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
-                   detail::record_unowned_type(type) && element_ptr && inlineTypeMatches<T>(*element_ptr);
-        }, std::move(codec));
+        auto codec = record_sequence<Storage>(std::move(boundary_ptr),
+                                              child.asTextValue<T>(std::move(identity)));
+        return bindInline<Storage>(
+            name, child,
+            [](const CType& type) {
+                const auto* element_ptr = type.elementType();
+                return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
+                       detail::record_unowned_type(type) && element_ptr &&
+                       inlineTypeMatches<T>(*element_ptr);
+            },
+            std::move(codec));
     }
     /// Embed a positional value list of exact native class bodies. The list's
     /// semantic element descriptor must be the ordinary exact object descriptor.
@@ -379,19 +404,22 @@ public:
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
     CReflectedRecordLayout& inlineList(std::string_view name,
-        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child) {
+                                       std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+                                       const CReflectedRecordLayout& child) {
         return bindList<T>(name, std::move(boundary_ptr), child, child.asValue<T>());
     }
     /// Text list field with optional exact class names for each embedded value.
     template <class T>
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
-    CReflectedRecordLayout& inlineTextList(std::string_view name,
-        std::shared_ptr<const CStreamCollectionCodec> boundary_ptr, const CReflectedRecordLayout& child,
-        CTextKnownClassName identity = {}) {
+    CReflectedRecordLayout&
+    inlineTextList(std::string_view name,
+                   std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+                   const CReflectedRecordLayout& child, CTextKnownClassName identity = {}) {
         stream_detail::require_record_codec(boundary_ptr);
         require_stream_representation(boundary_ptr->representation(), StreamDocumentKind::TEXT);
-        return bindList<T>(name, std::move(boundary_ptr), child, child.asTextValue<T>(std::move(identity)));
+        return bindList<T>(name, std::move(boundary_ptr), child,
+                           child.asTextValue<T>(std::move(identity)));
     }
     /// A single native Text collection is the entire primary body, without
     /// another field envelope. It can be followed by the metadata suffix.
@@ -399,10 +427,13 @@ public:
     template <class T>
         requires std::derived_from<T, CObject> && std::default_initializable<T> &&
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
-    CReflectedRecordLayout& textListBody(std::string_view name, const CReflectedRecordLayout& child,
-        CTextKnownClassName identity = {}, TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
+    CReflectedRecordLayout&
+    textListBody(std::string_view name, const CReflectedRecordLayout& child,
+                 CTextKnownClassName identity = {},
+                 TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
         if (!m_layout.emptyUnframed() || m_pClass->properties().size() != 1)
-            throw CError("complete Text list body requires one property and an empty unframed layout");
+            throw CError(
+                "complete Text list body requires one property and an empty unframed layout");
         inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
         m_bTextBody = true;
         m_bWholeTextList = true;
@@ -416,10 +447,10 @@ public:
         requireAdditionalFields();
         static_assert(std::same_as<std::invoke_result_t<const Derive&, const CValues&>, T>);
         m_layout.local(std::move(name), std::move(key), std::move(codec),
-            [cls_ptr = m_pClass, derive = std::move(derive)](const CRecord& record) {
-                const CValues values(*cls_ptr, record);
-                return std::invoke(derive, values);
-            });
+                       [cls_ptr = m_pClass, derive = std::move(derive)](const CRecord& record) {
+                           const CValues values(*cls_ptr, record);
+                           return std::invoke(derive, values);
+                       });
         return *this;
     }
     /// Select a reflected property's representation using a declared earlier local.
@@ -480,7 +511,8 @@ public:
                     if (child.m_observeStructuralEmbedded)
                         child.m_observeStructuralEmbedded(object, child);
                     body.write(out, layout_ptr->sourceRecord(object), c);
-                }, layout_ptr->binaryDescription()};
+                },
+                layout_ptr->binaryDescription()};
     }
     /// Reusable exact-type Text envelope as a bounded consecutive value.
     /// This does not participate in graph identity or factory construction.
@@ -510,7 +542,8 @@ public:
         if (!textFramed() || !out)
             throw CError("Text prefix requires a writable framed Text body");
         requireObject(object, c);
-        detail::literal(out, m_layout.encodeTextIndented(sourceRecord(object), c, out.iword(CText::depthSlot())));
+        detail::literal(out, m_layout.encodeTextIndented(sourceRecord(object), c,
+                                                         out.iword(CText::depthSlot())));
     }
     /// Read one complete framed Text body, leaving the enclosing separator
     /// untouched. The caller may validate its boundary before publication.

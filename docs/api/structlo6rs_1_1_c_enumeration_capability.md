@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:72`](../../include/lo6rs/reflection/type_capabilities.hpp#L72)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:73`](../../include/lo6rs/reflection/type_capabilities.hpp#L73)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:72`](../../include/lo6r
 std::vector< CName >(*) lo6rs::CEnumerationCapability::m_pChoices(const CType &)(const CType &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:67`](../../include/lo6rs/reflection/type_capabilities.hpp#L67)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:68`](../../include/lo6rs/reflection/type_capabilities.hpp#L68)
 
 <a name="structlo6rs_1_1_c_enumeration_capability_1ac5dd8ec12ecae3b39cda1bccbd18382b"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:67`](../../include/lo6r
 std::string(*) lo6rs::CEnumerationCapability::m_pEnumName(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:74`](../../include/lo6rs/reflection/type_capabilities.hpp#L74)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:75`](../../include/lo6rs/reflection/type_capabilities.hpp#L75)
 
 <a name="structlo6rs_1_1_c_enumeration_capability_1a38e3ec1302f196fae7d0e5ef6ecf8c31"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:74`](../../include/lo6r
 memory::any(*) lo6rs::CEnumerationCapability::m_pEnumValue(const CType &, std::string_view)(const CType &, std::string_view) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:75`](../../include/lo6rs/reflection/type_capabilities.hpp#L75)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:76`](../../include/lo6rs/reflection/type_capabilities.hpp#L76)

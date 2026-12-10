@@ -33,25 +33,42 @@ LO6RS_PROPERTY(m_color, "Color", object_type<CColor>());
 LO6RS_PROPERTY(m_optional, "Optional", optional_type(object_type<Point>()));
 LO6RS_PROPERTY(m_points, "Points", sequence_type<Point>(object_type<Point>()));
 LO6RS_PROPERTY(m_label, "Label", string_type());
-LO6RS_PROFILE_NAMED("legacy", "Legacy native geometry", "LegacyGeometryDocument", "Legacy Geometry Document",
-    {legacy_geometry_field("Point", &CGeometryDocument::m_point, point_type(integer_type<CoordinateType>(-10, 10))),
-     legacy_geometry_field("Line", &CGeometryDocument::m_line, line_type(integer_type<CoordinateType>(-10, 10))),
-     legacy_geometry_field("Rectangle", &CGeometryDocument::m_rect, rect_type(integer_type<CoordinateType>(0, 10))),
-     legacy_geometry_field("Polygon", &CGeometryDocument::m_polygon, polygon_type(integer_type<CoordinateType>(0, 10))),
+LO6RS_PROFILE_NAMED(
+    "legacy", "Legacy native geometry", "LegacyGeometryDocument", "Legacy Geometry Document",
+    {legacy_geometry_field("Point", &CGeometryDocument::m_point,
+                           point_type(integer_type<CoordinateType>(-10, 10))),
+     legacy_geometry_field("Line", &CGeometryDocument::m_line,
+                           line_type(integer_type<CoordinateType>(-10, 10))),
+     legacy_geometry_field("Rectangle", &CGeometryDocument::m_rect,
+                           rect_type(integer_type<CoordinateType>(0, 10))),
+     legacy_geometry_field("Polygon", &CGeometryDocument::m_polygon,
+                           polygon_type(integer_type<CoordinateType>(0, 10))),
      legacy_geometry_field("Color", &CGeometryDocument::m_color, rgba8_type()),
-     legacy_geometry_field("Optional", &CGeometryDocument::m_optional, optional_type(point_type(integer_type<CoordinateType>(0, 10)))),
-     legacy_geometry_field("Points", &CGeometryDocument::m_points, sequence_type<NativePoint>(point_type(integer_type<CoordinateType>(-10, 10)))),
+     legacy_geometry_field("Optional", &CGeometryDocument::m_optional,
+                           optional_type(point_type(integer_type<CoordinateType>(0, 10)))),
+     legacy_geometry_field(
+         "Points", &CGeometryDocument::m_points,
+         sequence_type<NativePoint>(point_type(integer_type<CoordinateType>(-10, 10)))),
      {"m_label", "Label"}});
 LO6RS_END_CLASS()
 
 namespace {
-#define LO6RS_TEST_CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define LO6RS_TEST_CHECK(...)                                                                      \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const std::exception&) { return; }
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected legacy compatibility rejection");
 }
 std::string fixture(std::string name) {
-    auto path = std::filesystem::path(__FILE__).parent_path() / "fixtures" / "legacy-geometry" / name;
+    auto path =
+        std::filesystem::path(__FILE__).parent_path() / "fixtures" / "legacy-geometry" / name;
     std::ifstream in(path, std::ios::binary);
     LO6RS_TEST_CHECK(in.is_open());
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
@@ -66,11 +83,10 @@ void check_values(const CGeometryDocument& value) {
     LO6RS_TEST_CHECK(value.m_points == std::vector<Point>({{-1, 2}, {3, -4}}));
     LO6RS_TEST_CHECK(value.m_label == "legacy geometry");
 }
-const std::array plans{
-    std::pair{"text", CDocumentConfiguration::text()},
-    std::pair{"packed", CDocumentConfiguration::packed()},
-    std::pair{"wire", CDocumentConfiguration::wire()},
-    std::pair{"dictionary", CDocumentConfiguration::binary()}};
+const std::array plans{std::pair{"text", CDocumentConfiguration::text()},
+                       std::pair{"packed", CDocumentConfiguration::packed()},
+                       std::pair{"wire", CDocumentConfiguration::wire()},
+                       std::pair{"dictionary", CDocumentConfiguration::binary()}};
 CContext legacy_context() {
     CContext context;
     context.select(CGeometryDocument::staticClassInfo(), "legacy");
@@ -88,8 +104,10 @@ void direct_documents() {
         check_values(target);
         LO6RS_TEST_CHECK(plan.encodeObject(target, context) == bytes);
         // The native schema remains ordinary reflected geometry, not an array-shaped CType.
-        LO6RS_TEST_CHECK(target.classInfo().property("m_point").type().referencedClass() == &Point::staticClassInfo());
-        LO6RS_TEST_CHECK(target.classInfo().property("m_polygon").type().referencedClass() == &Polygon::staticClassInfo());
+        LO6RS_TEST_CHECK(target.classInfo().property("m_point").type().referencedClass() ==
+                         &Point::staticClassInfo());
+        LO6RS_TEST_CHECK(target.classInfo().property("m_polygon").type().referencedClass() ==
+                         &Polygon::staticClassInfo());
         // Strict native/legacy schema selection is explicit, not an attempted fallback.
         std::istringstream wrong(bytes);
         rejects([&] { plan.readObject(wrong, bytes.size(), target); });
@@ -147,7 +165,8 @@ void tree_and_graph_documents() {
 // Independently compose the original physical grammar, with no geometry
 // CType or migration callbacks. Property-local point limits can differ even
 // when the semantic class and application mode are the same.
-template <class F> CReflectedRecordLayout legacy_point_layout(CoordinateType minimum, CoordinateType maximum) {
+template <class F>
+CReflectedRecordLayout legacy_point_layout(CoordinateType minimum, CoordinateType maximum) {
     CReflectedRecordLayout layout(Point::staticClassInfo());
     auto coordinate = record_scalar<CoordinateType, F>();
     layout.sequenceFields<F>().value("m_x", coordinate).value("m_y", coordinate);
@@ -160,15 +179,18 @@ template <class F> CReflectedRecordLayout legacy_point_layout(CoordinateType min
     });
     return layout;
 }
-template <class Shape> void check_structural_fixture(Shape& target, const Shape& expected,
-        std::string_view format_name, std::string_view field_name,
-        unsigned int mode, const CSerializationRegistry& registry) {
-    auto bytes = fixture(std::string(format_name) + "-" + std::string(field_name) + "-body.fixture");
+template <class Shape>
+void check_structural_fixture(Shape& target, const Shape& expected, std::string_view format_name,
+                              std::string_view field_name, unsigned int mode,
+                              const CSerializationRegistry& registry) {
+    auto bytes =
+        fixture(std::string(format_name) + "-" + std::string(field_name) + "-body.fixture");
     std::istringstream input(bytes + "!");
     target.deserialize(input, bytes.size(), mode, registry);
     LO6RS_TEST_CHECK(target == expected && input.get() == '!');
     LO6RS_TEST_CHECK(target.serialize(mode, registry) == bytes);
-    LO6RS_TEST_CHECK(registry.select(target, mode)->metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
+    LO6RS_TEST_CHECK(registry.select(target, mode)->metadataCoverage().m_dynamicProperties ==
+                     DynamicPropertyCoverage::NONE);
     for (std::size_t n = 0; n < bytes.size(); ++n) {
         std::istringstream truncated(bytes.substr(0, n));
         rejects([&] { target.deserialize(truncated, bytes.size(), mode, registry); });
@@ -179,21 +201,29 @@ template <class F> void structural_legacy_bodies(unsigned int mode, std::string_
     auto signed_point = legacy_point_layout<F>(-10, 10);
     auto bounded_point = legacy_point_layout<F>(0, 10);
     CReflectedRecordLayout line(Line::staticClassInfo());
-    line.sequenceFields<F>().template inlineObject<Point>("m_start", signed_point)
+    line.sequenceFields<F>()
+        .template inlineObject<Point>("m_start", signed_point)
         .template inlineObject<Point>("m_end", signed_point);
     CReflectedRecordLayout rectangle(Rectangle::staticClassInfo());
-    rectangle.sequenceFields<F>().template inlineObject<Point>("m_first", bounded_point)
+    rectangle.sequenceFields<F>()
+        .template inlineObject<Point>("m_first", bounded_point)
         .template inlineObject<Point>("m_second", bounded_point);
     CReflectedRecordLayout polygon(Polygon::staticClassInfo());
     if constexpr (std::same_as<F, CText>)
         polygon.textListBody<Point>("m_vertices", bounded_point);
     else
-        polygon.inlineList<Point>("m_vertices", counted_collection(
-            std::same_as<F, CBinary> ? little_endian_index32() : varuint_index()), bounded_point);
+        polygon.inlineList<Point>("m_vertices",
+                                  counted_collection(std::same_as<F, CBinary>
+                                                         ? little_endian_index32()
+                                                         : varuint_index()),
+                                  bounded_point);
     CReflectedRecordLayout color(CColor::staticClassInfo());
     const auto channel = record_scalar<std::uint8_t, F>();
-    color.sequenceFields<F>().value("m_r", channel).value("m_g", channel)
-        .value("m_b", channel).value("m_a", channel);
+    color.sequenceFields<F>()
+        .value("m_r", channel)
+        .value("m_g", channel)
+        .value("m_b", channel)
+        .value("m_a", channel);
     CSerializationRegistry registry;
     registry.registerClassMode(mode, signed_point);
     registry.registerClassMode(mode, line);
@@ -208,7 +238,8 @@ template <class F> void structural_legacy_bodies(unsigned int mode, std::string_
     check_structural_fixture(point, Point(-3, 4), name, "m_point", mode, registry);
     check_structural_fixture(segment, Line({-3, 4}, {1, -2}), name, "m_line", mode, registry);
     check_structural_fixture(rect, Rectangle({1, 2}, {9, 10}), name, "m_rect", mode, registry);
-    check_structural_fixture(poly, Polygon({{0, 0}, {9, 1}, {3, 8}}), name, "m_polygon", mode, registry);
+    check_structural_fixture(poly, Polygon({{0, 0}, {9, 1}, {3, 8}}), name, "m_polygon", mode,
+                             registry);
     check_structural_fixture(rgba, CColor(1, 128, 255, 42), name, "m_color", mode, registry);
     // A property-specific historical range must remain a read-time constraint.
     // The signed point is legal standalone, but not in the nonnegative rectangle.
@@ -293,16 +324,20 @@ void nested_legacy_replacement() {
     decorated.replaceGenericData(std::make_unique<CGenericData>());
     const auto check = [](const Point& value) { LO6RS_TEST_CHECK(value.genericData()); };
     check_nested_legacy_replacement(optional_type(point_ptr), std::optional<Point>{},
-                                    std::optional<Point>{decorated}, [&](const auto& value) { check(*value); });
+                                    std::optional<Point>{decorated},
+                                    [&](const auto& value) { check(*value); });
     check_nested_legacy_replacement(sequence_type<Point>(point_ptr), std::vector<Point>{plain},
-                                    std::vector<Point>{decorated}, [&](const auto& value) { check(value.front()); });
+                                    std::vector<Point>{decorated},
+                                    [&](const auto& value) { check(value.front()); });
     check_nested_legacy_replacement(array_type<Point, 1>(point_ptr), std::array<Point, 1>{plain},
-                                    std::array<Point, 1>{decorated}, [&](const auto& value) { check(value.front()); });
-    check_nested_legacy_replacement(map_type<int, Point>(integer_type<int>(), point_ptr),
-                                    std::map<int, Point>{{1, plain}}, std::map<int, Point>{{1, decorated}},
-                                    [&](const auto& value) { check(value.at(1)); });
+                                    std::array<Point, 1>{decorated},
+                                    [&](const auto& value) { check(value.front()); });
+    check_nested_legacy_replacement(
+        map_type<int, Point>(integer_type<int>(), point_ptr), std::map<int, Point>{{1, plain}},
+        std::map<int, Point>{{1, decorated}}, [&](const auto& value) { check(value.at(1)); });
     using Variant = std::variant<int, Point>;
-    check_nested_legacy_replacement(variant_type(integer_type<int>(), point_ptr), Variant{1}, Variant{decorated},
+    check_nested_legacy_replacement(variant_type(integer_type<int>(), point_ptr), Variant{1},
+                                    Variant{decorated},
                                     [&](const auto& value) { check(std::get<Point>(value)); });
     CVariableList<Point> list(point_ptr, {plain});
     auto decorated_list = list;
@@ -312,8 +347,8 @@ void nested_legacy_replacement() {
     CMap<int, Point> map(integer_type<int>(), point_ptr, {{1, plain}});
     auto decorated_map = map;
     decorated_map.at(1) = decorated;
-    check_nested_legacy_replacement(map_value_type(integer_type<int>(), point_ptr), map, decorated_map,
-                                    [&](const auto& value) { check(value.at(1)); });
+    check_nested_legacy_replacement(map_value_type(integer_type<int>(), point_ptr), map,
+                                    decorated_map, [&](const auto& value) { check(value.at(1)); });
     // Invalid preexisting coordinate values are not a metadata preservation
     // problem. A historical replacement may correct them.
     auto optional_ptr = optional_type(point_ptr);
@@ -339,19 +374,19 @@ void preservation_and_upgrade() {
         object.addDynamicProperty("Annotation", "string", std::string("keep me"));
     };
     auto check_label = [](const CObject& object) {
-        LO6RS_TEST_CHECK(object.dynamicProperty("Annotation").m_value.get<std::string>() == "keep me");
+        LO6RS_TEST_CHECK(object.dynamicProperty("Annotation").m_value.get<std::string>() ==
+                         "keep me");
     };
-    const std::array<CObject& (*)(CGeometryDocument&), 9> targets{{
-        [](CGeometryDocument& value) -> CObject& { return value.m_point; },
-        [](CGeometryDocument& value) -> CObject& { return value.m_line; },
-        [](CGeometryDocument& value) -> CObject& { return value.m_line.m_end; },
-        [](CGeometryDocument& value) -> CObject& { return value.m_rect.m_first; },
-        [](CGeometryDocument& value) -> CObject& { return value.m_polygon; },
-        [](CGeometryDocument& value) -> CObject& { return value.m_polygon.m_vertices.at(1); },
-        [](CGeometryDocument& value) -> CObject& { return value.m_color; },
-        [](CGeometryDocument& value) -> CObject& { return *value.m_optional; },
-        [](CGeometryDocument& value) -> CObject& { return value.m_points.back(); }
-    }};
+    const std::array<CObject& (*)(CGeometryDocument&), 9> targets{
+        {[](CGeometryDocument& value) -> CObject& { return value.m_point; },
+         [](CGeometryDocument& value) -> CObject& { return value.m_line; },
+         [](CGeometryDocument& value) -> CObject& { return value.m_line.m_end; },
+         [](CGeometryDocument& value) -> CObject& { return value.m_rect.m_first; },
+         [](CGeometryDocument& value) -> CObject& { return value.m_polygon; },
+         [](CGeometryDocument& value) -> CObject& { return value.m_polygon.m_vertices.at(1); },
+         [](CGeometryDocument& value) -> CObject& { return value.m_color; },
+         [](CGeometryDocument& value) -> CObject& { return *value.m_optional; },
+         [](CGeometryDocument& value) -> CObject& { return value.m_points.back(); }}};
     for (const auto& [name, configuration] : plans) {
         CCompiledDocumentFormat plan(configuration);
         const auto bytes = plan.encodeObject(clean, context);
@@ -388,7 +423,8 @@ void preservation_and_upgrade() {
         CGeometryDocument restored = clean;
         std::istringstream empty_input(empty_bytes);
         plan.readObject(empty_input, empty_bytes.size(), restored, context);
-        LO6RS_TEST_CHECK(!restored.m_optional && restored.m_points.empty() && restored.m_polygon.m_vertices.size() == 0);
+        LO6RS_TEST_CHECK(!restored.m_optional && restored.m_points.empty() &&
+                         restored.m_polygon.m_vertices.size() == 0);
         // An explicit native-profile upgrade can preserve the additional state.
         CGeometryDocument decorated = clean;
         label(decorated.m_polygon.m_vertices.at(1));

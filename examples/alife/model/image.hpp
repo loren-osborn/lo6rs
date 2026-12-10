@@ -142,7 +142,8 @@ template <class F> struct CCodec<alife::CImage, F> {
         CImage image;
         image.m_width = item.template operator()<std::uint32_t>(child);
         image.m_height = item.template operator()<std::uint32_t>(child);
-        image.m_format = alife::pixel_format_from_name(item.template operator()<std::string>(child));
+        image.m_format =
+            alife::pixel_format_from_name(item.template operator()<std::string>(child));
         auto size = image.packedSize();
         if (size > c.m_maxBlobBytes)
             throw CError("image byte limit exceeded");
@@ -164,8 +165,7 @@ template <class F> struct CCodec<alife::CImage, F> {
 } // namespace lo6rs::serialization
 
 namespace alife {
-class CImageType final
-    : public lo6rs::CCapabilityType<CImageType, lo6rs::CNativeType<CImage>> {
+class CImageType final : public lo6rs::CCapabilityType<CImageType, lo6rs::CNativeType<CImage>> {
 public:
     std::optional<lo6rs::serialization::CBinaryTypeLayout> capBinaryTypeLayout() const {
         return lo6rs::serialization::CBinaryTypeLayout{"image-v1", {}, {}};

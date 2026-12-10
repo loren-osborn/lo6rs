@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:83`](../../include/lo6rs/physical_profiles.hpp#L83)
+Source: [`include/lo6rs/physical/declarations.hpp:77`](../../include/lo6rs/physical/declarations.hpp#L77)
 
 Parameters of the existing checked fixed-width integer codec.
 
@@ -24,7 +24,7 @@ Parameters of the existing checked fixed-width integer codec.
 std::uint32_t lo6rs::serialization::CPhysicalFixedIntegerDefinition::m_bytes = 4
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:84`](../../include/lo6rs/physical_profiles.hpp#L84)
+Source: [`include/lo6rs/physical/declarations.hpp:78`](../../include/lo6rs/physical/declarations.hpp#L78)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition_1a97a0bbd280c93da564be3d5587b9cfa3"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:84`](../../include/lo6rs/physical_
 StreamByteOrder lo6rs::serialization::CPhysicalFixedIntegerDefinition::m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:85`](../../include/lo6rs/physical_profiles.hpp#L85)
+Source: [`include/lo6rs/physical/declarations.hpp:79`](../../include/lo6rs/physical/declarations.hpp#L79)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition_1a1364885f2edfd6c53ed16a1300870db9"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:85`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalFixedIntegerDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFixedIntegerDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:86`](../../include/lo6rs/physical_profiles.hpp#L86)
+Source: [`include/lo6rs/physical/declarations.hpp:80`](../../include/lo6rs/physical/declarations.hpp#L80)

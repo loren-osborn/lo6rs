@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:209`](../../include/lo6rs/physical_profiles.hpp#L209)
+Source: [`include/lo6rs/physical_profiles.hpp:20`](../../include/lo6rs/physical_profiles.hpp#L20)
 
 Immutable prepared structural choices, independent of component bindings.
 
@@ -20,7 +20,7 @@ Immutable prepared structural choices, independent of component bindings.
 std::string lo6rs::serialization::CBinaryLayoutPolicy::m_magic
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:210`](../../include/lo6rs/physical_profiles.hpp#L210)
+Source: [`include/lo6rs/physical_profiles.hpp:21`](../../include/lo6rs/physical_profiles.hpp#L21)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a19fc19b440c16cc81aead4448a73cdc4"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:210`](../../include/lo6rs/physical
 memory::Vector<BinarySection> lo6rs::serialization::CBinaryLayoutPolicy::m_sections
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:211`](../../include/lo6rs/physical_profiles.hpp#L211)
+Source: [`include/lo6rs/physical_profiles.hpp:22`](../../include/lo6rs/physical_profiles.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a2d57c4efe427830aa9def54e93c84e6d"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:211`](../../include/lo6rs/physical
 StringRepresentation lo6rs::serialization::CBinaryLayoutPolicy::m_strings
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:212`](../../include/lo6rs/physical_profiles.hpp#L212)
+Source: [`include/lo6rs/physical_profiles.hpp:23`](../../include/lo6rs/physical_profiles.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a68f2bfbfa63855fcf651b05776b62654"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:212`](../../include/lo6rs/physical
 BinaryOffsetEncoding lo6rs::serialization::CBinaryLayoutPolicy::m_stringOffsets
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:213`](../../include/lo6rs/physical_profiles.hpp#L213)
+Source: [`include/lo6rs/physical_profiles.hpp:24`](../../include/lo6rs/physical_profiles.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a07bd69ba52dad3f4b08a1582f8059930"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:213`](../../include/lo6rs/physical
 BinaryReferenceEncoding lo6rs::serialization::CBinaryLayoutPolicy::m_references
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:214`](../../include/lo6rs/physical_profiles.hpp#L214)
+Source: [`include/lo6rs/physical_profiles.hpp:25`](../../include/lo6rs/physical_profiles.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a230ce39b89a133723ea8b53f59248953"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:214`](../../include/lo6rs/physical
 BinarySchemaSource lo6rs::serialization::CBinaryLayoutPolicy::m_schemas
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:215`](../../include/lo6rs/physical_profiles.hpp#L215)
+Source: [`include/lo6rs/physical_profiles.hpp:26`](../../include/lo6rs/physical_profiles.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a2fca2209d7c463f0e054b874d1f54669"></a>
 
@@ -80,7 +80,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:215`](../../include/lo6rs/physical
 BinaryFieldFraming lo6rs::serialization::CBinaryLayoutPolicy::m_framing
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:216`](../../include/lo6rs/physical_profiles.hpp#L216)
+Source: [`include/lo6rs/physical_profiles.hpp:27`](../../include/lo6rs/physical_profiles.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1ae6888d294cdd280cb7a81c449397d5a3"></a>
 
@@ -90,7 +90,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:216`](../../include/lo6rs/physical
 BinarySchemaEvolution lo6rs::serialization::CBinaryLayoutPolicy::m_evolution
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:217`](../../include/lo6rs/physical_profiles.hpp#L217)
+Source: [`include/lo6rs/physical_profiles.hpp:28`](../../include/lo6rs/physical_profiles.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a4a256ca0c4da03810fc0f55859d0a571"></a>
 
@@ -100,7 +100,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:217`](../../include/lo6rs/physical
 memory::Map<std::string, std::uint32_t> lo6rs::serialization::CBinaryLayoutPolicy::m_classVersions
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:218`](../../include/lo6rs/physical_profiles.hpp#L218)
+Source: [`include/lo6rs/physical_profiles.hpp:29`](../../include/lo6rs/physical_profiles.hpp#L29)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_layout_policy_1a4b25a44f286cde8def0366e466890971"></a>
 
@@ -110,6 +110,6 @@ Source: [`include/lo6rs/physical_profiles.hpp:218`](../../include/lo6rs/physical
 void lo6rs::serialization::CBinaryLayoutPolicy::apply(CBinaryConfiguration &config) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:221`](../../include/lo6rs/physical_profiles.hpp#L221)
+Source: [`include/lo6rs/physical_profiles.hpp:32`](../../include/lo6rs/physical_profiles.hpp#L32)
 
 Apply only these choices; existing component and digest bindings are retained.

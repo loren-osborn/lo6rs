@@ -307,7 +307,8 @@ template <class D> constexpr CBinaryLayoutCapability bind_binary_layout_capabili
 }
 template <class D>
 inline constexpr auto bind_binary_layout_capability_table = bind_binary_layout_capability<D>();
-template <class D> constexpr const CBinaryLayoutCapability* bind_binary_layout_capability_pointer() {
+template <class D>
+constexpr const CBinaryLayoutCapability* bind_binary_layout_capability_pointer() {
     constexpr auto& table = bind_binary_layout_capability_table<D>;
     if constexpr (table.m_pBinaryTypeLayout)
         return &table;

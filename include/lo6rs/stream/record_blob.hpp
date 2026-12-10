@@ -21,7 +21,7 @@ inline CStreamRecordValue<CByteBuffer> record_blob(std::size_t size) {
                 stream_detail::require_blob_extent(size, in.remaining(), c);
                 value.m_bytes.resize(size);
                 if (size && !in.m_stream.read(reinterpret_cast<char*>(value.m_bytes.data()),
-                                               static_cast<std::streamsize>(size)))
+                                              static_cast<std::streamsize>(size)))
                     throw CError("truncated record blob");
             },
             [size](auto& out, const CByteBuffer& value, const CContext& c) {
@@ -34,7 +34,8 @@ inline CStreamRecordValue<CByteBuffer> record_blob(std::size_t size) {
             }};
 }
 /// Bulk bytes preceded by an independently selected count codec.
-inline CStreamRecordValue<CByteBuffer> record_blob(std::shared_ptr<const CStreamIndexCodec> count_ptr) {
+inline CStreamRecordValue<CByteBuffer>
+record_blob(std::shared_ptr<const CStreamIndexCodec> count_ptr) {
     stream_detail::require_record_codec(count_ptr);
     return {[count_ptr](auto& in, CByteBuffer& value, const CContext& c) {
                 const auto size = count_ptr->read(in.m_stream);

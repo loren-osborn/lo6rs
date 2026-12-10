@@ -65,14 +65,16 @@ Source: [`include/lo6rs/editor/detail/change.hpp:20`](../../include/lo6rs/editor
 
 Capture the actual current value; replay may follow external native edits.
 
-<a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1a79a026ab275e7b917bc46673a2fc1af8"></a>
+<a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1aaa4074600ac996cdfbcca37505d3121c"></a>
 
 ### apply
 
 ```cpp
-void lo6rs::editor::internal::CChange::apply(const memory::any &value, const memory::any &current) const
+void lo6rs::editor::internal::CChange::apply(const memory::any &value, const memory::any &current, bool restore_bool=false) const
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:22`](../../include/lo6rs/editor/detail/change.hpp#L22)
+Source: [`include/lo6rs/editor/detail/change.hpp:23`](../../include/lo6rs/editor/detail/change.hpp#L23)
 
-Apply a value, restoring the current native value if a setter fails.
+Apply a checked edit, or restore an exact snapshot during rollback.
+
+Restore the current native value if the operation throws.

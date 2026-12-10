@@ -20,10 +20,13 @@ struct CObjectMetadataCoverage {
     RetainedDataCoverage m_retainedData = RetainedDataCoverage::NONE;
 
     /// An explicit ordered field list has no open-ended metadata section.
-    static constexpr CObjectMetadataCoverage fixedFields() noexcept { return {}; }
+    static constexpr CObjectMetadataCoverage fixedFields() noexcept {
+        return {};
+    }
     /// Ordinary reflected traversal writes tagged dynamic entries, independently
     /// of the selected primitive encodings and collection framing.
-    static constexpr CObjectMetadataCoverage reflectedFields(RetainedDataCoverage retained) noexcept {
+    static constexpr CObjectMetadataCoverage
+    reflectedFields(RetainedDataCoverage retained) noexcept {
         return {DynamicPropertyCoverage::TAGGED_VOCABULARY, retained};
     }
     /// Check the dynamic entries against the body grammar and reader vocabulary.

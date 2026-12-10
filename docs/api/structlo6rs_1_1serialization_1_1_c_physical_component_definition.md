@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:78`](../../include/lo6rs/physical_profiles.hpp#L78)
+Source: [`include/lo6rs/physical/declarations.hpp:72`](../../include/lo6rs/physical/declarations.hpp#L72)
 
 Base of a profile-local component definition.
 A definition is data; the host must explicitly support its exact reflected class before preparing it. IDs use the same syntax as registry IDs and cannot shadow host components.
@@ -44,7 +44,7 @@ A definition is data; the host must explicitly support its exact reflected class
 std::string lo6rs::serialization::CPhysicalComponentDefinition::m_id
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:79`](../../include/lo6rs/physical_profiles.hpp#L79)
+Source: [`include/lo6rs/physical/declarations.hpp:73`](../../include/lo6rs/physical/declarations.hpp#L73)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a33dd0181bec48d62761258dfb398d2dd"></a>
 
@@ -54,4 +54,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:79`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalComponentDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalComponentDefinition, CObject)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:80`](../../include/lo6rs/physical_profiles.hpp#L80)
+Source: [`include/lo6rs/physical/declarations.hpp:74`](../../include/lo6rs/physical/declarations.hpp#L74)

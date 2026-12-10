@@ -11,20 +11,9 @@ Source: [`include/ilcpl/native_function.hpp`](../../include/ilcpl/native_functio
 
 ## Related declarations
 
-- Class: [`ilcpl::CArgumentScore`](structilcpl_1_1_c_argument_score.md)
-- Class: [`ilcpl::CArgumentMatch`](structilcpl_1_1_c_argument_match.md)
-- Class: [`ilcpl::CInvocationResult`](structilcpl_1_1_c_invocation_result.md)
-- Class: [`ilcpl::object_call_detail::CArgument`](structilcpl_1_1object__call__detail_1_1_c_argument.md)
-- Class: [`ilcpl::object_call_detail::CArgument< std::shared_ptr< T > >`](structilcpl_1_1object__call__detail_1_1_c_argument_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.md)
-- Class: [`ilcpl::object_call_detail::CSignature`](structilcpl_1_1object__call__detail_1_1_c_signature.md)
-- Class: [`ilcpl::object_call_detail::CUniqueReturn`](structilcpl_1_1object__call__detail_1_1_c_unique_return.md)
-- Class: [`ilcpl::object_call_detail::CUniqueReturn< std::unique_ptr< T, D > >`](structilcpl_1_1object__call__detail_1_1_c_unique_return_3_01std_1_1unique__ptr_3_01_t_00_01_d_01_4_01_4.md)
-- Class: [`ilcpl::object_call_detail::CSharedReturn`](structilcpl_1_1object__call__detail_1_1_c_shared_return.md)
-- Class: [`ilcpl::object_call_detail::CSharedReturn< std::shared_ptr< T > >`](structilcpl_1_1object__call__detail_1_1_c_shared_return_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.md)
 - Class: [`ilcpl::object_call_detail::CFreeFunctionBinding`](structilcpl_1_1object__call__detail_1_1_c_free_function_binding.md)
 - Class: [`ilcpl::object_call_detail::CFunctionBinding< Function, Lifetime, R(*)(Args...)>`](structilcpl_1_1object__call__detail_1_1_c_function_binding_3_01_function_00_01_lifetime_00_01_r_07_5_08_07_args_8_8_8_08_4.md)
 - Class: [`ilcpl::object_call_detail::CFunctionBinding< Function, Lifetime, R(*)(Args...) noexcept >`](structilcpl_1_1object__call__detail_1_1_c_function_binding_3_01_function_00_01_lifetime_00_01_r_b59ff9e99b5c63d57dd48ec244949804.md)
 - Class: [`ilcpl::CFunction`](classilcpl_1_1_c_function.md)
 - Namespace: [`ilcpl`](namespaceilcpl.md)
-- Namespace: [`ilcpl::function_detail`](namespaceilcpl_1_1function__detail.md)
 - Namespace: [`ilcpl::object_call_detail`](namespaceilcpl_1_1object__call__detail.md)

@@ -12,8 +12,8 @@ class CTextClassBodyDispatch {
 public:
     virtual ~CTextClassBodyDispatch() = default;
     virtual bool write(std::ostream&, const CObject&, const CContext&) const = 0;
-    virtual bool read(std::istream&, CObject&, const CContext&,
-                      const std::function<void()>&, const std::function<void()>&) const = 0;
+    virtual bool read(std::istream&, CObject&, const CContext&, const std::function<void()>&,
+                      const std::function<void()>&) const = 0;
 };
 namespace detail {
 // Initial integration is deliberately restricted to strict native Text.
@@ -24,10 +24,11 @@ inline void require_text_body_options(const CContext& c) {
     if (c.m_pBinaryInlineBodies || c.m_unknownClasses != UnknownClassPolicy::REJECT ||
         c.m_unknownFields != UnknownFieldPolicy::REJECT ||
         c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
-        c.m_pAssetContext || !c.m_profiles.empty() ||
-        c.m_observeObjectLayout || c.hasRepresentationServices() || c.m_bStructuralTextDocumentBody ||
+        c.m_pAssetContext || !c.m_profiles.empty() || c.m_observeObjectLayout ||
+        c.hasRepresentationServices() || c.m_bStructuralTextDocumentBody ||
         ((c.hasIdentityBindings() || c.hasTraversalServices()) && !c.m_observeStructuralEmbedded))
-        throw CError("class body selection requires strict native Text without recovery or external identity services");
+        throw CError("class body selection requires strict native Text without recovery or "
+                     "external identity services");
 }
 inline void require_text_body_format(const CFormat& f, const CContext& c) {
     if (!c.m_pTextClassBodies)
@@ -52,8 +53,8 @@ inline void require_text_extension_boundary(std::istream& in, std::size_t remain
         return;
     const auto ch = in.rdbuf()->sgetc();
     if (ch != std::char_traits<char>::eof() &&
-        (ch == '+' || std::use_facet<std::ctype<char>>(in.getloc()).is(
-                          std::ctype_base::space, static_cast<char>(ch))))
+        (ch == '+' || std::use_facet<std::ctype<char>>(in.getloc())
+                          .is(std::ctype_base::space, static_cast<char>(ch))))
         throw CError("Text byte budget exhausted before optional extension boundary");
 }
 } // namespace detail

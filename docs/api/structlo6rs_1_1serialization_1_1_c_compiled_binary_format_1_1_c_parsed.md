@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/document.hpp:130`](../../include/lo6rs/binary/document.hpp#L130)
+Source: [`include/lo6rs/binary/document.hpp:139`](../../include/lo6rs/binary/document.hpp#L139)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/binary/document.hpp:130`](../../include/lo6rs/binary/doc
 std::string lo6rs::serialization::CCompiledBinaryFormat::CParsed::m_objects
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:131`](../../include/lo6rs/binary/document.hpp#L131)
+Source: [`include/lo6rs/binary/document.hpp:140`](../../include/lo6rs/binary/document.hpp#L140)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_parsed_1ad4f0f44911322510c1d5368a56378eb9"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/binary/document.hpp:131`](../../include/lo6rs/binary/doc
 CBinaryDocumentInfo lo6rs::serialization::CCompiledBinaryFormat::CParsed::m_info
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:132`](../../include/lo6rs/binary/document.hpp#L132)
+Source: [`include/lo6rs/binary/document.hpp:141`](../../include/lo6rs/binary/document.hpp#L141)

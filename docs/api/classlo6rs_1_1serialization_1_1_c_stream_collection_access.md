@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/sessions.hpp:71`](../../include/lo6rs/formats/sessions.hpp#L71)
+Source: [`include/lo6rs/formats/sessions.hpp:72`](../../include/lo6rs/formats/sessions.hpp#L72)
 
 Physical property-collection framing, not graph-table framing or byte length.
 A missing read count selects item probing; callers probe only between items.
@@ -25,7 +25,7 @@ A missing read count selects item probing; callers probe only between items.
 virtual lo6rs::serialization::CStreamCollectionAccess::~CStreamCollectionAccess()=default
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:73`](../../include/lo6rs/formats/sessions.hpp#L73)
+Source: [`include/lo6rs/formats/sessions.hpp:74`](../../include/lo6rs/formats/sessions.hpp#L74)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a2bde4451f653629d0f51926d42b61504"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:73`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::beginWrite(std::ostream &, std::size_t, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:74`](../../include/lo6rs/formats/sessions.hpp#L74)
+Source: [`include/lo6rs/formats/sessions.hpp:75`](../../include/lo6rs/formats/sessions.hpp#L75)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1af55f9adff24f1c51e87062d9a8d47445"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:74`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::itemBeginWrite(std::ostream &, const CContext &, std::size_t) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:75`](../../include/lo6rs/formats/sessions.hpp#L75)
+Source: [`include/lo6rs/formats/sessions.hpp:76`](../../include/lo6rs/formats/sessions.hpp#L76)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ad153576abd3322cee8588ee22fb41c3a"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:75`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::itemEndWrite(std::ostream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:76`](../../include/lo6rs/formats/sessions.hpp#L76)
+Source: [`include/lo6rs/formats/sessions.hpp:77`](../../include/lo6rs/formats/sessions.hpp#L77)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a4d5f84e16cdba5a75f1061ccc225afe5"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:76`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::endWrite(std::ostream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:77`](../../include/lo6rs/formats/sessions.hpp#L77)
+Source: [`include/lo6rs/formats/sessions.hpp:78`](../../include/lo6rs/formats/sessions.hpp#L78)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a38b6318b24cb6aca2e76edc60605ad75"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:77`](../../include/lo6rs/formats/se
 virtual std::optional< std::size_t > lo6rs::serialization::CStreamCollectionAccess::beginRead(std::istream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:78`](../../include/lo6rs/formats/sessions.hpp#L78)
+Source: [`include/lo6rs/formats/sessions.hpp:79`](../../include/lo6rs/formats/sessions.hpp#L79)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a95feba000980ae25d4f740362e6c3145"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:78`](../../include/lo6rs/formats/se
 virtual bool lo6rs::serialization::CStreamCollectionAccess::hasItem(std::istream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:79`](../../include/lo6rs/formats/sessions.hpp#L79)
+Source: [`include/lo6rs/formats/sessions.hpp:80`](../../include/lo6rs/formats/sessions.hpp#L80)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1af32cbe50cc35e08b6145f2631e79f655"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:79`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::itemBeginRead(std::istream &, const CContext &, std::size_t) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:80`](../../include/lo6rs/formats/sessions.hpp#L80)
+Source: [`include/lo6rs/formats/sessions.hpp:81`](../../include/lo6rs/formats/sessions.hpp#L81)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a2ac21bf3389ae4e623bf624e78702d22"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:80`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::itemEndRead(std::istream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:81`](../../include/lo6rs/formats/sessions.hpp#L81)
+Source: [`include/lo6rs/formats/sessions.hpp:82`](../../include/lo6rs/formats/sessions.hpp#L82)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a9473656680ceb2e780b3c5b76fc8688a"></a>
 
@@ -115,4 +115,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:81`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamCollectionAccess::endRead(std::istream &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:82`](../../include/lo6rs/formats/sessions.hpp#L82)
+Source: [`include/lo6rs/formats/sessions.hpp:83`](../../include/lo6rs/formats/sessions.hpp#L83)

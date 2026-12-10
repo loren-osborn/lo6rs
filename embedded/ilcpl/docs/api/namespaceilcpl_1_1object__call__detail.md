@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/ilcpl/native_function.hpp:201`](../../include/ilcpl/native_function.hpp#L201)
+Source: [`include/ilcpl/native_call.hpp:176`](../../include/ilcpl/native_call.hpp#L176)
 
 
 ## Related declarations
@@ -42,7 +42,7 @@ using ilcpl::object_call_detail::ReturnTarget =
 std::remove_reference_t<std::conditional_t<std::is_pointer_v<R>, std::remove_pointer_t<R>, R>>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:380`](../../include/ilcpl/native_function.hpp#L380)
+Source: [`include/ilcpl/native_call.hpp:355`](../../include/ilcpl/native_call.hpp#L355)
 
 <a name="namespaceilcpl_1_1object__call__detail_1a286f0f0317a4b3257d25186886dc8359"></a>
 
@@ -55,7 +55,7 @@ bool ilcpl::object_call_detail::INDIRECT_RETURN =
 !std::is_volatile_v<ReturnTarget<R>> && !std::is_array_v<ReturnTarget<R>>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:383`](../../include/ilcpl/native_function.hpp#L383)
+Source: [`include/ilcpl/native_call.hpp:358`](../../include/ilcpl/native_call.hpp#L358)
 
 <a name="namespaceilcpl_1_1object__call__detail_1a6792b150574943df070f3dd36ff02f60"></a>
 
@@ -69,7 +69,7 @@ std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R> &&
 (!CSharedReturn<R>::SHARED || CSharedReturn<R>::SUPPORTED)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:430`](../../include/ilcpl/native_function.hpp#L430)
+Source: [`include/ilcpl/native_call.hpp:405`](../../include/ilcpl/native_call.hpp#L405)
 
 <a name="namespaceilcpl_1_1object__call__detail_1afefa42790cd4c8fdd99a5dd59f15d27e"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/ilcpl/native_function.hpp:430`](../../include/ilcpl/native_fun
 CInvocationResult ilcpl::object_call_detail::failure(InvocationError error)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:328`](../../include/ilcpl/native_function.hpp#L328)
+Source: [`include/ilcpl/native_call.hpp:303`](../../include/ilcpl/native_call.hpp#L303)
 
 <a name="namespaceilcpl_1_1object__call__detail_1a460d8790271863f8fa0173e36e0e9d65"></a>
 
@@ -90,7 +90,7 @@ template <class... Args, class Callable, std::size_t... I>
 CInvocationResult ilcpl::object_call_detail::call(Callable &&callable, std::span< const BoundaryValue > values, CConversionPolicy policy, std::index_sequence< I... >)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:335`](../../include/ilcpl/native_function.hpp#L335)
+Source: [`include/ilcpl/native_call.hpp:310`](../../include/ilcpl/native_call.hpp#L310)
 
 <a name="namespaceilcpl_1_1object__call__detail_1aa090ade508836b6d22ee76c4f1d2bb49"></a>
 
@@ -101,7 +101,7 @@ template <class... Args, class Callable>
 CInvocationResult ilcpl::object_call_detail::invoke(CObjectRegistry &objects, Callable &&callable, std::span< const BoundaryValue > values, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:355`](../../include/ilcpl/native_function.hpp#L355)
+Source: [`include/ilcpl/native_call.hpp:330`](../../include/ilcpl/native_call.hpp#L330)
 
 <a name="namespaceilcpl_1_1object__call__detail_1a80d36ca7e4e1471a24411c15dfd1ac1e"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/ilcpl/native_function.hpp:355`](../../include/ilcpl/native_fun
 CInvocationResult ilcpl::object_call_detail::handle_result(CObjectHandle handle)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:373`](../../include/ilcpl/native_function.hpp#L373)
+Source: [`include/ilcpl/native_call.hpp:348`](../../include/ilcpl/native_call.hpp#L348)
 
 <a name="namespaceilcpl_1_1object__call__detail_1af40591e7960eb991eb770adbecd9cecd"></a>
 
@@ -122,7 +122,7 @@ template <class R, ReturnLifetime Lifetime>
 CInvocationResult ilcpl::object_call_detail::reference_result(CObjectRegistry &objects, R value, const CObjectHandle &receiver={})
 ```
 
-Source: [`include/ilcpl/native_function.hpp:388`](../../include/ilcpl/native_function.hpp#L388)
+Source: [`include/ilcpl/native_call.hpp:363`](../../include/ilcpl/native_call.hpp#L363)
 
 <a name="namespaceilcpl_1_1object__call__detail_1a8087f3d7ea669acb64a637f3190e6259"></a>
 
@@ -133,4 +133,4 @@ template <class R>
 CInvocationResult ilcpl::object_call_detail::owned_result(CObjectRegistry &objects, R value)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:435`](../../include/ilcpl/native_function.hpp#L435)
+Source: [`include/ilcpl/native_call.hpp:410`](../../include/ilcpl/native_call.hpp#L410)

@@ -161,14 +161,12 @@ struct CBinaryLayoutCapability {
 };
 /// Fixed tuple slots are resolved by C++ type at compile time. There is no
 /// registry, hash lookup, allocation, RTTI or linear scan in runtime queries.
-using CTypeCapabilities =
-    std::tuple<const CSemanticCapability*, const CNumericCapability*, const CEnumerationCapability*,
-               const CBitfieldCapability*, const CElementTypeCapability*,
-               const CCollectionCapability*, const CAssociativeCapability*,
-               const CObjectCapability*, const CListCapability*, const CReferenceCapability*,
-               const CNullableCapability*, const CResourceTraversalCapability*,
-               const CVariantCapability*, const CFallbackStorageCapability*,
-               const CBinaryLayoutCapability*>;
+using CTypeCapabilities = std::tuple<
+    const CSemanticCapability*, const CNumericCapability*, const CEnumerationCapability*,
+    const CBitfieldCapability*, const CElementTypeCapability*, const CCollectionCapability*,
+    const CAssociativeCapability*, const CObjectCapability*, const CListCapability*,
+    const CReferenceCapability*, const CNullableCapability*, const CResourceTraversalCapability*,
+    const CVariantCapability*, const CFallbackStorageCapability*, const CBinaryLayoutCapability*>;
 
 template <class D>
 concept NumericDescriptor = requires(const D& descriptor) {

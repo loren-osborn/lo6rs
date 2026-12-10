@@ -339,9 +339,8 @@ public:
             throw CError("serialization depth limit exceeded");
         if (options.hasIdentityBindings() || options.hasTraversalServices() ||
             options.hasRepresentationServices() || options.m_pTextClassBodies ||
-            options.m_pBinaryInlineBodies ||
-            options.m_bStructuralTextDocumentBody || options.m_observeStructuralEmbedded ||
-            options.m_assetReadState.m_pState ||
+            options.m_pBinaryInlineBodies || options.m_bStructuralTextDocumentBody ||
+            options.m_observeStructuralEmbedded || options.m_assetReadState.m_pState ||
             (m_pAssetContext && m_pAssetContext == options.m_pAssetContext))
             throw CError("isolated nested document requires independent options");
         auto child = options;

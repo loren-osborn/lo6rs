@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/physical_profiles.hpp:722`](../../include/lo6rs/physical_profiles.hpp#L722)
+Source: [`include/lo6rs/physical_profiles.hpp:66`](../../include/lo6rs/physical_profiles.hpp#L66)
 
 Read-only, callback-scoped view of the dependencies declared by a definition.
 Factories must not retain this view or the declaration.
@@ -21,7 +21,7 @@ Factories must not retain this view or the declaration.
 lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::CDefinitionDependencies(const CDefinitionDependencies &)=delete
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:732`](../../include/lo6rs/physical_profiles.hpp#L732)
+Source: [`include/lo6rs/physical_profiles.hpp:76`](../../include/lo6rs/physical_profiles.hpp#L76)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies_1a030c7320becdf7f7790ca39f9cb6f4d6"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:732`](../../include/lo6rs/physical
 CDefinitionDependencies & lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::operator=(const CDefinitionDependencies &)=delete
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:733`](../../include/lo6rs/physical_profiles.hpp#L733)
+Source: [`include/lo6rs/physical_profiles.hpp:77`](../../include/lo6rs/physical_profiles.hpp#L77)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies_1a9c8bdc2194319393039f6dfb8ee9d758"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:733`](../../include/lo6rs/physical
 std::size_t lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::maxString() const noexcept
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:735`](../../include/lo6rs/physical_profiles.hpp#L735)
+Source: [`include/lo6rs/physical_profiles.hpp:79`](../../include/lo6rs/physical_profiles.hpp#L79)
 
 Preparation limits for parameters not expressed as dependencies.
 
@@ -53,7 +53,7 @@ Preparation limits for parameters not expressed as dependencies.
 std::size_t lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::maxCollection() const noexcept
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:738`](../../include/lo6rs/physical_profiles.hpp#L738)
+Source: [`include/lo6rs/physical_profiles.hpp:82`](../../include/lo6rs/physical_profiles.hpp#L82)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies_1a10aac478977e7f5f6f2ff5bcf86160f8"></a>
 
@@ -64,6 +64,6 @@ template <class Interface>
 std::shared_ptr< const Interface > lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::get(std::string_view id) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:742`](../../include/lo6rs/physical_profiles.hpp#L742)
+Source: [`include/lo6rs/physical_profiles.hpp:86`](../../include/lo6rs/physical_profiles.hpp#L86)
 
 Resolve an explicitly declared dependency in the required family.

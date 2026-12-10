@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:126`](../../include/lo6rs/physical_profiles.hpp#L126)
+Source: [`include/lo6rs/physical/declarations.hpp:120`](../../include/lo6rs/physical/declarations.hpp#L120)
 
 Index encoding wrapped in a named field component.
 
@@ -24,7 +24,7 @@ Index encoding wrapped in a named field component.
 std::string lo6rs::serialization::CPhysicalFramedIndexDefinition::m_index
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:127`](../../include/lo6rs/physical_profiles.hpp#L127)
+Source: [`include/lo6rs/physical/declarations.hpp:121`](../../include/lo6rs/physical/declarations.hpp#L121)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition_1aa7fa6583c4a7638034641e0862c85dc7"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:127`](../../include/lo6rs/physical
 std::string lo6rs::serialization::CPhysicalFramedIndexDefinition::m_frame
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:127`](../../include/lo6rs/physical_profiles.hpp#L127)
+Source: [`include/lo6rs/physical/declarations.hpp:121`](../../include/lo6rs/physical/declarations.hpp#L121)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition_1a62e8bb40c3e4f54067914c46297b2169"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:127`](../../include/lo6rs/physical
 lo6rs::serialization::CPhysicalFramedIndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedIndexDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:128`](../../include/lo6rs/physical_profiles.hpp#L128)
+Source: [`include/lo6rs/physical/declarations.hpp:122`](../../include/lo6rs/physical/declarations.hpp#L122)

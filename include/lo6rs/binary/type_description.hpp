@@ -98,9 +98,11 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
             if (c.m_pBinaryInlineBodies && c.m_pBinaryInlineBodies->usesSchemaDescriptions()) {
                 if (!c.m_pBinaryDocument)
                     throw CError("dictionary embedded schema requires a document session");
-                const auto& description = c.m_pBinaryDocument->inlineClassDescription(*class_ptr, c);
+                const auto& description =
+                    c.m_pBinaryDocument->inlineClassDescription(*class_ptr, c);
                 if (description)
-                    return {"bounded-record", {class_name(*class_ptr, c), "uint32-le-byte-count"},
+                    return {"bounded-record",
+                            {class_name(*class_ptr, c), "uint32-le-byte-count"},
                             {*description}};
             }
             return {"object", {class_name(*class_ptr, c)}, {}};

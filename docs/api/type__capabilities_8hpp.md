@@ -28,5 +28,6 @@ Specialized semantic descriptor operations and capability concepts.
 - Class: [`lo6rs::CVariantCapability`](structlo6rs_1_1_c_variant_capability.md)
 - Class: [`lo6rs::CResourceTraversalCapability`](structlo6rs_1_1_c_resource_traversal_capability.md)
 - Class: [`lo6rs::CFallbackStorageCapability`](structlo6rs_1_1_c_fallback_storage_capability.md)
+- Class: [`lo6rs::CBinaryLayoutCapability`](structlo6rs_1_1_c_binary_layout_capability.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

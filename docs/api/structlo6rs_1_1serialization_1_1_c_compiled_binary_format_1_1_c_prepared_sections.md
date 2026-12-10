@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/document.hpp:96`](../../include/lo6rs/binary/document.hpp#L96)
+Source: [`include/lo6rs/binary/document.hpp:105`](../../include/lo6rs/binary/document.hpp#L105)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/binary/document.hpp:96`](../../include/lo6rs/binary/docu
 memory::Vector<std::string> lo6rs::serialization::CCompiledBinaryFormat::CPreparedSections::m_sections
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:97`](../../include/lo6rs/binary/document.hpp#L97)
+Source: [`include/lo6rs/binary/document.hpp:106`](../../include/lo6rs/binary/document.hpp#L106)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_prepared_sections_1a28f11f1dc22dd3b3e3ca18b649c8536a"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/binary/document.hpp:97`](../../include/lo6rs/binary/docu
 std::size_t lo6rs::serialization::CCompiledBinaryFormat::CPreparedSections::m_maxBytes
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:98`](../../include/lo6rs/binary/document.hpp#L98)
+Source: [`include/lo6rs/binary/document.hpp:107`](../../include/lo6rs/binary/document.hpp#L107)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_prepared_sections_1a8d0b7b24ca50d0f568e63d30a19c1f00"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/binary/document.hpp:98`](../../include/lo6rs/binary/docu
 std::uint32_t lo6rs::serialization::CCompiledBinaryFormat::CPreparedSections::m_flags
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:99`](../../include/lo6rs/binary/document.hpp#L99)
+Source: [`include/lo6rs/binary/document.hpp:108`](../../include/lo6rs/binary/document.hpp#L108)

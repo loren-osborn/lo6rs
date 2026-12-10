@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/image.hpp:8`](../../include/lo6rs/image.hpp#L8)
+Source: [`include/lo6rs/byte_buffer.hpp:10`](../../include/lo6rs/byte_buffer.hpp#L10)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/image.hpp:8`](../../include/lo6rs/image.hpp#L8)
 memory::Vector<std::uint8_t> lo6rs::CByteBuffer::m_bytes
 ```
 
-Source: [`include/lo6rs/image.hpp:9`](../../include/lo6rs/image.hpp#L9)
+Source: [`include/lo6rs/byte_buffer.hpp:11`](../../include/lo6rs/byte_buffer.hpp#L11)
 
 <a name="structlo6rs_1_1_c_byte_buffer_1a508a0eb73267db2575642812dfdf625c"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/image.hpp:9`](../../include/lo6rs/image.hpp#L9)
 bool lo6rs::CByteBuffer::operator==(const CByteBuffer &) const =default
 ```
 
-Source: [`include/lo6rs/image.hpp:10`](../../include/lo6rs/image.hpp#L10)
+Source: [`include/lo6rs/byte_buffer.hpp:12`](../../include/lo6rs/byte_buffer.hpp#L12)

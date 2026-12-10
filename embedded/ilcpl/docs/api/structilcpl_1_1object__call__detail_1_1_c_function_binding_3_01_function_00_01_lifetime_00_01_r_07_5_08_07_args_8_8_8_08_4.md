@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:509`](../../include/ilcpl/native_function.hpp#L509)
+Source: [`include/ilcpl/native_function.hpp:63`](../../include/ilcpl/native_function.hpp#L63)
 
 ```cpp
 template <auto Function, ReturnLifetime Lifetime, class R, class... Args>

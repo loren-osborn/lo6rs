@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/graph/options.hpp:20`](../../include/lo6rs/graph/options.hpp#L20)
+Source: [`include/lo6rs/graph/options.hpp:23`](../../include/lo6rs/graph/options.hpp#L23)
 
 The small normalized plan used by both graph readers and writers.
 Existing Format hooks and compiled stream components supply the physical codecs.
@@ -21,7 +21,7 @@ Existing Format hooks and compiled stream components supply the physical codecs.
 GraphEnvelope lo6rs::serialization::detail::CGraphOperationPlan::m_envelope
 ```
 
-Source: [`include/lo6rs/graph/options.hpp:21`](../../include/lo6rs/graph/options.hpp#L21)
+Source: [`include/lo6rs/graph/options.hpp:24`](../../include/lo6rs/graph/options.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan_1a364da67e64cbc0f8a3775e3c2ee253e2"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/graph/options.hpp:21`](../../include/lo6rs/graph/options
 ObjectIdentityEncoding lo6rs::serialization::detail::CGraphOperationPlan::m_identity
 ```
 
-Source: [`include/lo6rs/graph/options.hpp:22`](../../include/lo6rs/graph/options.hpp#L22)
+Source: [`include/lo6rs/graph/options.hpp:25`](../../include/lo6rs/graph/options.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan_1a1e1ce952e35a9d81f02bf712fa1f0d05"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/graph/options.hpp:22`](../../include/lo6rs/graph/options
 bool lo6rs::serialization::detail::CGraphOperationPlan::inlineDefinitions() const noexcept
 ```
 
-Source: [`include/lo6rs/graph/options.hpp:24`](../../include/lo6rs/graph/options.hpp#L24)
+Source: [`include/lo6rs/graph/options.hpp:27`](../../include/lo6rs/graph/options.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan_1ac7b59b4c0c812abe3a8b9b2fcb538000"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/graph/options.hpp:24`](../../include/lo6rs/graph/options
 bool lo6rs::serialization::detail::CGraphOperationPlan::stagedBodies() const noexcept
 ```
 
-Source: [`include/lo6rs/graph/options.hpp:27`](../../include/lo6rs/graph/options.hpp#L27)
+Source: [`include/lo6rs/graph/options.hpp:30`](../../include/lo6rs/graph/options.hpp#L30)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan_1a4d3125fabdc9a424278d6df400f0e15a"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/graph/options.hpp:27`](../../include/lo6rs/graph/options
 bool lo6rs::serialization::detail::CGraphOperationPlan::componentEnvelope() const noexcept
 ```
 
-Source: [`include/lo6rs/graph/options.hpp:31`](../../include/lo6rs/graph/options.hpp#L31)
+Source: [`include/lo6rs/graph/options.hpp:34`](../../include/lo6rs/graph/options.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan_1a92348722b681357298402ac17145368b"></a>
 
@@ -71,4 +71,4 @@ Source: [`include/lo6rs/graph/options.hpp:31`](../../include/lo6rs/graph/options
 bool lo6rs::serialization::detail::CGraphOperationPlan::budgetsExplicitTableIds() const noexcept
 ```
 
-Source: [`include/lo6rs/graph/options.hpp:37`](../../include/lo6rs/graph/options.hpp#L37)
+Source: [`include/lo6rs/graph/options.hpp:40`](../../include/lo6rs/graph/options.hpp#L40)

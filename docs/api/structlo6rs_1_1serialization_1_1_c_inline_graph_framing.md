@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/sessions.hpp:180`](../../include/lo6rs/formats/sessions.hpp#L180)
+Source: [`include/lo6rs/formats/sessions.hpp:186`](../../include/lo6rs/formats/sessions.hpp#L186)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:180`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CInlineGraphFraming::m_pWriteReference(std::ostream &, const CInlineGraphReference &, const CContext &)(std::ostream &, const CInlineGraphReference &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:181`](../../include/lo6rs/formats/sessions.hpp#L181)
+Source: [`include/lo6rs/formats/sessions.hpp:187`](../../include/lo6rs/formats/sessions.hpp#L187)
 
 <a name="structlo6rs_1_1serialization_1_1_c_inline_graph_framing_1af0d594240c15406a229472464f10dcf3"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:181`](../../include/lo6rs/formats/s
 CInlineGraphReference(*) lo6rs::serialization::CInlineGraphFraming::m_pReadReference(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:182`](../../include/lo6rs/formats/sessions.hpp#L182)
+Source: [`include/lo6rs/formats/sessions.hpp:188`](../../include/lo6rs/formats/sessions.hpp#L188)
 
 <a name="structlo6rs_1_1serialization_1_1_c_inline_graph_framing_1a7de11a88d27477a83daae4bf3f0d7a35"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:182`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CInlineGraphFraming::m_pDefinitionSeparator(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:183`](../../include/lo6rs/formats/sessions.hpp#L183)
+Source: [`include/lo6rs/formats/sessions.hpp:189`](../../include/lo6rs/formats/sessions.hpp#L189)
 
 <a name="structlo6rs_1_1serialization_1_1_c_inline_graph_framing_1a99f4c3ebe35d1a20628cd73e142bb4f0"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:183`](../../include/lo6rs/formats/s
 memory::Vector< CInlineGraphRecord >(*) lo6rs::serialization::CInlineGraphFraming::m_pReadDocument(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:183`](../../include/lo6rs/formats/sessions.hpp#L183)
+Source: [`include/lo6rs/formats/sessions.hpp:189`](../../include/lo6rs/formats/sessions.hpp#L189)

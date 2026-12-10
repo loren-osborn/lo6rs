@@ -86,4 +86,4 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:15`](../../include/lo6r
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:29`](../../include/lo6rs/serialization/inline_objects.hpp#L29)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:32`](../../include/lo6rs/serialization/inline_objects.hpp#L32)

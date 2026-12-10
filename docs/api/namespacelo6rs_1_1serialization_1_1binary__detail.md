@@ -6,12 +6,13 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:16`](../../include/lo6rs/binary/class_dictionary.hpp#L16)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/binary/class_dictionary.hpp#L18)
 
 
 ## Related declarations
 
 - Class: [`lo6rs::serialization::binary_detail::CClassDictionary`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_dictionary.md)
+- Class: [`lo6rs::serialization::binary_detail::CClassMetadataCodec`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec.md)
 - Class: [`lo6rs::serialization::binary_detail::CDefaultHeader`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header.md)
 - Class: [`lo6rs::serialization::binary_detail::CDocumentTransport`](structlo6rs_1_1serialization_1_1binary__detail_1_1_c_document_transport.md)
 - Class: [`lo6rs::serialization::binary_detail::CIndexedResourceMappingSection`](classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section.md)
@@ -377,6 +378,18 @@ void lo6rs::serialization::binary_detail::validate(const CBinaryConfiguration &f
 
 Source: [`include/lo6rs/binary/plan.hpp:158`](../../include/lo6rs/binary/plan.hpp#L158)
 
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1af2cf4acb74b5256fb3b8a5e064a7d7b1"></a>
+
+### reader\_knowledge
+
+```cpp
+CKnowledgePlan lo6rs::serialization::binary_detail::reader_knowledge(const CBinaryConfiguration &configuration, const CSectionLayout &layout)
+```
+
+Source: [`include/lo6rs/binary/reader_knowledge.hpp:10`](../../include/lo6rs/binary/reader_knowledge.hpp#L10)
+
+Describe prerequisites and evidence without creating document session state.
+
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a7b94043a0df8196945c5841c2bf46444"></a>
 
 ### direct\_opaque\_shape
@@ -415,7 +428,7 @@ Source: [`include/lo6rs/binary/scalar_description.hpp:11`](../../include/lo6rs/b
 std::string lo6rs::serialization::binary_detail::class_name(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/type_description.hpp:14`](../../include/lo6rs/binary/type_description.hpp#L14)
+Source: [`include/lo6rs/binary/type_description.hpp:15`](../../include/lo6rs/binary/type_description.hpp#L15)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a478ee36339538501b50307c2e4270469"></a>
 
@@ -425,4 +438,4 @@ Source: [`include/lo6rs/binary/type_description.hpp:14`](../../include/lo6rs/bin
 CBinaryTypeLayout lo6rs::serialization::binary_detail::describe(const CType &t, const CBinaryConfiguration &f, const CContext &c, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/binary/type_description.hpp:17`](../../include/lo6rs/binary/type_description.hpp#L17)
+Source: [`include/lo6rs/binary/type_description.hpp:18`](../../include/lo6rs/binary/type_description.hpp#L18)

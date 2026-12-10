@@ -148,7 +148,7 @@ void assignment_and_editing() {
     check(value.m_limit == 10, "direct native set bypassed constraint");
     value.m_limit = -1;
     rejects([&] { limit.validate(value); });
-    limit.set(value, 1); // An edit can correct invalid native storage.
+    limit.set(value, 1);      // An edit can correct invalid native storage.
     limit.restore(value, -1); // Exact rollback is not a new semantic assignment.
     check(value.m_limit == -1, "rollback lost invalid original value");
     limit.reset(value);
@@ -392,11 +392,9 @@ void registration_errors() {
     rejects([&] { builder.setPropertyInteractionType("limit", integer_type<int>()); });
     rejects([&] { builder.setPropertyFieldType("limit", integer_type<int>()); });
     rejects([&] { builder.addPropertyConstraint<int>("limit", require_limit); });
-    builder.addManagedProperty({"managed", "Managed"}, &CConstrainedGeometry::m_limit,
-                               value_type<int>(),
-                               [](CConstrainedGeometry& owner, const int& value) {
-                                   owner.m_limit = value;
-                               });
+    builder.addManagedProperty(
+        {"managed", "Managed"}, &CConstrainedGeometry::m_limit, value_type<int>(),
+        [](CConstrainedGeometry& owner, const int& value) { owner.m_limit = value; });
     rejects([&] { builder.addPropertyConstraint<int>("managed", require_limit); });
     CClassInfo derived({"DerivedConstraints", "Derived constraints"},
                        &CConstrainedGeometry::staticClassInfo());

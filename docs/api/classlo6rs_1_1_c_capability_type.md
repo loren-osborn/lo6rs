@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:323`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L323)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:340`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L340)
 
 ```cpp
 template <class Derived, class Base>
@@ -32,7 +32,7 @@ A concept-constrained caller uses those operations directly; an erased caller us
 using lo6rs::CCapabilityType< Derived, Base >::Lo6rsDescriptorSelf = Derived
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:336`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L336)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:353`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L353)
 
 <a name="classlo6rs_1_1_c_capability_type_1a6e1445eb92104880191a150ba96fbbd6"></a>
 
@@ -42,7 +42,7 @@ Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:336`](../../incl
 using lo6rs::CCapabilityType< Derived, Base >::Lo6rsParent = CType
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:337`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L337)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:354`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L354)
 
 <a name="classlo6rs_1_1_c_capability_type_1a2da1f38509a61d72a33dad766b12904b"></a>
 
@@ -52,7 +52,7 @@ Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:337`](../../incl
 static const CClassInfo & lo6rs::CCapabilityType< Derived, Base >::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:338`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L338)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:355`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L355)
 
 <a name="classlo6rs_1_1_c_capability_type_1acc2bd7f168a3037705b30fa2d5bbb4e5"></a>
 
@@ -62,7 +62,7 @@ Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:338`](../../incl
 const CClassInfo & lo6rs::CCapabilityType< Derived, Base >::classInfo() const override
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:341`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L341)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:358`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L358)
 
 <a name="classlo6rs_1_1_c_capability_type_1aa71fb376a9a1fdbe9dcc5ea193798582"></a>
 
@@ -72,4 +72,4 @@ Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:341`](../../incl
 const CTypeCapabilities & lo6rs::CCapabilityType< Derived, Base >::capabilityTable() const noexcept final
 ```
 
-Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:348`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L348)
+Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:365`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L365)

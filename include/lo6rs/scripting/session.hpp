@@ -313,8 +313,9 @@ public:
         (void)m_bindings.view(token).get();
         auto p = reflected_property(m_bindings.view(token), property);
         auto& field = p.interactionType().bitfieldMember(member);
-        p.assignInteraction(p.interactionType().bitfieldSet(p.boxed(), member, native(*field.m_pType, next)),
-                 formatContext());
+        p.assignInteraction(
+            p.interactionType().bitfieldSet(p.boxed(), member, native(*field.m_pType, next)),
+            formatContext());
     }
     CValue invoke(CObjectToken t, std::string_view n, const std::vector<CValue>& args) const {
         auto& o = m_bindings.object(t);

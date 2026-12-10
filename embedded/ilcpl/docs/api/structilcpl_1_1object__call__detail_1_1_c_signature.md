@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:312`](../../include/ilcpl/native_function.hpp#L312)
+Source: [`include/ilcpl/native_call.hpp:287`](../../include/ilcpl/native_call.hpp#L287)
 
 ```cpp
 template <class R, bool Noexcept, class... Args>
@@ -25,7 +25,7 @@ const CFunctionSignature& ilcpl::object_call_detail::CSignature< R, Noexcept, Ar
 function_signature<R, Noexcept, Args...>()
 ```
 
-Source: [`include/ilcpl/native_function.hpp:313`](../../include/ilcpl/native_function.hpp#L313)
+Source: [`include/ilcpl/native_call.hpp:288`](../../include/ilcpl/native_call.hpp#L288)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_signature_1a02557013141042f2b804c018bb436427"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/ilcpl/native_function.hpp:313`](../../include/ilcpl/native_fun
 static void ilcpl::object_call_detail::CSignature< R, Noexcept, Args >::registerTypes(CTypeCatalog &catalog)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:315`](../../include/ilcpl/native_function.hpp#L315)
+Source: [`include/ilcpl/native_call.hpp:290`](../../include/ilcpl/native_call.hpp#L290)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_signature_1ae2a4a83df57bd0bd72723e543c991a1f"></a>
 
@@ -45,4 +45,4 @@ Source: [`include/ilcpl/native_function.hpp:315`](../../include/ilcpl/native_fun
 static CArgumentMatch ilcpl::object_call_detail::CSignature< R, Noexcept, Args >::assess(std::size_t index, const BoundaryValue &value, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:318`](../../include/ilcpl/native_function.hpp#L318)
+Source: [`include/ilcpl/native_call.hpp:293`](../../include/ilcpl/native_call.hpp#L293)

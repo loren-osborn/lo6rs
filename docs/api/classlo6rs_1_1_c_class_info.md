@@ -579,6 +579,50 @@ void lo6rs::CClassInfo::addProperty(CName n, T C::*member_ptr, TypedType< T > ty
 
 Source: [`include/lo6rs/reflection/class_info.hpp:473`](../../include/lo6rs/reflection/class_info.hpp#L473)
 
+<a name="classlo6rs_1_1_c_class_info_1af71c351ad98ff2d782bee5cfe686b06f"></a>
+
+### setPropertyFieldType
+
+```cpp
+void lo6rs::CClassInfo::setPropertyFieldType(std::string_view name, TypePtr type_ptr)
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:499`](../../include/lo6rs/reflection/class_info.hpp#L499)
+
+Select a same-native-storage codec for the ordinary reflected field.
+
+Renaming profiles retain this binding; custom adapters override it. The descriptor's physical validation and replacement guards still apply.
+
+<a name="classlo6rs_1_1_c_class_info_1a1dea80f54ef19b25368f65dea853dcf0"></a>
+
+### setPropertyInteractionType
+
+```cpp
+void lo6rs::CClassInfo::setPropertyInteractionType(std::string_view name, TypePtr type_ptr)
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:514`](../../include/lo6rs/reflection/class_info.hpp#L514)
+
+Select a same-native-type value view for editors and the rich script adapter.
+
+Native reflection and serialization remain independently selected.
+
+<a name="classlo6rs_1_1_c_class_info_1a1869aafb7bb4213b62fb99c686bd1cee"></a>
+
+### addPropertyConstraint
+
+```cpp
+template <class T>
+void lo6rs::CClassInfo::addPropertyConstraint(std::string_view name, std::function< void(const T &)> constraint)
+requires std::same_as<T, std::remove_cvref_t<T>>
+```
+
+Source: [`include/lo6rs/reflection/class_info.hpp:534`](../../include/lo6rs/reflection/class_info.hpp#L534)
+
+Attach one read-only, deterministic validation callback to an own native property before publication.
+
+Throw on rejection. This changes neither the reusable [CType](classlo6rs_1_1_c_type.md) nor its physical schema or semantic default. Runtime, managed and read-only properties do not accept this policy.
+
 <a name="classlo6rs_1_1_c_class_info_1aa94aa7bc0f5fab5a02872db1530a4d18"></a>
 
 ### addManagedProperty
@@ -588,7 +632,7 @@ template <class C, class T, class Setter>
 void lo6rs::CClassInfo::addManagedProperty(CName n, T C::*member_ptr, TypedType< T > type, Setter setter, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:497`](../../include/lo6rs/reflection/class_info.hpp#L497)
+Source: [`include/lo6rs/reflection/class_info.hpp:553`](../../include/lo6rs/reflection/class_info.hpp#L553)
 
 <a name="classlo6rs_1_1_c_class_info_1ab75d294399d3be0a88b0fde4bac0b37a"></a>
 

@@ -100,8 +100,8 @@ public:
     memory::any readDefault(std::istream& in, const serialization::CFormat& format,
                             const serialization::CContext& context) const override {
         auto bounded = context;
-        bounded.m_maxCollection = std::min(context.m_maxCollection,
-                                           static_cast<std::size_t>(INT32_MAX));
+        bounded.m_maxCollection =
+            std::min(context.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
         return wrap(m_pStorage->readDefault(in, format, bounded));
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& format,
@@ -110,7 +110,8 @@ public:
         assignValue(ptr, readDefault(in, format, context));
     }
 };
-template <class T, std::size_t N> TypedType<CFixedList<T, N>> fixed_list_type(TypedType<T> element_ptr) {
+template <class T, std::size_t N>
+TypedType<CFixedList<T, N>> fixed_list_type(TypedType<T> element_ptr) {
     return make_type<CPositionalListType<std::array<T, N>>>(std::move(element_ptr));
 }
 template <class T> TypedType<CVariableList<T>> variable_list_type(TypedType<T> element_ptr) {

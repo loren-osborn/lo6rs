@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/sessions.hpp:15`](../../include/lo6rs/formats/sessions.hpp#L15)
+Source: [`include/lo6rs/formats/sessions.hpp:16`](../../include/lo6rs/formats/sessions.hpp#L16)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:15`](../../include/lo6rs/formats/se
 CInlineGraphReference lo6rs::serialization::CInlineGraphRecord::m_reference
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:16`](../../include/lo6rs/formats/sessions.hpp#L16)
+Source: [`include/lo6rs/formats/sessions.hpp:17`](../../include/lo6rs/formats/sessions.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_inline_graph_record_1a705e60eb573192ea06367692250fe032"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:16`](../../include/lo6rs/formats/se
 std::string lo6rs::serialization::CInlineGraphRecord::m_body
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:17`](../../include/lo6rs/formats/sessions.hpp#L17)
+Source: [`include/lo6rs/formats/sessions.hpp:18`](../../include/lo6rs/formats/sessions.hpp#L18)

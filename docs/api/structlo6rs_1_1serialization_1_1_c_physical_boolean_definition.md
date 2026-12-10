@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:89`](../../include/lo6rs/physical_profiles.hpp#L89)
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
 
 Boolean spelling as two distinct unsigned patterns encoded by a named integer component.
 
@@ -24,7 +24,7 @@ Boolean spelling as two distinct unsigned patterns encoded by a named integer co
 std::string lo6rs::serialization::CPhysicalBooleanDefinition::m_integer
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:90`](../../include/lo6rs/physical_profiles.hpp#L90)
+Source: [`include/lo6rs/physical/declarations.hpp:84`](../../include/lo6rs/physical/declarations.hpp#L84)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a650467382c72d1ef337e5bbf1b26f3b1"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:90`](../../include/lo6rs/physical_
 std::uint32_t lo6rs::serialization::CPhysicalBooleanDefinition::m_bytes = 1
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:91`](../../include/lo6rs/physical_profiles.hpp#L91)
+Source: [`include/lo6rs/physical/declarations.hpp:85`](../../include/lo6rs/physical/declarations.hpp#L85)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a8b247f648b7d23007c76dbc9f696af30"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:91`](../../include/lo6rs/physical_
 std::uint64_t lo6rs::serialization::CPhysicalBooleanDefinition::m_falseBits = 0
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:92`](../../include/lo6rs/physical_profiles.hpp#L92)
+Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physical/declarations.hpp#L86)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a1897c522cb927821c0d4e8e878f24879"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:92`](../../include/lo6rs/physical_
 std::uint64_t lo6rs::serialization::CPhysicalBooleanDefinition::m_trueBits = 1
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:92`](../../include/lo6rs/physical_profiles.hpp#L92)
+Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physical/declarations.hpp#L86)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a8019828582d86b1630534dbf17cbacfd"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:92`](../../include/lo6rs/physical_
 lo6rs::serialization::CPhysicalBooleanDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBooleanDefinition, CPhysicalComponentDefinition)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:93`](../../include/lo6rs/physical_profiles.hpp#L93)
+Source: [`include/lo6rs/physical/declarations.hpp:87`](../../include/lo6rs/physical/declarations.hpp#L87)

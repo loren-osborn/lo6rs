@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/ilcpl/native_function.hpp:67`](../../include/ilcpl/native_function.hpp#L67)
+Source: [`include/ilcpl/native_call.hpp:68`](../../include/ilcpl/native_call.hpp#L68)
 
 
 ## Members
@@ -23,7 +23,7 @@ std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
 std::is_same_v<T, CObjectHandle> || std::is_same_v<T, CCallableHandle> || RegisteredEnum<T>
 ```
 
-Source: [`include/ilcpl/native_function.hpp:70`](../../include/ilcpl/native_function.hpp#L70)
+Source: [`include/ilcpl/native_call.hpp:71`](../../include/ilcpl/native_call.hpp#L71)
 
 <a name="namespaceilcpl_1_1function__detail_1a7d703b9a51eb225db8c9dd6283f017d7"></a>
 
@@ -34,7 +34,7 @@ template <class T>
 BoundaryValue ilcpl::function_detail::to_boundary(T value, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:75`](../../include/ilcpl/native_function.hpp#L75)
+Source: [`include/ilcpl/native_call.hpp:76`](../../include/ilcpl/native_call.hpp#L76)
 
 <a name="namespaceilcpl_1_1function__detail_1a2c0c9439ce4892e8ba199c4efab26358"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/ilcpl/native_function.hpp:75`](../../include/ilcpl/native_func
 bool ilcpl::function_detail::valid_boundary_enum(const BoundaryValue &value) noexcept
 ```
 
-Source: [`include/ilcpl/native_function.hpp:114`](../../include/ilcpl/native_function.hpp#L114)
+Source: [`include/ilcpl/native_call.hpp:115`](../../include/ilcpl/native_call.hpp#L115)
 
 <a name="namespaceilcpl_1_1function__detail_1aafd0f349fb653f6521d8f3d523919021"></a>
 
@@ -55,7 +55,7 @@ template <class T>
 CInvocationResult ilcpl::function_detail::return_value(T value, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:120`](../../include/ilcpl/native_function.hpp#L120)
+Source: [`include/ilcpl/native_call.hpp:121`](../../include/ilcpl/native_call.hpp#L121)
 
 <a name="namespaceilcpl_1_1function__detail_1ae671f21a6ef07599450d9d753f1ed021"></a>
 
@@ -66,4 +66,4 @@ template <class T>
 CArgumentMatch ilcpl::function_detail::assess(const BoundaryValue &value, CConversionPolicy policy)
 ```
 
-Source: [`include/ilcpl/native_function.hpp:127`](../../include/ilcpl/native_function.hpp#L127)
+Source: [`include/ilcpl/native_call.hpp:128`](../../include/ilcpl/native_call.hpp#L128)

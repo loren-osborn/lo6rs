@@ -155,12 +155,12 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
     if (auto profile_ptr = c.selectedProfile(cls)) {
         for (auto& f : profile_ptr->m_fields) {
             if (f.m_customWrite)
-                result.push_back(
-                    {nullptr, &f, f.m_human, profile_ptr->m_pTranslation ? profile_ptr : nullptr,
-                     profile_ptr});
-            else
-                result.push_back({&cls.property(f.m_property), nullptr, f.m_human, nullptr,
+                result.push_back({nullptr, &f, f.m_human,
+                                  profile_ptr->m_pTranslation ? profile_ptr : nullptr,
                                   profile_ptr});
+            else
+                result.push_back(
+                    {&cls.property(f.m_property), nullptr, f.m_human, nullptr, profile_ptr});
         }
     } else
         for (auto& p : cls.ownProperties())

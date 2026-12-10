@@ -32,24 +32,29 @@ namespace stream_detail {
 struct CRecordInput {
     std::istream& m_stream;
     const detail::CLimitedInput& m_bound;
-    std::size_t remaining() const noexcept { return m_bound.remaining(); }
+    std::size_t remaining() const noexcept {
+        return m_bound.remaining();
+    }
 };
 struct CRecordOutput {
     std::ostream& m_stream;
     const std::size_t& m_remaining;
-    std::size_t remaining() const noexcept { return m_remaining; }
+    std::size_t remaining() const noexcept {
+        return m_remaining;
+    }
 };
 template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
     if (!codec_ptr)
         throw CError("missing record codec");
-    require_stream_boundary(codec_ptr->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+    require_stream_boundary(codec_ptr->boundaryContract(),
+                            StreamBoundaryContext::CONSECUTIVE_VALUES);
     require_stream_representation(codec_ptr->representation(), StreamDocumentKind::BINARY);
 }
 template <std::integral T> constexpr CStreamIntegerShape record_integer_shape() {
     static_assert(!std::same_as<T, bool> &&
                   (sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4 || sizeof(T) == 8));
     return {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
-                                          : StreamSignedness::UNSIGNED_VALUE};
+                                           : StreamSignedness::UNSIGNED_VALUE};
 }
 inline std::size_t record_blob_limit(std::size_t remaining, const CContext& c) {
     return std::min({remaining, c.m_maxBlobBytes,
@@ -64,7 +69,8 @@ void read_record_bytes(CRecordInput& in, String& value, std::size_t size, const 
         throw CError("truncated record bytes");
 }
 template <class String>
-void write_record_bytes(CRecordOutput& out, const String& value, std::size_t size, const CContext& c) {
+void write_record_bytes(CRecordOutput& out, const String& value, std::size_t size,
+                        const CContext& c) {
     if (size > record_blob_limit(out.remaining(), c) || value.size() != size)
         throw CError("record byte extent mismatch or limit exceeded");
     detail::literal(out.m_stream, std::string_view(value));
@@ -118,7 +124,8 @@ CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> 
                 value = std::bit_cast<T>(static_cast<U>(bits));
             },
             [codec_ptr, shape](auto& out, const T& value, const auto&) {
-                codec_ptr->write(out.m_stream, std::bit_cast<std::make_unsigned_t<T>>(value), shape);
+                codec_ptr->write(out.m_stream, std::bit_cast<std::make_unsigned_t<T>>(value),
+                                 shape);
             }};
 }
 /// Use a native scalar codec within an explicitly selected grammar.
@@ -134,23 +141,30 @@ CStreamRecordValue<T> record_scalar() {
             encoding = "byte-boolean";
         else if constexpr (std::integral<T> && std::same_as<F, CWire>)
             encoding = std::is_signed_v<T> ? "zigzag-varuint" : "varuint";
-        description = CBinaryTypeLayout{
-            "record-scalar", {encoding, std::to_string(sizeof(T) * 8),
-            std::same_as<T, bool> ? "bool" : std::floating_point<T> ? "ieee754" :
-            std::is_signed_v<T> ? "signed" : "unsigned"}, {}};
+        description = CBinaryTypeLayout{"record-scalar",
+                                        {encoding, std::to_string(sizeof(T) * 8),
+                                         std::same_as<T, bool>    ? "bool"
+                                         : std::floating_point<T> ? "ieee754"
+                                         : std::is_signed_v<T>    ? "signed"
+                                                                  : "unsigned"},
+                                        {}};
     }
-    return {[](auto& in, T& value, const CContext& c) {
-                value = CCodec<T, F>::read(in.m_stream, c);
-            },
-            [](auto& out, const T& value, const CContext& c) {
-                CCodec<T, F>::write(out.m_stream, value, c);
-            }, std::move(description)};
+    return {
+        [](auto& in, T& value, const CContext& c) { value = CCodec<T, F>::read(in.m_stream, c); },
+        [](auto& out, const T& value, const CContext& c) {
+            CCodec<T, F>::write(out.m_stream, value, c);
+        },
+        std::move(description)};
 }
 /// An independent Boolean representation (also usable as an optional-value marker).
-inline CStreamRecordValue<bool> record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
+inline CStreamRecordValue<bool>
+record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
     stream_detail::require_record_codec(codec_ptr);
-    return {[codec_ptr](auto& in, bool& value, const auto&) { value = codec_ptr->read(in.m_stream); },
-            [codec_ptr](auto& out, const bool& value, const auto&) { codec_ptr->write(out.m_stream, value); }};
+    return {
+        [codec_ptr](auto& in, bool& value, const auto&) { value = codec_ptr->read(in.m_stream); },
+        [codec_ptr](auto& out, const bool& value, const auto&) {
+            codec_ptr->write(out.m_stream, value);
+        }};
 }
 /// A string representation independent of document pools and external sections.
 /// Assignment preserves the destination string's allocator.
@@ -210,8 +224,8 @@ CStreamRecordValue<std::optional<T>> record_optional(CStreamRecordValue<T> eleme
 }
 namespace stream_detail {
 template <class Container, class T>
-void read_record_element(CRecordInput& in, Container& values,
-                         const CStreamRecordValue<T>& element, const CContext& c) {
+void read_record_element(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
+                         const CContext& c) {
     static_assert(std::same_as<typename Container::value_type, T>);
     if constexpr (std::same_as<decltype(values.back()), T&>) {
         // Construct allocator-aware elements directly in their destination.
@@ -258,27 +272,30 @@ CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordVa
 /// A sequence using an existing count or item-marker boundary codec.
 /// The structural element representation remains independent of that boundary.
 template <class Container, class T>
-CStreamRecordValue<Container> record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
-                                               CStreamRecordValue<T> element) {
+CStreamRecordValue<Container>
+record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
+                CStreamRecordValue<T> element) {
     stream_detail::require_record_codec(codec_ptr);
     static_assert(std::same_as<typename Container::value_type, T>);
     std::optional<CBinaryTypeLayout> description;
-    if (const auto* counted_ptr = dynamic_cast<const stream_detail::CCountedCollection*>(codec_ptr.get())) {
+    if (const auto* counted_ptr =
+            dynamic_cast<const stream_detail::CCountedCollection*>(codec_ptr.get())) {
         const auto& count = counted_ptr->countCodec();
-        const char* encoding = count == little_endian_index32() ? "uint32-le" :
-                               count == varuint_index() ? "uint32-varuint" :
-                               count == network_index32() ? "uint32-be" : nullptr;
+        const char* encoding = count == little_endian_index32() ? "uint32-le"
+                               : count == varuint_index()       ? "uint32-varuint"
+                               : count == network_index32()     ? "uint32-be"
+                                                                : nullptr;
         if (encoding && element.binaryDescription())
-            description = CBinaryTypeLayout{"record-counted-sequence", {encoding},
-                                            {*element.binaryDescription()}};
+            description = CBinaryTypeLayout{
+                "record-counted-sequence", {encoding}, {*element.binaryDescription()}};
     }
     return {[codec_ptr, element](auto& in, Container& values, const CContext& c) {
                 const auto count = codec_ptr->beginRead(in.m_stream, c);
                 if (count && *count > c.m_maxCollection)
                     throw CError("record collection exceeds limit");
                 values.clear();
-                for (std::size_t i = 0;
-                     count ? i < *count : codec_ptr->hasItem(in.m_stream, c); ++i) {
+                for (std::size_t i = 0; count ? i < *count : codec_ptr->hasItem(in.m_stream, c);
+                     ++i) {
                     if (i >= c.m_maxCollection)
                         throw CError("record collection exceeds limit");
                     codec_ptr->itemBeginRead(in.m_stream, c, i);
@@ -298,6 +315,7 @@ CStreamRecordValue<Container> record_sequence(std::shared_ptr<const CStreamColle
                     codec_ptr->itemEndWrite(out.m_stream, c);
                 }
                 codec_ptr->endWrite(out.m_stream, c);
-            }, std::move(description)};
+            },
+            std::move(description)};
 }
 } // namespace lo6rs::serialization

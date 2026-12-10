@@ -66,7 +66,8 @@ static void legacy_geometry_bodies() {
     golden_value<CText>(first, "[\n    -3;\n    4;\n]");
     golden_value<CBinary>(first, first_binary);
     golden_value<CWire>(first, first_wire);
-    const std::string nested_text = "[\n    [\n        -3;\n        4;\n    ];\n    [\n        1;\n        -2;\n    ];\n]";
+    const std::string nested_text =
+        "[\n    [\n        -3;\n        4;\n    ];\n    [\n        1;\n        -2;\n    ];\n]";
     const auto nested_binary = std::string("\x02\x00\x00\x00", 4) + first_binary + second_binary;
     const auto nested_wire = std::string("\x02", 1) + first_wire + second_wire;
     const CLine2<std::int32_t> line{first, second};
@@ -103,10 +104,10 @@ static void reflected_color() {
     CColor edited;
     cls.property("m_r").set(edited, std::uint8_t(17));
     LO6RS_TEST_CHECK(edited.m_r == 17 && edited.m_a == 255);
-    const std::array<std::pair<unsigned int, std::string>, 3> defaults{{
-        {Mode::TEXT, "[\n    1;\n    2;\n    3;\n    4;\n]"},
-        {Mode::BINARY, std::string("\x04\x00\x00\x00\x01\x02\x03\x04", 8)},
-        {Mode::WIRE, std::string("\x04\x01\x02\x03\x04", 5)}}};
+    const std::array<std::pair<unsigned int, std::string>, 3> defaults{
+        {{Mode::TEXT, "[\n    1;\n    2;\n    3;\n    4;\n]"},
+         {Mode::BINARY, std::string("\x04\x00\x00\x00\x01\x02\x03\x04", 8)},
+         {Mode::WIRE, std::string("\x04\x01\x02\x03\x04", 5)}}};
     for (auto f_ptr : formats()) {
         const CRgba8 legacy{1, 2, 3, 4};
         std::ostringstream before, after;
@@ -138,7 +139,8 @@ static void reflected_color() {
     constexpr unsigned int BGRA = 100;
     registry.registerMode(BGRA, CDocumentConfiguration::wire());
     CReflectedRecordLayout bgra(cls);
-    auto byte = record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::LITTLE_ENDIAN_ORDER));
+    auto byte =
+        record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::LITTLE_ENDIAN_ORDER));
     bgra.value("m_b", byte).value("m_g", byte).value("m_r", byte).value("m_a", byte);
     registry.registerClassMode(BGRA, bgra);
     const std::string alternate("\x03\x02\x01\x04", 4);
@@ -184,8 +186,9 @@ static void reflected_point() {
     for (auto f_ptr : formats()) {
         std::ostringstream before;
         point_type(float_type<double>())->write(before, &legacy_floating, *f_ptr, {});
-        const auto mode = f_ptr == &format<CText>() ? Mode::TEXT :
-            f_ptr == &format<CBinary>() ? Mode::BINARY : Mode::WIRE;
+        const auto mode = f_ptr == &format<CText>()     ? Mode::TEXT
+                          : f_ptr == &format<CBinary>() ? Mode::BINARY
+                                                        : Mode::WIRE;
         LO6RS_TEST_CHECK(floating.serialize(mode) == before.str());
         CPoint<double> decoded;
         std::istringstream in(before.str());
@@ -195,10 +198,10 @@ static void reflected_point() {
     Point edited;
     cls.property("m_y").set(edited, std::int32_t(13));
     LO6RS_TEST_CHECK(edited == Point(0, 13));
-    const std::array<std::pair<unsigned int, std::string>, 3> defaults{{
-        {Mode::TEXT, "[\n    -3;\n    4;\n]"},
-        {Mode::BINARY, std::string("\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00", 12)},
-        {Mode::WIRE, std::string("\x02\x05\x08", 3)}}};
+    const std::array<std::pair<unsigned int, std::string>, 3> defaults{
+        {{Mode::TEXT, "[\n    -3;\n    4;\n]"},
+         {Mode::BINARY, std::string("\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00", 12)},
+         {Mode::WIRE, std::string("\x02\x05\x08", 3)}}};
     for (const auto& [mode, expected] : defaults) {
         LO6RS_TEST_CHECK(point.serialize(mode) == expected);
         std::istringstream in(expected + "!");
@@ -229,7 +232,8 @@ static void reflected_point() {
     }
     CSerializationRegistry registry;
     CReflectedRecordLayout swapped(cls);
-    auto coordinate = record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    auto coordinate =
+        record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     swapped.value("m_y", coordinate).value("m_x", coordinate);
     registry.registerClassMode(Mode::WIRE, swapped);
     const std::string bytes("\x00\x04\xff\xfd", 4);
@@ -247,7 +251,7 @@ static void reflected_point() {
     std::istringstream text_in(text + "!");
     text_point.deserialize(text_in, text.size(), Mode::TEXT);
     LO6RS_TEST_CHECK(text_point == point && text_in.get() == '!' &&
-        text_point.dynamicProperty("Label").m_value.get<std::string>() == "Waypoint");
+                     text_point.dynamicProperty("Label").m_value.get<std::string>() == "Waypoint");
     std::ostringstream untouched;
     LO6RS_TEST_THROWS(bridge_ptr->write(untouched, &restored, format<CWire>(), {}));
     LO6RS_TEST_CHECK(untouched.str().empty());
@@ -261,15 +265,18 @@ static void reflected_point() {
     std::istringstream full_in(full);
     decorated.deserialize(full_in, full.size(), Mode::WIRE, registry);
     LO6RS_TEST_CHECK(decorated == point &&
-        decorated.dynamicProperty("Label").m_value.get<std::string>() == "Waypoint");
+                     decorated.dynamicProperty("Label").m_value.get<std::string>() == "Waypoint");
 }
 template <class Shape> static void check_point_pair_defaults(const Shape& shape) {
     using Mode = DefaultSerializationTypes;
-    const std::array<std::pair<unsigned int, std::string>, 3> defaults{{
-        {Mode::TEXT, "[\n    [\n        -3;\n        4;\n    ];\n    [\n        1;\n        -2;\n    ];\n]"},
-        {Mode::BINARY, std::string("\x02\x00\x00\x00\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00"
-                                  "\x02\x00\x00\x00\x01\x00\x00\x00\xfe\xff\xff\xff", 28)},
-        {Mode::WIRE, std::string("\x02\x02\x05\x08\x02\x02\x03", 7)}}};
+    const std::array<std::pair<unsigned int, std::string>, 3> defaults{
+        {{Mode::TEXT,
+          "[\n    [\n        -3;\n        4;\n    ];\n    [\n        1;\n        -2;\n    ];\n]"},
+         {Mode::BINARY,
+          std::string("\x02\x00\x00\x00\x02\x00\x00\x00\xfd\xff\xff\xff\x04\x00\x00\x00"
+                      "\x02\x00\x00\x00\x01\x00\x00\x00\xfe\xff\xff\xff",
+                      28)},
+         {Mode::WIRE, std::string("\x02\x02\x05\x08\x02\x02\x03", 7)}}};
     for (const auto& [mode, expected] : defaults) {
         LO6RS_TEST_CHECK(shape.serialize(mode) == expected);
         Shape restored;
@@ -289,9 +296,10 @@ static void reflected_point_pairs() {
     using Mode = DefaultSerializationTypes;
     const CLine<T> line{{-3, 4}, {1, -2}};
     const CRectangle<T> rect{{-3, 4}, {1, -2}};
-    static_assert(std::derived_from<CLine<T>, CObject> && std::derived_from<CRectangle<T>, CObject>);
+    static_assert(std::derived_from<CLine<T>, CObject> &&
+                  std::derived_from<CRectangle<T>, CObject>);
     LO6RS_TEST_CHECK(line.classInfo().property("m_start").type().referencedClass() ==
-        &Point::staticClassInfo());
+                     &Point::staticClassInfo());
     LO6RS_TEST_CHECK(rect.classInfo().property("m_first").type().kind() == TypeKind::OBJECT);
     check_point_pair_defaults(line);
     check_point_pair_defaults(rect);
@@ -314,23 +322,27 @@ static void reflected_point_pairs() {
     std::istringstream compact(alternate);
     LO6RS_TEST_THROWS(restored.deserialize(compact, alternate.size(), Mode::WIRE, registry));
     LO6RS_TEST_CHECK(compact.tellg() == 0 && restored == line);
-    LO6RS_TEST_CHECK(restored.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start");
+    LO6RS_TEST_CHECK(restored.m_start.dynamicProperty("Label").m_value.get<std::string>() ==
+                     "Start");
     restored.addDynamicProperty("Description", "text", std::string("Entrance"));
     const auto text = restored.serialize(Mode::TEXT);
     const std::string golden = "[\n    [\n        -3;\n        4;\n    ] + {\n"
-        "        \"Label\" = \"text\" \"Start\";\n    };\n    [\n        1;\n        -2;\n    ];\n] + {\n"
-        "    \"Description\" = \"text\" \"Entrance\";\n}";
+                               "        \"Label\" = \"text\" \"Start\";\n    };\n    [\n        "
+                               "1;\n        -2;\n    ];\n] + {\n"
+                               "    \"Description\" = \"text\" \"Entrance\";\n}";
     LO6RS_TEST_CHECK(text == golden);
     CLine<T> text_line;
     std::istringstream text_in(text + "!");
     text_line.deserialize(text_in, text.size(), Mode::TEXT);
-    LO6RS_TEST_CHECK(text_line == line && text_in.get() == '!' &&
+    LO6RS_TEST_CHECK(
+        text_line == line && text_in.get() == '!' &&
         text_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
         text_line.dynamicProperty("Description").m_value.get<std::string>() == "Entrance");
     for (std::size_t n = 0; n < text.size(); ++n) {
         std::istringstream truncated(text.substr(0, n));
         LO6RS_TEST_THROWS(text_line.deserialize(truncated, text.size(), Mode::TEXT));
-        LO6RS_TEST_CHECK(text_line == line &&
+        LO6RS_TEST_CHECK(
+            text_line == line &&
             text_line.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start" &&
             text_line.dynamicProperty("Description").m_value.get<std::string>() == "Entrance");
     }
@@ -341,7 +353,8 @@ static void reflected_point_pairs() {
     std::istringstream rect_in(rect_text);
     rect_target.deserialize(rect_in, rect_text.size(), Mode::TEXT);
     LO6RS_TEST_CHECK(rect_target == rect &&
-        rect_target.m_second.dynamicProperty("Label").m_value.get<std::string>() == "Corner");
+                     rect_target.m_second.dynamicProperty("Label").m_value.get<std::string>() ==
+                         "Corner");
     LO6RS_TEST_THROWS(decorated_rect.serialize(Mode::BINARY));
     LO6RS_TEST_THROWS(decorated_rect.serialize(Mode::WIRE));
     restored.eraseDynamicProperty("Description");
@@ -356,7 +369,8 @@ static void reflected_point_pairs() {
     std::istringstream full_in(full);
     decorated.deserialize(full_in, full.size(), Mode::WIRE, registry);
     LO6RS_TEST_CHECK(decorated == line &&
-        decorated.m_start.dynamicProperty("Label").m_value.get<std::string>() == "Start");
+                     decorated.m_start.dynamicProperty("Label").m_value.get<std::string>() ==
+                         "Start");
 }
 int main() {
     try {

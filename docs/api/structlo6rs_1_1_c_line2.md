@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/geometry.hpp:12`](../../include/lo6rs/geometry.hpp#L12)
+Source: [`include/lo6rs/geometry.hpp:15`](../../include/lo6rs/geometry.hpp#L15)
 
 ```cpp
 template <Coordinate T>
@@ -25,7 +25,7 @@ Endpoints of a line segment; coordinates carry their own semantic constraints.
 CPoint2<T> lo6rs::CLine2< T >::m_start {}
 ```
 
-Source: [`include/lo6rs/geometry.hpp:13`](../../include/lo6rs/geometry.hpp#L13)
+Source: [`include/lo6rs/geometry.hpp:16`](../../include/lo6rs/geometry.hpp#L16)
 
 <a name="structlo6rs_1_1_c_line2_1ac532f9cf653030d3141f66ae84451bf3"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/geometry.hpp:13`](../../include/lo6rs/geometry.hpp#L13)
 CPoint2<T> lo6rs::CLine2< T >::m_end {}
 ```
 
-Source: [`include/lo6rs/geometry.hpp:13`](../../include/lo6rs/geometry.hpp#L13)
+Source: [`include/lo6rs/geometry.hpp:16`](../../include/lo6rs/geometry.hpp#L16)
 
 <a name="structlo6rs_1_1_c_line2_1a25bafc1ca105a5b502c3e2a2467c2466"></a>
 
@@ -45,4 +45,4 @@ Source: [`include/lo6rs/geometry.hpp:13`](../../include/lo6rs/geometry.hpp#L13)
 bool lo6rs::CLine2< T >::operator==(const CLine2 &) const =default
 ```
 
-Source: [`include/lo6rs/geometry.hpp:14`](../../include/lo6rs/geometry.hpp#L14)
+Source: [`include/lo6rs/geometry.hpp:17`](../../include/lo6rs/geometry.hpp#L17)

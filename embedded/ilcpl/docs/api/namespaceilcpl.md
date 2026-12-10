@@ -253,7 +253,7 @@ Source: [`include/ilcpl/conversions.hpp:29`](../../include/ilcpl/conversions.hpp
 enum class InvocationError { NONE, WRONG_ARITY, ARGUMENT_CONVERSION, NATIVE_EXCEPTION, NO_VIABLE_OVERLOAD, AMBIGUOUS_OVERLOAD, INVALID_RECEIVER, HANDLE_EXHAUSTED, UNKNOWN_MEMBER, READ_ONLY_MEMBER, INVALID_CALLABLE, SCRIPT_EXCEPTION, RETURN_CONVERSION, MISSING_RESULT, UNEXPECTED_RESULT, MISSING_OBJECT_REGISTRY, INVALID_RETURN_LIFETIME }
 ```
 
-Source: [`include/ilcpl/native_function.hpp:14`](../../include/ilcpl/native_function.hpp#L14)
+Source: [`include/ilcpl/native_call.hpp:15`](../../include/ilcpl/native_call.hpp#L15)
 
 <a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eab50339a10e1de285ac99d4c3990b8693"></a>
 
@@ -348,7 +348,7 @@ Source: [`include/ilcpl/native_function.hpp:14`](../../include/ilcpl/native_func
 enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER }
 ```
 
-Source: [`include/ilcpl/native_function.hpp:35`](../../include/ilcpl/native_function.hpp#L35)
+Source: [`include/ilcpl/native_call.hpp:36`](../../include/ilcpl/native_call.hpp#L36)
 
 Explicit contract for non-owning pointer and reference results.
 
@@ -600,6 +600,21 @@ Source: [`include/ilcpl/function_signature.hpp:38`](../../include/ilcpl/function
 
 Register a signature's component types in an application-owned catalog.
 
+<a name="namespaceilcpl_1a95efd44ea571ed677f76c8cec1c1b651"></a>
+
+### assess\_direct\_argument
+
+```cpp
+template <class T>
+CArgumentMatch ilcpl::assess_direct_argument(const BoundaryValue &value, CConversionPolicy policy={})
+```
+
+Source: [`include/ilcpl/native_call.hpp:170`](../../include/ilcpl/native_call.hpp#L170)
+
+Assess a direct native value without executing a callable.
+
+External transports use the identical scoring policy as ILCPL's native binders.
+
 <a name="namespaceilcpl_1ad56597350be12ee7eaadf97b0c3fa62e"></a>
 
 ### resolve\_method
@@ -639,49 +654,6 @@ COverloadCallResult ilcpl::invoke_constructor(CObjectRegistry &objects, std::spa
 ```
 
 Source: [`include/ilcpl/native_classes.hpp:76`](../../include/ilcpl/native_classes.hpp#L76)
-
-<a name="namespaceilcpl_1a95efd44ea571ed677f76c8cec1c1b651"></a>
-
-### assess\_direct\_argument
-
-```cpp
-template <class T>
-CArgumentMatch ilcpl::assess_direct_argument(const BoundaryValue &value, CConversionPolicy policy={})
-```
-
-Source: [`include/ilcpl/native_function.hpp:169`](../../include/ilcpl/native_function.hpp#L169)
-
-Assess a direct native value without executing a callable.
-
-External transports use the identical scoring policy as ILCPL's native binders.
-
-<a name="namespaceilcpl_1a9c5dc3f5f248d1e79d8fb0cd9a292123"></a>
-
-### invoke\_prepared
-
-```cpp
-template <class Callable, class Tuple>
-decltype(auto) ilcpl::invoke_prepared(Callable &&callable, Tuple &prepared)
-```
-
-Source: [`include/ilcpl/native_function.hpp:181`](../../include/ilcpl/native_function.hpp#L181)
-
-Invoke an already-prepared native callable.
-
-Holders expose get() and own or borrow the exact native arguments for the duration of the invocation. Application adapters may retain their own storage and validation rules. Unlike the neutral [BoundaryValue](namespaceilcpl.md#namespaceilcpl_1a939257005cfbddad8742e1d86aed94ab) API, this typed seam preserves native reference results and propagates exceptions to the calling adapter.
-
-<a name="namespaceilcpl_1a0539b6f80e57cbdd0874b46df5b366ce"></a>
-
-### invoke\_prepared\_member
-
-```cpp
-template <class Method, class Receiver, class Tuple>
-decltype(auto) ilcpl::invoke_prepared_member(Method method, Receiver &receiver, Tuple &prepared)
-```
-
-Source: [`include/ilcpl/native_function.hpp:192`](../../include/ilcpl/native_function.hpp#L192)
-
-Runtime-selected member pointers use the same prepared-call path, without requiring a compile-time non-type template argument or an owning handle.
 
 <a name="namespaceilcpl_1a449196f979fda31bc32e0ea718929cd7"></a>
 
@@ -753,6 +725,34 @@ Source: [`include/ilcpl/overload.hpp:266`](../../include/ilcpl/overload.hpp#L266
 Runtime counterpart of cast\_native&lt;T&gt;, e.g.
 
 after resolving a textual name through TypeNames. Unsupported native types return incompatible.
+
+<a name="namespaceilcpl_1a9c5dc3f5f248d1e79d8fb0cd9a292123"></a>
+
+### invoke\_prepared
+
+```cpp
+template <class Callable, class Tuple>
+decltype(auto) ilcpl::invoke_prepared(Callable &&callable, Tuple &prepared)
+```
+
+Source: [`include/ilcpl/prepared_call.hpp:16`](../../include/ilcpl/prepared_call.hpp#L16)
+
+Invoke an already-prepared native callable.
+
+Holders expose get() and own or borrow the exact native arguments for the duration of the invocation. Application adapters may retain their own storage and validation rules. Unlike the neutral [BoundaryValue](namespaceilcpl.md#namespaceilcpl_1a939257005cfbddad8742e1d86aed94ab) API, this typed seam preserves native reference results and propagates exceptions to the calling adapter.
+
+<a name="namespaceilcpl_1a0539b6f80e57cbdd0874b46df5b366ce"></a>
+
+### invoke\_prepared\_member
+
+```cpp
+template <class Method, class Receiver, class Tuple>
+decltype(auto) ilcpl::invoke_prepared_member(Method method, Receiver &receiver, Tuple &prepared)
+```
+
+Source: [`include/ilcpl/prepared_call.hpp:27`](../../include/ilcpl/prepared_call.hpp#L27)
+
+Runtime-selected member pointers use the same prepared-call path, without requiring a compile-time non-type template argument or an owning handle.
 
 <a name="namespaceilcpl_1ab4cf7205d821628c641bee1afba57360"></a>
 
