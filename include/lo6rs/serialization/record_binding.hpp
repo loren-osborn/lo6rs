@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/byte_buffer.hpp>
 #include <lo6rs/reflection/type.hpp>
+#include <array>
 #include <optional>
 #include <string>
 #include <vector>
@@ -52,6 +53,18 @@ template <class T, class A> struct CRecordBinding<std::vector<T, A>> {
         return SUPPORTED && type.nativeType() == typeid(Storage) &&
                type.kind() == TypeKind::SEQUENCE && record_unowned_type(type) && element_ptr &&
                CRecordBinding<T>::matches(*element_ptr);
+    }
+};
+template <class T, std::size_t N> struct CRecordBinding<std::array<T, N>> {
+    using Storage = std::array<T, N>;
+    static constexpr bool SUPPORTED = CRecordBinding<T>::SUPPORTED &&
+                                      std::default_initializable<T> &&
+                                      std::copy_constructible<T>;
+    static bool matches(const CType& type) {
+        const auto* element_ptr = type.elementType();
+        return SUPPORTED && type.nativeType() == typeid(Storage) &&
+               type.kind() == TypeKind::ARRAY && record_unowned_type(type) &&
+               type.fixedExtent() == N && element_ptr && CRecordBinding<T>::matches(*element_ptr);
     }
 };
 template <class T> struct CRecordBinding<std::optional<T>> {

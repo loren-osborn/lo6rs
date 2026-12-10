@@ -26,11 +26,30 @@ inline std::shared_ptr<const CClassInfo> retain_serialization_class(const CClass
         throw CError("serialization layout requires an owned class definition");
     return owner_ptr;
 }
+// Fixed arrays do not propagate allocators to their elements. Construct the
+// staging elements with the same provider as an ordinary reflected value.
+template <class T> struct CRecordInitial {
+    static T make() {
+        if constexpr (memory::is_pmr_value<T>)
+            return T(memory::resource());
+        else
+            return T{};
+    }
+};
+template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
+    template <std::size_t... I>
+    static std::array<T, N> makeElements(std::index_sequence<I...>) {
+        return {{(static_cast<void>(I), CRecordInitial<T>::make())...}};
+    }
+    static std::array<T, N> make() {
+        return makeElements(std::make_index_sequence<N>{});
+    }
+};
 } // namespace detail
 
 /// Ordered structural layout for one exact reflected class. Supports value-only
 /// scalars, strings, blobs, sequences, optionals and explicit inline bodies.
-/// Bind every property once.
+/// Bind every property once, or every element of a supported fixed array once.
 /// Decode into private storage, validate every value and extent, then publish
 /// through the existing property assignment/restore contracts.
 class CReflectedRecordLayout {
@@ -64,23 +83,34 @@ private:
     template <class T> struct CAccess {
         const CProperty* m_pProperty;
         T& operator()(CRecord& record) const {
-            auto initial = [] {
-                if constexpr (memory::is_pmr_value<T>)
-                    return T(memory::resource());
-                else
-                    return T{};
-            }();
-            auto entry = record.m_values.try_emplace(m_pProperty, std::move(initial)).first;
+            auto entry = record.m_values.find(m_pProperty);
+            if (entry == record.m_values.end())
+                entry = record.m_values.emplace(m_pProperty, detail::CRecordInitial<T>::make()).first;
             return memory::any_cast<T&>(entry->second);
         }
         const T& operator()(const CRecord& record) const {
             return m_pProperty->get<T>(*record.m_pSource);
         }
     };
+    template <class T, std::size_t N> struct CArrayAccess {
+        CAccess<std::array<T, N>> m_access;
+        std::size_t m_index;
+        T& operator()(CRecord& record) const {
+            return m_access(record).at(m_index);
+        }
+        const T& operator()(const CRecord& record) const {
+            return m_access(record).at(m_index);
+        }
+    };
+    struct CArrayBinding {
+        const CProperty* m_pProperty;
+        memory::Vector<std::uint8_t> m_bound;
+    };
     std::shared_ptr<const CClassInfo> m_pOwner;
     const CClassInfo* m_pClass;
     CStreamRecordLayout<CRecord> m_layout;
     memory::Vector<const CProperty*> m_properties;
+    memory::Vector<CArrayBinding> m_arrayBindings;
     memory::Vector<std::function<void(const CValues&)>> m_checks;
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
     memory::Vector<InlineCheck> m_inlineChecks;
@@ -209,6 +239,47 @@ private:
     CReflectedRecordLayout& bind(std::string_view name, Bind action) {
         return bindChecked<T>(name, detail::CRecordBinding<T>::matches, std::move(action));
     }
+    template <class T, std::size_t N, class Bind>
+    CReflectedRecordLayout& bindArrayElement(std::string_view name, std::size_t index,
+                                             Bind action) {
+        requireAdditionalFields();
+        const auto& property = m_pClass->property(name);
+        if (index >= N || property.readOnly() ||
+            !detail::CRecordBinding<std::array<T, N>>::matches(property.type()))
+            throw CError("unsupported reflected record array element binding");
+        auto group = std::find_if(m_arrayBindings.begin(), m_arrayBindings.end(),
+                                  [&](const auto& binding) {
+                                      return binding.m_pProperty == &property;
+                                  });
+        auto access = CArrayAccess<T, N>{{&property}, index};
+        if (group != m_arrayBindings.end()) {
+            if (group->m_bound.at(index))
+                throw CError("duplicate reflected record array element binding");
+            action(access);
+            group->m_bound[index] = 1;
+            return *this;
+        }
+        if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
+            throw CError("reflected record array already bound as a whole");
+        m_properties.push_back(&property);
+        try {
+            m_arrayBindings.push_back({&property, memory::Vector<std::uint8_t>(N, 0)});
+            try {
+                action(access);
+            } catch (...) {
+                m_arrayBindings.pop_back();
+                throw;
+            }
+        } catch (...) {
+            m_properties.pop_back();
+            throw;
+        }
+        m_arrayBindings.back().m_bound[index] = 1;
+        return *this;
+    }
+    static std::string arrayFieldName(std::string_view name, std::size_t index) {
+        return std::string(name) + "[" + std::to_string(index) + "]";
+    }
     template <class T> static bool inlineTypeMatches(const CType& type) {
         return type.nativeType() == typeid(T) && type.kind() == TypeKind::OBJECT &&
                type.objectReferenceKind() == ObjectReferenceKind::NONE &&
@@ -296,6 +367,9 @@ private:
     void requireComplete() const {
         if (m_properties.size() != m_pClass->properties().size())
             throw CError("reflected record must bind every property exactly once");
+        for (const auto& group : m_arrayBindings)
+            if (std::find(group.m_bound.begin(), group.m_bound.end(), 0) != group.m_bound.end())
+                throw CError("reflected record must bind every split array element exactly once");
     }
     void requireObject(const CObject& object, const CContext& c) const {
         requireComplete();
@@ -316,6 +390,9 @@ private:
             throw CError("reflected record requires a standalone direct operation");
         if (!c.m_maxDepth || m_properties.size() > c.m_maxCollection)
             throw CError("reflected record depth or field limit exceeded");
+        for (const auto& group : m_arrayBindings)
+            if (group.m_bound.size() > c.m_maxCollection)
+                throw CError("reflected record array exceeds collection limit");
         checkInline(object, c, false);
     }
     CRecord sourceRecord(const CObject& object) const {
@@ -440,6 +517,28 @@ public:
     CReflectedRecordLayout& value(std::string_view name, CStreamRecordValue<T> codec) {
         return bind<T>(name, [&](auto access) {
             m_layout.value(std::string(name), access, std::move(codec));
+        });
+    }
+    /// Bind one element of a fixed native array at this physical position.
+    /// All elements must be bound exactly once, and the whole property is
+    /// validated and assigned once after decoding the complete record.
+    template <class T, std::size_t N>
+        requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
+    CReflectedRecordLayout& arrayElement(std::string_view name, std::size_t index,
+                                         CStreamRecordValue<T> codec) {
+        return bindArrayElement<T, N>(name, index, [&](auto access) {
+            m_layout.value(arrayFieldName(name, index), access, std::move(codec));
+        });
+    }
+    /// Split array binding with an instance-dependent codec chosen from earlier locals.
+    template <class T, std::size_t N, class... Local, class Factory>
+        requires(sizeof...(Local) > 0 && detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
+    CReflectedRecordLayout& arrayElementFrom(std::string_view name, std::size_t index,
+                                             std::tuple<CStreamRecordLocal<Local>...> keys,
+                                             Factory factory) {
+        return bindArrayElement<T, N>(name, index, [&](auto access) {
+            m_layout.valueFrom(arrayFieldName(name, index), access, std::move(keys),
+                               std::move(factory));
         });
     }
     /// Embed a prepared exact native class body, not an independent document.

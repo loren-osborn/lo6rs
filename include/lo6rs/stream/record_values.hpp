@@ -12,6 +12,7 @@
 #include <lo6rs/stream/collections.hpp>
 #include <lo6rs/stream/strings.hpp>
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <concepts>
 #include <cstddef>
@@ -259,6 +260,25 @@ void write_record_sequence(CRecordOutput& out, const Container& values, std::siz
         element.write(out, value, c);
 }
 } // namespace stream_detail
+/// Consecutive fixed array elements, with no count or additional framing.
+/// The exact cardinality is part of the type and of stable physical evidence.
+template <std::size_t N, class T>
+CStreamRecordValue<std::array<T, N>> record_array(CStreamRecordValue<T> element) {
+    std::optional<CBinaryTypeLayout> description;
+    if (element.binaryDescription())
+        description = CBinaryTypeLayout{"record-fixed-array", {std::to_string(N)},
+                                        {*element.binaryDescription()}};
+    return {[element](auto& in, std::array<T, N>& values, const CContext& c) {
+                if (N > c.m_maxCollection)
+                    throw CError("record array exceeds collection limit");
+                for (auto& value : values)
+                    element.read(in, value, c);
+            },
+            [element](auto& out, const std::array<T, N>& values, const CContext& c) {
+                stream_detail::write_record_sequence(out, values, N, element, c);
+            },
+            std::move(description)};
+}
 /// A fixed-count sequence of any composed value, without an encoded count.
 template <class Container, class T>
 CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordValue<T> element) {
