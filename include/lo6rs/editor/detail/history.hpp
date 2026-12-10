@@ -19,7 +19,7 @@ class CHistory {
     Batch m_pending;
     HistoryRetention m_retention = HistoryRetention::RETAIN;
     bool m_bGrouping = false, m_bApplying = false;
-    enum class Replay { UNDO, REDO };
+    enum class Replay { UNDO, REDO, ROLLBACK };
     struct CMutationScope {
         bool& m_bFlag;
         explicit CMutationScope(bool& active_bool) : m_bFlag(active_bool) {
@@ -33,9 +33,11 @@ class CHistory {
     };
     // Undo a batch in reverse edit order; redo in forward order. Preserve
     // actual pre-operation values if a later change fails (native code may
-    // have changed an object since the history entry was recorded).
+    // have changed an object since the history entry was recorded). Explicit
+    // undo/redo remain checked edits; failure recovery restores exact snapshots.
     static void applyBatch(const Batch& batch, Replay direction) {
         const bool forward_bool = direction == Replay::REDO;
+        const bool restore_bool = direction == Replay::ROLLBACK;
         struct CApplied {
             std::size_t m_index;
             memory::any m_previous;
@@ -49,7 +51,7 @@ class CHistory {
                 auto i = forward_bool ? k : batch.size() - 1 - k;
                 auto& c = batch[i];
                 auto previous = c.snapshot();
-                c.apply(forward_bool ? c.m_after : c.m_before, previous);
+                c.apply(forward_bool ? c.m_after : c.m_before, previous, restore_bool);
                 applied.push_back({i, std::move(previous)});
             }
         } catch (...) {
@@ -57,7 +59,7 @@ class CHistory {
                 for (auto i = applied.rbegin(); i != applied.rend(); ++i) {
                     auto& c = batch[i->m_index];
                     auto current = c.snapshot();
-                    c.apply(i->m_previous, current);
+                    c.apply(i->m_previous, current, true);
                 }
             } catch (...) {
                 throw std::runtime_error("editor batch rollback failed");
@@ -107,7 +109,7 @@ public:
             m_bGrouping = false;
             try {
                 CMutationScope scope(m_bApplying);
-                applyBatch(m_pending, Replay::UNDO);
+                applyBatch(m_pending, Replay::ROLLBACK);
             } catch (...) {
                 m_pending.clear();
                 throw std::runtime_error("editor transaction rollback failed");

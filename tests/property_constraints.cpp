@@ -132,6 +132,15 @@ void assignment_and_editing() {
     rejects([&] { edit.editPath("m_numbers", {0}, 11); });
     rejects([&] { edit.insertElement("m_numbers", 1, -1); });
     check(value.m_numbers == std::vector<int>({1, 10}) && edit.undo() && value.m_numbers == std::vector<int>({1, 2}), "nested edit or rollback failed");
+    value.m_limit = -1;
+    rejects([&] {
+        edit.transaction([](editor::CSession& session) {
+            session.edit("m_limit", 3);
+            session.edit("m_cell", Point(64, 0));
+        });
+    });
+    check(value.m_limit == -1 && value.m_cell == Point(4, 5),
+          "transaction did not restore invalid native baseline");
     scripting::CSession script;
     auto token = script.bind(value);
     script.set(token, "m_limit", 7.0);

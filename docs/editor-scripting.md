@@ -260,7 +260,11 @@ If the callback throws, the recorded edits are rolled back and prior undo/redo
 history remains unchanged. Empty transactions do not discard redo history. A
 batch with expired targets fails before replay; if a later assignment fails
 during replay, the editor attempts to restore the actual pre-replay values.
-This guarantee requires live, stable targets and cooperating property setters.
+Failure recovery uses the native property's restore operation, not a new
+checked assignment. It can therefore restore an invalid original value left
+by direct native code after an unsuccessful attempt to repair it. Explicit
+undo and redo still use checked edits. This guarantee requires live, stable
+targets and cooperating property setters.
 Rollback failure is reported explicitly. Selection/navigation are not part of
 the batch; arbitrary native writes and callback side effects are not observed.
 Nested transactions, undo/redo, creation, duplication, and arbitrary method

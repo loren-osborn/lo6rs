@@ -18,14 +18,19 @@ struct CChange {
     memory::any m_before, m_after;
     /// Capture the actual current value; replay may follow external native edits.
     memory::any snapshot() const;
-    /// Apply a value, restoring the current native value if a setter fails.
-    void apply(const memory::any& value, const memory::any& current) const;
+    /// Apply a checked edit, or restore an exact snapshot during rollback.
+    /// Restore the current native value if the operation throws.
+    void apply(const memory::any& value, const memory::any& current,
+               bool restore_bool = false) const;
 };
 
 inline void assign_transaction(const CProperty& p, CObject& o, const memory::any& next,
-                               const memory::any& before) {
+                               const memory::any& before, bool restore_bool) {
     try {
-        p.assign(o, next);
+        if (restore_bool)
+            p.restore(o, next);
+        else
+            p.assign(o, next);
     } catch (...) {
         try {
             p.restore(o, before);
@@ -48,10 +53,11 @@ inline memory::any CChange::snapshot() const {
             return field;
     throw std::out_of_range("unknown generic property");
 }
-inline void CChange::apply(const memory::any& value, const memory::any& current) const {
+inline void CChange::apply(const memory::any& value, const memory::any& current,
+                           bool restore_bool) const {
     auto& o = m_object.get();
     if (auto target_ptr = std::get_if<const CProperty*>(&m_target))
-        assign_transaction(**target_ptr, o, value, current);
+        assign_transaction(**target_ptr, o, value, current, restore_bool);
     else if (std::holds_alternative<CGenericStructure>(m_target))
         serialization::replace_generic_snapshot(
             o, memory::any_cast<const serialization::GenericSnapshot&>(value));

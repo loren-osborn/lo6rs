@@ -94,9 +94,46 @@ static void without_history() {
     edit.edit("value", 7);
     LO6RS_TEST_CHECK(controlled.m_value == 7 && !edit.undo());
 }
+// Rollback must restore the actual native snapshot even if an unchecked C++
+// write had already violated the property's semantic constraints.
+static void invalid_native_rollback() {
+    for (auto retention : {HistoryRetention::RETAIN, HistoryRetention::DISCARD}) {
+        CTestNode node;
+        node.m_x = -1;
+        CSession edit(retention);
+        edit.select(node);
+        LO6RS_TEST_THROWS(edit.transaction([](CSession& e) {
+            e.edit("x", 3);
+            e.edit("x", 4);
+            e.editElement("values", 0, 11);
+        }));
+        LO6RS_TEST_CHECK(node.m_x == -1 && node.m_values == std::vector<int>({2, 3}));
+        LO6RS_TEST_CHECK(!edit.undo() && !edit.redo());
+    }
+    CControlled blocked;
+    CTestNode node;
+    CSession edit;
+    edit.transaction([&](CSession& e) {
+        e.select(blocked);
+        e.edit("value", 5);
+        e.select(node);
+        e.edit("x", 6);
+    });
+    // The first reverse step succeeds, but the managed setter then rejects.
+    // The rollback of that first step must restore -1, not revalidate it.
+    node.m_x = -1;
+    blocked.m_bBlock = true;
+    LO6RS_TEST_THROWS(edit.undo());
+    LO6RS_TEST_CHECK(node.m_x == -1 && blocked.m_value == 5);
+    blocked.m_bBlock = false;
+    LO6RS_TEST_CHECK(edit.undo() && node.m_x == 1 && blocked.m_value == 1);
+    LO6RS_TEST_CHECK(edit.redo() && node.m_x == 6 && blocked.m_value == 5);
+}
+
 int main() {
     try {
         without_history();
+        invalid_native_rollback();
         CTestNode a, b;
         CSession s;
         s.select(a);
