@@ -246,3 +246,114 @@ and truncated blocks, nested indentation, nonseekable sibling boundaries,
 null versus non-null occurrences, mismatched tags, surplus child fields and
 limits. The typed tests compose two levels of child layouts without an
 application-owned parse loop.
+
+## Explicit polymorphic child selection (experimental)
+
+`<lo6rs/serialization/ordered_object_values.hpp>` provides
+`record_ordered_object()`, an owning value codec for
+`std::unique_ptr<CObject>`. The application prepares an explicit table of
+`COrderedObjectAlternative` entries (wire tag, reflected record layout),
+selects the allowed base descriptor, and chooses whether an explicit null
+occurrence is legal. Wire labels and tags need not be native class names.
+The table rejects empty or duplicate tags, duplicate target classes,
+nonconstructible or unrelated classes and incomplete layouts. Each layout
+is snapshotted; subsequent edits to its builder do not modify the table.
+One concrete class has one canonical tag within a table. Applications can
+prepare independent tables for independent target formats or contexts.
+
+```cpp
+#include <lo6rs/serialization/asset_context.hpp>
+#include <lo6rs/serialization/ordered_object_values.hpp>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CChildren {
+    std::vector<std::unique_ptr<CObject>> m_children;
+};
+
+// base and the prepared layouts come from the application's reflected classes.
+CStreamRecordLayout<CChildren> children_layout(
+    const CClassInfo& base,
+    std::shared_ptr<const CReflectedRecordLayout> first,
+    std::shared_ptr<const CReflectedRecordLayout> second) {
+    COrderedLineOptions options;
+    options.m_indentUnit = "  ";
+    options.m_nullToken = "NULL";
+    COrderedLineGrammar grammar(options);
+    auto child = record_ordered_object(grammar, "Child", base,
+                                       {{"a", first}, {"b", second}}, true);
+    CStreamRecordLocal<std::size_t> count;
+    CStreamRecordLayout<CChildren> layout;
+    layout.local("count", count,
+                 record_ordered_line(grammar, "Count", record_scalar<std::size_t, CText>()),
+                 [](const CChildren& value) { return value.m_children.size(); })
+        .valueFrom("children", &CChildren::m_children, count, [child](std::size_t size) {
+            return record_sequence<std::vector<std::unique_ptr<CObject>>>(size, child);
+        });
+    return layout;
+}
+
+CChildren read_children(std::istream& input, const CContext& context,
+                        const CStreamRecordLayout<CChildren>& layout) {
+    return read_asset_document(input, context, [&](auto& bounded, const auto& active) {
+        auto result = layout.readPrefix(bounded, active);
+        if (bounded.rdbuf()->sgetc() != EOF)
+            throw CError("extra document bytes");
+        return result;
+    });
+}
+```
+
+The reader obtains one complete lexical occurrence and selects only an
+entry explicitly present in the table. It checks visibility and the exact
+prepared effective class description against the active context before
+invoking the registered class factory. The existing `CClassInfo::create()`
+contract validates the new object; the reflected plan reads the privately
+rebased body, checks all fields and the complete extent, and only then
+returns the owned object. The writer selects the same table by exact class
+identity. Unknown tags/classes, wrong bases/profiles and unsupported
+metadata are not recovered automatically. No native fallback, context
+transition or global class-name search is performed. Omitted native fields
+of a newly constructed object retain their factory-initialized values;
+this is not a merge into an existing child object.
+
+The example derives an explicit count on write and uses it as a typed local
+on read. The existing sequence machinery bounds the count and does not
+reserve unverified storage. Null slots count as occurrences. The declared
+count is authoritative; a mismatch with distinguishable following fields
+rejects. A format with indistinguishable occurrence boundaries still needs
+adequate external framing or other evidence. This supports count-dependent
+sequences without adding an independent
+collection grammar. Count-free repetition, optional occurrence lookahead
+and unordered matching still require separate boundary rules.
+
+When an asset context is used, call `read_asset_document()` around the
+**whole** enclosing record, including final boundary checks. Alternatively,
+a surrounding reflected read already owning the asset transaction may
+supply its active context. The polymorphic codec rejects an asset context
+without an active read instead of committing one independent transaction
+per child. `CContext::hasActiveAssetRead()` reports whether a live read
+transaction exists. Propagate exceptions and never publish children early;
+a late failure destroys privately owned children and rolls back staged
+asset knowledge. Arbitrary factory side effects and consumed stream bytes
+are outside this guarantee. Without an asset context, an ordinary native
+record read can use the codec directly.
+
+The initial API binds unique ownership in `CStreamRecordLayout` native
+records. It does not make ownership-bearing reflected properties eligible
+for `CReflectedRecordLayout`'s value-only bindings, reconstruct shared
+identity, resolve references, support parameterized factories or unknown
+classes, retain original lexical evidence, or automatically compile schema
+providers into tables. Layouts and their base descriptor must remain valid
+under the existing lifetime contracts. The grammar stages bounded child
+bytes; it is not a zero-copy cursor. Every complete block observes physical
+byte, line, depth and occurrence limits; collection counts are bounded
+independently. No stable Binary schema evidence is inferred.
+
+`tests/ordered_object_values.cpp` is a complete executable example with two
+real reflected subclasses, inherited compatibility mappings, repeated
+labels, nulls, counted collections, canonical replay, nonseekable input,
+malformed input, incorrect profiles, builder snapshot isolation and
+late-child failure cleanup. It verifies both local contexts and permissive
+asset contexts, including rollback of an application-installed profile.

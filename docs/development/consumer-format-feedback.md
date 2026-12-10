@@ -74,6 +74,24 @@ bounded I/O. Portable schema compilation, contextual physical layout evidence,
 polymorphic nested dispatch, document integration and authentic consumer
 acceptance remain open.
 
+## Explicit polymorphic ordered-object checkpoint
+
+`record_ordered_object()` selects a bounded uniquely owned child definition
+from a prepared application-approved tag/class/layout table. The selected
+class must be constructible, derived from the declared base and match the
+active effective definition before factory invocation. Nulls are explicit;
+unknown tags and native-only alternatives reject even in permissive mode.
+The table reuses `CReflectedRecordLayout` rather than adding another
+reconstruction engine. Its codec composes with preceding typed count locals
+and the existing `record_sequence()` mechanism, including zero children and
+null slots. The enclosing native record owns the children until successful
+return; asset-context reads require a surrounding active transaction so late
+failures roll back staged knowledge. See the [ordered grammar guide](../ordered-line-grammar.md#explicit-polymorphic-child-selection-experimental).
+Ownership-bearing reflected parent fields, reference/graph semantics,
+count-free occurrence rules, retained lexical evidence, parameterized or
+unknown factories and portable declaration compilation remain open. No
+consumer-specific format or release deferral is introduced.
+
 ## Next work and acceptance
 
 1. **Contextual structural plans:** use the same effective field resolver as
@@ -97,9 +115,10 @@ acceptance remain open.
    component (configurable line endings, first-delimiter handling, block
    markers, indentation rules) feeding ordered named-field traversal. Direct
    explicitly ordered scalar/value bindings and fixed-tag bounded nested scopes
-   are implemented; next extend to application-selected polymorphic class
-   dispatch and occurrence/cardinality rules. Preserve
-   duplicates as distinct occurrences rather than collapsing into a map;
+   are implemented, including explicitly approved uniquely owned polymorphic
+   children and count-dependent sequences in native record plans. Next qualify
+   ownership-bearing reflected parent bindings and count-free occurrence rules.
+   Preserve duplicates as distinct occurrences rather than collapsing into a map;
    distinguish explicit null, empty and absent values. Select occurrence rules
    and class definitions through the application. Preserve opaque text and
    exact spelling/terminators only when provenance permits; reject unframed

@@ -195,6 +195,11 @@ public:
     CAssetReadState m_assetReadState{};
     CRecordSupplementaryState m_recordSupplementaryState{};
 
+    /// True only while this context participates in a live asset read.
+    bool hasActiveAssetRead() const noexcept {
+        return m_pAssetContext && m_assetReadState.m_pState && m_assetReadState.m_pActive &&
+               *m_assetReadState.m_pActive;
+    }
     CompatibilityMode compatibilityMode() const noexcept {
         return m_assetReadState.m_pState ? m_assetReadState.m_pState->m_mode
                : m_pAssetContext         ? m_pAssetContext->mode()
@@ -395,8 +400,7 @@ private:
     friend class detail::CAssetReadScope;
     friend class detail::CAssetClassBatch;
     void requireAssetRead() const {
-        if (!m_pAssetContext || !m_assetReadState.m_pState || !m_assetReadState.m_pActive ||
-            !*m_assetReadState.m_pActive)
+        if (!hasActiveAssetRead())
             throw CError("compatibility changes require an active asset read");
     }
     template <class Object, class Map>

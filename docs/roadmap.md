@@ -204,12 +204,16 @@ now provides bounded lexical occurrences and exact replay; direct contextual
 semantic bindings support explicitly ordered typed fields, repeated wire labels
 and nullable values. Fixed-tag nested typed blocks and explicit nullable
 child blocks now compose through the same lexical grammar and prepared values.
+Explicit approved tag/class/layout tables add uniquely owned polymorphic
+children to native record plans, including count-dependent lists and explicit
+null slots. The active asset transaction and contextual definition govern
+construction; there is no implicit fallback.
 Initial [external ordered schema selection](record-layouts.md#external-ordered-schema-selection-experimental)
 resolves a scoped selector through an approved provider, checks the supplied
 schema evidence and pins a compatible prepared record before body I/O. Generic
-schema compilation, contextual layout evidence and polymorphic nested scopes,
-variable cardinality and
-semantic replay of retained lexical evidence remain open. Do not switch shims
+schema compilation, contextual layout evidence, ownership-bearing reflected
+parent bindings, count-free occurrence rules and semantic replay of retained
+lexical evidence remain open. Do not switch shims
 automatically, invent unsupported schema knowledge or make compression/game-specific
 semantics core dependencies.
 

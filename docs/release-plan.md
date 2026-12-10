@@ -69,11 +69,14 @@ binding is experimental; compound and synthetic bindings, schema evidence
 and authentic downstream qualification remain required. The independent ordered
 line grammar has initial lexical support and direct contextual typed
 occurrence bindings, plus bounded fixed-tag nested and nullable child blocks.
+Approved polymorphic child tables and count-dependent nullable sequences are
+now supported in native record plans using registered factories and exclusive
+contextual layouts. Ownership-bearing reflected parent bindings remain open.
 Explicit external ordered schema selection now has an initial
 provider/evidence preflight for standalone records; generic schema compilation,
 contextual physical evidence and authentic downstream qualification remain open.
-Full nested named-field reconstruction, variable occurrence
-rules and preservation of lexical evidence through semantic edits remain required.
+Full nested named-field reconstruction, count-free occurrence rules and
+preservation of lexical evidence through semantic edits remain required.
 
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and
