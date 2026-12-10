@@ -8,13 +8,62 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
+## Active checkpoint: exclusive contextual class descriptions and editor views
+
+Starting from `fa4a0f2e`, document the clarified multi-game contract first
+(`9b8a7237`), require exact selected named descriptions (`1d830dc4`), and
+resolve contextual editor fields through the persistence resolver (`a1cfca3c`).
+The selected Binary dictionary schema is checked before recovery; named
+readers reject additional/missing fields and typed fallback under a selected
+profile. Excluded native class aliases cannot enter unknown-class recovery.
+The initial implementation is conservative for inheritance (exact flattened
+schema when any ancestor has a shim), and refuses retained or dynamic fields
+not in the selected description. Identical positional bytes cannot establish
+source provenance. Keep the unshimmed application policy unchanged.
+
+`CSession(context)` freezes class selections and the owned asset environment;
+`reflected_properties` and `reflected_property` have context overloads.
+Direct mappings preserve native checks and history; the historical wire name
+is the current editor identifier and display label. Adapter `m_inspect`
+provides a read-only value snapshot. Synthetic/translated setters, contextual
+labels/controls, and rich-script context dispatch remain open. Native
+extension and composite controls are not exposed for shimmed classes.
+Nested navigation keeps the context. Wholesale replacement of known native
+compounds containing a shimmed embedded class is blocked (including when
+its parent has no shim) rather than reset omitted native state; navigation to
+applicable leaves is still available. Ordinary native reflection is unchanged.
+
+Verification: strict Clang 17 Debug (-O0 -g0), optional SDKs disabled, warnings
+as errors: 11/11 selected regression contracts plus ALife model contract
+(12/12 total). Strict GCC 14.2 Debug focused compatibility authority and
+contextual editor 2/2. The new selected-profile rejection test failed on the
+starting implementation and passed after correction. All 63 historical
+fixture SHA-256 hashes unchanged. ALife model contract verifies the 36 frozen
+application documents. Python CI tooling 82 passed/2 skipped (29 subtests);
+public naming, style synchronization and diff checks passed. Full external
+CI, full regression, optional SDKs (including actual GUI backends), installed
+package, sanitizers, complete ALife CLI acceptance and pinned clang-format/
+Doxygen verification remain outstanding. No warning or assertion relaxation.
+
+Next: extend contextual resolution to remaining custom/opaque reconstruction
+paths and qualify synthetic edits/compound merges, preserving native state
+and application authority. Resume the supplementary Binary/Wire metadata
+carrier design with operation-local typed paths or serialized identity, no
+live-object mutation or silent loss; remaining geometry bridge qualification,
+portable declarations, source clarity and strict release qualification follow.
+Do not add numerical coverage machinery. Preserve historical default bytes,
+TDD, independently green commits, and existing warning requirements. Read
+[contextual editor guide](../editor-scripting.md#editing-through-a-game-specific-compatibility-context)
+and [release plan](../release-plan.md). Previous checkpoint details below are
+historical, not current qualification claims.
+
 # LO6RS continuation prompt — 2026-12-09
 
 > **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented, including explicit native inline structural bodies. The legacy image implementation now belongs to the ALife application. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-application-policy-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-contextual-shims-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing

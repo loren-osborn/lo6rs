@@ -14,6 +14,16 @@ GCC numerical coverage milestones and further coverage machinery on December 8;
 retain meaningful regression testing and application acceptance. The
 remaining technical checklist is not an alternative priority order.
 
+The owner clarified on December 9 that the primary application is a multi-game
+editor with shared native implementations and independently reused class shims.
+See [the contextual class contract](../asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09).
+Initial exclusive dictionary/named-field enforcement and direct mapped editing
+are complete. Audit remaining reconstruction paths, transactional synthetic
+and compound editing, and contextual controls alongside the existing preservation
+work. Permissive mode grants only its declared recovery permissions; it never
+substitutes the native definition for an installed shim. No release gate is
+waived by these changes.
+
 The later owner-approved [class representation and value-class migration](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08)
 sets the next concrete order: compound reflected values, nested class policy,
 geometry/color migration, then application-owned image/frame extraction.

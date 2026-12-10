@@ -16,6 +16,14 @@ supplementary Binary/Wire metadata, remaining geometry bridge qualification,
 portable declarations and comprehensibility work, followed by full strict
 release qualification. Do not treat these milestones as completed until tested.
 
+Initial exact selected Binary dictionary and named-field enforcement and
+contextual direct-member editor mapping are implemented. Remaining work:
+transactional synthetic/translated property editing, contextual control and
+label declarations, safe compound replacement preserving omitted native state,
+and audit of remaining schema/opaque/custom reconstruction paths. Qualify
+these alongside supplementary metadata carriers, without automatically
+restoring the native definition.
+
 ## Serialization implementation checklist
 
 See the [rolling serialization checklist](development/serialization-roadmap.md)

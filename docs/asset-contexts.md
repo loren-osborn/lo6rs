@@ -178,7 +178,21 @@ for the behaviors it allows. LO6RS neither promotes the mode automatically
 nor asks for approval again when the active policy covers the discrepancy.
 A ceiling is permission to request a transition, not permission to recover.
 
-The ordinary embedded-class Binary dictionary distinguishes three cases:
+When a per-class shim is selected, its composed named physical schema must
+match exactly; recovery and mismatch callbacks cannot substitute a native
+schema for it. The current dictionary implementation conservatively requires
+the entire flattened body to match if a shim is selected anywhere in its
+inheritance chain. Named Text requires the selected fields (order is not
+significant), rejecting undeclared and missing fields even in permissive mode.
+An excluded native class spelling cannot be recovered as an unknown class
+when no effective class matches it. Selected bodies currently reject retained
+unknown or dynamic fields rather than silently discarding them. Positional
+formats without schema evidence cannot distinguish different definitions
+that produce identical bytes; the selected definition still controls reading.
+Other custom and opaque reconstruction paths need further qualification.
+
+For classes without a selected shim, the ordinary embedded-class Binary
+dictionary distinguishes three cases:
 
 - An exact schema match, including an explicitly selected historical profile,
   needs no mismatch callback.

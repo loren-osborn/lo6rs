@@ -21,6 +21,18 @@ lists of already delivered functionality.
 
 ## Implemented capabilities and explicit boundaries
 
+Contextual class profiles now have initial exclusive named-schema enforcement
+and a shared contextual instance-property/editor resolver. Direct mapped
+properties support checked edits and undo/redo; adapter projections are
+read-only, and replacement of native compounds containing a shimmed embedded
+class is restricted to prevent loss of omitted state. See the
+[contextual editor guide](editor-scripting.md#editing-through-a-game-specific-compatibility-context).
+Remaining contextual controls, synthetic edits and complete reconstruction
+qualification are release work, not completed features. The focused local
+checkpoint passed 12 Clang contracts (including ALife), two GCC contracts,
+and all 63 frozen fixture hash checks. Full release qualification remains
+outstanding.
+
 Memory-backed and sequential stream-backed bit cursors support explicit
 extent, independent packing and significance orders, aligned byte transfers
 and padding with structured errors. Unsigned, signed, Boolean and IEEE

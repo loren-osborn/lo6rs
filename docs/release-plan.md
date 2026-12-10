@@ -11,6 +11,17 @@ The supported platform matrix, stability promises and final attribution remain
 publication decisions. The engineering and qualification requirements below
 are unchanged by the conservative version number.
 
+**Contextual compatibility qualification (December 9):** The primary consumer
+use case is a multi-game editor with shared native class implementations, not
+chronological migration alone. Release qualification must exercise selected
+class descriptions exclusively in supported readers/writers and property
+editors. The initial implementation includes exact named-schema enforcement,
+contextual field enumeration, direct mapped edits and nested navigation.
+Synthetic/translated editing, contextual controls, safe compound replacement
+and remaining recovery paths are still open; no change to the 0.1.0 release
+scope or final qualification gates is implied. See the
+[governing contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09).
+
 ## Contents
 
 - [Release work in order](#release-work-in-order)
