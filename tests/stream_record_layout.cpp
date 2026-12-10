@@ -388,6 +388,61 @@ struct CDerivedRecord {
     std::vector<std::uint16_t> m_values;
     bool operator==(const CDerivedRecord&) const = default;
 };
+void testMultipleLocalDependencies() {
+    struct CExtentRecord {
+        std::uint8_t m_rows{};
+        std::string m_payload;
+        bool operator==(const CExtentRecord&) const = default;
+    };
+    CStreamRecordLocal<std::uint8_t> rows;
+    CStreamRecordLocal<std::uint16_t> width;
+    CStreamRecordLocal<std::uint8_t> missing;
+    const auto codec_ptr = little_endian_integer();
+    auto payload = [](const std::uint8_t& row_count, const std::uint16_t& row_width) {
+        if (row_count > 8 || row_width > 8)
+            throw CError("unsupported dimensions");
+        return record_bytes<>(std::size_t(row_count) * row_width);
+    };
+    CStreamRecordLayout<CExtentRecord> layout;
+    rejects([&] {
+        layout.valueFrom("premature", &CExtentRecord::m_payload, std::tuple{rows, width}, payload);
+    });
+    layout.local("rows", rows, record_integer<std::uint8_t>(codec_ptr),
+                 [](const CExtentRecord& record) { return record.m_rows; });
+    rejects([&] {
+        layout.valueFrom("partial", &CExtentRecord::m_payload, std::tuple{rows, width}, payload);
+    });
+    layout.local("width", width, record_integer<std::uint16_t>(codec_ptr),
+                 [](const CExtentRecord& record) -> std::uint16_t {
+                     if (!record.m_rows || record.m_payload.size() % record.m_rows != 0 ||
+                         record.m_payload.size() / record.m_rows > 8)
+                         throw CError("invalid source dimensions");
+                     return static_cast<std::uint16_t>(record.m_payload.size() / record.m_rows);
+                 });
+    rejects([&] {
+        layout.valueFrom("foreign", &CExtentRecord::m_payload, std::tuple{missing, width}, payload);
+    });
+    layout.valueFrom("payload", &CExtentRecord::m_payload, std::tuple{rows, width}, payload)
+        .integer("rows again", &CExtentRecord::m_rows, codec_ptr);
+    auto prepared_ptr = layout.prepare();
+    const CExtentRecord record{2, "abcdef"};
+    const std::string golden("\x02\x03\x00" "abcdef\x02", 10);
+    check(prepared_ptr->encode(record) == golden, "multiple dependencies physical bytes");
+    check(prepared_ptr->decode(golden) == record, "multiple dependencies decode");
+    for (std::size_t i = 0; i < golden.size(); ++i)
+        rejects([&] { (void)prepared_ptr->decode(golden.substr(0, i)); });
+    auto invalid = golden;
+    invalid[0] = 9;
+    rejects([&] { (void)prepared_ptr->decode(invalid); });
+    invalid = golden;
+    invalid[1] = 9;
+    rejects([&] { (void)prepared_ptr->decode(invalid); });
+    CContext limited;
+    limited.m_maxBlobBytes = 5;
+    rejects([&] { (void)prepared_ptr->encode(record, limited); });
+    rejects([&] { (void)prepared_ptr->decode(golden, limited); });
+    check(prepared_ptr->decode(golden) == record, "failed operation leaked local state");
+}
 void testLocalMetadata() {
     CStreamRecordLocal<std::uint8_t> extent;
     CStreamRecordLocal<std::uint8_t> count;
@@ -625,6 +680,7 @@ int main() {
         testDelimitedText();
         testSuffix();
         testLocalMetadata();
+        testMultipleLocalDependencies();
         testLocalDiscriminator();
         testRootDepthAndSnapshot();
         testComposedValues();

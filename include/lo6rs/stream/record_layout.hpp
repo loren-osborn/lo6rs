@@ -7,6 +7,7 @@
 #include <lo6rs/stream/record_locals.hpp>
 #include <lo6rs/stream/record_values.hpp>
 #include <sstream>
+#include <tuple>
 
 namespace lo6rs::serialization {
 /// A positional record builder, independent of native object envelopes.
@@ -327,22 +328,36 @@ public:
         return *this;
     }
     /// Bind a value representation selected using an explicitly declared earlier local.
-    /// The trusted factory receives only the local, not the partially populated record.
     template <class Access, class T, class Factory>
     CStreamRecordLayout& valueFrom(std::string name, Access access, CStreamRecordLocal<T> key,
                                    Factory factory) {
+        return valueFrom(std::move(name), std::move(access), std::tuple{std::move(key)},
+                         std::move(factory));
+    }
+    /// Select a representation from multiple typed locals, all declared earlier.
+    /// The factory receives the locals in tuple order, not the partially read record.
+    /// Instance-dependent codecs have no automatic stable Binary description.
+    template <class Access, class... T, class Factory>
+        requires(sizeof...(T) > 0)
+    CStreamRecordLayout& valueFrom(std::string name, Access access,
+                                   std::tuple<CStreamRecordLocal<T>...> keys, Factory factory) {
         requireAccess<Access>();
-        static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&>,
+        static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&...>,
                                    CStreamRecordValue<Value<Access>>>);
-        if (!hasLocal(key.m_identity_ptr.get()))
+        if (!std::apply([&](const auto&... key) { return (hasLocal(key.m_identity_ptr.get()) && ...); },
+                        keys))
             throw CError("record local dependency must be declared first");
+        auto select = [keys = std::move(keys), factory = std::move(factory)](const auto& locals) {
+            return std::apply(
+                [&](const auto&... key) { return std::invoke(factory, locals.get(key)...); }, keys);
+        };
         m_fields.push_back(
             {std::move(name),
-             [key, access, factory](auto& in, auto& record, const auto& c, auto& locals) {
-                 std::invoke(factory, locals.get(key)).read(in, std::invoke(access, record), c);
+             [access, select](auto& in, auto& record, const auto& c, auto& locals) {
+                 select(locals).read(in, std::invoke(access, record), c);
              },
-             [key, access, factory](auto& out, const auto& record, const auto& c, auto& locals) {
-                 std::invoke(factory, locals.get(key)).write(out, std::invoke(access, record), c);
+             [access, select](auto& out, const auto& record, const auto& c, auto& locals) {
+                 select(locals).write(out, std::invoke(access, record), c);
              }});
         return *this;
     }

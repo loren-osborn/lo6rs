@@ -479,6 +479,57 @@ static_assert(!RecordBindable<CCoordinates*>);
 static_assert(!RecordBindable<std::vector<std::shared_ptr<CCoordinates>>>);
 static_assert(!RecordBindable<std::optional<CCoordinates>>);
 
+void multipleLocalBindings() {
+    CReflectedRecordLayout builder(CCompound::staticClassInfo());
+    CStreamRecordLocal<std::uint8_t> count;
+    CStreamRecordLocal<std::uint16_t> width;
+    auto integer_ptr = little_endian_integer();
+    auto codec = [](const std::uint8_t& rows, const std::uint16_t& bytes) {
+        if (rows > 8 || bytes > 8)
+            throw CError("invalid blob dimensions");
+        return record_blob(std::size_t(rows) * bytes);
+    };
+    builder.local("rows", count, record_integer<std::uint8_t>(integer_ptr),
+                  [](const CReflectedRecordLayout::CValues&) -> std::uint8_t { return 2; });
+    rejects([&] { builder.valueFrom("m_data", std::tuple{count, width}, codec); });
+    builder.local("width", width, record_integer<std::uint16_t>(integer_ptr),
+                  [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
+                      auto size = values.get<CByteBuffer>("m_data").m_bytes.size();
+                      if (size % 2 || size / 2 > 8)
+                          throw CError("invalid source dimensions");
+                      return static_cast<std::uint16_t>(size / 2);
+                  });
+    builder.valueFrom("m_data", std::tuple{count, width}, codec)
+        .value("m_name", record_string(length_prefixed_string(varuint_index())))
+        .value("m_items", record_sequence<CCompound::Items>(
+                              counted_collection(varuint_index()),
+                              record_optional(record_integer<std::uint16_t>(integer_ptr),
+                                              record_boolean(integer_boolean(integer_ptr, 1, 0, 1)))));
+    CCompound source, target;
+    source.m_data.m_bytes = {1, 2, 3, 4};
+    source.m_name = "X";
+    target.m_name = "old";
+    target.m_data.m_bytes = {42};
+    const std::string golden("\x02\x02\x00\x01\x02\x03\x04\x01X\x00", 10);
+    auto prepared_ptr = builder.prepare();
+    check(prepared_ptr->encodeObject(source) == golden);
+    auto unchanged = [&] {
+        check(target.m_name == "old" && target.m_data.m_bytes == memory::Vector<std::uint8_t>{42});
+    };
+    for (std::size_t n = 0; n < golden.size(); ++n) {
+        std::istringstream truncated(golden.substr(0, n));
+        rejects([&] { prepared_ptr->readObject(truncated, golden.size(), target); });
+        unchanged();
+    }
+    auto invalid = golden;
+    invalid[1] = 9;
+    std::istringstream bad(invalid);
+    rejects([&] { prepared_ptr->readObject(bad, invalid.size(), target); });
+    unchanged();
+    std::istringstream good(golden);
+    prepared_ptr->readObject(good, golden.size(), target);
+    check(target.m_name == source.m_name && target.m_data == source.m_data);
+}
 void runtimeCompoundBindings() {
     using Items = std::pmr::vector<std::uint16_t>;
     auto asset_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
@@ -532,6 +583,7 @@ int main() {
         dispatch();
         runtimeBindings();
         compoundBindings();
+        multipleLocalBindings();
         runtimeCompoundBindings();
         nestedBodies();
     } catch (const std::exception& error) {

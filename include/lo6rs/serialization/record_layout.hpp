@@ -574,8 +574,17 @@ public:
         requires(detail::CRecordBinding<T>::SUPPORTED)
     CReflectedRecordLayout& valueFrom(std::string_view name, CStreamRecordLocal<Local> key,
                                       Factory factory) {
+        return valueFrom(name, std::tuple{std::move(key)}, std::move(factory));
+    }
+    /// Select a representation from multiple typed, previously declared locals.
+    template <class... Local, class Factory,
+              class T = typename std::invoke_result_t<const Factory&, const Local&...>::Value>
+        requires(sizeof...(Local) > 0 && detail::CRecordBinding<T>::SUPPORTED)
+    CReflectedRecordLayout& valueFrom(std::string_view name,
+                                      std::tuple<CStreamRecordLocal<Local>...> keys,
+                                      Factory factory) {
         return bind<T>(name, [&](auto access) {
-            m_layout.valueFrom(std::string(name), access, std::move(key), std::move(factory));
+            m_layout.valueFrom(std::string(name), access, std::move(keys), std::move(factory));
         });
     }
     /// Add a complete-record invariant. Throw to reject the semantic values.
