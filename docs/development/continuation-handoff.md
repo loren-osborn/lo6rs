@@ -8,6 +8,81 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
+## Count-free bounded collection checkpoint — December 10, 2026
+
+### Baseline and scope
+
+Continued the supplied previous development artifact
+`lo6rs-ordered-object-main.gitbundle`, `main` at
+`5f7114be21cf10dbf49b406b76b4a91e2951f1c0`. This preserves the owner's
+`684d0a2d` formatting/reference revision and all subsequent commits. No prior
+patch needs replaying. Implementation commit:
+`7472d2f90335af54942e9d56ab48ad0bc1491d63`.
+
+The independent consumer worklist now has two additional opt-in value codecs:
+
+- `record_extent_sequence<Container>(extent, element, minimum, maximum)`
+  uses an exact physical byte extent, not an upper bound on a consecutive
+  record. There is no implicit count/length prefix; the writer must emit
+  exactly the extent. An earlier typed local can select the extent.
+- `record_ordered_block_sequence<Container>(grammar, name, tag, element,
+  minimum, maximum)` establishes a complete lexical block boundary before
+  semantic reconstruction, preserving the following sibling. Empty block
+  and null element are distinct; a null block is not accepted by this codec.
+
+The shared count-free repetition helpers enforce positive byte progress,
+explicit cardinality and the operation's collection limit. A malformed or
+unknown child is an error, not an end marker. No speculative parsing,
+seeking, inferred stable Binary evidence, default format change, or
+consumer-specific type is introduced. Existing typed/nullable polymorphic
+child codecs compose in native plans under the established asset transaction.
+The native plan retains private child ownership until successful return.
+
+### Qualification
+
+Strict Clang 17 Debug CMake (`-O0 -g0`, warnings-as-errors, optional SDKs
+OFF): 7/7 selected suites passed (stream record, ordered line grammar,
+ordered line record, ordered object value, reflected record, contextual
+record and external record schema). Public header probes built as part of
+the corresponding targets. Strict GCC 14.2 direct builds and execution of
+the stream-record and ordered-object suites both passed, using the default
+memory provider and empty metadata provider. Strict Clang 17 ASan/UBSan
+ordered-object suite passed with leak detection enabled. All 65 frozen
+historical fixture hashes match. Public type naming and style synchronization
+scripts passed; `git diff --check` passed.
+
+New tests were added first; the initial compile failed because the new API
+did not exist. No independent behavioral red run is claimed. Tests cover
+exact primary bytes, missing/excess/partial extent, no-progress codecs,
+explicit min/max and operation collection limits, empty collections,
+nonseekable following siblings, nullable mixed derived objects, every
+truncated prefix of the ordered collection fixture, unknown child tags,
+late failure cleanup and staged profile rollback. No compiler-warning,
+assertion or validation relaxation.
+
+Fresh full ALife and scene acceptance, authentic ZaxReadTest migration,
+full external CI, installed-package testing, optional SDKs, pinned
+clang-format and Doxygen generation were not run. No release gates are
+removed, and nothing was pushed to GitHub.
+
+### Next development priorities
+
+The ownership-bearing reflected parent binding remains a priority. The
+existing reflected staging uses copyable boxed values and native property
+snapshots; the new polymorphic definition codec stages uniquely owned
+children. Do not silently enable arbitrary shared/weak/borrowed reference
+bindings, duplicate shared identity, or weaken current value-only eligibility.
+Qualify explicit tree ownership, alias and cycle rejection, typed assignment,
+late setter/validation failures, retained dynamic state and exclusive shim
+isolation before expanding publication. Keep unframed optional occurrence
+lookahead separate from this qualified exact-extent mechanism. Continue
+retained transformed-byte evidence and regeneration policy, portable external
+schema compilation, managed/synthetic contextual transactions, authentic
+consumer acceptance and supplementary document metadata integration. See
+`docs/development/consumer-format-feedback.md`, `docs/record-layouts.md`,
+`docs/ordered-line-grammar.md`, `docs/roadmap.md` and `docs/release-plan.md`.
+Prioritize any new CI failure reports before further expansion.
+
 ## Bounded ordered lexical grammar checkpoint
 
 Continue the experimental `contextual-record-direct` branch. `feec4031` adds

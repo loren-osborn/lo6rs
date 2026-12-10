@@ -88,9 +88,22 @@ null slots. The enclosing native record owns the children until successful
 return; asset-context reads require a surrounding active transaction so late
 failures roll back staged knowledge. See the [ordered grammar guide](../ordered-line-grammar.md#explicit-polymorphic-child-selection-experimental).
 Ownership-bearing reflected parent fields, reference/graph semantics,
-count-free occurrence rules, retained lexical evidence, parameterized or
+optional lookahead, retained lexical evidence, parameterized or
 unknown factories and portable declaration compilation remain open. No
 consumer-specific format or release deferral is introduced.
+
+## Count-free bounded collections checkpoint
+
+`record_extent_sequence()` repeats a typed element within an independently
+specified exact byte extent. `record_ordered_block_sequence()` uses the
+existing lexical block to establish that extent, then repeats the same
+semantic codec. Both enforce explicit minimum/maximum cardinality, the
+operation's collection limit and positive byte progress; a malformed final
+child is not an end marker. No extra count is serialized. Mixed approved
+polymorphic children and explicit null slots compose in native record plans
+with the existing asset transaction. Arbitrary unframed occurrence lookahead
+and reflected ownership-bearing properties remain open. See the record and
+ordered-line guides and their corresponding executable regressions.
 
 ## Next work and acceptance
 
@@ -116,8 +129,9 @@ consumer-specific format or release deferral is introduced.
    markers, indentation rules) feeding ordered named-field traversal. Direct
    explicitly ordered scalar/value bindings and fixed-tag bounded nested scopes
    are implemented, including explicitly approved uniquely owned polymorphic
-   children and count-dependent sequences in native record plans. Next qualify
-   ownership-bearing reflected parent bindings and count-free occurrence rules.
+   children, count-dependent sequences and explicitly bounded count-free
+   sequences in native record plans. Next qualify ownership-bearing reflected
+   parent bindings and optional/unframed occurrence rules.
    Preserve duplicates as distinct occurrences rather than collapsing into a map;
    distinguish explicit null, empty and absent values. Select occurrence rules
    and class definitions through the application. Preserve opaque text and
