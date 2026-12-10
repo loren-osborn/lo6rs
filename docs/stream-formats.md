@@ -2450,12 +2450,17 @@ const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema()
 `recognizes_historical_layout` and `v1` in this illustration are supplied by
 the application. The asset context must authorize the transition and the
 profile must be available and valid. The handler may also return `ACCEPT` to
-explicitly waive this layout comparison (not field decoding), or `REJECT`.
-`RECHECK` requires the new effective layout to match; a no-op or incorrect
-shim still fails. Accepted evidence is cached only for that effective class
-layout in this document. `withClassLayoutMismatchPolicy(ALLOW_MISMATCH)`
-(with the scoped `TextClassLayoutMismatchPolicy` enum) explicitly bypasses
-layout mismatch events and comparisons of equality, but not description
+explicitly waive this layout comparison for an unshimmed class (not field
+decoding), or `REJECT`. `RECHECK` requires the new effective layout to match;
+a no-op or incorrect shim still fails. Accepted evidence is cached only for
+that effective class layout in this document. A selected shim anywhere in a
+class's inheritance chain requires exact supplied layout evidence, even in
+permissive mode. Contradictory supplied evidence rejects before the mismatch
+handler, and a callback that selects an incompatible shim cannot waive the
+contradiction by returning `ACCEPT`. Missing supplementary evidence is not a
+contradiction. `withClassLayoutMismatchPolicy(ALLOW_MISMATCH)` (with the scoped
+`TextClassLayoutMismatchPolicy` enum) explicitly bypasses layout mismatch
+events and comparisons of equality for unshimmed classes, but not description
 construction, identity, coverage, syntax, authorization or field validation.
 The default remains `REQUIRE_MATCH` without a handler. No new physical
 revision is introduced.

@@ -21,6 +21,16 @@ lists of already delivered functionality.
 
 ## Implemented capabilities and explicit boundaries
 
+The latest focused checkpoint starts from the owner's `c1757c7b` format/API
+reference revision. Unknown-class recovery and opaque replay preflight selected
+shims; standalone native Text definitions preflight inherited shims; supplied
+Text layout evidence cannot contradict a selected shim even under an advisory
+policy. Unshimmed advisory/recovery policies are unchanged. Eleven selected
+strict Clang contracts, both independent reconstruction helper header checks
+and 63 unchanged fixture hashes pass locally. The [metadata carrier worklist](development/supplementary-metadata.md)
+records the next planned preservation slice; no new Binary/Wire encoding is
+implemented. The earlier editor checkpoint's results below remain historical.
+
 Contextual class profiles now have initial exclusive named-schema enforcement
 and a shared contextual instance-property/editor resolver. Direct mapped
 properties support checked edits and undo/redo; adapter projections are

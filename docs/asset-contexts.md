@@ -189,7 +189,14 @@ when no effective class matches it. Selected bodies currently reject retained
 unknown or dynamic fields rather than silently discarding them. Positional
 formats without schema evidence cannot distinguish different definitions
 that produce identical bytes; the selected definition still controls reading.
-Other custom and opaque reconstruction paths need further qualification.
+Unknown-class placeholder construction and replay through a shimmed native
+base now reject before unknown-class authorization or a custom placeholder
+factory can run. A factory returning a more derived, shimmed class also
+rejects before attaching the recovered identity. Standalone native structural
+Text definitions reject selected shims anywhere in their inheritance chain
+before construction. Supplied Text layout evidence for a selected shim must
+match even under an advisory layout policy. Other custom and opaque
+reconstruction paths still need qualification.
 
 For classes without a selected shim, the ordinary embedded-class Binary
 dictionary distinguishes three cases:

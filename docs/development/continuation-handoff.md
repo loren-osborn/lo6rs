@@ -8,6 +8,52 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
+## Active checkpoint: selected shim preflight and Text evidence
+
+The owner supplied `lo6rs-dump-2026-12-09-21-20.gitbundle` with complete
+main history at `c1757c7b7dc527b626913786865ae1f580da9844`, including the
+owner's formatting and generated API reference commit. The owner pushed
+that revision to GitHub CI; its result has not been obtained. Preserve it
+and all subsequent commits. The following focused fixes are new:
+
+- `63ffa396`: unknown-class recovery cannot invoke authorization/factory
+  callbacks for a base with a selected shim. Also validate a returned native
+  placeholder class before installing it, and reject opaque replay through
+  shimmed classes. Native unshimmed recovery/replay remains available.
+- `29974fe8`: standalone native structural Text definitions check inherited
+  shim selections before invoking native factories or selecting a native
+  write layout. This API does not implement contextual structural shims.
+- `9bae3f16`: supplied Text class-layout evidence must match an exclusive
+  shim (including inherited shims) even with advisory comparison enabled.
+  An unshimmed mismatch handler can still install a profile and recheck;
+  ACCEPT cannot authorize contradictory evidence after installing a shim.
+  Missing supplementary evidence remains distinct from conflicting evidence.
+
+All three new regressions failed on their respective starting implementations
+and passed after correction. Strict Clang 17 Debug, `-O0 -g0`, optional SDKs
+explicitly disabled: eleven selected CTest contracts (0.20 s) pass, including
+native compatibility, unknown classes/inference, graph rollback, tree
+sections, schema definitions, Text schema configuration, structural Text,
+reconstruction factories, Binary authority and contextual editor. Independent
+header syntax checks pass for both modified reconstruction helpers. Strict GCC
+14.2 Debug focused structural Text, Text schema configuration and reconstruction
+factories contracts pass (3/3, 0.05 s). Frozen
+fixture hashes 63/63, Python CI tooling 82 passed/2 skipped/29 subtests, public
+naming and style synchronization passed. Do not infer fresh ALife round trips
+or full regression from the hash check. Pinned formatting, regenerated API
+reference, external CI, optional SDKs, sanitizers, installed-consumer and
+complete application qualification remain outstanding.
+
+Next: take the first direct structural Binary/Wire dynamic metadata carrier
+slice described in [the carrier worklist](supplementary-metadata.md), which
+is a proposed decomposition, not a selected wire encoding. Preserve the
+current failure guard unless a complete carrier is explicitly available.
+Continue contextual synthetic/translated edit and safe compound-merge
+qualification, other custom reconstruction paths, geometry bridge retirement,
+portable declarations and release qualification. Use fresh owner CI logs
+first when supplied. Do not add numerical coverage machinery or change
+historical defaults. Prior checkpoint details below are historical.
+
 ## Active checkpoint: exclusive contextual class descriptions and editor views
 
 Starting from `fa4a0f2e`, document the clarified multi-game contract first
