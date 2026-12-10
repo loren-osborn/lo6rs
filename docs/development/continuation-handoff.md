@@ -2,10 +2,14 @@
 
 Start from the supplied bundle's actual `main` HEAD. Read the [current goals
 and roadmap](current-goals-and-roadmap.md), [continuation prompt](continuation-prompt.md)
+[historical object consumer assessment R12–R19](historical-object-consumer-feedback.md),
 and [latest derived serialization handoff](derived-serialization-handoff.md).
 The owner confirms `684d0a2` is externally green; the newer source baseline
 `f299f098` is focused-qualified only. The entries below are historical records,
 not newer instructions that supersede this checkpoint. No release scope change.
+R12–R19 are now recorded in the roadmap and prompt; this is documentation-only.
+Prioritize R12/R14 then R13/R16 with ownership and schema evidence; see the
+addendum for remaining sequencing and acceptance.
 
 # Active owner clarification — 2026-12-09
 

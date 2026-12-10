@@ -5,7 +5,7 @@ This is a planning document, not an API guide. The [agreed design specification]
 The [shared C++ naming conventions](development/naming-conventions.md) record the source/API refactor and qualification boundary. The serialized data and scripting contracts are unchanged. Complete external CI, pinned formatting and reference generation separately from invocation development.
 
 **Current checkpoint (December 10):** start with the [unified project goals and
-roadmap](development/current-goals-and-roadmap.md), which reconciles both
+roadmap](development/current-goals-and-roadmap.md), which reconciles the
 consumer worklists with the original release gates and includes the owner
 confirmation that `684d0a2` is externally green. The subsequent derived
 serialization baseline `f299f098` is focused-qualified, not full CI-qualified.
@@ -234,6 +234,21 @@ Next qualify real downstream use, coordinated multi-source cursors, retained
 physical fragments with typed dependencies, and deferred derived metadata.
 Keep contextual ownership, portable plans and supplementary document integration
 on the existing roadmap; no new release deferral is implied.
+
+### Historical object composition follow-up (R12–R19)
+
+See the [historical object consumer assessment](development/historical-object-consumer-feedback.md)
+for all eight requirements, preliminary feasibility and detailed acceptance.
+Prioritize independent object edges and mixed scalar/string codecs (R12/R14),
+then named nullable collections and recursive contextual class bodies (R13/R16)
+with R06 schema evidence. Follow with dynamic grammar and resource-name
+resolution (R15/R18), checked aggregates and indexed validation (R19, R05/R07),
+and parallel contextual nested editor projections (R17). Reuse existing public
+facilities; qualify ownership, rollback, exclusive shims and bounds before
+expanding support. A neutral synthetic historical-format integration fixture
+is a complementary acceptance milestone, not a new release gate. R01–R11 and
+all existing release obligations remain in force. No new implementation or
+qualification is claimed by this roadmap update.
 
 ### Owner-approved class representation and value-class migration (2026-12-08)
 

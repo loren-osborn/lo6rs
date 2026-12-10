@@ -13,6 +13,9 @@ clarity work alongside them. The owner suspended the
 GCC numerical coverage milestones and further coverage machinery on December 8;
 retain meaningful regression testing and application acceptance. The
 remaining technical checklist is not an alternative priority order.
+The [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) adds
+recursive body/edge, collection, scalar/string, dynamic grammar, editor, resource
+and aggregate composition objectives; see its delivery order and acceptance cases.
 
 The owner clarified on December 9 that the primary application is a multi-game
 editor with shared native implementations and independently reused class shims.

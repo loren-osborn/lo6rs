@@ -94,6 +94,11 @@ adapter does not become a core dependency or a new required SDK. Retained
 physical evidence, coupled cursor plans and authentic consumer integration
 remain open. No existing release gate is changed.
 
+The [historical object consumer addendum](development/historical-object-consumer-feedback.md)
+records R12–R19 as development objectives and a complementary synthetic
+historical-format acceptance milestone. No mandatory release gate is added or
+removed, and no implementation qualification is claimed by this update.
+
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and
 contradictory Text layout inventories. These are focused local checks, not

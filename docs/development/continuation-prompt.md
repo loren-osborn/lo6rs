@@ -13,11 +13,12 @@ First read `docs/development/current-goals-and-roadmap.md`, `docs/roadmap.md`,
 `docs/serialization-design-2026-12-07.md`, `docs/asset-contexts.md`,
 `docs/development/consumer-format-feedback.md`,
 `docs/development/derived-serialization-feedback.md`,
+`docs/development/historical-object-consumer-feedback.md`,
 `docs/development/derived-serialization-handoff.md`,
 `docs/development/serialization-roadmap.md` and
 `docs/development/supplementary-metadata.md`. Use the most recent owner-approved
 clarifications when historical handoffs disagree. Keep every agreed project
-requirement and release gate traceable. The consumer's R01–R11 priorities
+requirement and release gate traceable. The consumer's R01–R19 priorities
 are not an independent change of release scope.
 
 Address any newly supplied CI failures before adding features. Then continue
@@ -31,6 +32,21 @@ increment (staged dependent metadata/checksum coverage or coordinated bounded
 cursors) while explicitly keeping the ownership blocker open. Verify the
 latest R01–R07 functionality with the separate ZaxReadTest consumer when its
 code/authorized fixtures are available. Keep game-specific details out of core.
+
+Treat R12–R19 as independent consumer requests and reuse existing public APIs
+first. Compile-test supported compositions and classify gaps before extending
+core. Prioritize R12 (independent exact/nullable polymorphic/class/graph edges)
+and R14 (mixed scalar/string encodings), then R13 (named nullable slots and
+independent element codecs) and R16 (recursive contextual class bodies with
+explicit inherited/custom placement and R06 schema evidence). Follow with R15
+(context-selected dynamic grammar), R18 (catalog-scoped resource names), and
+R19 (checked aggregate/indexed relationships using R05/R07). Advance R17
+(typed nested editor projections and contextual metadata) alongside safe
+contextual transactions. Keep all detailed acceptance cases in the addendum
+traceable. Qualify a neutral synthetic historical-format integration fixture
+using public APIs, independent expected bytes, semantic edits and rollback;
+this is a complementary milestone, not a new mandatory release gate. Do not
+copy private consumer data or historical class declarations into core.
 
 The application is the final authority on valid input. An already selected
 permissive mode authorizes its documented recoveries without redundant approval;

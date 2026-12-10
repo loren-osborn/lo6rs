@@ -117,6 +117,12 @@ composition. Coordinate original-wire retention, cross-buffer traversal,
 external knowledge and derived metadata with the existing roadmap; do not
 introduce consumer-specific types or speculative portable callbacks.
 
+## Historical object consumer addendum
+
+See the [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) for the next
+recursive object, collection, dynamic grammar, resource and editor objectives.
+Coordinate with R01–R11; do not duplicate abstractions or change release scope.
+
 ## Next work and acceptance
 
 1. **Contextual structural plans:** use the same effective field resolver as

@@ -3,7 +3,7 @@
 **Purpose:** one current entry point for continuation, not a replacement for the
 agreed design or permission to narrow release scope. This document reconciles
 existing owner decisions with the completed bounded-transform increment and the
-owner's latest CI report. The underlying source baseline is
+owner's latest CI report, and incorporates the subsequent R12–R19 consumer addendum. The underlying source baseline is
 `f299f098533c223063403160ec5871ce262cd7ea`; the subsequent documentation-only
 checkpoint changes no implementation or wire representation. Determine the
 actual new `main` HEAD using Git rather than assuming it equals this baseline.
@@ -32,6 +32,7 @@ actual new `main` HEAD using Git rather than assuming it equals this baseline.
   Later owner clarifications supersede conflicting older descriptions. The
   [implementation checklist](serialization-roadmap.md), [first consumer
   worklist](consumer-format-feedback.md), [derived consumer assessment R01–R11](derived-serialization-feedback.md),
+  [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md),
   and [supplementary metadata worklist](supplementary-metadata.md) expand their
   technical detail. They must not silently create or remove release gates.
   Consumer recommendations, proposed implementations and historical checkpoints
@@ -135,6 +136,24 @@ partial implementations; R08–R10 have existing foundations but substantial
 integration still open; R11 is primarily follow-on. Do not call all eleven
 complete. The consumer's own CFrame results do not qualify LO6RS's new API.
 
+### Historical object composition addendum (R12–R19)
+
+See the [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) for the complete neutral requirements,
+acceptance cases, public API candidates and preliminary feasibility assessment.
+All eight are roadmap objectives; none is newly qualified by this documentation
+checkpoint. Priorities are the consumer's, not independent release mandates.
+
+| Request | Priority | Next scope |
+|---|---|---|
+| R12 | P0 | Independent exact, nullable owning polymorphic, class and graph reference representations; recursive contextual dispatch and bounded ownership. |
+| R13 | P0 | Independent element codecs, count/slot semantics, named items and explicit presence flags. |
+| R14 | P0 | Mixed scalar/string encodings, mandatory NUL excluded from length, fixed signatures, Boolean and enum policies. |
+| R15 | P0/P1 | Context-selected dynamic entry placement, name/type resolution, order and collision policy. |
+| R16 | P0 | Recursive effective class bodies, inherited/custom section placement, derived metadata and independent schema verification. |
+| R17 | P1 | Typed nested editor projections, canonical validation/undo and rich contextual presentation metadata. |
+| R18 | P1 | Context-scoped resource name codecs, catalog identity, explicit unknown/null/default and retained evidence. |
+| R19 | P1 | Checked aggregate records, terminal repetition policy and cross-record indexed relationship validation. |
+
 ## 5. Recommended continuation order (not a new scope decision)
 
 1. **Keep CI green.** Verify the new baseline's ancestry, consume any supplied
@@ -152,6 +171,11 @@ complete. The consumer's own CFrame results do not qualify LO6RS's new API.
    metadata/control/navigation without native fallback. If this needs a design
    decision, work on independent bounded R05–R07 increments without removing
    the ownership blocker from the roadmap.
+   Integrate R12/R14 first, then R13/R16 with R06 schema evidence; qualify
+   recursive class bodies and named slots using public APIs. Advance R15/R18
+   and R19 with existing R05/R07 mechanisms; R17 can proceed alongside safe
+   contextual access. Build a neutral historical-format integration fixture
+   covering these combinations, not a new mandatory release gate.
 3. **Use downstream evidence.** Exercise the new R01–R07 APIs on authentic
    ZaxReadTest data in its separate project when available; prefer neutral
    equivalent library tests for public acceptance. Implement the smallest
