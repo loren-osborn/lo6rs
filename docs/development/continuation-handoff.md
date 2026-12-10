@@ -8,6 +8,34 @@ effective view. Permissive input does not re-enable native fallback or require
 reapproval for already-permitted behavior. Qualify these rules before resuming
 metadata carriers and release work. The previous handoff follows.
 
+## Bounded ordered lexical grammar checkpoint
+
+Continue the experimental `contextual-record-direct` branch. `feec4031` adds
+`COrderedLineGrammar`: bounded LF/CRLF input, configurable first delimiter,
+standalone block markers, optional indentation checking and exact lexical
+occurrence replay. Repeated fields, explicit null, empty values, opaque lines
+when enabled, and nested occurrence parents remain distinct. `withValue`
+validates structure and byte budgets before publishing a new document; no
+native setter runs. See [ordered line grammar](../ordered-line-grammar.md).
+The lexical grammar does not replace native Text or select class descriptions.
+
+Qualification: strict Clang 17 Debug CMake 4/4 selected suites (ordered lines,
+contextual records, native records, reflected arrays), strict GCC 14 focused
+standalone grammar target including the header probe, 65/65 frozen fixture
+checksums, public type names and style configuration synchronization. No full
+external CI, pinned formatting/reference regeneration, ALife or authentic
+consumer acceptance claimed. The previous minimal CI repair and repaired
+consumer-composition branches remain unchanged.
+
+Next: connect lexical field occurrences to contextual named-field traversal;
+select ordered external schemas explicitly and qualify semantic scalar
+interpretation, repeated slots and polymorphic ownership. Keep managed and
+synthetic contextual setters behind their existing restriction until their
+transaction contract is proven. Continue original transformed-byte evidence
+and regeneration policy, then supplementary document carrier integration and
+remaining 0.1.0 gates. Prioritize any newly supplied CI errors. No deferrals
+or implicit compatibility escalation authorized.
+
 ## CI recovery and direct contextual structural records (2026-12-10)
 
 The owner-supplied run `131052395368` tested `c1757c7b`, not the later
