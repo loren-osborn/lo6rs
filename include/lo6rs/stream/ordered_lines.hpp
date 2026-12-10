@@ -100,8 +100,8 @@ class COrderedLineGrammar {
             m_options.m_open.find(m_options.m_separator) != std::string::npos ||
             m_options.m_close.find(m_options.m_separator) != std::string::npos ||
             m_options.m_indentUnit.find_first_not_of(" \t") != std::string::npos ||
-            (m_options.m_nullToken && (m_options.m_nullToken->empty() ||
-                                      !clean(*m_options.m_nullToken))))
+            (m_options.m_nullToken &&
+             (m_options.m_nullToken->empty() || !clean(*m_options.m_nullToken))))
             throw CError("invalid ordered line grammar");
     }
     void checkIndent(const COrderedLineRecord& record) const {
@@ -145,16 +145,17 @@ class COrderedLineGrammar {
             record.m_kind = OrderedLineKind::CLOSE;
             parents.pop_back();
             --record.m_depth;
-        } else if (const auto pos = body.find(m_options.m_separator); pos != std::string_view::npos) {
+        } else if (const auto pos = body.find(m_options.m_separator);
+                   pos != std::string_view::npos) {
             if (!pos)
                 throw CError("empty ordered line field name");
             record.m_separator = record.m_indent + pos;
             record.m_value = record.m_separator + m_options.m_separator.size();
-            record.m_kind = m_options.m_nullToken &&
-                                    std::string_view(record.m_bytes).substr(record.m_value) ==
-                                        *m_options.m_nullToken
-                                ? OrderedLineKind::NULL_FIELD
-                                : OrderedLineKind::FIELD;
+            record.m_kind =
+                m_options.m_nullToken && std::string_view(record.m_bytes).substr(record.m_value) ==
+                                             *m_options.m_nullToken
+                    ? OrderedLineKind::NULL_FIELD
+                    : OrderedLineKind::FIELD;
         } else if (m_options.m_bAllowOpaque)
             record.m_kind = OrderedLineKind::OPAQUE;
         else
@@ -255,7 +256,8 @@ public:
     }
     /// Validate policy and limits before writing; output I/O failure itself
     /// cannot be rolled back. Unedited documents replay exact lexical bytes.
-    void write(std::ostream& out, const COrderedLineDocument& document, const CContext& c = {}) const {
+    void write(std::ostream& out, const COrderedLineDocument& document,
+               const CContext& c = {}) const {
         validateDocument(document, c);
         if (!out)
             throw CError("unwritable ordered line stream");

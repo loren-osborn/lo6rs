@@ -16,6 +16,7 @@ Eligibility of value-only native storage for reflected record bindings.
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, std::char_traits< char >, A > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1basic__string_3_01char_0024e360e27ed0c848155f41f0840c69ed.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< CByteBuffer >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01_c_byte_buffer_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::vector< T, A > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::optional< T > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1optional_3_01_t_01_4_01_4.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

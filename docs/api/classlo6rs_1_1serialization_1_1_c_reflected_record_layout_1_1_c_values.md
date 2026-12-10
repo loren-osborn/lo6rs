@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:45`](../../include/lo6rs/serialization/record_layout.hpp#L45)
+Source: [`include/lo6rs/serialization/record_layout.hpp:93`](../../include/lo6rs/serialization/record_layout.hpp#L93)
 
 Borrowed read-only view of the complete source or privately decoded record.
 Valid only during a derivation or validation callback; do not retain it.
@@ -22,4 +22,4 @@ template <class T>
 const T & lo6rs::serialization::CReflectedRecordLayout::CValues::get(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:52`](../../include/lo6rs/serialization/record_layout.hpp#L52)
+Source: [`include/lo6rs/serialization/record_layout.hpp:102`](../../include/lo6rs/serialization/record_layout.hpp#L102)

@@ -430,7 +430,9 @@ void testMultipleLocalDependencies() {
     layout.valueFrom("payload", &CExtentRecord::m_payload, std::tuple{rows, width}, payload);
     auto prepared_ptr = layout.prepare();
     const CExtentRecord record{2, "abcdef"};
-    const std::string golden("\x02\x03\x00" "abcdef", 9);
+    const std::string golden("\x02\x03\x00"
+                             "abcdef",
+                             9);
     check(prepared_ptr->encode(record) == golden, "multiple dependencies physical bytes");
     check(prepared_ptr->decode(golden) == record, "multiple dependencies decode");
     for (std::size_t i = 0; i < golden.size(); ++i)
@@ -668,8 +670,8 @@ void testFramedRecordValues() {
         std::uint8_t m_tail{};
         bool operator==(const CWrapped&) const = default;
     };
-    const auto word = record_integer<std::uint16_t>(
-        fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    const auto word =
+        record_integer<std::uint16_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     const auto samples = record_array<2>(word);
     const auto tail = record_integer<std::uint8_t>(little_endian_integer());
     const auto frame_ptr = base64_field(quoted_field());

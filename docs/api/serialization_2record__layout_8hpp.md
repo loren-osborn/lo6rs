@@ -12,10 +12,18 @@ Bind ordered structural values to authoritative reflected properties.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::detail::CRecordInitial`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial.md)
+- Class: [`lo6rs::serialization::detail::CRecordInitial< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::serialization::CReflectedRecordLayout`](classlo6rs_1_1serialization_1_1_c_reflected_record_layout.md)
 - Class: [`lo6rs::serialization::CReflectedRecordLayout::CRecord`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_record.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout::CFieldSelection`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::CField`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1_1_c_field.md)
 - Class: [`lo6rs::serialization::CReflectedRecordLayout::CValues`](classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_values.md)
 - Class: [`lo6rs::serialization::CReflectedRecordLayout::CAccess`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_access.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout::CArrayAccess`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_array_access.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout::CArrayBinding`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_array_binding.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding`](structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_binding.md)
+- Class: [`lo6rs::serialization::CReflectedRecordLayout::CSupplementaryScope`](classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_scope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

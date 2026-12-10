@@ -64,8 +64,7 @@ class CSupplementaryInventory {
     }
     void insert(SupplementaryPath path, std::string cls, CDynamicPropertyBag bag,
                 const CContext& c) {
-        if (bag.empty() || m_entries.size() >= c.m_maxCollection ||
-            path.size() >= c.m_maxDepth ||
+        if (bag.empty() || m_entries.size() >= c.m_maxCollection || path.size() >= c.m_maxDepth ||
             path.size() > c.m_maxCollection - m_totalSteps ||
             bag.entries().size() > c.m_maxCollection - m_totalValues)
             throw CError("supplementary metadata inventory limit or empty entry");
@@ -176,9 +175,11 @@ public:
                 try {
                     bag.add(key, tag, type_ptr->m_pType->readDefault(source, format<F>(), c));
                 } catch (const std::out_of_range& error) {
-                    throw CError("invalid supplementary metadata value: " + std::string(error.what()));
+                    throw CError("invalid supplementary metadata value: " +
+                                 std::string(error.what()));
                 } catch (const std::invalid_argument& error) {
-                    throw CError("invalid supplementary metadata value: " + std::string(error.what()));
+                    throw CError("invalid supplementary metadata value: " +
+                                 std::string(error.what()));
                 }
             }
             result.insert(std::move(path), std::move(cls), std::move(bag), c);

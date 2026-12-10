@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:45`](../../include/lo6rs/serialization/record_binding.hpp#L45)
+Source: [`include/lo6rs/serialization/record_binding.hpp:46`](../../include/lo6rs/serialization/record_binding.hpp#L46)
 
 ```cpp
 template <class T, class A>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::detail::CRecordBinding< std::vector< T, A > >
 using lo6rs::serialization::detail::CRecordBinding< std::vector< T, A > >::Storage = std::vector<T, A>
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:46`](../../include/lo6rs/serialization/record_binding.hpp#L46)
+Source: [`include/lo6rs/serialization/record_binding.hpp:47`](../../include/lo6rs/serialization/record_binding.hpp#L47)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4_1a89b341e4630e6f3f843a5ffb12654583"></a>
 
@@ -36,7 +36,7 @@ CRecordBinding<T>::SUPPORTED && !std::same_as<T, bool> && std::default_initializ
 (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:47`](../../include/lo6rs/serialization/record_binding.hpp#L47)
+Source: [`include/lo6rs/serialization/record_binding.hpp:48`](../../include/lo6rs/serialization/record_binding.hpp#L48)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4_1a4144391a7962e04331f674364dcbdfe5"></a>
 
@@ -46,4 +46,4 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:47`](../../include/lo6r
 static bool lo6rs::serialization::detail::CRecordBinding< std::vector< T, A > >::matches(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:50`](../../include/lo6rs/serialization/record_binding.hpp#L50)
+Source: [`include/lo6rs/serialization/record_binding.hpp:51`](../../include/lo6rs/serialization/record_binding.hpp#L51)

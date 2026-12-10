@@ -120,7 +120,7 @@ Pair with a class terminator in exactly one implementation translation unit.
 ```cpp
 #define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN) namespace {                                                                                    \
 [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_registrar_,                         \
-                                                     __LINE__) = &CLASS::staticClassInfo();    \
+                                                     __COUNTER__) = &CLASS::staticClassInfo(); \
 }                                                                                              \
 const ::lo6rs::CClassInfo& CLASS::staticClassInfo() {                                          \
     static const auto info_ptr = [] { \
@@ -590,7 +590,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:210`](../../include/lo6rs/reflecti
 ```cpp
 #define LO6RS_LINK_CLASS(CLASS) namespace {                                                                                    \
 [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,                            \
-                                                     __LINE__) = &CLASS::staticClassInfo();    \
+                                                     __COUNTER__) = &CLASS::staticClassInfo(); \
 }
 ```
 
@@ -613,7 +613,7 @@ Place once at namespace scope.
     return std::make_unique<PLACEHOLDER>();                                                    \
 }                                                                                              \
 namespace {                                                                                    \
-[[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __LINE__) = [] {        \
+[[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __COUNTER__) = [] {     \
     ::lo6rs::detail::unknown_factories().emplace_back(&BASE::staticClassInfo,                  \
                                                       &BASE::lo6rsMakeCustomUnknown);          \
     return true;                                                                               \

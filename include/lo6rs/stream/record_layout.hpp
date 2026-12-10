@@ -369,8 +369,9 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&...>,
                                    CStreamRecordValue<Value<Access>>>);
-        if (!std::apply([&](const auto&... key) { return (hasLocal(key.m_identity_ptr.get()) && ...); },
-                        keys))
+        if (!std::apply(
+                [&](const auto&... key) { return (hasLocal(key.m_identity_ptr.get()) && ...); },
+                keys))
             throw CError("record local dependency must be declared first");
         auto select = [keys = std::move(keys), factory = std::move(factory)](const auto& locals) {
             return std::apply(

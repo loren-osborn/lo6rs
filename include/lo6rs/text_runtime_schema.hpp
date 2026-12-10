@@ -438,10 +438,10 @@ public:
      * context, then return RECHECK to verify it; ACCEPT waives only the layout
      * comparison for an unshimmed class, and REJECT fails the read. A selected
      * shim (including an inherited shim) requires matching supplied evidence.
-     * Do not change other classes or retain borrowed evidence. The handler cannot change physical framing,
-     * class authorization, native bindings or the host's compatibility ceiling.
-     * Context changes commit only with the complete document; external callback
-     * effects are the application's responsibility.
+     * Do not change other classes or retain borrowed evidence. The handler cannot change physical
+     * framing, class authorization, native bindings or the host's compatibility ceiling. Context
+     * changes commit only with the complete document; external callback effects are the
+     * application's responsibility.
      */
     CTextRuntimeSchemaEnvelope
     withClassLayoutMismatchHandler(TextClassLayoutMismatchHandler handler) const {

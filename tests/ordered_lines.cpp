@@ -93,10 +93,10 @@ void exercise() {
             continue;
         rejects([&] { read(grammar, bytes.substr(0, size)); });
     }
-    for (const auto& invalid : {"BEGIN\r\n", "END\r\n", "::value\r\n", "X::a\n",
-                                "X::a\rX\r\n", "X::a\r\nBEGIN\r\nX::b\r\nEND\r\n",
-                                "X::NULL\r\nBEGIN\r\nEND\r\n", "X::a\r\n\r\nBEGIN\r\nEND\r\n",
-                                "X::a\r\nBEGIN\r\n  BEGIN\r\nEND\r\n"})
+    for (const auto& invalid :
+         {"BEGIN\r\n", "END\r\n", "::value\r\n", "X::a\n", "X::a\rX\r\n",
+          "X::a\r\nBEGIN\r\nX::b\r\nEND\r\n", "X::NULL\r\nBEGIN\r\nEND\r\n",
+          "X::a\r\n\r\nBEGIN\r\nEND\r\n", "X::a\r\nBEGIN\r\n  BEGIN\r\nEND\r\n"})
         rejects([&] { read(grammar, invalid); });
     std::istringstream short_input("X::a\r\n");
     rejects([&] { grammar.read(short_input, 20); });
@@ -108,7 +108,7 @@ void exercise() {
     check(encode(grammar, read(grammar, bytes, limits), limits) == bytes);
     rejects([&] { grammar.withValue(document, 2, "extra", limits); });
     for (const auto field : {&CContext::m_maxGraphBytes, &CContext::m_maxCollection,
-                            &CContext::m_maxDepth, &CContext::m_maxString}) {
+                             &CContext::m_maxDepth, &CContext::m_maxString}) {
         auto small = limits;
         small.*field = 1;
         rejects([&] { read(grammar, bytes, small); });

@@ -57,9 +57,8 @@ template <class T, class A> struct CRecordBinding<std::vector<T, A>> {
 };
 template <class T, std::size_t N> struct CRecordBinding<std::array<T, N>> {
     using Storage = std::array<T, N>;
-    static constexpr bool SUPPORTED = CRecordBinding<T>::SUPPORTED &&
-                                      std::default_initializable<T> &&
-                                      std::copy_constructible<T>;
+    static constexpr bool SUPPORTED =
+        CRecordBinding<T>::SUPPORTED && std::default_initializable<T> && std::copy_constructible<T>;
     static bool matches(const CType& type) {
         const auto* element_ptr = type.elementType();
         return SUPPORTED && type.nativeType() == typeid(Storage) &&

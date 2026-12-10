@@ -29,12 +29,17 @@ Source: [`include/lo6rs/detail/bounded_stream.hpp:9`](../../include/lo6rs/detail
 - Class: [`lo6rs::serialization::detail::CObjectWriteTraversal`](classlo6rs_1_1serialization_1_1detail_1_1_c_object_write_traversal.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< CByteBuffer >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01_c_byte_buffer_01_4.md)
+- Class: [`lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, std::char_traits< char >, A > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1basic__string_3_01char_0024e360e27ed0c848155f41f0840c69ed.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::optional< T > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1optional_3_01_t_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::vector< T, A > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
+- Class: [`lo6rs::serialization::detail::CRecordInitial`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial.md)
+- Class: [`lo6rs::serialization::detail::CRecordInitial< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRegisteredBinaryInlineBodies`](classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies.md)
 - Class: [`lo6rs::serialization::detail::CRegisteredTextClassBodies`](classlo6rs_1_1serialization_1_1detail_1_1_c_registered_text_class_bodies.md)
 - Class: [`lo6rs::serialization::detail::CSequenceReader`](classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader.md)
+- Class: [`lo6rs::serialization::detail::CSupplementaryInventory`](classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory.md)
+- Class: [`lo6rs::serialization::detail::CSupplementaryStep`](structlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_step.md)
 - Class: [`lo6rs::serialization::detail::CTextClassLayouts`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts.md)
 - Class: [`lo6rs::serialization::detail::CTextRuntimeDeclarations`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_runtime_declarations.md)
 - Class: [`lo6rs::serialization::detail::CTextTokenBoundary`](classlo6rs_1_1serialization_1_1detail_1_1_c_text_token_boundary.md)
@@ -177,7 +182,7 @@ using lo6rs::serialization::detail::ParameterFactory = std::unique_ptr<CObject> 
                                                      const CContext&)
 ```
 
-Source: [`include/lo6rs/detail/object_construction.hpp:11`](../../include/lo6rs/detail/object_construction.hpp#L11)
+Source: [`include/lo6rs/detail/object_construction.hpp:12`](../../include/lo6rs/detail/object_construction.hpp#L12)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1abdb9d14ed010243d28dad597a31180d4"></a>
 
@@ -198,6 +203,16 @@ using lo6rs::serialization::detail::ReferenceConstraint = std::function<void(std
 ```
 
 Source: [`include/lo6rs/graph/recovery.hpp:17`](../../include/lo6rs/graph/recovery.hpp#L17)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1abb42c9c48e9d7d506409d5313533f599"></a>
+
+### SupplementaryPath
+
+```cpp
+using lo6rs::serialization::detail::SupplementaryPath = memory::Vector<CSupplementaryStep>
+```
+
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:25`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L25)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a4761661a5186b5f160e67cf820faf8f8"></a>
 
@@ -354,17 +369,17 @@ Source: [`include/lo6rs/detail/merge_text_graph.hpp:63`](../../include/lo6rs/det
 std::unique_ptr< CObject > lo6rs::serialization::detail::construct_document_object(std::istream &in, const CClassInfo &cls, ParameterFactory factory_ptr, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/object_construction.hpp:13`](../../include/lo6rs/detail/object_construction.hpp#L13)
+Source: [`include/lo6rs/detail/object_construction.hpp:14`](../../include/lo6rs/detail/object_construction.hpp#L14)
 
-<a name="namespacelo6rs_1_1serialization_1_1detail_1a1b1e89967492bce19b7a0238f4250dba"></a>
+<a name="namespacelo6rs_1_1serialization_1_1detail_1af87679cad91dbb4f7df1c48131aab63f"></a>
 
 ### construct\_unknown\_object
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::detail::construct_unknown_object(std::string_view name, const CClassInfo &base, const CFormat &f)
+std::shared_ptr< CObject > lo6rs::serialization::detail::construct_unknown_object(std::string_view name, const CClassInfo &base, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/object_construction.hpp:28`](../../include/lo6rs/detail/object_construction.hpp#L28)
+Source: [`include/lo6rs/detail/object_construction.hpp:29`](../../include/lo6rs/detail/object_construction.hpp#L29)
 
 Create a compatible placeholder and attach the original serialized class evidence.
 
@@ -488,7 +503,9 @@ An explicit hint is authoritative: an incompatible constraint is an error, not a
 bool lo6rs::serialization::detail::allow_unknown_class(std::string_view name, const CClassInfo &base, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/unknown_class_policy.hpp:21`](../../include/lo6rs/detail/unknown_class_policy.hpp#L21)
+Source: [`include/lo6rs/detail/unknown_class_policy.hpp:23`](../../include/lo6rs/detail/unknown_class_policy.hpp#L23)
+
+A selected profile is an authoritative class description, not a base for unresolved classes.
 
 A known-class allowlist must explicitly authorize unknown classes as well.
 
@@ -1247,7 +1264,7 @@ Source: [`include/lo6rs/graph/inline_write.hpp:13`](../../include/lo6rs/graph/in
 void lo6rs::serialization::detail::write_inline_graph(std::ostream &s, const CObject &root, const CFormat &f, CContext c, const CObjectGraph *original_ptr)
 ```
 
-Source: [`include/lo6rs/graph/inline_write.hpp:32`](../../include/lo6rs/graph/inline_write.hpp#L32)
+Source: [`include/lo6rs/graph/inline_write.hpp:33`](../../include/lo6rs/graph/inline_write.hpp#L33)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a9d29bc509b04846a3f7af8dcd67e8fba"></a>
 
@@ -1734,7 +1751,7 @@ Source: [`include/lo6rs/serialization/read_options.hpp:19`](../../include/lo6rs/
 bool lo6rs::serialization::detail::record_unowned_type(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:15`](../../include/lo6rs/serialization/record_binding.hpp#L15)
+Source: [`include/lo6rs/serialization/record_binding.hpp:16`](../../include/lo6rs/serialization/record_binding.hpp#L16)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa352cbb0910526ebda8f11477c4ca9e1"></a>
 
@@ -1744,7 +1761,7 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:15`](../../include/lo6r
 std::shared_ptr< const CClassInfo > lo6rs::serialization::detail::retain_serialization_class(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:19`](../../include/lo6rs/serialization/record_layout.hpp#L19)
+Source: [`include/lo6rs/serialization/record_layout.hpp:20`](../../include/lo6rs/serialization/record_layout.hpp#L20)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1abe064c59d79260c4664a9bc9afa20fc0"></a>
 

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/record_values.hpp:39`](../../include/lo6rs/stream/record_values.hpp#L39)
+Source: [`include/lo6rs/stream/record_values.hpp:41`](../../include/lo6rs/stream/record_values.hpp#L41)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:39`](../../include/lo6rs/stream
 std::ostream& lo6rs::serialization::stream_detail::CRecordOutput::m_stream
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:40`](../../include/lo6rs/stream/record_values.hpp#L40)
+Source: [`include/lo6rs/stream/record_values.hpp:42`](../../include/lo6rs/stream/record_values.hpp#L42)
 
 <a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_output_1a2bf01be13951f8868cd6a030dcebd9cf"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:40`](../../include/lo6rs/stream
 const std::size_t& lo6rs::serialization::stream_detail::CRecordOutput::m_remaining
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:41`](../../include/lo6rs/stream/record_values.hpp#L41)
+Source: [`include/lo6rs/stream/record_values.hpp:43`](../../include/lo6rs/stream/record_values.hpp#L43)
 
 <a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_output_1addd018924b59ac363dc09a2a824bebba"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/stream/record_values.hpp:41`](../../include/lo6rs/stream
 std::size_t lo6rs::serialization::stream_detail::CRecordOutput::remaining() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:42`](../../include/lo6rs/stream/record_values.hpp#L42)
+Source: [`include/lo6rs/stream/record_values.hpp:44`](../../include/lo6rs/stream/record_values.hpp#L44)

@@ -501,10 +501,11 @@ void multipleLocalBindings() {
                   });
     builder.valueFrom("m_data", std::tuple{count, width}, codec)
         .value("m_name", record_string(length_prefixed_string(varuint_index())))
-        .value("m_items", record_sequence<CCompound::Items>(
-                              counted_collection(varuint_index()),
-                              record_optional(record_integer<std::uint16_t>(integer_ptr),
-                                              record_boolean(integer_boolean(integer_ptr, 1, 0, 1)))));
+        .value("m_items",
+               record_sequence<CCompound::Items>(
+                   counted_collection(varuint_index()),
+                   record_optional(record_integer<std::uint16_t>(integer_ptr),
+                                   record_boolean(integer_boolean(integer_ptr, 1, 0, 1)))));
     CCompound source, target;
     source.m_data.m_bytes = {1, 2, 3, 4};
     source.m_name = "X";

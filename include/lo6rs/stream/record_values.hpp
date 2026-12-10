@@ -120,43 +120,44 @@ public:
 /// one payload. No automatic stable Binary description is inferred.
 template <class T>
 CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
-                                     std::shared_ptr<const CStreamFieldCodec> frame_ptr,
-                                     std::size_t maximum_decoded_bytes) {
+                                    std::shared_ptr<const CStreamFieldCodec> frame_ptr,
+                                    std::size_t maximum_decoded_bytes) {
     stream_detail::require_payload_frame(frame_ptr);
     require_stream_representation(frame_ptr->representation(), StreamDocumentKind::BINARY);
-    return {[inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c) {
-                auto child = c.nested();
-                child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, maximum_decoded_bytes);
-                auto framed = c;
-                framed.m_maxGraphBytes = std::min(
-                    {c.m_maxGraphBytes, in.remaining(),
-                     frame_ptr->payloadByteBudget(child.m_maxGraphBytes)});
-                stream_detail::read_framed_value(*frame_ptr, in.m_stream, framed,
-                    [&](std::istream& payload) {
-                        detail::CLimitedInput bound(payload.rdbuf(), child.m_maxGraphBytes);
-                        std::istream decoded(&bound);
-                        stream_detail::CRecordInput operation{decoded, bound};
-                        inner.read(operation, value, child);
-                        if (payload.rdbuf()->sgetc() != EOF)
-                            throw CError("unconsumed or oversized decoded record payload");
-                    });
-            },
-            [inner, frame_ptr, maximum_decoded_bytes](auto& out, const T& value, const CContext& c) {
-                auto child = c.nested();
-                child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, maximum_decoded_bytes);
-                auto framed = c;
-                framed.m_maxGraphBytes = std::min(
-                    {c.m_maxGraphBytes, out.remaining(),
-                     frame_ptr->payloadByteBudget(child.m_maxGraphBytes)});
-                stream_detail::write_framed_value(*frame_ptr, out.m_stream, framed,
-                    [&](std::ostream& payload) {
-                        auto remaining = child.m_maxGraphBytes;
-                        detail::CLimitedOutput bound(payload.rdbuf(), remaining);
-                        std::ostream decoded(&bound);
-                        stream_detail::CRecordOutput operation{decoded, remaining};
-                        inner.write(operation, value, child);
-                    });
-            }};
+    return {
+        [inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c) {
+            auto child = c.nested();
+            child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, maximum_decoded_bytes);
+            auto framed = c;
+            framed.m_maxGraphBytes =
+                std::min({c.m_maxGraphBytes, in.remaining(),
+                          frame_ptr->payloadByteBudget(child.m_maxGraphBytes)});
+            stream_detail::read_framed_value(
+                *frame_ptr, in.m_stream, framed, [&](std::istream& payload) {
+                    detail::CLimitedInput bound(payload.rdbuf(), child.m_maxGraphBytes);
+                    std::istream decoded(&bound);
+                    stream_detail::CRecordInput operation{decoded, bound};
+                    inner.read(operation, value, child);
+                    if (payload.rdbuf()->sgetc() != EOF)
+                        throw CError("unconsumed or oversized decoded record payload");
+                });
+        },
+        [inner, frame_ptr, maximum_decoded_bytes](auto& out, const T& value, const CContext& c) {
+            auto child = c.nested();
+            child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, maximum_decoded_bytes);
+            auto framed = c;
+            framed.m_maxGraphBytes =
+                std::min({c.m_maxGraphBytes, out.remaining(),
+                          frame_ptr->payloadByteBudget(child.m_maxGraphBytes)});
+            stream_detail::write_framed_value(
+                *frame_ptr, out.m_stream, framed, [&](std::ostream& payload) {
+                    auto remaining = child.m_maxGraphBytes;
+                    detail::CLimitedOutput bound(payload.rdbuf(), remaining);
+                    std::ostream decoded(&bound);
+                    stream_detail::CRecordOutput operation{decoded, remaining};
+                    inner.write(operation, value, child);
+                });
+        }};
 }
 
 /// Bind an integral semantic value to a consecutive physical integer codec.
@@ -313,8 +314,8 @@ template <std::size_t N, class T>
 CStreamRecordValue<std::array<T, N>> record_array(CStreamRecordValue<T> element) {
     std::optional<CBinaryTypeLayout> description;
     if (element.binaryDescription())
-        description = CBinaryTypeLayout{"record-fixed-array", {std::to_string(N)},
-                                        {*element.binaryDescription()}};
+        description = CBinaryTypeLayout{
+            "record-fixed-array", {std::to_string(N)}, {*element.binaryDescription()}};
     return {[element](auto& in, std::array<T, N>& values, const CContext& c) {
                 if (N > c.m_maxCollection)
                     throw CError("record array exceeds collection limit");

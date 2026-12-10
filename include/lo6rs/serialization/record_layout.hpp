@@ -37,8 +37,7 @@ template <class T> struct CRecordInitial {
     }
 };
 template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
-    template <std::size_t... I>
-    static std::array<T, N> makeElements(std::index_sequence<I...>) {
+    template <std::size_t... I> static std::array<T, N> makeElements(std::index_sequence<I...>) {
         return {{(static_cast<void>(I), CRecordInitial<T>::make())...}};
     }
     static std::array<T, N> make() {
@@ -83,8 +82,8 @@ class CReflectedRecordLayout {
         }
     };
     static const CProperty& resolveProperty(const CClassInfo& cls,
-                                             const CFieldSelection* selection_ptr,
-                                             std::string_view name) {
+                                            const CFieldSelection* selection_ptr,
+                                            std::string_view name) {
         return selection_ptr ? selection_ptr->property(name) : cls.property(name);
     }
 
@@ -96,8 +95,7 @@ public:
         const CRecord& m_record;
         const CFieldSelection* m_pSelection;
         friend class CReflectedRecordLayout;
-        CValues(const CClassInfo& cls, const CRecord& record,
-                const CFieldSelection* selection_ptr)
+        CValues(const CClassInfo& cls, const CRecord& record, const CFieldSelection* selection_ptr)
             : m_class(cls), m_record(record), m_pSelection(selection_ptr) {}
 
     public:
@@ -117,7 +115,8 @@ private:
         T& operator()(CRecord& record) const {
             auto entry = record.m_values.find(m_pProperty);
             if (entry == record.m_values.end())
-                entry = record.m_values.emplace(m_pProperty, detail::CRecordInitial<T>::make()).first;
+                entry =
+                    record.m_values.emplace(m_pProperty, detail::CRecordInitial<T>::make()).first;
             return memory::any_cast<T&>(entry->second);
         }
         const T& operator()(const CRecord& record) const {
@@ -207,27 +206,26 @@ private:
     supplementaryBinding(const CProperty* property_ptr,
                          std::shared_ptr<const CReflectedRecordLayout> child_ptr) {
         const std::string name(property_ptr->name().m_programmatic);
-        return {
-            [property_ptr, child_ptr, name](const CObject& object, CPath& path,
-                                            CInventory& inventory, const CContext& c) {
-                visitSupplementaryValues(property_ptr->get<T>(object),
-                                         [&](const CObject& value, auto index) {
-                    path.push_back({name, index});
-                    child_ptr->collectSupplementary(value, path, inventory, c);
-                    path.pop_back();
-                });
-            },
-            [property_ptr, child_ptr, name](CRecord* record_ptr, CObject* object_ptr,
-                                            CPath& path, CInventory& inventory) {
-                auto& values = record_ptr
-                                   ? memory::any_cast<T&>(record_ptr->m_values.at(property_ptr))
-                                   : *static_cast<T*>(property_ptr->address(*object_ptr));
-                visitSupplementaryValues(values, [&](CObject& value, auto index) {
-                    path.push_back({name, index});
-                    child_ptr->applySupplementary(value, path, inventory);
-                    path.pop_back();
-                });
-            }};
+        return {[property_ptr, child_ptr, name](const CObject& object, CPath& path,
+                                                CInventory& inventory, const CContext& c) {
+                    visitSupplementaryValues(
+                        property_ptr->get<T>(object), [&](const CObject& value, auto index) {
+                            path.push_back({name, index});
+                            child_ptr->collectSupplementary(value, path, inventory, c);
+                            path.pop_back();
+                        });
+                },
+                [property_ptr, child_ptr, name](CRecord* record_ptr, CObject* object_ptr,
+                                                CPath& path, CInventory& inventory) {
+                    auto& values = record_ptr
+                                       ? memory::any_cast<T&>(record_ptr->m_values.at(property_ptr))
+                                       : *static_cast<T*>(property_ptr->address(*object_ptr));
+                    visitSupplementaryValues(values, [&](CObject& value, auto index) {
+                        path.push_back({name, index});
+                        child_ptr->applySupplementary(value, path, inventory);
+                        path.pop_back();
+                    });
+                }};
     }
     void collectSupplementary(const CObject& object, CPath& path, CInventory& inventory,
                               const CContext& c) const {
@@ -259,7 +257,8 @@ private:
     }
     void requireNativePlan() const {
         if (m_pSelection)
-            throw CError("contextual structural records currently support direct value fields only");
+            throw CError(
+                "contextual structural records currently support direct value fields only");
     }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
@@ -290,10 +289,9 @@ private:
         if (index >= N || property.readOnly() ||
             !detail::CRecordBinding<std::array<T, N>>::matches(property.type()))
             throw CError("unsupported reflected record array element binding");
-        auto group = std::find_if(m_arrayBindings.begin(), m_arrayBindings.end(),
-                                  [&](const auto& binding) {
-                                      return binding.m_pProperty == &property;
-                                  });
+        auto group =
+            std::find_if(m_arrayBindings.begin(), m_arrayBindings.end(),
+                         [&](const auto& binding) { return binding.m_pProperty == &property; });
         auto access = CArrayAccess<T, N>{{&property}, index};
         if (group != m_arrayBindings.end()) {
             if (group->m_bound.at(index))
@@ -461,10 +459,12 @@ private:
         // native fields are neither assigned nor copied for these operations.
         if (m_pSelection) {
             for (auto property_ptr : m_properties)
-                snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+                snapshots.push_back(
+                    ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
         } else {
             for (auto property_ptr : m_pClass->properties())
-                snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+                snapshots.push_back(
+                    ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
         }
         auto previous_dynamic_ptr = object.copyDynamicData();
         try {
@@ -857,7 +857,8 @@ public:
     }
     /// Prepare both extents without mutating the source. The explicitly chosen
     /// carrier grammar is independent of the primary record's field codecs.
-    template <class F> requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
+    template <class F>
+        requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
     CSupplementedRecord encodeSupplemented(const CObject& object, const CContext& c = {}) const {
         requireSupplementaryOptions(c);
         CSupplementaryScope scope(c);
@@ -873,7 +874,8 @@ public:
     }
     /// Reconstruct both bounded extents into private values before publishing.
     /// A complete empty inventory replaces rather than retains prior metadata.
-    template <class F> requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
+    template <class F>
+        requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
     void readSupplemented(std::istream& in, std::size_t size, std::istream& supplementary,
                           std::size_t supplementary_size, CObject& object,
                           const CContext& c = {}) const {

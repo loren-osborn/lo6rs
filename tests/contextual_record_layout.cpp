@@ -44,8 +44,7 @@ struct CManaged : CObject {
     LO6RS_DECLARE_CLASS(CManaged, CObject);
 };
 LO6RS_BEGIN_CLASS(CManaged, "Managed")
-builder_ptr->addManagedProperty(CName{"m_value", "Value"}, &Lo6rsSelf::m_value,
-                                integer_type<int>(),
+builder_ptr->addManagedProperty(CName{"m_value", "Value"}, &Lo6rsSelf::m_value, integer_type<int>(),
                                 [](auto& object, const int& value) { object.m_value = value; });
 LO6RS_PROFILE("managed", "Managed", {{"m_value", "Value"}});
 LO6RS_END_CLASS()
@@ -116,7 +115,9 @@ void exercise(bool asset) {
     facade.readObject(valid, bytes.size(), target, first);
     // A native plan is never an alternative under a selected shim.
     CReflectedRecordLayout native(cls);
-    native.value("m_x", small()).value("m_hidden", small()).value("m_y", small())
+    native.value("m_x", small())
+        .value("m_hidden", small())
+        .value("m_y", small())
         .value("m_z", small());
     rejects([&] { native.encodeObject(source, first); });
     if (asset) {

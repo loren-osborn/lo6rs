@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/record_layout.hpp:32`](../../include/lo6rs/stream/record_layout.hpp#L32)
+Source: [`include/lo6rs/stream/record_layout.hpp:33`](../../include/lo6rs/stream/record_layout.hpp#L33)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:32`](../../include/lo6rs/stream
 char lo6rs::serialization::CStreamRecordLayout< Record >::CTextDelimiters::m_open
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:33`](../../include/lo6rs/stream/record_layout.hpp#L33)
+Source: [`include/lo6rs/stream/record_layout.hpp:34`](../../include/lo6rs/stream/record_layout.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_text_delimiters_1ab7500ba188c1d8287fee22543c7feb06"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:33`](../../include/lo6rs/stream
 char lo6rs::serialization::CStreamRecordLayout< Record >::CTextDelimiters::m_close
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:33`](../../include/lo6rs/stream/record_layout.hpp#L33)
+Source: [`include/lo6rs/stream/record_layout.hpp:34`](../../include/lo6rs/stream/record_layout.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_text_delimiters_1a7c6921203e4d4a959077a8e25f6ffb8c"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/stream/record_layout.hpp:33`](../../include/lo6rs/stream
 char lo6rs::serialization::CStreamRecordLayout< Record >::CTextDelimiters::m_separator
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:33`](../../include/lo6rs/stream/record_layout.hpp#L33)
+Source: [`include/lo6rs/stream/record_layout.hpp:34`](../../include/lo6rs/stream/record_layout.hpp#L34)

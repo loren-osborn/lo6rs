@@ -91,6 +91,10 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CObjectReadEdge`](structlo6rs_1_1serialization_1_1_c_object_read_edge.md)
 - Class: [`lo6rs::serialization::CObjectWriteEdge`](structlo6rs_1_1serialization_1_1_c_object_write_edge.md)
 - Class: [`lo6rs::serialization::COpaqueStreamProvenance`](structlo6rs_1_1serialization_1_1_c_opaque_stream_provenance.md)
+- Class: [`lo6rs::serialization::COrderedLineDocument`](classlo6rs_1_1serialization_1_1_c_ordered_line_document.md)
+- Class: [`lo6rs::serialization::COrderedLineGrammar`](classlo6rs_1_1serialization_1_1_c_ordered_line_grammar.md)
+- Class: [`lo6rs::serialization::COrderedLineOptions`](structlo6rs_1_1serialization_1_1_c_ordered_line_options.md)
+- Class: [`lo6rs::serialization::COrderedLineRecord`](classlo6rs_1_1serialization_1_1_c_ordered_line_record.md)
 - Class: [`lo6rs::serialization::CParameterizedPhysicalProfile`](structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile.md)
 - Class: [`lo6rs::serialization::CPhysicalBase128IndexDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition.md)
 - Class: [`lo6rs::serialization::CPhysicalBase128IntegerDefinition`](structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition.md)
@@ -164,6 +168,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CStreamValueAccess`](classlo6rs_1_1serialization_1_1_c_stream_value_access.md)
 - Class: [`lo6rs::serialization::CStreamValueConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_value_configuration.md)
 - Class: [`lo6rs::serialization::CStreamValueSession`](classlo6rs_1_1serialization_1_1_c_stream_value_session.md)
+- Class: [`lo6rs::serialization::CSupplementedRecord`](structlo6rs_1_1serialization_1_1_c_supplemented_record.md)
 - Class: [`lo6rs::serialization::CText`](structlo6rs_1_1serialization_1_1_c_text.md)
 - Class: [`lo6rs::serialization::CTextClassBodyDispatch`](classlo6rs_1_1serialization_1_1_c_text_class_body_dispatch.md)
 - Class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
@@ -1230,6 +1235,46 @@ Octet significance order, independent of the host's byte order.
 **`BIG_ENDIAN_ORDER`**
 
 
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980a"></a>
+
+### OrderedLineKind
+
+```cpp
+enum class OrderedLineKind { FIELD, NULL_FIELD, OPEN, CLOSE, BLANK, OPAQUE }
+```
+
+Source: [`include/lo6rs/stream/ordered_lines.hpp:30`](../../include/lo6rs/stream/ordered_lines.hpp#L30)
+
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aa552a541802e89c9f535247f725bd1c0d"></a>
+
+**`FIELD`**
+
+
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aa9e6f4b878d196b800407c131ab1dc37f"></a>
+
+**`NULL_FIELD`**
+
+
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aaa38bd5138bf35514df41a1795ebbf5c3"></a>
+
+**`OPEN`**
+
+
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aa7286293c9125ac7d7bace94c190bc16d"></a>
+
+**`CLOSE`**
+
+
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aa56f031dd03707d695f76c63ddbf40bd7"></a>
+
+**`BLANK`**
+
+
+<a name="namespacelo6rs_1_1serialization_1aacbf0a95b7c5973c965eb30e91db980aaf05b252996befbe2cb461cc80c9ccbed"></a>
+
+**`OPAQUE`**
+
+
 <a name="namespacelo6rs_1_1serialization_1a0ad756b1e5a7d8ed957507efdef2a139"></a>
 
 ### StreamDirection
@@ -2086,7 +2131,7 @@ Source: [`include/lo6rs/graph/write.hpp:10`](../../include/lo6rs/graph/write.hpp
 void lo6rs::serialization::write_graph(std::ostream &s, const CObject &root, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/write.hpp:142`](../../include/lo6rs/graph/write.hpp#L142)
+Source: [`include/lo6rs/graph/write.hpp:143`](../../include/lo6rs/graph/write.hpp#L143)
 
 Serialize reachable objects and assign document-local identities.
 
@@ -2098,7 +2143,7 @@ Serialize reachable objects and assign document-local identities.
 void lo6rs::serialization::write_graph(std::ostream &s, const CObjectGraph &graph, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/graph/write.hpp:149`](../../include/lo6rs/graph/write.hpp#L149)
+Source: [`include/lo6rs/graph/write.hpp:150`](../../include/lo6rs/graph/write.hpp#L150)
 
 <a name="namespacelo6rs_1_1serialization_1a18f69497e1c0f6e520f6997c81170db8"></a>
 
@@ -2330,7 +2375,7 @@ The actual canonical class identifier is mandatory. The selected layout must be 
 std::unique_ptr< CObject > lo6rs::serialization::read_text_definition(std::istream &in, std::size_t size, const CSerializationRegistry &registry, unsigned int mode, const CClassInfo &expected=CObject::staticClassInfo(), const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/text_object.hpp:91`](../../include/lo6rs/serialization/text_object.hpp#L91)
+Source: [`include/lo6rs/serialization/text_object.hpp:92`](../../include/lo6rs/serialization/text_object.hpp#L92)
 
 Resolve the required name and declared base before construction.
 
@@ -2792,6 +2837,21 @@ Source: [`include/lo6rs/stream/record_blob.hpp:38`](../../include/lo6rs/stream/r
 
 Bulk bytes preceded by an independently selected count codec.
 
+<a name="namespacelo6rs_1_1serialization_1a69b5630f92d712bf66514ef53a24fafc"></a>
+
+### record\_framed
+
+```cpp
+template <class T>
+CStreamRecordValue< T > lo6rs::serialization::record_framed(CStreamRecordValue< T > inner, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum_decoded_bytes)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:122`](../../include/lo6rs/stream/record_values.hpp#L122)
+
+Compose an arbitrary typed value with an independently bounded payload frame, including consumer-owned transforming frames.
+
+The decoded payload has a separate explicit maximum; the outer record retains its byte budget. Frame callbacks must enforce their own staging limits and consume exactly one payload. No automatic stable Binary description is inferred.
+
 <a name="namespacelo6rs_1_1serialization_1a5c80b5a95596c0fcc60f8d727db6f54a"></a>
 
 ### record\_integer
@@ -2801,7 +2861,7 @@ template <std::integral T>
 CStreamRecordValue< T > lo6rs::serialization::record_integer(std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:116`](../../include/lo6rs/stream/record_values.hpp#L116)
+Source: [`include/lo6rs/stream/record_values.hpp:165`](../../include/lo6rs/stream/record_values.hpp#L165)
 
 Bind an integral semantic value to a consecutive physical integer codec.
 
@@ -2815,7 +2875,7 @@ CStreamRecordValue< T > lo6rs::serialization::record_scalar()
 requires std::is_arithmetic_v<T> && SerializableIn<T, F>
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:136`](../../include/lo6rs/stream/record_values.hpp#L136)
+Source: [`include/lo6rs/stream/record_values.hpp:185`](../../include/lo6rs/stream/record_values.hpp#L185)
 
 Use a native scalar codec within an explicitly selected grammar.
 
@@ -2829,7 +2889,7 @@ Text scalars require a separator supplied by the enclosing layout. Unlike [recor
 CStreamRecordValue< bool > lo6rs::serialization::record_boolean(std::shared_ptr< const CStreamBooleanCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:161`](../../include/lo6rs/stream/record_values.hpp#L161)
+Source: [`include/lo6rs/stream/record_values.hpp:210`](../../include/lo6rs/stream/record_values.hpp#L210)
 
 An independent Boolean representation (also usable as an optional-value marker).
 
@@ -2842,7 +2902,7 @@ template <class String = std::string>
 CStreamRecordValue< String > lo6rs::serialization::record_string(std::shared_ptr< const CStreamStringCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:172`](../../include/lo6rs/stream/record_values.hpp#L172)
+Source: [`include/lo6rs/stream/record_values.hpp:221`](../../include/lo6rs/stream/record_values.hpp#L221)
 
 A string representation independent of document pools and external sections.
 
@@ -2857,7 +2917,7 @@ template <class String = std::string>
 CStreamRecordValue< String > lo6rs::serialization::record_bytes(std::size_t size)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:194`](../../include/lo6rs/stream/record_values.hpp#L194)
+Source: [`include/lo6rs/stream/record_values.hpp:243`](../../include/lo6rs/stream/record_values.hpp#L243)
 
 Unprefixed bytes with a fixed physical extent; no independent length field.
 
@@ -2870,9 +2930,24 @@ template <class T>
 CStreamRecordValue< std::optional< T > > lo6rs::serialization::record_optional(CStreamRecordValue< T > element, CStreamRecordValue< bool > presence)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:204`](../../include/lo6rs/stream/record_values.hpp#L204)
+Source: [`include/lo6rs/stream/record_values.hpp:253`](../../include/lo6rs/stream/record_values.hpp#L253)
 
 Compose nullability independently of the element representation or its containing collection.
+
+<a name="namespacelo6rs_1_1serialization_1a877bdee70e8817fe215607c0b5bd149b"></a>
+
+### record\_array
+
+```cpp
+template <std::size_t N, class T>
+CStreamRecordValue< std::array< T, N > > lo6rs::serialization::record_array(CStreamRecordValue< T > element)
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:314`](../../include/lo6rs/stream/record_values.hpp#L314)
+
+Consecutive fixed array elements, with no count or additional framing.
+
+The exact cardinality is part of the type and of stable physical evidence.
 
 <a name="namespacelo6rs_1_1serialization_1a724a19148cd10f51150aa77a6810e557"></a>
 
@@ -2883,7 +2958,7 @@ template <class Container, class T>
 CStreamRecordValue< Container > lo6rs::serialization::record_sequence(std::size_t count, CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:264`](../../include/lo6rs/stream/record_values.hpp#L264)
+Source: [`include/lo6rs/stream/record_values.hpp:332`](../../include/lo6rs/stream/record_values.hpp#L332)
 
 A fixed-count sequence of any composed value, without an encoded count.
 
@@ -2896,7 +2971,7 @@ template <class Container, class T>
 CStreamRecordValue< Container > lo6rs::serialization::record_sequence(std::shared_ptr< const CStreamCollectionCodec > codec_ptr, CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:276`](../../include/lo6rs/stream/record_values.hpp#L276)
+Source: [`include/lo6rs/stream/record_values.hpp:344`](../../include/lo6rs/stream/record_values.hpp#L344)
 
 A sequence using an existing count or item-marker boundary codec.
 
@@ -3376,4 +3451,4 @@ Tree documents own their children through shared\_ptr or embedded values.
 void lo6rs::serialization::write_tree(std::ostream &s, const CObject &root, const CFormat &f, const CContext &options={})
 ```
 
-Source: [`include/lo6rs/tree/write.hpp:111`](../../include/lo6rs/tree/write.hpp#L111)
+Source: [`include/lo6rs/tree/write.hpp:112`](../../include/lo6rs/tree/write.hpp#L112)

@@ -175,8 +175,8 @@ void selected_layout_evidence() {
                 ++calls;
                 return TextClassLayoutMismatchAction::ACCEPT;
             });
-        const auto advisory = accepting.withClassLayoutMismatchPolicy(
-            TextClassLayoutMismatchPolicy::ALLOW_MISMATCH);
+        const auto advisory =
+            accepting.withClassLayoutMismatchPolicy(TextClassLayoutMismatchPolicy::ALLOW_MISMATCH);
         for (const auto& reader : {accepting, advisory}) {
             std::istringstream good(bytes);
             auto graph = reader.readGraph(good, codecs, {}, selected);

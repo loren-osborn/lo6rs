@@ -251,7 +251,7 @@ template <class Codec>
 void lo6rs::serialization::stream_detail::require_record_codec(const std::shared_ptr< const Codec > &codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:46`](../../include/lo6rs/stream/record_values.hpp#L46)
+Source: [`include/lo6rs/stream/record_values.hpp:48`](../../include/lo6rs/stream/record_values.hpp#L48)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a2622aaa155df0468893c5ae2f53a9aa4"></a>
 
@@ -262,7 +262,7 @@ template <std::integral T>
 CStreamIntegerShape lo6rs::serialization::stream_detail::record_integer_shape()
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:53`](../../include/lo6rs/stream/record_values.hpp#L53)
+Source: [`include/lo6rs/stream/record_values.hpp:55`](../../include/lo6rs/stream/record_values.hpp#L55)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a30adc500ff10cbb74ebc9fc66d7c2d57"></a>
 
@@ -272,7 +272,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:53`](../../include/lo6rs/stream
 std::size_t lo6rs::serialization::stream_detail::record_blob_limit(std::size_t remaining, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:59`](../../include/lo6rs/stream/record_values.hpp#L59)
+Source: [`include/lo6rs/stream/record_values.hpp:61`](../../include/lo6rs/stream/record_values.hpp#L61)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1aed525c312c62e962641fed5b3a1e6855"></a>
 
@@ -283,7 +283,7 @@ template <class String>
 void lo6rs::serialization::stream_detail::read_record_bytes(CRecordInput &in, String &value, std::size_t size, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:64`](../../include/lo6rs/stream/record_values.hpp#L64)
+Source: [`include/lo6rs/stream/record_values.hpp:66`](../../include/lo6rs/stream/record_values.hpp#L66)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a2e7cfdeb5cc007cb360459f7ba850063"></a>
 
@@ -294,7 +294,7 @@ template <class String>
 void lo6rs::serialization::stream_detail::write_record_bytes(CRecordOutput &out, const String &value, std::size_t size, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:72`](../../include/lo6rs/stream/record_values.hpp#L72)
+Source: [`include/lo6rs/stream/record_values.hpp:74`](../../include/lo6rs/stream/record_values.hpp#L74)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a250aeee3eb9486bb82a9319443074f1c"></a>
 
@@ -305,7 +305,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::read_record_element(CRecordInput &in, Container &values, const CStreamRecordValue< T > &element, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:227`](../../include/lo6rs/stream/record_values.hpp#L227)
+Source: [`include/lo6rs/stream/record_values.hpp:276`](../../include/lo6rs/stream/record_values.hpp#L276)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a67d3121b6aee42f96651c2481f26d394"></a>
 
@@ -316,7 +316,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::read_record_sequence(CRecordInput &in, Container &values, std::size_t count, const CStreamRecordValue< T > &element, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:242`](../../include/lo6rs/stream/record_values.hpp#L242)
+Source: [`include/lo6rs/stream/record_values.hpp:291`](../../include/lo6rs/stream/record_values.hpp#L291)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ab6c7d5e3168d57fe9d8993900592c06f"></a>
 
@@ -327,7 +327,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::write_record_sequence(CRecordOutput &out, const Container &values, std::size_t count, const CStreamRecordValue< T > &element, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:253`](../../include/lo6rs/stream/record_values.hpp#L253)
+Source: [`include/lo6rs/stream/record_values.hpp:302`](../../include/lo6rs/stream/record_values.hpp#L302)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ab241191013efed492b7a4e19a8c1a7b7"></a>
 

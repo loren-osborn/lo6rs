@@ -95,6 +95,18 @@ lo6rs::CProperty::CProperty(CName name, T C::*member_ptr, TypedType< T > type, S
 
 Source: [`include/lo6rs/reflection/property.hpp:109`](../../include/lo6rs/reflection/property.hpp#L109)
 
+<a name="classlo6rs_1_1_c_property_1ad65de57d2985424c2ccec95f2a99a925"></a>
+
+### hasManagedSetter
+
+```cpp
+bool lo6rs::CProperty::hasManagedSetter() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/property.hpp:117`](../../include/lo6rs/reflection/property.hpp#L117)
+
+Whether assignment invokes an application-managed setter.
+
 <a name="classlo6rs_1_1_c_property_1a96d5d734631281e69fd5ff2f4b5957af"></a>
 
 ### hasConstraint
@@ -103,7 +115,7 @@ Source: [`include/lo6rs/reflection/property.hpp:109`](../../include/lo6rs/reflec
 bool lo6rs::CProperty::hasConstraint() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:117`](../../include/lo6rs/reflection/property.hpp#L117)
+Source: [`include/lo6rs/reflection/property.hpp:121`](../../include/lo6rs/reflection/property.hpp#L121)
 
 True when this native property has an additional application constraint.
 
@@ -115,7 +127,7 @@ True when this native property has an additional application constraint.
 void lo6rs::CProperty::validateConstraint(const CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:122`](../../include/lo6rs/reflection/property.hpp#L122)
+Source: [`include/lo6rs/reflection/property.hpp:126`](../../include/lo6rs/reflection/property.hpp#L126)
 
 Check only the property-local constraint on initialized native storage.
 
@@ -129,7 +141,7 @@ Codecs continue to validate their own representation independently.
 void lo6rs::CProperty::validate(const CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:127`](../../include/lo6rs/reflection/property.hpp#L127)
+Source: [`include/lo6rs/reflection/property.hpp:131`](../../include/lo6rs/reflection/property.hpp#L131)
 
 Validate initialized storage using both the [CType](classlo6rs_1_1_c_type.md) and property policy.
 
@@ -141,7 +153,7 @@ Validate initialized storage using both the [CType](classlo6rs_1_1_c_type.md) an
 void lo6rs::CProperty::validateBoxed(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:134`](../../include/lo6rs/reflection/property.hpp#L134)
+Source: [`include/lo6rs/reflection/property.hpp:138`](../../include/lo6rs/reflection/property.hpp#L138)
 
 Validate a proposed boxed value without changing live storage.
 
@@ -153,7 +165,7 @@ Validate a proposed boxed value without changing live storage.
 void lo6rs::CProperty::assign(CObject &obj, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:138`](../../include/lo6rs/reflection/property.hpp#L138)
+Source: [`include/lo6rs/reflection/property.hpp:142`](../../include/lo6rs/reflection/property.hpp#L142)
 
 <a name="classlo6rs_1_1_c_property_1a1ab2f3c7d674edfae65292bf8bcdeb54"></a>
 
@@ -163,7 +175,7 @@ Source: [`include/lo6rs/reflection/property.hpp:138`](../../include/lo6rs/reflec
 void lo6rs::CProperty::restore(CObject &obj, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:145`](../../include/lo6rs/reflection/property.hpp#L145)
+Source: [`include/lo6rs/reflection/property.hpp:149`](../../include/lo6rs/reflection/property.hpp#L149)
 
 <a name="classlo6rs_1_1_c_property_1adc416927247c36dbb5c74d3f7ff2a9db"></a>
 
@@ -173,7 +185,7 @@ Source: [`include/lo6rs/reflection/property.hpp:145`](../../include/lo6rs/reflec
 const MetadataValues & lo6rs::CProperty::metadataValues() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:151`](../../include/lo6rs/reflection/property.hpp#L151)
+Source: [`include/lo6rs/reflection/property.hpp:155`](../../include/lo6rs/reflection/property.hpp#L155)
 
 <a name="classlo6rs_1_1_c_property_1a6ec24c66f7c6fc0cb2409ab96ef7db22"></a>
 
@@ -183,7 +195,7 @@ Source: [`include/lo6rs/reflection/property.hpp:151`](../../include/lo6rs/reflec
 const CMetadataValue * lo6rs::CProperty::findMetadata(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:154`](../../include/lo6rs/reflection/property.hpp#L154)
+Source: [`include/lo6rs/reflection/property.hpp:158`](../../include/lo6rs/reflection/property.hpp#L158)
 
 <a name="classlo6rs_1_1_c_property_1a86dec1817d34f67981c70d5556b49618"></a>
 
@@ -193,7 +205,7 @@ Source: [`include/lo6rs/reflection/property.hpp:154`](../../include/lo6rs/reflec
 const CMetadataValue & lo6rs::CProperty::metadata(std::string_view key) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:157`](../../include/lo6rs/reflection/property.hpp#L157)
+Source: [`include/lo6rs/reflection/property.hpp:161`](../../include/lo6rs/reflection/property.hpp#L161)
 
 <a name="classlo6rs_1_1_c_property_1a9cf37545efafa6042b1d35032dae8ef6"></a>
 
@@ -203,7 +215,7 @@ Source: [`include/lo6rs/reflection/property.hpp:157`](../../include/lo6rs/reflec
 PropertyPresentation lo6rs::CProperty::presentation() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:160`](../../include/lo6rs/reflection/property.hpp#L160)
+Source: [`include/lo6rs/reflection/property.hpp:164`](../../include/lo6rs/reflection/property.hpp#L164)
 
 <a name="classlo6rs_1_1_c_property_1acdd1d9ffb61dc90e685dd6bff1836cb5"></a>
 
@@ -213,7 +225,7 @@ Source: [`include/lo6rs/reflection/property.hpp:160`](../../include/lo6rs/reflec
 const CName & lo6rs::CProperty::name() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:163`](../../include/lo6rs/reflection/property.hpp#L163)
+Source: [`include/lo6rs/reflection/property.hpp:167`](../../include/lo6rs/reflection/property.hpp#L167)
 
 <a name="classlo6rs_1_1_c_property_1a928a4c865dbe579ab3ae63edc3bdd84e"></a>
 
@@ -223,7 +235,7 @@ Source: [`include/lo6rs/reflection/property.hpp:163`](../../include/lo6rs/reflec
 const CType & lo6rs::CProperty::type() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:166`](../../include/lo6rs/reflection/property.hpp#L166)
+Source: [`include/lo6rs/reflection/property.hpp:170`](../../include/lo6rs/reflection/property.hpp#L170)
 
 <a name="classlo6rs_1_1_c_property_1a7fcece7ff66f24b470b332dac169ae1d"></a>
 
@@ -233,7 +245,7 @@ Source: [`include/lo6rs/reflection/property.hpp:166`](../../include/lo6rs/reflec
 const CType & lo6rs::CProperty::fieldType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:171`](../../include/lo6rs/reflection/property.hpp#L171)
+Source: [`include/lo6rs/reflection/property.hpp:175`](../../include/lo6rs/reflection/property.hpp#L175)
 
 The default reflected-field codec, independent of semantic reflection.
 
@@ -247,7 +259,7 @@ Explicit structural layouts and custom profile adapters select their own codecs.
 bool lo6rs::CProperty::hasFieldType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:174`](../../include/lo6rs/reflection/property.hpp#L174)
+Source: [`include/lo6rs/reflection/property.hpp:178`](../../include/lo6rs/reflection/property.hpp#L178)
 
 <a name="classlo6rs_1_1_c_property_1a87bd699e1060d572664b2fb0397d8ebc"></a>
 
@@ -257,7 +269,7 @@ Source: [`include/lo6rs/reflection/property.hpp:174`](../../include/lo6rs/reflec
 const CType & lo6rs::CProperty::interactionType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:179`](../../include/lo6rs/reflection/property.hpp#L179)
+Source: [`include/lo6rs/reflection/property.hpp:183`](../../include/lo6rs/reflection/property.hpp#L183)
 
 The optional same-native-type editor and script value representation.
 
@@ -271,7 +283,7 @@ It is never used for physical schema selection or native reflection.
 TypePtr lo6rs::CProperty::interactionTypeDescriptor() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:182`](../../include/lo6rs/reflection/property.hpp#L182)
+Source: [`include/lo6rs/reflection/property.hpp:186`](../../include/lo6rs/reflection/property.hpp#L186)
 
 <a name="classlo6rs_1_1_c_property_1a0273881833d5e04c00825dfa39945de7"></a>
 
@@ -281,7 +293,7 @@ Source: [`include/lo6rs/reflection/property.hpp:182`](../../include/lo6rs/reflec
 void lo6rs::CProperty::assignInteraction(CObject &obj, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:186`](../../include/lo6rs/reflection/property.hpp#L186)
+Source: [`include/lo6rs/reflection/property.hpp:190`](../../include/lo6rs/reflection/property.hpp#L190)
 
 A checked interaction may not discard metadata hidden by its representation.
 
@@ -293,7 +305,7 @@ A checked interaction may not discard metadata hidden by its representation.
 bool lo6rs::CProperty::isRuntime() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:193`](../../include/lo6rs/reflection/property.hpp#L193)
+Source: [`include/lo6rs/reflection/property.hpp:197`](../../include/lo6rs/reflection/property.hpp#L197)
 
 <a name="classlo6rs_1_1_c_property_1aa1203b508104b5e159e6dd2db14eaa9d"></a>
 
@@ -303,7 +315,7 @@ Source: [`include/lo6rs/reflection/property.hpp:193`](../../include/lo6rs/reflec
 TypePtr lo6rs::CProperty::typeDescriptor() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:196`](../../include/lo6rs/reflection/property.hpp#L196)
+Source: [`include/lo6rs/reflection/property.hpp:200`](../../include/lo6rs/reflection/property.hpp#L200)
 
 <a name="classlo6rs_1_1_c_property_1a9e688cf1f8ac48c833122b6eccf209a3"></a>
 
@@ -313,7 +325,7 @@ Source: [`include/lo6rs/reflection/property.hpp:196`](../../include/lo6rs/reflec
 void * lo6rs::CProperty::address(CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:199`](../../include/lo6rs/reflection/property.hpp#L199)
+Source: [`include/lo6rs/reflection/property.hpp:203`](../../include/lo6rs/reflection/property.hpp#L203)
 
 <a name="classlo6rs_1_1_c_property_1abca5bf57006453236a6ed521031fa619"></a>
 
@@ -323,7 +335,7 @@ Source: [`include/lo6rs/reflection/property.hpp:199`](../../include/lo6rs/reflec
 const void * lo6rs::CProperty::address(const CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:209`](../../include/lo6rs/reflection/property.hpp#L209)
+Source: [`include/lo6rs/reflection/property.hpp:213`](../../include/lo6rs/reflection/property.hpp#L213)
 
 <a name="classlo6rs_1_1_c_property_1adb3dc834d009cc452d9217aeaff99a25"></a>
 
@@ -333,7 +345,7 @@ Source: [`include/lo6rs/reflection/property.hpp:209`](../../include/lo6rs/reflec
 std::size_t lo6rs::CProperty::offset(const CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:218`](../../include/lo6rs/reflection/property.hpp#L218)
+Source: [`include/lo6rs/reflection/property.hpp:222`](../../include/lo6rs/reflection/property.hpp#L222)
 
 <a name="classlo6rs_1_1_c_property_1ada2982ceb7e5469fd61d777a927f6d61"></a>
 
@@ -343,7 +355,7 @@ Source: [`include/lo6rs/reflection/property.hpp:218`](../../include/lo6rs/reflec
 void lo6rs::CProperty::reset(CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:224`](../../include/lo6rs/reflection/property.hpp#L224)
+Source: [`include/lo6rs/reflection/property.hpp:228`](../../include/lo6rs/reflection/property.hpp#L228)
 
 <a name="classlo6rs_1_1_c_property_1a6d8c8356b8b543365f27717278f38184"></a>
 
@@ -354,7 +366,7 @@ template <class T>
 const T & lo6rs::CProperty::get(const CObject &obj) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:227`](../../include/lo6rs/reflection/property.hpp#L227)
+Source: [`include/lo6rs/reflection/property.hpp:231`](../../include/lo6rs/reflection/property.hpp#L231)
 
 <a name="classlo6rs_1_1_c_property_1a4f4e5918c1005a841f68addf7fc63976"></a>
 
@@ -365,4 +377,4 @@ template <class T>
 void lo6rs::CProperty::set(CObject &obj, const T &value) const
 ```
 
-Source: [`include/lo6rs/reflection/property.hpp:232`](../../include/lo6rs/reflection/property.hpp#L232)
+Source: [`include/lo6rs/reflection/property.hpp:236`](../../include/lo6rs/reflection/property.hpp#L236)

@@ -31,15 +31,14 @@ struct CChannels : CObject {
 LO6RS_BEGIN_CLASS(CChannels, "Channels")
 LO6RS_PROPERTY(m_rows, "Rows", integer_type<std::uint16_t>(1, 8));
 LO6RS_PROPERTY(m_payloads, "Payloads", array_type<std::string, 3>(string_type()));
-builder_ptr->addManagedProperty(
-    CName{"m_indices", "Indices"}, &Lo6rsSelf::m_indices,
-    array_type<std::string, 3>(string_type()),
-    [](CChannels& object, const CChannels::Channels& values) {
-        if (object.m_bReject && values[0] == "ab")
-            throw CError("indices rejected");
-        object.m_indices = values;
-        ++object.m_assignments;
-    });
+builder_ptr->addManagedProperty(CName{"m_indices", "Indices"}, &Lo6rsSelf::m_indices,
+                                array_type<std::string, 3>(string_type()),
+                                [](CChannels& object, const CChannels::Channels& values) {
+                                    if (object.m_bReject && values[0] == "ab")
+                                        throw CError("indices rejected");
+                                    object.m_indices = values;
+                                    ++object.m_assignments;
+                                });
 LO6RS_PROPERTY_CONSTRAINT(m_payloads, [](const CChannels::Channels& values) {
     if (values[0] == "!")
         throw CError("invalid channel payload");
@@ -134,7 +133,8 @@ void testInterleaving() {
     // A dynamic physical dependency is executable, not stable dictionary evidence.
     check(!prepared_ptr->binaryDescription());
     auto unchanged = [&] {
-        check(target.m_rows == 3 && target.m_payloads == CChannels::Channels{"old", "data", "values"} &&
+        check(target.m_rows == 3 &&
+              target.m_payloads == CChannels::Channels{"old", "data", "values"} &&
               target.m_indices == CChannels::Channels{"123", "456", "789"});
     };
     for (std::size_t n = 0; n < golden.size(); ++n) {
@@ -196,7 +196,9 @@ void testBindings() {
     source.m_payloads = {"A", "B", "C"};
     source.m_indices = {"D", "E", "F"};
     auto prepared_ptr = layout.prepare();
-    const std::string bytes("CDEF\x01\x00" "AB", 8);
+    const std::string bytes("CDEF\x01\x00"
+                            "AB",
+                            8);
     check(prepared_ptr->encodeObject(source) == bytes);
     std::istringstream input(bytes);
     prepared_ptr->readObject(input, bytes.size(), target);

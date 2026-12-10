@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/record_layout.hpp:18`](../../include/lo6rs/stream/record_layout.hpp#L18)
+Source: [`include/lo6rs/stream/record_layout.hpp:19`](../../include/lo6rs/stream/record_layout.hpp#L19)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:18`](../../include/lo6rs/stream
 std::string lo6rs::serialization::CStreamRecordLayout< Record >::CField::m_name
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:19`](../../include/lo6rs/stream/record_layout.hpp#L19)
+Source: [`include/lo6rs/stream/record_layout.hpp:20`](../../include/lo6rs/stream/record_layout.hpp#L20)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_field_1a0ee06e5cf8ddda6ea0f78fbf9a82ea43"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:19`](../../include/lo6rs/stream
 std::function<void(stream_detail::CRecordInput&, Record&, const CContext&, stream_detail::CRecordLocals&)> lo6rs::serialization::CStreamRecordLayout< Record >::CField::m_read
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:22`](../../include/lo6rs/stream/record_layout.hpp#L22)
+Source: [`include/lo6rs/stream/record_layout.hpp:23`](../../include/lo6rs/stream/record_layout.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_field_1a6f4a347e081a21e99f7815c66f5d7301"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:22`](../../include/lo6rs/stream
 std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&, stream_detail::CRecordLocals&)> lo6rs::serialization::CStreamRecordLayout< Record >::CField::m_write
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:25`](../../include/lo6rs/stream/record_layout.hpp#L25)
+Source: [`include/lo6rs/stream/record_layout.hpp:26`](../../include/lo6rs/stream/record_layout.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_field_1aaaadc19c5c697a6af7e94c985eaa73ff"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:25`](../../include/lo6rs/stream
 const void* lo6rs::serialization::CStreamRecordLayout< Record >::CField::m_local_ptr = nullptr
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:26`](../../include/lo6rs/stream/record_layout.hpp#L26)
+Source: [`include/lo6rs/stream/record_layout.hpp:27`](../../include/lo6rs/stream/record_layout.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_field_1a6b979d51b056ed9b9ecfe86ed146f465"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/stream/record_layout.hpp:26`](../../include/lo6rs/stream
 bool lo6rs::serialization::CStreamRecordLayout< Record >::CField::m_bPhysical = true
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:27`](../../include/lo6rs/stream/record_layout.hpp#L27)
+Source: [`include/lo6rs/stream/record_layout.hpp:28`](../../include/lo6rs/stream/record_layout.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_record_layout_1_1_c_field_1af57324980af6f6692e24c4c82956ad30"></a>
 
@@ -69,4 +69,4 @@ Source: [`include/lo6rs/stream/record_layout.hpp:27`](../../include/lo6rs/stream
 std::optional<CBinaryTypeLayout> lo6rs::serialization::CStreamRecordLayout< Record >::CField::m_description {}
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:28`](../../include/lo6rs/stream/record_layout.hpp#L28)
+Source: [`include/lo6rs/stream/record_layout.hpp:29`](../../include/lo6rs/stream/record_layout.hpp#L29)

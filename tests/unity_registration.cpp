@@ -12,8 +12,7 @@ using namespace lo6rs::serialization;
 int main() {
     const auto& a = CUnityA::staticClassInfo();
     const auto& b = CUnityB::staticClassInfo();
-    if (&a == &b || a.name().m_programmatic != "CUnityA" ||
-        b.name().m_programmatic != "CUnityB")
+    if (&a == &b || a.name().m_programmatic != "CUnityA" || b.name().m_programmatic != "CUnityB")
         throw std::runtime_error("unity class identities differ from declarations");
     CUnityA first;
     CUnityB second;

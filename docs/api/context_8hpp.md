@@ -17,6 +17,7 @@ Read/write policies, limits, identity bindings and traversal context.
 - Class: [`lo6rs::serialization::CObjectReadEdge`](structlo6rs_1_1serialization_1_1_c_object_read_edge.md)
 - Class: [`lo6rs::serialization::CContext`](structlo6rs_1_1serialization_1_1_c_context.md)
 - Class: [`lo6rs::serialization::CContext::CAssetReadState`](classlo6rs_1_1serialization_1_1_c_context_1_1_c_asset_read_state.md)
+- Class: [`lo6rs::serialization::CContext::CRecordSupplementaryState`](classlo6rs_1_1serialization_1_1_c_context_1_1_c_record_supplementary_state.md)
 - Class: [`lo6rs::serialization::detail::CAssetClassBatch`](classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch.md)
 - Class: [`lo6rs::serialization::detail::CAssetReadScope`](classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
