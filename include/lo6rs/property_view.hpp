@@ -103,6 +103,15 @@ public:
         (void)type();
         return m_pNative ? m_pNative->typeDescriptor() : m_pInferredType;
     }
+    /// Value representation used by editor and rich-script adapters only.
+    const CType& interactionType() const {
+        (void)object();
+        return m_pNative ? m_pNative->interactionType() : type();
+    }
+    TypePtr interactionTypeDescriptor() const {
+        (void)interactionType();
+        return m_pNative ? m_pNative->interactionTypeDescriptor() : typeDescriptor();
+    }
     PropertyPresentation presentation() const noexcept {
         return m_pNative           ? m_pNative->presentation()
                : m_pOverrideNative ? m_pOverrideNative->presentation()
@@ -121,6 +130,14 @@ public:
         if (inferred())
             return inferredField().m_pPromoted->boxed();
         return type().copyValue(address());
+    }
+    void assignInteraction(const memory::any& value,
+                           const serialization::CContext& context = {}) const {
+        if (m_pNative) {
+            (void)object();
+            m_pNative->assignInteraction(m_object.get(), value);
+        } else
+            assign(value, context);
     }
     void assign(const memory::any& value, const serialization::CContext& context = {}) const {
         auto& o = m_object.get();

@@ -100,7 +100,7 @@ public:
                 if (e.m_pProperty != &p)
                     continue;
                 candidates[e.m_backend ? 0 : 1] = e.m_editor;
-            } else if (e.m_pType->equals(p.type()))
+            } else if (e.m_pType->equals(p.interactionType()))
                 candidates[e.m_backend ? 2 : 3] = e.m_editor;
         }
         for (auto& editor : candidates)

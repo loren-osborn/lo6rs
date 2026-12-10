@@ -78,7 +78,7 @@ inline CObject& CSession::duplicate(std::string id) {
 
 inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::string_view n) const {
     const auto& p = property(n);
-    auto& t = p.type();
+    auto& t = p.interactionType();
     if (t.kind() != TypeKind::LIST_ITEM)
         throw std::invalid_argument("not a list reference");
     auto list_ptr = t.targetListFor(t.copyValue(p.address(inspect())));
@@ -90,11 +90,11 @@ inline std::vector<std::pair<std::int32_t, CName>> CSession::listChoices(std::st
 
 inline void CSession::chooseListItem(std::string_view n, std::int32_t id) {
     auto& p = property(n);
-    commit(p, p.type().listValueLike(id, p.type().copyValue(p.address(inspect()))));
+    commit(p, p.interactionType().listValueLike(id, p.interactionType().copyValue(p.address(inspect()))));
 }
 
 inline std::vector<std::string> CSession::objectChoices(std::string_view n) const {
-    auto& t = property(n).type();
+    auto& t = property(n).interactionType();
     if (t.kind() != TypeKind::POINTER || !t.classAccessor())
         throw std::invalid_argument("not an object reference");
     std::vector<std::string> result;
@@ -109,11 +109,11 @@ inline std::vector<std::string> CSession::objectChoices(std::string_view n) cons
 inline void CSession::chooseObject(std::string_view n, std::optional<std::string_view> id) {
     auto& p = property(n);
     if (!id) {
-        commit(p, p.type().objectValue(nullptr));
+        commit(p, p.interactionType().objectValue(nullptr));
         return;
     }
     auto& v = m_objects.at(std::string(*id));
-    commit(p, p.type().objectValue(&v.read(), v.readOnly()));
+    commit(p, p.interactionType().objectValue(&v.read(), v.readOnly()));
 }
 
 inline void CSession::selectView(CObjectView view) {
@@ -161,21 +161,24 @@ inline bool CSession::back() {
 
 inline void CSession::followPath(std::string_view n, std::span<const std::size_t> path) {
     auto& p = property(n);
-    auto [type, value] = internal::locate_value(p.type(), p.address(inspect()), path);
+    auto [type, value] = internal::locate_value(p.interactionType(), p.address(inspect()), path);
     auto target_ptr = type->objectTarget(value);
     if (!target_ptr)
         throw std::invalid_argument("no object reference");
+    // A standalone edit of an embedded child cannot revalidate its parent.
+    const bool constrained_child_bool = p.hasConstraint() && type->kind() == TypeKind::OBJECT;
     for (auto& [id, v] : m_objects)
         if (v.alive() && v.identity() == target_ptr) {
             if (readOnly() || p.presentation() != PropertyPresentation::NORMAL ||
-                type->pointeeConst() || v.readOnly())
+                constrained_child_bool || type->pointeeConst() || v.readOnly())
                 select(v.read());
             else
                 selectView(v);
             return;
         }
     if (type->canFollowUnboundObject()) {
-        if (readOnly() || p.presentation() != PropertyPresentation::NORMAL || type->pointeeConst())
+        if (readOnly() || p.presentation() != PropertyPresentation::NORMAL ||
+            constrained_child_bool || type->pointeeConst())
             select(*target_ptr);
         else
             select(*const_cast<CObject*>(target_ptr));

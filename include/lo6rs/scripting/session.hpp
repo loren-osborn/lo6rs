@@ -284,36 +284,36 @@ public:
     }
     CValue get(CObjectToken t, std::string_view n) const {
         auto p = reflected_property(m_bindings.view(t), n);
-        return script(p.type(), p.boxed());
+        return script(p.interactionType(), p.boxed());
     }
     void set(CObjectToken t, std::string_view n, const CValue& v) const {
         (void)m_bindings.view(t).get();
         auto p = reflected_property(m_bindings.view(t), n);
-        if (p.type().kind() == TypeKind::LIST_ITEM) {
+        if (p.interactionType().kind() == TypeKind::LIST_ITEM) {
             const auto current = p.boxed();
             std::int32_t id = -1;
             if (!std::holds_alternative<std::monostate>(v)) {
                 const auto* token_ptr = std::get_if<CListToken>(&v);
-                if (!token_ptr || token_ptr->m_pList != p.type().targetListFor(current))
+                if (!token_ptr || token_ptr->m_pList != p.interactionType().targetListFor(current))
                     throw std::invalid_argument("incompatible list reference");
                 id = token_ptr->m_index;
             }
-            p.assign(p.type().listValueLike(id, current), formatContext());
+            p.assignInteraction(p.interactionType().listValueLike(id, current), formatContext());
         } else
-            p.assign(native(p.type(), v), formatContext());
+            p.assignInteraction(native(p.interactionType(), v), formatContext());
     }
     CValue getBitfield(CObjectToken token, std::string_view property,
                        std::string_view member) const {
         auto p = reflected_property(m_bindings.view(token), property);
-        auto& field = p.type().bitfieldMember(member);
-        return script(*field.m_pType, p.type().bitfieldGet(p.boxed(), member));
+        auto& field = p.interactionType().bitfieldMember(member);
+        return script(*field.m_pType, p.interactionType().bitfieldGet(p.boxed(), member));
     }
     void setBitfield(CObjectToken token, std::string_view property, std::string_view member,
                      const CValue& next) const {
         (void)m_bindings.view(token).get();
         auto p = reflected_property(m_bindings.view(token), property);
-        auto& field = p.type().bitfieldMember(member);
-        p.assign(p.type().bitfieldSet(p.boxed(), member, native(*field.m_pType, next)),
+        auto& field = p.interactionType().bitfieldMember(member);
+        p.assignInteraction(p.interactionType().bitfieldSet(p.boxed(), member, native(*field.m_pType, next)),
                  formatContext());
     }
     CValue invoke(CObjectToken t, std::string_view n, const std::vector<CValue>& args) const {

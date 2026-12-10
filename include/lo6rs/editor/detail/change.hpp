@@ -30,7 +30,7 @@ inline void assign_transaction(const CProperty& p, CObject& o, const memory::any
         if (restore_bool)
             p.restore(o, next);
         else
-            p.assign(o, next);
+            p.assignInteraction(o, next);
     } catch (...) {
         try {
             p.restore(o, before);

@@ -509,6 +509,21 @@ public:
         }
         throw std::out_of_range("no own property for field type");
     }
+    /// Select a same-native-type value view for editors and the rich script adapter.
+    /// Native reflection and serialization remain independently selected.
+    void setPropertyInteractionType(std::string_view name, TypePtr type_ptr) {
+        requireUnpublished();
+        for (auto& property : m_properties) {
+            if (property.name().m_programmatic != name)
+                continue;
+            if (!type_ptr || property.isRuntime() || property.readOnly() || property.m_setter ||
+                property.m_pInteractionType || type_ptr->nativeType() != property.type().nativeType())
+                throw std::invalid_argument("invalid native property interaction type");
+            property.m_pInteractionType = std::move(type_ptr);
+            return;
+        }
+        throw std::out_of_range("no own property for interaction type");
+    }
     /// Attach one read-only, deterministic validation callback to an own native
     /// property before publication. Throw on rejection. This changes neither
     /// the reusable CType nor its physical schema or semantic default.

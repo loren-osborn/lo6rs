@@ -11,31 +11,31 @@ inline void CSession::modifyPath(std::string_view name, std::span<const std::siz
                                  const Edit& edit) {
     (void)selected();
     auto p = reflected(name);
-    editValue(p, internal::transform_path(p.type(), p.boxed(), path, edit));
+    editValue(p, internal::transform_path(p.interactionType(), p.boxed(), path, edit));
 }
 
 inline std::pair<const CType*, const void*>
 CSession::locatePath(std::string_view name, std::span<const std::size_t> path) const {
     auto p = reflected(name);
-    return internal::locate_value(p.type(), p.address(), path);
+    return internal::locate_value(p.interactionType(), p.address(), path);
 }
 
 inline memory::any CSession::bitfieldValue(std::string_view n, std::string_view member) const {
     auto p = reflected(n);
-    return p.type().bitfieldGet(p.boxed(), member);
+    return p.interactionType().bitfieldGet(p.boxed(), member);
 }
 
 inline void CSession::editBitfield(std::string_view n, std::string_view member,
                                    const memory::any& next) {
     (void)selected();
     auto p = reflected(n);
-    editValue(p, p.type().bitfieldSet(p.boxed(), member, next));
+    editValue(p, p.interactionType().bitfieldSet(p.boxed(), member, next));
 }
 
 inline void CSession::editBitfieldText(std::string_view n, std::string_view member,
                                        std::string_view text) {
     auto p = reflected(n);
-    auto& field = p.type().bitfieldMember(member);
+    auto& field = p.interactionType().bitfieldMember(member);
     std::istringstream in{std::string(text)};
     auto next = field.m_pType->readDefault(in, readableFormat(), context());
     requireEnd(in);
@@ -46,20 +46,20 @@ inline void CSession::setMapEntry(std::string_view n, const memory::any& key,
                                   const memory::any& value) {
     (void)selected();
     auto p = reflected(n);
-    editValue(p, p.type().mapSet(p.boxed(), key, value));
+    editValue(p, p.interactionType().mapSet(p.boxed(), key, value));
 }
 
 inline void CSession::eraseMapEntry(std::string_view n, const memory::any& key) {
     (void)selected();
     auto p = reflected(n);
-    editValue(p, p.type().mapErase(p.boxed(), key));
+    editValue(p, p.interactionType().mapErase(p.boxed(), key));
 }
 
 inline void CSession::renameMapKey(std::string_view n, const memory::any& old_key,
                                    const memory::any& new_key) {
     (void)selected();
     auto p = reflected(n);
-    editValue(p, p.type().mapRename(p.boxed(), old_key, new_key));
+    editValue(p, p.interactionType().mapRename(p.boxed(), old_key, new_key));
 }
 
 inline void CSession::editPath(std::string_view n, std::span<const std::size_t> path,
@@ -122,7 +122,7 @@ inline void CSession::insertDefault(std::string_view n, std::size_t index) {
     auto p = reflected(n);
     if (p.inferred())
         throw std::invalid_argument("inferred property has no authoritative element default");
-    auto element_ptr = p.type().elementType();
+    auto element_ptr = p.interactionType().elementType();
     if (!element_ptr)
         throw std::invalid_argument("not a collection");
     insertElement(n, index, element_ptr->defaultValue());

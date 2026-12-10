@@ -114,7 +114,7 @@ inline void CSession::eraseDynamic(std::string_view key) {
 inline std::string CSession::text(std::string_view n) const {
     auto p = reflected(n);
     std::ostringstream s;
-    p.type().write(s, p.address(), readableFormat(), context());
+    p.interactionType().write(s, p.address(), readableFormat(), context());
     return s.str();
 }
 
@@ -126,7 +126,7 @@ inline void CSession::editText(std::string_view n, std::string_view value) {
     (void)selected();
     auto p = reflected(n);
     std::istringstream s{std::string(value)};
-    auto next = p.type().readValue(s, p.address(), readableFormat(), context());
+    auto next = p.interactionType().readValue(s, p.address(), readableFormat(), context());
     requireEnd(s);
     editValue(p, std::move(next));
 }

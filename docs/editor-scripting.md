@@ -7,6 +7,37 @@ references, supply application-specific controls and group changes into undoable
 transactions. The editor does not own the application world and is not a general
 transaction manager. For engine-neutral scripting, see [scripting.md](scripting.md).
 
+## Independent interaction representations
+
+A native property may retain its canonical semantic CType while exposing an
+explicit same-storage editor and rich-script value representation, for
+example the indexed components of a reflected point:
+
+```cpp
+LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());
+LO6RS_PROPERTY_INTERACTION_TYPE(m_cell,
+    legacy_point_type(integer_type<int>(0, 63)));
+```
+
+Use `CClassInfo::setPropertyInteractionType` after registering an own writable,
+non-managed native member, before publication. The representation is distinct
+from the physical field binding and does not change ordinary native reflection.
+`CProperty::interactionType()` and `interactionTypeDescriptor()` expose it;
+`CReflectedPropertyView` supplies the corresponding instance view. Editor field
+lists, specialized type controls, path edits and rich-script get/set use that
+representation. A checked interaction validates the replacement against both
+interaction and native policy and checks the old value's preservation guard;
+unsupported metadata causes rejection instead of silent loss. History uses
+native snapshots and exact rollback; reset still uses the semantic default.
+Native `set` and `assign` retain canonical semantics. This is an executable-local
+adapter, not a portable schema or a new ILCPL native invocation policy.
+
+Editor navigation through a constrained property's embedded object is
+read-only: a separately edited child cannot revalidate its parent. Use a checked
+whole-property or indexed path edit instead. This guard does not intercept
+raw C++ writes or independent application-supplied child bindings.
+
+
 ## Contents
 
 - [Editor session](#editor-session)

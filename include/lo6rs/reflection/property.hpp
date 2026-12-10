@@ -30,6 +30,7 @@ class CProperty : public CObject {
     CName m_name;
     TypePtr m_pType;
     TypePtr m_pFieldType;
+    TypePtr m_pInteractionType;
     PropertyPresentation m_presentation;
     std::function<void*(CObject&)> m_mutable;
     std::function<const void*(const CObject&)> m_constAddress;
@@ -172,6 +173,22 @@ public:
     }
     bool hasFieldType() const noexcept {
         return bool(m_pFieldType);
+    }
+    /// The optional same-native-type editor and script value representation.
+    /// It is never used for physical schema selection or native reflection.
+    const CType& interactionType() const noexcept {
+        return m_pInteractionType ? *m_pInteractionType : *m_pType;
+    }
+    TypePtr interactionTypeDescriptor() const noexcept {
+        return m_pInteractionType ? m_pInteractionType : m_pType;
+    }
+    /// A checked interaction may not discard metadata hidden by its representation.
+    void assignInteraction(CObject& obj, const memory::any& value) const {
+        if (m_pInteractionType) {
+            m_pInteractionType->requireReadReplacement(address(obj));
+            m_pInteractionType->validateBoxed(value);
+        }
+        assign(obj, value);
     }
     bool isRuntime() const noexcept {
         return m_bRuntime;

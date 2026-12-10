@@ -92,6 +92,7 @@ LO6RS_PROPERTY_FIELD_TYPE(m_marker, integer_type<int>());
 LO6RS_PROPERTY(m_point, "Point", object_type<Point>());
 LO6RS_PROPERTY_CONSTRAINT(m_point, [](const Point& point) { require_point(point, 63); });
 LO6RS_PROPERTY_FIELD_TYPE(m_point, legacy_point_type(integer_type<std::int32_t>(0, 100)));
+LO6RS_PROPERTY_INTERACTION_TYPE(m_point, legacy_point_type(integer_type<std::int32_t>(0, 63)));
 LO6RS_PROFILE("renamed", "Renamed field", {{"m_marker", "Old marker"}, {"m_point", "Old point"}});
 LO6RS_END_CLASS()
 
@@ -180,6 +181,12 @@ void assignment_and_editing() {
     script.set(token, "m_limit", 7.0);
     rejects([&] { script.set(token, "m_limit", 11.0); });
     check(value.m_limit == 7, "script assignment bypassed constraint");
+    edit.follow("m_cell");
+    check(edit.readOnly() && &edit.inspect() == &value.m_cell,
+          "constrained embedded child must not bypass parent validation");
+    rejects([&] { edit.edit("m_x", 64); });
+    check(edit.back() && &edit.inspect() == &value && value.m_cell == Point(4, 5),
+          "read-only navigation changed parent or history");
 }
 
 void serialization_contract() {
@@ -257,6 +264,24 @@ void default_field_binding() {
           "field binding changed semantic identity");
     check(property.hasFieldType() && property.fieldType().kind() == TypeKind::ARRAY,
           "missing physical field binding");
+    check(property.interactionType().kind() == TypeKind::ARRAY &&
+              property.interactionType().elementType()->numericBounds()->m_maximum == 63 &&
+              property.fieldType().elementType()->numericBounds()->m_maximum == 100,
+          "interaction and physical representations must be independent");
+    editor::CSession edit;
+    edit.select(value);
+    edit.editPath("m_point", {0}, std::int32_t(63));
+    rejects([&] { edit.editPath("m_point", {0}, std::int32_t(64)); });
+    check(value.m_point == Point(63, 2) && edit.undo() && value.m_point == Point(1, 2),
+          "indexed edit or undo did not use interaction binding");
+    scripting::CSession script;
+    auto token = script.bind(value);
+    script.set(token, "m_point", scripting::Array{4.0, 5.0});
+    auto result = std::get<scripting::Array>(script.get(token, "m_point"));
+    check(result.size() == 2 && value.m_point == Point(4, 5), "script array binding failed");
+    rejects([&] { script.set(token, "m_point", scripting::Array{64.0, 0.0}); });
+    check(value.m_point == Point(4, 5), "script array bypassed property bounds");
+    property.set(value, Point(1, 2));
     for (const auto* format_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         for (bool renamed : {false, true}) {
             CContext options, old_options;
@@ -303,6 +328,10 @@ void default_field_binding() {
     });
     value.m_marker = 2;
     value.m_point.addDynamicProperty("Label", "string", std::string("keep"));
+    property.validate(value); // Semantic validity is not limited by legacy representations.
+    rejects([&] { edit.editPath("m_point", {0}, std::int32_t(3)); });
+    rejects([&] { edit.edit("m_point", Point(3, 4)); });
+    rejects([&] { script.set(token, "m_point", scripting::Array{3.0, 4.0}); });
     rejects([&] {
         std::ostringstream out;
         write_object(out, value, format<CText>());
@@ -356,6 +385,11 @@ void registration_errors() {
     rejects([&] { builder.setPropertyFieldType("limit", float_type<double>()); });
     rejects([&] { builder.setPropertyFieldType("limit", TypePtr{}); });
     builder.setPropertyFieldType("limit", integer_type<int>());
+    rejects([&] { builder.setPropertyInteractionType("missing", integer_type<int>()); });
+    rejects([&] { builder.setPropertyInteractionType("limit", float_type<double>()); });
+    rejects([&] { builder.setPropertyInteractionType("limit", TypePtr{}); });
+    builder.setPropertyInteractionType("limit", integer_type<int>());
+    rejects([&] { builder.setPropertyInteractionType("limit", integer_type<int>()); });
     rejects([&] { builder.setPropertyFieldType("limit", integer_type<int>()); });
     rejects([&] { builder.addPropertyConstraint<int>("limit", require_limit); });
     builder.addManagedProperty({"managed", "Managed"}, &CConstrainedGeometry::m_limit,
