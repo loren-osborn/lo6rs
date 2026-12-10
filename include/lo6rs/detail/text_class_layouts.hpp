@@ -250,7 +250,13 @@ class CTextClassLayouts {
         const auto matches = [&] {
             return stored_parent == parent && entry.m_properties == properties;
         };
-        if (matches() || m_mismatchPolicy == TextClassLayoutMismatchPolicy::ALLOW_MISMATCH)
+        if (matches())
+            return;
+        // Advisory layout evidence is allowed for unshimmed classes only.
+        // A contradictory description cannot replace an installed shim.
+        if (has_selected_profile(cls, c))
+            throw CError("selected Text class profile mismatch: " + entry.m_name);
+        if (m_mismatchPolicy == TextClassLayoutMismatchPolicy::ALLOW_MISMATCH)
             return;
         if (auto prior = m_accepted.find(&cls); prior != m_accepted.end() &&
                                                 prior->second.first == parent &&
@@ -264,9 +270,11 @@ class CTextClassLayouts {
             check_identity();
             parent = selected_parent();
             properties = ownFields(cls, c);
-            if (action == TextClassLayoutMismatchAction::RECHECK && matches())
+            if ((action == TextClassLayoutMismatchAction::RECHECK ||
+                 action == TextClassLayoutMismatchAction::ACCEPT) &&
+                matches())
                 return;
-            if (action == TextClassLayoutMismatchAction::ACCEPT) {
+            if (action == TextClassLayoutMismatchAction::ACCEPT && !has_selected_profile(cls, c)) {
                 m_accepted.insert_or_assign(
                     &cls, std::make_pair(std::move(parent), std::move(properties)));
                 return;

@@ -433,11 +433,12 @@ public:
         return result;
     }
     /** Select a trusted synchronous mismatch handler for known class layouts.
-     * Called only for conflicting effective layouts under REQUIRE_MATCH.
+     * Called only for conflicting unshimmed layouts under REQUIRE_MATCH.
      * Select a contextual profile for the reported class through the active
      * context, then return RECHECK to verify it; ACCEPT waives only the layout
-     * comparison, and REJECT fails the read. Do not change other classes or
-     * retain borrowed evidence. The handler cannot change physical framing,
+     * comparison for an unshimmed class, and REJECT fails the read. A selected
+     * shim (including an inherited shim) requires matching supplied evidence.
+     * Do not change other classes or retain borrowed evidence. The handler cannot change physical framing,
      * class authorization, native bindings or the host's compatibility ceiling.
      * Context changes commit only with the complete document; external callback
      * effects are the application's responsibility.
@@ -451,7 +452,8 @@ public:
         return result;
     }
     /** Select whether layout conflicts require resolution. ALLOW_MISMATCH
-     * bypasses notification, not class/field decoding or inventory coverage.
+     * bypasses notification for unshimmed classes, not class/field decoding,
+     * selected shim matching or inventory coverage.
      * The default preserves exact comparison and rejects unresolved conflicts.
      */
     CTextRuntimeSchemaEnvelope

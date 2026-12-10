@@ -137,6 +137,75 @@ void policy_and_callback() {
               "allow-mismatch invoked handler or installed shim");
     }
 }
+void selected_layout_evidence() {
+    const auto& cls = CFixture::staticClassInfo();
+    const CSchemaRegistry codecs;
+    CFixture root;
+    root.m_pNext = &root;
+    const auto historical = [] {
+        return CCompatibilityProfile{
+            CName{"old", "Old"}, {{"number", "Old Number"}, {"next", "Next"}}, {}};
+    };
+    const auto context = [&] {
+        CContext result;
+        result.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        result.m_pAssetContext->select(cls, historical());
+        return result;
+    };
+    for (const auto& envelope : {CTextRuntimeSchemaEnvelope::withClassLayouts(),
+                                 CTextRuntimeSchemaEnvelope::withSelectedSchema()}) {
+        auto selected = context();
+        const auto bytes = graph_bytes(envelope, root, codecs, selected);
+        std::istringstream inspect(bytes);
+        (void)envelope.readGraphSchema(inspect);
+        auto layouts = envelope.readClassLayouts(inspect);
+        const CStoredClassDictionaryCodec stored(decimal_index(), quoted_string());
+        const auto original = stored.encode(layouts);
+        const auto position = bytes.find(original);
+        check(position != std::string::npos &&
+                  layouts.back().m_properties.front().m_name == "Old Number",
+              "missing selected layout evidence fixture");
+        // Contradict only the layout evidence, not the actual object body.
+        layouts.back().m_properties.front().m_name = "Bad Number";
+        auto changed = bytes;
+        changed.replace(position, original.size(), stored.encode(layouts));
+        unsigned calls = 0;
+        const auto accepting = envelope.withClassLayoutMismatchHandler(
+            [&](const CTextClassLayoutMismatch&, const CContext&) {
+                ++calls;
+                return TextClassLayoutMismatchAction::ACCEPT;
+            });
+        const auto advisory = accepting.withClassLayoutMismatchPolicy(
+            TextClassLayoutMismatchPolicy::ALLOW_MISMATCH);
+        for (const auto& reader : {accepting, advisory}) {
+            std::istringstream good(bytes);
+            auto graph = reader.readGraph(good, codecs, {}, selected);
+            check(dynamic_cast<CFixture&>(graph.root()).m_number == 17 && calls == 0,
+                  "matching selected layout invoked mismatch handler");
+            std::istringstream bad(changed);
+            rejects([&] { (void)reader.readGraph(bad, codecs, {}, selected); });
+            check(calls == 0 && selected.selectedProfile(cls),
+                  "contradictory selected layout reached advisory handler");
+        }
+        // Even if a callback installs the shim, accepting still cannot waive
+        // the contradiction between that shim and the supplied layout.
+        CContext transitioning;
+        transitioning.m_pAssetContext = memory::make_shared<CAssetContext>(
+            CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
+        const auto installing = envelope.withClassLayoutMismatchHandler(
+            [&](const CTextClassLayoutMismatch&, const CContext& active) {
+                active.transitionCompatibility(CompatibilityMode::PERMISSIVE);
+                active.selectCompatibility(cls, historical());
+                return TextClassLayoutMismatchAction::ACCEPT;
+            });
+        std::istringstream bad(changed);
+        rejects([&] { (void)installing.readGraph(bad, codecs, {}, transitioning); });
+        check(transitioning.m_pAssetContext->mode() == CompatibilityMode::STRICT &&
+                  !transitioning.selectedProfile(cls),
+              "failed shim installation was not rolled back");
+    }
+}
+
 void metadata_emission_configuration() {
     CTextSchemaConfigurationV2 declaration;
     declaration.m_base.m_revision = 7;
@@ -244,6 +313,7 @@ int main() try {
     initialize_self_reflection();
     revisions();
     policy_and_callback();
+    selected_layout_evidence();
     invalid_declarations();
     metadata_emission_configuration();
     std::cout << "Text schema configuration PASS\n";
