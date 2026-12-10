@@ -1,5 +1,41 @@
 # Asset contexts and compatibility environments
 
+## Owner-approved contextual class definitions (2026-12-09)
+
+The primary use case is a **multi-game editor**: games sharing engine ancestry
+can have different, non-monotonic class definitions. A game released later
+need not use newer versions of every class. Maintain one native C++ class
+where storage and behavior allow it, and compose each game's context from
+independently reusable per-class compatibility shims. Chronological migration
+within one game is a secondary use case, not the model for all compatibility.
+
+A selected shim is the exclusive effective class description (class identity,
+field list, mappings and presentation) for that class in the context. It is
+not an extra candidate, a native-first fallback or a global class mutation.
+A native-only representation inconsistent with the selected shim must fail,
+even when permissive recovery is enabled. Distinguishable representations
+must not be silently substituted; indistinguishable bytes cannot establish
+provenance. A context can reuse the native definition for unshimmed classes;
+base-class contributions are resolved independently. Only the application
+may change the selection. A permissive mode or a narrower explicit policy is
+already authorization for covered recovery; no redundant callback or automatic
+mode escalation. Recovery must not replace an installed shim.
+
+Property editors and contextual inspection must use the same effective
+class definitions as persistence: enumerate only applicable fields in the
+shim's order, use contextual names, labels, constraints and interaction views,
+and support mapped/synthetic properties when accessors are available. Native
+runtime reflection stays unchanged; an explicitly native editor is a separate
+view. Nested navigation, validation, undo/redo and rollback must preserve the
+context and unrelated native state. Physical codec changes alone must not
+change the editor's semantic interface. Independently addressable objects keep
+their native identity, even when the contextual class name changes.
+
+These are requirements, not a claim that all existing profiles, recovery
+paths or editor backends already implement them. See the release roadmap for
+qualification and remaining work.
+
+
 A `serialization::CAssetContext` is a reusable, independently owned environment
 for loading assets from a particular source or version. It is distinct from
 `serialization::CContext`, which still carries one operation's limits, physical

@@ -1,3 +1,13 @@
+# Active owner clarification — 2026-12-09
+
+Read [contextual class definitions](../asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)
+first. The primary use case is multiple games with non-monotonic per-class
+variants sharing native C++ implementations. Selected shims replace rather
+than augment class definitions; persistence and editors must share the same
+effective view. Permissive input does not re-enable native fallback or require
+reapproval for already-permitted behavior. Qualify these rules before resuming
+metadata carriers and release work. The previous handoff follows.
+
 # LO6RS continuation prompt — 2026-12-09
 
 > **Current direction (December 8, 2026):** The owner approved application-controlled class representation, migration of geometry/color to ordinary reflected objects with preserved default representations, and eventual extraction of the image type into an application example. Direct scalar and initial compound value integration is implemented, including explicit native inline structural bodies. The legacy image implementation now belongs to the ALife application. Follow the [governing migration roadmap](../roadmap.md#owner-approved-class-representation-and-value-class-migration-2026-12-08). Continue clarity alongside features; numerical branch gates and new coverage machinery remain deferred. Older checkpoints below are historical.

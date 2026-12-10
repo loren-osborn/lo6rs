@@ -4,6 +4,18 @@ This is a planning document, not an API guide. The [agreed design specification]
 
 The [shared C++ naming conventions](development/naming-conventions.md) record the source/API refactor and qualification boundary. The serialized data and scripting contracts are unchanged. Complete external CI, pinned formatting and reference generation separately from invocation development.
 
+## Contextual class descriptions — owner clarification (2026-12-09)
+
+The [multi-game editor contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)
+clarifies the governing migration roadmap. Before adding supplementary metadata
+carriers, qualify exclusive per-class shims against native-only input even in
+permissive mode, contextual class names, shared effective property resolution,
+editor visibility and mapped edits, nested traversal, and context isolation.
+Keep ordinary native reflection and physical encoding independent. Then resume
+supplementary Binary/Wire metadata, remaining geometry bridge qualification,
+portable declarations and comprehensibility work, followed by full strict
+release qualification. Do not treat these milestones as completed until tested.
+
 ## Serialization implementation checklist
 
 See the [rolling serialization checklist](development/serialization-roadmap.md)
