@@ -346,17 +346,64 @@ existing staged read and rollback contract. Stream position is not rolled
 back on malformed data. The same value-independent selection policy is
 required on the reader and writer; the prefix is not a schema discriminator.
 
-This initial profile requires bare positional Binary or byte-oriented Wire,
-not dictionary Binary, mixed bit/byte Wire, Text, a different document plan,
-unknown recovery, compatibility profiles, asset contexts, external identity
-bindings or tree/graph traversal. These unsupported contexts reject. Fixed
-structural bodies refuse metadata they cannot represent on write. As with
-ordinary direct reconstruction, reading replaces native embedded values;
-this is not a generalized merge or supplementary metadata mechanism. The
-ordinary mode remains available for values that need its metadata support.
-No new automatic dictionary or identity behavior is claimed. The regression
-suite `lo6rs_binary_inline_bodies_tests` covers both eligible native formats,
-configured Wire and native embedded collections, exact extents and failure
-atomicity. Future dictionary integration must describe the actual selected
-physical body and preserve shared dictionary and identity services, rather
-than nesting a standalone document.
+Dictionary Binary direct documents now support the same opt-in policy when
+using an embedded class dictionary and standard length-framed field codecs.
+Keep the registry's original Binary mode instead of replacing it with packed
+Binary. For example:
+
+```cpp
+CSerializationRegistry registry;
+const auto plan = registry.lookup(DefaultSerializationTypes::BINARY);
+const auto options = registry.binaryInlineContext(DefaultSerializationTypes::BINARY);
+const auto bytes = plan->encodeObject(source, options);
+std::istringstream input(bytes);
+plan->readObject(input, bytes.size(), destination, options);
+```
+
+The class dictionary describes a selected definite object as a
+`bounded-record` shape (class name, `uint32-le-byte-count` boundary, and the
+complete selected standalone record shape). A record's shape includes the
+ordered physical fields, native scalar encoding and width, nested record
+shapes, and recognized counted sequence boundaries. The selected standalone
+body has no independent document header or dictionary; ordinary surrounding
+fields and schema strings still use the outer operation's services. Exact
+shape comparison rejects a different selection even when the semantic class
+names match. Inspection does not require constructing native classes or
+installing the selection policy.
+
+`CStreamRecordValue<T>::binaryDescription()` returns optional physical shape
+evidence. Native Binary/Wire scalars, positional/sequence record framing,
+explicit reflected child bodies and counted sequences with built-in fixed32,
+varuint or network-order counts provide evidence automatically. Custom
+trusted value callbacks may declare their exact physical shape via the third
+constructor argument (`CBinaryTypeLayout`); the declaration is a contract,
+not inferred verification of arbitrary executable callbacks. If any physical
+step lacks evidence, the entire record is undescribed. Other record builders
+remain executable in the existing standalone/packed contexts but cannot be
+advertised as dictionary-selected bodies until they have qualified evidence.
+Text framing, suffixes, arbitrary local-derived steps and unqualified codecs
+are not automatically described. The fixed-body metadata refusal remains.
+
+Dictionary schema generation resolves an exact application override first;
+otherwise it uses the declared class's default factory as a prototype. The
+operation caches the resulting physical description (including ordinary
+reflection) by exact class identity, and checks each actual embedded
+selection against that cached description. This applies even to declared
+element types of empty collections and absent optionals. A class without a
+public default factory must have an exact override. A selector must not depend
+on values that have not been read yet; a mismatching writer is rejected.
+Application factories and custom descriptions remain trusted host contracts.
+
+The supported sectioned profile requires embedded schemas, length-prefixed
+fields, no custom schema-description override, no external dictionaries or
+custom components/extra sections. Bare packed Binary and byte-oriented Wire
+retain their earlier behavior. Mixed bit/byte Wire, Text, compatibility
+profiles, asset contexts, recovery, external identities and tree/graph/forest
+traversal remain unsupported and reject. A schema is evidence for a reader
+that has the matching executable layout, not a general executable layout
+or portable declaration. No supplementary metadata carrier is selected.
+The regression suite `lo6rs_binary_inline_bodies_tests` covers both the
+prior native formats and dictionary schema reconciliation, including all five
+reflected geometry classes, malformed lengths and rollback, differing field
+order, empty collections, metadata rejection, snapshot stability and
+value-dependent policy refusal.

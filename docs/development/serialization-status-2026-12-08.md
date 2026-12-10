@@ -11,7 +11,51 @@ The current branch is an advanced alpha toward 0.1.0. No new default was
 promoted. Implemented means a working capability with tests in the scope
 specified, not a production-ready or externally qualified release.
 
-## Latest checkpoint: ALife geometry migration and collection replacement (December 9)
+## Latest checkpoint: dictionary Binary embedded bodies (December 9)
+
+From `f607bac2`, two implementation commits establish qualified direct-object
+selection in sectioned dictionary Binary. `71e49e72` supplies optional stable
+physical record shapes for native scalars, positional/counted record framing,
+explicit nested bodies and recognized counted collection codecs. Other
+callbacks may declare a trusted exact description; undescribed executable
+records remain valid for existing standalone use. `2d078dd7` encodes selected
+body evidence in containing class and collection schemas, using operation-local
+cache and exact schema reconciliation. Prototype selection is independent of
+unread values and each actual selection is checked; explicit class overrides
+remain authoritative. No new document envelope, dictionary or historical
+encoding is introduced. The complete class description can be inspected
+without executing native factories or body codecs.
+
+The focused dictionary suite covers all five modern reflected geometry
+classes, sequences and optionals, stable string dictionary services, repeated
+strings and root metadata, incompatible physical field order, empty collection
+schema, value-dependent selection, source metadata refusal, malformed late
+body length with rollback, truncated input, byte budget, and registry snapshot
+stability. Unsupported traversal/recovery contexts remain fail-closed. See
+[named serialization](../named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
+
+Fresh qualification: strict Clang 17 Debug selected CTest 12/12, including
+Binary schema validation, standalone record layout/header probes, nested
+Binary/Wire/Text dispatch, metadata, property constraints, historical geometry
+and the ALife model contract (36 frozen document round trips). The first ten
+suites ran in 0.28 s; the two additional suites in 0.05 s. Strict GCC 14.2
+Debug focused CMake/CTest passed (1/1, 0.07 s). All 63 frozen geometry/ALife
+fixture hashes unchanged. Python CI tooling 82 passed, two environment skips;
+public type naming, style synchronization and 137 relative documentation
+file link destinations passed. The new dictionary regression failed before
+the integration as expected. No compiler warnings or assertions were relaxed.
+Full external CI, full local suite, full ALife CLI, optional SDKs, sanitizers,
+installed-package testing and pinned clang-format 23.1.1/Doxygen 1.18.0
+remain outstanding; the pinned tools are not installed here.
+
+The next milestone is Binary/Wire traversal identity and ownership integration
+with the same bounded body and schema contracts. Do not enable graph/tree
+selection until discovery, references, aliasing, ownership, and failure
+atomicity are independently demonstrated. Additional record component evidence,
+legacy bridge retirement, image extraction, supplementary metadata, portable
+declarations and external release qualification remain open.
+
+## Previous checkpoint: ALife geometry migration and collection replacement (December 9)
 
 The prior working environment was reset before the final bundle was delivered.
 Recovered the complete `4eda1436` checkpoint from the file library and rebuilt

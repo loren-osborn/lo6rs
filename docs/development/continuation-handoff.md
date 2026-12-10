@@ -4,7 +4,7 @@
 
 Continue LO6RS (The List Oriented Rich Resource Reflection Retention Revision
 and Reconstruction System for C++). Use the newest owner-supplied Git bundle
-as authoritative; otherwise use `lo6rs-bounded-binary-inline-main.gitbundle`. Verify the
+as authoritative; otherwise use `lo6rs-dictionary-inline-main.gitbundle`. Verify the
 complete bundle, clone `main`, establish exact HEAD and preserve all owner
 commits and branches present in the supplied bundle. Do not recreate removed branches. Do not replace the bundle with a GitHub snapshot. If
 new CI logs are supplied, restore the strict baseline before implementing
@@ -13,7 +13,69 @@ owner confirms all external CI jobs passed for `7d9ebdc`. Later
 serialization checkpoints are not externally qualified. Do not confuse local
 testing with external qualification.
 
-## Active checkpoint: bounded Binary/Wire embedded bodies (December 9)
+## Active checkpoint: dictionary Binary embedded bodies (December 9)
+
+Starting at `f607bac2`, `71e49e72` introduces stable optional physical
+record descriptions and `2d078dd7` enables strict dictionary Binary direct
+selection. The prior packed Binary and byte-oriented Wire scopes are unchanged.
+See [named serialization](../named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
+
+- `CStreamRecordValue<T>` may describe its standalone physical representation.
+  Native Binary/Wire scalar adapters, ordered positional/counted record
+  framing, exact reflected nested records, and recognized counted collection
+  codecs provide descriptions automatically. Arbitrary trusted callbacks may
+  declare an exact `CBinaryTypeLayout`; undescribed fields make the whole
+  record ineligible. Text, suffix, derived and other unqualified codecs are
+  not automatically described.
+- Selected embedded objects in eligible dictionary Binary direct documents
+  use `bounded-record` in the containing class schema, with exact class,
+  uint32-le byte boundary, and recursive record/field/codec shape. This is
+  schema evidence, not an executable portable declaration. The selected body
+  remains standalone (no nested dictionary or document header); surrounding
+  ordinary fields and schema metadata use the shared outer dictionaries.
+- The operation caches physical descriptions per exact class identity.
+  Application overrides precede default-class prototypes. Each actual
+  selection must match the cached shape; a value-dependent selector is
+  rejected unless an exact override removes the dependence. Empty native
+  collections and absent optionals retain declared element evidence. Class
+  prototype construction is trusted, and a class lacking a factory requires
+  an exact application override.
+- Only embedded-schema, length-framed, standard sectioned Binary profiles
+  are eligible. External dictionaries, custom type descriptions, custom
+  components/extra sections, unknown recovery, asset/compatibility profiles,
+  graph/tree/forest traversal and external identities still reject. Existing
+  historical defaults, fixed-body metadata refusal and ordinary replacement
+  semantics remain unchanged.
+
+Fresh qualification: strict Clang 17 Debug selected CTest 12/12, including
+Binary schema validation, standalone record layout/header probes, nested
+Binary/Wire/Text dispatch, metadata, property constraints, historical geometry
+and the ALife model contract (36 frozen document round trips). The first ten
+suites ran in 0.28 s; the two additional suites in 0.05 s. Strict GCC 14.2
+Debug focused CMake/CTest passed (1/1, 0.07 s). All 63 frozen geometry/ALife
+fixture hashes unchanged. Python CI tooling 82 passed, two environment skips;
+public type naming, style synchronization and 137 relative documentation
+file link destinations passed. The new dictionary regression failed before
+the integration as expected. No compiler warnings or assertions were relaxed.
+Full external CI, full local suite, full ALife CLI, optional SDKs, sanitizers,
+installed-package testing and pinned clang-format 23.1.1/Doxygen 1.18.0
+remain outstanding; the pinned tools are not installed here.
+
+Next qualify Binary/Wire tree and graph traversal and identity/ownership
+integration in separate green increments. In particular, a selected definite
+embedded body must not bypass traversal discovery, class checks, reference
+fixups or shared ownership; selected standalone record codecs do not currently
+carry reference identities. Maintain framing, dictionaries, transactional
+publication and resource limits. Start with a proven narrow value-only shape
+and test malformed extents, indirect identity, aliases, ownership and rollback.
+Expand physical descriptions to other qualified components as needed. Then
+continue transitional geometry bridge retirement, deprecated image extraction,
+supplementary metadata carriers, portable declarations, comprehensibility and
+release qualification as agreed. Prioritize any fresh external CI failures.
+Keep defaults unchanged, no red commits, no unrelated renames, no new numerical
+coverage machinery. The separate reader application remains out of scope.
+
+## Previous checkpoint: bounded Binary/Wire embedded bodies (December 9)
 
 Starting from `45295df4`, implementation commit `311a092e` adds strict,
 opt-in `CSerializationRegistry::binaryInlineContext(mode)` for definite
