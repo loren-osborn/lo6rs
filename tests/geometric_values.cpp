@@ -1,4 +1,5 @@
 #include <lo6rs/color.hpp>
+#include <lo6rs/legacy_geometry.hpp>
 #include <lo6rs/point.hpp>
 #include <lo6rs/reflected_geometry.hpp>
 #include <lo6rs/lo6rs.hpp>

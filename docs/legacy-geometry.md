@@ -1,5 +1,13 @@
 # Reading legacy geometry into reflected objects
 
+The compatibility-only point, color and polygon descriptor factories are
+provided by the explicit `<lo6rs/legacy_geometry.hpp>` header. Canonical
+`color.hpp`, `point.hpp`, `polygon.hpp` and the core convenience include no
+longer expose those transitional factories. Existing default physical and
+interaction bindings still use these adapters where their historical bytes
+or indexed presentation are part of an application contract. They are not
+required for new ordinary reflected geometry properties.
+
 The modern `CColor`, `CPoint<T>`, `CLine<T>`, `CRectangle<T>` and `CPolygon<T>`
 are ordinary reflected objects. A historical property can still be an array,
 a sequence or an optional value rather than a reflected object body. Choose

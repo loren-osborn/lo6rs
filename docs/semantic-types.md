@@ -657,6 +657,7 @@ int main() {
 
 Use `object_type<CPoint<T>>()` for an ordinary reflected property. For a
 previously array-shaped point property, `legacy_point_type(coordinate_type)`
+(from `<lo6rs/legacy_geometry.hpp>`)
 retains the old semantic schema, coordinate constraints and physical body
 while the stored native value is now a CObject. It is a transitional binding,
 not a class override dispatch point. The fixed body rejects unrepresented
@@ -841,7 +842,8 @@ Use `object_type<CColor>()` for ordinary reflected object properties, and
 [explicit inline selection](record-layouts.md#embed-a-reflected-class-body-inside-another-layout)
 when the enclosing layout should select the child's custom representation.
 Ordinary document traversal does not yet select custom class bodies automatically.
-For existing array-shaped color properties, `legacy_color_type()` binds the
+For existing array-shaped color properties, `legacy_color_type()` from
+`<lo6rs/legacy_geometry.hpp>` binds the
 new native `CColor` to the previous four-component schema and codecs. It is a
 migration bridge, not a class-policy dispatch point. It rejects unsupported
 instance metadata rather than silently losing it. The [object metadata coverage

@@ -71,13 +71,4 @@ inline serialization::CSerializationRegistry::Plan CColor::selectSerialization(
         return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
     }
 }
-/// Transitional array-shaped property descriptor for existing color fields.
-/// The native value is now a CObject, but the old portable schema and physical
-/// array body are unchanged. Use object_type<CColor>() for new reflected fields.
-inline TypedType<CColor> legacy_color_type() {
-    return make_type<
-        detail::CComponentsType<SemanticKind::COLOR, CColor, std::uint8_t, &CColor::m_r,
-                                &CColor::m_g, &CColor::m_b, &CColor::m_a>>(
-        integer_type<std::uint8_t>(), CColor{});
-}
 } // namespace lo6rs

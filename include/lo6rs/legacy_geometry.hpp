@@ -1,5 +1,5 @@
 /** @file
- * @brief Explicit historical field projections for modern reflected geometry.
+ * @brief Explicit historical field projections and indexed geometry adapters.
  */
 #pragma once
 #include <lo6rs/color.hpp>
@@ -8,6 +8,22 @@
 #include <lo6rs/reflection/compatibility.hpp>
 
 namespace lo6rs {
+/// Transitional fixed-array property preserving the old point schema, local
+/// coordinate constraints and physical encoding. Does not dispatch class policy.
+template <ReflectedCoordinate T> TypedType<CPoint<T>> legacy_point_type(TypedType<T> coordinate_ptr) {
+    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint<T>, T,
+        &CPoint<T>::m_x, &CPoint<T>::m_y>>(std::move(coordinate_ptr));
+}
+/// Transitional array-shaped property descriptor for existing color fields.
+/// The native value is now a CObject, but the old portable schema and physical
+/// array body are unchanged. Use object_type<CColor>() for new reflected fields.
+inline TypedType<CColor> legacy_color_type() {
+    return make_type<
+        detail::CComponentsType<SemanticKind::COLOR, CColor, std::uint8_t, &CColor::m_r,
+                                &CColor::m_g, &CColor::m_b, &CColor::m_a>>(
+        integer_type<std::uint8_t>(), CColor{});
+}
+
 namespace detail {
 inline void require_legacy_geometry_metadata(const CObject& object) {
     serialization::CObjectMetadataCoverage::fixedFields().requireSupported(object);

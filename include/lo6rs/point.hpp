@@ -98,10 +98,4 @@ serialization::CSerializationRegistry::Plan CPoint<T>::selectSerialization(
         return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
     }
 }
-/// Transitional fixed-array property preserving the old point schema, local
-/// coordinate constraints and physical encoding. Does not dispatch class policy.
-template <ReflectedCoordinate T> TypedType<CPoint<T>> legacy_point_type(TypedType<T> coordinate_ptr) {
-    return make_type<detail::CComponentsType<SemanticKind::POINT, CPoint<T>, T,
-        &CPoint<T>::m_x, &CPoint<T>::m_y>>(std::move(coordinate_ptr));
-}
 } // namespace lo6rs

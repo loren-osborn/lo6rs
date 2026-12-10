@@ -245,7 +245,12 @@ historical default schema, indexed editing and rich-script arrays. Borrowed
 embedded children reached through constrained properties are read-only in the
 editor; checked parent edits retain validation. The legacy adapters remain
 until their replacements are qualified, and still reject unsupported metadata.
-Continue automatic nested Binary/Wire integration before retiring the adapters. The historical field adapter is not automatic nested class dispatch; no claim of
+The transitional point/color factories now live only in the explicitly
+included legacy geometry header alongside the polygon view and historical
+projections.
+Keep the actual compatibility codecs until all consumer byte and presentation
+contracts have qualified replacements.
+The historical field adapter is not automatic nested class dispatch; no claim of
 arbitrary historical asset formats or completed bridge retirement.
 
 **Owner preservation requirement, December 9:** determine whether the selected
