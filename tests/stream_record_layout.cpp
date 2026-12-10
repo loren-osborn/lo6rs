@@ -1,5 +1,6 @@
 #include <lo6rs/stream/record_layout.hpp>
 #include <lo6rs/stream/numeric.hpp>
+#include <lo6rs/stream/base64.hpp>
 #include <iostream>
 #include <source_location>
 #include <memory_resource>
@@ -661,6 +662,51 @@ void testSuffix() {
     rejects([&] { (void)layout.encode({2, 3}, context); });
     rejects([&] { (void)layout.decode(bytes, context); });
 }
+void testFramedRecordValues() {
+    struct CWrapped {
+        std::array<std::uint16_t, 2> m_samples{};
+        std::uint8_t m_tail{};
+        bool operator==(const CWrapped&) const = default;
+    };
+    const auto word = record_integer<std::uint16_t>(
+        fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
+    const auto samples = record_array<2>(word);
+    const auto tail = record_integer<std::uint8_t>(little_endian_integer());
+    const auto frame_ptr = base64_field(quoted_field());
+    rejects([&] { (void)record_framed(samples, {}, 4); });
+    rejects([&] { (void)record_framed(samples, positional_field(), 4); });
+    CStreamRecordLayout<CWrapped> layout;
+    layout.value("samples", &CWrapped::m_samples, record_framed(samples, frame_ptr, 4))
+        .value("tail", &CWrapped::m_tail, tail);
+    const CWrapped record{{0x1234, 0x5678}, 0x42};
+    const std::string golden("\"EjRWeA==\"B");
+    check(layout.encode(record) == golden, "framed value golden bytes");
+    check(layout.decode(golden) == record, "framed record value reconstruction");
+    check(!layout.binaryDescription(), "custom frame lacks automatic schema evidence");
+    std::istringstream adjacent(golden + "!");
+    check(layout.readPrefix(adjacent) == record && adjacent.get() == '!', "frame boundary");
+    for (std::size_t n = 0; n < golden.size(); ++n)
+        rejects([&] { (void)layout.decode(golden.substr(0, n)); });
+    rejects([&] { (void)layout.decode("\"EjRWeB==\"B"); });
+    // Valid Base64, but contains more decoded bytes than the selected value.
+    rejects([&] { (void)layout.decode("\"EjRWeAAA\"B"); });
+    CStreamRecordLayout<CWrapped> too_small;
+    too_small.value("samples", &CWrapped::m_samples, record_framed(samples, frame_ptr, 3))
+        .value("tail", &CWrapped::m_tail, tail);
+    rejects([&] { (void)too_small.encode(record); });
+    rejects([&] { (void)too_small.decode(golden); });
+    CContext context;
+    context.m_maxGraphBytes = golden.size();
+    check(layout.encode(record, context) == golden && layout.decode(golden, context) == record,
+          "exact encoded budget");
+    context.m_maxGraphBytes = golden.size() - 1;
+    rejects([&] { (void)layout.encode(record, context); });
+    rejects([&] { (void)layout.decode(golden, context); });
+    context = {};
+    context.m_maxDepth = 1;
+    rejects([&] { (void)layout.encode(record, context); });
+    rejects([&] { (void)layout.decode(golden, context); });
+}
 void testInvalidComponents() {
     CStreamRecordLayout<CItem> layout;
     rejects([&] { (void)record_boolean({}); });
@@ -684,6 +730,7 @@ int main() {
         testSuffix();
         testLocalMetadata();
         testMultipleLocalDependencies();
+        testFramedRecordValues();
         testLocalDiscriminator();
         testRootDepthAndSnapshot();
         testComposedValues();
