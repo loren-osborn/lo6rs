@@ -300,6 +300,21 @@ template <class D> constexpr const CFallbackStorageCapability* bind_fallback_sto
         return nullptr;
 }
 
+template <class D> constexpr CBinaryLayoutCapability bind_binary_layout_capability() {
+    CBinaryLayoutCapability result;
+    LO6RS_BIND_OPERATION(m_pBinaryTypeLayout, capBinaryTypeLayout);
+    return result;
+}
+template <class D>
+inline constexpr auto bind_binary_layout_capability_table = bind_binary_layout_capability<D>();
+template <class D> constexpr const CBinaryLayoutCapability* bind_binary_layout_capability_pointer() {
+    constexpr auto& table = bind_binary_layout_capability_table<D>;
+    if constexpr (table.m_pBinaryTypeLayout)
+        return &table;
+    else
+        return nullptr;
+}
+
 #undef LO6RS_BIND_NOEXCEPT_OPERATION
 #undef LO6RS_BIND_OPERATION
 #undef LO6RS_BIND_OPERATION_WITH
@@ -312,7 +327,8 @@ inline constexpr CTypeCapabilities descriptor_capabilities{
     bind_associative_capability_pointer<D>(),  bind_object_capability_pointer<D>(),
     bind_list_capability_pointer<D>(),         bind_reference_capability_pointer<D>(),
     bind_nullable_capability_pointer<D>(),     bind_resource_traversal_capability_pointer<D>(),
-    bind_variant_capability_pointer<D>(),      bind_fallback_storage_pointer<D>()};
+    bind_variant_capability_pointer<D>(),      bind_fallback_storage_pointer<D>(),
+    bind_binary_layout_capability_pointer<D>()};
 } // namespace lo6rs::detail
 
 namespace lo6rs {

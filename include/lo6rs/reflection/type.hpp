@@ -100,6 +100,14 @@ public:
                 return member;
         throw std::out_of_range("unknown bitfield member");
     }
+    /// Explicit physical evidence for the descriptor's own Binary codec.
+    /// Not a declaration of compatibility or permission to accept input.
+    std::optional<serialization::CBinaryTypeLayout> binaryTypeLayout() const {
+        if (auto* ops_ptr = capability<CBinaryLayoutCapability>();
+            ops_ptr && ops_ptr->m_pBinaryTypeLayout)
+            return ops_ptr->m_pBinaryTypeLayout(*this);
+        return std::nullopt;
+    }
     virtual TypeKind kind() const noexcept {
         return TypeKind::VALUE;
     }

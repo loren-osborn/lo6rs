@@ -158,8 +158,11 @@ template <class F> struct CCodec<CImage, F> {
 } // namespace lo6rs::serialization
 
 namespace lo6rs {
-class CImageType final : public CNativeType<CImage> {
+class CImageType final : public CCapabilityType<CImageType, CNativeType<CImage>> {
 public:
+    std::optional<serialization::CBinaryTypeLayout> capBinaryTypeLayout() const {
+        return serialization::CBinaryTypeLayout{"image-v1", {}, {}};
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::IMAGE;
     }

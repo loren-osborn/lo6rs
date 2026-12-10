@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/metadata_contract.hpp>
 #include <lo6rs/formats/contracts.hpp>
+#include <lo6rs/binary/layouts.hpp>
 #include <concepts>
 #include <cstdint>
 #include <functional>
@@ -154,6 +155,10 @@ struct CFallbackStorageCapability {
     std::shared_ptr<CObject> (*m_pToObject)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pFromObject)(const CType&, const std::shared_ptr<CObject>&) = nullptr;
 };
+/// Trusted native codec evidence, independent of native storage and semantic kind.
+struct CBinaryLayoutCapability {
+    std::optional<serialization::CBinaryTypeLayout> (*m_pBinaryTypeLayout)(const CType&) = nullptr;
+};
 /// Fixed tuple slots are resolved by C++ type at compile time. There is no
 /// registry, hash lookup, allocation, RTTI or linear scan in runtime queries.
 using CTypeCapabilities =
@@ -162,7 +167,8 @@ using CTypeCapabilities =
                const CCollectionCapability*, const CAssociativeCapability*,
                const CObjectCapability*, const CListCapability*, const CReferenceCapability*,
                const CNullableCapability*, const CResourceTraversalCapability*,
-               const CVariantCapability*, const CFallbackStorageCapability*>;
+               const CVariantCapability*, const CFallbackStorageCapability*,
+               const CBinaryLayoutCapability*>;
 
 template <class D>
 concept NumericDescriptor = requires(const D& descriptor) {

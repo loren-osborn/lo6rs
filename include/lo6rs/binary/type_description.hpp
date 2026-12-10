@@ -7,7 +7,7 @@
 #include <lo6rs/detail/class_names.hpp>
 #include <lo6rs/lists.hpp>
 #include <lo6rs/cstring.hpp>
-#include <lo6rs/deprecated/image.hpp>
+#include <lo6rs/byte_buffer.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/localization.hpp>
 
@@ -22,6 +22,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     if (f.m_describeType)
         if (auto custom = f.m_describeType(t))
             return std::move(*custom);
+    if (auto declared = t.binaryTypeLayout())
+        return std::move(*declared);
     auto nested = [&](const CType* type_ptr) {
         if (!type_ptr)
             throw CError("incomplete binary type descriptor");
@@ -114,10 +116,6 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::BLOB:
         if (n == typeid(CByteBuffer))
             return {"bytes", {}, {}};
-        break;
-    case TypeKind::IMAGE:
-        if (n == typeid(CImage))
-            return {"image-v1", {}, {}};
         break;
     default:
         break;

@@ -19,6 +19,13 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
+// Native storage and semantic kind alone do not establish a physical codec.
+class CUndeclaredImageType final : public CNativeType<CImage> {
+public:
+    TypeKind kind() const noexcept override {
+        return TypeKind::IMAGE;
+    }
+};
 struct CPicture : CObject {
     CImage m_image;
     CByteBuffer m_extra;
@@ -57,6 +64,19 @@ int main() {
         bad_rgb.m_palette = indexed.m_palette;
         LO6RS_TEST_THROWS(bad_rgb.validate());
         auto type_ptr = image_type();
+        const auto cfg = CBinaryConfiguration::dictionary();
+        CUndeclaredImageType undeclared;
+        LO6RS_TEST_THROWS(binary_detail::describe(undeclared, cfg, {}, 32));
+        const CBinaryTypeLayout expected{"image-v1", {}, {}};
+        LO6RS_TEST_CHECK(type_ptr->binaryTypeLayout() == expected);
+        LO6RS_TEST_CHECK(binary_detail::describe(*type_ptr, cfg, {}, 32) == expected);
+        LO6RS_TEST_CHECK(!undeclared.binaryTypeLayout());
+        auto override_cfg = cfg;
+        override_cfg.m_describeType = [](const CType&) -> std::optional<CBinaryTypeLayout> {
+            return CBinaryTypeLayout{"application-image-v2", {}, {}};
+        };
+        LO6RS_TEST_CHECK(binary_detail::describe(*type_ptr, override_cfg, {}, 32).m_tag ==
+                         "application-image-v2");
         LO6RS_TEST_CHECK(type_ptr->kind() == TypeKind::IMAGE &&
                          memory::any_cast<CImage>(type_ptr->defaultValue()) == CImage{});
         LO6RS_TEST_CHECK(byte_buffer_type()->kind() == TypeKind::BLOB);
