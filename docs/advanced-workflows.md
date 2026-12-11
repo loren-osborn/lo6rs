@@ -33,7 +33,7 @@ failure. Do not infer an unframed unknown class from a failed parse.
 |---|---|---|
 | Reorder fields and choose widths/byte order | [Native ordered record](record-layouts.md#a-complete-record-example) | `CStreamRecordValue<T>` and `CStreamRecordLayout<T>` |
 | Derive a length or count without storing it as a property | [Typed local metadata](record-layouts.md#physical-only-metadata-derived-lengths-and-counts) | `local()`, `valueFrom()`, validation and checked arithmetic |
-| Connect physical values to real properties | [Reflected record](record-layouts.md#bind-an-ordered-layout-to-reflected-properties) | `CReflectedRecordLayout::value()` and semantic validation |
+| Connect physical values to real properties | [Reflected record](record-layouts.md#bind-an-ordered-layout-to-reflected-properties) | `forClass<T>()`, `value()` and semantic validation |
 | Bind parts of a value or a dependent compound | [Fixed-array elements](record-layouts.md#fixed-array-elements-and-transforming-frames) and [compound values](record-layouts.md#compound-values-derived-metadata-and-record-invariants) | Explicit split bindings, invariant checks |
 | Use mixed bit/byte encodings | [Stream-backed mixed bit and byte execution](stream-formats.md#stream-backed-mixed-bit-and-byte-execution) | Explicit alignment, bit extent and bounded cursor |
 | Rearrange, compress, or verify a payload | [Byte transformations](byte-transforms.md#a-complete-composition) | Core-only complete program, then optional compression and selected-region evidence |
@@ -111,7 +111,10 @@ and retain the returned graph owner.
 
 These are different registries and selection domains. No one of them detects
 arbitrary formats or authorizes a change to another. The mode number is not a
-persisted class discriminator. Use [named modes](named-serialization.md) for
+persisted class discriminator. Use `registerClassLayout` for a custom body,
+`registerClassDocument` for a separate compiled document configuration, and
+`registerOrdinaryClassMode` to bypass virtual selection with a snapshot of the
+ordinary mode. Use [named modes](named-serialization.md) for
 application-controlled representation selection, and the [portable physical
 profile example](physical-profile-guide.md#a-complete-example-a-three-byte-signed-integer)
 when a document component configuration needs to be stored. Portable component

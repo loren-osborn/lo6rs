@@ -142,6 +142,84 @@ No library source, existing test implementation, serialized fixture, dependency
 or warning-policy changes. Feature development remains paused. Next: the
 source comprehensibility and declaration/API reference review, not a new feature.
 
+## December 11 pass: interface comprehensibility
+
+The owner explicitly authorized source and interface refactoring during the
+review. Continue from `fb595af6`. This pass concentrates on reflected record
+construction, the selection registry and common bounded execution. Feature
+work stays paused, and persistent identifiers and default formats are unchanged.
+
+| Observed interface problem | Refactoring |
+|---|---|
+| `CReflectedRecordLayout` required reading roughly 570 lines before its main public operations. Its implementation mixed binding declarations, validation and execution. | Present the documented public declaration before private staging and validation machinery, with inline definitions after the class. Group construction/inspection, framing, values, embedded and owning properties, dependencies, reuse and execution. Retain a single cohesive header and the header-only build. |
+| Native and contextual layout constructors were distinguished only by a second argument. | Add `forClass<T>()` and `forContextualClass<T>(context)` / `forContextualClass(cls, context)` named factories. Keep descriptor constructors for existing and runtime-defined consumers; the same effective-definition checks apply. |
+| `registerClassMode()` overloaded three materially different policies. Replacement had no directly named ordinary-snapshot operation. | Prefer `registerClassLayout`, `registerClassDocument`, and `registerOrdinaryClassMode` plus corresponding replacements. Keep the old overloads as forwarding entry points. `replaceOrdinaryClassMode` refreshes the selected snapshot in one operation; it does not follow future ordinary-mode replacements. |
+| Embedded vector binding repeated the semantic storage/element test for unadorned versus Text class-name representations. | Share `bindVector` and name the identical native construction/copy and allocator constraints. Keep Text grammar validation and envelope choice explicit. |
+| Ordinary and supplemented direct reads duplicated exact-extent primary decoding. | Share `readExactRecord`; each caller still performs its own preflight, transaction and metadata handling. |
+| The record guide's contextual and native limitation statements were stale. | Document the qualified direct native owning tree subset and explicit Text/supplementary metadata mechanisms; retain unsupported shapes and context boundaries. Update the examples to demonstrate the new policy names. |
+
+The public [layout task map](../record-layouts.md#layout-construction-and-execution-at-a-glance)
+and [class policy decision table](../named-serialization.md#application-overrides-of-class-defaults)
+are authoritative introductions. Neither the existing class's virtual hook nor
+class identity, profile visibility, type validation, ownership, metadata
+coverage, array bounds, or transaction rules are relaxed. Old and new public
+spellings use the same implementation. No new serialization building blocks or
+consumer-specific behavior have been added. The one-step ordinary snapshot
+replacement is a convenience around existing selection semantics.
+
+### Remaining interface review findings
+
+- `CContext` (`formats/context.hpp`) combines application limits, policy,
+  catalog/profile selection, authorization callbacks, traversal services and
+  internal active-operation state. Its aggregate initialization and the
+  lifetimes of its borrowed service pointers are deliberate existing contracts.
+  Review the application-facing options separately from execution-only state;
+  avoid moving or privatizing fields until designated initialization, nested
+  copies, context rollback, and third-party callback usage are audited. A
+  small task-specific options entry point may be preferable to another broad
+  facade, but no new context API is decided in this pass.
+- `CCompiledDocumentFormat` (`configured_stream.hpp`) is a variant of compiled
+  Text/Wire, compiled Binary and a prepared structural body. The class name
+  alone does not communicate the last choice; `directOnly()` and `inlineLayout()`
+  express the distinction today. Review whether a clearer umbrella name and
+  plan-category query would help, considering forward declarations and public
+  compatibility. No rename or extra alias is introduced without that review.
+- Preserve the earlier Type suffix findings; do not rename persistent class
+  identities or descriptors during an unrelated refactor. Continue the wider
+  native collection, resource, editor and scripting entry-point audit.
+- Keep format-specific low-level operations available to advanced callers.
+  Do not collapse distinct ownership, framing or transaction boundaries merely
+  to reduce the number of methods. Document optional advanced mechanisms near
+  their respective tasks, rather than require every consumer to learn them.
+
+### Local verification of the interface pass
+
+Strict Clang 17 Debug (`-O0 -g0`, warnings fatal, optional adapters off):
+23/23 selected CTest invocations passed (1.52 s), comprising 13 core suites
+and 10 documentation programs. They include named-mode and dispatch,
+reflected and contextual records, supplementary and fixed-body metadata,
+Binary/Text embedded dispatch, recursive/owning/named slots, external schema
+and ordered-object values. All nine intentionally updated marked programs
+were among the compiled examples; the other 29 complete source blocks were
+unchanged. New assertions exercise missing and duplicate modes, incomplete
+layout rejection, atomic replacement failure, exact bytes, bounded reads,
+snapshot independence, explicit ordinary replacement, restoration of virtual
+selection and old overload compatibility. Contextual factories reject missing
+profiles and managed fields, and preserve omitted native state. Independent
+strict GCC 14.2 expanded reflected-record regression passed. The exact revised
+reflected-record documentation program also passed in an independent installed
+package GCC project with a separate, repeated-header inclusion TU. A duplicate
+default argument during declaration relocation was corrected before successful
+compilation; final signature-only whitespace normalization was checked and the
+installed consumer compiled the final headers. The GCC long-double ABI note is
+informational. All 65 frozen historical fixture checksums match. Naming,
+style-sync and reference tooling unit tests 27/27, public name audit and style
+sync passed. Local Markdown links/heading destinations checked; no unresolved
+links or removed existing headings. Full external CI, sanitizer/SDK tests,
+full documentation rebuild, pinned clang-format and regenerated Doxygen
+reference remain unqualified. No warning relaxation, fixture change, persistent
+name change or new dependency. The review remains active.
+
 ## Review sequence
 
 1. **First-use experience.** Follow the README and [quick start](../quickstart.md)

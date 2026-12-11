@@ -3,6 +3,9 @@
 **Active task:** documentation and comprehensibility review. Read the
 [review plan](documentation-review.md) and [latest named-slot handoff](named-record-slots-handoff.md).
 The owner requested a pause in feature development after the R13 increment.
+The owner authorized the [interface-layer refactor](documentation-review.md#december-11-pass-interface-comprehensibility):
+read the public layout declaration and prefer named class-policy operations.
+The wider `CContext`, compiled-plan and public-interface review remains active.
 The technical continuation below is retained for when the owner resumes features.
 
 Start from the supplied bundle's actual `main` HEAD. Read the [current goals

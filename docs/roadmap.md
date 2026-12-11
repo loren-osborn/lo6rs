@@ -14,7 +14,9 @@ The [named-slot checkpoint](development/named-record-slots-handoff.md) is the
 last feature increment before the owner-requested
 [documentation and comprehensibility review](development/documentation-review.md).
 The [advanced programming review](development/documentation-review.md#december-11-pass-advanced-programming-workflows)
-is complete for this increment; continue source/API reference comprehensibility.
+is complete for this increment. The [interface-layer refactor](development/documentation-review.md#december-11-pass-interface-comprehensibility)
+clarifies reflected-layout construction and class policy; continue the wider
+source/API reference comprehensibility review.
 Pause further feature development until the owner resumes it; retain all
 requirements, priorities and release gates below.
 

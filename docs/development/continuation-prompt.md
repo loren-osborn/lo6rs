@@ -16,6 +16,12 @@ contracts and updated source maps. All 37 registered documentation CTest
 invocations pass; the review plan records exact scope. Continue the deeper
 source comprehensibility, public API/header map and reference review next,
 without introducing new features or changing persistent names.
+The owner then authorized interface-layer refactoring. The [interface pass](documentation-review.md#december-11-pass-interface-comprehensibility)
+organizes the public reflected-layout contract and introduces named class
+policy operations with forwarding compatibility overloads. Continue the
+`CContext`/compiled-plan and wider public-interface audit, then reference
+qualification. Preserve existing aggregate, ownership, error and wire
+contracts; do not resume feature development yet.
 
 Continue LO6RS development from the **main HEAD of the attached Git bundle**.
 Treat it as the authoritative baseline. Verify the bundle, clone `main`, check

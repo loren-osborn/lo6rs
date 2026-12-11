@@ -4,6 +4,22 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Reflected serialization interface review (2026-12-11)
+
+Starting from `fb595af6`, reorganized the reflected layout declaration and
+inline implementation, consolidated vector eligibility and exact extent reads,
+and introduced explicit class registration/replacement names with compatible
+forwarding overloads. Added typed native/contextual layout construction.
+No format, fixture, persisted class name or dependency changes. Strict Clang
+17 selected 23/23 CTest (1.52 s), 13 core suites plus 10 documentation examples;
+all nine updated complete programs compiled. Strict GCC 14.2 reflected-record
+regression and independent installed-package exact example with separate
+repeated-header TU passed. All 65 frozen fixture checksums and 27/27 tooling
+unit tests pass. The relocation's initial duplicate default argument was
+corrected before committing. Pinned formatter/Doxygen, full CI, sanitizer,
+optional SDKs and exhaustive documentation rebuild remain unqualified.
+See the [interface review](development/documentation-review.md#december-11-pass-interface-comprehensibility).
+
 ## Advanced programming documentation review (2026-12-11)
 
 From `2f2e6dc2`, handwritten guide and source-map corrections plus one

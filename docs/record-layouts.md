@@ -439,8 +439,10 @@ as `lo6rs_doc_ordered_record_layout` and `lo6rs_doc_record_local_metadata`.
 ## Bind an ordered layout to reflected properties
 
 Use `<lo6rs/serialization/record_layout.hpp>` when the storage is an actual
-`CObject` rather than an ordinary native record. `CReflectedRecordLayout(cls)`
-selects properties by their **programmatic** names, independent of member
+`CObject` rather than an ordinary native record. For a native class, start with
+`CReflectedRecordLayout::forClass<MyClass>()`; if the descriptor is obtained at
+runtime, use `CReflectedRecordLayout(cls)`. Both select properties by their
+**programmatic** names, independent of member
 address, human label or declaration order. Supported storage includes arithmetic
 and enum scalars, ordinary and allocator-aware strings, `CByteBuffer`, and
 sequences and optionals composed recursively from these value-only types
@@ -457,6 +459,30 @@ property. Missing, duplicate, incompatible or unsupported property bindings
 are rejected. The layout retains context-local class definitions and verifies
 exact class identity. `prepare()` snapshots the field list. Trusted callback
 captures still require stable application state.
+
+### Layout construction and execution at a glance
+
+The public declaration in `serialization/record_layout.hpp` is arranged by
+these tasks; the implementation follows the declaration and private state.
+
+| Task | Operations |
+|---|---|
+| Start with a native class | `forClass<T>()` or the class-descriptor constructor |
+| Start with an explicitly selected effective definition | `forContextualClass<T>(context)` or `forContextualClass(cls, context)` |
+| Choose the outer grammar | `sequenceFields<F>()`, `textDelimitedFields()`, `textListBody()`; omit framing for consecutive byte fields |
+| Bind physical fields in order | `value()`, `arrayElement()`, `inlineObject()`, `inlineObjects()`, `inlineList()`; explicit Text envelope variants when needed |
+| Construct owned tree children | `sharedObject()`, `sharedObjects()`, `namedSharedObjects()`; use the corresponding owning codecs, not inline value codecs |
+| Declare dependencies and validate | `local()`, `valueAsLocal()`, `valueFrom()`, `checkValues()`, `constant()` |
+| Freeze a reusable layout | `prepare()` (an owning immutable snapshot, independent of future builder changes) |
+| Reuse a body in another layout | `asValue<T>()`, `asTextValue<T>()`, `asUniqueValue()`, `asSharedValue<T>()` |
+| Execute or select it | `encodeObject()` / `readObject()` directly, or `registry.registerClassLayout(mode, layout)` for a named mode |
+
+You need only the operations for your chosen storage and grammar. An ordinary
+fixed byte record does not require Text envelopes, supplementary metadata,
+recursive factories or document-level dispatch. The builder may execute directly
+with the same validation; preparation is useful for reusing a completed layout
+or handing it to another component. Neither constructor inspects instance values
+or chooses a fallback representation.
 
 This example defines a reflected coordinate class with a class-provided default
 Wire representation, then uses an independent application registry to change
@@ -515,9 +541,9 @@ int main() {
     const std::string original("\xff\xfc\x00\x09", 4);
     assert(source.serialize(mode, standard) == original);
 
-    CReflectedRecordLayout alternate(CCoordinatePair::staticClassInfo());
+    auto alternate = CReflectedRecordLayout::forClass<CCoordinatePair>();
     alternate.value("m_y", coordinate_codec()).value("m_x", coordinate_codec());
-    application.registerClassMode(mode, alternate);
+    application.registerClassLayout(mode, alternate);
     const auto bytes = source.serialize(mode, application);
     assert(bytes == std::string("\x00\x09\xff\xfc", 4));
     assert(source.serialize(mode, standard) == original);
@@ -536,8 +562,7 @@ int main() {
     assert(rejected_bool && destination.m_x == -4 && destination.m_y == 9);
 
     // Explicitly bypass the class's custom default using the ordinary mode.
-    application.removeClassMode(mode, CCoordinatePair::staticClassInfo());
-    application.registerClassMode(mode, CCoordinatePair::staticClassInfo());
+    application.replaceOrdinaryClassMode(mode, CCoordinatePair::staticClassInfo());
     assert(source.serialize(mode, application) == default_stream_wire().encodeObject(source));
 }
 ```
@@ -551,12 +576,15 @@ Read a reflected record with a known byte extent. All decoded property values
 and the extent are validated before invoking setters. Publication uses
 `CProperty::assign` and the existing `CPropertySnapshot` restore contract;
 failed assignments restore registered values. Unregistered callback side
-effects and input position are not rolled back. The native constructor rejects
-retained generic/dynamic properties, selected compatibility field profiles,
-borrowed document traversal services and unqualified ownership-bearing
-properties rather than dropping them silently. Explicit inline object bodies
-and vectors are supported below; object references, resource indices,
-associative containers and variants are not supported yet. Value-only fixed
+effects and input position are not rolled back. A native fixed body rejects
+retained generic data and dynamic properties it cannot represent, selected
+compatibility profiles, borrowed document traversal services and unqualified
+ownership-bearing properties rather than dropping them silently. Explicit
+inline object bodies, value lists and direct shared-owning trees are supported
+below. Dynamic properties require an explicit qualified suffix or supplementary
+carrier; a fixed primary body alone cannot preserve them. Structural graph
+references, resource indices, associative containers and variants are not yet
+supported by the ordinary value binding. Value-only fixed
 arrays support whole and interleaved element bindings as described below.
 Portable layout declarations and broader Binary/Wire nested selection remain
 separate work. Native Text documents can opt into [nested class selection](named-serialization.md#opt-in-nested-text-document-bodies).
@@ -566,7 +594,8 @@ configuration, graph/tree/forest or permissive recovery operations before I/O.
 
 ## Direct structural layouts for selected class shims (experimental)
 
-`CReflectedRecordLayout(cls, context)` binds an exact, explicitly selected
+`CReflectedRecordLayout::forContextualClass(cls, context)` (or the
+two-argument constructor) binds an exact, explicitly selected
 contextual class description instead of the native property list. The effective
 names and inherited fields come from the shared `detail::fields` resolver used
 by named serialization. In this overload, use **effective serialized field
@@ -575,7 +604,7 @@ programmatic identifiers. The physical order remains under application control.
 For example, if the selected profile exposes `Width` and `Height`:
 
 ```cpp
-CReflectedRecordLayout layout(Asset::staticClassInfo(), game_context);
+auto layout = CReflectedRecordLayout::forContextualClass<Asset>(game_context);
 auto scalar = record_integer<int>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
 layout.value("Height", scalar).value("Width", scalar);
 auto plan_ptr = layout.prepare();
@@ -605,8 +634,9 @@ failure cases.
   definition, the mismatch rejects and the staged change is rolled back.
   Positional formats without schema evidence cannot detect two byte-identical
   interpretations; the application is responsible for selecting the context.
-- Only standalone, direct value-only records are qualified. Embedded compound
-  replacement, synthetic or translated mappings, Text structural envelopes,
+- Standalone direct value records and qualified native shared-owning tree
+  bindings are supported. Arbitrary embedded compound replacement, synthetic
+  or translated mappings, Text structural envelopes,
   supplementary carriers, automatic nested selection and dictionary evidence
   remain unsupported. `binaryDescription()` intentionally returns no exact
   description for this contextual API until schema integration is qualified.
@@ -874,14 +904,14 @@ int main() {
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", number).value("m_y", number)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, point);
     const auto child_ptr = registry.selectInlineLayout(Point{}, Mode::TEXT);
     CReflectedRecordLayout line(Line::staticClassInfo());
     line.textDelimitedFields('(', ')', '-')
         .inlineTextObject<Point>("m_start", *child_ptr, {"CPoint", false})
         .inlineTextObject<Point>("m_end", *child_ptr, {"CPoint", false})
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    registry.registerClassMode(Mode::TEXT, line);
+    registry.registerClassLayout(Mode::TEXT, line);
     Line source{{-3, 4}, {1, -2}};
     const CTextKnownClassName name{"CLine", true};
     assert(encode_text_object(line, source, name) == "CLine((-3, 4) - (1, -2))");
@@ -1036,7 +1066,7 @@ int main() {
 
     CSerializationRegistry application;
     constexpr auto mode = DefaultSerializationTypes::BINARY;
-    application.registerClassMode(mode, layout);
+    application.registerClassLayout(mode, layout);
     CGrayFrame source, restored;
     source.m_width = 2;
     source.m_height = 2;
@@ -1145,13 +1175,13 @@ int main() {
     location.value("m_y", coordinate).value("m_x", coordinate);
     CSerializationRegistry application;
     constexpr auto mode = DefaultSerializationTypes::WIRE;
-    application.registerClassMode(mode, location);
+    application.registerClassLayout(mode, location);
     const CLocation prototype;
     auto location_ptr = application.selectInlineLayout(prototype, mode);
     CReflectedRecordLayout segment(CSegment::staticClassInfo());
     segment.inlineObject<CLocation>("m_start", *location_ptr)
            .inlineObject<CLocation>("m_end", *location_ptr);
-    application.registerClassMode(mode, segment);
+    application.registerClassLayout(mode, segment);
 
     CSegment source, restored;
     source.m_start.m_x = -4;

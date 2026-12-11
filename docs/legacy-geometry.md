@@ -118,7 +118,7 @@ point.checkValues([](const CReflectedRecordLayout::CValues& values) {
     }
 });
 CSerializationRegistry registry;
-registry.registerClassMode(DefaultSerializationTypes::WIRE, point);
+registry.registerClassLayout(DefaultSerializationTypes::WIRE, point);
 ```
 
 This body intentionally has no dynamic suffix. Lines and rectangles can

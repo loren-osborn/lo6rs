@@ -74,7 +74,8 @@ void exercise(bool asset) {
     const auto& cls = CAsset::staticClassInfo();
     auto first = context(false, asset);
     auto second = context(true, asset);
-    CReflectedRecordLayout first_layout(cls, first), second_layout(cls, second);
+    auto first_layout = CReflectedRecordLayout::forContextualClass<CAsset>(first);
+    auto second_layout = CReflectedRecordLayout::forContextualClass(cls, second);
     rejects([&] { first_layout.value("m_y", small()); });
     rejects([&] { first_layout.value("Hidden", small()); });
     rejects([&] { first_layout.value("Depth", small()); });
@@ -203,6 +204,8 @@ int main() try {
     managed.select(CManaged::staticClassInfo(), "managed");
     rejects([&] { CReflectedRecordLayout plan(CManaged::staticClassInfo(), managed); });
     rejects([&] { CReflectedRecordLayout plan(CAsset::staticClassInfo(), CContext{}); });
+    rejects([&] { (void)CReflectedRecordLayout::forContextualClass<CManaged>(managed); });
+    rejects([&] { (void)CReflectedRecordLayout::forContextualClass<CAsset>(CContext{}); });
     std::cout << "contextual record layout tests passed\n";
     return 0;
 } catch (const std::exception& error) {

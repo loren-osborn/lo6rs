@@ -365,7 +365,7 @@ int main() {
                candidate.m_pixels == source.m_pixels && input.get() == '!');
     }
     // Independent application policy, without changing the frame definition.
-    registry.registerClassMode(DefaultSerializationTypes::BINARY,
+    registry.registerClassDocument(DefaultSerializationTypes::BINARY,
         application::CFrame::staticClassInfo(), CDocumentConfiguration::packed());
     auto packed = source.serialize(DefaultSerializationTypes::BINARY, registry);
     std::istringstream input(packed);
@@ -563,7 +563,7 @@ int main() {
     const auto coordinate = record_integer<std::int32_t>(
         fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     layout.value("m_y", coordinate).value("m_x", coordinate);
-    registry.registerClassMode(Mode::WIRE, layout);
+    registry.registerClassLayout(Mode::WIRE, layout);
     const std::string bytes("\x02\x00\x04\xff\xfd\xff\xfe\x00\x01", 9);
     assert(line.serialize(Mode::WIRE, registry) == bytes);
     assert(original_ptr->encodeObject(line) == original);
@@ -662,7 +662,7 @@ int main() {
     point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
          .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     CSerializationRegistry registry;
-    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, point);
     auto specialized = source.serialize(Mode::TEXT, registry);
     std::istringstream alternate(specialized);
     restored.deserialize(alternate, specialized.size(), Mode::TEXT, registry);
@@ -708,12 +708,12 @@ int main() {
     CSerializationRegistry registry;
     constexpr unsigned int BGRA = 100;
     registry.registerMode(BGRA, CDocumentConfiguration::wire());
-    CReflectedRecordLayout layout(CColor::staticClassInfo());
+    auto layout = CReflectedRecordLayout::forClass<CColor>();
     auto byte = record_integer<std::uint8_t>(
         fixed_width_integer(1, StreamByteOrder::LITTLE_ENDIAN_ORDER));
     layout.value("m_b", byte).value("m_g", byte)
         .value("m_r", byte).value("m_a", byte);
-    registry.registerClassMode(BGRA, layout);
+    registry.registerClassLayout(BGRA, layout);
     const std::string bytes("\x03\x02\x01\x04", 4);
     assert(color.serialize(BGRA, registry) == bytes);
     assert(color.serialize(DefaultSerializationTypes::WIRE) ==
@@ -753,7 +753,7 @@ int main() {
     assert(restored.dynamicProperty("Label").m_value.get<std::string>() == "Sunset");
 
     // Explicitly select an ordinary reflected representation for Wire instead.
-    registry.registerClassMode(DefaultSerializationTypes::WIRE, CColor::staticClassInfo());
+    registry.registerOrdinaryClassMode(DefaultSerializationTypes::WIRE, CColor::staticClassInfo());
     auto plan_ptr = registry.select(color, DefaultSerializationTypes::WIRE);
     assert(plan_ptr->metadataCoverage().m_dynamicProperties ==
            DynamicPropertyCoverage::TAGGED_VOCABULARY);

@@ -51,6 +51,21 @@ public:
         registerMode(DefaultSerializationTypes::BINARY, CDocumentConfiguration::binary());
         registerMode(DefaultSerializationTypes::WIRE, CDocumentConfiguration::wire());
     }
+    // Ordinary application modes.
+    /// Register a new ID; existing IDs (including reserved ones) reject.
+    void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
+        if (m_modes.contains(mode))
+            throw CError("duplicate serialization mode");
+        m_modes.emplace(mode, prepare(std::move(configuration)));
+    }
+    /// Deliberately change an existing mapping, including a standard mode.
+    /// A failed preparation leaves the old plan installed.
+    void replaceMode(unsigned int mode, CDocumentConfiguration configuration) {
+        const auto it = m_modes.find(mode);
+        if (it == m_modes.end())
+            throw CError("unknown serialization mode");
+        it->second = prepare(std::move(configuration));
+    }
     /// Return an owning snapshot, valid even after explicit replacement.
     Plan lookup(unsigned int mode) const {
         const auto it = m_modes.find(mode);
@@ -58,6 +73,8 @@ public:
             throw CError("unknown serialization mode");
         return it->second;
     }
+
+    // Exact-class overrides: independent of the ordinary mode map.
     /// Resolve an application override by exact descriptor identity, without
     /// constructing an object. Null means no override, not rejection.
     Plan lookupClassOverride(unsigned int mode, const CClassInfo& cls) const {
@@ -68,38 +85,41 @@ public:
         const auto entry = modes->second.find(&cls);
         return entry == modes->second.end() ? Plan{} : entry->second.m_pPlan;
     }
-    /// Override the class's virtual policy for this mode, using a prepared plan.
-    /// No inherited matching; same-named contextual definitions remain distinct.
-    void registerClassMode(unsigned int mode, const CClassInfo& cls,
-                           CDocumentConfiguration configuration) {
-        (void)lookup(mode);
+    // Choose the representation explicitly; none of these changes the class itself.
+    /// Install an independent compiled document configuration for this class.
+    void registerClassDocument(unsigned int mode, const CClassInfo& cls,
+                               CDocumentConfiguration configuration) {
         if (lookupClassOverride(mode, cls))
             throw CError("duplicate class serialization override");
         insertClassMode(mode, cls, prepare(std::move(configuration)));
     }
-    /// Override one exact class with a trusted structural record layout.
-    void registerClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
-        (void)lookup(mode);
+    /// Install a direct structural body for its exact target class.
+    void registerClassLayout(unsigned int mode, const CReflectedRecordLayout& layout) {
         const auto& cls = layout.targetClass();
         if (lookupClassOverride(mode, cls))
             throw CError("duplicate class serialization override");
         insertClassMode(mode, cls, std::make_shared<const CCompiledDocumentFormat>(layout));
     }
-    /// Replace a class override with a new structural snapshot.
-    void replaceClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
+    /// Bypass the class's virtual policy using the current ordinary mode snapshot.
+    /// Subsequent replacement of the ordinary mode does not change this override.
+    void registerOrdinaryClassMode(unsigned int mode, const CClassInfo& cls) {
+        insertClassMode(mode, cls, lookup(mode));
+    }
+    /// Replace an existing override with a new structural snapshot.
+    void replaceClassLayout(unsigned int mode, const CReflectedRecordLayout& layout) {
         auto& entry = requireClassMode(mode, layout.targetClass());
         entry.m_pPlan = std::make_shared<const CCompiledDocumentFormat>(layout);
     }
-    /// Explicitly use the ordinary mode plan, bypassing virtual selection.
-    /// Retain the current mode snapshot even if replaceMode is called later.
-    void registerClassMode(unsigned int mode, const CClassInfo& cls) {
-        insertClassMode(mode, cls, lookup(mode));
-    }
-    /// Replace an existing exact-class override without invalidating prior snapshots.
-    void replaceClassMode(unsigned int mode, const CClassInfo& cls,
-                          CDocumentConfiguration configuration) {
+    /// Replace an existing override with an independent whole-document plan.
+    void replaceClassDocument(unsigned int mode, const CClassInfo& cls,
+                              CDocumentConfiguration configuration) {
         auto& entry = requireClassMode(mode, cls);
         entry.m_pPlan = prepare(std::move(configuration));
+    }
+    /// Replace an existing override with the current ordinary mode snapshot.
+    void replaceOrdinaryClassMode(unsigned int mode, const CClassInfo& cls) {
+        auto& entry = requireClassMode(mode, cls);
+        entry.m_pPlan = lookup(mode);
     }
     /// Restore normal virtual selection for this class and mode.
     void removeClassMode(unsigned int mode, const CClassInfo& cls) {
@@ -109,6 +129,8 @@ public:
         if (modes->second.empty())
             m_classOverrides.erase(modes);
     }
+
+    // Resolve and use prepared plans.
     /// Resolve an application override first, then the root object's virtual policy.
     /// A null selection rejects before any document I/O takes place.
     Plan select(const CObject& object, unsigned int mode) const {
@@ -135,19 +157,24 @@ public:
     /// Opt into length-delimited selected embedded bodies in eligible Binary or
     /// byte-oriented Wire documents. Both peers need the same policy.
     CContext binaryInlineContext(unsigned int mode, const CContext& options = {}) const;
-    /// Register a new ID; existing IDs (including reserved ones) reject.
-    void registerMode(unsigned int mode, CDocumentConfiguration configuration) {
-        if (m_modes.contains(mode))
-            throw CError("duplicate serialization mode");
-        m_modes.emplace(mode, prepare(std::move(configuration)));
+
+    // Source-compatible spellings from the original overloaded interface.
+    void registerClassMode(unsigned int mode, const CClassInfo& cls,
+                           CDocumentConfiguration configuration) {
+        registerClassDocument(mode, cls, std::move(configuration));
     }
-    /// Deliberately change an existing mapping, including a standard mode.
-    /// A failed preparation leaves the old plan installed.
-    void replaceMode(unsigned int mode, CDocumentConfiguration configuration) {
-        const auto it = m_modes.find(mode);
-        if (it == m_modes.end())
-            throw CError("unknown serialization mode");
-        it->second = prepare(std::move(configuration));
+    void registerClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
+        registerClassLayout(mode, layout);
+    }
+    void registerClassMode(unsigned int mode, const CClassInfo& cls) {
+        registerOrdinaryClassMode(mode, cls);
+    }
+    void replaceClassMode(unsigned int mode, const CClassInfo& cls,
+                          CDocumentConfiguration configuration) {
+        replaceClassDocument(mode, cls, std::move(configuration));
+    }
+    void replaceClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
+        replaceClassLayout(mode, layout);
     }
 };
 namespace detail {

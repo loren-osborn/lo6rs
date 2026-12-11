@@ -22,7 +22,10 @@ see the [review findings](documentation-review.md#december-11-pass-first-use-and
 The subsequent [advanced workflow pass](documentation-review.md#december-11-pass-advanced-programming-workflows)
 adds a task-oriented guide, a compiled core-only transformation example and
 updated contracts/source maps. All registered documentation examples passed.
-Continue the deeper source/API reference review before further feature development.
+The [interface comprehensibility pass](documentation-review.md#december-11-pass-interface-comprehensibility)
+reorganizes `CReflectedRecordLayout` and exposes explicit class-policy choices
+while retaining old entry points. Continue the wider public-interface and
+source/reference review before further feature development.
 
 ## 1. Evidence and authority
 

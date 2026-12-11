@@ -95,7 +95,11 @@ reflected binding is documented in [named record slots](../named-record-slots.md
 `serialization/record_layout.hpp` binds the same executable layout to reflected
 value-only properties, explicit exact-class inline bodies and qualified direct
 shared-owning fields, including the paired named-slot binding. It stages values
-and publishes through the existing property snapshots. `record_binding.hpp`
+and publishes through the existing property snapshots. The public declaration
+is grouped by task before staging and validation internals; out-of-class inline
+implementations retain the header-only contract. Embedded vector bindings share
+one semantic storage check irrespective of Text envelope choice, and direct and
+supplemented primary reads share the exact-extent primitive. `record_binding.hpp`
 checks the ordinary value binding eligibility: native and semantic storage
 shapes must agree, recursively excluding object and resource references. The
 explicit owning and inline APIs have separate eligibility checks.
@@ -112,7 +116,9 @@ preservation guard with the legacy component descriptors.
 with the existing index codecs, without adding image-specific semantics.
 `stream/record_locals.hpp` holds typed dependency identities and private
 per-record metadata storage, not a second physical codec family.
-Explicit inline bodies are selected through `serialization/modes.hpp` and
+Explicit inline bodies are selected through `serialization/modes.hpp` (named
+`registerClassLayout`, `registerClassDocument`, `registerOrdinaryClassMode` and
+matching replacements; the old overloads forward to them) and
 share the enclosing structural layout's bounded operation. Opt-in native Text document traversal resolves
 selected bodies through `serialization/text_body_dispatch.hpp`, with native
 identity/class handling in the existing tree and graph traversals. The bounded

@@ -165,6 +165,62 @@ void dispatch() {
     check(source.serialize(mode, registry) == std::string("\xff\xfc\x00\x09", 4));
     check(plan_ptr->encodeObject(source) == bytes);
 }
+// Explicit policy operations have the same selection and snapshot contracts.
+void explicitClassPolicy() {
+    using Mode = DefaultSerializationTypes;
+    CSerializationRegistry registry;
+    CCoordinates source, target;
+    const auto& cls = CCoordinates::staticClassInfo();
+    source.m_x = -4;
+    source.m_y = 9;
+    const auto original = source.serialize(Mode::WIRE, registry);
+    auto reversed = CReflectedRecordLayout::forClass<CCoordinates>();
+    check(&reversed.targetClass() == &cls);
+    reversed.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
+    const std::string golden("\xff\xfc\x00\x09", 4);
+    auto incomplete = CReflectedRecordLayout::forClass<CCoordinates>();
+    incomplete.value("m_x", coordinate_codec());
+    rejects([&] { registry.registerClassLayout(Mode::WIRE, incomplete); });
+    check(!registry.lookupClassOverride(Mode::WIRE, cls));
+    rejects([&] { registry.registerClassLayout(999u, reversed); });
+    rejects([&] { registry.replaceClassLayout(Mode::WIRE, reversed); });
+    registry.registerClassLayout(Mode::WIRE, reversed);
+    auto snapshot_ptr = registry.lookupClassOverride(Mode::WIRE, cls);
+    check(snapshot_ptr->directOnly() && snapshot_ptr->encodeObject(source) == golden);
+    check(source.serialize(Mode::WIRE, registry) == golden);
+    std::istringstream in(golden + "!");
+    target.deserialize(in, golden.size(), Mode::WIRE, registry);
+    check(target.m_x == -4 && target.m_y == 9 && in.get() == '!');
+    rejects([&] { registry.registerClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed()); });
+    rejects([&] { registry.registerOrdinaryClassMode(Mode::WIRE, cls); });
+    rejects([&] { registry.replaceClassLayout(Mode::WIRE, incomplete); });
+    check(registry.lookupClassOverride(Mode::WIRE, cls) == snapshot_ptr);
+    registry.replaceClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed());
+    check(source.serialize(Mode::WIRE, registry) ==
+          CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(source));
+    registry.replaceOrdinaryClassMode(Mode::WIRE, cls);
+    auto ordinary_ptr = registry.lookup(Mode::WIRE);
+    check(registry.select(source, Mode::WIRE) == ordinary_ptr);
+    registry.replaceMode(Mode::WIRE, CDocumentConfiguration::text());
+    check(registry.select(source, Mode::WIRE) == ordinary_ptr);
+    registry.replaceOrdinaryClassMode(Mode::WIRE, cls);
+    check(registry.select(source, Mode::WIRE) == registry.lookup(Mode::WIRE));
+    registry.replaceClassLayout(Mode::WIRE, reversed);
+    check(source.serialize(Mode::WIRE, registry) == golden);
+    registry.removeClassMode(Mode::WIRE, cls);
+    check(source.serialize(Mode::WIRE, registry) == original);
+    rejects([&] { registry.replaceOrdinaryClassMode(Mode::WIRE, cls); });
+    registry.registerClassMode(Mode::WIRE, reversed);
+    check(source.serialize(Mode::WIRE, registry) == golden);
+    registry.removeClassMode(Mode::WIRE, cls);
+    registry.registerClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed());
+    check(source.serialize(Mode::WIRE, registry) ==
+          CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(source));
+    registry.removeClassMode(Mode::WIRE, cls);
+    registry.registerOrdinaryClassMode(Mode::WIRE, cls);
+    check(registry.select(source, Mode::WIRE) == registry.lookup(Mode::WIRE));
+    check(snapshot_ptr->encodeObject(source) == golden);
+}
 struct CEnvelope : CObject {
     CCoordinates m_point;
     std::vector<CCoordinates> m_points;
@@ -582,6 +638,7 @@ int main() {
     try {
         direct();
         dispatch();
+        explicitClassPolicy();
         runtimeBindings();
         compoundBindings();
         multipleLocalBindings();

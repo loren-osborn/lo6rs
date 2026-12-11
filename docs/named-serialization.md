@@ -140,18 +140,32 @@ runs with the ordinary mode plan. No class metadata or global registry is
 mutated. Use separate registries for different applications or historical
 representations of the same class.
 
-- `registerClassMode(mode, cls, configuration)` prepares a class-specific document plan.
-- `registerClassMode(mode, cls)` explicitly bypasses virtual selection using a
-  snapshot of the ordinary mode mapping (not a live alias to future replacements).
-- `registerClassMode(mode, layout)` prepares a [reflected structural layout](record-layouts.md#bind-an-ordered-layout-to-reflected-properties)
-  for its exact target class.
-- `replaceClassMode` deliberately replaces an existing override; a failed
-  preparation leaves the old plan installed. `removeClassMode(mode, cls)`
+Choose the registration operation by what you want to install:
+
+| Intent | Install | Replace an existing override |
+|---|---|---|
+| Use an independent compiled document configuration for one exact class | `registerClassDocument(mode, cls, configuration)` | `replaceClassDocument(mode, cls, configuration)` |
+| Use a custom direct structural body | `registerClassLayout(mode, layout)` | `replaceClassLayout(mode, layout)` |
+| Bypass the virtual policy and use the ordinary mode as it exists now | `registerOrdinaryClassMode(mode, cls)` | `replaceOrdinaryClassMode(mode, cls)` |
+
+A structural layout already identifies its exact target class; no second
+class argument is needed. Ordinary mode registration and replacement
+(`registerMode`, `replaceMode`) affect the mode map, not the installed
+class overrides. The ordinary class override retains a snapshot rather than
+following future mode replacements. Use `replaceOrdinaryClassMode` to refresh
+that snapshot explicitly, without an intermediate removal.
+
+- A failed replacement leaves the old plan installed. `removeClassMode(mode, cls)`
   restores virtual selection. Duplicate registration and missing replacement
   or removal reject.
 - `lookupClassOverride(mode, cls)` can resolve the application's fixed choice
   before constructing an object. A null result means no override; it does not
   indicate rejection or resolve the instance's virtual policy.
+
+The previous `registerClassMode` and `replaceClassMode` overloads remain
+source-compatible forwarding entry points. Prefer the explicit names in new
+code; the choice is visible at the call site, rather than hidden in overload
+resolution. There is no change to precedence or on-disk representation.
 
 Class definitions must be authoritative and published. Context-local definitions
 are retained while an override or structural layout borrows their descriptors.
@@ -254,7 +268,7 @@ int main() {
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate).value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, point);
     const auto document_ptr = registry.lookup(Mode::TEXT);
     const auto context = registry.textDocumentContext(Mode::TEXT);
 
