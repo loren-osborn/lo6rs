@@ -48,7 +48,12 @@ LO6RS draws inspiration from Reflexive Entertainment’s Velocity Engine.
 
 ## Build and try it
 
-Requires a C++20 compiler and CMake 3.20+. GNU Make is the optional repository launcher.
+Requires a C++20 compiler with RTTI and exceptions enabled; CMake 3.20+
+for the repository/package build. GNU Make is an optional launcher. If you
+want to use LO6RS in your own program rather than build all repository tests,
+start with the [small Door example](docs/quickstart.md#start-with-a-native-object)
+and the [core-only CMake integration](docs/build.md#consume-the-library).
+MSVC currently defaults to the Boost.Any workaround described below.
 
 ```sh
 make test
@@ -144,6 +149,7 @@ shows all of this in one small example.
 - [Quick start](docs/quickstart.md): three complete programs, beginning with ordinary native reflection, then virtual extension and lazy resource retention.
 - [Documentation index](docs/index.md): choose a reading path based on what you are trying to build.
 - [Architecture](docs/architecture.md): how reflection, retention, persistence and editing fit together.
+- [Choose a persistence strategy](docs/persistence-guide.md): direct objects, trees, graphs, application modes, custom bodies and compatibility contexts.
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.
 - [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and retaining resource indices.

@@ -359,26 +359,32 @@ See [testing.md](testing.md) for exact inventory comparison and [status.md](stat
 
 ### From source
 
-In an application CMake project, use the source checkout directly:
+For your first application, copy the complete [Door program](quickstart.md#start-with-a-native-object)
+into `main.cpp`. It already defines both required providers; do not add a
+second provider TU. With a source checkout at `vendor/lo6rs`, use this complete
+core-only `CMakeLists.txt`:
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
 project(my_game LANGUAGES CXX)
 
-# Select only the optional SDK adapters your application uses.
-set(LO6RS_WITH_NCURSES ON)
-# The following defaults are already OFF when embedded; explicit for clarity.
-set(LO6RS_BUILD_TESTS OFF)
-set(LO6RS_BUILD_EXAMPLES OFF)
-set(LO6RS_INSTALL OFF)
 add_subdirectory(vendor/lo6rs)
-
-add_executable(my_game main.cpp memory.cpp)
-target_link_libraries(my_game PRIVATE lo6rs::core lo6rs_ncurses)
-# Only if the application provides a custom format-set header:
-# target_include_directories(my_game PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/config")
-# target_compile_definitions(my_game PRIVATE LO6RS_FORMAT_CONFIG="game_formats.hpp")
+add_executable(my_game main.cpp)
+target_link_libraries(my_game PRIVATE lo6rs::core)
 ```
+
+Configure and build from the application directory:
+
+```sh
+cmake -S . -B build
+cmake --build build --config Debug
+```
+
+Run `my_game` from the build directory (or `build/Debug` with a multi-config
+generator such as Visual Studio). No optional adapter is required. If you want
+the ncurses adapter later, set `LO6RS_WITH_NCURSES` to `ON` before
+`add_subdirectory` and privately link `lo6rs_ncurses` to `my_game`, with the SDK
+installed. See [optional adapters](#options-and-optional-adapters).
 
 The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LO6RS binary. `lo6rs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LO6RS itself.
 
@@ -415,19 +421,47 @@ static initialization details. This provider is not injected by the core target.
 
 ### Installed package
 
+From the LO6RS checkout, configure and install the core-only package. The
+following commands use a POSIX shell; on Windows use an absolute writable
+prefix and the equivalent shell syntax.
+
 ```sh
-cmake -S . -B build/core -DBUILD_TESTING=OFF -DLO6RS_BUILD_EXAMPLES=OFF
+cmake -S . -B build/core -DBUILD_TESTING=OFF -DLO6RS_BUILD_EXAMPLES=OFF \
+  -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF \
+  -DLO6RS_WITH_PHYSFS=OFF -DLO6RS_WITH_QT=OFF -DLO6RS_WITH_IMGUI=OFF \
+  -DLO6RS_WITH_NCURSES=OFF
 cmake --install build/core --prefix "$HOME/.local"
 ```
 
-In a downstream `CMakeLists.txt`:
+Create a separate application directory containing `main.cpp` (copy the complete
+[Door example](quickstart.md#start-with-a-native-object)) and this `CMakeLists.txt`:
 
 ```cmake
+cmake_minimum_required(VERSION 3.20)
+project(my_application LANGUAGES CXX)
 find_package(lo6rs 0.1 CONFIG REQUIRED)
+add_executable(my_application main.cpp)
 target_link_libraries(my_application PRIVATE lo6rs::core)
 ```
 
-Include exactly one default or custom provider in the downstream application as above. Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lo6rs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the SDK-independent core, including the bundled ILCPL interface.
+From that separate directory:
+
+```sh
+cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/.local"
+cmake --build build --config Debug
+```
+
+Run `my_application` from the build output directory. The program prints a
+readable tree and exits successfully after round-trip, editing, validation and
+undo checks. The target supplies C++20 and both LO6RS and bundled ILCPL include
+requirements. On MSVC it also carries the selected `any` backend contract;
+see [backend requirements](#type-erased-value-backend).
+
+The example defines both providers. When splitting it into multiple source
+files, keep each provider definition exactly once in the final program. The
+installation exports headers, the core CMake target/config and license;
+optional adapter sources/targets are not installed/exported. The independent
+`lo6rs_installed_consumer` test builds and runs a separate consumer.
 
 ## Program-wide configuration
 
@@ -435,6 +469,7 @@ All participating translation units **within the same final program** (including
 
 ## Troubleshooting
 
+- Unresolved or duplicate `application_metadata_schema()`: supply one metadata provider (the empty macro is sufficient for the quick start). Do not duplicate the macro in headers.
 - Unresolved or duplicate allocation provider functions: define exactly one provider, using the convenience macro or the application functions. See [memory.md](memory.md).
 
 - A reflected class missing from startup enumeration when linked from a static archive: retain its defining TU with `LO6RS_LINK_CLASS` or equivalent; see [architecture.md](architecture.md).

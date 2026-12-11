@@ -14,7 +14,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Define reflected properties | [Architecture](architecture.md#native-code-and-metadata) → [semantic types](semantic-types.md) |
 | Choose or reflect a collection | [Lists and associative collections](collections.md) → [semantic types](semantic-types.md) |
 | Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |
-| Save or load a world | [Choose a document operation](serialization.md#choose-a-document-operation) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
+| Save or load objects or a world | [Choose a persistence strategy](persistence-guide.md) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
 | Define named nullable collection slots | [Named record slots](named-record-slots.md) → [owning reflected objects](record-layouts.md#bind-recursively-owned-reflected-objects) |
 | Define a historical or custom encoding | [Ordered record layouts](record-layouts.md) → [stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
@@ -37,9 +37,10 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Portable runtime-class declarations](schema-definitions.md) | Export, authorize and install semantic class records; compiled independent-context example |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Legacy geometry compatibility](legacy-geometry.md) | Historical complete documents and structural value bodies reconstructed into reflected geometry |
-| [Lists and associative collections](collections.md) | Common polymorphic lists, fixed/variable storage, existing native containers and compiled property example |
+| [Lists and associative collections](collections.md) | Common polymorphic lists/maps, fixed/variable storage, native containers and compiled property examples |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |
+| [Choose a persistence strategy](persistence-guide.md) | Decision guide: topology, physical encoding, mode, historical class description and reader knowledge |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
 | [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar, compound and explicit inline/owning bindings |
@@ -62,7 +63,7 @@ Start with the smallest relevant path, then follow its cross-references.
 |---|---|
 | [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
 | [Documentation and comprehensibility review](development/documentation-review.md) | Active feature-development pause; review criteria and initial findings |
-| [Current continuation handoff](development/continuation-handoff.md) | Bounded next task and owner clarification of physical plans versus asset versions |
+| [Current continuation handoff](development/continuation-handoff.md) | Historical checkpoint context; follow the active review and continuation prompt for the next task |
 | [Serialization design (2026-12-07)](serialization-design-2026-12-07.md) | Encoding, framing, reader knowledge, schemas, negotiated Wire and replay; agreed direction, not current implementation |
 | [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including the 2026-11-27 customizable-format, unknown-data, runtime-class and consumer metadata revisions; not a usage guide |
 | [Merge-friendly format and ALife migration](text-format-revision.md) | Implemented default-format revision, illustrative syntax, staged TDD and isolated legacy migration |

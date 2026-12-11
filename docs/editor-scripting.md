@@ -7,81 +7,10 @@ references, supply application-specific controls and group changes into undoable
 transactions. The editor does not own the application world and is not a general
 transaction manager. For engine-neutral scripting, see [scripting.md](scripting.md).
 
-## Editing through a game-specific compatibility context
-
-The [multi-game contextual class contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)
-applies to editors as well as persistence. Select reusable per-class profiles
-in the application, then construct a session with that context:
-
-```cpp
-serialization::CContext game;
-game.select(CEnemy::staticClassInfo(), "game_a");
-editor::CSession session(game);
-session.select(enemy);
-// Use the selected profile's field names, not hidden native member names.
-for (const auto& field : session.fields())
-    inspect_field(field); // application presentation function
-```
-
-`CSession` freezes the supplied class selections and asset environment on
-construction. Ordinary object binding and editor format state remain local to
-the session. An explicit new session is required to choose another profile.
-`className()` reports the effective class name; `reflected_properties(view,
-context)` and `reflected_property(view, name, context)` share persistence's
-field resolver. Native reflection without a context is unchanged. The current
-mapped-field API uses the selected wire field name as both editor identifier
-and display label. Direct mappings preserve native interaction descriptors,
-validation and undo; field enumeration follows the effective declaration order.
-
-Adapters created by `CSerializedField::adapt` provide a read-only snapshot
-projection, refreshed on each inspection. Custom adapters need an inspection
-projection or inspection fails explicitly. Transactional synthetic-field
-setters and arbitrary whole-class translation editing remain unqualified.
-Native-only fields, generic extensions and class-level native composite and
-specialized controls are not exposed for a selected class. Custom contextual
-controls and separate labels are future work. Nested object navigation keeps
-the same context; replacing a whole native compound containing a selected
-embedded class is currently blocked because replacement might reset omitted
-native state. Navigate to its applicable fields instead. The restriction also
-applies when the containing class itself has no selected shim. Reference
-replacement does not replace the referenced object's fields. Existing
-parent-constraint navigation guards still apply. These checks govern LO6RS
-editor operations, not unrestricted native C++ access. Rich-script method and
-property dispatch are not yet generalized to this contextual interface.
-
-## Independent interaction representations
-
-A native property may retain its canonical semantic CType while exposing an
-explicit same-storage editor and rich-script value representation, for
-example the indexed components of a reflected point:
-
-The historical indexed view used below is declared in
-`<lo6rs/legacy_geometry.hpp>`.
-
-```cpp
-LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());
-LO6RS_PROPERTY_INTERACTION_TYPE(m_cell,
-    legacy_point_type(integer_type<int>(0, 63)));
-```
-
-Use `CClassInfo::setPropertyInteractionType` after registering an own writable,
-non-managed native member, before publication. The representation is distinct
-from the physical field binding and does not change ordinary native reflection.
-`CProperty::interactionType()` and `interactionTypeDescriptor()` expose it;
-`CReflectedPropertyView` supplies the corresponding instance view. Editor field
-lists, specialized type controls, path edits and rich-script get/set use that
-representation. A checked interaction validates the replacement against both
-interaction and native policy and checks the old value's preservation guard;
-unsupported metadata causes rejection instead of silent loss. History uses
-native snapshots and exact rollback; reset still uses the semantic default.
-Native `set` and `assign` retain canonical semantics. This is an executable-local
-adapter, not a portable schema or a new ILCPL native invocation policy.
-
-Editor navigation through a constrained property's embedded object is
-read-only: a separately edited child cannot revalidate its parent. Use a checked
-whole-property or indexed path edit instead. This guard does not intercept
-raw C++ writes or independent application-supplied child bindings.
-
+For the first editor session, start with the [Door program](quickstart.md#start-with-a-native-object)
+and the ordinary session below. Use a compatibility context only when the
+application selects an alternate class description; advanced interaction
+representations are independent of that selection.
 
 ## Contents
 
@@ -90,6 +19,8 @@ raw C++ writes or independent application-supplied child bindings.
   - [Promoted recovery fields](#promoted-recovery-fields)
   - [Nested editing and choices](#nested-editing-and-choices)
   - [Inspect the reflection system](#inspect-the-reflection-system)
+- [Editing through a game-specific compatibility context](#editing-through-a-game-specific-compatibility-context)
+- [Independent interaction representations](#independent-interaction-representations)
 - [Editor overrides](#editor-overrides-current-api)
 - [Duplication and ownership](#duplication-and-ownership)
 - [Navigating contained and smart-owned objects](#navigating-contained-and-smart-owned-objects)
@@ -218,6 +149,82 @@ and configured formats. Resource entries include retain counts and residency
 without loading or retaining payloads. Dependency edges, estimated payload
 bytes and external-only counts are not exposed. The projections are ordinary
 CObjects; actual registry descriptors are not mutable through them.
+
+## Editing through a game-specific compatibility context
+
+The [multi-game contextual class contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)
+applies to editors as well as persistence. Select reusable per-class profiles
+in the application, then construct a session with that context:
+
+```cpp
+serialization::CContext game;
+game.select(CEnemy::staticClassInfo(), "game_a");
+editor::CSession session(game);
+session.select(enemy);
+// Use the selected profile's field names, not hidden native member names.
+for (const auto& field : session.fields())
+    inspect_field(field); // application presentation function
+```
+
+`CSession` freezes the supplied class selections and asset environment on
+construction. Ordinary object binding and editor format state remain local to
+the session. An explicit new session is required to choose another profile.
+`className()` reports the effective class name; `reflected_properties(view,
+context)` and `reflected_property(view, name, context)` share persistence's
+field resolver. Native reflection without a context is unchanged. The current
+mapped-field API uses the selected wire field name as both editor identifier
+and display label. Direct mappings preserve native interaction descriptors,
+validation and undo; field enumeration follows the effective declaration order.
+
+Adapters created by `CSerializedField::adapt` provide a read-only snapshot
+projection, refreshed on each inspection. Custom adapters need an inspection
+projection or inspection fails explicitly. Transactional synthetic-field
+setters and arbitrary whole-class translation editing remain unqualified.
+Native-only fields, generic extensions and class-level native composite and
+specialized controls are not exposed for a selected class. Custom contextual
+controls and separate labels are future work. Nested object navigation keeps
+the same context; replacing a whole native compound containing a selected
+embedded class is currently blocked because replacement might reset omitted
+native state. Navigate to its applicable fields instead. The restriction also
+applies when the containing class itself has no selected shim. Reference
+replacement does not replace the referenced object's fields. Existing
+parent-constraint navigation guards still apply. These checks govern LO6RS
+editor operations, not unrestricted native C++ access. Rich-script method and
+property dispatch are not yet generalized to this contextual interface.
+
+## Independent interaction representations
+
+A native property may retain its canonical semantic CType while exposing an
+explicit same-storage editor and rich-script value representation, for
+example the indexed components of a reflected point:
+
+The historical indexed view used below is declared in
+`<lo6rs/legacy_geometry.hpp>`.
+
+```cpp
+LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());
+LO6RS_PROPERTY_INTERACTION_TYPE(m_cell,
+    legacy_point_type(integer_type<int>(0, 63)));
+```
+
+Use `CClassInfo::setPropertyInteractionType` after registering an own writable,
+non-managed native member, before publication. The representation is distinct
+from the physical field binding and does not change ordinary native reflection.
+`CProperty::interactionType()` and `interactionTypeDescriptor()` expose it;
+`CReflectedPropertyView` supplies the corresponding instance view. Editor field
+lists, specialized type controls, path edits and rich-script get/set use that
+representation. A checked interaction validates the replacement against both
+interaction and native policy and checks the old value's preservation guard;
+unsupported metadata causes rejection instead of silent loss. History uses
+native snapshots and exact rollback; reset still uses the semantic default.
+Native `set` and `assign` retain canonical semantics. This is an executable-local
+adapter, not a portable schema or a new ILCPL native invocation policy.
+
+Editor navigation through a constrained property's embedded object is
+read-only: a separately edited child cannot revalidate its parent. Use a checked
+whole-property or indexed path edit instead. This guard does not intercept
+raw C++ writes or independent application-supplied child bindings.
+
 
 ## Editor overrides (current API)
 

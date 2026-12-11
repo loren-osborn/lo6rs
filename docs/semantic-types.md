@@ -13,7 +13,6 @@ For the native lifetime contract of custom descriptors, see
 
 ## Contents
 
-- [Compile-time capabilities](#compile-time-capabilities)
 - [Default values](#default-values)
 - [Properties and function parameters](#properties-and-function-parameters)
 - [Enumerations](#enumerations)
@@ -25,91 +24,16 @@ For the native lifetime contract of custom descriptors, see
 - [Localized strings and semantic identity](#localized-strings-and-semantic-identity)
 - [Discriminated variants](#discriminated-variants)
 - [Intentional dynamic instance properties](#intentional-dynamic-instance-properties)
+- [Compile-time capabilities (descriptor authors)](#compile-time-capabilities)
+- [Live type descriptor inspection](#live-type-descriptor-inspection)
+
+For ordinary properties, start with defaults and the descriptor factories.
+The [collection guide](collections.md) covers list/map storage choices.
+The later compile-time capability section is for custom descriptor authors
+and generic descriptor consumers, not a prerequisite for declaring a property.
 
 For implementation and narrow include paths, see the
 [reflection implementation map](architecture.md#reflection-implementation-map).
-
-## Compile-time capabilities
-
-`CType` represents the common native storage, lifetime, semantic validation and
-serialization contract. Specialized operations no longer require a virtual
-method per operation on the base. Concrete descriptor types implement ordinary
-methods, detected by concepts from `reflection/type_capabilities.hpp`. Use a
-concrete descriptor when the caller knows the type:
-
-```cpp
-#include <lo6rs/reflection/scalar_types.hpp>
-
-using namespace lo6rs;
-
-template <NumericDescriptor D>
-std::optional<CNumericBounds> bounds(const D& descriptor) {
-    return descriptor.capNumericBounds();
-}
-
-CIntegerType<int> percent(0, 100, 50);
-auto known = bounds(percent); // direct, statically resolved call
-static_assert(PackedFieldDescriptor<CIntegerType<int>>);
-static_assert(!PackedFieldDescriptor<CFloatType<double>>);
-```
-
-These concepts describe independent operations, not an inheritance hierarchy.
-`PackedFieldDescriptor` accepts Boolean, enumerated and semantically bounded
-integral storage; it deliberately excludes floating-point and plain unbounded
-native descriptors that do not supply integer semantics. The concrete
-`CBitfieldField` constructor uses this concept. Its existing erased
-`TypedType<T>` overload instead validates the descriptor at runtime. Value
-width, field range, enumeration choices and layout still require validation.
-
-When only a `CType` is available (as with a reflected property), use its existing
-nonvirtual facade, or test the runtime capability first:
-
-```cpp
-auto type_ptr = integer_type<int>(0, 100, 50);
-if (type_ptr->hasCapability<CNumericCapability>()) {
-    auto limits = type_ptr->numericBounds();
-    // Inspect limits before selecting a presentation or an editor.
-}
-```
-
-The `TypedType<T>` factories intentionally preserve their erased return types.
-A concrete descriptor or a shared pointer to it retains compile-time resolution.
-`CCapabilityType<Derived, Base>` (in `reflection/type_capability_bindings.hpp`)
-uses constrained expressions to build immutable function tables for the
-concrete implementation. The single virtual hook on `CType` selects that
-shared table; `std::get` resolves the capability slot by type at compile time.
-There is no per-instance allocation, search, registration or RTTI in capability
-selection. An erased call has the hook and the function-pointer dispatch;
-a concrete call can bypass both. Most grouped runtime capabilities indicate
-that at least one operation exists, not that every operation in the group
-exists; the facade preserves the previous empty/default/throw behavior for
-unsupported operations. The variant group requires its full contract.
-
-For custom descriptor authors: deriving from `CNativeType<T>` remains suitable
-for common value operations. For specialized operations, derive instead from
-`CCapabilityType<CMyDescriptor, CNativeType<T>>`, rename the old specialized
-`override` methods to the corresponding `cap...` ordinary methods, and match
-the signatures in the capability binding header. For example, implement
-`capNumericBounds()` rather than overriding `numericBounds()`. Retain the
-usual virtual lifetime, validation, equality and codec implementations.
-Capability methods must not call their own erased facade recursively. This
-changes the custom-subclass source and binary interface; rebuild all consumers.
-The unused `isConst()` method has been removed; pointer constness retains its
-separate `pointeeConst()` capability. Invocation-only `copyReference()` and
-`objectReferenceFromValue()` also no longer belong to CType. `CMethod` generates
-reference-result transport from the exact native return type; use
-`method.copyReturnReference(result)` for a semantic snapshot or
-`method.returnReferenceObject(result)` for a returned CObject identity. Native
-method parameters and result qualifiers are calling-convention information,
-not property-type capabilities. The base now has 28 virtual declarations
-(including its destructor and capability-table hook), down from 69 before the
-refactor. The retained hooks describe the common semantic, storage, lifetime
-and I/O contracts, rather than every possible category-specific operation.
-Independently defined compile-time
-concepts need not inherit from CType at all. Runtime groups currently form a
-fixed library vocabulary; arbitrary third-party runtime capability registration
-is not claimed. Other existing reflection and native-type facilities still use
-RTTI; this refactor does not make the entire library RTTI-free.
 
 ## Default values
 
@@ -959,6 +883,88 @@ retains value snapshots (and thus any owning references). There is no separate
 writable raw pointer or native member offset. Application-specific physical
 section syntax and specialized UI remain separate extension work.
 
+
+## Compile-time capabilities
+
+`CType` represents the common native storage, lifetime, semantic validation and
+serialization contract. Specialized operations no longer require a virtual
+method per operation on the base. Concrete descriptor types implement ordinary
+methods, detected by concepts from `reflection/type_capabilities.hpp`. Use a
+concrete descriptor when the caller knows the type:
+
+```cpp
+#include <lo6rs/reflection/scalar_types.hpp>
+
+using namespace lo6rs;
+
+template <NumericDescriptor D>
+std::optional<CNumericBounds> bounds(const D& descriptor) {
+    return descriptor.capNumericBounds();
+}
+
+CIntegerType<int> percent(0, 100, 50);
+auto known = bounds(percent); // direct, statically resolved call
+static_assert(PackedFieldDescriptor<CIntegerType<int>>);
+static_assert(!PackedFieldDescriptor<CFloatType<double>>);
+```
+
+These concepts describe independent operations, not an inheritance hierarchy.
+`PackedFieldDescriptor` accepts Boolean, enumerated and semantically bounded
+integral storage; it deliberately excludes floating-point and plain unbounded
+native descriptors that do not supply integer semantics. The concrete
+`CBitfieldField` constructor uses this concept. Its existing erased
+`TypedType<T>` overload instead validates the descriptor at runtime. Value
+width, field range, enumeration choices and layout still require validation.
+
+When only a `CType` is available (as with a reflected property), use its existing
+nonvirtual facade, or test the runtime capability first:
+
+```cpp
+auto type_ptr = integer_type<int>(0, 100, 50);
+if (type_ptr->hasCapability<CNumericCapability>()) {
+    auto limits = type_ptr->numericBounds();
+    // Inspect limits before selecting a presentation or an editor.
+}
+```
+
+The `TypedType<T>` factories intentionally preserve their erased return types.
+A concrete descriptor or a shared pointer to it retains compile-time resolution.
+`CCapabilityType<Derived, Base>` (in `reflection/type_capability_bindings.hpp`)
+uses constrained expressions to build immutable function tables for the
+concrete implementation. The single virtual hook on `CType` selects that
+shared table; `std::get` resolves the capability slot by type at compile time.
+There is no per-instance allocation, search, registration or RTTI in capability
+selection. An erased call has the hook and the function-pointer dispatch;
+a concrete call can bypass both. Most grouped runtime capabilities indicate
+that at least one operation exists, not that every operation in the group
+exists; the facade preserves the previous empty/default/throw behavior for
+unsupported operations. The variant group requires its full contract.
+
+For custom descriptor authors: deriving from `CNativeType<T>` remains suitable
+for common value operations. For specialized operations, derive instead from
+`CCapabilityType<CMyDescriptor, CNativeType<T>>`, rename the old specialized
+`override` methods to the corresponding `cap...` ordinary methods, and match
+the signatures in the capability binding header. For example, implement
+`capNumericBounds()` rather than overriding `numericBounds()`. Retain the
+usual virtual lifetime, validation, equality and codec implementations.
+Capability methods must not call their own erased facade recursively. This
+changes the custom-subclass source and binary interface; rebuild all consumers.
+The unused `isConst()` method has been removed; pointer constness retains its
+separate `pointeeConst()` capability. Invocation-only `copyReference()` and
+`objectReferenceFromValue()` also no longer belong to CType. `CMethod` generates
+reference-result transport from the exact native return type; use
+`method.copyReturnReference(result)` for a semantic snapshot or
+`method.returnReferenceObject(result)` for a returned CObject identity. Native
+method parameters and result qualifiers are calling-convention information,
+not property-type capabilities. The base now has 28 virtual declarations
+(including its destructor and capability-table hook), down from 69 before the
+refactor. The retained hooks describe the common semantic, storage, lifetime
+and I/O contracts, rather than every possible category-specific operation.
+Independently defined compile-time
+concepts need not inherit from CType at all. Runtime groups currently form a
+fixed library vocabulary; arbitrary third-party runtime capability registration
+is not claimed. Other existing reflection and native-type facilities still use
+RTTI; this refactor does not make the entire library RTTI-free.
 
 ## Live type descriptor inspection
 

@@ -9,6 +9,7 @@ or choosing how to represent an application value.
 ## Contents
 
 - [Mental model](#mental-model)
+- [Vocabulary](#vocabulary-what-each-object-describes)
 - [Native code and metadata](#native-code-and-metadata)
 - [Reflection implementation map](#reflection-implementation-map)
 - [Type composition](#type-composition)
@@ -60,15 +61,68 @@ For a complete native example, start with [Door](quickstart.md#start-with-a-nati
 For implementation changes, the [source layout](development/source-layout.md)
 points to the header that owns each responsibility.
 
+## Vocabulary: what each object describes
+
+The names below refer to different responsibilities, even when they cooperate
+in a single operation. A `CType` is a descriptor, not a base class for every
+native value it can describe.
+
+| Term | Responsibility | Typical example or next guide |
+|---|---|---|
+| `CObject` | Live reflected instance, with native members and optional instance metadata | A door, point or game entity |
+| `CClassInfo` | Published definition of a participating class, its base, factory and properties | `CDoor::staticClassInfo()` |
+| `CProperty` | One named member/accessor binding with a semantic descriptor | `strength` / `Strength` |
+| `CType` | Semantic value contract: validation, copying, defaults and supported traversal | `integer_type<int>(0, 100)` |
+| `CMethod`, ILCPL native signature | Reflected callable and native invocation contract; semantic constraints are separate | [Invocation](ilcpl-integration.md) |
+| `CVirtualList`, `CVirtualMap` | Common access to library-owned collections, without requiring CObject inheritance | [Collections](collections.md) |
+| Named resource catalog / retaining index | Stable entry identity, retain count and separately loaded payload | [Catalogs](catalogs.md) |
+| Physical codec / structural layout | Encode a value / order and bind encoded values | [Record layouts](record-layouts.md) |
+| Prepared document / serialization registry | Execute document framing and reconstruction / select an application mode and exact-class policy | [Persistence guide](persistence-guide.md) |
+| Compatibility context | Choose the effective historical class description, catalogs and permitted recovery | [Asset contexts](asset-contexts.md) |
+
+### Three different kinds of metadata
+
+- **Definition metadata** is application-defined typed information about a
+  class or property. The linked [metadata provider](metadata-contract.md)
+  validates the vocabulary when definitions are published.
+- **Dynamic properties** belong to an individual instance. Their tags select
+  registered semantic types; ordinary reflected documents can carry them
+  when the reader has the required vocabulary. [Dynamic property editing](editor-scripting.md#dynamic-properties)
+  uses the same instance view.
+- **Retained generic or recovered data** is evidence from a read whose layout
+  or fields cannot yet be fully interpreted. It is not a trusted new class
+  definition. See [unknown recovery](unknown-recovery.md). A fixed structural
+  body must reject information it cannot preserve; see [metadata coverage](record-layouts.md#object-metadata-preservation).
+
+The live class, property and type descriptors are themselves reflected objects
+for [self-reflection](self-reflection.md); that does not require values described
+by them (such as an `int` or a `CVariableList`) to derive from `CObject`.
+The [Type naming direction](development/naming-conventions.md#descriptor-and-collection-naming-direction)
+reserves the suffix for actual CType implementations. Some existing registration
+and transport record names predate this convention; see the review findings
+rather than treating every `*Type` class name as a descriptor.
+
+A runtime-defined class is a published authoritative definition, not another
+name for dynamic properties or retained evidence. It has an applicable native
+base/factory and may introduce an additional property layout. See
+[runtime classes](runtime-classes.md#definitions-versus-instances).
+
 ## Native code and metadata
 
 LO6RS intentionally distinguishes a native value's storage from its semantics. `CType` is a runtime descriptor; `CProperty` locates a member and references a type descriptor; `CClassInfo` describes a participating `CObject` class. Two `int` members can have different bounds, and distinct semantic list references are not just integers. `CMethod` holds exact ILCPL native signatures, retained invocation adapters and optional semantic constraints on arguments and the result. Native methods and members remain ordinary C++.
 
 
-
 Two user-defined categories are supported: purpose-built subclasses of `lo6rs::CObject` with macro-registered fields and optional methods, and copyable value types with paired serialization codecs. The latter do not need a virtual table, base class, or property-by-property metadata. See `demo::CPoint` in the demo.
 
-Use `LO6RS_DECLARE_CLASS(CDerived, CBase)` inside the native definition and `LO6RS_BEGIN_CLASS(CQualifiedName, "Human Name")` / `LO6RS_END_CLASS()` in exactly one implementation TU. `LO6RS_PROPERTY_NAMED(m_member, "member", "Human Name", descriptor)` and `LO6RS_METHOD(method, "Human Name", return_descriptor, argument_descriptors...)` capture the symbol spelling; templates check member types and signatures. Macro-generated accessors are used instead of nonportable `offsetof` on polymorphic types. Member byte size/alignment come from the descriptor; `CProperty::offset(object)` reports the byte offset relative to a live complete object. See [semantic types and defaults](semantic-types.md) for configurable presets, named parameters, enumerations and packed fields. Use `LO6RS_METHOD_NAMED("script_name", "Display Name", (explicit_member_pointer), result, arguments...)` with explicit `static_cast` signatures and a shared name to expose an overload group. ILCPL ranks the group at script invocation; ambiguous calls fail. `LO6RS_NATIVE_METHOD` and `LO6RS_NATIVE_METHOD_NAMED` need no semantic descriptors. See [the integration contract](ilcpl-integration.md#native-signatures-and-registration). For native names that differ from persistent names, use `LO6RS_BEGIN_CLASS_NAMED(CNative, "OldName", "Human Name")`, `LO6RS_PROPERTY_NAMED(m_member, "member", "Human Name", descriptor)`, and `LO6RS_PRESENTED_PROPERTY_NAMED` (same leading arguments followed by the presentation policy and descriptor). `LO6RS_PROPERTY_METADATA_NAMED("member", key, value)` addresses the persistent property name. The analogous `LO6RS_RESOURCE_PROPERTY_NAMED` and `LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED` preserve managed resource field names and their setter contract. `LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CBase, CPlaceholder, "OldPlaceholder", "Unknown")` preserves the placeholder identity. The registration block exposes `builder_ptr` for explicit advanced registrations. Names are canonical; programmer names identify scripting members, human names identify textual fields. Do not translate the latter while saving.
+Use `LO6RS_DECLARE_CLASS(CDerived, CBase)` inside the native definition and `LO6RS_BEGIN_CLASS(CQualifiedName, "Human Name")` / `LO6RS_END_CLASS()` in exactly one implementation TU. `LO6RS_PROPERTY_NAMED(m_member, "member", "Human Name", descriptor)` and `LO6RS_METHOD(method, "Human Name", return_descriptor, argument_descriptors...)` capture the symbol spelling; templates check member types and signatures. Macro-generated accessors are used instead of nonportable `offsetof` on polymorphic types. Member byte size/alignment come from the descriptor; `CProperty::offset(object)` reports the byte offset relative to a live complete object.
+
+See [semantic types and defaults](semantic-types.md) for configurable presets, named parameters, enumerations and packed fields.
+
+For callable overloads, use `LO6RS_METHOD_NAMED("script_name", "Display Name", (explicit_member_pointer), result, arguments...)` with explicit `static_cast` signatures and a shared name to expose an overload group. ILCPL ranks the group at script invocation; ambiguous calls fail. `LO6RS_NATIVE_METHOD` and `LO6RS_NATIVE_METHOD_NAMED` need no semantic descriptors. See [the integration contract](ilcpl-integration.md#native-signatures-and-registration).
+
+For native names that differ from persistent names, use `LO6RS_BEGIN_CLASS_NAMED(CNative, "OldName", "Human Name")`, `LO6RS_PROPERTY_NAMED(m_member, "member", "Human Name", descriptor)`, and `LO6RS_PRESENTED_PROPERTY_NAMED` (same leading arguments followed by the presentation policy and descriptor). `LO6RS_PROPERTY_METADATA_NAMED("member", key, value)` addresses the persistent property name. The analogous `LO6RS_RESOURCE_PROPERTY_NAMED` and `LO6RS_PRESENTED_RESOURCE_PROPERTY_NAMED` preserve managed resource field names and their setter contract. `LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CBase, CPlaceholder, "OldPlaceholder", "Unknown")` preserves the placeholder identity.
+
+The registration block exposes `builder_ptr` for explicit advanced registrations. Names are canonical; programmer names identify scripting members, human names identify textual fields. Do not translate the latter while saving.
 
 For virtual methods intended as runtime extension points, use the scoped `DEFINE_EACH_METHOD_FOR_LO6RS(X)` list at the class terminator instead of separately registering the method or writing a bridge. `LO6RS_END_CLASS()` generates both native bridge families. Header-visible `LO6RS_DECLARE_INHERITABLE_METHODS` supports inheritance across translation units. See [generated native bridges](runtime-classes.md#generated-native-bridges) for the row syntax and exceptions.
 

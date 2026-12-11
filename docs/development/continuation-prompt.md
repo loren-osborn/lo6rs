@@ -7,6 +7,12 @@ user-facing guides, examples, terminology, source cohesion and API reference.
 Do not resume feature work below until the owner requests it. Preserve every
 requirement and release gate; distinguish current behavior from planned behavior.
 
+The December 11 first-use pass adds `docs/persistence-guide.md`, complete
+source/installed consumer instructions, vocabulary and reordered advanced
+sections. See the review plan for completed findings and naming observations.
+Continue the advanced workflow and public-contract/source review next, without
+introducing new features or changing persistent names.
+
 Continue LO6RS development from the **main HEAD of the attached Git bundle**.
 Treat it as the authoritative baseline. Verify the bundle, clone `main`, check
 its exact revision and ancestry, and preserve all commits; do not replay older

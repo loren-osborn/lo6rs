@@ -1,8 +1,11 @@
 # Serialization and backward compatibility
 
-For an explicit native record layout without the reflected document envelope,
-see [ordered positional record layouts](record-layouts.md). This opt-in typed
-structural component does not yet bind `CProperty` automatically.
+Start with [choosing a persistence strategy](persistence-guide.md) if you are
+not sure which API to use. For application-specified record layouts without an
+implicit document envelope, see [ordered positional record layouts](record-layouts.md).
+`CStreamRecordLayout` binds native storage and `CReflectedRecordLayout` binds
+explicit reflected properties, including supported inline and shared-owning
+shapes. These opt-in structural plans are not automatic general graph formats.
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 

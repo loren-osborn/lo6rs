@@ -17,6 +17,9 @@ increment, then pause feature development for the
 The [named-slot handoff](named-record-slots-handoff.md) records the new
 qualification. All technical requirements and release gates remain in force;
 the continuation order below applies when the owner resumes feature work.
+The December 11 review pass improves first-use paths and persistence choices;
+see the [review findings](documentation-review.md#december-11-pass-first-use-and-conceptual-navigation).
+Continue documentation/source review before any further feature development.
 
 ## 1. Evidence and authority
 

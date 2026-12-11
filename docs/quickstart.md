@@ -13,7 +13,11 @@ These examples use only the core (see [MSVC backend requirements](build.md#type-
 
 You do not need a scripting engine, a custom editor, a resource catalog or a
 virtual method list to use reflection. Begin with one native class. Save this
-complete program as `door.cpp`.
+complete program as `door.cpp`. If you are using CMake, save it as `main.cpp`
+instead and follow either [source consumption](build.md#from-source) or
+[installed-package consumption](build.md#installed-package). Those routes
+require no optional SDK and carry the configured type-erasure backend settings.
+The direct compiler command below is for a POSIX shell and the standard backend.
 
 <!-- lo6rs-example: quickstart_door -->
 
@@ -71,12 +75,34 @@ c++ -std=c++20 -Iinclude -Iembedded/ilcpl/include door.cpp -o door
 ./door
 ```
 
+**What just happened?** The native member holds the value; the property
+registration links a name to that member and its semantic descriptor. The
+class registration supplies construction and property enumeration. The same
+descriptors are used by the serializer and editor, not copied into a second
+object model. The example intentionally uses `_NAMED` registrations to show
+separate native, programmatic and human names. For new classes where the
+native identifier is the desired persistent name, use the ordinary registration
+macros; use explicit aliases when the names must differ. See the
+[conceptual model](architecture.md#mental-model).
+
 The first two macros supply program-wide providers. Put them in only one
 translation unit in a larger application. `LO6RS_DECLARE_CLASS` belongs in
 the class definition (normally a header); the `BEGIN`/`END` block belongs in
 one implementation file. The block registers a class descriptor and two
 property descriptors. The integer descriptor limits reflected edits to 0–100;
 it does not intercept arbitrary C++ assignments to `door.m_strength`.
+
+The program prints:
+
+```text
+"Door" {
+    "Strength" = 40;
+    "Locked" = true;
+}
+```
+
+A successful run exits with status zero after checking the round trip,
+accepted edit, rejected edit and undo. Nonzero returns identify failed checks.
 
 The readable tree contains the class name and the canonical field names
 `Strength` and `Locked`. The programmatic name `strength` is used by the
@@ -219,8 +245,11 @@ For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESO
 
 ## Where to go next
 
-To let an application or subclass select a physical plan by an enum-valued
-request, try the complete [named serialization example](named-serialization.md).
+For a second object or a world save, start with [choosing a persistence strategy](persistence-guide.md).
+To choose an application-defined mode or override a class's physical body, see
+the [named serialization example](named-serialization.md). For a property
+collection, choose [lists, maps or resources](collections.md); for a standalone
+editor, see [the editor session](editor-scripting.md#editor-session).
 
 - [`examples/catalog.cpp`](../examples/catalog.cpp): complete integrated example of managed resource references, shared character objects, serialization, localization and dependency-ordered purge.
 - [`examples/graph.cpp`](../examples/graph.cpp): graph reconstruction, identity and metadata navigation.

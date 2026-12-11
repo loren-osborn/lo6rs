@@ -4,6 +4,19 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## First-use documentation review (2026-12-11)
+
+Documentation-only pass from `114cfa68`: the first-use source and installed
+consumer instructions, conceptual vocabulary, persistence decision guide,
+reading order and status inventory were reviewed. Strict Clang 17 selected
+compiled examples 12/12 passed (0.05 s). Both independent consumer projects
+were extracted from the published Markdown and executed successfully (source
+Clang 17, installed GCC 14.2, fatal common warnings). All 37 marked C++ example
+blocks remain byte-identical to the baseline, and naming/style/reference
+unit tests passed 27/27. Local destination/heading checks passed on edited
+guides. No full CI, SDK/sanitizer matrix or pinned Doxygen regeneration;
+no source or format changes. See the [active review](development/documentation-review.md#december-11-pass-first-use-and-conceptual-navigation).
+
 ## Named nullable structural slots (2026-12-10)
 
 Feature `3e869f1a` follows `a515439b`. Strict Clang selected CTest 9/9

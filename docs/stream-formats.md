@@ -14,6 +14,11 @@ profiles. The native `CFormat`/`ConfiguredFormats` contracts and the existing
 Text grammar are also supported. No `format<CText>()`, `format<CBinary>()` or
 `format<CWire>()` call is redirected by compiling a document profile.
 
+Start with [the default document profiles](#default-document-profiles) for
+ordinary usage; consult the [component vocabulary](#component-vocabulary)
+and bit cursor details when implementing a specific representation. The
+[persistence decision guide](persistence-guide.md) helps choose the API.
+
 Read this guide when selecting a document profile, defining a new encoding,
 or combining existing codecs. For Binary's physical layout and schema rules,
 see [Composed Binary](configured-binary.md). For recovered design intent and the remaining
@@ -27,8 +32,8 @@ virtual root/direct-object policy, see [named serialization modes](named-seriali
 
 ## Contents
 
-- [Bounded bit cursors](#bounded-bit-cursors)
 - [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
+- [Bounded bit cursors](#bounded-bit-cursors)
 - [Bit-framed reflected direct objects](#bit-framed-reflected-direct-objects)
 - [Named application modes and class selection](named-serialization.md)
 - [Portable physical profile declarations](#portable-physical-profile-declarations)
@@ -41,6 +46,242 @@ virtual root/direct-object policy, see [named serialization modes](named-seriali
 - [Consumer-defined dictionary sections](#consumer-defined-dictionary-sections)
 - [Migration status and non-goals](#migration-status-and-non-goals)
 - [Historical verification](#verification-of-the-preceding-stream-component-checkpoint-d33389a)
+
+## Default document profiles
+
+`<lo6rs/configured_stream.hpp>` provides a shared document interface. Use
+`default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
+for new tree and graph I/O. Their factories are ordinary public
+`CDocumentConfiguration` values compiled into immutable `CCompiledDocumentFormat`
+plans. `CDocumentConfiguration::packed()` selects the historical positional
+Binary bytes. The legacy `CFormat` APIs remain unchanged; in particular
+`format<CBinary>()` does not silently start writing the dictionary format.
+The facade also provides bounded direct-object and multi-root tree-section
+I/O. Use the Binary-specific `inspect` API for dictionary inspection.
+
+### Named serialization modes
+
+Include `<lo6rs/serialization/modes.hpp>` for an application-owned
+`CSerializationRegistry`. Each registry initially maps `DefaultSerializationTypes::TEXT`
+(0), `BINARY` (1) and `WIRE` (2) to the existing compiled default profiles.
+Use an ordinary application enum with distinct unsigned values, or explicitly
+convert a scoped enum to `unsigned int`. These are local request IDs, not
+stored format tags or negotiated protocol identifiers.
+
+`registerMode(id, configuration)` rejects an existing ID, including the
+three reserved IDs. `replaceMode(id, configuration)` explicitly replaces an
+existing plan, including a standard mode; failed preparation preserves the
+previous mapping. `lookup(id)` rejects unknown IDs and returns an owning
+snapshot of the immutable prepared plan. Registry instances are independent;
+configure them before sharing or synchronize concurrent mutation externally.
+The read-only `default_serialization_registry()` provides standard modes
+without application-specific registration. Explicit configured operations
+remain available and unchanged.
+
+### Class-specific selection
+
+`CObject::serialize(mode, registry, context)` stages a direct-object payload
+and returns its bytes. `deserialize(input, size, mode, registry, context)`
+restores an existing object from a bounded payload. Both use
+`CSerializationRegistry::select(object, mode)` before any document I/O.
+The context and registry arguments can be omitted for standard operations
+(the registry may also be passed without a context).
+
+Override `selectSerialization(unsigned int, const CSerializationRegistry&,
+CSerializationRegistry::Plan) const` to reject a request by returning an
+empty plan, return the supplied plan, look up another registered plan, or
+return an independently prepared plan. For example, inside a reflected
+asset class:
+
+```cpp
+CSerializationRegistry::Plan selectSerialization(
+    unsigned int mode, const CSerializationRegistry& registry,
+    CSerializationRegistry::Plan plan_ptr) const override {
+    if (mode == DefaultSerializationTypes::TEXT)
+        return {};
+    if (mode == SAVE_GAME)
+        return registry.lookup(COMPACT_SAVE);
+    return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
+}
+```
+
+Here `SAVE_GAME` and `COMPACT_SAVE` are application enum values registered
+by the host. The original mode must exist even if an override redirects it.
+Selection is synchronous and should depend on information available before
+both reading and writing; it must not depend on values yet to be decoded.
+Native subclasses and generated bridges inherit ordinary C++ overrides.
+An explicit configured operation bypasses this named policy by design;
+this is not an access-control mechanism.
+
+For tree or graph roots, select the plan once using `registry.select(root,
+mode)` and invoke the appropriate compiled operation. Before a new root
+exists, the reader must know the selected plan from host policy or an outer
+format contract, rather than calling a virtual function on an unconstructed
+object. Default document traversal does not automatically switch plans for every
+embedded or referenced object. Explicit inline selection and opt-in nested
+selection for supported native Text and bounded Binary/Wire profiles are
+implemented; see [named modes](named-serialization.md#opt-in-nested-text-document-bodies)
+and [bounded embedded bodies](named-serialization.md#opt-in-bounded-binary-and-wire-embedded-bodies).
+An independently framed nested direct payload requires a matching reader
+plan; it does not create an automatic cross-payload graph or transaction.
+General nested selection for arbitrary profiles remains future work.
+
+The following complete example is compiled and run by CTest.
+
+<!-- lo6rs-example: stream_profiles -->
+
+```cpp
+#include <lo6rs/configured_stream.hpp>
+#include <cassert>
+#include <sstream>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+struct CActor : CObject {
+    std::string m_name = "Scout";
+    std::string m_future = "retained note";
+    std::vector<int> m_steps{12, 34};
+    LO6RS_DECLARE_CLASS(CActor, CObject);
+};
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
+LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
+LO6RS_PROPERTY_NAMED(m_steps, "steps", "Steps", sequence_type<int>(integer_type<int>()));
+LO6RS_PROFILE("future", "Future",
+              {{"name", "Name"}, {"steps", "Steps"},
+               CSerializedField::adapt<CActor, std::string>(
+                   "Future Note", string_type(), [](const CActor& a) { return a.m_future; },
+                   [](CActor& a, std::string v) { a.m_future = std::move(v); })});
+LO6RS_END_CLASS()
+
+int main() {
+    CActor actor;
+    for (const auto* profile_ptr : {&default_stream_text(),
+                                &default_stream_binary(),
+                                &default_stream_wire()}) {
+        std::stringstream data;
+        profile_ptr->writeGraph(data, actor);
+        auto graph = profile_ptr->readGraphStrict(data);
+        assert(dynamic_cast<CActor&>(graph.root()).m_steps == actor.m_steps);
+    }
+    auto config = CDocumentConfiguration::text();
+    auto& text = std::get<CStreamConfiguration>(config.m_profile);
+    text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
+    text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
+    CCompiledDocumentFormat custom(config);
+    std::stringstream data;
+    custom.writeTree(data, actor);
+    auto restored_ptr = custom.readTreeStrict(data);
+    assert(dynamic_cast<CActor&>(*restored_ptr).m_name == actor.m_name);
+    // A direct object updates an existing instance, with no graph traversal.
+    auto body = custom.encodeObject(actor);
+    std::istringstream body_input(body);
+    CActor destination;
+    destination.m_name = "Before";
+    custom.readObjectStrict(body_input, body.size(), destination);
+    assert(destination.m_name == actor.m_name);
+    // A forest shares a single session and identity set across its roots.
+    CActor other;
+    other.m_name = "Second";
+    const CObject* roots[] = {&actor, &other};
+    auto forest = default_stream_binary().encodeTreeSection(roots);
+    std::istringstream forest_input(forest + "tail");
+    auto loaded = default_stream_binary().readTreeSectionStrict(
+        forest_input, forest.size());
+    assert(loaded.size() == 2 && forest_input.peek() == 't');
+    // For known-class opaque Binary recovery, retain the original graph.
+    std::stringstream archive;
+    default_stream_binary().writeGraph(archive, actor);
+    const auto original = archive.str();
+    auto recovered = default_stream_binary().readGraphPermissive<CActor>(archive);
+    std::ostringstream replay;
+    default_stream_binary().writeGraph(replay, recovered);
+    assert(replay.str() == original);
+    // A later profile adds a field not present in the ordinary profile.
+    CContext future;
+    future.select(CActor::staticClassInfo(), "future");
+    const auto& binary = default_stream_binary();
+    auto future_body = binary.encodeObject(actor, future);
+    std::istringstream future_input(future_body);
+    binary.readObjectPermissive<CActor>(future_input, future_body.size(), destination);
+    assert(destination.genericProperties().size() == 1);
+    assert(binary.encodeObject(destination) == future_body);
+    destination.m_name = "Edited Scout";
+    auto changed_body = binary.encodeObject(destination);
+    std::istringstream changed_input(changed_body);
+    CActor authoritative;
+    binary.readObjectStrict(changed_input, changed_body.size(), authoritative, future);
+    assert(authoritative.m_name == destination.m_name && authoritative.m_future == actor.m_future);
+    auto future_forest = binary.encodeTreeSection(roots, future);
+    std::istringstream recovery_input(future_forest);
+    auto recovered_roots = binary.readTreeSectionPermissive<CActor>(
+        recovery_input, future_forest.size());
+    const CObject* recovered_forest[] = {recovered_roots[0].get(), recovered_roots[1].get()};
+    assert(binary.encodeTreeSection(recovered_forest) == future_forest);
+}
+```
+
+### Bounded object and forest operations
+
+`encodeObject` encodes one existing object's reflected body; it does not
+traverse borrowed or shared graph references. As with legacy direct-object
+I/O, externally identified references require the caller's reference context.
+`readObjectStrict(in, size, target, context)` reconstructs into an existing
+authoritative object. The complete caller-supplied extent must be consumed
+before staged fields are committed, including for nonseekable streams. A
+truncated or overlong extent rejects without publishing native assignments.
+The normal rollback limits for trusted custom callbacks still apply.
+
+`encodeTreeSection(span, context)` encodes an ordered forest in one session.
+An empty forest is legal. Shared identity across roots, null roots and non-null
+borrowed references are rejected by the existing tree contract. The corresponding
+`readTreeSectionStrict(in, size, context, expected)` reads exactly the supplied
+extent and does not read into the next enclosing record. A single-root forest
+has the same bytes as `write_tree`. Text, Wire and packed Binary preserve the
+legacy body/forest encodings; dictionary Binary shares the dictionaries across
+all roots. Sectioned Binary direct-object documents use header flag 25 and a
+root class reference, so tree/graph readers reject them. Native lexical Text
+also supports `readObjectPermissive<Bases...>` and
+`readTreeSectionPermissive<Bases...>`; changed lexical/value profiles and
+Wire recovery fail closed. Default framed dictionary Binary supports
+known-class opaque recovery for all four document operations via the facade.
+Direct-object recovery disallows external reference contexts and opaque
+reference-dependent shapes; forest recovery shares provenance across roots.
+See [the recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
+No arbitrary external stream format is
+assumed recoverable merely because its fields can be skipped.
+
+The default profiles share value, collection, dictionary and (for the
+positional formats) graph-envelope components. The Text scanner and object
+reader use the same `CTextSyntax`: object and collection brace/bracket pairs
+may be exchanged, assignment may be `=` or `:`, separators `;` or `,`, and
+indentation is spaces/tabs (up to 32 bytes). This is deliberately a bounded
+lexical vocabulary, not an arbitrary tokenizer or grammar plug-in. Native
+punctuation with either supported collection layout permits the existing
+strict/permissive unknown-data workflow. Changed punctuation or changed
+value codecs reject opaque recovery rather than reinterpreting opaque data.
+
+Graph envelopes are selectable independently in Binary and Wire. The default
+`table_graph_envelope()` reads headers and leaves bodies to the shared
+reconstructor, preserving existing bytes. `framed_graph_envelope(count, frame)`
+interleaves class, identity and bounded body records; for example:
+
+```cpp
+auto config = CDocumentConfiguration::wire();
+std::get<CStreamConfiguration>(config.m_profile).m_pGraphEnvelope =
+    framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
+CCompiledDocumentFormat alternative(config);
+```
+
+A consumer may implement `CStreamGraphEnvelopeCodec` for a different physical
+layout. A streamed reader returns headers only and provides body and end
+boundaries; a staged reader returns headers plus body bytes. The core owns
+root-first discovery, identity validation, construction and rollback. Inline
+Text graphs still use the lexical discovery grammar. Changing dictionary
+Binary's envelope requires a distinct revision; Wire requires an externally
+agreed profile. Neither implies historical external compatibility.
 
 ## Bounded bit cursors
 
@@ -291,239 +532,6 @@ overhead is bounded by the configured prefix width and payload line count.
 scans without allocating a payload buffer. Nested frames and Base64
 transformations compose. Raw binary remains binary-only unless transformed.
 The grammar is provisional; no implicit change to other Text profiles.
-
-## Default document profiles
-
-`<lo6rs/configured_stream.hpp>` provides a shared document interface. Use
-`default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
-for new tree and graph I/O. Their factories are ordinary public
-`CDocumentConfiguration` values compiled into immutable `CCompiledDocumentFormat`
-plans. `CDocumentConfiguration::packed()` selects the historical positional
-Binary bytes. The legacy `CFormat` APIs remain unchanged; in particular
-`format<CBinary>()` does not silently start writing the dictionary format.
-The facade also provides bounded direct-object and multi-root tree-section
-I/O. Use the Binary-specific `inspect` API for dictionary inspection.
-
-### Named serialization modes
-
-Include `<lo6rs/serialization/modes.hpp>` for an application-owned
-`CSerializationRegistry`. Each registry initially maps `DefaultSerializationTypes::TEXT`
-(0), `BINARY` (1) and `WIRE` (2) to the existing compiled default profiles.
-Use an ordinary application enum with distinct unsigned values, or explicitly
-convert a scoped enum to `unsigned int`. These are local request IDs, not
-stored format tags or negotiated protocol identifiers.
-
-`registerMode(id, configuration)` rejects an existing ID, including the
-three reserved IDs. `replaceMode(id, configuration)` explicitly replaces an
-existing plan, including a standard mode; failed preparation preserves the
-previous mapping. `lookup(id)` rejects unknown IDs and returns an owning
-snapshot of the immutable prepared plan. Registry instances are independent;
-configure them before sharing or synchronize concurrent mutation externally.
-The read-only `default_serialization_registry()` provides standard modes
-without application-specific registration. Explicit configured operations
-remain available and unchanged.
-
-### Class-specific selection
-
-`CObject::serialize(mode, registry, context)` stages a direct-object payload
-and returns its bytes. `deserialize(input, size, mode, registry, context)`
-restores an existing object from a bounded payload. Both use
-`CSerializationRegistry::select(object, mode)` before any document I/O.
-The context and registry arguments can be omitted for standard operations
-(the registry may also be passed without a context).
-
-Override `selectSerialization(unsigned int, const CSerializationRegistry&,
-CSerializationRegistry::Plan) const` to reject a request by returning an
-empty plan, return the supplied plan, look up another registered plan, or
-return an independently prepared plan. For example, inside a reflected
-asset class:
-
-```cpp
-CSerializationRegistry::Plan selectSerialization(
-    unsigned int mode, const CSerializationRegistry& registry,
-    CSerializationRegistry::Plan plan_ptr) const override {
-    if (mode == DefaultSerializationTypes::TEXT)
-        return {};
-    if (mode == SAVE_GAME)
-        return registry.lookup(COMPACT_SAVE);
-    return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
-}
-```
-
-Here `SAVE_GAME` and `COMPACT_SAVE` are application enum values registered
-by the host. The original mode must exist even if an override redirects it.
-Selection is synchronous and should depend on information available before
-both reading and writing; it must not depend on values yet to be decoded.
-Native subclasses and generated bridges inherit ordinary C++ overrides.
-An explicit configured operation bypasses this named policy by design;
-this is not an access-control mechanism.
-
-For tree or graph roots, select the plan once using `registry.select(root,
-mode)` and invoke the appropriate compiled operation. Before a new root
-exists, the reader must know the selected plan from host policy or an outer
-format contract, rather than calling a virtual function on an unconstructed
-object. The plan does not switch automatically for embedded or referenced
-objects. An application may independently select a nested direct-object
-payload if it explicitly frames the bytes and supplies the same plan on
-read. Such a boundary does not create an automatic cross-payload graph or
-transaction. General automatic nested selection remains future work.
-
-The following complete example is compiled and run by CTest.
-
-<!-- lo6rs-example: stream_profiles -->
-
-```cpp
-#include <lo6rs/configured_stream.hpp>
-#include <cassert>
-#include <sstream>
-
-using namespace lo6rs;
-using namespace lo6rs::serialization;
-LO6RS_DEFINE_DEFAULT_ALLOCATOR()
-LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
-
-struct CActor : CObject {
-    std::string m_name = "Scout";
-    std::string m_future = "retained note";
-    std::vector<int> m_steps{12, 34};
-    LO6RS_DECLARE_CLASS(CActor, CObject);
-};
-LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
-LO6RS_PROPERTY_NAMED(m_name, "name", "Name", string_type());
-LO6RS_PROPERTY_NAMED(m_steps, "steps", "Steps", sequence_type<int>(integer_type<int>()));
-LO6RS_PROFILE("future", "Future",
-              {{"name", "Name"}, {"steps", "Steps"},
-               CSerializedField::adapt<CActor, std::string>(
-                   "Future Note", string_type(), [](const CActor& a) { return a.m_future; },
-                   [](CActor& a, std::string v) { a.m_future = std::move(v); })});
-LO6RS_END_CLASS()
-
-int main() {
-    CActor actor;
-    for (const auto* profile_ptr : {&default_stream_text(),
-                                &default_stream_binary(),
-                                &default_stream_wire()}) {
-        std::stringstream data;
-        profile_ptr->writeGraph(data, actor);
-        auto graph = profile_ptr->readGraphStrict(data);
-        assert(dynamic_cast<CActor&>(graph.root()).m_steps == actor.m_steps);
-    }
-    auto config = CDocumentConfiguration::text();
-    auto& text = std::get<CStreamConfiguration>(config.m_profile);
-    text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
-    text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
-    CCompiledDocumentFormat custom(config);
-    std::stringstream data;
-    custom.writeTree(data, actor);
-    auto restored_ptr = custom.readTreeStrict(data);
-    assert(dynamic_cast<CActor&>(*restored_ptr).m_name == actor.m_name);
-    // A direct object updates an existing instance, with no graph traversal.
-    auto body = custom.encodeObject(actor);
-    std::istringstream body_input(body);
-    CActor destination;
-    destination.m_name = "Before";
-    custom.readObjectStrict(body_input, body.size(), destination);
-    assert(destination.m_name == actor.m_name);
-    // A forest shares a single session and identity set across its roots.
-    CActor other;
-    other.m_name = "Second";
-    const CObject* roots[] = {&actor, &other};
-    auto forest = default_stream_binary().encodeTreeSection(roots);
-    std::istringstream forest_input(forest + "tail");
-    auto loaded = default_stream_binary().readTreeSectionStrict(
-        forest_input, forest.size());
-    assert(loaded.size() == 2 && forest_input.peek() == 't');
-    // For known-class opaque Binary recovery, retain the original graph.
-    std::stringstream archive;
-    default_stream_binary().writeGraph(archive, actor);
-    const auto original = archive.str();
-    auto recovered = default_stream_binary().readGraphPermissive<CActor>(archive);
-    std::ostringstream replay;
-    default_stream_binary().writeGraph(replay, recovered);
-    assert(replay.str() == original);
-    // A later profile adds a field not present in the ordinary profile.
-    CContext future;
-    future.select(CActor::staticClassInfo(), "future");
-    const auto& binary = default_stream_binary();
-    auto future_body = binary.encodeObject(actor, future);
-    std::istringstream future_input(future_body);
-    binary.readObjectPermissive<CActor>(future_input, future_body.size(), destination);
-    assert(destination.genericProperties().size() == 1);
-    assert(binary.encodeObject(destination) == future_body);
-    destination.m_name = "Edited Scout";
-    auto changed_body = binary.encodeObject(destination);
-    std::istringstream changed_input(changed_body);
-    CActor authoritative;
-    binary.readObjectStrict(changed_input, changed_body.size(), authoritative, future);
-    assert(authoritative.m_name == destination.m_name && authoritative.m_future == actor.m_future);
-    auto future_forest = binary.encodeTreeSection(roots, future);
-    std::istringstream recovery_input(future_forest);
-    auto recovered_roots = binary.readTreeSectionPermissive<CActor>(
-        recovery_input, future_forest.size());
-    const CObject* recovered_forest[] = {recovered_roots[0].get(), recovered_roots[1].get()};
-    assert(binary.encodeTreeSection(recovered_forest) == future_forest);
-}
-```
-
-### Bounded object and forest operations
-
-`encodeObject` encodes one existing object's reflected body; it does not
-traverse borrowed or shared graph references. As with legacy direct-object
-I/O, externally identified references require the caller's reference context.
-`readObjectStrict(in, size, target, context)` reconstructs into an existing
-authoritative object. The complete caller-supplied extent must be consumed
-before staged fields are committed, including for nonseekable streams. A
-truncated or overlong extent rejects without publishing native assignments.
-The normal rollback limits for trusted custom callbacks still apply.
-
-`encodeTreeSection(span, context)` encodes an ordered forest in one session.
-An empty forest is legal. Shared identity across roots, null roots and non-null
-borrowed references are rejected by the existing tree contract. The corresponding
-`readTreeSectionStrict(in, size, context, expected)` reads exactly the supplied
-extent and does not read into the next enclosing record. A single-root forest
-has the same bytes as `write_tree`. Text, Wire and packed Binary preserve the
-legacy body/forest encodings; dictionary Binary shares the dictionaries across
-all roots. Sectioned Binary direct-object documents use header flag 25 and a
-root class reference, so tree/graph readers reject them. Native lexical Text
-also supports `readObjectPermissive<Bases...>` and
-`readTreeSectionPermissive<Bases...>`; changed lexical/value profiles and
-Wire recovery fail closed. Default framed dictionary Binary supports
-known-class opaque recovery for all four document operations via the facade.
-Direct-object recovery disallows external reference contexts and opaque
-reference-dependent shapes; forest recovery shares provenance across roots.
-See [the recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
-No arbitrary external stream format is
-assumed recoverable merely because its fields can be skipped.
-
-The default profiles share value, collection, dictionary and (for the
-positional formats) graph-envelope components. The Text scanner and object
-reader use the same `CTextSyntax`: object and collection brace/bracket pairs
-may be exchanged, assignment may be `=` or `:`, separators `;` or `,`, and
-indentation is spaces/tabs (up to 32 bytes). This is deliberately a bounded
-lexical vocabulary, not an arbitrary tokenizer or grammar plug-in. Native
-punctuation with either supported collection layout permits the existing
-strict/permissive unknown-data workflow. Changed punctuation or changed
-value codecs reject opaque recovery rather than reinterpreting opaque data.
-
-Graph envelopes are selectable independently in Binary and Wire. The default
-`table_graph_envelope()` reads headers and leaves bodies to the shared
-reconstructor, preserving existing bytes. `framed_graph_envelope(count, frame)`
-interleaves class, identity and bounded body records; for example:
-
-```cpp
-auto config = CDocumentConfiguration::wire();
-std::get<CStreamConfiguration>(config.m_profile).m_pGraphEnvelope =
-    framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-CCompiledDocumentFormat alternative(config);
-```
-
-A consumer may implement `CStreamGraphEnvelopeCodec` for a different physical
-layout. A streamed reader returns headers only and provides body and end
-boundaries; a staged reader returns headers plus body bytes. The core owns
-root-first discovery, identity validation, construction and rollback. Inline
-Text graphs still use the lexical discovery grammar. Changing dictionary
-Binary's envelope requires a distinct revision; Wire requires an externally
-agreed profile. Neither implies historical external compatibility.
 
 ## Component vocabulary
 

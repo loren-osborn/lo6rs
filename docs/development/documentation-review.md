@@ -28,6 +28,68 @@ behavior, independent name/class discriminators, and explicit limitations.
 The first documentation-only pass does not claim that the rest of the library
 or generated API reference has been audited.
 
+## December 11 pass: first-use and conceptual navigation
+
+Starting from `114cfa68`, this pass changes handwritten documentation only.
+The new [persistence decision guide](../persistence-guide.md) distinguishes
+five independent choices: reconstruction topology, byte encoding, selection
+policy, semantic compatibility and reader knowledge/preservation. The README,
+index, architecture, quick start and serialization guide link to it.
+
+| Finding | Disposition |
+|---|---|
+| Source consumer required ncurses in the first CMake example. | Core-only complete project first; optional adapter instructions remain separate. |
+| Installed consumer instructions assumed a target and provider TU already existed. | Complete independent CMake project using the exact Door example and core-only install commands. |
+| The core compiler requirements (RTTI/exceptions and MSVC any backend) were not visible at the README's first build step. | Explicit requirements and links to the current build contract; no new configuration support. |
+| Serialization intro said explicit reflected binding was unavailable; stream guide implied all nested selection was still future work. | Document actual explicit field bindings and qualified opt-in nested modes without generalizing beyond them. |
+| Semantic type guide started with capability dispatch internals; stream guide started with bit cursors; editor guide started with compatibility contexts. | Common usage and default profiles first; advanced sections follow. Existing heading names and example blocks preserved. |
+| Status guide led with historical checkpoint detail, and its capability table omitted the direct owning/named-slot subset. | Capability table first, historical detail retained, scoped row and cross-links added. |
+| Definition metadata, instance dynamic properties and retained read evidence can all be called metadata. | Explicit vocabulary table and separate definitions in architecture. |
+
+### Findings requiring later owner consideration
+
+These are naming and public-contract observations, not changes in behavior:
+
+- `CDynamicPropertyType` (`reflection/dynamic_properties.hpp`) is a tag/descriptor
+  entry, not a CType. `schema::CSchemaType` (`schema_definitions.hpp`) is a
+  portable reflected declaration, not a CType. Both predate the Type suffix
+  direction. Consider descriptive names in a later approved migration, taking
+  the latter's persistent identity and compatibility into account.
+- `CSequenceType<T,A,Semantic>` describes native `std::vector` storage and can
+  carry semantic kinds. It is an actual CType, but its name is broader than
+  its storage contract. Review `CVectorType` as a naming proposal; preserve
+  source compatibility and the existing serialized vocabulary if changed.
+- RTTI and exceptions are current LO6RS requirements. ILCPL's independent
+  configurations do not imply that the whole LO6RS core supports their removal.
+- The three large guides remain substantial. Review individual tasks and
+  dependencies in the advanced workflows before any further section movement;
+  no automatic line-count limit or source-file split is proposed.
+
+### Local verification of this pass
+
+- Strict Clang 17 Debug (optional adapters off): 12/12 selected executable
+  documentation examples passed, including Door, Actor, Asset, stream
+  boundaries/profiles, named modes, nested Text, portable profile, named slots,
+  reflected color, virtual lists and virtual maps (CTest: 0.05 s).
+- Extracted the exact Door program and both complete CMake consumer examples
+  from the Markdown. Independent source-embedded Clang 17 and installed-package
+  GCC 14.2 builds passed with `-Wall -Wextra -Wpedantic -Werror`. Both printed
+  the documented tree and exited successfully after reflected editing checks.
+- All 37 marker-delimited C++ blocks in the handwritten guides compare equal
+  to the starting checkpoint. This is a source comparison, not a claim that
+  all 37 were recompiled. Naming/style/reference tooling unit tests: 27/27.
+- Local file destinations and Markdown heading anchors in the changed guides
+  were checked with a limited heading-slug checker; no unresolved links found.
+  External links, generated reference freshness and all SDK/CI configurations
+  were not qualified. The pinned clang-format and Doxygen binaries are not
+  installed. No source, test implementation, fixture, build configuration,
+  generated reference or serialization format changes were made.
+
+The current review sequence below remains the governing worklist. The next
+pass should concentrate on advanced workflow navigation, error and ownership
+contracts, the public header map and the exact declaration/source consistency.
+Do not resume feature implementation without owner direction.
+
 ## Review sequence
 
 1. **First-use experience.** Follow the README and [quick start](../quickstart.md)
