@@ -28,6 +28,9 @@ A value representation describes *how* one value is encoded; a layout describes
 object identity, schema and reconstruction policy. These layers share codecs;
 none of the typed record operations automatically adds a document envelope.
 
+For collections with independently encoded names, presence flags and owning
+slots, see the [named record slots guide](named-record-slots.md).
+
 For bounded reversible byte transforms, optional DEFLATE, planar/stride
 rearrangement, inclusive length framing, computed digest fields and checked
 indexed byte regions, see [byte transforms and computed framing](byte-transforms.md).

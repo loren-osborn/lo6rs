@@ -153,6 +153,10 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_stream_record_layout_tests tests/stream_record_layout.cpp)
   lo6rs_test(lo6rs_recursive_record_value_tests tests/recursive_record_values.cpp)
   lo6rs_test(lo6rs_owned_record_value_tests tests/owned_record_values.cpp)
+  lo6rs_test(lo6rs_named_record_slot_tests tests/named_record_slots.cpp)
+  lo6rs_header_probe(lo6rs_named_record_slot_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_named_slots.cpp"
+    "lo6rs/stream/record_named_slots.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
   lo6rs_header_probe(lo6rs_owned_record_value_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/record_ownership.cpp"
     "lo6rs/serialization/record_ownership.hpp" "" "")

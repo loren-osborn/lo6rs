@@ -89,6 +89,9 @@ snapshots. `stream/recursive_record_values.hpp` supplies weak definition
 references with prepared owning roots; these are separate from graph identity.
 `serialization/binary_object_values.hpp` provides approved class-name selection
 for unique staging and shared-owning tree bodies.
+`stream/record_named_slots.hpp` composes ordered nullable slots, independent
+name and payload codecs, and explicit name-duplicate policy. The paired
+reflected binding is documented in [named record slots](../named-record-slots.md).
 `serialization/record_layout.hpp` binds the same executable layout to reflected
 value-only properties and explicit exact-class inline bodies, publishing via existing property snapshots and setters.
 `serialization/binary_object_values.hpp` composes an approved class-name string

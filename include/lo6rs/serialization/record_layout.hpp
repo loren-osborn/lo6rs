@@ -14,6 +14,7 @@
 #include <lo6rs/serialization/text_dynamic_extension.hpp>
 #include <lo6rs/serialization/text_class_name.hpp>
 #include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/record_named_slots.hpp>
 
 namespace lo6rs::serialization {
 namespace detail {
@@ -46,6 +47,39 @@ template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
         return makeElements(std::make_index_sequence<N>{});
     }
 };
+// Parallel properties are ordinary semantic vectors, while the physical slot
+// count includes holes. Conversion is private to the staged record operation.
+template <class T> CNamedRecordSlots<std::shared_ptr<T>> pack_named_shared_slots(
+    const std::vector<std::string>& names, const std::vector<std::shared_ptr<T>>& objects,
+    const CContext& c) {
+    if (names.size() != objects.size() || objects.size() > c.m_maxCollection)
+        throw CError("named owning slot extent mismatch or limit exceeded");
+    CNamedRecordSlots<std::shared_ptr<T>> slots;
+    slots.reserve(objects.size());
+    for (std::size_t i = 0; i < objects.size(); ++i) {
+        if (names[i].size() > c.m_maxString)
+            throw CError("named owning slot name exceeds limit");
+        if (objects[i])
+            slots.emplace_back(CNamedRecordItem<std::shared_ptr<T>>{names[i], objects[i]});
+        else if (names[i].empty())
+            slots.emplace_back(std::nullopt);
+        else
+            throw CError("absent named owning slot has a name");
+    }
+    return slots;
+}
+template <class T> void unpack_named_shared_slots(
+    CNamedRecordSlots<std::shared_ptr<T>>& slots, std::vector<std::string>& names,
+    std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
+    if (slots.size() > c.m_maxCollection)
+        throw CError("named owning slot count exceeds limit");
+    for (auto& slot : slots) {
+        if (slot && (!slot->m_value || slot->m_name.size() > c.m_maxString))
+            throw CError("present named owning slot has an invalid name or null body");
+        names.push_back(slot ? std::move(slot->m_name) : std::string{});
+        objects.push_back(slot ? std::move(slot->m_value) : nullptr);
+    }
+}
 } // namespace detail
 
 /// Ordered structural layout for one exact reflected class. Supports value-only
@@ -666,6 +700,52 @@ public:
             return element_ptr && sequence_type<std::shared_ptr<T>, A>(
                 shared_object_type<T>(element_ptr->nullable()))->equals(type);
         }, std::move(codec));
+    }
+    /// Interleave two direct native vector properties as named owning slots.
+    /// Both vectors have the same extent; an absent object requires an empty
+    /// name. A present slot must decode a nonnull object. Names are not class
+    /// discriminators. The selected codec controls presence, naming and count.
+    template <class T> requires std::derived_from<T, CObject>
+    CReflectedRecordLayout& namedSharedObjects(
+        std::string_view names, std::string_view objects,
+        CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec) {
+        using Names = std::vector<std::string>;
+        using Objects = std::vector<std::shared_ptr<T>>;
+        using Slots = CNamedRecordSlots<std::shared_ptr<T>>;
+        const auto* names_ptr = &resolveProperty(names);
+        const auto* objects_ptr = &resolveProperty(objects);
+        if (names_ptr->hasManagedSetter() || names_ptr->isRuntime() ||
+            objects_ptr->hasManagedSetter() || objects_ptr->isRuntime())
+            throw CError("named owning slots require direct native properties");
+        m_ownedProperties.push_back(objects_ptr);
+        try {
+            return bindChecked<Names>(names, detail::CRecordBinding<Names>::matches,
+                [&](auto name_access) {
+                    bindChecked<Objects>(objects, [](const CType& type) {
+                        return sequence_type(shared_object_type<T>())->equals(type);
+                    }, [&](auto object_access) {
+                        CStreamRecordValue<CRecord> combined{
+                            [codec, name_access, object_access](auto& in, CRecord& record,
+                                                               const CContext& c) {
+                                Slots slots;
+                                codec.read(in, slots, c);
+                                detail::unpack_named_shared_slots(
+                                    slots, name_access(record), object_access(record), c);
+                            },
+                            [codec, name_access, object_access](auto& out, const CRecord& record,
+                                                               const CContext& c) {
+                                auto slots = detail::pack_named_shared_slots(
+                                    name_access(record), object_access(record), c);
+                                codec.write(out, slots, c);
+                            }};
+                        m_layout.value(std::string(objects), [](auto& record) -> auto& { return record; },
+                                       std::move(combined));
+                    });
+                });
+        } catch (...) {
+            m_ownedProperties.pop_back();
+            throw;
+        }
     }
     /// Bind one element of a fixed native array at this physical position.
     /// All elements must be bound exactly once, and the whole property is
