@@ -42,7 +42,7 @@ public:
     memory::any capObjectValue(const CObject* obj_ptr, bool read_only_bool = false) const {
         if (obj_ptr && read_only_bool && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable pointer");
-        auto p = dynamic_cast<const Base*>(obj_ptr);
+        auto p = object_cast<const Base>(obj_ptr);
         if (obj_ptr && !p)
             throw std::invalid_argument("incompatible object type");
         T* result_ptr;
@@ -54,7 +54,7 @@ public:
         return result_ptr;
     }
     bool equals(const CType& r) const noexcept override {
-        auto p = dynamic_cast<const CObjectPointerType*>(&r);
+        auto p = object_cast<const CObjectPointerType>(&r);
         return p && p->m_bNullable == m_bNullable;
     }
     void validate(const void* ptr) const override {
@@ -104,7 +104,7 @@ public:
         return std::is_const_v<T>;
     }
     bool equals(const CType& other) const noexcept override {
-        auto p = dynamic_cast<const CSmartObjectType*>(&other);
+        auto p = object_cast<const CSmartObjectType>(&other);
         return p && p->m_bNullable == m_bNullable;
     }
     const void* capDereference(const void* ptr) const {
@@ -132,7 +132,7 @@ public:
         requires(!Weak && !std::is_const_v<T>)
     {
         // Preserve the incoming control block, including an aliased null.
-        auto typed_ptr = std::dynamic_pointer_cast<T>(value);
+        auto typed_ptr = shared_object_cast<T>(value);
         if (value && !typed_ptr)
             throw std::invalid_argument("incompatible fallback object");
         if (!value)
@@ -145,7 +145,7 @@ public:
             throw std::invalid_argument("read-only object cannot convert to mutable smart pointer");
         std::shared_ptr<T> value;
         if (o_ptr) {
-            auto p = dynamic_cast<const Base*>(o_ptr);
+            auto p = object_cast<const Base>(o_ptr);
             if (!p)
                 throw std::invalid_argument("incompatible smart object reference");
             if constexpr (std::is_const_v<T>) {

@@ -79,7 +79,7 @@ public:
         return v;
     }
     bool equals(const CType& rhs) const noexcept override {
-        auto p = dynamic_cast<const CListItemType*>(&rhs);
+        auto p = object_cast<const CListItemType>(&rhs);
         return p && p->m_pAccessor == m_pAccessor && p->m_bNullable == m_bNullable;
     }
     void validate(const void* ptr) const override {

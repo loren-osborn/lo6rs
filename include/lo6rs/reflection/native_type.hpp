@@ -81,6 +81,7 @@ protected:
     }
 
 public:
+    LO6RS_DECLARE_NATIVE_CAST(CNativeType, CType);
     using Native = T;
     static constexpr bool FALLBACK_DOUBLE =
         std::same_as<T, float> || std::same_as<T, double> ||
@@ -323,6 +324,7 @@ public:
 };
 template <> class CNativeType<void> final : public CType {
 public:
+    LO6RS_DECLARE_NATIVE_CAST(CNativeType, CType);
     using Native = void;
     TypeKind kind() const noexcept override {
         return TypeKind::VOID_TYPE;

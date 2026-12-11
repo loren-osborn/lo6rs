@@ -1267,7 +1267,7 @@ CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() c
                 std::unique_ptr<CObject> next;
                 unique.read(in, next, c);
                 auto owner_ptr = memory::share(std::move(next));
-                auto typed_ptr = std::dynamic_pointer_cast<T>(owner_ptr);
+                auto typed_ptr = shared_object_cast<T>(owner_ptr);
                 if (!typed_ptr)
                     throw CError("shared record factory returned an incompatible native class");
                 value = std::move(typed_ptr);

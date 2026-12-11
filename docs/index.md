@@ -11,6 +11,7 @@ Start with the smallest relevant path, then follow its cross-references.
 |---|---|
 | Evaluate the library | [Quick start](quickstart.md#start-with-a-native-object) → [architecture](architecture.md#mental-model) → [current status](status.md) |
 | Integrate it into a C++ application | [Build and consumption](build.md) → [allocation](memory.md) → [metadata provider](metadata-contract.md) |
+| Cast between native reflected objects | [Native object casts](native-object-casts.md) → [runtime classes](runtime-classes.md) |
 | Define reflected properties | [Architecture](architecture.md#native-code-and-metadata) → [semantic types](semantic-types.md) |
 | Choose or reflect a collection | [Lists and associative collections](collections.md) → [semantic types](semantic-types.md) |
 | Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |

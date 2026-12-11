@@ -154,7 +154,7 @@ native values or newly assigned graph identities.
 
 | Component | Verification boundary |
 |---|---|
-| Core | Header-only, C++20, RTTI and exceptions required; no third-party SDK required. Source and installed consumer contracts exist. |
+| Core | Header-only, C++20; full core currently requires RTTI and exceptions pending mandatory [portability restoration](development/portability-restoration.md). Native casts work in a narrow RTTI-disabled target; no third-party SDK required. Source and installed consumer contracts exist. |
 | Duktape | Real-engine conformance and ALife replay exercised using the explicit Debian 2.7 ABI configuration in Linux; matching official SDK qualification remains separate. |
 | Node/V8 | Node 22.16.0 / Node-API 8 conformance, ALife and cross-engine replay exercised. |
 | Lua | Experimental 5.4 adapter, tested against actual Debian 5.4.7 runtime using explicit local ABI declarations; official development headers and broader platform qualification remain outstanding. |

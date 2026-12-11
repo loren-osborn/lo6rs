@@ -18,7 +18,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
 
     const RetainedRuntimeMethod* findImplementation(const CMethod& signature) const noexcept {
         for (const CClassInfo* cls_ptr = this; cls_ptr; cls_ptr = cls_ptr->parent()) {
-            auto* runtime_ptr = dynamic_cast<const CRuntimeDefinedClass*>(cls_ptr);
+            auto* runtime_ptr = object_cast<const CRuntimeDefinedClass>(cls_ptr);
             if (!runtime_ptr)
                 break;
             for (const auto& binding : runtime_ptr->m_implementations)
@@ -44,7 +44,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
                                             std::string(method_ptr->name().m_programmatic));
     }
     void validateRuntimeInstance(CObject& object) const override {
-        if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
+        if (!detail::CObjectCastAccess::get<detail::CRuntimePropertyAccess>(&object))
             throw std::logic_error("runtime class factory requires a runtime-defined bridge");
         for (auto property_ptr : properties())
             if (property_ptr->isRuntime())
@@ -52,6 +52,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
     }
 
 public:
+    LO6RS_DECLARE_NATIVE_CAST(CRuntimeDefinedClass, CClassInfo);
     using CClassInfo::addRuntimeProperty;
     using CClassInfo::CClassInfo;
     CRuntimeDefinedClass(const CRuntimeDefinedClass&) = delete;
@@ -88,7 +89,7 @@ public:
 inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_view name,
                                            const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
-    auto* cls_ptr = dynamic_cast<const CRuntimeDefinedClass*>(&object.classInfo());
+    auto* cls_ptr = object_cast<const CRuntimeDefinedClass>(&object.classInfo());
     if (!cls_ptr || !cls_ptr->isPublished())
         throw std::invalid_argument("runtime method requires an authoritative runtime object");
     const auto& signature = cls_ptr->method(name);
@@ -139,11 +140,11 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     memory::Vector<CSlot> m_slots;
 
     static const CRuntimeDefinedClass& checkDefinition(const CClassInfo& info) {
-        auto* runtime_ptr = dynamic_cast<const CRuntimeDefinedClass*>(&info);
+        auto* runtime_ptr = object_cast<const CRuntimeDefinedClass>(&info);
         if (!runtime_ptr || !info.isPublished())
             throw std::invalid_argument("runtime bridge requires a published runtime class");
         const CClassInfo* native_ptr = runtime_ptr;
-        while (dynamic_cast<const CRuntimeDefinedClass*>(native_ptr))
+        while (object_cast<const CRuntimeDefinedClass>(native_ptr))
             native_ptr = native_ptr->parent();
         if (native_ptr != &Base::staticClassInfo())
             throw std::invalid_argument("runtime bridge has an incompatible native base");
@@ -164,7 +165,17 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
         return slot(property).m_value.address();
     }
 
+protected:
+    const void* nativeAddress(ilcpl::CTypeId type) const noexcept override {
+        if (type == ilcpl::type_id<CRuntimeDefined>())
+            return this;
+        if (type == ilcpl::type_id<detail::CRuntimePropertyAccess>())
+            return static_cast<const detail::CRuntimePropertyAccess*>(this);
+        return Base::nativeAddress(type);
+    }
+
 public:
+    using Lo6rsNativeCastSelf = CRuntimeDefined;
     explicit CRuntimeDefined(const CClassInfo& info) : m_pDescriptor(&checkDefinition(info)) {
         this->retainContextClass(m_pDescriptor->contextOwner());
         auto layout = m_pDescriptor->properties();
@@ -215,7 +226,7 @@ void require_generated_signature(const CObject& object, std::string_view key) {
 template <class MethodPointer>
 bool has_generated_implementation(const CObject& object, std::string_view key) {
     require_generated_signature<MethodPointer>(object, key);
-    return dynamic_cast<const CRuntimeDefinedClass&>(object.classInfo())
+    return lo6rs::detail::require_object_cast<const CRuntimeDefinedClass>(object.classInfo())
         .hasRuntimeImplementation(key);
 }
 template <class R, class MethodPointer>
@@ -326,7 +337,7 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
 }
 inline const CClassInfo& native_runtime_base(const CClassInfo& cls) {
     auto* native_ptr = &cls;
-    while (dynamic_cast<const CRuntimeDefinedClass*>(native_ptr)) {
+    while (object_cast<const CRuntimeDefinedClass>(native_ptr)) {
         native_ptr = native_ptr->parent();
         if (!native_ptr)
             throw std::invalid_argument("runtime class requires a native base");

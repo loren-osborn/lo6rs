@@ -100,6 +100,10 @@ remain supported); it is no longer a C++ aggregate.
 
 ## Concrete descriptor identity and checked casts
 
+Use [native object casts](native-object-casts.md) when only a physical native
+subobject query is needed. `descriptor_cast` additionally requires a published
+concrete metaclass and now uses that native query to verify the C++ subobject.
+
 The existing `CCapabilityType<Derived, Base>` compile-time bridge now supports
 one explicitly registered metaclass accessor per concrete descriptor class.
 It does not search a list, perform a hash lookup, or use `dynamic_cast` to
@@ -119,9 +123,8 @@ if (auto integer_ptr = lo6rs::descriptor_cast<Integer>(&semantic_type)) {
 
 The helper is available for CRTP descriptors satisfying
 `SelfReflectableDescriptor`. It returns null for a null source, an unregistered
-target, or an incompatible reflected class. The metadata test followed by a
-`static_cast` relies on the same trusted native class-identity contract as
-other LO6RS classes. It does not qualify the entire library as RTTI-free.
+target, or an incompatible reflected class. The metadata test is followed by a native address query; an incompatible
+compiled subobject also returns null even if logical ancestry matches. It does not qualify the entire library as RTTI-free.
 Do not downcast a custom class based on an inherited generic static accessor.
 
 The bootstrap registers the standard 8/16/32/64-bit signed and unsigned

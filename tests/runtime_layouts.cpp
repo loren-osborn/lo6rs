@@ -277,7 +277,7 @@ void produce(const fs::path& dir) {
     hunter.property("peer").set(*x_ptr, y_ptr);
     grazer.property("food").set(*y_ptr, 9);
     CWorld world;
-    world.bindings().m_objects = {x_ptr, y_ptr, x_ptr};
+    world.m_objects = {x_ptr, y_ptr, x_ptr};
     world.m_pAlias = y_ptr;
     for (int i = 0; i < 3; ++i) {
         std::ofstream out(dir / std::to_string(i), std::ios::binary);
@@ -309,9 +309,9 @@ void consume(const fs::path& dir) {
             auto opaque = read_graph(missing, *g_testFormats[i], recovery);
             LO6RS_TEST_CHECK(opaque.unknownClasses().size() == 2);
             auto& fallback = dynamic_cast<CWorld&>(opaque.root());
-            LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(fallback.bindings().m_objects[0].get()));
-            LO6RS_TEST_CHECK(fallback.bindings().m_objects[0]->score() == -1);
-            LO6RS_TEST_CHECK(fallback.bindings().m_objects[0]
+            LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(fallback.m_objects[0].get()));
+            LO6RS_TEST_CHECK(fallback.m_objects[0]->score() == -1);
+            LO6RS_TEST_CHECK(fallback.m_objects[0]
                                  ->genericData()
                                  ->m_pUnknownClass->m_missingRequiredMetadata.size() == 1);
             std::ostringstream preserved;
@@ -321,13 +321,13 @@ void consume(const fs::path& dir) {
         std::istringstream data(bytes);
         auto graph = read_graph(data, *g_testFormats[i], c);
         auto& world = dynamic_cast<CWorld&>(graph.root());
-        LO6RS_TEST_CHECK(world.bindings().m_objects.size() == 3 && world.bindings().m_objects[0] == world.bindings().m_objects[2]);
-        LO6RS_TEST_CHECK(world.m_pAlias.lock() == world.bindings().m_objects[1]);
-        auto& x = dynamic_cast<CBridge&>(*world.bindings().m_objects[0]);
-        auto& y = dynamic_cast<CBridge&>(*world.bindings().m_objects[1]);
+        LO6RS_TEST_CHECK(world.m_objects.size() == 3 && world.m_objects[0] == world.m_objects[2]);
+        LO6RS_TEST_CHECK(world.m_pAlias.lock() == world.m_objects[1]);
+        auto& x = dynamic_cast<CBridge&>(*world.m_objects[0]);
+        auto& y = dynamic_cast<CBridge&>(*world.m_objects[1]);
         LO6RS_TEST_CHECK(x.score() == 12 && y.score() == 10);
         LO6RS_TEST_CHECK(x.classInfo().property("peer").get<std::shared_ptr<CBehavior>>(x) ==
-                         world.bindings().m_objects[1]);
+                         world.m_objects[1]);
         LO6RS_TEST_CHECK(y.classInfo().property("food").get<int>(y) == 9);
         LO6RS_TEST_CHECK(!x.genericData() && !y.genericData() && loads == 2 &&
                          graph.unknownClasses().empty());

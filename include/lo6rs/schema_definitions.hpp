@@ -231,7 +231,7 @@ public:
                 if (type.equals(*string_type()))
                     return SchemaArguments{};
                 if (type.nativeType() == typeid(std::string) &&
-                    dynamic_cast<const CDefaultValueType<std::string>*>(&type))
+                    object_cast<const CDefaultValueType<std::string>>(&type))
                     return SchemaArguments{memory::any_cast<std::string>(type.defaultValue())};
                 return std::nullopt;
             },
@@ -331,7 +331,7 @@ CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& co
     for (const auto& cls_ptr : context.classes()) {
         if (!select(*cls_ptr))
             continue;
-        const auto* runtime_ptr = dynamic_cast<const CRuntimeDefinedClass*>(cls_ptr.get());
+        const auto* runtime_ptr = object_cast<const CRuntimeDefinedClass>(cls_ptr.get());
         if (!runtime_ptr || !cls_ptr->parent() || !cls_ptr->ownMethods().empty() ||
             !cls_ptr->profiles().empty() || !cls_ptr->metadataValues().empty())
             throw serialization::CError("unsupported runtime schema declaration");
@@ -389,7 +389,7 @@ namespace detail {
 // A selected closure may reuse a previously installed local ancestor, but
 // only after comparing the actual declared layout and authoritative parent.
 inline bool same_runtime_declaration(const CClassInfo& existing, const CClassInfo& candidate) {
-    if (!dynamic_cast<const CRuntimeDefinedClass*>(&existing) ||
+    if (!object_cast<const CRuntimeDefinedClass>(&existing) ||
         existing.parent() != candidate.parent() ||
         existing.name().m_programmatic != candidate.name().m_programmatic ||
         existing.name().m_human != candidate.name().m_human ||

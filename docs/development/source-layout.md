@@ -189,7 +189,10 @@ recovery in `serialization/`. The umbrella `serialization.hpp` is still the
 common entry point. Binary class-schema construction uses the narrower
 `serialization/field_selection.hpp` rather than depending on reconstruction.
 Named application modes are implemented by `serialization/modes.hpp`; it owns
-the registry, not a physical grammar. The virtual selection hook is declared
+the registry, not a physical grammar. The native subobject cast hook and
+public [casting operations](../native-object-casts.md) live in the lightweight
+`reflection/object_base.hpp`; ordinary declaration macros implement the query.
+The virtual selection hook is declared
 in the lightweight `reflection/object_base.hpp`, and the direct-object entry
 points are defined alongside the registry. `configured_stream.hpp` owns the
 common compiled document facade; `stream/document.hpp` owns the prepared

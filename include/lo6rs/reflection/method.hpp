@@ -33,7 +33,7 @@ class CMethod : public CObject {
                             const TypePtr& result, const std::vector<CParameter>& params,
                             std::index_sequence<I...>) {
         using Receiver = std::conditional_t<Const, const C, C>;
-        auto& receiver = dynamic_cast<const C&>(obj);
+        auto& receiver = lo6rs::detail::require_object_cast<const C>(obj);
         (void)args;
         (void)params;
         auto holders = std::tuple<detail::CArgumentHolder<A>...>{detail::CArgumentHolder<A>(
@@ -190,6 +190,7 @@ public:
     static const CClassInfo& staticClassInfo() {
         return detail::descriptor_class<CMethod>();
     }
+    LO6RS_DECLARE_NATIVE_CAST(CMethod, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }

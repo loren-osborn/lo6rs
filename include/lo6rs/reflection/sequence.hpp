@@ -33,7 +33,7 @@ public:
         return m_pElement.get();
     }
     bool equals(const CType& r) const noexcept override {
-        auto p = dynamic_cast<const CSequenceType*>(&r);
+        auto p = object_cast<const CSequenceType>(&r);
         return p && m_pElement->equals(*p->m_pElement);
     }
     std::vector<memory::any> capElements(const memory::any& a) const {

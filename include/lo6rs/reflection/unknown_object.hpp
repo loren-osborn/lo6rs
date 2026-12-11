@@ -18,6 +18,7 @@ public:
         }();
         return *info_ptr;
     }
+    LO6RS_DECLARE_NATIVE_CAST(CUnknownObject, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }

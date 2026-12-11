@@ -17,7 +17,7 @@ using namespace lo6rs::serialization;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 
-static_assert(std::is_aggregate_v<CContext>);
+static_assert(!std::is_aggregate_v<CContext>);
 struct CTestNode : CObject {
     const CClassInfo& classInfo() const override {
         return CObject::staticClassInfo();

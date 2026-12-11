@@ -33,12 +33,12 @@ struct CSerializedField {
         CSerializedField field{"", std::move(human)};
         field.m_pType = type;
         field.m_inspect = [getter](const CObject& o) -> memory::any {
-            return T(std::invoke(getter, dynamic_cast<const C&>(o)));
+            return T(std::invoke(getter, lo6rs::detail::require_object_cast<const C>(o)));
         };
         field.m_customWrite = [type, getter](std::ostream& s, const CObject& o,
                                              const serialization::CFormat& f,
                                              const serialization::CContext& c) {
-            T v = std::invoke(getter, dynamic_cast<const C&>(o));
+            T v = std::invoke(getter, lo6rs::detail::require_object_cast<const C>(o));
             type->write(s, &v, f, c);
         };
         field.m_customStage = [type,
@@ -46,7 +46,7 @@ struct CSerializedField {
                                        const serialization::CContext& c) -> std::function<void()> {
             T v{};
             type->read(s, &v, f, c);
-            auto* target_ptr = &dynamic_cast<C&>(o);
+            auto* target_ptr = &lo6rs::detail::require_object_cast<C>(o);
             return [setter, target_ptr, v = std::move(v)] { std::invoke(setter, *target_ptr, v); };
         };
         return field;
@@ -70,12 +70,12 @@ struct CClassTranslation {
             [] { return std::make_unique<Source>(); },
             [project](const CObject& native) {
                 auto source_ptr = std::make_unique<Source>();
-                std::invoke(project, dynamic_cast<const Native&>(native), *source_ptr);
+                std::invoke(project, lo6rs::detail::require_object_cast<const Native>(native), *source_ptr);
                 return source_ptr;
             },
             [apply](CObject& native, const CObject& source) {
-                std::invoke(apply, dynamic_cast<Native&>(native),
-                            dynamic_cast<const Source&>(source));
+                std::invoke(apply, lo6rs::detail::require_object_cast<Native>(native),
+                            lo6rs::detail::require_object_cast<const Source>(source));
             }});
     }
 };

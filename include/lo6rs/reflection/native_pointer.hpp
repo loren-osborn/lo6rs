@@ -32,7 +32,7 @@ public:
         return std::is_const_v<T>;
     }
     bool equals(const CType& r) const noexcept override {
-        auto p = dynamic_cast<const CNativePointerType*>(&r);
+        auto p = object_cast<const CNativePointerType>(&r);
         return p && p->m_bNullable == m_bNullable && m_pElement->equals(*p->m_pElement);
     }
     void validate(const void* ptr) const override {

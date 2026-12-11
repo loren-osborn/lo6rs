@@ -34,6 +34,7 @@ public:
                                      &CObject::staticClassInfo());
         return info;
     }
+    LO6RS_DECLARE_NATIVE_CAST(CFallbackObject, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }

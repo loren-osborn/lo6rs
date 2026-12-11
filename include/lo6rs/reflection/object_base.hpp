@@ -2,7 +2,11 @@
  * @brief Native object identity, lifetime, and retained dynamic/opaque state.
  */
 #pragma once
+#include <ilcpl/type_identity.hpp>
+#include <concepts>
 #include <iosfwd>
+#include <type_traits>
+#include <typeinfo>
 #include <span>
 #include <utility>
 #include <lo6rs/event_listener.hpp>
@@ -18,6 +22,7 @@ class CDynamicPropertyBag;
 struct CDynamicProperty;
 namespace detail {
 struct CSelfReflectionBuilder;
+struct CObjectCastAccess;
 // The optional property bag has a type-directed lifetime, but CObject itself
 // must be complete before CType. Only the allocated bag needs this vtable.
 class CDynamicStorage {
@@ -41,6 +46,7 @@ template <class T> const CClassInfo& descriptor_class() {
 class CObject : public std::enable_shared_from_this<CObject>,
                 public memory::CAllocated,
                 public CEventListener {
+    friend struct detail::CObjectCastAccess;
     friend class CObjectView;
     friend class CClassInfo;
     // Declared before the owned values so their descriptors remain valid
@@ -58,6 +64,11 @@ class CObject : public std::enable_shared_from_this<CObject>,
     }
 
 protected:
+    /// Native subobject query, independent of the effective reflected class.
+    /// Implementations may expose only actual, accessible C++ subobjects.
+    virtual const void* nativeAddress(ilcpl::CTypeId type) const noexcept {
+        return type == ilcpl::type_id<CObject>() ? this : nullptr;
+    }
     enum class ReflectionAccess { DEFINITION };
     explicit CObject(ReflectionAccess) noexcept : m_bDefinitionObject(true) {}
     void retainContextClass(std::shared_ptr<const CClassInfo> owner_ptr) noexcept {
@@ -65,6 +76,7 @@ protected:
     }
 
 public:
+    using Lo6rsNativeCastSelf = CObject;
     CObject() = default;
     bool definitionObject() const noexcept {
         return m_bDefinitionObject;
@@ -175,4 +187,76 @@ public:
     static const CClassInfo& staticClassInfo();
     static std::unique_ptr<CObject> lo6rsMakeUnknown();
 };
+namespace detail {
+struct CObjectCastAccess {
+    template <class T> static const T* get(const CObject* ptr) noexcept {
+        return ptr ? static_cast<const T*>(ptr->nativeAddress(
+                         ilcpl::type_id<std::remove_const_t<T>>())) : nullptr;
+    }
+    template <class T> static T* get(CObject* ptr) noexcept {
+        return const_cast<T*>(get<T>(static_cast<const CObject*>(ptr)));
+    }
+};
+} // namespace detail
+
+/// Query the declared native inheritance chain, without consulting classInfo().
+/// Null or incompatible pointers return null. A const source stays const.
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+const T* object_cast(const CObject* ptr) noexcept {
+    return detail::CObjectCastAccess::get<T>(ptr);
+}
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+T* object_cast(CObject* ptr) noexcept {
+    return detail::CObjectCastAccess::get<T>(ptr);
+}
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+T* object_cast(std::nullptr_t) noexcept {
+    return nullptr;
+}
+/// Alias the existing ownership block on success. Failure (including a null
+/// alias) returns an empty owner; no ownership is manufactured from an address.
+template <class T, class S>
+    requires std::derived_from<std::remove_const_t<T>, CObject> &&
+             std::derived_from<std::remove_const_t<S>, CObject> &&
+             (!std::is_volatile_v<T> && !std::is_volatile_v<S>)
+auto shared_object_cast(const std::shared_ptr<S>& owner_ptr) noexcept
+    -> std::shared_ptr<std::conditional_t<std::is_const_v<S>, const T, T>> {
+    using Result = std::conditional_t<std::is_const_v<S>, const T, T>;
+    if (auto* ptr = object_cast<T>(owner_ptr.get()))
+        return std::shared_ptr<Result>(owner_ptr, ptr);
+    return {};
+}
+namespace detail {
+// An inherited declaration covers only its named base, not the subclass.
+template <class T> concept DeclaredNativeCast = requires {
+    typename T::Lo6rsNativeCastSelf;
+    requires std::same_as<typename T::Lo6rsNativeCastSelf, T>;
+};
+// Existing throwing callers preserve their bad-cast failure contract during
+// the RTTI migration. Replace with structured failures in the exception pass.
+template <class T, class S> decltype(auto) require_object_cast(S& object) {
+    static_assert(DeclaredNativeCast<std::remove_const_t<T>>,
+                  "declare the native target with LO6RS_DECLARE_NATIVE_CAST");
+    auto* ptr = object_cast<T>(std::addressof(object));
+    if (!ptr)
+        throw std::bad_cast();
+    return *ptr;
+}
+} // namespace detail
 } // namespace lo6rs
+
+/// Opt in to native casting for a manually defined class. Ordinary
+/// LO6RS_DECLARE_CLASS variants already emit this override. PARENT must be
+/// the actual accessible native reflected base, not a compatibility descriptor.
+#define LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT)                                                    \
+    const void* nativeAddress(::ilcpl::CTypeId type) const noexcept override {                      \
+        static_assert(::std::same_as<::std::remove_cvref_t<decltype(*this)>, CLASS>);                  \
+        static_assert(::std::derived_from<CLASS, PARENT> && !::std::same_as<CLASS, PARENT>);          \
+        if (type == ::ilcpl::type_id<CLASS>())                                                      \
+            return this;                                                                           \
+        return PARENT::nativeAddress(type);                                                         \
+    }                                                                                              \
+    using Lo6rsNativeCastSelf = CLASS

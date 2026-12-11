@@ -40,6 +40,7 @@ struct CBridge : CBehavior {
     explicit CBridge(const CClassInfo& info) : m_pDescriptor(&info) {
         ++sm_constructions;
     }
+    LO6RS_DECLARE_NATIVE_CAST(CBridge, CBehavior);
     const CClassInfo& classInfo() const override {
         return *m_pDescriptor;
     }
@@ -115,7 +116,7 @@ void produce(const fs::path& dir) {
         dynamic_cast<CBridge&>(*a_ptr).m_weight = 7;
         dynamic_cast<CBridge&>(*b_ptr).m_weight = 2;
         CWorld world;
-        world.bindings().m_objects = {a_ptr, b_ptr, a_ptr};
+        world.m_objects = {a_ptr, b_ptr, a_ptr};
         world.m_pAlias = a_ptr;
         world.m_pWeak = b_ptr;
         CContext c;
@@ -193,10 +194,10 @@ void related_definitions() {
     LO6RS_TEST_CHECK(requests ==
                      std::vector<std::string>({"Behavior futureParent", "Future Derived"}));
     auto& world = dynamic_cast<CWorld&>(graph.root());
-    LO6RS_TEST_CHECK(world.bindings().m_objects.size() == 2 && world.m_pAlias == world.bindings().m_objects[0]);
-    LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.bindings().m_objects[1]);
-    LO6RS_TEST_CHECK(world.bindings().m_objects[0]->score() == 6 && world.bindings().m_objects[1]->score() == 20);
-    LO6RS_TEST_CHECK(world.bindings().m_objects[1]->classInfo().parent() == &world.bindings().m_objects[0]->classInfo());
+    LO6RS_TEST_CHECK(world.m_objects.size() == 2 && world.m_pAlias == world.m_objects[0]);
+    LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
+    LO6RS_TEST_CHECK(world.m_objects[0]->score() == 6 && world.m_objects[1]->score() == 20);
+    LO6RS_TEST_CHECK(world.m_objects[1]->classInfo().parent() == &world.m_objects[0]->classInfo());
 }
 
 void consume(const fs::path& dir) {
@@ -226,8 +227,8 @@ void consume(const fs::path& dir) {
             auto opaque = load(data, test.m_format, c);
             auto& world = dynamic_cast<CWorld&>(opaque.root());
             LO6RS_TEST_CHECK(requests == 1 && world.m_pAlias->score() == -1);
-            LO6RS_TEST_CHECK(world.m_pAlias == world.bindings().m_objects[0] &&
-                             world.bindings().m_objects[0] == world.bindings().m_objects[2]);
+            LO6RS_TEST_CHECK(world.m_pAlias == world.m_objects[0] &&
+                             world.m_objects[0] == world.m_objects[2]);
             LO6RS_TEST_CHECK(world.m_pAlias->genericProperties().size() == 1);
             LO6RS_TEST_CHECK(!registered(test.m_id));
         } else {
@@ -259,11 +260,11 @@ void consume(const fs::path& dir) {
                          list.resident(index));
         auto& world = dynamic_cast<CWorld&>(graph.root());
         LO6RS_TEST_CHECK(requests == 1 && CBridge::sm_constructions == before + 2);
-        LO6RS_TEST_CHECK(world.bindings().m_objects.size() == 3 && world.m_pAlias == world.bindings().m_objects[0]);
-        LO6RS_TEST_CHECK(world.bindings().m_objects[0] == world.bindings().m_objects[2] &&
-                         world.bindings().m_objects[0] != world.bindings().m_objects[1]);
-        LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.bindings().m_objects[1]);
-        LO6RS_TEST_CHECK(world.m_pAlias->score() == 21 && world.bindings().m_objects[1]->score() == 12);
+        LO6RS_TEST_CHECK(world.m_objects.size() == 3 && world.m_pAlias == world.m_objects[0]);
+        LO6RS_TEST_CHECK(world.m_objects[0] == world.m_objects[2] &&
+                         world.m_objects[0] != world.m_objects[1]);
+        LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
+        LO6RS_TEST_CHECK(world.m_pAlias->score() == 21 && world.m_objects[1]->score() == 12);
         LO6RS_TEST_CHECK(&world.m_pAlias->classInfo() == &list.get(index));
         LO6RS_TEST_CHECK(world.m_pAlias->classInfo().isA(CBehavior::staticClassInfo()));
         LO6RS_TEST_CHECK(!world.m_pAlias->genericData());

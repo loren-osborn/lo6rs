@@ -1,6 +1,15 @@
 # Continuation prompt — LO6RS
 
-**Current owner instruction (December 11):** resume scoped feature work for
+**Current owner instruction (December 11):** restore the agreed no-RTTI,
+structured-result architecture before further feature development. Start from
+current verified main and [portability restoration](portability-restoration.md).
+Native cast queries are implemented; next consolidate native semantic/format
+identity, remove remaining compiler casts and type-erasure dependencies, then
+migrate failure reporting and qualify the full compiler matrix. Do not confuse
+narrow disabled-runtime tests with full-core support. Preserve R01–R25 and all
+other requirements, the pre-alpha policy and comprehensibility review.
+
+**Prior owner instruction (December 11):** resume scoped feature work for
 [R20–R25](packed-stream-requirements.md). Begin with the
 [packed-stream implementation assessment](packed-stream-assessment.md) and
 current Git HEAD. Preserve R01–R19, the pre-alpha policy, readable interfaces,

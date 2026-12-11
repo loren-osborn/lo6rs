@@ -356,6 +356,7 @@ if(lo6rs_testing)
   set_tests_properties(lo6rs_runtime_dispatch_tests PROPERTIES TIMEOUT 60)
   lo6rs_test(lo6rs_javascript_bridge_tests tests/javascript_bridge.cpp)
   lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)
+  lo6rs_test(lo6rs_native_cast_reflection_tests tests/native_cast_reflection.cpp)
   # Reflection descriptors can be included independently; value/storage-only
   # contracts must not instantiate native object definitions or class registration.
   foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object_base object object_view

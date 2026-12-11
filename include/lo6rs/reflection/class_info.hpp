@@ -140,6 +140,7 @@ public:
     static const CClassInfo& staticClassInfo() {
         return detail::descriptor_class<CClassInfo>();
     }
+    LO6RS_DECLARE_NATIVE_CAST(CClassInfo, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }
@@ -198,10 +199,12 @@ public:
     template <class C> void setNativeObjectType() {
         requireUnpublished();
         static_assert(std::derived_from<C, CObject>);
+        static_assert(detail::DeclaredNativeCast<C>,
+                      "declare the native class with LO6RS_DECLARE_NATIVE_CAST");
         m_pNativeObjectType = &ilcpl::native_type<C>();
         m_pBorrowNative = [](ilcpl::CObjectRegistry& registry, CObjectView view) {
             registerNativeBases<C, C>(registry);
-            auto& object = dynamic_cast<const C&>(view.read());
+            auto& object = lo6rs::detail::require_object_cast<const C>(view.read());
             return view.readOnly()
                        ? registry.borrowGuarded(object, view.lifetimeToken())
                        : registry.borrowGuarded(const_cast<C&>(object), view.lifetimeToken());

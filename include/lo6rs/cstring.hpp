@@ -54,7 +54,7 @@ public:
         return m_bNullable;
     }
     bool equals(const CType& other) const noexcept override {
-        auto ptr = dynamic_cast<const CStringType*>(&other);
+        auto ptr = object_cast<const CStringType>(&other);
         return ptr && ptr->m_maxBytes == m_maxBytes && ptr->m_bNullable == m_bNullable;
     }
     memory::any defaultValue() const override {

@@ -153,7 +153,7 @@ public:
         return m_default;
     }
     bool equals(const CType& other) const noexcept override {
-        auto p = dynamic_cast<const CBitfieldType*>(&other);
+        auto p = object_cast<const CBitfieldType>(&other);
         if (!p || m_members.size() != p->m_members.size())
             return false;
         for (std::size_t i = 0; i < m_members.size(); ++i) {

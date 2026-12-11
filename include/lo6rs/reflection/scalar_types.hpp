@@ -45,7 +45,7 @@ public:
         return m_default;
     }
     bool equals(const CType& rhs) const noexcept override {
-        auto p = dynamic_cast<const CIntegerType*>(&rhs);
+        auto p = object_cast<const CIntegerType>(&rhs);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
     void validate(const void* value_ptr) const override {
@@ -102,7 +102,7 @@ public:
         return m_default;
     }
     bool equals(const CType& r) const noexcept override {
-        auto p = dynamic_cast<const CFloatType*>(&r);
+        auto p = object_cast<const CFloatType>(&r);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
     void validate(const void* v_ptr) const override {
@@ -132,6 +132,7 @@ class CDefaultValueType final : public CNativeType<T> {
     }
 
 public:
+    LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeType<T>);
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);
@@ -146,7 +147,7 @@ public:
         return this->NATIVE_ASSIGNMENT_POSSIBLE;
     }
     bool equals(const CType& other) const noexcept override {
-        auto p = dynamic_cast<const CDefaultValueType*>(&other);
+        auto p = object_cast<const CDefaultValueType>(&other);
         if (!p)
             return false;
         try {

@@ -14,6 +14,14 @@ The supported platform matrix, stability promises and final attribution remain
 publication decisions. The engineering and qualification requirements below
 are unchanged by the conservative version number.
 
+**Mandatory portability restoration (December 11):** native C++ reflection must
+not depend on compiler RTTI. Structured-result APIs must work with compiler
+exceptions disabled, with optional throwing convenience wrappers off by default
+and enabled only when compiler exceptions are available. Qualify the complete
+compiler configuration matrix and consumers described in the
+[portability worklist](development/portability-restoration.md) before release.
+The initial narrow casting target is not full-core qualification.
+
 **Contextual compatibility qualification (December 9):** The primary consumer
 use case is a multi-game editor with shared native class implementations, not
 chronological migration alone. Release qualification must exercise selected

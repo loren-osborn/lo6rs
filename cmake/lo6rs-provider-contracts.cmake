@@ -25,6 +25,16 @@ endforeach()
 
 # These tests intentionally select their own provider or require no metadata.
 if(lo6rs_testing)
+  # The first portability gate is narrow: the current Boost.Any compatibility
+  # backend and full reflected core still require RTTI.
+  lo6rs_test(lo6rs_native_object_cast_tests tests/native_object_cast.cpp)
+  if(NOT lo6rs_use_boost_any)
+    if(MSVC)
+      target_compile_options(lo6rs_native_object_cast_tests PRIVATE /GR-)
+    else()
+      target_compile_options(lo6rs_native_object_cast_tests PRIVATE -fno-rtti)
+    endif()
+  endif()
   lo6rs_test(lo6rs_memory_any_tests tests/memory/any.cpp)
   # Pure value descriptors intentionally do not need a metadata provider.
   lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)

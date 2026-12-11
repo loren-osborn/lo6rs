@@ -41,7 +41,7 @@ public:
         return m_pMapped.get();
     }
     bool equals(const CType& other) const noexcept override {
-        auto* map_ptr = dynamic_cast<const CAssociativeType*>(&other);
+        auto* map_ptr = object_cast<const CAssociativeType>(&other);
         return map_ptr && m_pKey->equals(*map_ptr->m_pKey) &&
                m_pMapped->equals(*map_ptr->m_pMapped);
     }

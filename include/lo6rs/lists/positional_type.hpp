@@ -36,7 +36,7 @@ public:
         return m_pStorage->kind();
     }
     bool equals(const CType& rhs) const noexcept override {
-        const auto* other_ptr = dynamic_cast<const CPositionalListType*>(&rhs);
+        const auto* other_ptr = object_cast<const CPositionalListType>(&rhs);
         return other_ptr && m_pStorage->equals(*other_ptr->m_pStorage);
     }
     const CType* capElementType() const noexcept {

@@ -351,6 +351,7 @@ public:
     // published metaclass truthfully reports its reflected base, never an
     // unrelated class. Its exact static accessor rejects absent registration.
     using Lo6rsDescriptorSelf = Derived;
+    using Lo6rsNativeCastSelf = Derived;
     using Lo6rsParent = CType;
     static const CClassInfo& staticClassInfo() {
         return detail::descriptor_class<Derived>();
@@ -362,6 +363,11 @@ public:
     }
 
 protected:
+    const void* nativeAddress(ilcpl::CTypeId type) const noexcept override {
+        if (type == ilcpl::type_id<Derived>())
+            return static_cast<const Derived*>(this);
+        return Base::nativeAddress(type);
+    }
     const CTypeCapabilities& capabilityTable() const noexcept final {
         return detail::descriptor_capabilities<Derived>;
     }

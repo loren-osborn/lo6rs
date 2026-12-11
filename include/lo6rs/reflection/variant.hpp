@@ -88,7 +88,7 @@ public:
         });
     }
     bool equals(const CType& other) const noexcept override {
-        auto* other_ptr = dynamic_cast<const CVariantType*>(&other);
+        auto* other_ptr = object_cast<const CVariantType>(&other);
         if (!other_ptr)
             return false;
         for (std::size_t i = 0; i < COUNT; ++i)

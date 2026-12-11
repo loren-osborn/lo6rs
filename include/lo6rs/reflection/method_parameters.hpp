@@ -38,6 +38,7 @@ struct CParameter : CObject {
     static const CClassInfo& staticClassInfo() {
         return detail::descriptor_class<CParameter>();
     }
+    LO6RS_DECLARE_NATIVE_CAST(CParameter, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }
@@ -122,7 +123,7 @@ template <class A> const CNativeCallValue& native_call_value() {
                 value.m_pBoxObject = [](CObjectRef ref) -> memory::any {
                     if (ref.m_bReadOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto object_ptr = dynamic_cast<T>(const_cast<CObject*>(ref.m_pObject));
+                    auto object_ptr = object_cast<std::remove_pointer_t<T>>(const_cast<CObject*>(ref.m_pObject));
                     if (ref.m_pObject && !object_ptr)
                         throw std::invalid_argument("incompatible object argument");
                     return object_ptr;
@@ -167,7 +168,7 @@ public:
                 auto reference_ptr = memory::any_cast<CObjectRef>(&a);
                 if (!reference_ptr || reference_ptr->m_bReadOnly || !reference_ptr->m_pObject)
                     throw std::invalid_argument("mutable object reference required");
-                auto object = dynamic_cast<const T*>(reference_ptr->m_pObject);
+                auto object = object_cast<const T>(reference_ptr->m_pObject);
                 if (!object)
                     throw std::invalid_argument("incompatible object reference");
                 m_pMutablePtr = const_cast<T*>(object);
@@ -187,7 +188,7 @@ public:
                 auto reference_ptr = memory::any_cast<CObjectRef>(&a);
                 if (!reference_ptr || !reference_ptr->m_pObject)
                     throw std::invalid_argument("object reference required");
-                m_pPtr = dynamic_cast<const T*>(reference_ptr->m_pObject);
+                m_pPtr = object_cast<const T>(reference_ptr->m_pObject);
                 if (!m_pPtr)
                     throw std::invalid_argument("incompatible object reference");
             } else if constexpr (std::is_pointer_v<T> &&
@@ -196,7 +197,7 @@ public:
                 if (auto reference_ptr = memory::any_cast<CObjectRef>(&a)) {
                     if (reference_ptr->m_bReadOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto object = dynamic_cast<T>(const_cast<CObject*>(reference_ptr->m_pObject));
+                    auto object = object_cast<std::remove_pointer_t<T>>(const_cast<CObject*>(reference_ptr->m_pObject));
                     if (reference_ptr->m_pObject && !object)
                         throw std::invalid_argument("incompatible object argument");
                     m_own.emplace(object);

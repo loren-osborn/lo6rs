@@ -91,7 +91,7 @@ public:
     }
     void allowBase(const CClassInfo& base, RuntimeClassFactory factory) {
         if (!base.isPublished() || base.recoveryOnly() ||
-            dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
+            object_cast<const CRuntimeDefinedClass>(&base) || !factory)
             throw std::invalid_argument("expected published native base and bridge factory");
         if (!m_bases.emplace(&base, std::move(factory)).second)
             throw std::invalid_argument("duplicate declaration base");
@@ -187,7 +187,7 @@ private:
         const auto declaration = classRecord(fields);
         auto& base = parent(name(declaration.m_parent));
         auto native_ptr = &base;
-        while (dynamic_cast<const CRuntimeDefinedClass*>(native_ptr))
+        while (object_cast<const CRuntimeDefinedClass>(native_ptr))
             native_ptr = native_ptr->parent();
         auto factory = m_bases.find(native_ptr);
         if (factory == m_bases.end())

@@ -49,8 +49,8 @@ inline TypePtr observed_type(const CFallbackValue& value) {
 template <class T> TypePtr merge_observed_scalar(const CType& a, const CType& b) {
     if constexpr (FullySerializable<T>) {
         auto merge = [&]<class Descriptor>() -> TypePtr {
-            const auto* left_ptr = dynamic_cast<const Descriptor*>(&a);
-            const auto* right_ptr = dynamic_cast<const Descriptor*>(&b);
+            const auto* left_ptr = object_cast<const Descriptor>(&a);
+            const auto* right_ptr = object_cast<const Descriptor>(&b);
             if (!left_ptr || !right_ptr)
                 return {};
             const auto min = std::min(left_ptr->minimum(), right_ptr->minimum());
@@ -95,8 +95,8 @@ inline TypePtr merge_observed(const TypePtr& a_ptr, const TypePtr& b_ptr) {
 template <class T> bool contains_observed_scalar(const CType& range, const CType& value) {
     if constexpr (FullySerializable<T>) {
         auto contains = [&]<class Descriptor>() {
-            const auto* range_ptr = dynamic_cast<const Descriptor*>(&range);
-            const auto* value_ptr = dynamic_cast<const Descriptor*>(&value);
+            const auto* range_ptr = object_cast<const Descriptor>(&range);
+            const auto* value_ptr = object_cast<const Descriptor>(&value);
             return range_ptr && value_ptr && range_ptr->minimum() <= value_ptr->minimum() &&
                    range_ptr->maximum() >= value_ptr->maximum();
         };

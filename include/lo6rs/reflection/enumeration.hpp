@@ -74,7 +74,7 @@ public:
         throw std::out_of_range("unknown fallback enumeration value");
     }
     bool equals(const CType& r) const noexcept override {
-        auto p = dynamic_cast<const CEnumeratedType*>(&r);
+        auto p = object_cast<const CEnumeratedType>(&r);
         return p && p->m_choices == m_choices && p->m_default == m_default;
     }
     void validate(const void* ptr) const override {

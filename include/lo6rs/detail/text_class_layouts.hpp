@@ -63,9 +63,9 @@ enum class TextLayoutEvidence { SHAPE, EXTENDED, SCALAR_AND_BITFIELD };
 template <class T> bool append_text_numeric_bounds(const CType& type, CBinaryTypeLayout& shape) {
     const auto* numeric_ptr = [&] {
         if constexpr (std::is_integral_v<T>)
-            return dynamic_cast<const CIntegerType<T>*>(&type);
+            return object_cast<const CIntegerType<T>>(&type);
         else
-            return dynamic_cast<const CFloatType<T>*>(&type);
+            return object_cast<const CFloatType<T>>(&type);
     }();
     if (!numeric_ptr)
         return false;
@@ -109,7 +109,7 @@ inline void append_text_scalar_metadata(const CType& type, CBinaryTypeLayout& sh
             !append_text_scalar_default<std::pmr::string>(type, shape))
             shape.m_settings.emplace_back("shape-only");
     } else if (shape.m_tag == "cstring") {
-        if (const auto* descriptor_ptr = dynamic_cast<const CStringType*>(&type)) {
+        if (const auto* descriptor_ptr = object_cast<const CStringType>(&type)) {
             const auto value = memory::any_cast<CString>(type.defaultValue());
             shape.m_settings.emplace_back("byte-limit-default");
             shape.m_settings.push_back(std::to_string(descriptor_ptr->maxBytes()));

@@ -45,7 +45,7 @@ T* resolve_reference(const std::string& id, const CContext& c,
     if (id.empty())
         return nullptr;
     auto checked = [](auto* object_ptr) {
-        auto result_ptr = dynamic_cast<T*>(object_ptr);
+        auto result_ptr = object_cast<T>(object_ptr);
         if (!result_ptr)
             throw CError("incompatible object reference");
         return result_ptr;
@@ -82,7 +82,7 @@ std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, co
     if (lo6rs::serialization::detail::context_execution(c).m_readObjectEdge) {
         auto owner =
             lo6rs::serialization::detail::context_execution(c).m_readObjectEdge(s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);
-        auto result = std::dynamic_pointer_cast<T>(owner);
+        auto result = shared_object_cast<T>(owner);
         if (owner && !result)
             throw CError("incompatible object reference");
         return result;

@@ -30,7 +30,7 @@ public:
         return true;
     }
     bool equals(const CType& rhs) const noexcept override {
-        auto p = dynamic_cast<const COptionalType*>(&rhs);
+        auto p = object_cast<const COptionalType>(&rhs);
         return p && m_pElement->equals(*p->m_pElement);
     }
     std::vector<memory::any> capElements(const memory::any& a) const {

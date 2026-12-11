@@ -64,6 +64,7 @@ public:
     static const CClassInfo& staticClassInfo() {
         return detail::descriptor_class<CType>();
     }
+    LO6RS_DECLARE_NATIVE_CAST(CType, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }

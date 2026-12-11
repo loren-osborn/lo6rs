@@ -48,7 +48,7 @@ public:
         return m_pMapped.get();
     }
     bool equals(const CType& other) const noexcept override {
-        const auto* map_ptr = dynamic_cast<const CMapType*>(&other);
+        const auto* map_ptr = object_cast<const CMapType>(&other);
         return map_ptr && m_pStorage->equals(*map_ptr->m_pStorage);
     }
     void requireReadReplacement(const void* ptr) const override {

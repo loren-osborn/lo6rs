@@ -119,7 +119,7 @@ public:
         return m_pComponent.get();
     }
     bool equals(const CType& rhs) const noexcept override {
-        auto p = dynamic_cast<const CComponentsType*>(&rhs);
+        auto p = object_cast<const CComponentsType>(&rhs);
         return p && m_pComponent->equals(*p->m_pComponent) && m_default == p->m_default;
     }
     memory::any defaultValue() const override {

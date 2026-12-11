@@ -28,6 +28,7 @@ public:                                                                         
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeUnknown() {                                  \
         return ::lo6rs::detail::make_unknown(staticClassInfo());                                   \
     }                                                                                              \
+    LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT);                                                       \
     const ::lo6rs::CClassInfo& classInfo() const override {                                        \
         return staticClassInfo();                                                                  \
     }

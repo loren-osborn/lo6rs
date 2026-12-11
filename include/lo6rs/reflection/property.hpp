@@ -69,6 +69,7 @@ public:
     static const CClassInfo& staticClassInfo() {
         return detail::descriptor_class<CProperty>();
     }
+    LO6RS_DECLARE_NATIVE_CAST(CProperty, CObject);
     const CClassInfo& classInfo() const override {
         return staticClassInfo();
     }
@@ -79,7 +80,8 @@ public:
     static CProperty readOnlyMember(CName name, TypedType<T> type_ptr, Getter getter) {
         CProperty result(std::move(name), std::move(type_ptr), CReadOnlyTag{});
         result.m_constAddress = [getter = std::move(getter)](const CObject& object) -> const void* {
-            return std::addressof(std::invoke(getter, dynamic_cast<const C&>(object)));
+            return std::addressof(
+                std::invoke(getter, lo6rs::detail::require_object_cast<const C>(object)));
         };
         return result;
     }
@@ -92,10 +94,10 @@ public:
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type)),
           m_presentation(presentation), m_mutable([member_ptr](CObject& obj) -> void* {
-              return std::addressof(dynamic_cast<C&>(obj).*member_ptr);
+              return std::addressof(lo6rs::detail::require_object_cast<C>(obj).*member_ptr);
           }),
           m_constAddress([member_ptr](const CObject& obj) -> const void* {
-              return std::addressof(dynamic_cast<const C&>(obj).*member_ptr);
+              return std::addressof(lo6rs::detail::require_object_cast<const C>(obj).*member_ptr);
           }) {
         m_name.validate();
         if (!m_pType)
@@ -110,7 +112,8 @@ public:
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CProperty(std::move(name), member_ptr, std::move(type), presentation) {
         m_setter = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
-            std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));
+            std::invoke(setter, lo6rs::detail::require_object_cast<C>(obj),
+                        memory::any_cast<const T&>(value));
         };
     }
     /// Whether assignment invokes an application-managed setter.
@@ -205,7 +208,7 @@ public:
             throw std::invalid_argument("read-only reflected property");
         if (!m_bRuntime)
             return m_mutable(obj);
-        auto* storage_ptr = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
+        auto* storage_ptr = detail::CObjectCastAccess::get<detail::CRuntimePropertyAccess>(&obj);
         if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);
@@ -213,7 +216,7 @@ public:
     const void* address(const CObject& obj) const {
         if (!m_bRuntime)
             return m_constAddress(obj);
-        auto* storage_ptr = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
+        auto* storage_ptr = detail::CObjectCastAccess::get<const detail::CRuntimePropertyAccess>(&obj);
         if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);

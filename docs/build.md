@@ -23,7 +23,7 @@ configuration, allocation and metadata contracts.
 
 ## Requirements
 
-The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
+The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. The full core still uses RTTI and exceptions; full builds disabling either are not yet supported. Restoring both independent configurations (with optional throwing wrappers off by default) is a mandatory release gate, not an optional feature; see [portability restoration](development/portability-restoration.md). The narrow [native cast test](native-object-casts.md) already builds without RTTI using the standard any backend. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
 
 ### Embedded ILCPL checks in CI
 
