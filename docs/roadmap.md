@@ -25,8 +25,11 @@ The [options/context separation](serialization-options.md) is implemented in
 its initial scope: reusable application options, private execution services and
 explicit fresh independent-document state. Continue the remaining interface
 worklist without adding compatibility aliases.
-Pause further feature development until the owner resumes it; retain all
-requirements, priorities and release gates below.
+The owner has resumed scoped feature work with the consolidated R20–R25
+requirements. See [packed stream acceptance](development/packed-stream-requirements.md)
+and [implementation assessment](development/packed-stream-assessment.md).
+Retain the comprehensibility review, R01–R19, original requirements and release
+gates; do not claim completion from a focused local run.
 
 ## Contextual class descriptions — owner clarification (2026-12-09)
 
@@ -277,6 +280,19 @@ initial recursive shared-owning reflected parent fields and native vectors,
 including approved polymorphism, direct contextual profiles, identity refusal
 and replacement rollback. Broader ownership shapes, graph references, schema
 evidence and full historical acceptance remain open.
+
+### Packed heterogeneous streams (R20–R25, December 11)
+
+The [consolidated requirements](development/packed-stream-requirements.md) are
+normative; R01–R19 remain in force. P0: mixed bit/byte records and intra-field
+conditional extents (R20), frozen numeric dispatch and EOF streams (R21), lazy
+resource remapping and reset epochs (R22), external facts controlling layout
+(R23), fixed/compact bounded integers (R24). General biased/scaled quantization
+is P1; R25 governs usability and integration qualification throughout. Prefer
+public composition and consumer-local state to title-specific core machinery.
+The initial [packed record guide](packed-records.md) and neutral tests implement
+and qualify selected P0 subsets. See the [assessment](development/packed-stream-assessment.md)
+for remaining scope and full CI qualification; no new R26 or default Wire change.
 
 ### Owner-approved class representation and value-class migration (2026-12-08)
 

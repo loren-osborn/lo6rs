@@ -4,6 +4,21 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Packed heterogeneous streams, initial R20–R25 (2026-12-11)
+
+Starting at `877d1ad1`, add bounded fixed/compact low-prefix integers,
+explicitly byte-ended mixed bit/byte records, earlier-field and external
+context-dependent widths, retained padding properties, frozen numeric
+variant tables and bounded EOF streams. Lazy remapping remains a neutral
+consumer-side qualification fixture. Strict Clang selected CTest 16/16
+(0.64 s), narrow codec Clang/GCC with RTTI/exceptions disabled and narrow
+ASan/UBSan pass, 65 fixture checksums and 27 tooling tests pass. See the
+[assessment](development/packed-stream-assessment.md) and [guide](packed-records.md).
+General P1 quantization, owning numeric alternatives, actual catalog and
+consumer integration, reflected no-RTTI/no-exceptions support and full
+required CI remain unqualified. This is a scoped implementation checkpoint,
+not completion of all requirements or a full green matrix claim.
+
 ## Serialization options and operation context (2026-12-11)
 
 Starting at `e443e3cc`, introduce reusable caller options and private context

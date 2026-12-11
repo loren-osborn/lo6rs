@@ -35,7 +35,7 @@ failure. Do not infer an unframed unknown class from a failed parse.
 | Derive a length or count without storing it as a property | [Typed local metadata](record-layouts.md#physical-only-metadata-derived-lengths-and-counts) | `local()`, `valueFrom()`, validation and checked arithmetic |
 | Connect physical values to real properties | [Reflected record](record-layouts.md#bind-an-ordered-layout-to-reflected-properties) | `forClass<T>()`, `value()` and semantic validation |
 | Bind parts of a value or a dependent compound | [Fixed-array elements](record-layouts.md#fixed-array-elements-and-transforming-frames) and [compound values](record-layouts.md#compound-values-derived-metadata-and-record-invariants) | Explicit split bindings, invariant checks |
-| Use mixed bit/byte encodings | [Stream-backed mixed bit and byte execution](stream-formats.md#stream-backed-mixed-bit-and-byte-execution) | Explicit alignment, bit extent and bounded cursor |
+| Use mixed bit/byte encodings | [Complete reflected packed record](packed-records.md#a-complete-reflected-example) | Explicit alignment, bounded integers, dependent fields, frozen numeric variants and EOF records |
 | Rearrange, compress, or verify a payload | [Byte transformations](byte-transforms.md#a-complete-composition) | Core-only complete program, then optional compression and selected-region evidence |
 | Parse a line-oriented format | [Ordered line grammar](ordered-line-grammar.md) | Preserve occurrence order; bind typed fields explicitly |
 

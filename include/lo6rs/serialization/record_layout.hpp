@@ -14,6 +14,7 @@
 #include <lo6rs/serialization/text_dynamic_extension.hpp>
 #include <lo6rs/serialization/text_class_name.hpp>
 #include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/bit_record_values.hpp>
 #include <lo6rs/stream/record_named_slots.hpp>
 
 namespace lo6rs::serialization {
@@ -151,7 +152,10 @@ public:
                 throw CError("reflected record value type mismatch");
             if (m_record.m_pSource)
                 return property.get<T>(*m_record.m_pSource);
-            return memory::any_cast<const T&>(m_record.m_values.at(&property));
+            const auto found = m_record.m_values.find(&property);
+            if (found == m_record.m_values.end())
+                throw CError("reflected record dependency has not been decoded");
+            return memory::any_cast<const T&>(found->second);
         }
     };
 
@@ -228,6 +232,13 @@ public:
     CReflectedRecordLayout& arrayElementFrom(std::string_view name, std::size_t index,
                                              std::tuple<CStreamRecordLocal<Local>...> keys,
                                              Factory factory);
+
+    /// Bind several value-only properties to one explicitly byte-ended bit
+    /// group. No padding between bit fields; aligned byte values opt in.
+    template <class... Field>
+        requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
+    CReflectedRecordLayout& bitFields(StreamBitOrder order, StreamPaddingBit final_padding,
+                                      Field... fields);
 
     // Embedded objects and collections.
     /// Embed a prepared exact native class body, not an independent document.
@@ -526,6 +537,7 @@ private:
             binding.m_apply(nullptr, &object, path, inventory);
     }
     bool m_bTextBody = false;
+    bool m_bPackedFields = false;
     bool m_bWholeTextList = false;
     bool m_bTextDynamicExtension = false;
 
@@ -897,8 +909,11 @@ inline std::optional<CBinaryTypeLayout> CReflectedRecordLayout::binaryDescriptio
 
 template <class F> CReflectedRecordLayout& CReflectedRecordLayout::sequenceFields() {
     requireAdditionalFields();
-    if constexpr (std::same_as<F, CText>)
+    if constexpr (std::same_as<F, CText>) {
         requireNativePlan();
+        if (m_bPackedFields)
+            throw CError("packed bit groups require a binary record");
+    }
     if (m_bTextDynamicExtension && !std::same_as<F, CText>)
         throw CError("dynamic extension requires native Text framing");
     m_layout.template sequenceFields<F>();
@@ -910,6 +925,8 @@ inline CReflectedRecordLayout& CReflectedRecordLayout::textDelimitedFields(
     char open, char close, char separator) {
     requireNativePlan();
     requireAdditionalFields();
+    if (m_bPackedFields)
+        throw CError("packed bit groups require a binary record");
     m_layout.textDelimitedFields(open, close, separator);
     m_bTextBody = true;
     return *this;
@@ -940,6 +957,52 @@ CReflectedRecordLayout& CReflectedRecordLayout::value(
     return bind<T>(name, [&](auto access) {
         m_layout.value(std::string(name), access, std::move(codec));
     });
+}
+
+template <class... Field>
+    requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
+CReflectedRecordLayout& CReflectedRecordLayout::bitFields(
+    StreamBitOrder order, StreamPaddingBit final_padding, Field... fields) {
+    requireAdditionalFields();
+    if (m_bTextBody)
+        throw CError("packed bit groups require a binary record");
+    // Validate every binding before changing the builder. The tuple's
+    // braced initializer evaluates in physical order, including duplicates.
+    memory::Vector<const CProperty*> properties;
+    auto member = [&]<class F>(F field) {
+        using V = typename F::Value;
+        const auto& property = resolveProperty(field.m_name);
+        if (property.readOnly() || !detail::CRecordBinding<V>::matches(property.type()))
+            throw CError("unsupported reflected bit property binding");
+        if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end() ||
+            std::find(properties.begin(), properties.end(), &property) != properties.end())
+            throw CError("duplicate reflected bit property binding");
+        properties.push_back(&property);
+        if constexpr (requires { field.m_factory; }) {
+            return bit_member_from(std::move(field.m_name), CAccess<V>{&property},
+                [factory = std::move(field.m_factory), cls_ptr = m_pClass,
+                 selection_ptr = m_pSelection](const CRecord& record, const CContext& c) {
+                    const CValues values(*cls_ptr, record, selection_ptr.get());
+                    return std::invoke(factory, values, c);
+                });
+        } else {
+            return bit_member(std::move(field.m_name), CAccess<V>{&property}, std::move(field.m_value));
+        }
+    };
+    auto members = std::tuple{member(std::move(fields))...};
+    auto codec = std::apply([&](auto&&... bound) {
+        return record_bit_group<CRecord>(order, final_padding, std::move(bound)...);
+    }, std::move(members));
+    const auto previous = m_properties.size();
+    m_properties.insert(m_properties.end(), properties.begin(), properties.end());
+    try {
+        m_layout.value("bit group", [](auto& record) -> auto& { return record; }, std::move(codec));
+        m_bPackedFields = true;
+    } catch (...) {
+        m_properties.resize(previous);
+        throw;
+    }
+    return *this;
 }
 
 template <class T> requires std::derived_from<T, CObject>

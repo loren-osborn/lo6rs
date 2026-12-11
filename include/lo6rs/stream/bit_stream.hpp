@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/stream/bit_cursor.hpp>
+#include <lo6rs/detail/bounded_stream.hpp>
 #include <algorithm>
 #include <istream>
 #include <ostream>
@@ -76,6 +77,28 @@ public:
             bytes = bytes.subspan(count);
         }
         return StreamBitError::NONE;
+    }
+    /// Run a synchronous byte writer at an already aligned position, bounded
+    /// by both the cursor and maximum_bytes. No prefix or padding is added.
+    /// The callback must not retain the stream, reenter this cursor or suppress
+    /// I/O failures. Failure is terminal, including a thrown callback.
+    template <class Action>
+    StreamBitError withAlignedOutput(std::size_t maximum_bytes, Action action) {
+        if (const auto error = byteWriteStatus(0); error != StreamBitError::NONE)
+            return error;
+        const auto budget = std::min(maximum_bytes, remaining() / 8);
+        auto remaining_bytes = budget;
+        detail::CLimitedOutput bound(m_out.rdbuf(), remaining_bytes);
+        std::ostream output(&bound);
+        m_error = StreamBitError::IO_FAILURE;
+        if (!m_out)
+            return m_error;
+        action(output);
+        if (!output)
+            return m_error;
+        m_position += (budget - remaining_bytes) * 8;
+        m_error = StreamBitError::NONE;
+        return m_error;
     }
     /// Write explicit internal padding within the meaningful extent.
     StreamBitError alignToByte(StreamPaddingBit padding) {
@@ -174,6 +197,27 @@ public:
             bytes = bytes.subspan(count);
         }
         return StreamBitError::NONE;
+    }
+    /// Run a synchronous byte reader at an already aligned position. The
+    /// callback determines the actual extent within maximum_bytes, using a
+    /// nonseekable bounded view. No read-ahead or implicit padding. Failure is
+    /// terminal; semantic effects must be staged by the enclosing operation.
+    template <class Action>
+    StreamBitError withAlignedInput(std::size_t maximum_bytes, Action action) {
+        if (const auto error = byteReadStatus(0); error != StreamBitError::NONE)
+            return error;
+        const auto budget = std::min(maximum_bytes, remaining() / 8);
+        detail::CLimitedInput bound(m_in.rdbuf(), budget);
+        std::istream input(&bound);
+        m_error = StreamBitError::IO_FAILURE;
+        if (!m_in)
+            return m_error;
+        action(input);
+        if (!input)
+            return m_error;
+        m_position += (budget - bound.remaining()) * 8;
+        m_error = StreamBitError::NONE;
+        return m_error;
     }
     /// Consume uninterpreted bits, without seeking or inspecting padding.
     StreamBitError skipBits(std::size_t count) {

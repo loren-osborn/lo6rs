@@ -17,6 +17,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Save or load objects or a world | [Choose a persistence strategy](persistence-guide.md) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
 | Configure limits, policy or an asset environment | [Serialization options and operation context](serialization-options.md) |
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
+| Define packed heterogeneous streams | [Packed records](packed-records.md) → [stream composition](stream-formats.md) |
 | Define named nullable collection slots | [Named record slots](named-record-slots.md) → [owning reflected objects](record-layouts.md#bind-recursively-owned-reflected-objects) |
 | Define a historical or custom encoding | [Advanced programming workflows](advanced-workflows.md) → [ordered record layouts](record-layouts.md) or [stream composition](stream-formats.md), depending on the physical contract |
 | Build an editor or script host | [Editing](editor-scripting.md) → [scripting](scripting.md) → [runtime classes](runtime-classes.md) if defining classes at runtime |
@@ -46,6 +47,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
 | [Advanced programming workflows](advanced-workflows.md) | Physical specification, recursive/owning values, effective schemas, preservation, transactions and qualification paths |
 | [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar, compound and explicit inline/owning bindings |
+| [Packed heterogeneous records](packed-records.md) | Bounded bit ranges, explicit alignment, contextual/dependent fields, numeric variants and EOF streams |
 | [Named and nullable record slots](named-record-slots.md) | Independently configured name, presence and body codecs; ordered reflected owning pairs, duplicate policy and rollback |
 | [Bounded byte transformations](byte-transforms.md) | Reversible pipelines, optional DEFLATE, planar arrays, inclusive lengths, checksums and indexed regions |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |

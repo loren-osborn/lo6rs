@@ -438,3 +438,14 @@ mechanisms to their owning components, and verify the resulting headers
 independently. The [individual cohesion review](source-cohesion-review.md)
 records the disposition of every source above 200 lines. See the
 [continuation ledger](understandability-progress.md).
+
+### Packed record composition (R20–R25)
+
+`stream/bounded_bits.hpp` is independent of reflection/format registration;
+`stream/bit_record_values.hpp` adapts it and existing byte values to one
+shared cursor, with native member/dependency and frozen variant bindings.
+`serialization/record_layout.hpp::bitFields` binds the group through the
+ordinary private record storage. `stream/record_stream.hpp` stages independent
+byte-ended records until physical EOF. The [consumer-local lazy session test](../../tests/lazy_bit_references.cpp)
+uses public options only; it is not a second installed dictionary framework.
+See [packed records](../packed-records.md).

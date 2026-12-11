@@ -11,7 +11,14 @@ qualification and limitations. The next [binary object checkpoint](binary-object
 starts from owner bundle `d3378057`, including the formatting/reference and
 logo commits. Determine the actual `main` HEAD using Git.
 
-**Active owner priority (December 10):** finish the bounded named-slot
+**Active owner priority (December 11):** implement the consolidated
+[R20–R25 packed-stream requirements](packed-stream-requirements.md), preserving
+all original goals, R01–R19, the pre-alpha policy and comprehensibility work.
+The [packed-stream assessment](packed-stream-assessment.md) tracks implemented
+subsets and open acceptance gates. The prior documentation-review sequence below
+is historical context, not a prohibition on this expressly authorized feature work.
+
+**Previous owner priority (December 10):** finish the bounded named-slot
 increment, then pause feature development for the
 [documentation and comprehensibility review](documentation-review.md).
 The [named-slot handoff](named-record-slots-handoff.md) records the new

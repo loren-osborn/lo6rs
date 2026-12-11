@@ -7,6 +7,8 @@
 #include <lo6rs/stream/boundaries.hpp>
 #include <lo6rs/stream/bit_cursor.hpp>
 #include <lo6rs/stream/bit_components.hpp>
+#include <lo6rs/stream/bounded_bits.hpp>
+#include <lo6rs/stream/bit_record_values.hpp>
 #include <lo6rs/stream/bit_frames.hpp>
 #include <lo6rs/stream/dictionary.hpp>
 #include <lo6rs/stream/indices.hpp>
@@ -27,4 +29,5 @@
 #include <lo6rs/stream/graph_envelopes.hpp>
 #include <lo6rs/stream/values.hpp>
 #include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/record_stream.hpp>
 #include <lo6rs/stream/ordered_lines.hpp>

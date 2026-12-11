@@ -79,3 +79,5 @@ lo6rs_test(lo6rs_doc_memory_custom "${custom_provider_source}")
 target_link_libraries(lo6rs_doc_memory_custom PRIVATE lo6rs_doc_memory_caller)
 lo6rs_test(lo6rs_doc_memory_default "${default_provider_source}")
 target_link_libraries(lo6rs_doc_memory_default PRIVATE lo6rs_doc_memory_caller)
+
+lo6rs_doc_program(packed-records packed_reflected_record)

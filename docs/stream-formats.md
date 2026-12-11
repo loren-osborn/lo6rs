@@ -351,6 +351,10 @@ this standalone primitive.
 
 ### Composing bit and byte codecs
 
+For inclusive bounds and reflected packed groups, see [packed heterogeneous
+records](packed-records.md). The standalone bounded codec handles zero-width
+singletons and prefix-dependent compact integers on these same cursors.
+
 `<lo6rs/stream/bit_components.hpp>` adds `CBitUnsignedCodec`, a fixed-width
 unsigned value codec (1–64 bits). It declares `FIXED_BITS` with a nonzero
 `m_fixedBits`, rather than reporting a rounded-up `FIXED_BYTES` extent.

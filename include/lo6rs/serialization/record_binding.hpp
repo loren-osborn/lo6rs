@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <variant>
 
 namespace lo6rs::serialization::detail {
 // Both the native storage shape and its semantic descriptor must agree. A
@@ -73,6 +74,25 @@ template <class T> struct CRecordBinding<std::optional<T>> {
         return SUPPORTED && type.nativeType() == typeid(std::optional<T>) &&
                type.kind() == TypeKind::OPTIONAL && record_unowned_type(type) && element_ptr &&
                CRecordBinding<T>::matches(*element_ptr);
+    }
+};
+/// Reuse the semantic variant descriptor, never infer physical tag numbers
+/// from it. Only recursively supported value-only alternatives qualify.
+template <class... T> struct CRecordBinding<std::variant<T...>> {
+    using Storage = std::variant<T...>;
+    static constexpr bool SUPPORTED = (CRecordBinding<T>::SUPPORTED && ...) &&
+                                      std::default_initializable<Storage> &&
+                                      std::copy_constructible<Storage>;
+    template <std::size_t... I>
+    static bool matchesAlternatives(const CType& type, std::index_sequence<I...>) {
+        return ((type.alternativeType(I) &&
+                 CRecordBinding<T>::matches(*type.alternativeType(I))) && ...);
+    }
+    static bool matches(const CType& type) {
+        return SUPPORTED && type.nativeType() == typeid(Storage) &&
+               type.kind() == TypeKind::VARIANT && record_unowned_type(type) &&
+               type.alternativeCount() == sizeof...(T) &&
+               matchesAlternatives(type, std::index_sequence_for<T...>{});
     }
 };
 } // namespace lo6rs::serialization::detail

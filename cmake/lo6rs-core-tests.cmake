@@ -121,6 +121,19 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_bit_component_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_components.cpp"
     "lo6rs/stream/bit_components.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
+  lo6rs_test(lo6rs_bounded_bits_tests tests/bounded_bits.cpp)
+  lo6rs_header_probe(lo6rs_bounded_bits_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bounded_bits.cpp"
+    "lo6rs/stream/bounded_bits.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
+  lo6rs_test(lo6rs_packed_record_tests tests/packed_record.cpp)
+  lo6rs_header_probe(lo6rs_packed_record_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_record_values.cpp"
+    "lo6rs/stream/bit_record_values.hpp" "" "")
+  lo6rs_test(lo6rs_packed_stream_tests tests/packed_stream.cpp)
+  lo6rs_header_probe(lo6rs_packed_stream_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_stream.cpp"
+    "lo6rs/stream/record_stream.hpp" "" "")
+  lo6rs_test(lo6rs_lazy_bit_reference_tests tests/lazy_bit_references.cpp)
   lo6rs_test(lo6rs_bit_frame_tests tests/bit_frames.cpp)
   lo6rs_header_probe(lo6rs_bit_frame_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/bit_frames.cpp"

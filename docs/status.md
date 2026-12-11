@@ -23,13 +23,17 @@ qualifies direct native shared-owning fields and vectors; the
 explicit presence/name/body composition, duplicate policy and direct reflected
 parallel name/nullable owning vectors. Other ownership forms, structural graph
 references and full consumer acceptance remain open. These are focused local
-results, not a green external matrix. Feature work is paused for the
+results, not a green external matrix. Feature work was paused for the
 [documentation and comprehensibility review](development/documentation-review.md).
 The [interface-layer pass](development/documentation-review.md#december-11-pass-interface-comprehensibility)
 clarifies reflected-layout construction and class override selection without
 changing the underlying persistence contracts. The initial [serialization
 options/context split](serialization-options.md) separates reusable caller
-configuration from active execution, with fresh independent document state.
+configuration from active execution, with fresh independent document state. The owner subsequently authorized scoped R20–R25 feature work. The
+[packed-record guide](packed-records.md) introduces opt-in bounded bit integers,
+mixed reflected bit groups, frozen numeric variants and byte-ended EOF records.
+The [assessment](development/packed-stream-assessment.md) distinguishes the
+qualified subset and remaining work.
 
 ## Contents
 

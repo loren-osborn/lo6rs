@@ -1,10 +1,16 @@
 # Continuation prompt — LO6RS
 
-**Current owner instruction (December 10): documentation and comprehensibility
+**Current owner instruction (December 11):** resume scoped feature work for
+[R20–R25](packed-stream-requirements.md). Begin with the
+[packed-stream implementation assessment](packed-stream-assessment.md) and
+current Git HEAD. Preserve R01–R19, the pre-alpha policy, readable interfaces,
+and release gates. Do not merge overlapping experimental patches blindly.
+
+**Previous owner instruction (December 10): documentation and comprehensibility
 review before more features.** Start with [the review plan](documentation-review.md)
 and [the named-slot handoff](named-record-slots-handoff.md). Review and improve
 user-facing guides, examples, terminology, source cohesion and API reference.
-Do not resume feature work below until the owner requests it. Preserve every
+The owner has now expressly authorized the R20–R25 work above. Preserve every
 requirement and release gate; distinguish current behavior from planned behavior.
 
 The December 11 first-use pass adds `docs/persistence-guide.md`, complete
@@ -28,8 +34,7 @@ promise. Continue the [source-grounded next interface worklist](interface-next.m
 the completed initial [options/execution separation](../serialization-options.md),
 then plan/mode vocabulary, remaining
 counted-Text and historical resource-domain isolation, descriptor and collection
-interfaces, then reference qualification. Preserve ownership, error and reader-knowledge contracts; do not
-resume feature development yet.
+interfaces, then reference qualification. Preserve ownership, error and reader-knowledge contracts alongside the newly authorized R20–R25 work.
 
 Continue LO6RS development from the **main HEAD of the attached Git bundle**.
 Treat it as the authoritative baseline. Verify the bundle, clone `main`, check
