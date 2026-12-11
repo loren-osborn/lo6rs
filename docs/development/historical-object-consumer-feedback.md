@@ -18,7 +18,7 @@ record compile-tested examples and precise gaps before claiming support.
 | R13 | Partial composition: typed sequences, optional values, exact extents | Core; small–medium extension for named slots, explicit presence policy and reflected ownership. Catalog policies application-owned. |
 | R14 | Focused implementation: `length_prefixed_terminated_string`, mixed scalar/string record fixture and direct exclusive contextual profile | Core string codec; existing public constant/Boolean/value APIs compose fixed signatures and wider physical enum ordinals. Recursive integration, authentic use and portable evidence remain open. |
 | R15 | Default tagged dynamic triples and contextual registry foundations | Core extension; medium effort for explicit placement, name-only resolver and transactional grammar. No guessed unknown types. |
-| R16 | Direct contextual structural layouts and inline bodies exist in limited scopes | Core; medium–substantial recursive class-body composition and ownership work. Schema stamps verify independently selected classes. |
+| R16 | Prepared typed recursive references in native staging layouts; direct contextual structural layouts and inline bodies exist in limited scopes | Core; reflected recursive owning fields and independent schema stamps remain. Schema stamps verify independently selected classes. |
 | R17 | Contextual property views and metadata foundations | Core presentation/access contract or consumer adapter where sufficient; medium effort. No extra stored field. |
 | R18 | Resource catalogs and retained handles exist | Core codec/resolution seam; small–medium extension. Catalog and unknown-name policies application-owned. |
 | R19 | Record dependencies, bounded arrays and validators are foundations | Prefer existing composition and small–medium generic extensions; application supplies graph/geometry validation and regeneration rules. |
@@ -35,6 +35,16 @@ reflected parent properties eligible. The remaining R12 work includes
 recursive contextual owning fields, independent class references and graph
 reference acceptance, whole-operation object/allocation limits and authentic
 consumer integration.
+
+The [recursive record checkpoint](recursive-record-handoff.md) qualifies
+self-recursive and mutually recursive structural declarations, using a shared
+bounded stream, retained prepared definitions and context propagation. It
+eliminates the need to manually expand native staging layouts by nesting depth.
+Reflected owning parent binding is still open; do not confuse grammar recursion
+with object graph identity or incomplete application-specific wire knowledge.
+The owner's December 10 clarification makes ZaxReadTest active independent
+acceptance during library development. Drive generic fixes with actual
+whole-asset failures in the separate consumer, not depth-specific game parsers.
 
 Delivery order: after any CI repair, qualify R12/R14, then R13/R16 with R06
 schema evidence and ownership transactions. Advance R15/R18 next and R19

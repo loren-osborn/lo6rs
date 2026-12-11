@@ -19,6 +19,17 @@ these features; use them when integrating R12/R13/R16. Ownership-bearing
 reflected parents, contextual recursion, automatic schema stamps, later
 metadata dependencies and coordinated cursors remain open.
 
+The recursive record checkpoint follows `b3d4b4bd`. See
+`docs/development/recursive-record-handoff.md`. Reuse `CRecursiveRecordValues`
+for self/mutual typed structural declarations rather than expanding plans by
+nesting depth. It does not yet bind recursive owning reflected parent fields.
+Prioritize that integration, retaining the explicit alias/cycle, ownership,
+metadata, context and rollback contracts. The owner clarified that ZaxReadTest
+is an active integration/acceptance driver for LO6RS, not a consumer that
+should wait until LO6RS is finished. Use whole-asset attempts in its separate
+repository to drive generic regression tests and corrections; leave historical
+class definitions and game-specific physical knowledge in that repository.
+
 First read `docs/development/current-goals-and-roadmap.md`, `docs/roadmap.md`,
 `docs/release-plan.md`, `docs/design-decisions-2026-11-25.md`,
 `docs/serialization-design-2026-12-07.md`, `docs/asset-contexts.md`,
@@ -41,7 +52,7 @@ replacement, late-failure cleanup, omitted state and context rollback. If a
 prerequisite needs design work, advance a well-defined independent R05–R07
 increment (staged dependent metadata/checksum coverage or coordinated bounded
 cursors) while explicitly keeping the ownership blocker open. Verify the
-latest R01–R07 functionality with the separate ZaxReadTest consumer when its
+latest R01–R19 functionality with the separate ZaxReadTest consumer as its
 code/authorized fixtures are available. Keep game-specific details out of core.
 
 Treat R12–R19 as independent consumer requests and reuse existing public APIs

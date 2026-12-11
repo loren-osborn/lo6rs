@@ -151,6 +151,10 @@ if(lo6rs_testing)
     "lo6rs/stream/variable_integers.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)
   lo6rs_test(lo6rs_stream_record_layout_tests tests/stream_record_layout.cpp)
+  lo6rs_test(lo6rs_recursive_record_value_tests tests/recursive_record_values.cpp)
+  lo6rs_header_probe(lo6rs_recursive_record_value_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/recursive_record_values.cpp"
+    "lo6rs/stream/recursive_record_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
   lo6rs_test(lo6rs_mixed_record_strings_tests tests/mixed_record_strings.cpp)
   lo6rs_test(lo6rs_ordered_line_tests tests/ordered_lines.cpp)
   lo6rs_test(lo6rs_ordered_line_record_tests tests/ordered_line_record.cpp)

@@ -33,6 +33,93 @@ rearrangement, inclusive length framing, computed digest fields and checked
 indexed byte regions, see [byte transforms and computed framing](byte-transforms.md).
 These are opt-in physical components that compose with `record_framed()`.
 
+## Declare a recursive record grammar once
+
+`<lo6rs/stream/recursive_record_values.hpp>` provides
+`CRecursiveRecordValues` for trusted, typed self-recursive and mutually recursive
+record declarations. Declare each name and native storage type first. Use the
+returned non-owning value references when building field codecs, then define
+each named value exactly once and prepare an owning entry point. All declarations
+must be defined before preparation; the definition set becomes immutable. The
+root retains the definitions even after the builder is destroyed. Nested references
+do not own the set and therefore do not create a definition-ownership cycle.
+
+The reference adds no physical bytes or class discriminator. It forwards the
+same bounded stream and context to the selected codec and charges one depth
+level, in addition to any depth charged by that codec. For example, a reference
+to a nested `CStreamRecordLayout::asValue()` charges two levels. This also
+bounds accidental zero-progress grammar cycles. The ordinary collection,
+byte-budget and staging contracts still apply. Unknown, duplicate, incorrectly
+typed or incomplete declarations, mutation after preparation, and use of a
+reference before preparation or after its definition set expires are errors.
+The enclosing operation still owns object and asset-context publication.
+
+<!-- lo6rs-example: recursive_record_layout -->
+
+```cpp
+#include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/recursive_record_values.hpp>
+#include <lo6rs/metadata_contract.hpp>
+#include <cassert>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs::serialization;
+
+struct CNode {
+    std::uint8_t m_tag{};
+    std::vector<CNode> m_children;
+};
+struct CDocument {
+    CNode m_root;
+};
+
+CStreamRecordValue<CNode> node_value() {
+    CRecursiveRecordValues definitions;
+    auto child = definitions.declare<CNode>("node");
+    CStreamRecordLayout<CNode> node;
+    node.value("tag", &CNode::m_tag, record_integer<std::uint8_t>(little_endian_integer()))
+        .value("children", &CNode::m_children,
+               record_sequence<std::vector<CNode>>(counted_collection(little_endian_index32()),
+                                                   child));
+    definitions.define("node", node.asValue());
+    return definitions.prepare<CNode>("node");
+}
+
+int main() {
+    CStreamRecordLayout<CDocument> document;
+    document.value("root", &CDocument::m_root, node_value());
+    CDocument original{{7, {{9, {}}}}};
+    const char expected[] = {7, 1, 0, 0, 0, 9, 0, 0, 0, 0};
+    const std::string wire(expected, sizeof(expected));
+    assert(document.encode(original) == wire);
+    auto restored = document.decode(wire);
+    assert(restored.m_root.m_children.size() == 1);
+    assert(restored.m_root.m_children.front().m_tag == 9);
+    assert(document.encode(restored) == wire);
+}
+```
+
+For mutual recursion, declare both native types before defining either.
+Names are preparation-time identifiers only; they need not be written to the
+stream. A single definition set can have multiple prepared roots. Use references
+inside the same set; composing references from other sets requires separately
+retaining and preparing those sets. Trusted callbacks must not capture an owning
+root of their own set or reset the depth budget. No automatic portable recursive
+schema fingerprint or graph identity is inferred (`binaryDescription()` is
+absent). Schema references, graph references and runtime object ownership are
+separate mechanisms.
+
+A recursive record may compose existing reflected factory-body and polymorphic
+object codecs in its fields, as in `tests/recursive_record_values.cpp`. This
+does not yet make an ownership-bearing property of a reflected parent eligible
+for `CReflectedRecordLayout`, nor prove arbitrary recursive contextual class
+bindings. The legacy recursive object and graph serializers are unchanged.
+
 ## A complete record example
 
 This format contains a marker, byte extent, raw payload, signed coordinate,

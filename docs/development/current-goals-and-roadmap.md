@@ -144,7 +144,8 @@ complete. The consumer's own CFrame results do not qualify LO6RS's new API.
 See the [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) for the complete neutral requirements,
 acceptance cases, public API candidates and preliminary feasibility assessment.
 All eight remain roadmap objectives. R12 has focused binary name/null
-qualification with private unique ownership; R14 has focused neutral typed and
+qualification with private unique ownership; R16 has prepared typed recursive
+record references in native staging layouts; R14 has focused neutral typed and
 direct contextual record qualification. The R12–R19 integration milestone remains open. Priorities are the consumer's, not independent release mandates.
 
 | Request | Priority | Next scope |
@@ -153,7 +154,7 @@ direct contextual record qualification. The R12–R19 integration milestone rema
 | R13 | P0 | Independent element codecs, count/slot semantics, named items and explicit presence flags. |
 | R14 | P0 | Mixed plain/NUL-terminated length strings, fixed signatures, Boolean patterns and explicit enum mapping qualified in neutral records. Continue authentic use, portable descriptions and broader recursive composition. |
 | R15 | P0/P1 | Context-selected dynamic entry placement, name/type resolution, order and collision policy. |
-| R16 | P0 | Recursive effective class bodies, inherited/custom section placement, derived metadata and independent schema verification. |
+| R16 | P0 | Typed recursive structural declarations now have a focused implementation; recursive effective reflected class bodies, inherited/custom placement, derived metadata and independent schema verification remain. |
 | R17 | P1 | Typed nested editor projections, canonical validation/undo and rich contextual presentation metadata. |
 | R18 | P1 | Context-scoped resource name codecs, catalog identity, explicit unknown/null/default and retained evidence. |
 | R19 | P1 | Checked aggregate records, terminal repetition policy and cross-record indexed relationship validation. |
@@ -176,13 +177,22 @@ direct contextual record qualification. The R12–R19 integration milestone rema
    decision, work on independent bounded R05–R07 increments without removing
    the ownership blocker from the roadmap.
    Integrate R12/R14 first, then R13/R16 with R06 schema evidence; qualify
-   recursive class bodies and named slots using public APIs. Advance R15/R18
+   recursive class bodies and named slots using public APIs. Reuse the prepared
+   typed references; qualify reflected owning parents, not just recursive staging
+   records. Advance R15/R18
    and R19 with existing R05/R07 mechanisms; R17 can proceed alongside safe
    contextual access. Build a neutral historical-format integration fixture
    covering these combinations, not a new mandatory release gate.
-3. **Use downstream evidence.** Exercise the new R01–R07 APIs on authentic
-   ZaxReadTest data in its separate project when available; prefer neutral
-   equivalent library tests for public acceptance. Implement the smallest
+3. **Develop against independent consumer acceptance.** The owner clarified
+   that ZaxReadTest helps determine whether LO6RS is finished, rather than
+   waiting for a finished library. In the separate project, attempt whole-asset
+   loads with the recovered class catalog and authorized fixtures throughout
+   development. Route actual generic failures into small LO6RS regression tests
+   and format-specific corrections into the consumer. Track complete loads,
+   semantic edits, valid output and preservation; prefix traversal is not
+   acceptance. Keep historical definitions and assets out of core; use neutral
+   equivalent library fixtures alongside, not instead of, authentic consumer
+   acceptance. Implement the smallest
    needed coordinated-cursor and staged derived/checksum metadata increments.
    Explicitly document unsupported byte/bit/element units, bounds and policy.
 4. **Finish preservation.** Establish retained-fragment identity and dependency

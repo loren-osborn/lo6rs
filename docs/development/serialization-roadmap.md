@@ -26,6 +26,11 @@ The [mixed representation checkpoint](mixed-representation-handoff.md) adds:
 - [x] R12 binary class-name/null discriminator and exact unique factory body in
   native staging records; exclusive contextual direct child plans, bounded
   consecutive fields and counted null slots (see [handoff](binary-object-handoff.md)).
+- [x] R16 immutable typed recursive record references for self/mutual declarations
+  in native staging layouts, 50-level known-answer tree with reflected leaves,
+  depth and byte limits, lifetime and contextual read rollback (see
+  [recursive record handoff](recursive-record-handoff.md)). No recursive
+  schema fingerprint or arbitrary reflected parent ownership is implied.
 - [ ] R12 safe ownership-bearing reflected parents, independent class and graph
   reference descriptions and global object/allocation limits; R06 automatic
   record-range/schema evidence, R05 later dependencies and R07 coordinated cursors.

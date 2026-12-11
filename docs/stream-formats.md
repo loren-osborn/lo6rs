@@ -612,6 +612,7 @@ profiles often use several component families together.
 | `graph_envelopes.hpp` | Root-first graph record layout |
 | `values.hpp` | Compile value bindings and dispatch through a per-document session |
 | `record_values.hpp` | Composable executable byte-oriented values |
+| `recursive_record_values.hpp` | Prepared typed self/mutual references between record values |
 | `record_blob.hpp` | Fixed-extent and counted `CByteBuffer` representations |
 | `record_layout.hpp` | Typed ordered field binding and bounded record operations |
 | `record_locals.hpp` | Typed local metadata identities and per-record storage |

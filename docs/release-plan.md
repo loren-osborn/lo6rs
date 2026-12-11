@@ -104,6 +104,13 @@ records R12–R19 as development objectives and a complementary synthetic
 historical-format acceptance milestone. No mandatory release gate is added or
 removed, and no implementation qualification is claimed by this update.
 
+The [recursive record checkpoint](development/recursive-record-handoff.md)
+qualifies typed recursive staging grammars; the existing reflected ownership,
+portable evidence and authentic consumer integration work remains open. The
+owner clarified that ZaxReadTest participates in determining LO6RS completion:
+exercise authentic independent assets throughout development and feed generic
+failures back into library regression tests. No release gate is added or waived.
+
 The contextual class qualification now includes unknown-class factory and
 opaque replay preflight, inherited shims in standalone Text definitions, and
 contradictory Text layout inventories. These are focused local checks, not
