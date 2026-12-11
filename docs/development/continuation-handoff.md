@@ -1,5 +1,10 @@
 # Current continuation — December 10, 2026
 
+**Active task:** documentation and comprehensibility review. Read the
+[review plan](documentation-review.md) and [latest named-slot handoff](named-record-slots-handoff.md).
+The owner requested a pause in feature development after the R13 increment.
+The technical continuation below is retained for when the owner resumes features.
+
 Start from the supplied bundle's actual `main` HEAD. Read the [current goals
 and roadmap](current-goals-and-roadmap.md), [continuation prompt](continuation-prompt.md)
 [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md),

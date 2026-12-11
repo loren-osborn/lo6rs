@@ -17,8 +17,14 @@ or release candidate. See the [current goals and roadmap](development/current-go
 and [derived serialization handoff](development/derived-serialization-handoff.md).
 The subsequent [mixed representation increment](development/mixed-representation-handoff.md)
 adds opt-in counted strings with an excluded mandatory NUL and bounded ordered
-byte-region digest evidence. Focused local qualification only; reflected owning
-parent bindings and full consumer acceptance remain open.
+byte-region digest evidence. The [recursive owning record checkpoint](development/owned-record-handoff.md)
+qualifies direct native shared-owning fields and vectors; the
+[named slot checkpoint](development/named-record-slots-handoff.md) qualifies
+explicit presence/name/body composition, duplicate policy and direct reflected
+parallel name/nullable owning vectors. Other ownership forms, structural graph
+references and full consumer acceptance remain open. These are focused local
+results, not a green external matrix. Feature work is paused for the
+[documentation and comprehensibility review](development/documentation-review.md).
 
 ## Contents
 

@@ -4,6 +4,16 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Named nullable structural slots (2026-12-10)
+
+Feature `3e869f1a` follows `a515439b`. Strict Clang selected CTest 9/9
+passed (0.76 s), including the new compiled example and independent header
+probe. Strict GCC 14.2 new suite passed; Python naming/style/reference tests
+27/27 and public-name/style audits passed. See the [handoff](development/named-record-slots-handoff.md)
+for scope and explicit unqualified lanes. The owner then paused features for
+[documentation review](development/documentation-review.md); no release gate or
+native default format changed.
+
 ## Owner-confirmed CI and derived serialization checkpoint (2026-12-10)
 
 The owner reports `684d0a2df764f3164387606e9a30e09aa968de13` green in external

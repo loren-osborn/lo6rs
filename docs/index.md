@@ -42,7 +42,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Native invocation and ILCPL integration](ilcpl-integration.md) | Separate native signatures, overloads, ownership and semantic types |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
-| [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar and value-only compound bindings |
+| [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar, compound and explicit inline/owning bindings |
 | [Named and nullable record slots](named-record-slots.md) | Independently configured name, presence and body codecs; ordered reflected owning pairs, duplicate policy and rollback |
 | [Bounded byte transformations](byte-transforms.md) | Reversible pipelines, optional DEFLATE, planar arrays, inclusive lengths, checksums and indexed regions |
 | [Stream format composition](stream-formats.md) | Default and portable document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
@@ -61,6 +61,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Document | Authority and purpose |
 |---|---|
 | [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
+| [Documentation and comprehensibility review](development/documentation-review.md) | Active feature-development pause; review criteria and initial findings |
 | [Current continuation handoff](development/continuation-handoff.md) | Bounded next task and owner clarification of physical plans versus asset versions |
 | [Serialization design (2026-12-07)](serialization-design-2026-12-07.md) | Encoding, framing, reader knowledge, schemas, negotiated Wire and replay; agreed direction, not current implementation |
 | [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including the 2026-11-27 customizable-format, unknown-data, runtime-class and consumer metadata revisions; not a usage guide |
@@ -106,7 +107,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `serialization/`, `serialization.hpp` | [Reflected value and object serialization, recovery and transactions](serialization.md#reflected-serialization-implementation-map); umbrella include |
 | `physical_profiles.hpp` | [Portable component identities and reflected physical profile declarations](stream-formats.md#portable-physical-profile-declarations) |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
-| `stream/record_values.hpp`, `stream/record_blob.hpp`, `stream/record_layout.hpp`, `stream/record_locals.hpp`, `serialization/record_layout.hpp` | [Ordered structural layout layer](record-layouts.md): value composition, ordered native and reflected value-only bindings, derived metadata, dependent extents and bounded record execution |
+| `stream/record_values.hpp`, `stream/record_blob.hpp`, `stream/record_layout.hpp`, `stream/record_locals.hpp`, `serialization/record_layout.hpp` | [Ordered structural layout layer](record-layouts.md): value composition, ordered native and reflected value, inline and owning bindings, derived metadata, dependent extents and bounded record execution |
 | `color.hpp` | [Reflected RGBA color](semantic-types.md#reflected-color-and-application-defined-representations) with application-overridable class policy and a transitional array descriptor |
 | `configured_stream.hpp` | Common compiled document profiles |
 | `serialization/modes.hpp` | [Named mode registry and virtual dispatch](named-serialization.md) |

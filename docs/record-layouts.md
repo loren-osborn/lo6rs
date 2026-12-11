@@ -28,6 +28,14 @@ A value representation describes *how* one value is encoded; a layout describes
 object identity, schema and reconstruction policy. These layers share codecs;
 none of the typed record operations automatically adds a document envelope.
 
+**Suggested reading order:** start with the [complete native record](#a-complete-record-example),
+then [value composition](#compose-representations-independently-of-storage) and
+[derived metadata](#physical-only-metadata-derived-lengths-and-counts). For CObjects,
+continue with [reflected property binding](#bind-an-ordered-layout-to-reflected-properties).
+Read [recursive definitions](#declare-a-recursive-record-grammar-once) and
+[owning properties](#bind-recursively-owned-reflected-objects) only when your
+format requires them.
+
 For collections with independently encoded names, presence flags and owning
 slots, see the [named record slots guide](named-record-slots.md).
 
@@ -35,203 +43,6 @@ For bounded reversible byte transforms, optional DEFLATE, planar/stride
 rearrangement, inclusive length framing, computed digest fields and checked
 indexed byte regions, see [byte transforms and computed framing](byte-transforms.md).
 These are opt-in physical components that compose with `record_framed()`.
-
-## Declare a recursive record grammar once
-
-`<lo6rs/stream/recursive_record_values.hpp>` provides
-`CRecursiveRecordValues` for trusted, typed self-recursive and mutually recursive
-record declarations. Declare each name and native storage type first. Use the
-returned non-owning value references when building field codecs, then define
-each named value exactly once and prepare an owning entry point. All declarations
-must be defined before preparation; the definition set becomes immutable. The
-root retains the definitions even after the builder is destroyed. Nested references
-do not own the set and therefore do not create a definition-ownership cycle.
-
-The reference adds no physical bytes or class discriminator. It forwards the
-same bounded stream and context to the selected codec and charges one depth
-level, in addition to any depth charged by that codec. For example, a reference
-to a nested `CStreamRecordLayout::asValue()` charges two levels. This also
-bounds accidental zero-progress grammar cycles. The ordinary collection,
-byte-budget and staging contracts still apply. Unknown, duplicate, incorrectly
-typed or incomplete declarations, mutation after preparation, and use of a
-reference before preparation or after its definition set expires are errors.
-The enclosing operation still owns object and asset-context publication.
-
-<!-- lo6rs-example: recursive_record_layout -->
-
-```cpp
-#include <lo6rs/stream/record_layout.hpp>
-#include <lo6rs/stream/recursive_record_values.hpp>
-#include <lo6rs/metadata_contract.hpp>
-#include <cassert>
-#include <cstdint>
-#include <string>
-#include <vector>
-
-LO6RS_DEFINE_DEFAULT_ALLOCATOR()
-LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
-
-using namespace lo6rs::serialization;
-
-struct CNode {
-    std::uint8_t m_tag{};
-    std::vector<CNode> m_children;
-};
-struct CDocument {
-    CNode m_root;
-};
-
-CStreamRecordValue<CNode> node_value() {
-    CRecursiveRecordValues definitions;
-    auto child = definitions.declare<CNode>("node");
-    CStreamRecordLayout<CNode> node;
-    node.value("tag", &CNode::m_tag, record_integer<std::uint8_t>(little_endian_integer()))
-        .value("children", &CNode::m_children,
-               record_sequence<std::vector<CNode>>(counted_collection(little_endian_index32()),
-                                                   child));
-    definitions.define("node", node.asValue());
-    return definitions.prepare<CNode>("node");
-}
-
-int main() {
-    CStreamRecordLayout<CDocument> document;
-    document.value("root", &CDocument::m_root, node_value());
-    CDocument original{{7, {{9, {}}}}};
-    const char expected[] = {7, 1, 0, 0, 0, 9, 0, 0, 0, 0};
-    const std::string wire(expected, sizeof(expected));
-    assert(document.encode(original) == wire);
-    auto restored = document.decode(wire);
-    assert(restored.m_root.m_children.size() == 1);
-    assert(restored.m_root.m_children.front().m_tag == 9);
-    assert(document.encode(restored) == wire);
-}
-```
-
-For mutual recursion, declare both native types before defining either.
-Names are preparation-time identifiers only; they need not be written to the
-stream. A single definition set can have multiple prepared roots. Use references
-inside the same set; composing references from other sets requires separately
-retaining and preparing those sets. Trusted callbacks must not capture an owning
-root of their own set or reset the depth budget. No automatic portable recursive
-schema fingerprint or graph identity is inferred (`binaryDescription()` is
-absent). Schema references, graph references and runtime object ownership are
-separate mechanisms.
-
-A recursive record may compose reflected factory-body and polymorphic object
-codecs. The [owning reflected property](#bind-recursively-owned-reflected-objects)
-interface below also supports actual native shared-owning reflected fields.
-The ordinary recursive document and graph serializers are unchanged.
-
-## Bind recursively owned reflected objects
-
-`CReflectedRecordLayout::sharedObject()` binds a direct native
-`std::shared_ptr<T>` property with `shared_object_type<T>()`. `sharedObjects()`
-binds a native vector of these pointers with the corresponding sequence
-descriptor. These are explicit owning-field bindings, not an expansion of
-`value()` to arbitrary pointer storage. `asSharedValue<T>()` prepares a factory
-body for one exact concrete class, compatible with the declared native base T.
-Use `record_nullable_shared()` to add independently selected presence framing,
-or `record_binary_shared_object<T>()` from
-`<lo6rs/serialization/binary_object_values.hpp>` for approved class-name/null
-selection. The latter shares the unique-body selector's alias table, exact
-class/profile checks and boundary rules.
-
-<!-- lo6rs-example: owned_record_layout -->
-
-```cpp
-#include <lo6rs/serialization/record_layout.hpp>
-#include <lo6rs/stream/recursive_record_values.hpp>
-#include <cassert>
-
-LO6RS_DEFINE_DEFAULT_ALLOCATOR()
-LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
-using namespace lo6rs;
-using namespace lo6rs::serialization;
-
-struct CNode : CObject {
-    std::uint8_t m_value = 0;
-    std::shared_ptr<CNode> m_pChild;
-    LO6RS_DECLARE_CLASS(CNode, CObject);
-};
-LO6RS_BEGIN_CLASS(CNode, "Node")
-LO6RS_PROPERTY(m_value, "Value", integer_type<std::uint8_t>());
-LO6RS_PROPERTY(m_pChild, "Child", shared_object_type<CNode>());
-LO6RS_END_CLASS()
-
-struct CDocument {
-    std::shared_ptr<CNode> m_pRoot;
-};
-CStreamRecordValue<std::shared_ptr<CNode>> node_body() {
-    CRecursiveRecordValues definitions;
-    auto child = definitions.declare<std::shared_ptr<CNode>>("node");
-    auto presence = record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1));
-    CReflectedRecordLayout node(CNode::staticClassInfo());
-    node.value("m_value", record_integer<std::uint8_t>(little_endian_integer()))
-        .sharedObject("m_pChild", record_nullable_shared(child, presence));
-    definitions.define("node", node.asSharedValue<CNode>());
-    return definitions.prepare<std::shared_ptr<CNode>>("node");
-}
-int main() {
-    CStreamRecordLayout<CDocument> document;
-    document.value("root", &CDocument::m_pRoot, node_body());
-    CDocument source{std::make_shared<CNode>()};
-    source.m_pRoot->m_value = 7;
-    source.m_pRoot->m_pChild = std::make_shared<CNode>();
-    source.m_pRoot->m_pChild->m_value = 9;
-    const std::string bytes("\x07\x01\x09\x00", 4);
-    assert(document.encode(source) == bytes);
-    auto target = document.decode(bytes);
-    assert(target.m_pRoot->m_pChild->m_value == 9);
-    assert(!target.m_pRoot->m_pChild->m_pChild);
-    // Recursion of definitions is legal; recursion of object identity is not.
-    source.m_pRoot->m_pChild->m_pChild = source.m_pRoot;
-    bool rejected = false;
-    try {
-        (void)document.encode(source);
-    } catch (const CError&) {
-        rejected = true;
-    }
-    source.m_pRoot->m_pChild->m_pChild.reset();
-    assert(rejected);
-}
-```
-
-The outer staged structural write retains a set of encountered object identities
-across composed record values, including explicitly framed inner payloads using
-the same context. The built-in reflected factory/body codecs claim the object
-before emitting its fields. Repeated identities, including a reference back to
-a direct root, reject rather than duplicate the object or implicitly add a graph
-reference. Explicitly independent nested documents have their own identity
-scopes. Arbitrary executable callbacks remain trusted; a callback must not
-resolve existing identities, bypass the body codecs or suppress failures. Use
-the ordinary graph serializers when shared identity itself must be retained.
-
-On read, the exact class factory creates private storage. The prepared body
-validates all decoded fields and publishes to that private object before it is
-promoted to shared ownership (using the memory provider for its control block).
-The outer record holds these owners until its own extent and semantic checks
-succeed. A failed read does not publish partial owners. Direct replacement of a
-live parent keeps snapshots of its old pointers and values; outside references
-to an old child continue to refer to the old object, not the replacement. Before
-replacing old owned subtrees, a bounded inspection rejects attached dynamic or
-retained generic data, repeated identities, and unqualified relationship or
-collection shapes (borrowed/weak edges, maps and variants). This is deliberately
-conservative and not arbitrary recursive metadata merging. An asset read uses
-the enclosing transaction and the selected effective definitions; native fallback
-is not attempted. Independent profile changes commit only with outer success.
-
-This initial binding requires direct unmanaged native properties throughout an
-owning layout, a byte-oriented body, and shared pointers or native vectors of
-shared pointers. The native/runtime class factory and contextual profile checks
-remain authoritative. Runtime owning-property storage, managed setters, unique
-pointer reflected storage, owning list wrappers and graph identity references
-are not qualified here. Stable recursive Binary descriptions are not inferred.
-No total allocation/object-count limit across the whole tree is added; existing
-per-operation byte/depth/collection limits still apply. Replaced trees are
-inspected conservatively, so the inspection depth can differ from the physical
-codec depth. The regression suite exercises 50 actual reflected parent levels,
-mutual class definitions, nullable polymorphic vectors, contextual profiles,
-metadata refusal, alias/cycle refusal, truncation and private cleanup.
 
 ## A complete record example
 
@@ -1408,6 +1219,203 @@ and are included in prepared snapshots. They do not contribute to the primary
 sequence count. The codec author must ensure the suffix is unambiguously
 separated from subsequent values; adding a suffix does not infer a grammar or
 change the semantic meaning of the primary fields.
+
+## Declare a recursive record grammar once
+
+`<lo6rs/stream/recursive_record_values.hpp>` provides
+`CRecursiveRecordValues` for trusted, typed self-recursive and mutually recursive
+record declarations. Declare each name and native storage type first. Use the
+returned non-owning value references when building field codecs, then define
+each named value exactly once and prepare an owning entry point. All declarations
+must be defined before preparation; the definition set becomes immutable. The
+root retains the definitions even after the builder is destroyed. Nested references
+do not own the set and therefore do not create a definition-ownership cycle.
+
+The reference adds no physical bytes or class discriminator. It forwards the
+same bounded stream and context to the selected codec and charges one depth
+level, in addition to any depth charged by that codec. For example, a reference
+to a nested `CStreamRecordLayout::asValue()` charges two levels. This also
+bounds accidental zero-progress grammar cycles. The ordinary collection,
+byte-budget and staging contracts still apply. Unknown, duplicate, incorrectly
+typed or incomplete declarations, mutation after preparation, and use of a
+reference before preparation or after its definition set expires are errors.
+The enclosing operation still owns object and asset-context publication.
+
+<!-- lo6rs-example: recursive_record_layout -->
+
+```cpp
+#include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/recursive_record_values.hpp>
+#include <lo6rs/metadata_contract.hpp>
+#include <cassert>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+using namespace lo6rs::serialization;
+
+struct CNode {
+    std::uint8_t m_tag{};
+    std::vector<CNode> m_children;
+};
+struct CDocument {
+    CNode m_root;
+};
+
+CStreamRecordValue<CNode> node_value() {
+    CRecursiveRecordValues definitions;
+    auto child = definitions.declare<CNode>("node");
+    CStreamRecordLayout<CNode> node;
+    node.value("tag", &CNode::m_tag, record_integer<std::uint8_t>(little_endian_integer()))
+        .value("children", &CNode::m_children,
+               record_sequence<std::vector<CNode>>(counted_collection(little_endian_index32()),
+                                                   child));
+    definitions.define("node", node.asValue());
+    return definitions.prepare<CNode>("node");
+}
+
+int main() {
+    CStreamRecordLayout<CDocument> document;
+    document.value("root", &CDocument::m_root, node_value());
+    CDocument original{{7, {{9, {}}}}};
+    const char expected[] = {7, 1, 0, 0, 0, 9, 0, 0, 0, 0};
+    const std::string wire(expected, sizeof(expected));
+    assert(document.encode(original) == wire);
+    auto restored = document.decode(wire);
+    assert(restored.m_root.m_children.size() == 1);
+    assert(restored.m_root.m_children.front().m_tag == 9);
+    assert(document.encode(restored) == wire);
+}
+```
+
+For mutual recursion, declare both native types before defining either.
+Names are preparation-time identifiers only; they need not be written to the
+stream. A single definition set can have multiple prepared roots. Use references
+inside the same set; composing references from other sets requires separately
+retaining and preparing those sets. Trusted callbacks must not capture an owning
+root of their own set or reset the depth budget. No automatic portable recursive
+schema fingerprint or graph identity is inferred (`binaryDescription()` is
+absent). Schema references, graph references and runtime object ownership are
+separate mechanisms.
+
+A recursive record may compose reflected factory-body and polymorphic object
+codecs. The [owning reflected property](#bind-recursively-owned-reflected-objects)
+interface below also supports actual native shared-owning reflected fields.
+The ordinary recursive document and graph serializers are unchanged.
+
+## Bind recursively owned reflected objects
+
+`CReflectedRecordLayout::sharedObject()` binds a direct native
+`std::shared_ptr<T>` property with `shared_object_type<T>()`. `sharedObjects()`
+binds a native vector of these pointers with the corresponding sequence
+descriptor. These are explicit owning-field bindings, not an expansion of
+`value()` to arbitrary pointer storage. `asSharedValue<T>()` prepares a factory
+body for one exact concrete class, compatible with the declared native base T.
+Use `record_nullable_shared()` to add independently selected presence framing,
+or `record_binary_shared_object<T>()` from
+`<lo6rs/serialization/binary_object_values.hpp>` for approved class-name/null
+selection. The latter shares the unique-body selector's alias table, exact
+class/profile checks and boundary rules.
+
+<!-- lo6rs-example: owned_record_layout -->
+
+```cpp
+#include <lo6rs/serialization/record_layout.hpp>
+#include <lo6rs/stream/recursive_record_values.hpp>
+#include <cassert>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CNode : CObject {
+    std::uint8_t m_value = 0;
+    std::shared_ptr<CNode> m_pChild;
+    LO6RS_DECLARE_CLASS(CNode, CObject);
+};
+LO6RS_BEGIN_CLASS(CNode, "Node")
+LO6RS_PROPERTY(m_value, "Value", integer_type<std::uint8_t>());
+LO6RS_PROPERTY(m_pChild, "Child", shared_object_type<CNode>());
+LO6RS_END_CLASS()
+
+struct CDocument {
+    std::shared_ptr<CNode> m_pRoot;
+};
+CStreamRecordValue<std::shared_ptr<CNode>> node_body() {
+    CRecursiveRecordValues definitions;
+    auto child = definitions.declare<std::shared_ptr<CNode>>("node");
+    auto presence = record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1));
+    CReflectedRecordLayout node(CNode::staticClassInfo());
+    node.value("m_value", record_integer<std::uint8_t>(little_endian_integer()))
+        .sharedObject("m_pChild", record_nullable_shared(child, presence));
+    definitions.define("node", node.asSharedValue<CNode>());
+    return definitions.prepare<std::shared_ptr<CNode>>("node");
+}
+int main() {
+    CStreamRecordLayout<CDocument> document;
+    document.value("root", &CDocument::m_pRoot, node_body());
+    CDocument source{std::make_shared<CNode>()};
+    source.m_pRoot->m_value = 7;
+    source.m_pRoot->m_pChild = std::make_shared<CNode>();
+    source.m_pRoot->m_pChild->m_value = 9;
+    const std::string bytes("\x07\x01\x09\x00", 4);
+    assert(document.encode(source) == bytes);
+    auto target = document.decode(bytes);
+    assert(target.m_pRoot->m_pChild->m_value == 9);
+    assert(!target.m_pRoot->m_pChild->m_pChild);
+    // Recursion of definitions is legal; recursion of object identity is not.
+    source.m_pRoot->m_pChild->m_pChild = source.m_pRoot;
+    bool rejected = false;
+    try {
+        (void)document.encode(source);
+    } catch (const CError&) {
+        rejected = true;
+    }
+    source.m_pRoot->m_pChild->m_pChild.reset();
+    assert(rejected);
+}
+```
+
+The outer staged structural write retains a set of encountered object identities
+across composed record values, including explicitly framed inner payloads using
+the same context. The built-in reflected factory/body codecs claim the object
+before emitting its fields. Repeated identities, including a reference back to
+a direct root, reject rather than duplicate the object or implicitly add a graph
+reference. Explicitly independent nested documents have their own identity
+scopes. Arbitrary executable callbacks remain trusted; a callback must not
+resolve existing identities, bypass the body codecs or suppress failures. Use
+the ordinary graph serializers when shared identity itself must be retained.
+
+On read, the exact class factory creates private storage. The prepared body
+validates all decoded fields and publishes to that private object before it is
+promoted to shared ownership (using the memory provider for its control block).
+The outer record holds these owners until its own extent and semantic checks
+succeed. A failed read does not publish partial owners. Direct replacement of a
+live parent keeps snapshots of its old pointers and values; outside references
+to an old child continue to refer to the old object, not the replacement. Before
+replacing old owned subtrees, a bounded inspection rejects attached dynamic or
+retained generic data, repeated identities, and unqualified relationship or
+collection shapes (borrowed/weak edges, maps and variants). This is deliberately
+conservative and not arbitrary recursive metadata merging. An asset read uses
+the enclosing transaction and the selected effective definitions; native fallback
+is not attempted. Independent profile changes commit only with outer success.
+
+This initial binding requires direct unmanaged native properties throughout an
+owning layout, a byte-oriented body, and shared pointers or native vectors of
+shared pointers. The native/runtime class factory and contextual profile checks
+remain authoritative. Runtime owning-property storage, managed setters, unique
+pointer reflected storage, owning list wrappers and graph identity references
+are not qualified here. Stable recursive Binary descriptions are not inferred.
+No total allocation/object-count limit across the whole tree is added; existing
+per-operation byte/depth/collection limits still apply. Replaced trees are
+inspected conservatively, so the inspection depth can differ from the physical
+codec depth. The regression suite exercises 50 actual reflected parent levels,
+mutual class definitions, nullable polymorphic vectors, contextual profiles,
+metadata refusal, alias/cycle refusal, truncation and private cleanup.
 
 ## External ordered schema selection (experimental)
 

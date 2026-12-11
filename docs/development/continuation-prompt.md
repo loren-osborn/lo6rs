@@ -1,5 +1,12 @@
 # Continuation prompt — LO6RS
 
+**Current owner instruction (December 10): documentation and comprehensibility
+review before more features.** Start with [the review plan](documentation-review.md)
+and [the named-slot handoff](named-record-slots-handoff.md). Review and improve
+user-facing guides, examples, terminology, source cohesion and API reference.
+Do not resume feature work below until the owner requests it. Preserve every
+requirement and release gate; distinguish current behavior from planned behavior.
+
 Continue LO6RS development from the **main HEAD of the attached Git bundle**.
 Treat it as the authoritative baseline. Verify the bundle, clone `main`, check
 its exact revision and ancestry, and preserve all commits; do not replay older

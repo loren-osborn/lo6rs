@@ -32,7 +32,12 @@ The [mixed representation checkpoint](development/mixed-representation-handoff.m
 adds focused R14 and R06 evidence without altering any release gate. The
 [binary object checkpoint](development/binary-object-handoff.md) adds focused
 R12 binary name/null selection and private unique factory body qualification;
-contextual owning parents and full acceptance remain open.
+the subsequent [owning record](development/owned-record-handoff.md) and
+[named-slot](development/named-record-slots-handoff.md) checkpoints add direct
+native shared fields, vectors and paired name/nullable owning vectors. Broader
+ownership and full consumer acceptance remain open. The owner-requested
+[documentation review](development/documentation-review.md) pauses feature
+work without changing any release gate.
 
 ## Contents
 

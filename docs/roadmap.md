@@ -10,6 +10,11 @@ consumer worklists with the original release gates and includes the owner
 confirmation that `684d0a2` is externally green. The subsequent derived
 serialization baseline `f299f098` is focused-qualified, not full CI-qualified.
 See the [continuation prompt](development/continuation-prompt.md).
+The [named-slot checkpoint](development/named-record-slots-handoff.md) is the
+last feature increment before the owner-requested
+[documentation and comprehensibility review](development/documentation-review.md).
+Pause further feature development until the owner resumes it; retain all
+requirements, priorities and release gates below.
 
 ## Contextual class descriptions — owner clarification (2026-12-09)
 
@@ -175,6 +180,7 @@ source cohesion alongside each feature; do not split solely to meet a line count
 | Qualify and adapt typed ordered record contribution | Implemented: original golden bytes and public convenience methods retained |
 | Independent optional, sequence and nested value composition | Implemented: scalar and nested values reuse existing counted/marked collection boundary codecs |
 | Recursive typed structural definitions | Initial implementation: declare once, define with self/mutual references, freeze and retain the set; shared context and depth bounds, no graph identity or inferred recursive schema. Initial direct reflected shared-owning fields and native vectors are supported, including contextual native profiles; other ownership shapes and graph references remain open. |
+| Named nullable structural slots | Initial R13 composition: independent presence/name/body and sequence codecs, exact duplicate policy, native dependent count, direct reflected parallel name/nullable shared vectors, including exclusive contextual profiles. Further storage, unflagged named arrays, catalog translation and portable evidence remain open. |
 | Layout-local values and derived physical metadata | Initial implementation: typed local identity, one earlier dependency per field, derived write values, private nested frames, checked ordering, tested length/count golden bytes; multiple dependencies and preserved physical evidence remain open |
 | Reflected property bindings | Direct scalar and value-only compound binding implemented for native and context-local runtime properties, with exact class and complete field checks, semantic validation, managed setters and rollback. Derived locals and cross-property checks implemented. Explicit native inline bodies and vectors now supported; ordinary native Text traversal integration is opt-in; other profiles and compound families remain open. |
 | Application-controlled class selection | Exact-class application overrides of named direct plans implemented, including trusted reflected structural layouts, ordinary-plan bypass and contextual descriptor lifetime. Explicit structural child selection is implemented at preparation; opt-in native Text document traversal selection now supports direct, tree and inline-graph operations. |

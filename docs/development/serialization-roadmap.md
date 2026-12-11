@@ -31,9 +31,18 @@ The [mixed representation checkpoint](mixed-representation-handoff.md) adds:
   depth and byte limits, lifetime and contextual read rollback (see
   [recursive record handoff](recursive-record-handoff.md)). No recursive
   schema fingerprint or arbitrary reflected parent ownership is implied.
-- [ ] R12 safe ownership-bearing reflected parents, independent class and graph
+- [x] R13 ordered named nullable slots with independent codecs, duplicate
+  policy, native local-dependent count and direct reflected parallel name/owning
+  vectors, including exact and polymorphic contextual bodies. See the
+  [named-slot handoff](named-record-slots-handoff.md). Further catalog/ownership
+  integration and portable evidence remain open.
+- [ ] R12 additional safe ownership-bearing reflected parents, independent class and graph
   reference descriptions and global object/allocation limits; R06 automatic
   record-range/schema evidence, R05 later dependencies and R07 coordinated cursors.
+
+The owner has paused further feature increments for the
+[documentation and comprehensibility review](documentation-review.md); this
+checklist remains the technical worklist when feature work resumes.
 
 The owner clarified on December 9 that the primary application is a multi-game
 editor with shared native implementations and independently reused class shims.

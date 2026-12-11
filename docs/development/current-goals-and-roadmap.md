@@ -11,6 +11,13 @@ qualification and limitations. The next [binary object checkpoint](binary-object
 starts from owner bundle `d3378057`, including the formatting/reference and
 logo commits. Determine the actual `main` HEAD using Git.
 
+**Active owner priority (December 10):** finish the bounded named-slot
+increment, then pause feature development for the
+[documentation and comprehensibility review](documentation-review.md).
+The [named-slot handoff](named-record-slots-handoff.md) records the new
+qualification. All technical requirements and release gates remain in force;
+the continuation order below applies when the owner resumes feature work.
+
 ## 1. Evidence and authority
 
 - **Last owner-confirmed external CI green:**
@@ -152,7 +159,7 @@ direct contextual record qualification. The R12–R19 integration milestone rema
 | Request | Priority | Next scope |
 |---|---|---|
 | R12 | P0 | Binary name/null and exact unique factory body qualified in native staging records; shared-owning reflected fields and native vectors now support recursive tree bodies, approved polymorphism and contextual native profiles. Unique reflected fields, other ownership-bearing containers, graph reference representations and aggregate allocation limits remain. |
-| R13 | P0 | Independent element codecs, count/slot semantics, named items and explicit presence flags. |
+| R13 | P0 | Named nullable slots with independent codecs, explicit duplicate policy, preceding local counts in native staging and direct reflected parallel name/shared-owning vectors are qualified. Remaining: catalog name-to-index policy, reflected local-dependent pairs, unflagged named arrays and broader storage/consumer acceptance. |
 | R14 | P0 | Mixed plain/NUL-terminated length strings, fixed signatures, Boolean patterns and explicit enum mapping qualified in neutral records. Continue authentic use, portable descriptions and broader recursive composition. |
 | R15 | P0/P1 | Context-selected dynamic entry placement, name/type resolution, order and collision policy. |
 | R16 | P0 | Typed recursive structural declarations and initial recursive effective native reflected tree bodies are qualified. Broader contextual fields, inherited/custom placement, derived metadata and independent schema verification remain. |
