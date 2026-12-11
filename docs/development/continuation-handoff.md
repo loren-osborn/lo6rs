@@ -12,6 +12,9 @@ R12–R19 are recorded in the roadmap and prompt. The subsequent
 mandatory-NUL strings and R06 bounded selected-region evidence. Prioritize
 safe contextual ownership and the remaining R12 binary polymorphic composition,
 then R13/R16 with schema evidence; see the addendum for sequencing and acceptance.
+The [owned record checkpoint](owned-record-handoff.md) supersedes the initial
+reflected owning-parent blocker for direct native shared fields and vectors.
+It does not qualify graph references or all ownership shapes.
 
 # Active owner clarification — 2026-12-09
 

@@ -174,7 +174,7 @@ source cohesion alongside each feature; do not split solely to meet a line count
 |---|---|
 | Qualify and adapt typed ordered record contribution | Implemented: original golden bytes and public convenience methods retained |
 | Independent optional, sequence and nested value composition | Implemented: scalar and nested values reuse existing counted/marked collection boundary codecs |
-| Recursive typed structural definitions | Initial implementation: declare once, define with self/mutual references, freeze and retain the set; shared context and depth bounds, no graph identity or inferred recursive schema. Reflected owning parent fields remain open. |
+| Recursive typed structural definitions | Initial implementation: declare once, define with self/mutual references, freeze and retain the set; shared context and depth bounds, no graph identity or inferred recursive schema. Initial direct reflected shared-owning fields and native vectors are supported, including contextual native profiles; other ownership shapes and graph references remain open. |
 | Layout-local values and derived physical metadata | Initial implementation: typed local identity, one earlier dependency per field, derived write values, private nested frames, checked ordering, tested length/count golden bytes; multiple dependencies and preserved physical evidence remain open |
 | Reflected property bindings | Direct scalar and value-only compound binding implemented for native and context-local runtime properties, with exact class and complete field checks, semantic validation, managed setters and rollback. Derived locals and cross-property checks implemented. Explicit native inline bodies and vectors now supported; ordinary native Text traversal integration is opt-in; other profiles and compound families remain open. |
 | Application-controlled class selection | Exact-class application overrides of named direct plans implemented, including trusted reflected structural layouts, ordinary-plan bypass and contextual descriptor lifetime. Explicit structural child selection is implemented at preparation; opt-in native Text document traversal selection now supports direct, tree and inline-graph operations. |
@@ -253,9 +253,12 @@ all existing release obligations remain in force. The
 qualifies the R14 mandatory-NUL string and neutral mixed record composition,
 plus bounded explicit R06 selected-region evidence. The
 [binary object checkpoint](development/binary-object-handoff.md) adds R12 name/null
-dispatch and private unique exact bodies in native staging records. Ownership-bearing parent
-bindings, recursive contextual class bodies and full historical acceptance
-are still open.
+dispatch and private unique exact bodies in native staging records. The
+[owned record checkpoint](development/owned-record-handoff.md) qualifies
+initial recursive shared-owning reflected parent fields and native vectors,
+including approved polymorphism, direct contextual profiles, identity refusal
+and replacement rollback. Broader ownership shapes, graph references, schema
+evidence and full historical acceptance remain open.
 
 ### Owner-approved class representation and value-class migration (2026-12-08)
 

@@ -12,19 +12,24 @@ The subsequent mixed representation increment started at `5bcb49e1`; see
 The later owner bundle `d3378057` includes formatting/reference and logo commits.
 See `docs/development/binary-object-handoff.md` for the next R12 qualification.
 Reuse `record_binary_object()` and `asUniqueValue()` for private exact
-factory-owned staging; they do not authorize owning reflected parent fields.
+factory-owned staging; use the newer explicit shared-owning bindings for
+qualified reflected parent fields.
 R14's mandatory-NUL string and neutral mixed record composition and R06's
 explicit bounded selected-region evidence are implemented. Do not reimplement
-these features; use them when integrating R12/R13/R16. Ownership-bearing
-reflected parents, contextual recursion, automatic schema stamps, later
-metadata dependencies and coordinated cursors remain open.
+these features; use them when integrating R12/R13/R16. Broader ownership-bearing reflected parents, portable recursive declarations,
+automatic schema stamps, later metadata dependencies and coordinated cursors
+remain open.
 
 The recursive record checkpoint follows `b3d4b4bd`. See
 `docs/development/recursive-record-handoff.md`. Reuse `CRecursiveRecordValues`
 for self/mutual typed structural declarations rather than expanding plans by
-nesting depth. It does not yet bind recursive owning reflected parent fields.
-Prioritize that integration, retaining the explicit alias/cycle, ownership,
-metadata, context and rollback contracts. The owner clarified that ZaxReadTest
+nesting depth. The subsequent [owned record checkpoint](owned-record-handoff.md)
+adds explicit `sharedObject()`, `sharedObjects()`, `asSharedValue<T>()`,
+`record_nullable_shared()` and `record_binary_shared_object<T>()` composition.
+Use these for direct native shared-owning fields, including contextual native
+profiles. Extend the remaining ownership shapes and consumer qualification
+without relaxing the alias/cycle, ownership, metadata, context or rollback
+contracts. The owner clarified that ZaxReadTest
 is an active integration/acceptance driver for LO6RS, not a consumer that
 should wait until LO6RS is finished. Use whole-asset attempts in its separate
 repository to drive generic regression tests and corrections; leave historical
@@ -44,14 +49,14 @@ requirement and release gate traceable. The consumer's R01–R19 priorities
 are not an independent change of release scope.
 
 Address any newly supplied CI failures before adding features. Then continue
-small, independently green TDD increments, prioritizing safe ownership-bearing
-reflected parent bindings and the contextual transaction contract. Reuse existing
+small, independently green TDD increments, prioritizing the remaining safe ownership-bearing reflected parent bindings
+and the contextual transaction contract. Reuse existing
 polymorphic nested-record and count-free collection codecs; do not remove the
 value-only guard without qualifying typed ownership, alias/cycle rejection,
 replacement, late-failure cleanup, omitted state and context rollback. If a
 prerequisite needs design work, advance a well-defined independent R05–R07
 increment (staged dependent metadata/checksum coverage or coordinated bounded
-cursors) while explicitly keeping the ownership blocker open. Verify the
+cursors) while explicitly keeping remaining ownership blockers open. Verify the
 latest R01–R19 functionality with the separate ZaxReadTest consumer as its
 code/authorized fixtures are available. Keep game-specific details out of core.
 

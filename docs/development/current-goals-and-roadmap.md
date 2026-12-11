@@ -144,17 +144,18 @@ complete. The consumer's own CFrame results do not qualify LO6RS's new API.
 See the [historical object consumer assessment R12–R19](historical-object-consumer-feedback.md) for the complete neutral requirements,
 acceptance cases, public API candidates and preliminary feasibility assessment.
 All eight remain roadmap objectives. R12 has focused binary name/null
-qualification with private unique ownership; R16 has prepared typed recursive
-record references in native staging layouts; R14 has focused neutral typed and
+qualification with private unique and shared ownership; R16 has prepared typed
+recursive record references and initial direct reflected shared-owning parent
+bindings, including contextual native fields. R14 has focused neutral typed and
 direct contextual record qualification. The R12–R19 integration milestone remains open. Priorities are the consumer's, not independent release mandates.
 
 | Request | Priority | Next scope |
 |---|---|---|
-| R12 | P0 | Binary name/null and exact unique factory body qualified in native staging records; independent class/graph reference representations, recursive contextual reflected ownership and aggregate allocation limits remain. |
+| R12 | P0 | Binary name/null and exact unique factory body qualified in native staging records; shared-owning reflected fields and native vectors now support recursive tree bodies, approved polymorphism and contextual native profiles. Unique reflected fields, other ownership-bearing containers, graph reference representations and aggregate allocation limits remain. |
 | R13 | P0 | Independent element codecs, count/slot semantics, named items and explicit presence flags. |
 | R14 | P0 | Mixed plain/NUL-terminated length strings, fixed signatures, Boolean patterns and explicit enum mapping qualified in neutral records. Continue authentic use, portable descriptions and broader recursive composition. |
 | R15 | P0/P1 | Context-selected dynamic entry placement, name/type resolution, order and collision policy. |
-| R16 | P0 | Typed recursive structural declarations now have a focused implementation; recursive effective reflected class bodies, inherited/custom placement, derived metadata and independent schema verification remain. |
+| R16 | P0 | Typed recursive structural declarations and initial recursive effective native reflected tree bodies are qualified. Broader contextual fields, inherited/custom placement, derived metadata and independent schema verification remain. |
 | R17 | P1 | Typed nested editor projections, canonical validation/undo and rich contextual presentation metadata. |
 | R18 | P1 | Context-scoped resource name codecs, catalog identity, explicit unknown/null/default and retained evidence. |
 | R19 | P1 | Checked aggregate records, terminal repetition policy and cross-record indexed relationship validation. |
@@ -166,20 +167,20 @@ direct contextual record qualification. The R12–R19 integration milestone rema
    Run fresh core and application acceptance on subsequent changes; distinguish
    confirmed `684d0a2` from later focused checkpoints. Preserve owner-generated
    formatting/reference commits and regenerate on the new candidate.
-2. **Finish contextual ownership and transaction contracts.** Prioritize the
-   direct reflected-parent tree subset with explicit owning field eligibility,
-   correct reference type/class checks and private construction; detect
-   aliases/cycles rather than duplicating shared identity. Qualify replacement,
-   omitted native state, late failure cleanup, resource retention and scoped
-   profile rollback. Keep weak/borrowed/graph behavior separate unless proven.
+2. **Finish contextual ownership and transaction contracts.** Build on the qualified direct shared-owning reflected-parent tree subset
+   (explicit field eligibility, type/class checks, private construction,
+   alias/cycle rejection, replacement and scoped profile rollback). Extend
+   ownership eligibility to additional safe storage shapes, qualify resource
+   retention and aggregate allocation limits, and retain the existing
+   rejection of unsupported relationships. Keep weak/borrowed/graph behavior separate unless proven.
    Then qualify mapped/synthetic/managed/compound editing and contextual
    metadata/control/navigation without native fallback. If this needs a design
    decision, work on independent bounded R05–R07 increments without removing
    the ownership blocker from the roadmap.
    Integrate R12/R14 first, then R13/R16 with R06 schema evidence; qualify
    recursive class bodies and named slots using public APIs. Reuse the prepared
-   typed references; qualify reflected owning parents, not just recursive staging
-   records. Advance R15/R18
+   typed references and the new shared-owning parent bindings; extend actual
+   consumer qualification beyond these neutral tree fixtures. Advance R15/R18
    and R19 with existing R05/R07 mechanisms; R17 can proceed alongside safe
    contextual access. Build a neutral historical-format integration fixture
    covering these combinations, not a new mandatory release gate.

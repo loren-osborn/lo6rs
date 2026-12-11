@@ -4625,3 +4625,16 @@ unit tests passed 12/12, 5/5 and 10/10; the public name audit passed. These do
 not establish generated-reference freshness. No full external CI, optional SDK
 or sanitizer run was performed. Pinned clang-format and Doxygen remain
 unavailable locally.
+
+## December 10: recursive reflected shared-owning structural records
+
+Feature `e73b76b6`, based on `896741f4`, qualifies direct native shared-owning
+reflected fields and vectors, including contextual native profiles, private
+polymorphic reconstruction and recursive tree definitions. Identity reuse and
+cycles reject; existing metadata-bearing or unsupported subtrees reject before
+replacement. Strict Clang 17 selected CTest 13/13 (1.35 s), strict GCC 14.2
+expanded owning test, independent header probe and 27 tooling unit tests passed.
+See [owned record handoff](development/owned-record-handoff.md) for exact scope,
+limitations and next steps. No full external CI, sanitizer or authentic consumer
+acceptance in this increment. Pinned formatter and generated reference remain
+outstanding.
