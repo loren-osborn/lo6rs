@@ -36,13 +36,13 @@ void test_local_contracts() {
     test_allocation_profile();
     const auto ordinary_context = context();
     const auto canonical_context = context(true);
-    require(ordinary_context.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32 &&
-                canonical_context.m_objectIdentity == ObjectIdentityEncoding::SEQUENTIAL &&
-                ordinary_context.m_maxCollection == 8192 &&
-                ordinary_context.m_maxDepth == 8 * MAX_POPULATION + 32 &&
-                ordinary_context.m_maxGraphBytes == MAX_SAVE_BYTES &&
-                ordinary_context.m_allowGraphClass(CGame::staticClassInfo()) &&
-                !ordinary_context.m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
+    require(ordinary_context.identityEncoding() == ObjectIdentityEncoding::ADDRESS32 &&
+                canonical_context.identityEncoding() == ObjectIdentityEncoding::SEQUENTIAL &&
+                ordinary_context.limits().m_maxCollection == 8192 &&
+                ordinary_context.limits().m_maxDepth == 8 * MAX_POPULATION + 32 &&
+                ordinary_context.limits().m_maxGraphBytes == MAX_SAVE_BYTES &&
+                ordinary_context.policy().m_allowGraphClass(CGame::staticClassInfo()) &&
+                !ordinary_context.policy().m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
     require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
     require(format<CText>().m_pInlineGraph && format<CText>().m_pTreeClassRead &&
@@ -101,10 +101,10 @@ void test_local_contracts() {
         }
         require(rejected_bool, "strict level load accepted missing terrain");
         auto recovery = context();
-        recovery.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+        recovery.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
             return name == "Unavailable terrain" && &base == &CTerrain::staticClassInfo();
         };
-        recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
         auto restored_ptr = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
             input, format<CText>(), recovery, CLevel::staticClassInfo()));

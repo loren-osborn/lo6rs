@@ -127,7 +127,7 @@ void errors() {
     rejects([&] { frame_ptr->write(out, context, [](std::ostream&) { throw CError("failure"); }); },
             "failed callback accepted");
     check(out.str() == "!", "failed callback published partial frame");
-    context.m_maxGraphBytes = 2;
+    context.limits().m_maxGraphBytes = 2;
     rejects([&] { write(*frame_ptr, out, context, "abc"); }, "oversized write");
     check(out.str() == "!", "oversized writer published frame");
     std::istringstream over("[a~]b]");

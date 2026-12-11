@@ -35,7 +35,7 @@ public:
         return {StreamBoundaryKind::ELEMENT_COUNT};
     }
     void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const override {
-        if (n > c.m_maxCollection)
+        if (n > c.limits().m_maxCollection)
             throw CError("collection limit exceeded");
         m_pCount->write(out, n);
     }
@@ -74,7 +74,7 @@ public:
         return {StreamBoundaryKind::ENCLOSURE};
     }
     void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const override {
-        if (n > c.m_maxCollection)
+        if (n > c.limits().m_maxCollection)
             throw CError("collection limit exceeded");
         detail::put(out, m_begin);
     }
@@ -133,7 +133,7 @@ public:
         return {StreamBoundaryKind::ENCLOSURE};
     }
     void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const override {
-        if (n > c.m_maxCollection)
+        if (n > c.limits().m_maxCollection)
             throw CError("collection limit exceeded");
         detail::put(out, detail::text_syntax(c).m_collectionOpen);
         ++out.iword(CText::depthSlot());

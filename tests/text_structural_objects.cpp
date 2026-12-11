@@ -127,7 +127,7 @@ void testExact() {
         checkDecorated(target);
     }
     CContext budget;
-    budget.m_maxGraphBytes = bytes.size() - 1;
+    budget.limits().m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { (void)encode_text_object(layout, line, name, budget); });
     std::istringstream over_budget(bytes);
     rejects([&] { read_text_object(layout, over_budget, bytes.size(), target, name, budget); });
@@ -175,7 +175,7 @@ void testEmbeddedCollection() {
               target.m_points[0].dynamicProperty("Label").m_value.get<std::string>() == "First",
           "mismatched element class does not publish collection");
     CContext limit;
-    limit.m_maxCollection = 1;
+    limit.limits().m_maxCollection = 1;
     rejects([&] { (void)layout.encodeObject(source, limit); });
     std::istringstream too_many(bytes);
     rejects([&] { layout.readObject(too_many, bytes.size(), target, limit); });
@@ -224,7 +224,7 @@ void testDefinition() {
     }
     std::istringstream denied(probe_bytes);
     CContext policy;
-    policy.m_allowGraphClass = [](const CClassInfo&) { return false; };
+    policy.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
     rejects([&] {
         (void)read_text_definition(denied, probe_bytes.size(), registry, Mode::TEXT,
                                    CObject::staticClassInfo(), policy);
@@ -265,7 +265,7 @@ void testInheritedProfileDefinition() {
     selected.select(CFactoryProbe::staticClassInfo(), "game");
     CFactoryProbe::s_constructed = 0;
     int authorization_calls = 0;
-    selected.m_allowGraphClass = [&](const CClassInfo&) {
+    selected.policy().m_allowGraphClass = [&](const CClassInfo&) {
         ++authorization_calls;
         return true;
     };

@@ -49,7 +49,7 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
         memory::make_shared<std::vector<COrderedObjectAlternative>>(std::move(alternatives));
     return {[grammar, name, alternatives_ptr, nullable](auto& in, std::unique_ptr<CObject>& value,
                                                         const CContext& c) {
-                if (c.m_pAssetContext && !c.hasActiveAssetRead())
+                if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
                     throw CError("ordered object requires an enclosing asset read transaction");
                 auto child = c.nested();
                 const auto block = grammar.readBlock(in.m_stream, in.remaining(), c);
@@ -70,10 +70,10 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                 const auto& plan = *it->m_pLayout;
                 plan.requireEffectiveDefinition(child);
                 auto body = grammar.blockBody(block, c);
-                child.m_maxGraphBytes = body.size();
+                child.limits().m_maxGraphBytes = body.size();
                 std::istringstream input(std::move(body));
                 auto object_ptr = plan.targetClass().create();
-                plan.readObject(input, child.m_maxGraphBytes, *object_ptr, child);
+                plan.readObject(input, child.limits().m_maxGraphBytes, *object_ptr, child);
                 value = std::move(object_ptr);
             },
             [grammar, name, alternatives_ptr,
@@ -92,7 +92,7 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                     });
                 if (it == alternatives_ptr->end())
                     throw CError("unapproved ordered object class");
-                child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, out.remaining());
+                child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, out.remaining());
                 const auto body = it->m_pLayout->encodeObject(*value, child);
                 detail::literal(out.m_stream,
                                 grammar.encodeBlock(name, it->m_tag, body, out.remaining(), c));

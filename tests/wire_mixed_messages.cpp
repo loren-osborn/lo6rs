@@ -81,7 +81,7 @@ void frames() {
     rejects([&] { (void)codec.decode(CWireMessageCodec().encode(invalid)); });
     rejects([&] { (void)CWireMixedMessageCodec({classes, classes}); });
     CContext limits;
-    limits.m_maxGraphBytes = 8;
+    limits.limits().m_maxGraphBytes = 8;
     rejects([&] { (void)CWireMixedMessageCodec({classes}, limits).decode(frames.front()); });
     rejects([&] { (void)CWireMixedMessageCodec({classes}, limits).encode(token); });
 }

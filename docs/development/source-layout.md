@@ -248,11 +248,17 @@ ID-bearing trees without changing the topology rules.
 
 ### Context lifetimes and graph representation selection
 
-The public `CContext` is still an aggregate with the same value members. The
-initial architectural separation is behavioral: caller options remain on the
-compatibility facade; `detail/reconstruction_context.hpp` creates a private
-read copy for population finalization and rejects active traversal at document
-entry; `CContext::atField`, `nested` and `sequenceElement` scope location.
+`formats/options.hpp` holds reusable caller inputs (`CSerializationOptions`),
+organized into limits, policy, semantic knowledge, external identity bindings
+and explicit extension/identity options. `formats/context.hpp` constructs a
+codec-facing `CContext` from these values, with private active execution
+state. Internal traversal and physical service access is confined to
+`detail::context_execution`, not ordinary application configuration. Active
+asset, supplementary and structural tree scopes remain private and controlled
+by their owning operations. Independent nested contexts construct new state
+from selected semantic options instead of clearing a list of parent members.
+`detail/reconstruction_context.hpp` creates a private read copy for population
+finalization; `atField`, `nested` and `sequenceElement` scope location/depth.
 Named predicates distinguish external bindings, traversal services, borrowed
 physical representation services, and the request for recovery. In particular,
 opaque read provenance uses `hasReadIdentityContext()`, not the broader

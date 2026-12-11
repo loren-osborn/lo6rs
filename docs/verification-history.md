@@ -4,6 +4,21 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Serialization options and operation context (2026-12-11)
+
+Starting at `e443e3cc`, introduce reusable caller options and private context
+execution storage. Fresh inherited/isolated document state replaces reset-list
+construction; the inherited asset transaction remains explicit. Old public
+context fields are removed. Strict Clang 17 selected 17/17 CTest (0.78 s),
+then final context/model/options example 3/3 (0.05 s; 18 distinct tests).
+Standalone options header probe, strict GCC 14.2 exact new example, 65 frozen
+fixture checksums, 27/27 tooling unit tests and naming audit pass. See the
+[options guide](serialization-options.md), [migration](pre-alpha-migration.md#context-and-options)
+and [review record](development/documentation-review.md#december-11-pass-serialization-options-and-execution-context).
+Full matrix, complete ALife runtime and separate consumer qualification,
+SDKs, sanitizers and pinned formatter/reference regeneration remain open.
+Feature work remains paused.
+
 ## Pre-alpha interface and historical adapter cleanup (2026-12-11)
 
 Starting at `efebf505`, remove five obsolete class-policy overloads, two old

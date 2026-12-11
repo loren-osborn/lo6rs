@@ -44,11 +44,11 @@ int main() {
         LO6RS_TEST_THROWS(read(text, x));
         LO6RS_TEST_CHECK(x.m_a == 1 && x.m_b == 2 && x.genericProperties().empty());
         CContext ignore;
-        ignore.m_unknownFields = UnknownFieldPolicy::IGNORE;
+        ignore.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
         read(text, x, ignore);
         LO6RS_TEST_CHECK(x.m_a == 4 && x.m_b == 5 && x.genericProperties().empty());
         CContext preserve;
-        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         read(text, x, preserve);
         LO6RS_TEST_CHECK(x.genericProperties().size() == 1);
         auto& item = x.genericProperties().front();
@@ -69,8 +69,8 @@ int main() {
         LO6RS_TEST_THROWS(write_object(binary, x, format<CBinary>()));
         LO6RS_TEST_CHECK(binary.str().empty());
         CContext delegate;
-        delegate.m_unknownFields = UnknownFieldPolicy::DELEGATE;
-        delegate.m_unknownFallback = UnknownFieldPolicy::PRESERVE;
+        delegate.policy().m_unknownFields = UnknownFieldPolicy::DELEGATE;
+        delegate.policy().m_unknownFallback = UnknownFieldPolicy::PRESERVE;
         read(R"({"A" = 7; "B" = 8; "Magic" = 9; "Other" = "value";})", x, delegate);
         LO6RS_TEST_CHECK(x.m_a == 7 && x.m_b == 9 && x.genericProperties().size() == 1 &&
                          x.genericProperties()[0].m_key == "Other");
@@ -81,7 +81,7 @@ int main() {
         LO6RS_TEST_THROWS(read(R"({"A" = 1; "B" = 2; "Other" = 3; "Other" = 4;})", x, preserve));
         LO6RS_TEST_THROWS(read(R"({"A" = 1; "Other" = 3;})", x, preserve));
         auto limited = preserve;
-        limited.m_maxDepth = 2;
+        limited.limits().m_maxDepth = 2;
         LO6RS_TEST_THROWS(read(R"({"A" = 1; "B" = 2; "Other" = [[[4]]];})", x, limited));
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(x);
@@ -132,7 +132,7 @@ int main() {
         std::stringstream injected_layout;
         LO6RS_TEST_THROWS(write_object(injected_layout, spaced, format<CLegacyText>()));
         auto layout_limit = preserve;
-        layout_limit.m_maxGraphBytes = 16;
+        layout_limit.limits().m_maxGraphBytes = 16;
         CSample limited_layout;
         LO6RS_TEST_THROWS(read(layout, limited_layout, layout_limit));
         LO6RS_TEST_CHECK(limited_layout.m_a == 1 && limited_layout.genericProperties().empty());

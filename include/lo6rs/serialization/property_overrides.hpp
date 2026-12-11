@@ -13,7 +13,7 @@ inline void CAssetContext::allowOverride(CState& state, const CClassInfo& cls,
     const auto& property = cls.property(name);
     // Registration is trusted, but references/resources and unsupported
     // storage layouts are never probed as independent values.
-    const auto depth = CContext{}.m_maxDepth;
+    const auto depth = CContext{}.limits().m_maxDepth;
     if (!::lo6rs::detail::valid_owned_value_layout(type_ptr) ||
         !detail::value_candidate(*type_ptr, depth) ||
         !detail::value_candidate(property.type(), depth))
@@ -34,7 +34,7 @@ inline void CAssetContext::allowPropertyOverride(const CClassInfo& cls, std::str
 inline void CContext::allowPropertyOverride(const CClassInfo& cls, std::string_view name,
                                             TypePtr type_ptr) const {
     requireAssetRead();
-    m_pAssetContext->requireMutable();
+    knowledge().m_pAssetContext->requireMutable();
     CAssetContext::allowOverride(*m_assetReadState.m_pState, cls, name, std::move(type_ptr));
 }
 } // namespace lo6rs::serialization

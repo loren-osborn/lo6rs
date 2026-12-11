@@ -219,9 +219,9 @@ static int run() {
         (void)CUnknownObject::staticClassInfo();
         auto candidate_ptr = memory::make_shared<CFailingCandidate>();
         CContext c;
-        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        c.m_bPromoteUnknownProperties = true;
-        c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
+        c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        c.policy().m_bPromoteUnknownProperties = true;
+        c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
                                             const CFormat&) {
             return memory::Vector<TypePtr>{candidate_ptr};
         };

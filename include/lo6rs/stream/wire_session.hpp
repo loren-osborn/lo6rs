@@ -24,7 +24,7 @@ private:
 protected:
     explicit COrderedSubjects(Subjects subjects, const CContext& limits)
         : m_subjects(std::move(subjects)) {
-        if (m_subjects.empty() || m_subjects.size() > limits.m_maxCollection)
+        if (m_subjects.empty() || m_subjects.size() > limits.limits().m_maxCollection)
             throw CError("invalid Wire session subject count");
         std::set<std::string_view> scopes;
         for (const auto& subject : m_subjects)

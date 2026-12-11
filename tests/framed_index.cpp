@@ -134,7 +134,7 @@ void errors() {
     }
     auto string_ptr = length_prefixed_string(index_ptr);
     CContext context;
-    context.m_maxString = 4;
+    context.limits().m_maxString = 4;
     std::istringstream oversized("\"AAAABQ==\"Hello");
     rejects([&] { (void)string_ptr->read(oversized, context, {}); }, "string limit ignored");
     std::istringstream truncated("\"AAAABQ==\"Hell");

@@ -118,8 +118,8 @@ class COrderedLineGrammar {
     }
     void append(COrderedLineDocument& document, std::vector<std::size_t>& parents,
                 std::string bytes, const CContext& c) const {
-        if (bytes.size() > c.m_maxString || !clean(bytes) ||
-            document.m_records.size() >= c.m_maxCollection || !c.m_maxDepth)
+        if (bytes.size() > c.limits().m_maxString || !clean(bytes) ||
+            document.m_records.size() >= c.limits().m_maxCollection || !c.limits().m_maxDepth)
             throw CError("ordered line exceeds lexical limits");
         COrderedLineRecord record;
         record.m_bytes = std::move(bytes);
@@ -135,7 +135,7 @@ class COrderedLineGrammar {
             if (document.m_records.empty() ||
                 document.m_records.back().kind() != OrderedLineKind::FIELD ||
                 document.m_records.back().depth() != record.m_depth ||
-                parents.size() >= c.m_maxDepth - 1)
+                parents.size() >= c.limits().m_maxDepth - 1)
                 throw CError("unbound ordered line opening or depth exceeded");
             record.m_kind = OrderedLineKind::OPEN;
             // Marker is at the header's depth; its parent is the owning field.
@@ -188,7 +188,7 @@ class COrderedLineGrammar {
                     throw CError("incorrect ordered line terminator");
                 pending_cr = true;
             } else {
-                if (line.size() >= c.m_maxString)
+                if (line.size() >= c.limits().m_maxString)
                     throw CError("ordered line exceeds string limit");
                 line.push_back(ch);
             }
@@ -196,14 +196,14 @@ class COrderedLineGrammar {
         throw CError("unterminated ordered line");
     }
     std::size_t validateDocument(const COrderedLineDocument& document, const CContext& c) const {
-        if (document.m_options != m_options || !c.m_maxDepth ||
-            document.m_records.size() > c.m_maxCollection)
+        if (document.m_options != m_options || !c.limits().m_maxDepth ||
+            document.m_records.size() > c.limits().m_maxCollection)
             throw CError("ordered line document grammar or limit mismatch");
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         for (const auto& record : document.m_records) {
-            if (record.m_depth >= c.m_maxDepth ||
-                (record.kind() == OrderedLineKind::OPEN && record.m_depth == c.m_maxDepth - 1) ||
-                record.m_bytes.size() > c.m_maxString || record.m_bytes.size() > remaining)
+            if (record.m_depth >= c.limits().m_maxDepth ||
+                (record.kind() == OrderedLineKind::OPEN && record.m_depth == c.limits().m_maxDepth - 1) ||
+                record.m_bytes.size() > c.limits().m_maxString || record.m_bytes.size() > remaining)
                 throw CError("ordered line document exceeds limit");
             remaining -= record.m_bytes.size();
             if (m_options.m_lineEnding.size() > remaining)
@@ -220,7 +220,7 @@ public:
     /// The byte extent includes line terminators. No implicit EOF-terminated
     /// final line, newline normalization, or lookahead outside this extent.
     COrderedLineDocument read(std::istream& in, std::size_t size, const CContext& c = {}) const {
-        if (!in || !c.m_maxDepth || size > c.m_maxGraphBytes)
+        if (!in || !c.limits().m_maxDepth || size > c.limits().m_maxGraphBytes)
             throw CError("invalid ordered line extent");
         COrderedLineDocument result;
         result.m_options = m_options;
@@ -250,22 +250,22 @@ public:
     std::size_t fieldValueBudget(std::string_view name, std::size_t remaining,
                                  const CContext& c = {}) const {
         validateFieldName(name);
-        remaining = std::min(remaining, c.m_maxGraphBytes);
-        if (!c.m_maxDepth || !c.m_maxCollection || name.size() > c.m_maxString ||
-            name.size() > remaining || m_options.m_separator.size() > c.m_maxString - name.size() ||
+        remaining = std::min(remaining, c.limits().m_maxGraphBytes);
+        if (!c.limits().m_maxDepth || !c.limits().m_maxCollection || name.size() > c.limits().m_maxString ||
+            name.size() > remaining || m_options.m_separator.size() > c.limits().m_maxString - name.size() ||
             m_options.m_separator.size() > remaining - name.size())
             throw CError("ordered line field exceeds limit");
         const auto prefix = name.size() + m_options.m_separator.size();
         if (m_options.m_lineEnding.size() > remaining - prefix)
             throw CError("ordered line field exceeds byte limit");
-        return std::min(c.m_maxString - prefix, remaining - prefix - m_options.m_lineEnding.size());
+        return std::min(c.limits().m_maxString - prefix, remaining - prefix - m_options.m_lineEnding.size());
     }
     /// Consume exactly one standalone field occurrence. The remaining budget
     /// may include later fields; neither their bytes nor their semantics are read.
     COrderedLineRecord readField(std::istream& in, std::size_t remaining,
                                  const CContext& c = {}) const {
-        remaining = std::min(remaining, c.m_maxGraphBytes);
-        if (!in || !c.m_maxDepth || !c.m_maxCollection)
+        remaining = std::min(remaining, c.limits().m_maxGraphBytes);
+        if (!in || !c.limits().m_maxDepth || !c.limits().m_maxCollection)
             throw CError("invalid ordered line field extent");
         COrderedLineDocument document;
         std::vector<std::size_t> parents;
@@ -279,8 +279,8 @@ public:
     /// neither seeking nor reading beyond the matching closing line is needed.
     COrderedLineDocument readBlock(std::istream& in, std::size_t remaining,
                                    const CContext& c = {}) const {
-        remaining = std::min(remaining, c.m_maxGraphBytes);
-        if (!in || !c.m_maxDepth || !c.m_maxCollection)
+        remaining = std::min(remaining, c.limits().m_maxGraphBytes);
+        if (!in || !c.limits().m_maxDepth || !c.limits().m_maxCollection)
             throw CError("invalid ordered line block extent");
         COrderedLineDocument result;
         result.m_options = m_options;
@@ -322,7 +322,7 @@ public:
     /// before emitting anything; the child cannot escape its enclosing block.
     std::string encodeBlock(std::string_view name, std::string_view tag, std::string_view body,
                             std::size_t remaining, const CContext& c = {}) const {
-        remaining = std::min(remaining, c.m_maxGraphBytes);
+        remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (body.size() > remaining)
             throw CError("ordered block body exceeds byte limit");
         std::istringstream source{std::string(body)};
@@ -372,7 +372,7 @@ public:
             !clean(value))
             throw CError("invalid ordered line value edit");
         const auto prefix = document.m_records[index].m_value;
-        if (value.size() > c.m_maxString - prefix)
+        if (value.size() > c.limits().m_maxString - prefix)
             throw CError("ordered line value exceeds string limit");
         const auto previous_size = document.m_records[index].value().size();
         if (value.size() > previous_size && value.size() - previous_size > remaining)

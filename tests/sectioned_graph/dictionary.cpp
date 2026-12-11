@@ -29,7 +29,7 @@ struct CDictionaryState {
     std::vector<std::string> m_names;
 };
 static CDictionaryState& dictionary(const CContext& c) {
-    auto state_ptr = lo6rs::memory::any_cast<std::shared_ptr<CDictionaryState>>(&c.m_formatState);
+    auto state_ptr = lo6rs::memory::any_cast<std::shared_ptr<CDictionaryState>>(&c.formatState());
     if (!state_ptr || !*state_ptr)
         throw CError("missing document dictionary");
     return **state_ptr;
@@ -77,12 +77,12 @@ memory::Vector<CInlineGraphRecord> CDictionaryGraph::graphEnvelopeRead(std::istr
     if (detail::get(s) != 'D')
         throw CError("invalid dictionary header");
     const auto count = static_cast<unsigned char>(detail::get(s));
-    if (count > c.m_maxCollection)
+    if (count > c.limits().m_maxCollection)
         throw CError("dictionary count limit");
     dictionary(c).m_names.clear();
     for (unsigned i = 0; i < count; ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
-        if (!len || len > c.m_maxString)
+        if (!len || len > c.limits().m_maxString)
             throw CError("invalid dictionary name length");
         std::string name(len, '\0');
         if (!s.read(name.data(), len))
@@ -93,7 +93,7 @@ memory::Vector<CInlineGraphRecord> CDictionaryGraph::graphEnvelopeRead(std::istr
         dictionary(c).m_names.push_back(std::move(name));
     }
     const auto n = static_cast<unsigned char>(detail::get(s));
-    if (!n || n > c.m_maxCollection)
+    if (!n || n > c.limits().m_maxCollection)
         throw CError("record count limit");
     memory::Vector<CInlineGraphRecord> records;
     for (unsigned i = 0; i < n; ++i) {
@@ -117,7 +117,7 @@ void dictionary_test() {
     };
     auto state_ptr = std::make_shared<CDictionaryState>(CDictionaryState{{"B", "A"}});
     CContext c;
-    c.m_formatState = state_ptr;
+    c.formatState() = state_ptr;
     {
         AssetCatalog catalog({"asset", "Asset"});
         g_pActiveCatalog = &catalog;

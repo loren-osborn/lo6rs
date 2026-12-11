@@ -26,7 +26,7 @@ void recover_bounded_objects_and_forests() {
     LO6RS_TEST_THROWS(f.readObjectPermissive<CEntry>(trailing, bytes.size() + 1, target));
     LO6RS_TEST_CHECK(f.encodeObject(target) == bytes);
     CContext reject_metadata;
-    reject_metadata.m_captureUnknownMetadata =
+    reject_metadata.policy().m_captureUnknownMetadata =
         [](const auto&, const auto*, const auto&) -> memory::Vector<CSerializedMetadata> {
         throw CError("injected metadata failure");
     };

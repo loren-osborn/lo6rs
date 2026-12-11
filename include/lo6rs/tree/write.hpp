@@ -31,9 +31,9 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             detail::tree_header_write(out, f, {}, declared_ptr, child);
             return;
         }
-        if (!child.m_maxDepth)
+        if (!child.limits().m_maxDepth)
             throw CError("tree object limit exceeded");
-        traversal.beginDefinition(*object_ptr, child.m_maxCollection);
+        traversal.beginDefinition(*object_ptr, child.limits().m_maxCollection);
         const auto& cls = object_ptr->classInfo();
         if (embedded_bool && declared_ptr != &cls)
             throw CError("embedded tree class mismatch");
@@ -57,15 +57,15 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         const auto& names = detail::graph_class_name(cls, child);
         auto name = f.m_bHumanReadable ? names.m_human : names.m_programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
-            (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
+            (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(cls)))
             throw CError("unregistered or rejected tree class");
-        if (!embedded_bool || !child.m_pTextClassBodies)
+        if (!embedded_bool || !detail::context_execution(child).m_pTextClassBodies)
             detail::tree_header_write(out, f, name, declared_ptr, child);
         if (f.m_pTreeParametersWrite)
             f.m_pTreeParametersWrite(out, *object_ptr, child);
         detail::write_tree_body(out, *object_ptr, f, child);
     };
-    c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
+    detail::context_execution(c).m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
         if (edge.m_pObject &&
             (edge.m_kind == ObjectEdgeKind::BORROWED || edge.m_kind == ObjectEdgeKind::WEAK))
@@ -77,22 +77,22 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                        edge.m_kind == ObjectEdgeKind::EMBEDDED);
         return std::nullopt;
     };
-    if (c.m_pTextClassBodies || c.m_pBinaryInlineBodies) {
-        c.m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+    if (detail::context_execution(c).m_pTextClassBodies || detail::context_execution(c).m_pBinaryInlineBodies) {
+        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
             const auto& cls = value.classInfo();
             if (!child.classVisible(cls) || cls.recoveryOnly() ||
                 detail::graph_class(f.m_bHumanReadable ? cls.name().m_human
                                                        : cls.name().m_programmatic,
                                     f, child) != &cls ||
-                (child.m_allowGraphClass && !child.m_allowGraphClass(cls)))
+                (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(cls)))
                 throw CError("unregistered or rejected structural embedded tree class");
-            traversal.beginDefinition(value, child.m_maxCollection);
+            traversal.beginDefinition(value, child.limits().m_maxCollection);
         };
     }
     // Stage the complete document so an alias or invalid property does not
     // leave a partially serialized tree in the destination stream.
     std::stringbuf buffer;
-    auto remaining = c.m_maxGraphBytes;
+    auto remaining = c.limits().m_maxGraphBytes;
     detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
     for (auto root_ptr : roots) {

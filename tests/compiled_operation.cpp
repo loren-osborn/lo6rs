@@ -67,7 +67,7 @@ static void invalid_plan_before_transport() {
     f.writeGraph(out, root);
     std::istringstream in(out.str() + "next document");
     CContext bad;
-    bad.m_objectIdentity = ObjectIdentityEncoding::FORMAT_DEFINED;
+    bad.identityEncoding() = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)f.readGraphStrict(in, bad); });
     LO6RS_TEST_CHECK(in.tellg() == 0);
     auto graph = f.readGraphStrict(in);
@@ -87,7 +87,7 @@ static void component_plan_once() {
     CCompiledBinaryFormat f(config);
     auto before = envelope_ptr->m_queries;
     CContext caller;
-    caller.m_formatState = 123;
+    caller.formatState() = 123;
     std::ostringstream out;
     f.writeGraph(out, root, caller);
     LO6RS_TEST_CHECK(envelope_ptr->m_queries == before + 1);
@@ -98,7 +98,7 @@ static void component_plan_once() {
     f.writeGraph(again, graph, caller);
     LO6RS_TEST_CHECK(envelope_ptr->m_queries == before + 3 && again.str() == out.str());
     LO6RS_TEST_CHECK(!caller.hasRepresentationServices() && !caller.hasTraversalServices());
-    LO6RS_TEST_CHECK(memory::any_cast<int>(caller.m_formatState) == 123);
+    LO6RS_TEST_CHECK(memory::any_cast<int>(caller.formatState()) == 123);
     envelope_ptr->m_mode = static_cast<StreamGraphBodyMode>(99);
     std::istringstream invalid(out.str());
     rejects([&] { (void)f.readGraphStrict(invalid, caller); });

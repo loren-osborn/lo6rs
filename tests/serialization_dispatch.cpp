@@ -118,7 +118,7 @@ static void dispatch() {
     rejects([&] { target.deserialize(missing_input, 10, ASSET, missing); });
     LO6RS_TEST_CHECK(missing_input.tellg() == 0);
     CContext limited;
-    limited.m_maxGraphBytes = 0;
+    limited.limits().m_maxGraphBytes = 0;
     rejects([&] { (void)source.serialize(ASSET, registry, limited); });
     const auto bytes = source.serialize(ASSET, registry);
     std::istringstream limited_input(bytes);
@@ -132,7 +132,7 @@ static void dispatch() {
     auto root_ptr = plan_ptr->readTreeStrict(tree, {}, CDispatchBase::staticClassInfo());
     LO6RS_TEST_CHECK(dynamic_cast<CDispatchBase&>(*root_ptr).m_value == source.m_value);
     CContext restricted;
-    restricted.m_allowGraphClass = [](const CClassInfo&) { return false; };
+    restricted.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
     std::ostringstream forbidden_tree;
     rejects([&] { plan_ptr->writeTree(forbidden_tree, source, restricted); });
     std::istringstream forbidden_input(tree.str());
@@ -219,12 +219,12 @@ static void contextualOverrides() {
     auto source_ptr = first.create();
     auto target_ptr = first.create();
     CContext context;
-    context.m_pAssetContext = first_ptr;
+    context.knowledge().m_pAssetContext = first_ptr;
     const auto bytes = source_ptr->serialize(mode, registry, context);
     std::istringstream input(bytes);
     target_ptr->deserialize(input, bytes.size(), mode, registry, context);
     LO6RS_TEST_CHECK(dynamic_cast<CDispatchBase&>(*target_ptr).m_value == 42);
-    context.m_pAssetContext = second_ptr;
+    context.knowledge().m_pAssetContext = second_ptr;
     rejects([&] { (void)source_ptr->serialize(mode, registry, context); });
     rejects([&] { (void)second.create()->serialize(mode, registry, context); });
     source_ptr.reset();

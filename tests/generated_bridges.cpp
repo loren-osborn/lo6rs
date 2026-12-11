@@ -125,12 +125,12 @@ void recovery(const CClassInfo& runtime_info) {
     source.m_pBehavior = std::dynamic_pointer_cast<CBehavior>(memory::share(runtime_info.create()));
     source.m_pBehavior->m_value = 12;
     CContext c;
-    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    c.m_allowGraphClass = [](const CClassInfo& info) {
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.policy().m_allowGraphClass = [](const CClassInfo& info) {
         return &info == &CHolder::staticClassInfo();
     };
-    c.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+    c.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
         return (name == "Missing plain" && &base == &CPlain::staticClassInfo()) ||
                (name == "Missing behavior" && &base == &CBehavior::staticClassInfo());
     };
@@ -163,7 +163,7 @@ void recovery(const CClassInfo& runtime_info) {
         LO6RS_TEST_CHECK(roundtrip.str() == text);
         std::ostringstream denied;
         auto reject = c;
-        reject.m_allowUnknownGraphClass = {};
+        reject.policy().m_allowUnknownGraphClass = {};
         rejects([&] { write_graph(denied, graph, *f_ptr, reject); });
         LO6RS_TEST_CHECK(denied.str().empty());
         std::istringstream denied_input(text);

@@ -11,9 +11,9 @@ void test_script_species() {
     const auto& cls = g_pScriptSpeciesHost->find("AlertScout");
     const auto& parent = g_pScriptSpeciesHost->find("RoamingGrazer");
     auto active_context = context();
-    require(active_context.m_allowGraphClass(cls) && active_context.m_allowGraphClass(parent) &&
-                !active_context.m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()) &&
-                !active_context.m_loadGraphClass,
+    require(active_context.policy().m_allowGraphClass(cls) && active_context.policy().m_allowGraphClass(parent) &&
+                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()) &&
+                !active_context.policy().m_loadGraphClass,
             "species document authorization changed");
     require(cls.parent() == &parent && parent.parent() == &CGeneticCreature::staticClassInfo(),
             "script class hierarchy lost");

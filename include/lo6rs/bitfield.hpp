@@ -195,7 +195,7 @@ public:
         validate(ptr);
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(ptr));
         auto child = c.nested();
-        if (m_fields.size() > c.m_maxCollection)
+        if (m_fields.size() > c.limits().m_maxCollection)
             throw serialization::CError("bitfield field limit exceeded");
         f.m_pBeginWrite(s);
         for (auto& field : m_fields) {
@@ -214,7 +214,7 @@ public:
         }
         auto child = c.nested();
         U next = m_default;
-        if (m_fields.size() > c.m_maxCollection)
+        if (m_fields.size() > c.limits().m_maxCollection)
             throw serialization::CError("bitfield field limit exceeded");
         f.m_pBeginRead(s);
         if (f.m_pNextField) {

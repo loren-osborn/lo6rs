@@ -27,7 +27,9 @@ results, not a green external matrix. Feature work is paused for the
 [documentation and comprehensibility review](development/documentation-review.md).
 The [interface-layer pass](development/documentation-review.md#december-11-pass-interface-comprehensibility)
 clarifies reflected-layout construction and class override selection without
-changing the underlying persistence contracts.
+changing the underlying persistence contracts. The initial [serialization
+options/context split](serialization-options.md) separates reusable caller
+configuration from active execution, with fresh independent document state.
 
 ## Contents
 

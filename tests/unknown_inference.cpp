@@ -87,7 +87,7 @@ int main() {
             name = bytes.find("Future Known", name + 14);
         }
         CContext c;
-        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>(), c);
         auto& out = dynamic_cast<CWorld&>(graph.root());
@@ -102,7 +102,7 @@ int main() {
         LO6RS_TEST_CHECK(again.str() == bytes);
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
-        wrong.m_unknownBaseFor = [](std::string_view) { return &COther::staticClassInfo(); };
+        wrong.policy().m_unknownBaseFor = [](std::string_view) { return &COther::staticClassInfo(); };
         std::istringstream wrong_hint(bytes);
         LO6RS_TEST_THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
         auto incompatible = bytes;
@@ -186,7 +186,7 @@ int main() {
     {"Rank" = 11;"Peer" = 0;};];
 })";
         auto address_context = c;
-        address_context.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+        address_context.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
         std::istringstream addressed_in(addressed);
         auto addressed_graph = read_graph(addressed_in, format<CLegacyText>(), address_context);
         auto& addressed_world = dynamic_cast<CWorld&>(addressed_graph.root());
@@ -200,7 +200,7 @@ int main() {
   "Objects" = [2;{"Rank" = 4;"Peer" = "2";};{"Rank" = 5;"Peer" = "";};];
 })";
         auto root_context = c;
-        root_context.m_pUnknownRootBase = &CBehavior::staticClassInfo();
+        root_context.policy().m_pUnknownRootBase = &CBehavior::staticClassInfo();
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior&>(rooted_graph.root()).m_pPeer.lock() ==

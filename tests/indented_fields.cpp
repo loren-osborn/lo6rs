@@ -84,7 +84,7 @@ void errors() {
         std::istringstream in(malformed);
         rejects([&] { frame->skip(in, context); }, "bad indentation accepted");
     }
-    context.m_maxGraphBytes = 0;
+    context.limits().m_maxGraphBytes = 0;
     std::istringstream empty(encode(*frame, context, "") + "!");
     check(decode(*frame, context, empty).empty() && empty.get() == '!', "zero budget empty frame");
     std::ostringstream failed;
@@ -93,7 +93,7 @@ void errors() {
     check(failed.str().empty(), "failed write published");
     std::istringstream extra("|\n  \n  \n.\n");
     rejects([&] { frame->skip(extra, context); }, "newline not counted");
-    context.m_maxGraphBytes = 2;
+    context.limits().m_maxGraphBytes = 2;
     std::istringstream oversized("|\n  abc\n.\n");
     rejects([&] { frame->skip(oversized, context); }, "oversized frame accepted");
     std::istringstream partial("|\n  ab\n.\n!");

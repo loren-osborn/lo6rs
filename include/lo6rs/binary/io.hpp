@@ -10,7 +10,7 @@ namespace lo6rs::serialization::binary_detail {
 inline std::size_t read_dictionary_count(std::istream& in, const CStreamIndexCodec& index,
                                          const CContext& c) {
     auto n = index.read(in);
-    if (n > c.m_maxCollection)
+    if (n > c.limits().m_maxCollection)
         throw CError("binary dictionary collection limit exceeded");
     return n;
 }

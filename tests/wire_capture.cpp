@@ -75,12 +75,12 @@ void capture() {
             rejects([&] { (void)codec.decode(std::string_view(bytes).substr(0, i)); });
         rejects([&] { (void)codec.decode(bytes + "!"); });
         CContext limits;
-        limits.m_maxGraphBytes = bytes.size() - 1;
+        limits.limits().m_maxGraphBytes = bytes.size() - 1;
         rejects([&] { (void)CWireCaptureCodec(limits).encode(trace); });
         rejects([&] { (void)CWireCaptureCodec(limits).decode(bytes); });
-        limits.m_maxGraphBytes = bytes.size();
+        limits.limits().m_maxGraphBytes = bytes.size();
         check(CWireCaptureCodec(limits).encode(trace) == bytes, "exact aggregate budget rejected");
-        limits.m_maxCollection = trace.size() - 1;
+        limits.limits().m_maxCollection = trace.size() - 1;
         rejects([&] { (void)CWireCaptureCodec(limits).decode(bytes); });
         rejects([&] { (void)CWireCaptureCodec(limits).encode(trace); });
     }

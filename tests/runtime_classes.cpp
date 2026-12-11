@@ -115,11 +115,11 @@ void produce(const fs::path& dir) {
         dynamic_cast<CBridge&>(*a_ptr).m_weight = 7;
         dynamic_cast<CBridge&>(*b_ptr).m_weight = 2;
         CWorld world;
-        world.m_objects = {a_ptr, b_ptr, a_ptr};
+        world.bindings().m_objects = {a_ptr, b_ptr, a_ptr};
         world.m_pAlias = a_ptr;
         world.m_pWeak = b_ptr;
         CContext c;
-        c.m_objectIdentity = test.m_identity;
+        c.identityEncoding() = test.m_identity;
         std::ofstream out(dir / test.m_id, std::ios::binary);
         write_graph(out, world, test.m_format, c);
         LO6RS_TEST_CHECK(out);
@@ -134,9 +134,9 @@ void literal_fixture() {
 })";
     LO6RS_TEST_CHECK(!registered("futureLiteral"));
     CContext c;
-    c.m_pUnknownRootBase = &CBehavior::staticClassInfo();
+    c.policy().m_pUnknownRootBase = &CBehavior::staticClassInfo();
     int requests = 0;
-    c.m_loadGraphClass = [&](std::string_view name, const CFormat& codec) {
+    c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat& codec) {
         LO6RS_TEST_CHECK(name == "Behavior futureLiteral" && &codec == &f);
         ++requests;
         throw std::runtime_error("definition load failed");
@@ -147,11 +147,11 @@ void literal_fixture() {
     LO6RS_TEST_CHECK(requests == 0 && !registered("futureLiteral"));
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     LO6RS_TEST_CHECK(requests == 1 && !registered("futureLiteral"));
-    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     // A definition-loader exception is not silently turned into a placeholder.
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     LO6RS_TEST_CHECK(requests == 2 && !registered("futureLiteral"));
-    c.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
+    c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         LO6RS_TEST_CHECK(name == "Behavior futureLiteral");
         ++requests;
         define("futureLiteral");
@@ -178,7 +178,7 @@ void related_definitions() {
     LO6RS_TEST_CHECK(!registered("futureParent") && !registered("futureDerived"));
     std::vector<std::string> requests;
     CContext c;
-    c.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
+    c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         requests.emplace_back(name);
         if (name == "Future Derived") {
             const auto* parent_ptr = &define("futureParent");
@@ -193,10 +193,10 @@ void related_definitions() {
     LO6RS_TEST_CHECK(requests ==
                      std::vector<std::string>({"Behavior futureParent", "Future Derived"}));
     auto& world = dynamic_cast<CWorld&>(graph.root());
-    LO6RS_TEST_CHECK(world.m_objects.size() == 2 && world.m_pAlias == world.m_objects[0]);
-    LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
-    LO6RS_TEST_CHECK(world.m_objects[0]->score() == 6 && world.m_objects[1]->score() == 20);
-    LO6RS_TEST_CHECK(world.m_objects[1]->classInfo().parent() == &world.m_objects[0]->classInfo());
+    LO6RS_TEST_CHECK(world.bindings().m_objects.size() == 2 && world.m_pAlias == world.bindings().m_objects[0]);
+    LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.bindings().m_objects[1]);
+    LO6RS_TEST_CHECK(world.bindings().m_objects[0]->score() == 6 && world.bindings().m_objects[1]->score() == 20);
+    LO6RS_TEST_CHECK(world.bindings().m_objects[1]->classInfo().parent() == &world.bindings().m_objects[0]->classInfo());
 }
 
 void consume(const fs::path& dir) {
@@ -207,11 +207,11 @@ void consume(const fs::path& dir) {
         rejects<std::out_of_range>([&] { list.findId(test.m_id); }, "unknown class name");
         auto data = bytes(dir / test.m_id);
         CContext c;
-        c.m_objectIdentity = test.m_identity;
+        c.identityEncoding() = test.m_identity;
         rejects<CError>([&] { load(data, test.m_format, c); }, "unknown graph class");
         LO6RS_TEST_CHECK(!registered(test.m_id));
         int requests = 0;
-        c.m_loadGraphClass = [&](std::string_view name, const CFormat& f) {
+        c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat& f) {
             ++requests;
             LO6RS_TEST_CHECK(&f == &test.m_format);
             LO6RS_TEST_CHECK(name == (f.m_bHumanReadable ? "Behavior " + test.m_id : test.m_id));
@@ -221,35 +221,35 @@ void consume(const fs::path& dir) {
         rejects<CError>([&] { load(data, test.m_format, c); }, "unknown graph class");
         LO6RS_TEST_CHECK(requests == 1 && !registered(test.m_id));
         requests = 0;
-        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         if (test.m_format.m_bHumanReadable) {
             auto opaque = load(data, test.m_format, c);
             auto& world = dynamic_cast<CWorld&>(opaque.root());
             LO6RS_TEST_CHECK(requests == 1 && world.m_pAlias->score() == -1);
-            LO6RS_TEST_CHECK(world.m_pAlias == world.m_objects[0] &&
-                             world.m_objects[0] == world.m_objects[2]);
+            LO6RS_TEST_CHECK(world.m_pAlias == world.bindings().m_objects[0] &&
+                             world.bindings().m_objects[0] == world.bindings().m_objects[2]);
             LO6RS_TEST_CHECK(world.m_pAlias->genericProperties().size() == 1);
             LO6RS_TEST_CHECK(!registered(test.m_id));
         } else {
             rejects<CError>([&] { load(data, test.m_format, c); }, "unknown graph class");
             LO6RS_TEST_CHECK(requests == 1 && !registered(test.m_id));
         }
-        c.m_unknownClasses = UnknownClassPolicy::REJECT;
+        c.policy().m_unknownClasses = UnknownClassPolicy::REJECT;
         requests = 0;
-        c.m_loadGraphClass = [&](std::string_view, const CFormat&) {
+        c.policy().m_loadGraphClass = [&](std::string_view, const CFormat&) {
             ++requests;
             define(test.m_id);
         };
         auto before = CBridge::sm_constructions;
         // Resolution does not bypass authorization. Registration is durable, even on failure.
         if (test.m_identity == ObjectIdentityEncoding::ADDRESS32) {
-            c.m_allowGraphClass = [&](const CClassInfo& cls) {
+            c.policy().m_allowGraphClass = [&](const CClassInfo& cls) {
                 return std::string_view(cls.name().m_programmatic) != test.m_id;
             };
             rejects<CError>([&] { load(data, test.m_format, c); }, "rejected graph class");
             LO6RS_TEST_CHECK(requests == 1 && registered(test.m_id) &&
                              CBridge::sm_constructions == before);
-            c.m_allowGraphClass = {};
+            c.policy().m_allowGraphClass = {};
         }
         auto graph = load(data, test.m_format, c);
         LO6RS_TEST_CHECK(registered(test.m_id));
@@ -259,11 +259,11 @@ void consume(const fs::path& dir) {
                          list.resident(index));
         auto& world = dynamic_cast<CWorld&>(graph.root());
         LO6RS_TEST_CHECK(requests == 1 && CBridge::sm_constructions == before + 2);
-        LO6RS_TEST_CHECK(world.m_objects.size() == 3 && world.m_pAlias == world.m_objects[0]);
-        LO6RS_TEST_CHECK(world.m_objects[0] == world.m_objects[2] &&
-                         world.m_objects[0] != world.m_objects[1]);
-        LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
-        LO6RS_TEST_CHECK(world.m_pAlias->score() == 21 && world.m_objects[1]->score() == 12);
+        LO6RS_TEST_CHECK(world.bindings().m_objects.size() == 3 && world.m_pAlias == world.bindings().m_objects[0]);
+        LO6RS_TEST_CHECK(world.bindings().m_objects[0] == world.bindings().m_objects[2] &&
+                         world.bindings().m_objects[0] != world.bindings().m_objects[1]);
+        LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.bindings().m_objects[1]);
+        LO6RS_TEST_CHECK(world.m_pAlias->score() == 21 && world.bindings().m_objects[1]->score() == 12);
         LO6RS_TEST_CHECK(&world.m_pAlias->classInfo() == &list.get(index));
         LO6RS_TEST_CHECK(world.m_pAlias->classInfo().isA(CBehavior::staticClassInfo()));
         LO6RS_TEST_CHECK(!world.m_pAlias->genericData());

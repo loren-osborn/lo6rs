@@ -65,7 +65,7 @@ auto small() {
 CContext context(bool second, bool asset) {
     CContext c;
     if (asset)
-        c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CBase::staticClassInfo(), "shared");
     c.select(CAsset::staticClassInfo(), second ? "second" : "first");
     return c;
@@ -134,7 +134,7 @@ void exercise(bool asset) {
     rejects([&] { native.encodeObject(source, first); });
     if (asset) {
         CContext frozen;
-        frozen.m_pAssetContext = first.m_pAssetContext->freeze();
+        frozen.knowledge().m_pAssetContext = first.knowledge().m_pAssetContext->freeze();
         check(plan_ptr->encodeObject(source, frozen) == bytes);
         // Independently installed profile definitions are not silently treated
         // as identical just because their names or shapes match.
@@ -144,7 +144,7 @@ void exercise(bool asset) {
 }
 void mixedStringProfile() {
     CContext c;
-    c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CNamedAsset::staticClassInfo(), "named");
     CReflectedRecordLayout layout(CNamedAsset::staticClassInfo(), c);
     layout.value("Label", record_string(length_prefixed_terminated_string(varuint_index())))
@@ -180,12 +180,12 @@ void mixedStringProfile() {
 }
 void stagedProfileMismatch() {
     CContext c;
-    c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CAsset::staticClassInfo(), "first");
     CReflectedRecordLayout layout(CAsset::staticClassInfo(), c);
     layout.value("X", small()).value("Hidden", small()).value("Vertical", small());
     CAsset target;
-    c.m_prepareAssetRead = [](const CContext& options) {
+    c.policy().m_prepareAssetRead = [](const CContext& options) {
         options.selectCompatibility(CBase::staticClassInfo(), "shared");
     };
     std::istringstream input(std::string("\x07\x08\x09", 3));

@@ -15,6 +15,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Choose or reflect a collection | [Lists and associative collections](collections.md) → [semantic types](semantic-types.md) |
 | Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |
 | Save or load objects or a world | [Choose a persistence strategy](persistence-guide.md) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
+| Configure limits, policy or an asset environment | [Serialization options and operation context](serialization-options.md) |
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
 | Define named nullable collection slots | [Named record slots](named-record-slots.md) → [owning reflected objects](record-layouts.md#bind-recursively-owned-reflected-objects) |
 | Define a historical or custom encoding | [Advanced programming workflows](advanced-workflows.md) → [ordered record layouts](record-layouts.md) or [stream composition](stream-formats.md), depending on the physical contract |
@@ -106,7 +107,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `event_listener.hpp` | Lightweight native `CEventListener` contract inherited by `CObject` |
 | `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection/`, `reflection.hpp` | [Native reflection contracts and implementation map](architecture.md#reflection-implementation-map): `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, descriptors and declaration macros; umbrella include |
-| `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `CCodec`, `CContext`, format policies, I/O and registry |
+| `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `CCodec`, `CSerializationOptions`, `CContext`, format policies, I/O and registry |
 | `serialization/`, `serialization.hpp` | [Reflected value and object serialization, recovery and transactions](serialization.md#reflected-serialization-implementation-map); umbrella include |
 | `physical_profiles.hpp` | [Portable component identities and reflected physical profile declarations](stream-formats.md#portable-physical-profile-declarations) |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |

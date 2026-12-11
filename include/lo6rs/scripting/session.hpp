@@ -16,7 +16,7 @@ class CSession {
     memory::any m_formatState;
     serialization::CContext formatContext() const {
         serialization::CContext c;
-        c.m_formatState = m_formatState;
+        c.formatState() = m_formatState;
         return c;
     }
     memory::any native(const CType& type, const CValue& value) const {

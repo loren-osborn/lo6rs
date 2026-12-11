@@ -425,8 +425,8 @@ const CClassInfo& define_weighted_behavior() {
     });
 }
 
-CContext options;
-options.m_loadGraphClass = [](std::string_view name, const CFormat& codec) {
+CSerializationOptions options;
+options.policy().m_loadGraphClass = [](std::string_view name, const CFormat& codec) {
     if (name == (codec.m_bHumanReadable ? "Weighted Behavior" : "weightedBehavior"))
         define_weighted_behavior();
     // Decline any other name, without registering anything.
@@ -468,7 +468,7 @@ auto graph = read_graph_strict(input, format<CText>(), options);
 ### Loading contract
 
 1. The reader stages class names, identities and bodies according to the format (the declared object-body count applies to counted graph envelopes, not ordinary inline Text).
-2. If `CContext::m_loadGraphClass` is set, it requests each distinct unresolved
+2. If `CSerializationPolicy::m_loadGraphClass` is set, it requests each distinct unresolved
    serialized name at most once per read. Already-known names do not invoke the
    callback. The callback receives the selected `CFormat`, allowing it to distinguish
    human-readable from programmatic names. It can register classes, including
@@ -488,7 +488,7 @@ auto graph = read_graph_strict(input, format<CText>(), options);
 
 The existing inline `read_object` API still requires a destination instance.
 Late-bound class definitions in a graph are not embedded in its serialized data.
-Compatibility profiles still use the preselected `CContext::m_profiles` mapping;
+Compatibility profiles still use the preselected `CSerializationKnowledge::m_profiles` mapping;
 there is not yet a separate profile-selection protocol for a newly loaded class.
 
 ## Test-driven acceptance

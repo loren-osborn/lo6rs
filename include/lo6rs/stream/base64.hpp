@@ -105,7 +105,7 @@ public:
         auto limit = c;
         // Four encoded bytes carry at most three raw bytes. Division first
         // avoids overflow and ensures that staging never exceeds either budget.
-        limit.m_maxGraphBytes = (c.m_maxGraphBytes / 4) * 3;
+        limit.limits().m_maxGraphBytes = (c.limits().m_maxGraphBytes / 4) * 3;
         auto bytes = stage_payload(limit, value);
         write_framed_value(*m_pFrame, out, c,
                            [&](std::ostream& encoded) { write_base64(encoded, bytes); });
@@ -114,7 +114,7 @@ public:
               const std::function<void(std::istream&)>& value) const override {
         std::string bytes;
         read_framed_value(*m_pFrame, in, c, [&](std::istream& encoded) {
-            scan_base64(encoded, c.m_maxGraphBytes, [&](char ch) { bytes.push_back(ch); });
+            scan_base64(encoded, c.limits().m_maxGraphBytes, [&](char ch) { bytes.push_back(ch); });
         });
         std::istringstream raw(std::move(bytes));
         value(raw);
@@ -123,7 +123,7 @@ public:
     }
     void skip(std::istream& in, const CContext& c) const override {
         read_framed_value(*m_pFrame, in, c, [&](std::istream& encoded) {
-            scan_base64(encoded, c.m_maxGraphBytes, [](char) {});
+            scan_base64(encoded, c.limits().m_maxGraphBytes, [](char) {});
         });
     }
 };

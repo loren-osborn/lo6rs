@@ -116,7 +116,7 @@ void reflected() {
         reject([&] { variable_ptr->read(truncated, &variable, *format_ptr, context); });
         check(variable.size() == 2 && variable.at(0) == 4 && variable.at(1) == 5);
         auto limited = context;
-        limited.m_maxCollection = 1;
+        limited.limits().m_maxCollection = 1;
         std::stringstream too_many(bytes);
         reject([&] { variable_ptr->read(too_many, &variable, *format_ptr, limited); });
         check(variable.size() == 2);

@@ -20,10 +20,10 @@ CBinaryConfiguration graphConfiguration(const std::shared_ptr<Session>& session_
 }
 inline constexpr std::size_t GRAPH_HEADER_BYTES = 8;
 inline CContext graphPayloadLimits(const CContext& options) {
-    if (options.m_maxGraphBytes < GRAPH_HEADER_BYTES)
+    if (options.limits().m_maxGraphBytes < GRAPH_HEADER_BYTES)
         throw CError("Wire graph frame limit exceeded");
     auto result = options;
-    result.m_maxGraphBytes = std::min(options.m_maxGraphBytes - GRAPH_HEADER_BYTES,
+    result.limits().m_maxGraphBytes = std::min(options.limits().m_maxGraphBytes - GRAPH_HEADER_BYTES,
                                       static_cast<std::size_t>(UINT32_MAX));
     return result;
 }
@@ -93,7 +93,7 @@ public:
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LWG1")
             throw CError("invalid Wire graph frame header");
         const auto size = network_index32()->read(in);
-        if (!size || size > child.m_maxGraphBytes)
+        if (!size || size > child.limits().m_maxGraphBytes)
             throw CError("Wire graph payload extent exceeded");
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream payload(&limited);

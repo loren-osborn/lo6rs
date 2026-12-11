@@ -136,7 +136,7 @@ void test_cooperative_colony() {
             rejected_text(context(), "write failed");
         } else {
             auto shallow = context();
-            shallow.m_maxDepth = CContext{}.m_maxDepth;
+            shallow.limits().m_maxDepth = CContext{}.limits().m_maxDepth;
             rejected_text(shallow, "depth limit");
             codecs.insert(codecs.begin(), &format<CText>());
         }

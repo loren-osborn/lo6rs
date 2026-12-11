@@ -48,16 +48,16 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
     graph_context(options);
     require_text_body_format(f, options);
     require_binary_inline_format(f, options);
-    if (options.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
+    if (options.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.m_pGraphAllocateIdentity)
         throw CError("format does not allocate custom graph identities");
     CGraphOperationPlan plan{GraphEnvelope::POSITIONAL_TABLE,
                              f.m_pGraphAllocateIdentity ? ObjectIdentityEncoding::FORMAT_DEFINED
-                                                        : options.m_objectIdentity};
-    if (options.m_pStreamGraphEnvelope) {
+                                                        : options.identityEncoding()};
+    if (detail::context_execution(options).m_pStreamGraphEnvelope) {
         if (f.m_pInlineGraph || f.m_pGraphEnvelopeWrite || f.m_pGraphEnvelopeRead)
             throw CError("conflicting graph envelope components");
-        switch (options.m_pStreamGraphEnvelope->bodyMode()) {
+        switch (detail::context_execution(options).m_pStreamGraphEnvelope->bodyMode()) {
         case StreamGraphBodyMode::STAGED:
             plan.m_envelope = GraphEnvelope::COMPONENT_RECORDS;
             break;
@@ -73,10 +73,10 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
         plan.m_envelope = GraphEnvelope::FORMAT_RECORDS;
     else if (f.m_pSequenceHasItem)
         throw CError("count-free format needs a compatible graph envelope");
-    if (options.m_pBinaryInlineBodies &&
+    if (detail::context_execution(options).m_pBinaryInlineBodies &&
         (plan.inlineDefinitions() || plan.m_envelope == GraphEnvelope::FORMAT_RECORDS ||
-         (options.m_pStreamGraphEnvelope &&
-          options.m_pStreamGraphEnvelope != table_graph_envelope().get())))
+         (detail::context_execution(options).m_pStreamGraphEnvelope &&
+          detail::context_execution(options).m_pStreamGraphEnvelope != table_graph_envelope().get())))
         throw CError("selected binary bodies require an ordinary table graph envelope");
     return plan;
 }

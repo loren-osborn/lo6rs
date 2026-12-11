@@ -112,7 +112,7 @@ int main() {
             auto g = read_graph(graph, *f_ptr);
             LO6RS_TEST_CHECK(dynamic_cast<CPicture&>(g.root()).m_image == rgb);
             CContext limit;
-            limit.m_maxBlobBytes = 11;
+            limit.limits().m_maxBlobBytes = 11;
             std::ostringstream denied;
             LO6RS_TEST_THROWS(type_ptr->write(denied, &rgb, *f_ptr, limit));
             std::ostringstream bytes;

@@ -280,8 +280,8 @@ void concrete_registration() {
 }
 void contextual_descriptors() {
     CContext left, right;
-    left.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    right.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    left.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    right.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto define = [](CAssetContext& context, int max) -> const CClassInfo& {
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
             CName{"LocalExample", "Local Example"}, &CExample::staticClassInfo());
@@ -290,8 +290,8 @@ void contextual_descriptors() {
             return std::make_unique<CRuntimeDefined<CExample>>(cls);
         });
     };
-    const auto& a = define(*left.m_pAssetContext, 10);
-    const auto& b = define(*right.m_pAssetContext, 20);
+    const auto& a = define(*left.knowledge().m_pAssetContext, 10);
+    const auto& b = define(*right.knowledge().m_pAssetContext, 20);
     check(&a != &b && &a.classInfo() == &b.classInfo(), "local definitions lost identity");
     const auto& prop = a.property("extra");
     const auto& other = b.property("extra");
@@ -300,7 +300,7 @@ void contextual_descriptors() {
           "local metadata mixed");
     CObjectView class_view(a), property_view(prop);
     auto object_ptr = a.create();
-    left.m_pAssetContext.reset();
+    left.knowledge().m_pAssetContext.reset();
     check(class_view.alive() && property_view.alive(), "object did not retain local metadata");
     object_ptr.reset();
     check(!class_view.alive() && !property_view.alive(), "metadata view outlived owner");

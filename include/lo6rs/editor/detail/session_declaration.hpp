@@ -75,9 +75,9 @@ public:
                       const serialization::CFormat* readable_ptr = nullptr,
                       HistoryRetention retention = HistoryRetention::RETAIN)
         : CSession(backend_ptr, editors_ptr, readable_ptr, retention) {
-        m_compatibilityContext.m_profiles = compatibility.m_profiles;
-        if (compatibility.m_pAssetContext)
-            m_compatibilityContext.m_pAssetContext = compatibility.m_pAssetContext->freeze();
+        m_compatibilityContext.knowledge().m_profiles = compatibility.knowledge().m_profiles;
+        if (compatibility.knowledge().m_pAssetContext)
+            m_compatibilityContext.knowledge().m_pAssetContext = compatibility.knowledge().m_pAssetContext->freeze();
     }
     /// Effective class name for contextual presentation, not native type identity.
     CName className() const;

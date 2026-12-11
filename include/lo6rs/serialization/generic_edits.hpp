@@ -16,7 +16,7 @@ inline GenericSnapshot generic_snapshot(const CObject& object) {
 inline GenericSnapshot with_generic_added(const CObject& object, std::string_view key,
                                           std::string_view value, const CFormat* initial_format_ptr,
                                           const CContext& c = {}) {
-    if (key.empty() || key.size() > c.m_maxString)
+    if (key.empty() || key.size() > c.limits().m_maxString)
         throw std::invalid_argument("invalid generic property name");
     if (detail::declared_property_name(object.classInfo(), key))
         throw std::invalid_argument("generic property collides with declared property");

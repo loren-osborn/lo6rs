@@ -45,10 +45,10 @@ class CCompiledBinaryFormat {
             // Recovery seeding sees the original options, not bound services.
             if (direction == StreamDirection::WRITE)
                 m_session.seedRecovery(std::move(provenance_ptr), m_context, recoveryKind(mode));
-            m_context.m_pBinaryDocument = &m_session;
-            m_context.m_pStreamValues = &m_session.values();
-            m_context.m_pStreamCollections = format.m_pPropertyCollections.get();
-            m_context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
+            detail::context_execution(m_context).m_pBinaryDocument = &m_session;
+            detail::context_execution(m_context).m_pStreamValues = &m_session.values();
+            detail::context_execution(m_context).m_pStreamCollections = format.m_pPropertyCollections.get();
+            detail::context_execution(m_context).m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
         }
         COperation(const COperation&) = delete;
         COperation& operator=(const COperation&) = delete;
@@ -60,14 +60,14 @@ class CCompiledBinaryFormat {
                 "configured binary recovery requires the default framed dictionary profile");
     }
     void fresh(const CContext& c) const {
-        if (c.m_pTextClassBodies)
+        if (detail::context_execution(c).m_pTextClassBodies)
             throw CError("Text class body selection is not supported by configured Binary");
         if (c.hasRepresentationServices())
             throw CError("nested configured binary document session");
-        if (c.m_pBinaryInlineBodies) {
+        if (detail::context_execution(c).m_pBinaryInlineBodies) {
             detail::require_binary_inline_fresh(c);
             if (!binaryInlineBodies() ||
-                c.m_pBinaryInlineBodies->usesSchemaDescriptions() != dictionaryInlineBodies())
+                detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions() != dictionaryInlineBodies())
                 throw CError("selected inline bodies require their matching Binary profile");
             detail::require_binary_inline_format(format<CBinary>(), c);
         }
@@ -120,14 +120,14 @@ class CCompiledBinaryFormat {
                              std::move(provenance_ptr));
         auto& [session, c] = operation;
         std::stringbuf buffer;
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream payload(&bounded);
         write(payload, c);
         if (!payload)
             throw CError("configured binary object byte budget exceeded");
         return {
-            session.encodeSections(std::move(buffer).str(), c), c.m_maxGraphBytes,
+            session.encodeSections(std::move(buffer).str(), c), c.limits().m_maxGraphBytes,
             binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr)};
     }
     template <class Write>
@@ -145,7 +145,7 @@ class CCompiledBinaryFormat {
         const auto expected_flags =
             binary_detail::flags(m_configuration, mode.value_or(DocumentMode::TREE), c,
                                  dynamic_property_schema() != nullptr);
-        auto parsed = transport().read(in, c.m_maxGraphBytes, mode, expected_flags);
+        auto parsed = transport().read(in, c.limits().m_maxGraphBytes, mode, expected_flags);
         const bool inspect_bool = !mode;
         session.decodeSections(
             parsed.m_sections, c,
@@ -333,7 +333,7 @@ public:
         auto prepared = prepareDocument(
             c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
-                options.m_pBinaryDocument->writeClass(
+                detail::context_execution(options).m_pBinaryDocument->writeClass(
                     body, binary_detail::class_name(object.classInfo(), options), options);
                 serialization::write_object(body, object, format<CBinary>(), options);
             },
@@ -344,26 +344,26 @@ public:
     /// Reassemble independent physical buffers into the original document bytes.
     /// This validates the header directory and extents, not native content.
     std::string joinSections(const CBinarySectionBuffers& buffers, const CContext& c = {}) const {
-        return transport().join(buffers, c.m_maxGraphBytes);
+        return transport().join(buffers, c.limits().m_maxGraphBytes);
     }
     /// Validate a host-supplied header and retrieve each bounded named section.
     /// The callback owns physical routing and must respect the requested allocation bound.
     /// This operation validates extents, not semantic data or representation flags.
     CBinarySectionBuffers loadSections(std::string header, const BinarySectionSource& source,
                                        const CContext& c = {}) const {
-        return transport().load(std::move(header), source, c.m_maxGraphBytes);
+        return transport().load(std::move(header), source, c.limits().m_maxGraphBytes);
     }
     /// Publish a validated physical snapshot using a trusted host transaction.
     /// No destinations are touched until the complete physical inventory is valid.
     void publishSections(const CBinarySectionBuffers& buffers,
                          CBinarySectionDestination& destination, const CContext& c = {}) const {
-        transport().publish(buffers, destination, c.m_maxGraphBytes);
+        transport().publish(buffers, destination, c.limits().m_maxGraphBytes);
     }
     /// Reconstruct through the ordinary graph reader after validating physical extents.
     /// The application chooses how to retrieve each named buffer; no path is opened.
     CObjectGraph readGraphSections(const CBinarySectionBuffers& buffers,
                                    const CContext& c = {}) const {
-        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        auto buffer = transport().input(buffers, c.limits().m_maxGraphBytes);
         std::istream in(&buffer);
         return readGraph(in, c);
     }
@@ -371,7 +371,7 @@ public:
     std::shared_ptr<CObject>
     readTreeSections(const CBinarySectionBuffers& buffers, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
-        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        auto buffer = transport().input(buffers, c.limits().m_maxGraphBytes);
         std::istream in(&buffer);
         return readTree(in, c, expected);
     }
@@ -379,14 +379,14 @@ public:
     memory::Vector<std::shared_ptr<CObject>>
     readForestSections(const CBinarySectionBuffers& buffers, const CContext& c = {},
                        const CClassInfo& expected = CObject::staticClassInfo()) const {
-        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        auto buffer = transport().input(buffers, c.limits().m_maxGraphBytes);
         std::istream in(&buffer);
         return readTreeSection(in, buffer.size(), c, expected);
     }
     /// Read independent direct-object buffers with ordinary destination rollback.
     void readObjectSections(const CBinarySectionBuffers& buffers, CObject& object,
                             const CContext& c = {}) const {
-        auto buffer = transport().input(buffers, c.m_maxGraphBytes);
+        auto buffer = transport().input(buffers, c.limits().m_maxGraphBytes);
         std::istream in(&buffer);
         readObject(in, buffer.size(), object, c);
     }
@@ -478,7 +478,7 @@ public:
         const auto& options = asset_scope.options();
         fresh(options);
         detail::graph_context(options);
-        if (size > options.m_maxGraphBytes)
+        if (size > options.limits().m_maxGraphBytes)
             throw CError("tree section byte limit exceeded");
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
         auto& [session, c] = operation;
@@ -516,7 +516,7 @@ public:
             out, c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
                 if (!m_configuration.m_magic.empty())
-                    options.m_pBinaryDocument->writeClass(
+                    detail::context_execution(options).m_pBinaryDocument->writeClass(
                         body, binary_detail::class_name(object.classInfo(), options), options);
                 serialization::write_object(body, object, format<CBinary>(), options);
             },
@@ -530,7 +530,7 @@ public:
         detail::CAssetReadScope asset_scope(input_options);
         const auto& options = asset_scope.options();
         fresh(options);
-        if (size > options.m_maxGraphBytes)
+        if (size > options.limits().m_maxGraphBytes)
             throw CError("object byte limit exceeded");
         if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName))

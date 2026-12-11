@@ -12,7 +12,7 @@ template <class Visit>
 void scan_collection_children(std::istream& in, const CType& type, const CFormat& f,
                               const CContext& c, Visit&& visit) {
     if (type.kind() == TypeKind::VARIANT) {
-        if (c.m_maxCollection < 2)
+        if (c.limits().m_maxCollection < 2)
             throw CError("variant collection limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = sequence_reader(in, f, 2, c);
@@ -26,7 +26,7 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
             throw CError("invalid or missing variant alternative");
         sequence.beginItem();
         auto opaque_context = child;
-        opaque_context.m_maxString = c.m_maxGraphBytes;
+        opaque_context.limits().m_maxString = c.limits().m_maxGraphBytes;
         auto value = f.m_pReadGeneric(in, opaque_context);
         sequence.item();
         sequence.finish();
@@ -35,7 +35,7 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
     } else if (type.kind() == TypeKind::ASSOCIATIVE) {
         auto capture = [&](const CContext& child) {
             auto opaque = child;
-            opaque.m_maxString = c.m_maxGraphBytes;
+            opaque.limits().m_maxString = c.limits().m_maxGraphBytes;
             return f.m_pReadGeneric(in, opaque);
         };
         read_associative(in, f, c, capture, capture, [&](CGenericValue, CGenericValue value) {
@@ -48,11 +48,11 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
                 type.kind() == TypeKind::OPTIONAL)) {
         auto child = c.sequenceElement();
         auto opaque_context = child;
-        opaque_context.m_maxString = c.m_maxGraphBytes;
+        opaque_context.limits().m_maxString = c.limits().m_maxGraphBytes;
         auto sequence = sequence_reader(in, f,
                                         type.kind() == TypeKind::OPTIONAL
-                                            ? std::min<std::size_t>(1, c.m_maxCollection)
-                                            : c.m_maxCollection,
+                                            ? std::min<std::size_t>(1, c.limits().m_maxCollection)
+                                            : c.limits().m_maxCollection,
                                         c);
         while (sequence.next()) {
             sequence.beginItem();
@@ -71,7 +71,7 @@ void scan_dynamic_references(const CGenericValue& value, const CFormat& f, const
                              Visit&& visit) {
     std::istringstream body(value.render());
     auto opaque = c;
-    opaque.m_maxString = c.m_maxGraphBytes;
+    opaque.limits().m_maxString = c.limits().m_maxGraphBytes;
     read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const CContext& item) {
         auto captured = f.m_pReadGeneric(body, opaque);
         std::istringstream member(captured.render());

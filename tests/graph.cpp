@@ -135,7 +135,7 @@ int main() {
                 dynamic_cast<CSpecial&>(*dynamic_cast<CTestNode&>(old_graph.root()).m_pNext)
                     .m_label == "special");
             CContext bytes_limit;
-            bytes_limit.m_maxGraphBytes = bytes.size() / 2;
+            bytes_limit.limits().m_maxGraphBytes = bytes.size() / 2;
             std::stringstream limited_out;
             LO6RS_TEST_THROWS(write_graph(limited_out, root, *f_ptr, bytes_limit));
             std::istringstream limited_in(bytes);
@@ -146,7 +146,7 @@ int main() {
             LO6RS_TEST_CHECK(read_graph(concat, *f_ptr).size() == 2);
             LO6RS_TEST_CHECK(read_graph(concat, *f_ptr).size() == 2);
             CContext limit;
-            limit.m_maxCollection = 1;
+            limit.limits().m_maxCollection = 1;
             std::stringstream out;
             LO6RS_TEST_THROWS(write_graph(out, root, *f_ptr, limit));
             std::stringstream in(bytes);
@@ -154,7 +154,7 @@ int main() {
             std::stringstream truncated(bytes.substr(0, bytes.size() / 2));
             LO6RS_TEST_THROWS(read_graph(truncated, *f_ptr));
             CContext policy;
-            policy.m_allowGraphClass = [](const CClassInfo& cls) {
+            policy.policy().m_allowGraphClass = [](const CClassInfo& cls) {
                 return &cls != &CSpecial::staticClassInfo();
             };
             std::stringstream denied(bytes);
@@ -189,7 +189,7 @@ int main() {
         opaque.replace(position, std::string("\"Reference\" = \"2\"").size(),
                        "\"Reference\" = \"\"");
         CContext preserve;
-        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(opaque);
         auto original = read_graph(unknown, format<CLegacyText>(), preserve);
         auto& restored = dynamic_cast<CEnvelope&>(original.root());

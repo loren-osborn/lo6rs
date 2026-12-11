@@ -34,7 +34,7 @@ inline void require_replaceable_record_value(const CType& type, const void* stor
         if (!element_ptr)
             throw CError("uninspectable collection in replaced structural tree");
         const auto size = type.elementCount(storage_ptr);
-        if (size > c.m_maxCollection)
+        if (size > c.limits().m_maxCollection)
             throw CError("replaced structural tree collection exceeds limit");
         const auto child = c.nested();
         for (std::size_t i = 0; i < size; ++i)

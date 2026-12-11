@@ -27,7 +27,7 @@ template <class Action> void rejects(Action action, const char* message_ptr) {
 
 void mixed_frames() {
     CContext context;
-    context.m_maxGraphBytes = 3;
+    context.limits().m_maxGraphBytes = 3;
     const CBitLengthFrame frame(decimal_index(), MSB, ZERO);
     check(frame.representation() == StreamRepresentation::BINARY_ONLY &&
               frame.boundaryContract().m_kind == StreamBoundaryKind::BIT_LENGTH_PREFIX,
@@ -136,7 +136,7 @@ void sequential_and_padding() {
 
 void errors() {
     CContext context;
-    context.m_maxGraphBytes = 1;
+    context.limits().m_maxGraphBytes = 1;
     const CBitLengthFrame frame(varuint_index(), MSB, ZERO);
     rejects([] { (void)CBitLengthFrame({}, MSB, ZERO); }, "null prefix codec");
     rejects([] { (void)CBitLengthFrame(varuint_index(), static_cast<StreamBitOrder>(99), ZERO); },
@@ -187,7 +187,7 @@ void errors() {
     std::istringstream exact("\x08\xff!");
     frame.skip(exact, context);
     check(exact.get() == '!', "aligned skip extent");
-    context.m_maxGraphBytes = 0;
+    context.limits().m_maxGraphBytes = 0;
     std::ostringstream empty;
     frame.write(empty, context, 0, [](CBitWriter&) {});
     check(empty.str() == std::string(1, '\0'), "zero budget empty frame");
@@ -196,7 +196,7 @@ void errors() {
 }
 void streaming_frames() {
     CContext context;
-    context.m_maxGraphBytes = 3;
+    context.limits().m_maxGraphBytes = 3;
     const CBitLengthFrame frame(decimal_index(), MSB, ZERO);
     const CBitUnsignedCodec tag(3, HIGH), suffix(5, HIGH);
     std::ostringstream out;

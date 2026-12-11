@@ -82,7 +82,7 @@ void exchange() {
     rejects([&] { (void)CWireNegotiationAuthority({duplicate_ptr}); });
     rejects([&] { (void)CWireNegotiationReceiver({}); });
     CContext limits;
-    limits.m_maxCollection = 0;
+    limits.limits().m_maxCollection = 0;
     rejects([&] { (void)CWireNegotiationAuthority({duplicate_ptr}, limits); });
 }
 } // namespace

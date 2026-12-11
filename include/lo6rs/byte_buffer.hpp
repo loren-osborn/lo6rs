@@ -22,7 +22,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
     static constexpr bool RAW = std::same_as<F, CBinary> || std::same_as<F, CWire>;
     static void write(std::ostream& s, const CByteBuffer& v, const CContext& c) {
         auto n = v.m_bytes.size();
-        if (n > c.m_maxBlobBytes)
+        if (n > c.limits().m_maxBlobBytes)
             throw CError("blob byte limit exceeded");
         if constexpr (RAW) {
             if (n > UINT32_MAX || n > std::size_t(std::numeric_limits<std::streamsize>::max()))
@@ -35,7 +35,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
                     throw CError("blob write failed");
             }
         } else {
-            if (n > c.m_maxString / 2)
+            if (n > c.limits().m_maxString / 2)
                 throw CError("hex blob string limit exceeded");
             constexpr char DIGITS[] = "0123456789abcdef";
             memory::String hex;
@@ -51,7 +51,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
         CByteBuffer v;
         if constexpr (RAW) {
             auto n = CCodec<std::uint32_t, F>::read(s, c);
-            if (n > c.m_maxBlobBytes ||
+            if (n > c.limits().m_maxBlobBytes ||
                 n > std::size_t(std::numeric_limits<std::streamsize>::max()))
                 throw CError("blob byte limit exceeded");
             v.m_bytes.resize(n);
@@ -60,10 +60,10 @@ template <class F> struct CCodec<CByteBuffer, F> {
                 throw CError("truncated blob");
         } else {
             auto limited = c;
-            limited.m_maxString = std::min(
-                c.m_maxString, c.m_maxBlobBytes > SIZE_MAX / 2 ? SIZE_MAX : c.m_maxBlobBytes * 2);
+            limited.limits().m_maxString = std::min(
+                c.limits().m_maxString, c.limits().m_maxBlobBytes > SIZE_MAX / 2 ? SIZE_MAX : c.limits().m_maxBlobBytes * 2);
             auto hex = CCodec<memory::String, F>::read(s, limited);
-            if (hex.size() % 2 || hex.size() / 2 > c.m_maxBlobBytes)
+            if (hex.size() % 2 || hex.size() / 2 > c.limits().m_maxBlobBytes)
                 throw CError("invalid hex blob size");
             auto digit = [](char ch) -> unsigned {
                 if (ch >= '0' && ch <= '9')

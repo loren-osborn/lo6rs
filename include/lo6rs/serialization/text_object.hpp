@@ -21,12 +21,12 @@ inline std::string encode_text_object(const CReflectedRecordLayout& layout, cons
                                       const CContext& c = {}) {
     detail::require_text_object_layout(layout, object);
     std::ostringstream prefix;
-    auto remaining = c.m_maxGraphBytes;
+    auto remaining = c.limits().m_maxGraphBytes;
     detail::CLimitedOutput bounded(prefix.rdbuf(), remaining);
     std::ostream out(&bounded);
     identity.write(out, layout.targetClass(), c);
     auto child = c;
-    child.m_maxGraphBytes = remaining;
+    child.limits().m_maxGraphBytes = remaining;
     return prefix.str() + layout.encodeObject(object, child);
 }
 /// Deserialize into an already-known native value. A supplied class name must
@@ -36,7 +36,7 @@ inline void read_text_object(const CReflectedRecordLayout& layout, std::istream&
                              std::size_t size, CObject& object,
                              const CTextKnownClassName& identity = {}, const CContext& c = {}) {
     detail::require_text_object_layout(layout, object);
-    if (!in || size > c.m_maxGraphBytes)
+    if (!in || size > c.limits().m_maxGraphBytes)
         throw CError("Text object extent exceeds budget or source is unreadable");
     detail::CLimitedInput bounded(in.rdbuf(), size);
     std::istream source(&bounded);
@@ -45,9 +45,9 @@ inline void read_text_object(const CReflectedRecordLayout& layout, std::istream&
 }
 namespace detail {
 inline void require_text_definition_context(const CContext& c) {
-    if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||
-        c.hasIdentityBindings() || c.hasRepresentationServices() || c.m_observeObjectLayout ||
-        !c.m_maxDepth || !c.m_maxCollection)
+    if (detail::context_execution(c).m_pBinaryInlineBodies || detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
+        c.hasIdentityBindings() || c.hasRepresentationServices() || detail::context_execution(c).m_observeObjectLayout ||
+        !c.limits().m_maxDepth || !c.limits().m_maxCollection)
         throw CError("Text definition requires a standalone direct operation");
 }
 // Exact canonical names only. Contextual definitions shadow native definitions
@@ -93,17 +93,17 @@ read_text_definition(std::istream& in, std::size_t size, const CSerializationReg
                      unsigned int mode, const CClassInfo& expected = CObject::staticClassInfo(),
                      const CContext& c = {}) {
     detail::require_text_definition_context(c);
-    if (!in || size > c.m_maxGraphBytes)
+    if (!in || size > c.limits().m_maxGraphBytes)
         throw CError("Text definition extent exceeds budget or source is unreadable");
     detail::CAssetReadScope scope(c);
     const auto& active = scope.options();
     detail::CLimitedInput bounded(in.rdbuf(), size);
     std::istream source(&bounded);
-    const auto name = detail::required_text_name(source, active.m_maxString);
+    const auto name = detail::required_text_name(source, active.limits().m_maxString);
     const auto* cls_ptr = detail::structural_text_class(name, active);
     if (!cls_ptr || !cls_ptr->isA(expected) || !cls_ptr->constructible() ||
         detail::has_selected_profile(*cls_ptr, active) ||
-        (active.m_allowGraphClass && !active.m_allowGraphClass(*cls_ptr)))
+        (active.policy().m_allowGraphClass && !active.policy().m_allowGraphClass(*cls_ptr)))
         throw CError("unknown, incompatible or rejected Text definition class: " + name);
     auto object_ptr = cls_ptr->create();
     const auto layout_ptr = registry.selectInlineLayout(*object_ptr, mode);

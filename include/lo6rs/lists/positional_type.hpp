@@ -100,8 +100,8 @@ public:
     memory::any readDefault(std::istream& in, const serialization::CFormat& format,
                             const serialization::CContext& context) const override {
         auto bounded = context;
-        bounded.m_maxCollection =
-            std::min(context.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
+        bounded.limits().m_maxCollection =
+            std::min(context.limits().m_maxCollection, static_cast<std::size_t>(INT32_MAX));
         return wrap(m_pStorage->readDefault(in, format, bounded));
     }
     void read(std::istream& in, void* ptr, const serialization::CFormat& format,

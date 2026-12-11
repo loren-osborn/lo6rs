@@ -199,7 +199,7 @@ public:
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) const override {
-        if (value.size() > c.m_maxString)
+        if (value.size() > c.limits().m_maxString)
             throw CError("stream string limit exceeded");
         m_values.string(role).write(out, value, c, m_services);
         if (!out)
@@ -208,7 +208,7 @@ public:
     std::string readString(std::istream& in, const CContext& c,
                            StreamStringRole role = StreamStringRole::VALUE) const override {
         auto value = m_values.string(role).read(in, c, m_services);
-        if (value.size() > c.m_maxString || in.bad() || in.fail())
+        if (value.size() > c.limits().m_maxString || in.bad() || in.fail())
             throw CError("invalid or excessive stream string");
         return value;
     }

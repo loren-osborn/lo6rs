@@ -29,7 +29,7 @@ inline const serialization::CFormat& CSession::readableFormat() const {
 
 inline serialization::CContext CSession::context() const {
     auto c = m_compatibilityContext;
-    c.m_formatState = m_formatState;
+    c.formatState() = m_formatState;
     for (auto& [id, v] : m_objects)
         if (v.alive()) {
             if (v.readOnly())

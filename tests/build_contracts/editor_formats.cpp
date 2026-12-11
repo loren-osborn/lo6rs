@@ -71,7 +71,7 @@ int main() {
         write_object(file, s, format<CAlternate>());
         CSample copy;
         CContext preserve;
-        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         read_object(file, copy, format<CAlternate>(), preserve);
         LO6RS_TEST_CHECK(copy.m_value == 6 && copy.m_values == s.m_values &&
                          copy.genericProperties().front().m_value.render() == "@9");

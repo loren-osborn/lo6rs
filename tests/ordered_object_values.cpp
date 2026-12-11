@@ -82,7 +82,7 @@ void exercise(bool asset) {
     const COrderedLineGrammar grammar(options);
     CContext context;
     if (asset)
-        context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     context.select(CBase::staticClassInfo(), "short");
     const auto count = record_ordered_line(grammar, "Count", record_scalar<int, CText>());
     auto first_ptr =
@@ -155,11 +155,11 @@ void exercise(bool asset) {
     reject_before_factory("Other=a\n{\n  Detail=8\n  Count=7\n}\n", context);
     reject_before_factory(bytes, CContext{});
     auto limited = context;
-    limited.m_maxDepth = 1;
+    limited.limits().m_maxDepth = 1;
     reject_before_factory(bytes, limited);
     rejects([&] { parent.encode(source, limited); });
     limited = context;
-    limited.m_maxGraphBytes = bytes.size() - 1;
+    limited.limits().m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { decode(bytes, limited); });
     rejects([&] { parent.encode(source, limited); });
     auto bad = bytes;
@@ -170,12 +170,12 @@ void exercise(bool asset) {
     if (asset) {
         rejects([&] { parent.decode(bytes, context); });
         auto staged = context;
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CFirst::staticClassInfo(), "alternate");
         };
         reject_before_factory(bytes, staged);
         check(!context.selectedProfile(CFirst::staticClassInfo()));
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CSecond::staticClassInfo(), "alternate");
         };
         const auto count_before = first_constructions;
@@ -273,7 +273,7 @@ void exercise(bool asset) {
     check(first_live == uncounted_live);
     if (asset) {
         auto staged = context;
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CSecond::staticClassInfo(), "alternate");
         };
         rejects([&] { decode_uncounted(uncounted_bytes, staged); });

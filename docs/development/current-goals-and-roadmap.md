@@ -26,7 +26,9 @@ The [interface comprehensibility pass](documentation-review.md#december-11-pass-
 reorganizes `CReflectedRecordLayout` and exposes explicit class-policy choices
 and the subsequent [pre-alpha cleanup](pre-alpha-policy.md) removes old
 source entry points and moves historical geometry adapters into example-owned
-qualification. Continue the wider public-interface and source/reference review
+qualification. The initial [options/context separation](../serialization-options.md)
+now provides grouped caller configuration and fresh independent execution state.
+Continue the wider public-interface and source/reference review
 before further feature development.
 
 ## 1. Evidence and authority

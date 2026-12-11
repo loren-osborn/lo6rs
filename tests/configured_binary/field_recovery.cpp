@@ -15,7 +15,7 @@ void recover_known_tree_fields() {
     std::istringstream strict(original_bytes);
     LO6RS_TEST_THROWS(f.readTreeStrict(strict));
     CContext preserve;
-    preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto recovered_ptr = std::dynamic_pointer_cast<CTreeRoot>(f.readTree(original, preserve));
     LO6RS_TEST_CHECK(recovered_ptr && recovered_ptr->m_embedded.genericProperties().size() == 1);
     auto& child = dynamic_cast<CEntry&>(*recovered_ptr->m_pChild);
@@ -78,11 +78,11 @@ void recover_known_graph_fields() {
     for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
         CContext future;
         future.select(CEntry::staticClassInfo(), "future-graph");
-        future.m_objectIdentity = identity;
+        future.identityEncoding() = identity;
         auto bytes = graph_bytes(f, a, future);
         CContext preserve;
-        preserve.m_objectIdentity = identity;
-        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.identityEncoding() = identity;
+        preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream facade_input(bytes);
         auto graph = default_stream_binary().readGraphPermissive<CEntry>(facade_input, preserve);
         LO6RS_TEST_CHECK(graph.size() == 2 && graph.root().genericProperties().size() == 1);

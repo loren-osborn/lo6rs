@@ -61,7 +61,7 @@ public:
 };
 void exercise() {
     CContext context;
-    context.m_maxGraphBytes = 128;
+    context.limits().m_maxGraphBytes = 128;
     const std::string original("\xfa\x03\x03\x01\xff\x00\x80\x7f", 8);
     const std::string delta("\xfa\x09\x00\xfe\xfe\x01\x80\xff", 8);
     const CByteTransformPipeline plain(8, {{modular_byte_delta(), 8}});

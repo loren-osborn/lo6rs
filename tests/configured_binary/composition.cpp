@@ -31,7 +31,7 @@ void composition() {
                          44);
         CContext old_schema;
         old_schema.select(CEntry::staticClassInfo(), "old");
-        old_schema.m_unknownFields = UnknownFieldPolicy::IGNORE;
+        old_schema.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
         LO6RS_TEST_THROWS(
             load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload
     }

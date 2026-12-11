@@ -57,11 +57,11 @@ int main() {
             auto bytes = normal.str();
             bytes.insert(bytes.rfind('}'), "\n\"Dynamic Properties\" = [];\n");
             CContext ignoring;
-            ignoring.m_unknownFields = UnknownFieldPolicy::IGNORE;
+            ignoring.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
             std::istringstream disabled(bytes);
             LO6RS_TEST_THROWS(read_object(disabled, r, format<CText>(), ignoring));
             CContext preserving;
-            preserving.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+            preserving.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream captured(bytes);
             read_object(captured, r, format<CText>(), preserving);
             LO6RS_TEST_CHECK(r.genericData() && r.genericProperties().size() == 1);
@@ -199,8 +199,8 @@ int main() {
              at = bytes.find("\"Leaf\"", at + 14))
             bytes.replace(at, 6, "\"Missing Leaf\"");
         CContext recover;
-        recover.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        recover.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        recover.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(bytes);
         auto recovered_ptr = read_tree(unknown, format<CText>(), recover);
         auto& unknown_root = dynamic_cast<CRoot&>(*recovered_ptr);

@@ -26,12 +26,12 @@ template <class Endpoint> auto nameProvider(std::shared_ptr<Endpoint> endpoint_p
         if (!endpoint_ptr->ready())
             return std::nullopt;
         const auto& entries = endpoint_ptr->mapping();
-        if (entries.size() > c.m_maxCollection)
+        if (entries.size() > c.limits().m_maxCollection)
             throw CError("reconciled dictionary count exceeded");
         memory::Vector<std::string> names;
         names.reserve(entries.size());
         for (const auto& entry : entries) {
-            if (!entry.m_value.empty() || entry.m_key.size() > c.m_maxString)
+            if (!entry.m_value.empty() || entry.m_key.size() > c.limits().m_maxString)
                 throw CError("invalid reconciled name entry");
             names.push_back(entry.m_key);
         }
@@ -79,7 +79,7 @@ inline std::string classEntryBytes(CBinaryClassLayout entry, std::string_view pa
     entry.m_parent.reset();
     auto bytes = classEntryCodec().encode({std::move(entry)}, limits);
     std::stringbuf buffer;
-    auto remaining = limits.m_maxGraphBytes;
+    auto remaining = limits.limits().m_maxGraphBytes;
     detail::CLimitedOutput limited(&buffer, remaining);
     std::ostream out(&limited);
     detail::literal(out, "LCE1");
@@ -100,7 +100,7 @@ reconciliation_class_entries(const memory::Vector<CBinaryClassLayout>& layouts,
                              const CContext& limits = {}) {
     (void)wire_detail::CClassCanonical{}(layouts, limits);
     CReconciliationSnapshot::Entries result;
-    auto remaining = limits.m_maxGraphBytes;
+    auto remaining = limits.limits().m_maxGraphBytes;
     for (const auto& layout : layouts) {
         const auto parent = layout.m_parent ? std::string_view(layouts[*layout.m_parent].m_name)
                                             : std::string_view{};
@@ -123,7 +123,7 @@ reconciliation_class_entries(const memory::Vector<CBinaryClassLayout>& layouts,
 inline memory::Vector<CBinaryClassLayout>
 reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
                          const CContext& limits = {}) {
-    if (entries.size() > limits.m_maxCollection)
+    if (entries.size() > limits.limits().m_maxCollection)
         throw CError("reconciled class count exceeded");
     struct CRecord {
         CBinaryClassLayout m_layout;
@@ -132,9 +132,9 @@ reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
         bool m_visiting = false;
     };
     std::map<std::string, CRecord, reconciliation_detail::CKeyLess> records;
-    auto remaining = limits.m_maxGraphBytes;
+    auto remaining = limits.limits().m_maxGraphBytes;
     for (const auto& entry : entries) {
-        if (entry.m_key.size() > limits.m_maxString || entry.m_key.size() > remaining ||
+        if (entry.m_key.size() > limits.limits().m_maxString || entry.m_key.size() > remaining ||
             entry.m_value.size() > remaining - entry.m_key.size())
             throw CError("reconciled class entry inventory limit exceeded");
         remaining -= entry.m_key.size() + entry.m_value.size();
@@ -160,7 +160,7 @@ reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
         std::vector<CRecord*> chain;
         auto* current_ptr = &record;
         while (!current_ptr->m_index) {
-            if (current_ptr->m_visiting || chain.size() >= limits.m_maxDepth)
+            if (current_ptr->m_visiting || chain.size() >= limits.limits().m_maxDepth)
                 throw CError("reconciled class ancestry cycle or depth exceeded");
             current_ptr->m_visiting = true;
             chain.push_back(current_ptr);
@@ -193,10 +193,10 @@ class_reconciliation_contract(std::string scope, std::shared_ptr<const CStreamDi
                               CReconciliationLimits reconciliation_limits = {},
                               const CContext& context = {}) {
     CContext limits;
-    limits.m_maxDepth = context.m_maxDepth;
-    limits.m_maxString = context.m_maxString;
-    limits.m_maxCollection = context.m_maxCollection;
-    limits.m_maxGraphBytes = context.m_maxGraphBytes;
+    limits.limits().m_maxDepth = context.limits().m_maxDepth;
+    limits.limits().m_maxString = context.limits().m_maxString;
+    limits.limits().m_maxCollection = context.limits().m_maxCollection;
+    limits.limits().m_maxGraphBytes = context.limits().m_maxGraphBytes;
     return {std::move(scope), std::move(digest_ptr), reconciliation_limits,
             [limits](const CReconciliationSnapshot::Entries& entries) {
                 (void)reconciled_class_layouts(entries, limits);

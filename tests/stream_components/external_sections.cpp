@@ -9,7 +9,7 @@ public:
     std::size_t intern(std::string_view value, const CContext& c) {
         if (auto id = m_ids.find(std::string(value)))
             return *id;
-        auto id = m_ids.append(std::string(value), c.m_maxCollection);
+        auto id = m_ids.append(std::string(value), c.limits().m_maxCollection);
         m_entries.emplace_back(value);
         return id;
     }
@@ -29,7 +29,7 @@ public:
         auto count_ptr = network_index32();
         auto codec_ptr = length_prefixed_string(count_ptr);
         auto n = count_ptr->read(in);
-        if (n > c.m_maxCollection)
+        if (n > c.limits().m_maxCollection)
             throw CError("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
             auto value = codec_ptr->read(in, c, {});

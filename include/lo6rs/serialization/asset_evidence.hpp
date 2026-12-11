@@ -159,7 +159,7 @@ inline CUnknownPropertySet object_observation(const CObject& object) {
 
 namespace lo6rs::serialization {
 inline void CContext::validateObservation(const CUnknownPropertySet& observation) const {
-    if (!m_pAssetContext || !m_pAssetContext->frozen())
+    if (!knowledge().m_pAssetContext || !knowledge().m_pAssetContext->frozen())
         return;
     auto same_class = [&](const auto& known_ptr) {
         return known_ptr->m_className == observation.m_className &&
@@ -168,7 +168,7 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
                known_ptr->m_bUnresolvedClass == observation.m_bUnresolvedClass;
     };
     const auto& known = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_observations
-                                                  : m_pAssetContext->observations();
+                                                  : knowledge().m_pAssetContext->observations();
     if (std::none_of(known.begin(), known.end(), same_class))
         throw CError("frozen compatibility context does not recognize recovered class");
     for (const auto& property : observation.m_properties) {
@@ -198,10 +198,10 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
 }
 inline void
 CContext::retainObservation(std::shared_ptr<const CUnknownPropertySet> observation_ptr) const {
-    if (!m_pAssetContext)
+    if (!knowledge().m_pAssetContext)
         return;
     requireAssetRead();
-    if (m_pAssetContext->frozen()) {
+    if (knowledge().m_pAssetContext->frozen()) {
         validateObservation(*observation_ptr);
         return;
     }
@@ -210,7 +210,7 @@ CContext::retainObservation(std::shared_ptr<const CUnknownPropertySet> observati
     // Bound both retained populations and their field records. Existing
     // per-document byte/collection limits still apply independently.
     const auto remaining =
-        m_pAssetContext->m_maxObservations - m_assetReadState.m_pState->m_observationCost;
+        knowledge().m_pAssetContext->m_maxObservations - m_assetReadState.m_pState->m_observationCost;
     if (!remaining || observation_ptr->m_properties.size() >= remaining)
         throw CError("asset context observation limit exceeded");
     const auto cost = observation_ptr->m_properties.size() + 1;

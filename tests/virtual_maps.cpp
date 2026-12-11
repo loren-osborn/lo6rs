@@ -101,7 +101,7 @@ void reflected_map() {
             check(decoded.values() == original);
         }
         CContext limit;
-        limit.m_maxCollection = 2;
+        limit.limits().m_maxCollection = 2;
         std::istringstream limited(native.str());
         reject([&] { descriptor_ptr->read(limited, &decoded, *format_ptr, limit); });
         check(decoded.values() == original);

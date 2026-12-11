@@ -148,7 +148,7 @@ is added. The contract is reversible bytes, not lossy semantic conversion.
 transform selections. Each stage supplies a maximum encoded byte count, which
 is also the next stage's decoded input limit. Encode executes in declaration
 order and decode reverses it. Each representation is checked against the
-smaller of its configured limit and `CContext::m_maxGraphBytes`. Every output
+smaller of its configured limit and `CSerializationLimits::m_maxGraphBytes`. Every output
 is staged through the existing limited stream buffer before moving to the next
 stage. Empty pipelines are identity, with the same extent limit. Zero limits
 permit only empty representations. There is no requirement that transforms

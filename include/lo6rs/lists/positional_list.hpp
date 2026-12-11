@@ -175,8 +175,8 @@ struct CCodec<CPositionalList<Storage>, F> {
     }
     static List read(std::istream& in, const CContext& context) {
         auto bounded = context;
-        bounded.m_maxCollection =
-            std::min(context.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
+        bounded.limits().m_maxCollection =
+            std::min(context.limits().m_maxCollection, static_cast<std::size_t>(INT32_MAX));
         return List(value_type<T>(), CCodec<Storage, F>::read(in, bounded));
     }
 };

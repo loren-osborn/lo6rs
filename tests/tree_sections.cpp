@@ -109,12 +109,12 @@ int main() {
         LO6RS_TEST_THROWS(read(expected + "x", expected.size() + 1));
         LO6RS_TEST_THROWS(read(expected + "\"\"", expected.size() + 2));
         CContext limited;
-        limited.m_maxCollection = 2; // three actual objects across two roots
+        limited.limits().m_maxCollection = 2; // three actual objects across two roots
         LO6RS_TEST_THROWS(read(expected, expected.size(), limited));
         LO6RS_TEST_THROWS(encode_tree_section(roots, text, limited));
-        limited.m_maxCollection = 3;
+        limited.limits().m_maxCollection = 3;
         LO6RS_TEST_CHECK(read(expected, expected.size(), limited).size() == 2);
-        limited.m_maxGraphBytes = expected.size() - 1;
+        limited.limits().m_maxGraphBytes = expected.size() - 1;
         std::istringstream untouched(expected);
         LO6RS_TEST_THROWS(read_tree_section(untouched, expected.size(), text, limited));
         LO6RS_TEST_CHECK(untouched.peek() == '"');

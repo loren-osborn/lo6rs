@@ -46,7 +46,7 @@ struct CPacket {
 };
 void exercise() {
     CContext context;
-    context.m_maxGraphBytes = 32768;
+    context.limits().m_maxGraphBytes = 32768;
     // Python zlib.compressobj(level=9,wbits=-15/15/31), independent fixtures.
     const std::string source = "123456789";
     const std::array fixtures{hex("33343236313533b7b00400"),

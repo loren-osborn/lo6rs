@@ -131,7 +131,7 @@ public:
                const serialization::CContext& c) const override {
         using namespace serialization;
         validate(storage_ptr);
-        if (c.m_maxCollection < 2)
+        if (c.limits().m_maxCollection < 2)
             throw CError("variant collection limit exceeded");
         auto child = c.sequenceElement();
         const auto& native = *static_cast<const Storage*>(storage_ptr);
@@ -149,7 +149,7 @@ public:
     memory::any readDefault(std::istream& in, const serialization::CFormat& f,
                             const serialization::CContext& c) const override {
         using namespace serialization;
-        if (c.m_maxCollection < 2)
+        if (c.limits().m_maxCollection < 2)
             throw CError("variant collection limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(in, f, 2, c);

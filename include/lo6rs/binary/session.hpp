@@ -35,13 +35,13 @@ class CSession final : public CBinaryDocumentSession {
         m_strings.installFixed(*entries, c);
     }
     std::string stringFingerprintInput(const CContext& c) const {
-        return canonical_string_dictionary(m_strings.snapshot(), {c.m_maxGraphBytes, c.m_maxDepth});
+        return canonical_string_dictionary(m_strings.snapshot(), {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
     }
     std::string encodeStringSection(const CContext& c) const {
         if (!m_configuration.m_externalStrings && !m_configuration.m_pStringEntryComponent)
             return m_strings.encodeStrings(c);
         std::stringbuf buffer;
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         if (m_configuration.m_externalStrings)
@@ -62,10 +62,10 @@ class CSession final : public CBinaryDocumentSession {
             std::istringstream in(bytes);
             const auto n = read_dictionary_count(in, *m_configuration.m_pStringCountComponent, c);
             memory::Vector<std::string> entries;
-            auto remaining = c.m_maxGraphBytes;
+            auto remaining = c.limits().m_maxGraphBytes;
             for (std::size_t i = 0; i < n; ++i) {
                 auto entry = m_configuration.m_pStringEntryComponent->read(in, c, {});
-                if (!in || entry.size() > c.m_maxString || entry.size() > remaining)
+                if (!in || entry.size() > c.limits().m_maxString || entry.size() > remaining)
                     throw CError("counted string dictionary entry limit exceeded");
                 remaining -= entry.size();
                 entries.push_back(std::move(entry));
@@ -121,7 +121,7 @@ public:
     }
     std::string encodeExtra(std::string_view name, const CContext& c) {
         std::stringbuf buffer;
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
         m_extraStates.at(name).write(out, c, m_values.services());
@@ -152,14 +152,14 @@ public:
     void writeReference(std::ostream& out, std::string_view id, const CContext& c) override {
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC)
             putIndex(out, detail::address_identity(id));
-        else if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
+        else if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
             CCodec<std::uint32_t, CBinary>::write(out, detail::address_identity(id), c);
         else
             writeString(out, id, c);
     }
     std::string readReference(std::istream& in, const CContext& c) override {
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC ||
-            c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32) {
+            c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
             auto n = m_configuration.m_references == BinaryReferenceEncoding::NUMERIC
                          ? getIndex(in)
                          : CCodec<std::uint32_t, CBinary>::read(in, c);
@@ -182,7 +182,7 @@ public:
             writeString(out, name, c, StreamStringRole::RESOURCE_NAME);
             return;
         }
-        if (name.size() > c.m_maxString)
+        if (name.size() > c.limits().m_maxString)
             throw CError("resource name limit exceeded");
         putIndex(out, m_extraStates.at(found->second).resourceCode(name));
         if (!out)
@@ -197,7 +197,7 @@ public:
         if (!in)
             throw CError("resource index read failed");
         auto name = m_extraStates.at(found->second).resourceName(code);
-        if (name.size() > c.m_maxString)
+        if (name.size() > c.limits().m_maxString)
             throw CError("resource name limit exceeded");
         return name;
     }
@@ -209,20 +209,20 @@ public:
     }
     const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
                                                                    const CContext& c) override {
-        if (!c.m_pBinaryInlineBodies || !c.m_pBinaryInlineBodies->usesSchemaDescriptions())
+        if (!detail::context_execution(c).m_pBinaryInlineBodies || !detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions())
             throw CError("no dictionary embedded selection policy");
         // A dictionary prototype is host construction, not an object definition.
         // In traversal contexts authorize its declared class before invoking it.
-        if (c.m_observeStructuralEmbedded &&
+        if (detail::context_execution(c).m_observeStructuralEmbedded &&
             (!c.classVisible(cls) || cls.recoveryOnly() ||
              detail::graph_class(cls.name().m_programmatic, format<CBinary>(), c) != &cls ||
-             (c.m_allowGraphClass && !c.m_allowGraphClass(cls))))
+             (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
             throw CError("unregistered or rejected embedded schema class");
         if (auto entry = m_inlineDescriptions.find(&cls); entry != m_inlineDescriptions.end())
             return entry->second;
-        if (m_inlineDescriptions.size() >= c.m_maxCollection)
+        if (m_inlineDescriptions.size() >= c.limits().m_maxCollection)
             throw CError("embedded class schema count exceeded");
-        auto description = c.m_pBinaryInlineBodies->describeClass(cls);
+        auto description = detail::context_execution(c).m_pBinaryInlineBodies->describeClass(cls);
         return m_inlineDescriptions.emplace(&cls, std::move(description)).first->second;
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
@@ -239,7 +239,7 @@ public:
         auto state_ptr = memory::make_shared<CRecoveryProvenance>();
         state_ptr->m_strings = m_strings.snapshot();
         state_ptr->m_classes = m_classes.classes();
-        state_ptr->m_bLegacyResourceNames = c.m_bLegacyResourceNameDomain;
+        state_ptr->m_bLegacyResourceNames = c.policy().m_bLegacyResourceNameDomain;
         state_ptr->m_kind = kind;
         m_pRecovery = std::move(state_ptr);
     }
@@ -249,7 +249,7 @@ public:
             return;
         m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(state_ptr));
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->m_kind != kind ||
-            m_pRecovery->m_bLegacyResourceNames != c.m_bLegacyResourceNameDomain)
+            m_pRecovery->m_bLegacyResourceNames != c.policy().m_bLegacyResourceNameDomain)
             throw CError("incompatible binary recovery provenance");
         for (const auto& str : m_pRecovery->m_strings)
             (void)m_strings.internString(str, c);
@@ -285,7 +285,7 @@ public:
         value.m_kind = CGenericValue::Kind::FRAGMENT;
         readPayload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
-                if (value.m_spelling.size() >= c.m_maxGraphBytes)
+                if (value.m_spelling.size() >= c.limits().m_maxGraphBytes)
                     throw CError("opaque binary field byte limit exceeded");
                 value.m_spelling.push_back(static_cast<char>(ch));
             }

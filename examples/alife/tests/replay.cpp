@@ -129,19 +129,19 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(rejected_missing_bool,
                         "normal level load accepted an unknown terrain class");
                 auto recovery = context();
-                recovery.m_allowUnknownGraphClass = [](std::string_view name,
+                recovery.policy().m_allowUnknownGraphClass = [](std::string_view name,
                                                        const CClassInfo& base) {
                     return name == "Future wall" && &base == &CTerrain::staticClassInfo();
                 };
-                recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-                recovery.m_unknownPropertyCandidates =
+                recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+                recovery.policy().m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {
                     if (property.m_name == "Current HP")
                         return {integer_type<int>(1, 100)};
                     return {};
                 };
-                recovery.m_bPromoteUnknownProperties = true;
+                recovery.policy().m_bPromoteUnknownProperties = true;
                 std::istringstream missing_input(missing);
                 auto recovered_level_ptr = std::dynamic_pointer_cast<CLevel>(
                     read_tree(missing_input, format<CText>(), recovery));
@@ -360,9 +360,9 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 add_rating(second, "2.5");
                 add_rating(first, "12");
                 auto recovery = context(true);
-                recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-                recovery.m_bPromoteUnknownProperties = true;
-                recovery.m_unknownPropertyCandidates =
+                recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+                recovery.policy().m_bPromoteUnknownProperties = true;
+                recovery.policy().m_unknownPropertyCandidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
                        const CFormat&) -> memory::Vector<TypePtr> {
                     if (property.m_name == "Future rating")

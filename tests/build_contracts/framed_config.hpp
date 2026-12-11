@@ -36,7 +36,7 @@ struct CFramed : CBinary {
         if (in.peek() == END)
             return std::nullopt;
         expect(in, FIELD);
-        auto key = CBinary::stringRead(in, c.m_maxString);
+        auto key = CBinary::stringRead(in, c.limits().m_maxString);
         if (key.empty())
             throw CError("empty framed key");
         return key;
@@ -77,7 +77,7 @@ struct CFramed : CBinary {
         CGenericValue result;
         result.m_kind = CGenericValue::Kind::FRAGMENT;
         auto take = [&]() -> unsigned char {
-            if (result.m_spelling.size() >= c.m_maxString)
+            if (result.m_spelling.size() >= c.limits().m_maxString)
                 throw CError("framed opaque byte limit");
             auto ch = in.get();
             if (ch == EOF)
@@ -92,13 +92,13 @@ struct CFramed : CBinary {
             return n;
         };
         auto payload = [&](std::size_t n) {
-            if (n > c.m_maxString - result.m_spelling.size())
+            if (n > c.limits().m_maxString - result.m_spelling.size())
                 throw CError("framed opaque byte limit");
             while (n--)
                 take();
         };
         auto capture = [&](auto&& self, std::size_t depth) -> void {
-            if (depth >= c.m_maxDepth)
+            if (depth >= c.limits().m_maxDepth)
                 throw CError("framed opaque depth limit");
             switch (take()) {
             case LEAF:
@@ -106,7 +106,7 @@ struct CFramed : CBinary {
                 break;
             case SEQUENCE: {
                 auto n = length();
-                if (n > c.m_maxCollection)
+                if (n > c.limits().m_maxCollection)
                     throw CError("framed sequence limit");
                 while (n--)
                     self(self, depth + 1);
@@ -115,7 +115,7 @@ struct CFramed : CBinary {
             case OBJECT: {
                 std::size_t n = 0;
                 while (in.peek() != END) {
-                    if (n++ >= c.m_maxCollection || take() != FIELD)
+                    if (n++ >= c.limits().m_maxCollection || take() != FIELD)
                         throw CError("invalid framed object");
                     auto size = length();
                     if (!size)

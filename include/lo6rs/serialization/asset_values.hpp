@@ -12,9 +12,9 @@ namespace lo6rs::serialization::detail {
 inline bool asset_text_recovery(const CFormat& f, const CContext& c) {
     return c.acceptsDiscoveredFields() && f.m_type == typeid(CText) && !f.m_pFieldPayloadRead &&
            !f.m_pFieldPayloadWrite &&
-           (!c.m_pStreamTextSyntax || c.m_pStreamTextSyntax->nativeGrammar()) &&
-           (!c.m_pStreamValues || c.m_pStreamValues->preservesOpaqueValues()) &&
-           !c.m_formatState.has_value() && f.m_pCompleteGenericValue &&
+           (!detail::context_execution(c).m_pStreamTextSyntax || detail::context_execution(c).m_pStreamTextSyntax->nativeGrammar()) &&
+           (!detail::context_execution(c).m_pStreamValues || detail::context_execution(c).m_pStreamValues->preservesOpaqueValues()) &&
+           !c.formatState().has_value() && f.m_pCompleteGenericValue &&
            f.m_pCandidateValueEquivalent && f.m_pReadGeneric && f.m_pWriteGeneric;
 }
 inline bool asset_scalar_type(const CType& type) {
@@ -74,11 +74,11 @@ inline std::shared_ptr<const CFallbackValue>
 asset_property_alternative(const CClassInfo& cls, const CProperty& property,
                            const CGenericValue& value, const CFormat& f, const CContext& c) {
     auto candidates = c.propertyOverrideTypes(cls, property);
-    if (candidates.size() > c.m_maxCollection)
+    if (candidates.size() > c.limits().m_maxCollection)
         throw CError("property override candidate limit exceeded");
     auto probe = value_probe_context(c);
     for (const auto& type_ptr : candidates) {
-        if (!value_candidate(*type_ptr, c.m_maxDepth))
+        if (!value_candidate(*type_ptr, c.limits().m_maxDepth))
             throw CError("property override candidate depth or value contract exceeded");
         if (auto result_ptr = decode_candidate(type_ptr, value, f, probe))
             return result_ptr;

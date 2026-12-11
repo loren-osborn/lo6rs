@@ -50,7 +50,7 @@ prepare_external_record_schema(const CExternalRecordSchemaKey& key, const CClass
                                const std::optional<CExternalRecordSchemaVerification>& verification,
                                const CContext& c) {
     const auto bounded_string = [&](std::string_view value) {
-        return !value.empty() && value.size() <= c.m_maxString;
+        return !value.empty() && value.size() <= c.limits().m_maxString;
     };
     if (!provider || !bounded_string(key.m_scope) || !bounded_string(key.m_selector))
         throw CError("invalid external record schema request");
@@ -63,8 +63,8 @@ prepare_external_record_schema(const CExternalRecordSchemaKey& key, const CClass
         throw CError("invalid external record schema evidence");
     const auto candidate = provider(key);
     if (!candidate || candidate->m_key != key || !candidate->m_pLayout ||
-        candidate->m_description.empty() || candidate->m_description.size() > c.m_maxBlobBytes ||
-        candidate->m_description.size() > c.m_maxGraphBytes)
+        candidate->m_description.empty() || candidate->m_description.size() > c.limits().m_maxBlobBytes ||
+        candidate->m_description.size() > c.limits().m_maxGraphBytes)
         throw CError("external record schema unavailable or invalid");
     if (&candidate->m_pLayout->targetClass() != &cls)
         throw CError("external record schema class mismatch");

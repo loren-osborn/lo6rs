@@ -87,14 +87,14 @@ void discover(const std::filesystem::path& directory) {
         });
     assets().seal();
 }
-CContext scene_context() {
-    CContext context;
-    context.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    context.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    context.m_allowGraphClass = [](const CClassInfo& type) {
+CSerializationOptions scene_context() {
+    CSerializationOptions context;
+    context.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    context.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    context.policy().m_allowGraphClass = [](const CClassInfo& type) {
         return &type == &CScene::staticClassInfo() || type.isA(CActor::staticClassInfo());
     };
-    context.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
+    context.policy().m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
         return &base == &CActor::staticClassInfo();
     };
     return context;

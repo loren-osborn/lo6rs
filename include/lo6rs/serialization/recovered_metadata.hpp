@@ -9,17 +9,17 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                                           const CUnknownProperty* property_ptr, const CFormat& f,
                                           const CContext& c, std::size_t& remaining) {
     RecoveredMetadata result;
-    if (!c.m_captureUnknownMetadata)
+    if (!c.policy().m_captureUnknownMetadata)
         return result;
-    auto values = c.m_captureUnknownMetadata(definition, property_ptr, f);
-    if (values.size() > c.m_maxCollection)
+    auto values = c.policy().m_captureUnknownMetadata(definition, property_ptr, f);
+    if (values.size() > c.limits().m_maxCollection)
         throw CError("metadata entry limit exceeded");
     memory::UnorderedMap<std::string_view, std::size_t> counts;
     for (auto& value : values) {
-        if (value.m_key.size() > c.m_maxString || value.m_key.size() > remaining)
+        if (value.m_key.size() > c.limits().m_maxString || value.m_key.size() > remaining)
             throw CError("metadata key limit exceeded");
         remaining -= value.m_key.size();
-        if (value.m_bytes.size() > c.m_maxString || value.m_bytes.size() > remaining)
+        if (value.m_bytes.size() > c.limits().m_maxString || value.m_bytes.size() > remaining)
             throw CError("metadata value byte limit exceeded");
         remaining -= value.m_bytes.size();
         ++counts[value.m_key];
@@ -38,7 +38,7 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
             entry.m_status = RecoveredMetadataStatus::UNKNOWN_KEY;
         else if (value.m_interpreted.has_value() ||
                  (f.m_pCompleteGenericValue && f.m_pReadGeneric && f.m_pWriteGeneric &&
-                  value_candidate(*type_ptr->m_pType, c.m_maxDepth))) {
+                  value_candidate(*type_ptr->m_pType, c.limits().m_maxDepth))) {
             try {
                 auto interpreted =
                     value.m_interpreted.has_value()

@@ -48,13 +48,13 @@ void CParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CCont
 }
 static int g_fieldMode = 0;
 static char field_tag(const CContext& c) {
-    LO6RS_TEST_CHECK(c.m_field.m_pOwner == &CSectionNode::staticClassInfo() &&
-                     c.m_field.m_pProperty && c.m_field.m_pType);
-    if (c.m_field.m_name == "Value")
+    LO6RS_TEST_CHECK(c.field().m_pOwner == &CSectionNode::staticClassInfo() &&
+                     c.field().m_pProperty && c.field().m_pType);
+    if (c.field().m_name == "Value")
         return 'V';
-    if (c.m_field.m_name == "Next")
+    if (c.field().m_name == "Next")
         return 'N';
-    if (c.m_field.m_name == "Alias")
+    if (c.field().m_name == "Alias")
         return 'A';
     throw CError("invalid field tag");
 }
@@ -177,7 +177,7 @@ void parameterized_test() {
                          !destination.m_pAlias);
     }
     CContext denied;
-    denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
+    denied.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
     g_factoryCalls = 0;
     std::istringstream in(expected);
     LO6RS_TEST_THROWS(read_graph(in, f, denied));

@@ -60,12 +60,12 @@ int main() {
     reject([&] { path.readObject(wrong_in, wrong.size(), decoded); });
     check(path.encodeObject(decoded) == bytes);
     CContext limit;
-    limit.m_maxCollection = 1;
+    limit.limits().m_maxCollection = 1;
     reject([&] { (void)path.encodeObject(source, limit); });
     CPath larger;
     larger.m_points.insertAt(2, Point(5, 6));
     const auto large_bytes = path.encodeObject(larger);
-    limit.m_maxCollection = 2;
+    limit.limits().m_maxCollection = 2;
     std::istringstream large_in(large_bytes);
     reject([&] { path.readObject(large_in, large_bytes.size(), decoded, limit); });
     check(path.encodeObject(decoded) == bytes);

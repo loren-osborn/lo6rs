@@ -16,7 +16,7 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
     detail::check_tree_read(s, f, options);
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
-    detail::CLimitedInput bounded(s.rdbuf(), c.m_maxGraphBytes);
+    detail::CLimitedInput bounded(s.rdbuf(), c.limits().m_maxGraphBytes);
     std::istream in(&bounded);
     std::optional<std::string> captured;
     if (detail::tree_discovery_supported(f, options)) {
@@ -33,7 +33,7 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
             throw CError("trailing captured tree data");
     } else
         root_ptr = session.readRoot(in, expected, c);
-    if (options.m_pTextClassBodies)
+    if (detail::context_execution(options).m_pTextClassBodies)
         detail::require_text_extension_boundary(s, bounded.remaining());
     session.finalize(c);
     asset_scope.commit();
@@ -49,7 +49,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
     detail::CAssetReadScope asset_scope(input_options);
     const auto& options = asset_scope.options();
     detail::check_tree_read(s, f, options);
-    if (byte_count > options.m_maxGraphBytes)
+    if (byte_count > options.limits().m_maxGraphBytes)
         throw CError("tree section byte limit exceeded");
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);

@@ -31,7 +31,7 @@ void collection_boundaries() {
         text)); // retained text discovery grammar cannot scan custom collection markers
     // Raw and descriptor-directed collection paths use the same contract.
     CContext c;
-    c.m_pStreamCollections = marked_ptr.get();
+    lo6rs::serialization::detail::context_execution(c).m_pStreamCollections = marked_ptr.get();
     using Nested = std::vector<std::vector<std::uint8_t>>;
     Nested v{{}, {static_cast<std::uint8_t>(']'), static_cast<std::uint8_t>('+')}, {0}};
     std::stringstream values;
@@ -44,7 +44,7 @@ void collection_boundaries() {
     }
     std::istringstream bad("[?");
     LO6RS_TEST_THROWS((CCodec<Nested, CBinary>::read(bad, c)));
-    c.m_maxCollection = 2;
+    c.limits().m_maxCollection = 2;
     std::istringstream too_many(encoded);
     LO6RS_TEST_THROWS((CCodec<Nested, CBinary>::read(too_many, c)));
     std::istringstream wrong_size("[+a]");

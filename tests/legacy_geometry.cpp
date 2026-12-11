@@ -277,7 +277,7 @@ void legacy_polygon_descriptor() {
             LO6RS_TEST_CHECK(restored == polygon);
         }
         auto limits = CContext{};
-        limits.m_maxCollection = 2;
+        limits.limits().m_maxCollection = 2;
         std::istringstream too_many(bytes);
         rejects([&] { type_ptr->read(too_many, &restored, *f_ptr, limits); });
         LO6RS_TEST_CHECK(restored == polygon);

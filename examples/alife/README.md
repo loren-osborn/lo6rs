@@ -899,7 +899,7 @@ cmp examples/alife/samples/levels/maze.level build/alife-data/maze-current.level
 The migration-only `CTerrainSpec` has a reflected `legacy` profile that changes field order and
 maps `X`/`Y`/`CParameter` to `Column`/`Row`/`Strength`. The native values and
 resource names are unchanged. The application selects the profile through
-`CContext::select`; it does not implement a separate parser. Text, Binary and
+`CSerializationOptions::select`; it does not implement a separate parser. Text, Binary and
 Wire are all tested. Use `.legacy` (Text) outside level discovery; positional
 Binary/Wire schemas require the correct explicit profile, not autodetection.
 This is a synthetic compatibility case, not a historical external format.

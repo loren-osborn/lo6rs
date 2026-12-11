@@ -20,7 +20,7 @@ template <class T>
 void decode_ordered_payload(const CStreamRecordValue<T>& codec, std::string_view payload, T& value,
                             const CContext& c) {
     auto options = c;
-    options.m_maxGraphBytes = payload.size();
+    options.limits().m_maxGraphBytes = payload.size();
     std::istringstream storage{std::string(payload)};
     detail::CLimitedInput bound(storage.rdbuf(), payload.size());
     std::istream input(&bound);
@@ -35,7 +35,7 @@ void encode_ordered_payload(const COrderedLineGrammar& grammar, std::string_view
                             const CContext& c) {
     auto remaining = grammar.fieldValueBudget(name, out.remaining(), c);
     auto options = c;
-    options.m_maxGraphBytes = remaining;
+    options.limits().m_maxGraphBytes = remaining;
     std::ostringstream storage;
     detail::CLimitedOutput bound(storage.rdbuf(), remaining);
     std::ostream output(&bound);
@@ -52,7 +52,7 @@ void encode_ordered_payload(const COrderedLineGrammar& grammar, std::string_view
 template <class String = std::string> CStreamRecordValue<String> record_remaining_text() {
     return {[](auto& in, String& value, const CContext& c) {
                 const auto size = in.remaining();
-                if (size > c.m_maxString ||
+                if (size > c.limits().m_maxString ||
                     size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
                     throw CError("record text exceeds string limit");
                 value.resize(size);
@@ -60,7 +60,7 @@ template <class String = std::string> CStreamRecordValue<String> record_remainin
                     throw CError("truncated record text");
             },
             [](auto& out, const String& value, const CContext& c) {
-                if (value.size() > c.m_maxString || value.size() > out.remaining())
+                if (value.size() > c.limits().m_maxString || value.size() > out.remaining())
                     throw CError("record text exceeds byte or string limit");
                 detail::literal(out.m_stream, std::string_view(value));
             }};
@@ -114,9 +114,9 @@ template <class T>
 void write_ordered_block(const COrderedLineGrammar& grammar, std::string_view name,
                          std::string_view tag, const CStreamRecordValue<T>& codec, const T& value,
                          CRecordOutput& out, const CContext& c) {
-    auto remaining = std::min(out.remaining(), c.m_maxGraphBytes);
+    auto remaining = std::min(out.remaining(), c.limits().m_maxGraphBytes);
     auto options = c;
-    options.m_maxGraphBytes = remaining;
+    options.limits().m_maxGraphBytes = remaining;
     std::ostringstream storage;
     detail::CLimitedOutput bound(storage.rdbuf(), remaining);
     std::ostream output(&bound);

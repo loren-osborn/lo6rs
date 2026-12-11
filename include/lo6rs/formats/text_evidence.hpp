@@ -12,19 +12,19 @@ class CGenericParser {
     const CContext& m_context;
     std::size_t m_bytes{}, m_nodes{};
     char take() {
-        if (m_bytes >= m_context.m_maxString)
+        if (m_bytes >= m_context.limits().m_maxString)
             throw CError("opaque value byte limit exceeded");
         ++m_bytes;
         return get(m_in);
     }
     CGenericValue node(CGenericValue::Kind kind) {
-        if (m_nodes >= m_context.m_maxCollection)
+        if (m_nodes >= m_context.limits().m_maxCollection)
             throw CError("opaque value node limit exceeded");
         ++m_nodes;
         return {kind, {}, {}};
     }
     CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {
-        if (depth >= m_context.m_maxDepth)
+        if (depth >= m_context.limits().m_maxDepth)
             throw CError("opaque value depth limit exceeded");
         auto result = node(kind);
         while (true) {
@@ -191,7 +191,7 @@ inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view ori
             continue;
         if (a.front() == '"' && b.front() == '"') {
             std::istringstream left{std::string(a)}, right{std::string(b)};
-            if (quoted_read(left, c.m_maxString) == quoted_read(right, c.m_maxString))
+            if (quoted_read(left, c.limits().m_maxString) == quoted_read(right, c.limits().m_maxString))
                 continue;
         } else {
             auto x = decimal_evidence(a), y = decimal_evidence(b);

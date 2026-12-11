@@ -15,34 +15,34 @@ struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
         if (typeid(v) != typeid(T))
             throw CError("inline object type mismatch");
-        if (c.m_maxDepth < 2)
+        if (c.limits().m_maxDepth < 2)
             throw CError("object depth limit exceeded");
         auto child = c;
-        --child.m_maxDepth;
+        --child.limits().m_maxDepth;
         detail::require_binary_inline_format(format<F>(), child);
-        if (child.m_pBinaryInlineBodies && child.m_pBinaryInlineBodies->write(s, v, child))
+        if (lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies && lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies->write(s, v, child))
             return;
-        if (child.m_writeObjectEdge) {
-            if (child.m_writeObjectEdge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
+        if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge) {
+            if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
                                         child))
                 throw CError("embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
     }
     static T read(std::istream& s, const CContext& c) {
-        if (c.m_maxDepth < 2)
+        if (c.limits().m_maxDepth < 2)
             throw CError("object depth limit exceeded");
         auto child = c;
-        --child.m_maxDepth;
+        --child.limits().m_maxDepth;
         T v;
         detail::require_binary_inline_format(format<F>(), child);
-        if (child.m_pBinaryInlineBodies && child.m_pBinaryInlineBodies->read(s, v, child))
+        if (lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies && lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies->read(s, v, child))
             return v;
-        if (child.m_readObjectValue)
-            child.m_readObjectValue(s, v, child);
+        if (lo6rs::serialization::detail::context_execution(child).m_readObjectValue)
+            lo6rs::serialization::detail::context_execution(child).m_readObjectValue(s, v, child);
         else {
             if constexpr (std::same_as<F, CText>)
-                if (child.m_pTextClassBodies)
+                if (lo6rs::serialization::detail::context_execution(child).m_pTextClassBodies)
                     detail::read_known_text_class_name(s, v.classInfo().name().m_programmatic,
                                                        v.classInfo().name().m_human, child);
             read_object(s, v, format<F>(), child);

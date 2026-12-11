@@ -40,20 +40,20 @@ void exercise(const CFormat& f) {
     CContext options;
     // The value's actual encoded extent is six bytes, including delimiters.
     const memory::any replacement = std::string("abcd");
-    options.m_maxString = 32;
-    options.m_maxGraphBytes = 6;
+    options.limits().m_maxString = 32;
+    options.limits().m_maxGraphBytes = 6;
     auto edited = edited_promoted_property(field, f, replacement, options);
     check(edited.m_pPromoted->get<std::string>() == "abcd", "exact budget rejected");
     check(edited.m_value.render() == "\"abcd\"", "wrong captured spelling");
-    options.m_maxGraphBytes = 5;
+    options.limits().m_maxGraphBytes = 5;
     rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
             "promoted edit exceeded evidence budget");
-    options.m_maxGraphBytes = 0;
+    options.limits().m_maxGraphBytes = 0;
     rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
             "zero budget accepted");
     // Escapes expand the representation beyond the native string length.
-    options.m_maxGraphBytes = 32;
-    options.m_maxString = 3;
+    options.limits().m_maxGraphBytes = 32;
+    options.limits().m_maxString = 3;
     rejects([&] { (void)edited_promoted_property(field, f, std::string("\n"), options); },
             "escaped spelling exceeded evidence budget");
     check(field.m_pPromoted == previous_ptr && field.m_value.render() == "\"old\"" &&

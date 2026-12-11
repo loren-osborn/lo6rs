@@ -21,7 +21,7 @@ class CChecksumField final : public CStreamFieldCodec {
     DigestByteOrder m_byteOrder;
 
     void check(const CContext& c) const {
-        if (m_digestBytes > c.m_maxGraphBytes)
+        if (m_digestBytes > c.limits().m_maxGraphBytes)
             throw CError("checksum field exceeds byte limit");
     }
     std::string digest(std::string_view bytes) const {
@@ -37,7 +37,7 @@ class CChecksumField final : public CStreamFieldCodec {
         std::string bytes;
         read_framed_value(*m_pFrame, in, c, [&](std::istream& field) {
             for (auto ch = field.rdbuf()->sbumpc(); ch != EOF; ch = field.rdbuf()->sbumpc()) {
-                if (bytes.size() == c.m_maxGraphBytes)
+                if (bytes.size() == c.limits().m_maxGraphBytes)
                     throw CError("checksum field exceeds byte limit");
                 bytes.push_back(static_cast<char>(ch));
             }
@@ -88,7 +88,7 @@ public:
                const std::function<void(std::ostream&)>& value) const override {
         check(c);
         auto bounded = c;
-        bounded.m_maxGraphBytes -= m_digestBytes;
+        bounded.limits().m_maxGraphBytes -= m_digestBytes;
         const auto body = stage_payload(bounded, value);
         const auto evidence = digest(body);
         write_framed_value(*m_pFrame, out, c, [&](std::ostream& payload) {

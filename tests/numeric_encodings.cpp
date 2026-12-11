@@ -316,7 +316,7 @@ void boolean_patterns() {
                                        StreamPoolAvailability::ABSENT);
     const CStreamValueSession session(values);
     CContext context;
-    context.m_pStreamValues = &session;
+    lo6rs::serialization::detail::context_execution(context).m_pStreamValues = &session;
     std::ostringstream out;
     CCodec<bool, CWire>::write(out, false, context);
     CCodec<bool, CWire>::write(out, true, context);
@@ -348,7 +348,7 @@ void boolean_patterns() {
     const CCompiledStreamValues text(configuration, StreamDocumentKind::TEXT,
                                      StreamPoolAvailability::ABSENT);
     const CStreamValueSession text_session(text);
-    context.m_pStreamValues = &text_session;
+    lo6rs::serialization::detail::context_execution(context).m_pStreamValues = &text_session;
     std::ostringstream text_out;
     CCodec<bool, CText>::write(text_out, false, context);
     text_out << ' ';
@@ -362,7 +362,7 @@ void boolean_patterns() {
     const CCompiledStreamValues native(configuration, StreamDocumentKind::TEXT,
                                        StreamPoolAvailability::ABSENT);
     const CStreamValueSession native_session(native);
-    context.m_pStreamValues = &native_session;
+    lo6rs::serialization::detail::context_execution(context).m_pStreamValues = &native_session;
     std::ostringstream native_out, legacy_out;
     CCodec<bool, CText>::write(native_out, true, context);
     CCodec<bool, CText>::write(legacy_out, true, {});
@@ -375,7 +375,7 @@ void floating_bits() {
                                        StreamPoolAvailability::ABSENT);
     const CStreamValueSession session(values);
     CContext context;
-    context.m_pStreamValues = &session;
+    lo6rs::serialization::detail::context_execution(context).m_pStreamValues = &session;
     std::ostringstream out;
     CCodec<float, CWire>::write(out, -0.0f, context);
     CCodec<double, CWire>::write(out, 1.0, context);
@@ -418,7 +418,7 @@ void floating_bits() {
     const CCompiledStreamValues narrow(configuration, StreamDocumentKind::BINARY,
                                        StreamPoolAvailability::ABSENT);
     const CStreamValueSession narrow_session(narrow);
-    context.m_pStreamValues = &narrow_session;
+    lo6rs::serialization::detail::context_execution(context).m_pStreamValues = &narrow_session;
     rejects([&] { CCodec<float, CWire>::write(bad, 1.0f, context); }, "float narrowing");
     check(bad.str().empty(), "narrowing emitted bytes");
     configuration.m_pFloatingBits.reset();
@@ -426,7 +426,7 @@ void floating_bits() {
     const CCompiledStreamValues native(configuration, StreamDocumentKind::BINARY,
                                        StreamPoolAvailability::ABSENT);
     const CStreamValueSession native_session(native);
-    context.m_pStreamValues = &native_session;
+    lo6rs::serialization::detail::context_execution(context).m_pStreamValues = &native_session;
     CCodec<float, CWire>::write(bad, 1.0f, context);
     check(bad.str() == std::string("\x00\x00\x80\x3f", 4), "native floating default changed");
     std::istringstream native_input(bad.str());

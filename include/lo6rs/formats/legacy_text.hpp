@@ -44,7 +44,7 @@ struct CLegacyText {
         s >> std::ws;
         if (s.peek() == '}')
             return std::nullopt;
-        auto key = detail::quoted_read(s, c.m_maxString);
+        auto key = detail::quoted_read(s, c.limits().m_maxString);
         if (key.empty())
             throw CError("empty field name");
         detail::expect(s, '=');
@@ -58,7 +58,7 @@ struct CLegacyText {
             return std::nullopt;
         CFieldHeader result;
         auto take = [&] {
-            if (result.m_spelling.size() >= c.m_maxGraphBytes)
+            if (result.m_spelling.size() >= c.limits().m_maxGraphBytes)
                 throw CError("field header byte limit exceeded");
             auto ch = detail::get(s);
             result.m_spelling += ch;
@@ -75,7 +75,7 @@ struct CLegacyText {
         }
         {
             std::istringstream key(result.m_spelling);
-            result.m_key = detail::quoted_read(key, c.m_maxString);
+            result.m_key = detail::quoted_read(key, c.limits().m_maxString);
         }
         if (result.m_key.empty())
             throw CError("empty field name");
@@ -117,7 +117,7 @@ struct CLegacyText {
         return result;
     }
     static void writeLayoutSpace(std::ostream& s, std::string_view space, const CContext& c) {
-        if (space.size() > c.m_maxGraphBytes)
+        if (space.size() > c.limits().m_maxGraphBytes)
             throw CError("field layout byte limit exceeded");
         auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
         for (char ch : space)
@@ -158,7 +158,7 @@ struct CLegacyText {
     }
     static void writeGeneric(std::ostream& s, const CGenericValue& value, const CContext& c) {
         auto text = value.render();
-        if (text.size() > c.m_maxString)
+        if (text.size() > c.limits().m_maxString)
             throw CError("opaque value byte limit exceeded");
         std::istringstream check(text + ";");
         (void)readGeneric(check, c);

@@ -88,26 +88,26 @@ void testLayout() {
         CContext c;
         switch (limit) {
         case 0:
-            c.m_maxBlobBytes = 1;
+            c.limits().m_maxBlobBytes = 1;
             break;
         case 1:
-            c.m_maxCollection = 2;
+            c.limits().m_maxCollection = 2;
             break;
         case 2:
-            c.m_maxGraphBytes = golden.size() - 1;
+            c.limits().m_maxGraphBytes = golden.size() - 1;
             break;
         case 3:
-            c.m_maxDepth = 1;
+            c.limits().m_maxDepth = 1;
             break;
         case 4:
-            c.m_maxString = 0;
+            c.limits().m_maxString = 0;
             break;
         }
         rejects([&] { (void)layout.encode(record, c); });
         rejects([&] { (void)layout.decode(golden, c); });
     }
     CContext exact;
-    exact.m_maxGraphBytes = golden.size();
+    exact.limits().m_maxGraphBytes = golden.size();
     check(layout.decode(golden, exact) == record && layout.encode(record, exact) == golden,
           "exact byte budget must succeed");
     std::istringstream failed(golden);
@@ -130,7 +130,7 @@ void testRootDepthAndSnapshot() {
     check(parent.encode(record) == golden, "nested layout must be a snapshot");
     check(parent.decode(golden) == record, "snapshot must still decode original bytes");
     CContext c;
-    c.m_maxDepth = 0;
+    c.limits().m_maxDepth = 0;
     CStreamRecordLayout<CItem> empty;
     rejects([&] { (void)empty.encode(CItem{}, c); });
     rejects([&] { (void)empty.decode("", c); });
@@ -211,10 +211,10 @@ void testComposedValues() {
     changed.m_tail.clear();
     rejects([&] { (void)prepared_ptr->encode(changed); });
     CContext c;
-    c.m_maxGraphBytes = golden.size();
+    c.limits().m_maxGraphBytes = golden.size();
     check(prepared_ptr->encode(record, c) == golden && prepared_ptr->decode(golden, c) == record,
           "composed exact budget");
-    c.m_maxGraphBytes = golden.size() - 1;
+    c.limits().m_maxGraphBytes = golden.size() - 1;
     rejects([&] { (void)prepared_ptr->encode(record, c); });
     rejects([&] { (void)prepared_ptr->decode(golden, c); });
 }
@@ -247,22 +247,22 @@ void testSharedOperation() {
     const CBudgetParent record{3, {4}};
     const std::string golden("\x03\x04", 2);
     CContext c;
-    c.m_maxGraphBytes = 2;
-    c.m_maxDepth = 2;
+    c.limits().m_maxGraphBytes = 2;
+    c.limits().m_maxDepth = 2;
     check(parent.encode(record, c) == golden && remaining_write == 1, "child shares output budget");
     check(parent.decode(golden).m_child.m_number == 4 && remaining_read == 1,
           "child shares exact input extent");
-    c.m_maxGraphBytes = 1;
+    c.limits().m_maxGraphBytes = 1;
     rejects([&] { (void)parent.encode(record, c); });
     check(remaining_write == 0, "no independent child output buffer");
     std::istringstream input(golden + "!");
     rejects([&] { (void)parent.readPrefix(input, c); });
     check(remaining_read == 0 && input.get() == 4, "failure stays inside shared prefix budget");
-    c.m_maxGraphBytes = 2;
-    c.m_maxDepth = 1;
+    c.limits().m_maxGraphBytes = 2;
+    c.limits().m_maxDepth = 1;
     rejects([&] { (void)parent.encode(record, c); });
     rejects([&] { (void)parent.decode(golden, c); });
-    c.m_maxDepth = 0;
+    c.limits().m_maxDepth = 0;
     rejects([&] { (void)child.encode(CBudgetChild{}, c); });
     rejects([&] { (void)child.decode("x", c); });
     CStreamRecordLayout<CItem> raw;
@@ -313,7 +313,7 @@ void testIndependentValues() {
         .value("records", &CIndependentValues::m_records,
                record_sequence<std::vector<CBudgetChild>>(0, child.asValue()));
     CContext c;
-    c.m_maxCollection = 0;
+    c.limits().m_maxCollection = 0;
     check(optional.encode(CIndependentValues{}, c) == std::string(1, '\0') &&
               !optional.decode(std::string(1, '\0'), c).m_value,
           "absent optional and empty collection fit zero cardinality limit");
@@ -352,7 +352,7 @@ void testCollectionBoundaries() {
     bad[4] = '?';
     rejects([&] { (void)layout.decode(bad); });
     CContext c;
-    c.m_maxCollection = 1;
+    c.limits().m_maxCollection = 1;
     rejects([&] { (void)layout.encode(record, c); });
     rejects([&] { (void)layout.decode(golden, c); });
     record.m_counted.clear();
@@ -444,7 +444,7 @@ void testMultipleLocalDependencies() {
     invalid[1] = 9;
     rejects([&] { (void)prepared_ptr->decode(invalid); });
     CContext limited;
-    limited.m_maxBlobBytes = 5;
+    limited.limits().m_maxBlobBytes = 5;
     rejects([&] { (void)prepared_ptr->encode(record, limited); });
     rejects([&] { (void)prepared_ptr->decode(golden, limited); });
     check(prepared_ptr->decode(golden) == record, "failed operation leaked local state");
@@ -501,11 +501,11 @@ void testLocalMetadata() {
     rejects([&] { (void)prepared_ptr->encode({std::string(256, 'x'), {}}); });
     rejects([&] { (void)prepared_ptr->encode({"", std::vector<std::uint16_t>(256)}); });
     CContext limits;
-    limits.m_maxCollection = 1;
+    limits.limits().m_maxCollection = 1;
     rejects([&] { (void)prepared_ptr->decode(golden, limits); });
     rejects([&] { (void)prepared_ptr->encode(record, limits); });
     limits = CContext{};
-    limits.m_maxBlobBytes = 1;
+    limits.limits().m_maxBlobBytes = 1;
     rejects([&] { (void)prepared_ptr->decode(golden, limits); });
     rejects([&] { (void)prepared_ptr->encode(record, limits); });
     struct CPair {
@@ -574,14 +574,14 @@ template <class F> void testSequenceFraming(std::string_view expected) {
     rejects([&] { (void)layout.decode(std::string(expected) + "!"); });
     rejects([&] { (void)layout.encode(CFramedRecord{0, -2}); });
     CContext c;
-    c.m_maxCollection = 1;
+    c.limits().m_maxCollection = 1;
     rejects([&] { (void)layout.encode(record, c); });
     rejects([&] { (void)layout.decode(expected, c); });
-    c.m_maxCollection = 2;
-    c.m_maxGraphBytes = expected.size();
+    c.limits().m_maxCollection = 2;
+    c.limits().m_maxGraphBytes = expected.size();
     check(layout.encode(record, c) == expected && layout.decode(expected, c) == record,
           "framed exact budgets");
-    c.m_maxDepth = 1;
+    c.limits().m_maxDepth = 1;
     rejects([&] { (void)layout.encode(record, c); });
     rejects([&] { (void)layout.decode(expected, c); });
 }
@@ -612,7 +612,7 @@ void testDelimitedText() {
           "framing snapshot");
     check(layout.decode("[-1.25:-2]").m_second == -2, "colon boundary");
     CContext context;
-    context.m_maxCollection = 1;
+    context.limits().m_maxCollection = 1;
     rejects([&] { (void)layout.encode(pair, context); });
     rejects([&] { (void)layout.decode("[-1.25:-2]", context); });
     auto consecutive = bytes + bytes + "!";
@@ -660,7 +660,7 @@ void testSuffix() {
     for (std::size_t n = 0; n < bytes.size(); ++n)
         rejects([&] { (void)layout.decode(std::string_view(bytes).substr(0, n)); });
     auto context = CContext{};
-    context.m_maxGraphBytes = bytes.size() - 1;
+    context.limits().m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { (void)layout.encode({2, 3}, context); });
     rejects([&] { (void)layout.decode(bytes, context); });
 }
@@ -698,14 +698,14 @@ void testFramedRecordValues() {
     rejects([&] { (void)too_small.encode(record); });
     rejects([&] { (void)too_small.decode(golden); });
     CContext context;
-    context.m_maxGraphBytes = golden.size();
+    context.limits().m_maxGraphBytes = golden.size();
     check(layout.encode(record, context) == golden && layout.decode(golden, context) == record,
           "exact encoded budget");
-    context.m_maxGraphBytes = golden.size() - 1;
+    context.limits().m_maxGraphBytes = golden.size() - 1;
     rejects([&] { (void)layout.encode(record, context); });
     rejects([&] { (void)layout.decode(golden, context); });
     context = {};
-    context.m_maxDepth = 1;
+    context.limits().m_maxDepth = 1;
     rejects([&] { (void)layout.encode(record, context); });
     rejects([&] { (void)layout.decode(golden, context); });
 }
@@ -734,11 +734,11 @@ void testExtentSequence() {
     rejects([&] { (void)layout.encode({{1, 2, 3}, 0}); });
     rejects([&] { (void)record_extent_sequence<std::vector<std::uint16_t>>(4, word, 3, 2); });
     CContext limited;
-    limited.m_maxCollection = 1;
+    limited.limits().m_maxCollection = 1;
     rejects([&] { (void)layout.decode(golden, limited); });
     rejects([&] { (void)layout.encode(value, limited); });
     limited = {};
-    limited.m_maxGraphBytes = 3;
+    limited.limits().m_maxGraphBytes = 3;
     rejects([&] { (void)layout.encode(value, limited); });
     rejects([&] { (void)layout.decode(golden, limited); });
     CStreamRecordLayout<CExtentRecord> single_field;
@@ -747,7 +747,7 @@ void testExtentSequence() {
     check(single_field.decode(golden.substr(0, 4)).m_words == value.m_words,
           "exact cardinality without count bytes");
     limited = {};
-    limited.m_maxCollection = 1;
+    limited.limits().m_maxCollection = 1;
     rejects([&] { (void)single_field.decode(golden.substr(0, 4), limited); });
     rejects([&] { (void)single_field.encode(value, limited); });
     CStreamRecordLayout<CExtentRecord> too_few;

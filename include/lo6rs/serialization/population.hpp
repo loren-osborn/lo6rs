@@ -179,7 +179,7 @@ class CUnknownPopulationBuilder {
         // A format may have captured its descriptor metadata separately from
         // object bodies. Retain raw samples and validate the known keys without
         // publishing authoritative definitions or inventing absent defaults.
-        auto metadata_budget = c.m_maxGraphBytes;
+        auto metadata_budget = c.limits().m_maxGraphBytes;
         for (auto& population : populations) {
             auto& definition = *population.m_pDefinitions;
             if (definition.m_bUnresolvedClass) {
@@ -204,15 +204,15 @@ class CUnknownPopulationBuilder {
                 return sample_ptr->m_pOverrideNative != nullptr;
             }))
             return;
-        auto candidates = c.m_unknownPropertyCandidates(definitions, property, f);
-        if (candidates.size() > c.m_maxCollection)
+        auto candidates = c.policy().m_unknownPropertyCandidates(definitions, property, f);
+        if (candidates.size() > c.limits().m_maxCollection)
             throw CError("unknown property candidate limit exceeded");
         for (auto& type : candidates)
-            if (!type || !value_candidate(*type, c.m_maxDepth))
+            if (!type || !value_candidate(*type, c.limits().m_maxDepth))
                 throw std::invalid_argument("invalid unknown property type candidate");
         for (auto& type : candidates) {
             memory::Vector<std::shared_ptr<const CFallbackValue>> staged;
-            if (c.m_bPromoteUnknownProperties)
+            if (c.policy().m_bPromoteUnknownProperties)
                 staged.reserve(samples.size());
             bool matches_bool = true;
             for (auto* sample_ptr : samples) {
@@ -221,12 +221,12 @@ class CUnknownPopulationBuilder {
                     matches_bool = false;
                     break;
                 }
-                if (c.m_bPromoteUnknownProperties)
+                if (c.policy().m_bPromoteUnknownProperties)
                     staged.push_back(std::move(value_ptr));
             }
             if (!matches_bool)
                 continue;
-            if (c.m_bPromoteUnknownProperties) {
+            if (c.policy().m_bPromoteUnknownProperties) {
                 // All samples were staged and proved before publishing any.
                 for (std::size_t j = 0; j < samples.size(); ++j)
                     samples[j]->m_pPromoted = std::move(staged[j]);
@@ -272,11 +272,11 @@ public:
             if (seen.insert(rootPointer(node)).second)
                 m_nodes.push_back(rootPointer(node));
         for (auto& node : owned)
-            collectFields(*rootPointer(node), c, c.m_maxDepth, m_nodes, seen);
+            collectFields(*rootPointer(node), c, c.limits().m_maxDepth, m_nodes, seen);
         if (std::none_of(m_nodes.begin(), m_nodes.end(),
                          [](const auto& node) { return node->genericData(); }))
             return;
-        const bool infer_bool = c.m_unknownPropertyCandidates && f.m_pCompleteGenericValue &&
+        const bool infer_bool = c.policy().m_unknownPropertyCandidates && f.m_pCompleteGenericValue &&
                                 f.m_pCandidateValueEquivalent;
         memory::Vector<memory::String> required_class, required_property;
         for (auto& definition : metadata_schema().definitions()) {
@@ -287,12 +287,12 @@ public:
             if (metadata_applies(definition.m_target, MetadataTarget::PROPERTY))
                 required_property.push_back(definition.m_name.m_programmatic);
         }
-        auto populations = collectPopulations(m_nodes, infer_bool, bool(c.m_pAssetContext),
+        auto populations = collectPopulations(m_nodes, infer_bool, bool(c.knowledge().m_pAssetContext),
                                               required_property, m_unknown_property_sets);
         attachMetadata(populations, f, c, required_class, m_unknown_classes);
         if (infer_bool)
             inferProperties(populations, f, c);
-        if (c.m_pAssetContext && infer_bool) {
+        if (c.knowledge().m_pAssetContext && infer_bool) {
             for (auto& population : populations) {
                 for (std::size_t i = 0; i < population.m_pDefinitions->m_properties.size(); ++i) {
                     auto& property = population.m_pDefinitions->m_properties[i];

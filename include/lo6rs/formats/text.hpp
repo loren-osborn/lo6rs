@@ -104,14 +104,14 @@ struct CText : CLegacyText {
         return s.peek() != ']';
     }
     static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
-        if (name.size() > c.m_maxString)
+        if (name.size() > c.limits().m_maxString)
             throw CError("tree class name limit exceeded");
         stringWrite(s, name);
         if (!name.empty())
             detail::put(s, ' ');
     }
     static std::string treeClassRead(std::istream& s, const CContext& c) {
-        return stringRead(s, c.m_maxString);
+        return stringRead(s, c.limits().m_maxString);
     }
     static void treeFinishWrite(std::ostream& s) {
         detail::put(s, '\n');
@@ -125,7 +125,7 @@ struct CText : CLegacyText {
 namespace detail {
 inline const CTextSyntax& text_syntax(const CContext& c) {
     static const CTextSyntax native;
-    return c.m_pStreamTextSyntax ? *c.m_pStreamTextSyntax : native;
+    return detail::context_execution(c).m_pStreamTextSyntax ? *detail::context_execution(c).m_pStreamTextSyntax : native;
 }
 inline void text_line(std::ostream& s, const CContext& c) {
     put(s, '\n');
@@ -156,7 +156,7 @@ inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CC
     in >> std::ws;
     if (in.peek() == syntax.m_objectClose)
         return std::nullopt;
-    auto name = quoted_read(in, c.m_maxString);
+    auto name = quoted_read(in, c.limits().m_maxString);
     if (name.empty())
         throw CError("empty field name");
     expect(in, syntax.m_assignment);

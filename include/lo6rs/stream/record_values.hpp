@@ -80,7 +80,7 @@ template <std::integral T> constexpr CStreamIntegerShape record_integer_shape() 
                                            : StreamSignedness::UNSIGNED_VALUE};
 }
 inline std::size_t record_blob_limit(std::size_t remaining, const CContext& c) {
-    return std::min({remaining, c.m_maxBlobBytes,
+    return std::min({remaining, c.limits().m_maxBlobBytes,
                      static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max())});
 }
 template <class String>
@@ -148,14 +148,14 @@ CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
     return {
         [inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c) {
             auto child = c.nested();
-            child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, maximum_decoded_bytes);
+            child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
             auto framed = c;
-            framed.m_maxGraphBytes =
-                std::min({c.m_maxGraphBytes, in.remaining(),
-                          frame_ptr->payloadByteBudget(child.m_maxGraphBytes)});
+            framed.limits().m_maxGraphBytes =
+                std::min({c.limits().m_maxGraphBytes, in.remaining(),
+                          frame_ptr->payloadByteBudget(child.limits().m_maxGraphBytes)});
             stream_detail::read_framed_value(
                 *frame_ptr, in.m_stream, framed, [&](std::istream& payload) {
-                    detail::CLimitedInput bound(payload.rdbuf(), child.m_maxGraphBytes);
+                    detail::CLimitedInput bound(payload.rdbuf(), child.limits().m_maxGraphBytes);
                     std::istream decoded(&bound);
                     stream_detail::CRecordInput operation{decoded, bound};
                     inner.read(operation, value, child);
@@ -165,14 +165,14 @@ CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
         },
         [inner, frame_ptr, maximum_decoded_bytes](auto& out, const T& value, const CContext& c) {
             auto child = c.nested();
-            child.m_maxGraphBytes = std::min(c.m_maxGraphBytes, maximum_decoded_bytes);
+            child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
             auto framed = c;
-            framed.m_maxGraphBytes =
-                std::min({c.m_maxGraphBytes, out.remaining(),
-                          frame_ptr->payloadByteBudget(child.m_maxGraphBytes)});
+            framed.limits().m_maxGraphBytes =
+                std::min({c.limits().m_maxGraphBytes, out.remaining(),
+                          frame_ptr->payloadByteBudget(child.limits().m_maxGraphBytes)});
             stream_detail::write_framed_value(
                 *frame_ptr, out.m_stream, framed, [&](std::ostream& payload) {
-                    auto remaining = child.m_maxGraphBytes;
+                    auto remaining = child.limits().m_maxGraphBytes;
                     detail::CLimitedOutput bound(payload.rdbuf(), remaining);
                     std::ostream decoded(&bound);
                     stream_detail::CRecordOutput operation{decoded, remaining};
@@ -246,17 +246,17 @@ CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCode
         throw CError("record string requires an independent codec");
     return {[codec_ptr](auto& in, String& value, const CContext& c) {
                 auto options = c;
-                options.m_maxGraphBytes = in.remaining();
+                options.limits().m_maxGraphBytes = in.remaining();
                 auto data = codec_ptr->read(in.m_stream, options, {});
-                if (data.size() > c.m_maxString)
+                if (data.size() > c.limits().m_maxString)
                     throw CError("record string exceeds limit");
                 value.assign(data.data(), data.size());
             },
             [codec_ptr](auto& out, const String& value, const CContext& c) {
-                if (value.size() > c.m_maxString)
+                if (value.size() > c.limits().m_maxString)
                     throw CError("record string exceeds limit");
                 auto options = c;
-                options.m_maxGraphBytes = out.remaining();
+                options.limits().m_maxGraphBytes = out.remaining();
                 codec_ptr->write(out.m_stream, std::string_view(value), options, {});
             }};
 }
@@ -280,12 +280,12 @@ CStreamRecordValue<std::optional<T>> record_optional(CStreamRecordValue<T> eleme
                     value.reset();
                     return;
                 }
-                if (!c.m_maxCollection)
+                if (!c.limits().m_maxCollection)
                     throw CError("record optional exceeds collection limit");
                 element.read(in, value.emplace(), c);
             },
             [element, presence](auto& out, const std::optional<T>& value, const CContext& c) {
-                if (value && !c.m_maxCollection)
+                if (value && !c.limits().m_maxCollection)
                     throw CError("record optional exceeds collection limit");
                 presence.write(out, value.has_value(), c);
                 if (value)
@@ -334,7 +334,7 @@ template <class Container, class T>
 void read_record_sequence(CRecordInput& in, Container& values, std::size_t count,
                           const CStreamRecordValue<T>& element, const CContext& c) {
     static_assert(std::same_as<typename Container::value_type, T>);
-    if (count > c.m_maxCollection)
+    if (count > c.limits().m_maxCollection)
         throw CError("record collection exceeds limit");
     values.clear();
     // Do not reserve an unverified count. Populate one element at a time.
@@ -345,7 +345,7 @@ template <class Container, class T>
 void write_record_sequence(CRecordOutput& out, const Container& values, std::size_t count,
                            const CStreamRecordValue<T>& element, const CContext& c) {
     static_assert(std::same_as<typename Container::value_type, T>);
-    if (count > c.m_maxCollection || count != values.size())
+    if (count > c.limits().m_maxCollection || count != values.size())
         throw CError("record collection count mismatch or limit exceeded");
     for (const auto& value : values)
         element.write(out, value, c);
@@ -355,7 +355,7 @@ void write_record_sequence(CRecordOutput& out, const Container& values, std::siz
 template <class Container, class T>
 void read_extent_elements(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
                           std::size_t minimum, std::size_t maximum, const CContext& c) {
-    maximum = std::min(maximum, c.m_maxCollection);
+    maximum = std::min(maximum, c.limits().m_maxCollection);
     if (minimum > maximum)
         throw CError("record sequence cardinality exceeds limit");
     values.clear();
@@ -374,7 +374,7 @@ template <class Container, class T>
 void write_extent_elements(CRecordOutput& out, const Container& values,
                            const CStreamRecordValue<T>& element, std::size_t minimum,
                            std::size_t maximum, const CContext& c) {
-    if (values.size() < minimum || values.size() > std::min(maximum, c.m_maxCollection))
+    if (values.size() < minimum || values.size() > std::min(maximum, c.limits().m_maxCollection))
         throw CError("record sequence cardinality exceeds limit");
     for (const auto& value : values) {
         const auto before = out.remaining();
@@ -393,7 +393,7 @@ CStreamRecordValue<std::array<T, N>> record_array(CStreamRecordValue<T> element)
         description = CBinaryTypeLayout{
             "record-fixed-array", {std::to_string(N)}, {*element.binaryDescription()}};
     return {[element](auto& in, std::array<T, N>& values, const CContext& c) {
-                if (N > c.m_maxCollection)
+                if (N > c.limits().m_maxCollection)
                     throw CError("record array exceeds collection limit");
                 for (auto& value : values)
                     element.read(in, value, c);
@@ -425,25 +425,25 @@ record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::s
         throw CError("invalid record sequence cardinality");
     return {
         [extent, element, minimum, maximum](auto& in, Container& values, const CContext& c) {
-            if (extent > std::min(in.remaining(), c.m_maxGraphBytes))
+            if (extent > std::min(in.remaining(), c.limits().m_maxGraphBytes))
                 throw CError("record sequence extent exceeds byte budget");
             detail::CLimitedInput bound(in.m_stream.rdbuf(), extent);
             std::istream input(&bound);
             stream_detail::CRecordInput operation{input, bound};
             auto options = c;
-            options.m_maxGraphBytes = extent;
+            options.limits().m_maxGraphBytes = extent;
             stream_detail::read_extent_elements(operation, values, element, minimum, maximum,
                                                 options);
         },
         [extent, element, minimum, maximum](auto& out, const Container& values, const CContext& c) {
-            if (extent > std::min(out.remaining(), c.m_maxGraphBytes))
+            if (extent > std::min(out.remaining(), c.limits().m_maxGraphBytes))
                 throw CError("record sequence extent exceeds byte budget");
             auto remaining = extent;
             detail::CLimitedOutput bound(out.m_stream.rdbuf(), remaining);
             std::ostream output(&bound);
             stream_detail::CRecordOutput operation{output, remaining};
             auto options = c;
-            options.m_maxGraphBytes = extent;
+            options.limits().m_maxGraphBytes = extent;
             stream_detail::write_extent_elements(operation, values, element, minimum, maximum,
                                                  options);
             if (remaining)
@@ -472,12 +472,12 @@ record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
     }
     return {[codec_ptr, element](auto& in, Container& values, const CContext& c) {
                 const auto count = codec_ptr->beginRead(in.m_stream, c);
-                if (count && *count > c.m_maxCollection)
+                if (count && *count > c.limits().m_maxCollection)
                     throw CError("record collection exceeds limit");
                 values.clear();
                 for (std::size_t i = 0; count ? i < *count : codec_ptr->hasItem(in.m_stream, c);
                      ++i) {
-                    if (i >= c.m_maxCollection)
+                    if (i >= c.limits().m_maxCollection)
                         throw CError("record collection exceeds limit");
                     codec_ptr->itemBeginRead(in.m_stream, c, i);
                     stream_detail::read_record_element(in, values, element, c);
@@ -486,7 +486,7 @@ record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
                 codec_ptr->endRead(in.m_stream, c);
             },
             [codec_ptr, element](auto& out, const Container& values, const CContext& c) {
-                if (values.size() > c.m_maxCollection)
+                if (values.size() > c.limits().m_maxCollection)
                     throw CError("record collection exceeds limit");
                 codec_ptr->beginWrite(out.m_stream, values.size(), c);
                 std::size_t index = 0;

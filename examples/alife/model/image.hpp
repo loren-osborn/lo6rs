@@ -107,9 +107,9 @@ template <class F> struct CCodec<alife::CImage, F> {
     static void write(std::ostream& s, const CImage& image, const CContext& c) {
         image.validate();
         auto size = image.packedSize();
-        if (size > c.m_maxBlobBytes || image.m_palette.m_bytes.size() > c.m_maxBlobBytes - size)
+        if (size > c.limits().m_maxBlobBytes || image.m_palette.m_bytes.size() > c.limits().m_maxBlobBytes - size)
             throw CError("image byte limit exceeded");
-        if (c.m_maxCollection < 5)
+        if (c.limits().m_maxCollection < 5)
             throw CError("image field limit exceeded");
         auto child = c.sequenceElement();
         detail::sequence_begin<F>(s, 5, c);
@@ -127,7 +127,7 @@ template <class F> struct CCodec<alife::CImage, F> {
         detail::sequence_end<F>(s, c);
     }
     static CImage read(std::istream& s, const CContext& c) {
-        if (c.m_maxCollection < 5)
+        if (c.limits().m_maxCollection < 5)
             throw CError("image field limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, 5, c);
@@ -145,16 +145,16 @@ template <class F> struct CCodec<alife::CImage, F> {
         image.m_format =
             alife::pixel_format_from_name(item.template operator()<std::string>(child));
         auto size = image.packedSize();
-        if (size > c.m_maxBlobBytes)
+        if (size > c.limits().m_maxBlobBytes)
             throw CError("image byte limit exceeded");
         auto pixels = child;
-        pixels.m_maxBlobBytes = size;
+        pixels.limits().m_maxBlobBytes = size;
         image.m_pixels = item.template operator()<CByteBuffer>(pixels);
         if (image.m_pixels.m_bytes.size() != size)
             throw CError("image pixel size mismatch");
         auto palette = child;
-        palette.m_maxBlobBytes = image.m_format == alife::PixelFormat::INDEXED8
-                                     ? std::min<std::size_t>(1024, c.m_maxBlobBytes - size)
+        palette.limits().m_maxBlobBytes = image.m_format == alife::PixelFormat::INDEXED8
+                                     ? std::min<std::size_t>(1024, c.limits().m_maxBlobBytes - size)
                                      : 0;
         image.m_palette = item.template operator()<CByteBuffer>(palette);
         sequence.finish();

@@ -21,8 +21,8 @@ class CWireReconciliationCaptureCodec {
     CWireMessageCodec m_initial;
     static CContext frameLimits(const CReconciliationLimits& limits) {
         CContext result;
-        result.m_maxGraphBytes = limits.m_maxBytes;
-        result.m_maxString = limits.m_maxField;
+        result.limits().m_maxGraphBytes = limits.m_maxBytes;
+        result.limits().m_maxString = limits.m_maxField;
         return result;
     }
     void countLimit(std::size_t count) const {

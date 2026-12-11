@@ -127,7 +127,7 @@ int main(int argc, char** argv_ptr) {
             if (demo::models().resident(soldier) || demo::textures().resident(texture) ||
                 demo::models().count(soldier) != 2)
                 return 1;
-            serialization::CContext context;
+            serialization::CSerializationOptions context;
             context.bind("hero", hero);
             context.bind("guard", guard);
             auto legacy = context;
@@ -187,7 +187,7 @@ int main(int argc, char** argv_ptr) {
                 std::stringstream data;
                 serialization::write_object(data, hero, *format_ptr, context);
                 demo::CHero copy;
-                serialization::CContext reader;
+                serialization::CSerializationOptions reader;
                 reader.bind("guard", guard);
                 serialization::read_object(data, copy, *format_ptr, reader);
                 if (copy.m_health != hero.m_health ||

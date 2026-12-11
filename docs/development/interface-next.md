@@ -8,58 +8,30 @@ set of forwarding APIs for these proposed changes.
 
 ## 1. Separate application options from active serialization execution
 
-`include/lo6rs/formats/context.hpp` currently contains 550 lines and 51 public
-data declarations in `CContext`. Size alone is not the problem. The same object
-has several owners and lifetimes:
+**Initial separation implemented after `e443e3cc`.** The former `CContext`
+contained 51 public data declarations. `CSerializationOptions` now groups
+caller inputs as limits, policy, knowledge, borrowed bindings, optional host
+state and identity encoding. `CContext` owns a private copy and separate
+execution services. See [the options guide](../serialization-options.md) and
+[the migration note](../pre-alpha-migration.md#context-and-options).
 
-| Responsibility | Actual fields or operations | Proposed disposition |
-|---|---|---|
-| Caller limits | `m_maxString`, `m_maxCollection`, `m_maxDepth`, `m_maxGraphBytes`, `m_maxBlobBytes` | One limits value; default values unchanged. |
-| Semantic policy and knowledge | `m_profiles`, `m_pAssetContext`, unknown field/class/fallback policies, allow/promote/mismatch callbacks | Application options; explicit asset or standalone policy, not two silently competing sources. |
-| Caller-supplied reference services | `bind`, `m_objectIds`, `m_objects`, `m_constObjects`, discovery/resolution hooks | Explicit external identity bindings/services, separate from document-owned traversal. |
-| Physical plan selection | `m_pTextClassBodies`, `m_pBinaryInlineBodies`, `m_objectIdentity` | Prepared plan or explicit operation options, with current eligibility validation. |
-| Trusted custom-format data | `m_formatState`, `m_prepareAssetRead` | Explicit extension environment; keep the intentional copy/shared-handle contract. |
-| Current execution | `m_field`, `m_writeObjectEdge`, `m_readObjectEdge`, `m_readObjectValue`, observers, stream/Binary sessions, active asset/supplementary/record-tree state | Library-owned operation scope; expose read-only task-specific access to custom codecs, not public setters for internal state. |
+Ordinary entry points accept options through intentional one-way construction
+of a fresh context; native codecs continue to receive a `const CContext&`.
+There is no conversion back to options, and no obsolete public field aliases.
+An independent inherited document constructs fresh state from selected inputs
+instead of copying and resetting every execution field. An isolated document
+accepts only reusable options, with parent limits clamped and independent asset
+knowledge. Inherited asset reads share the active transaction explicitly.
 
-The most compelling evidence is `nestedDocumentInheritingKnowledge()`: it must
-copy the context and then explicitly clear the identity maps, callbacks,
-physical services, field state and multiple active scopes. Forgetting a newly
-introduced field can leak an outer document's identity or session into an
-independently encoded child. `nestedDocumentIsolated()` also has to reject an
-already-active context masquerading as caller options.
-
-**Recommended boundary:** a small `CSerializationOptions` value for document
-entry points, composed of limits, authority/knowledge and external services;
-`CContext` remains the operation-scoped view passed to native codecs and trusted
-extension callbacks. Internally own active state in appropriately scoped session
-objects. Do not expose options as mutable internal transaction state or copy all
-active state into a shared global object. A nested value inherits applicable
-services and decrements its own remaining depth; an independent document
-explicitly inherits knowledge (including the outer asset read transaction when
-selected) or supplies its own knowledge, never the outer physical session.
-
-Illustrative **proposed** caller usage (not a current API):
-
-```cpp
-CSerializationOptions options;
-options.limits().m_maxDepth = 64;
-options.setAssetContext(asset_ptr);
-plan.readObject(input, byte_count, destination, options);
-```
-
-Choose the final names and value/borrowed ownership in the implementation;
-do not add a builder class simply to hide all setters. Ordinary defaults should
-still require no options. Breaking aggregate initialization is acceptable now
-if it makes the boundary real. Migrate all callers and require old direct field
-access to fail at compile time. Do not maintain both old and new entry points.
-
-Qualification: use `tests/context_contract.cpp` (field location, nested copies,
-independent document policies, limits, outer asset rollback), `tests/asset_context.cpp`,
-`tests/supplementary_metadata.cpp`, `tests/owned_record_values.cpp`,
-`tests/binary_inline_bodies.cpp` and `tests/resource_identity.cpp`. Add explicit
-root and nested negative tests for scope expiration and cross-document leakage.
-Make this a staged refactor; the execution object crosses the codec ABI and
-trusted extension callbacks, so a bulk member rename alone is not the solution.
+Remaining work in this area: the external identity carrier is also used by
+document traversal in the operation-local copy; its internal mutation API and
+borrowed session lifetime deserve further review. The existing internal
+`detail::context_execution` bridge is not an application extension API. The
+entry point signatures remain context-based to avoid duplicate overloads and
+support actual nested calls. Root callers should use options; internal code
+must not copy active services into independent documents. No general guarantee
+of safe retained callback references is added. Do not expand this into feature
+work before the owner resumes the feature roadmap.
 
 ## 2. Make prepared-plan responsibilities explicit
 
@@ -82,7 +54,7 @@ all supported topology operations (`tests/serialization_dispatch.cpp`,
 | Existing source | Finding | Recommended disposition |
 |---|---|---|
 | `formats/legacy_text.hpp`, `formats/text.hpp`, `formats/factory.hpp`, `formats/value_codecs.hpp`, `serialization/generic_values.hpp` | The old counted Text tag is explicitly selectable, not in the default tuple. Current `CText` inherits `CLegacyText`; descriptor construction compares the exact inherited hooks and the generic scanner recognizes its type. Removing the tag without extracting shared text machinery would break current Text and custom grammar qualification. | Extract reusable lexical/field and collection framing services; express the counted format as an example/test policy and retain useful old counted, unknown-field and nonseekable fixtures. Replace exact old-type tests with capability/grammar checks. No built-in historical default or parse guessing. |
-| `formats/context.hpp`, `resources/index_codec.hpp`, `binary/{session,document_transport,recovery}.hpp` | `m_bLegacyResourceNameDomain` is a pre-canonical-name special case, also represented in Binary flags/evidence. `tests/resource_identity.cpp` exercises the explicit migration. | Determine whether the existing paired resource-name hooks and contextual mappings can express the old name domain; retain an independent fixture if useful, and remove the historical boolean/flag when equivalent generic qualification exists. Do not silently reinterpret references. |
+| `formats/options.hpp`, `resources/index_codec.hpp`, `binary/{session,document_transport,recovery}.hpp` | `m_bLegacyResourceNameDomain` is a pre-canonical-name special case, also represented in Binary flags/evidence. `tests/resource_identity.cpp` exercises the explicit migration. | Determine whether the existing paired resource-name hooks and contextual mappings can express the old name domain; retain an independent fixture if useful, and remove the historical boolean/flag when equivalent generic qualification exists. Do not silently reinterpret references. |
 | `binary/policies.hpp` | `BinaryReferenceEncoding::LEGACY_STRING` describes a real selectable physical encoding. | If the string encoding is useful independently, rename it descriptively (e.g. `STRING_ID`), retaining the behavior and chosen persisted enum/flag semantics. Do not remove reusable encoding just because its name says legacy. |
 | `scripting/native_boundary.hpp` | Explicit conversions between the engine protocol and neutral native invocation values; adapters still depend on those conversions. | Audit actual engine/client usage; migrate to one clear boundary where feasible rather than remove working conversions by name. |
 | `reflection/compatibility.hpp`, `CAssetContext` and contextual property views | These implement general application-selected semantic descriptions, not obsolete compatibility wrappers. | Keep them; clarify construction/ownership and authorization interfaces. |

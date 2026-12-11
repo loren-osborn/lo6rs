@@ -43,15 +43,15 @@ void stored_class_dictionary() {
     invalid[1].m_properties[0].m_type.m_tag.clear();
     LO6RS_TEST_THROWS(codec_ptr->encode(invalid));
     CContext limits;
-    limits.m_maxDepth = 1;
+    limits.limits().m_maxDepth = 1;
     LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
     LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
     limits = {};
-    limits.m_maxCollection = 1;
+    limits.limits().m_maxCollection = 1;
     LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
     LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
     limits = {};
-    limits.m_maxString = 1;
+    limits.limits().m_maxString = 1;
     LO6RS_TEST_THROWS(codec_ptr->encode(sample, limits));
     LO6RS_TEST_THROWS(codec_ptr->decode(bytes, limits));
     LO6RS_TEST_THROWS(CStoredClassDictionaryCodec(decimal_index(), dictionary_string()));
@@ -62,7 +62,7 @@ void stored_class_dictionary() {
         {"B", 0, {{"z", {"int", {}, {}}}}}};
     const auto inherited_bytes = simple.encode(inherited);
     limits = {};
-    limits.m_maxCollection = 2;
+    limits.limits().m_maxCollection = 2;
     LO6RS_TEST_THROWS(simple.encode(inherited, limits));
     LO6RS_TEST_THROWS(simple.decode(inherited_bytes, limits));
     // Validation must finish before publishing to the caller's stream.
@@ -79,7 +79,7 @@ void stored_class_dictionary() {
     failed_input.setstate(std::ios::badbit);
     LO6RS_TEST_THROWS(simple.read(failed_input, inherited_bytes.size()));
     limits = {};
-    limits.m_maxGraphBytes = inherited_bytes.size() - 1;
+    limits.limits().m_maxGraphBytes = inherited_bytes.size() - 1;
     std::istringstream excessive(inherited_bytes + "!");
     LO6RS_TEST_THROWS(simple.read(excessive, inherited_bytes.size(), limits));
     LO6RS_TEST_CHECK(excessive.peek() == inherited_bytes.front());
@@ -566,7 +566,7 @@ void negotiated_graph_channel() {
             graph = replay.read(recorded);
             check_graph(graph, a, b);
             CContext limits;
-            limits.m_maxGraphBytes = frame.size() - 1;
+            limits.limits().m_maxGraphBytes = frame.size() - 1;
             std::ostringstream limited_out;
             LO6RS_TEST_THROWS(writer.write(limited_out, a, limits));
             LO6RS_TEST_CHECK(limited_out.str().empty());

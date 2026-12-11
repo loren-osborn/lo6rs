@@ -19,14 +19,14 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
     static_assert(CUSTOM_WRITE == CUSTOM_READ, "resource name mapping requires paired hooks");
     static bool useHumanName(const CContext& c) {
         if constexpr (requires { A().findCanonicalId(std::string_view{}); })
-            return !c.m_bLegacyResourceNameDomain || F::HUMAN_READABLE;
+            return !c.policy().m_bLegacyResourceNameDomain || F::HUMAN_READABLE;
         else
             return !CUSTOM_WRITE && F::HUMAN_READABLE; // class descriptors keep dual names
     }
     using Catalog = typename Ref::CatalogType;
     static void write(std::ostream& s, const Ref& r, const CContext& c) {
         auto catalog_ptr = c.catalog<Catalog>();
-        if (c.m_pAssetContext && r && &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
+        if (c.knowledge().m_pAssetContext && r && &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
             throw CError("resource belongs to a different asset catalog");
         std::string n;
         if (r) {
@@ -35,14 +35,14 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         } else if constexpr (!N)
             throw CError("empty nonnullable resource reference");
         if constexpr (CUSTOM_WRITE) {
-            if (n.size() > c.m_maxString)
+            if (n.size() > c.limits().m_maxString)
                 throw CError("resource name limit exceeded");
             F::resourceNameWrite(s, catalog_ptr ? *catalog_ptr : r.catalog(), n, c);
             if (!s)
                 throw CError("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
-            if (c.m_pBinaryDocument)
-                c.m_pBinaryDocument->writeResourceName(
+            if (detail::context_execution(c).m_pBinaryDocument)
+                detail::context_execution(c).m_pBinaryDocument->writeResourceName(
                     s, (catalog_ptr ? *catalog_ptr : r.catalog()).name().m_programmatic, n, c);
             else
                 CCodec<std::string, F>::write(s, n, c);
@@ -54,11 +54,11 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         std::string n;
         if constexpr (CUSTOM_READ) {
             n = F::resourceNameRead(s, catalog_ptr ? *catalog_ptr : A(), c);
-            if (!s || n.size() > c.m_maxString)
+            if (!s || n.size() > c.limits().m_maxString)
                 throw CError("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {
-            n = c.m_pBinaryDocument
-                    ? c.m_pBinaryDocument->readResourceName(
+            n = detail::context_execution(c).m_pBinaryDocument
+                    ? detail::context_execution(c).m_pBinaryDocument->readResourceName(
                           s, (catalog_ptr ? *catalog_ptr : A()).name().m_programmatic, c)
                     : CCodec<std::string, F>::read(s, c);
         } else

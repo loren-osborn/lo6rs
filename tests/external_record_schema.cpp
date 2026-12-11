@@ -58,8 +58,8 @@ void exercise(bool asset) {
     const auto& cls = CAsset::staticClassInfo();
     CContext first, second;
     if (asset) {
-        first.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-        second.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        first.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        second.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     }
     first.select(CBase::staticClassInfo(), "shared");
     first.select(cls, "first");
@@ -142,13 +142,13 @@ void exercise(bool asset) {
     no_algorithm.m_pDigest.reset();
     rejects([&] { prepare_external_record_schema(first_key, cls, provider, no_algorithm, first); });
     CContext limited = first;
-    limited.m_maxBlobBytes = first_description.size() - 1;
+    limited.limits().m_maxBlobBytes = first_description.size() - 1;
     rejects([&] { prepare_external_record_schema(first_key, cls, provider, evidence, limited); });
     limited = first;
-    limited.m_maxGraphBytes = first_description.size() - 1;
+    limited.limits().m_maxGraphBytes = first_description.size() - 1;
     rejects([&] { prepare_external_record_schema(first_key, cls, provider, evidence, limited); });
     limited = first;
-    limited.m_maxString = 1;
+    limited.limits().m_maxString = 1;
     const auto before_limit = calls;
     rejects([&] { prepare_external_record_schema(first_key, cls, provider, evidence, limited); });
     check(calls == before_limit);
@@ -183,7 +183,7 @@ void exercise(bool asset) {
     });
     if (asset) {
         const auto* original_ptr = first.selectedProfile(cls);
-        first.m_prepareAssetRead = [&](const CContext& options) {
+        first.policy().m_prepareAssetRead = [&](const CContext& options) {
             options.selectCompatibility(cls, "second");
         };
         std::istringstream staged(std::string("\x0c\x07", 2));

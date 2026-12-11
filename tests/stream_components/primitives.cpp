@@ -59,7 +59,7 @@ void primitive_validation() {
     LO6RS_TEST_CHECK(indices.str() == "12;34;");
     LO6RS_TEST_CHECK(decimal_index()->read(indices) == 12 && decimal_index()->read(indices) == 34);
     auto limits = c;
-    limits.m_maxString = 1;
+    limits.limits().m_maxString = 1;
     std::ostringstream too_long;
     LO6RS_TEST_THROWS(session.writeString(too_long, "ab", limits));
     std::istringstream too_long_input("\"000000026162\"");

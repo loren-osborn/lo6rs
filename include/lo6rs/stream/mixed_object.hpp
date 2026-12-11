@@ -129,7 +129,7 @@ inline std::string stage_mixed_object(const CStreamBitObjectConfiguration& confi
                                       const std::function<void(CStreamBitWriter&)>& write) {
     std::ostringstream payload;
     const auto max_bits =
-        std::min(c.m_maxGraphBytes, std::numeric_limits<std::size_t>::max() / 8) * 8;
+        std::min(c.limits().m_maxGraphBytes, std::numeric_limits<std::size_t>::max() / 8) * 8;
     CStreamBitWriter writer(payload, max_bits, config.m_order);
     write(writer);
     const auto bits = writer.position();

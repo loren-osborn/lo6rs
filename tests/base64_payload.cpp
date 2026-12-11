@@ -77,7 +77,7 @@ void vectors() {
           "binary prefix must remain binary-only");
     const auto nested_ptr = base64_field(base64_field(quoted_field()));
     CContext nested_limit;
-    nested_limit.m_maxGraphBytes = 8;
+    nested_limit.limits().m_maxGraphBytes = 8;
     check(nested_ptr->payloadByteBudget(3) == 8, "nested transformation budget mismatch");
     const auto nested = encode(*nested_ptr, "foo", nested_limit);
     check(nested == "\"Wm05dg==\"", "nested Base64 encoding mismatch");
@@ -119,12 +119,12 @@ void errors() {
     });
     check(out.str() == "prefix", "failed writer published a partial frame");
     CContext limit;
-    limit.m_maxGraphBytes = 4;
+    limit.limits().m_maxGraphBytes = 4;
     check(encode(frame, "abc", limit) == "\"YWJj\"", "exact encoded budget rejected");
     rejects([&] { encode(frame, "abcd", limit); });
     std::istringstream excessive("\"YWJjZA==\"");
     rejects([&] { decode(frame, excessive, limit); });
-    limit.m_maxGraphBytes = 0;
+    limit.limits().m_maxGraphBytes = 0;
     check(encode(frame, "", limit) == "\"\"", "zero budget should permit empty payload");
     std::istringstream empty("\"\"");
     check(decode(frame, empty, limit).empty(), "empty read failed");
@@ -149,8 +149,8 @@ void composed_values() {
     check(text.str() == "\"AP+A\"" && string_ptr->read(text, {}, {}) == bytes,
           "composed string encoding mismatch");
     CContext limit;
-    limit.m_maxString = 1;
-    limit.m_maxGraphBytes = 4;
+    limit.limits().m_maxString = 1;
+    limit.limits().m_maxGraphBytes = 4;
     std::stringstream limited;
     string_ptr->write(limited, "f", limit, {});
     check(limited.str() == "\"Zg==\"" && string_ptr->read(limited, limit, {}) == "f",

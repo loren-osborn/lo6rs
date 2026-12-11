@@ -59,12 +59,12 @@ public:
     }
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
                const CContext& c) const override {
-        if (records.empty() || records.size() > c.m_maxCollection)
+        if (records.empty() || records.size() > c.limits().m_maxCollection)
             throw CError("invalid graph record count");
         m_pCount->write(out, records.size());
         for (const auto& record : records) {
-            if (c.m_pBinaryDocument)
-                c.m_pBinaryDocument->writeClass(out, record.m_reference.m_name, c);
+            if (detail::context_execution(c).m_pBinaryDocument)
+                detail::context_execution(c).m_pBinaryDocument->writeClass(out, record.m_reference.m_name, c);
             else
                 detail::graph_string(out, record.m_reference.m_name, f, c);
             detail::graph_identity_write(out, record.m_reference.m_identity, f, c);
@@ -76,13 +76,13 @@ public:
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
                                             const CContext& c) const override {
         const auto n = m_pCount->read(in);
-        if (!n || n > c.m_maxCollection)
+        if (!n || n > c.limits().m_maxCollection)
             throw CError("invalid graph record count");
         memory::Vector<CInlineGraphRecord> records;
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         for (std::size_t i = 0; i < n; ++i) {
             CInlineGraphRecord record;
-            record.m_reference.m_name = c.m_pBinaryDocument ? c.m_pBinaryDocument->readClass(in, c)
+            record.m_reference.m_name = detail::context_execution(c).m_pBinaryDocument ? detail::context_execution(c).m_pBinaryDocument->readClass(in, c)
                                                             : detail::graph_string(in, f, c);
             record.m_reference.m_identity = detail::graph_identity_read(in, f, c);
             for (auto size :
@@ -92,7 +92,7 @@ public:
                 remaining -= size;
             }
             auto limit = c;
-            limit.m_maxGraphBytes = remaining;
+            limit.limits().m_maxGraphBytes = remaining;
             read_framed_value(*m_pBody, in, limit, [&](std::istream& payload) {
                 for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                     if (!remaining)

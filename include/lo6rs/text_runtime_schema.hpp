@@ -152,7 +152,7 @@ class CTextRuntimeSchemaEnvelope {
             return bytes;
         }
         const auto size = decimal_index()->read(in);
-        return detail::sized_string_read(in, size, c.m_maxGraphBytes, std::string{});
+        return detail::sized_string_read(in, size, c.limits().m_maxGraphBytes, std::string{});
     }
     schema::CSchemaDocument schemaPart(std::istream& in, const CContext& c) const {
         auto bytes = readPart(in, c);
@@ -171,14 +171,14 @@ class CTextRuntimeSchemaEnvelope {
         if (!out)
             throw CError("invalid Text runtime schema output");
         auto child = options.nestedDocumentInheritingKnowledge();
-        if (options.m_pAssetContext &&
-            !std::ranges::equal(options.contextualClasses(), options.m_pAssetContext->classes()))
+        if (options.knowledge().m_pAssetContext &&
+            !std::ranges::equal(options.contextualClasses(), options.knowledge().m_pAssetContext->classes()))
             throw CError("Text runtime schema requires published source definitions");
         detail::CTextClassLayouts layouts(child, layoutEvidence());
         const auto encode_declaration = [&] {
             const auto declarations =
-                options.m_pAssetContext
-                    ? schema::detail::capture_runtime_schema_if(*options.m_pAssetContext, codecs,
+                options.knowledge().m_pAssetContext
+                    ? schema::detail::capture_runtime_schema_if(*options.knowledge().m_pAssetContext, codecs,
                                                                 [&](const CClassInfo& cls) {
                                                                     return !selectedSchema() ||
                                                                            layouts.captured(cls);
@@ -194,14 +194,14 @@ class CTextRuntimeSchemaEnvelope {
         auto declaration =
             !selectedSchema() && emitDeclarations() ? encode_declaration() : std::string{};
         if (emitLayouts())
-            child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+            detail::context_execution(child).m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 if (supplementaryLayouts())
                     layouts.captureSupplementary(object, c);
                 else
                     layouts.capture(object, c);
             };
         else if (selectedSchema() && emitDeclarations())
-            child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+            detail::context_execution(child).m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                 layouts.captureIdentity(object, c);
             };
         auto body = stream_detail::stage_payload(
@@ -233,7 +233,7 @@ class CTextRuntimeSchemaEnvelope {
                                                          Mode mode) const {
         if (!in)
             throw CError("invalid Text runtime schema input");
-        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
+        detail::CLimitedInput limited(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&limited);
         header(bounded, mode);
         if (taggedSections() && !optionalTag(bounded, "schema\n"))
@@ -251,7 +251,7 @@ class CTextRuntimeSchemaEnvelope {
                                                                      const CContext& c) const {
         if (!classLayouts() || !in)
             throw CError("Text class layout section not selected or invalid input");
-        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
+        detail::CLimitedInput limited(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&limited);
         if (taggedSections() && !optionalTag(bounded, "layouts\n"))
             return std::nullopt;
@@ -262,7 +262,7 @@ class CTextRuntimeSchemaEnvelope {
         if (!in)
             throw CError("invalid Text runtime schema input");
         // One aggregate limit for the whole prelude, including the payload tag.
-        detail::CLimitedInput limited(in.rdbuf(), c.m_maxGraphBytes);
+        detail::CLimitedInput limited(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&limited);
         CTextSchemaMetadata result;
         result.m_runtimeDeclarations = inspectSchema(bounded, c, mode);
@@ -286,8 +286,8 @@ class CTextRuntimeSchemaEnvelope {
         const std::string_view name = detail::graph_class_name(cls, c).m_human;
         if (cls.recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName) || name.empty() ||
-            name.size() > c.m_maxString || detail::graph_class(name, format<CText>(), c) != &cls ||
-            (c.m_allowGraphClass && !c.m_allowGraphClass(cls)))
+            name.size() > c.limits().m_maxString || detail::graph_class(name, format<CText>(), c) != &cls ||
+            (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls)))
             throw CError("unregistered or rejected direct Text object class");
         return name;
     }
@@ -311,7 +311,7 @@ class CTextRuntimeSchemaEnvelope {
             std::istringstream payload(bytes);
             auto child = active.nestedDocumentInheritingKnowledge();
             if (pending)
-                child.m_loadGraphClass = [&, load = child.m_loadGraphClass](std::string_view name,
+                child.policy().m_loadGraphClass = [&, load = child.policy().m_loadGraphClass](std::string_view name,
                                                                             const CFormat& f) {
                     if (load)
                         load(name, f);
@@ -324,34 +324,34 @@ class CTextRuntimeSchemaEnvelope {
             if (classLayouts() && supplementaryLayouts()) {
                 // Preserve the host's unknown-class authorization contract. Our
                 // added known-class checker is not a host allowlist.
-                auto allow = child.m_allowGraphClass;
-                auto allow_unknown = child.m_allowUnknownGraphClass;
-                child.m_allowUnknownGraphClass = [allow, allow_unknown](std::string_view name,
+                auto allow = child.policy().m_allowGraphClass;
+                auto allow_unknown = child.policy().m_allowUnknownGraphClass;
+                child.policy().m_allowUnknownGraphClass = [allow, allow_unknown](std::string_view name,
                                                                         const CClassInfo& base) {
                     return (!allow || allow_unknown) &&
                            (!allow_unknown || allow_unknown(name, base));
                 };
-                child.m_allowGraphClass = [&, allow](const CClassInfo& cls) {
+                child.policy().m_allowGraphClass = [&, allow](const CClassInfo& cls) {
                     if (allow && !allow(cls))
                         return false;
                     inventory.verifySupplementary(cls, child);
                     return true;
                 };
-                child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+                detail::context_execution(child).m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                     inventory.verifySupplementary(object, c);
                 };
             } else if (classLayouts()) {
                 inventory.verifyAll(child);
-                child.m_allowGraphClass = [&,
-                                           allow = child.m_allowGraphClass](const CClassInfo& cls) {
+                child.policy().m_allowGraphClass = [&,
+                                           allow = child.policy().m_allowGraphClass](const CClassInfo& cls) {
                     inventory.verify(cls, child);
                     return !allow || allow(cls);
                 };
-                child.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo&) {
+                child.policy().m_allowUnknownGraphClass = [](std::string_view, const CClassInfo&) {
                     return false;
                 };
                 // Graph embedded objects do not pass through node authorization.
-                child.m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
+                detail::context_execution(child).m_observeObjectLayout = [&](const CObject& object, const CContext& c) {
                     inventory.verify(object.classInfo(), c);
                 };
             }

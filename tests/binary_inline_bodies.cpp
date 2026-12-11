@@ -167,12 +167,12 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     rejects([&] { (void)read(bytes + "!", bytes.size() + 1, options); });
     unchanged();
     auto limited = options;
-    limited.m_maxBlobBytes = body.size() - 1;
+    limited.limits().m_maxBlobBytes = body.size() - 1;
     rejects([&] { (void)plan_ptr->encodeObject(source, limited); });
     rejects([&] { (void)read(bytes, bytes.size(), limited); });
     unchanged();
     limited = options;
-    limited.m_maxDepth = 1;
+    limited.limits().m_maxDepth = 1;
     rejects([&] { (void)plan_ptr->encodeObject(source, limited); });
     rejects([&] { (void)read(bytes, bytes.size(), limited); });
     unchanged();
@@ -205,7 +205,7 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     rejects([&] { (void)plan_ptr->encodeObject(source, options); });
     source.m_point = Point{-3, 4};
     auto recovery = options;
-    recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     rejects([&] { (void)plan_ptr->encodeObject(source, recovery); });
     CSerializationRegistry ordinary;
     rejects([&] { (void)ordinary.lookup(Mode::TEXT)->encodeObject(source, options); });
@@ -286,7 +286,7 @@ void dictionary() {
         unchanged();
     }
     auto limited = options;
-    limited.m_maxBlobBytes = 1;
+    limited.limits().m_maxBlobBytes = 1;
     rejects([&] { read(bytes, limited); });
     unchanged();
     rejects([&] { (void)plan_ptr->encodeObject(source, limited); });
@@ -294,7 +294,7 @@ void dictionary() {
     rejects([&] { (void)plan_ptr->encodeObject(source, options); });
     source.m_point = Point{1, -2};
     auto recovery = options;
-    recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     rejects([&] { (void)plan_ptr->encodeObject(source, recovery); });
     CSerializationRegistry packed;
     packed.replaceMode(Mode::BINARY, CDocumentConfiguration::packed());
@@ -417,14 +417,14 @@ void traversal(unsigned int mode, bool packed_bool) {
     check(dynamic_cast<const Point&>(*restored.at(1)) == independent, "forest root mismatch");
     // Caller-injected observers cannot impersonate the operation's traversal.
     auto external = options;
-    external.m_observeStructuralEmbedded = [](const CObject&, const CContext&) {};
+    lo6rs::serialization::detail::context_execution(external).m_observeStructuralEmbedded = [](const CObject&, const CContext&) {};
     rejects([&] { (void)registry.binaryInlineContext(mode, external); });
     rejects([&] { (void)plan_ptr->encodeObject(source, external); });
     std::istringstream external_tree(tree);
     rejects([&] { (void)plan_ptr->readTree(external_tree, external); });
     check(external_tree.tellg() == 0, "external traversal consumed input");
     auto denied = options;
-    denied.m_allowGraphClass = [](const CClassInfo& cls) {
+    denied.policy().m_allowGraphClass = [](const CClassInfo& cls) {
         return &cls != &CLine<std::int32_t>::staticClassInfo();
     };
     std::ostringstream untouched;
@@ -433,7 +433,7 @@ void traversal(unsigned int mode, bool packed_bool) {
     std::istringstream denied_tree(tree);
     rejects([&] { (void)plan_ptr->readTree(denied_tree, denied); });
     auto limited = options;
-    limited.m_maxCollection = 6; // Seven definitions including nested endpoints.
+    limited.limits().m_maxCollection = 6; // Seven definitions including nested endpoints.
     rejects([&] { plan_ptr->writeTree(untouched, source, limited); });
     std::istringstream limited_tree(tree);
     rejects([&] { (void)plan_ptr->readTree(limited_tree, limited); });

@@ -72,13 +72,13 @@ void negotiation() {
     invalid[1].m_properties[0].m_name = "x";
     rejects([&] { (void)CWireClassDictionaryReceiver(contract, invalid); });
     CContext limits;
-    limits.m_maxCollection = 1;
+    limits.limits().m_maxCollection = 1;
     rejects([&] {
         (void)CWireClassDictionaryAuthority(
             CWireClassDictionaryContract("classes", codec_ptr, crc32_digest(), limits), entries);
     });
-    limits.m_maxCollection = 10;
-    limits.m_maxString = 7;
+    limits.limits().m_maxCollection = 10;
+    limits.limits().m_maxString = 7;
     invalid = entries;
     invalid[0].m_properties[0].m_name = "toolongname";
     // Use an algorithm with a short identifier for the metadata limit test.

@@ -17,7 +17,7 @@ struct CTextKnownClassName {
     void read(std::istream& in, const CClassInfo& expected, const CContext& c) const {
         if (c.hasRepresentationServices())
             throw CError("class name envelope requires native Text grammar");
-        const auto name = detail::optional_text_name(in, c.m_maxString);
+        const auto name = detail::optional_text_name(in, c.limits().m_maxString);
         if (name && std::string_view(*name) != expected.name().m_programmatic &&
             (m_alias.empty() || *name != m_alias))
             throw CError("embedded Text class name mismatch");
@@ -30,7 +30,7 @@ struct CTextKnownClassName {
                                     m_alias.empty()
                                         ? std::string_view(expected.name().m_programmatic)
                                         : std::string_view(m_alias),
-                                    c.m_maxString);
+                                    c.limits().m_maxString);
     }
 };
 } // namespace lo6rs::serialization

@@ -46,7 +46,7 @@ class CWireMessageCodec {
 
 public:
     explicit CWireMessageCodec(const CContext& limits = {})
-        : m_maxFrame(limits.m_maxGraphBytes), m_maxString(limits.m_maxString) {}
+        : m_maxFrame(limits.limits().m_maxGraphBytes), m_maxString(limits.limits().m_maxString) {}
     std::string encode(const CWireDictionaryMessage& message) const {
         if (m_maxFrame < HEADER_BYTES)
             throw CError("Wire message frame limit exceeded");

@@ -89,7 +89,7 @@ CStreamRecordValue<CNode> recursive_node(const CContext& c) {
 void exercise_tree(bool asset) {
     CContext c;
     if (asset)
-        c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CLeaf::staticClassInfo(), "short");
     auto root = recursive_node(c);
     check(!root.binaryDescription());
@@ -106,7 +106,7 @@ void exercise_tree(bool asset) {
     auto decode = [&](const std::string& data, const CContext& options) {
         // The outer wrapper is a byte budget, not an assertion that all source
         // bytes are present. For the exact-buffer API, check the total extent.
-        if (data.size() > options.m_maxGraphBytes)
+        if (data.size() > options.limits().m_maxGraphBytes)
             throw CError("recursive record exceeds byte budget");
         std::istringstream input(data);
         return read(input, options, true);
@@ -160,15 +160,15 @@ void exercise_tree(bool asset) {
     rejects([&] { (void)decode(malformed, c); });
     check(g_live == previous);
     auto limited = c;
-    limited.m_maxDepth = DEPTH * 2 + 2;
+    limited.limits().m_maxDepth = DEPTH * 2 + 2;
     check(document.encode(value, limited) == expected);
     check(document.encode(decode(expected, limited), limited) == expected);
-    --limited.m_maxDepth;
+    --limited.limits().m_maxDepth;
     rejects([&] { (void)decode(expected, limited); });
     rejects([&] { (void)document.encode(value, limited); });
     check(g_live == previous);
     limited = c;
-    limited.m_maxGraphBytes = expected.size() - 1;
+    limited.limits().m_maxGraphBytes = expected.size() - 1;
     rejects([&] { (void)decode(expected, limited); });
     rejects([&] { (void)document.encode(value, limited); });
     check(g_live == previous);
@@ -177,7 +177,7 @@ void exercise_tree(bool asset) {
     if (asset) {
         rejects([&] { (void)document.decode(expected, c); });
         auto staged = c;
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CMarker::staticClassInfo(), "renamed");
         };
         // All leaves have been constructed when the last outer tail is missing.
@@ -196,7 +196,7 @@ void exercise_tree(bool asset) {
     check(document.encode(siblings, c) == empty);
     check(decode(empty, c).m_root.m_children.size() == 2);
     limited = c;
-    limited.m_maxCollection = 1;
+    limited.limits().m_maxCollection = 1;
     rejects([&] { (void)decode(empty, limited); });
     rejects([&] { (void)document.encode(siblings, limited); });
 }
@@ -291,7 +291,7 @@ void exercise_lifetime() {
     CStreamRecordLayout<CByte> loop;
     loop.value("loop", &CByte::m_value, definitions.prepare<std::uint8_t>("loop"));
     CContext limited;
-    limited.m_maxDepth = 5;
+    limited.limits().m_maxDepth = 5;
     rejects([&] { (void)loop.decode("", limited); });
     rejects([&] { (void)loop.encode(CByte{}, limited); });
 }

@@ -91,14 +91,14 @@ public:
             return;
         requireNativeText(c);
         const auto child = c.nested();
-        if (entries.size() > c.m_maxCollection)
+        if (entries.size() > c.limits().m_maxCollection)
             throw CError("dynamic extension collection limit exceeded");
         memory::Vector<const CDynamicProperty*> sorted;
         for (const auto& entry : entries) {
             checkKey(object.classInfo(), entry.m_key);
-            if (c.m_bStructuralTextDocumentBody)
-                requireDocumentValue(entry.m_value.type(), child.m_maxDepth);
-            if (entry.m_key.size() > c.m_maxString || entry.m_tag.size() > c.m_maxString)
+            if (detail::context_execution(c).m_bStructuralTextDocumentBody)
+                requireDocumentValue(entry.m_value.type(), child.limits().m_maxDepth);
+            if (entry.m_key.size() > c.limits().m_maxString || entry.m_tag.size() > c.limits().m_maxString)
                 throw CError("dynamic extension string limit exceeded");
             sorted.push_back(&entry);
         }
@@ -108,7 +108,7 @@ public:
         for (auto entry_ptr : sorted) {
             CText::fieldWrite(out, entry_ptr->m_key);
             if (m_syntax == TextDynamicValueSyntax::TYPE_CALL) {
-                detail::text_name_write(out, entry_ptr->m_tag, c.m_maxString);
+                detail::text_name_write(out, entry_ptr->m_tag, c.limits().m_maxString);
                 detail::put(out, '(');
             } else {
                 detail::quoted_write(out, entry_ptr->m_tag);
@@ -134,19 +134,19 @@ public:
         CText::beginRead(in);
         memory::UnorderedSet<memory::String> keys;
         while (auto key = CText::nextField(in, child)) {
-            if (keys.size() >= c.m_maxCollection)
+            if (keys.size() >= c.limits().m_maxCollection)
                 throw CError("dynamic extension collection limit exceeded");
             checkKey(cls, *key);
             if (!keys.insert(memory::String(*key)).second)
                 throw CError("duplicate dynamic extension property name");
             const auto tag = m_syntax == TextDynamicValueSyntax::TYPE_CALL
-                                 ? detail::required_text_name(in, c.m_maxString)
-                                 : detail::quoted_read(in, c.m_maxString);
+                                 ? detail::required_text_name(in, c.limits().m_maxString)
+                                 : detail::quoted_read(in, c.limits().m_maxString);
             const auto* type_ptr = schema_ptr->find(tag);
             if (!type_ptr)
                 throw CError("unregistered dynamic property type: " + tag);
-            if (c.m_bStructuralTextDocumentBody)
-                requireDocumentValue(*type_ptr->m_pType, child.m_maxDepth);
+            if (detail::context_execution(c).m_bStructuralTextDocumentBody)
+                requireDocumentValue(*type_ptr->m_pType, child.limits().m_maxDepth);
             try {
                 if (m_syntax == TextDynamicValueSyntax::TYPE_CALL) {
                     detail::expect(in, '(');

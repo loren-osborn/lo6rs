@@ -8,8 +8,8 @@ namespace lo6rs::serialization {
 // Dimensions are physically in the asset header, not repeated in its body.
 // The profile remains explicitly selected only for this illustrative fixture.
 static bool asset_header_profile(const CContext& c) {
-    auto it = c.m_profiles.find(&alife::CLevelSettings::staticClassInfo());
-    return it != c.m_profiles.end() && it->second == "asset-header";
+    auto it = c.knowledge().m_profiles.find(&alife::CLevelSettings::staticClassInfo());
+    return it != c.knowledge().m_profiles.end() && it->second == "asset-header";
 }
 static void check_asset_dimensions(int w, int h) {
     if (w < 8 || w > 64 || h < 8 || h > 64)
@@ -56,7 +56,7 @@ void CAssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& o
 static std::size_t asset_preview_size(const alife::CLevel& level, const CContext& c) {
     check_asset_dimensions(level.m_width, level.m_height);
     auto size = static_cast<std::size_t>(level.m_width) * level.m_height;
-    if (size > c.m_maxCollection || size > c.m_maxGraphBytes)
+    if (size > c.limits().m_maxCollection || size > c.limits().m_maxGraphBytes)
         throw CError("ALife asset preview limit exceeded");
     return size;
 }

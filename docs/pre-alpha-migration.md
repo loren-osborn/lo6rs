@@ -42,3 +42,30 @@ The useful old geometry fixtures remain independent qualification cases. No
 automatic historical format selection or new default format is introduced.
 This is not a promise to support every unreleased format in the core forever.
 See the [governing pre-alpha policy](development/pre-alpha-policy.md).
+
+## Context and options
+
+Starting from `e443e3cc`, use `CSerializationOptions` for reusable caller
+configuration. A codec/callback parameter remains `const CContext&`. Existing
+serialization calls accept options directly. The old public context fields
+and aggregate initialization are intentionally gone.
+
+| Old code | New code |
+|---|---|
+| `CContext options;` (root configuration) | `CSerializationOptions options;` |
+| `c.m_maxDepth`, `c.m_maxString`, `c.m_maxCollection`, `c.m_maxGraphBytes`, `c.m_maxBlobBytes` | `c.limits().m_maxDepth` and corresponding members |
+| `c.m_unknownFields`, `c.m_allowGraphClass`, recovery/mismatch callbacks | `c.policy().m_unknownFields`, `c.policy().m_allowGraphClass`, corresponding policy members |
+| `c.m_pAssetContext = asset_ptr` | `options.setAssetContext(asset_ptr)` or `c.knowledge().m_pAssetContext = asset_ptr` |
+| `c.m_profiles` | `c.knowledge().m_profiles` (prefer `select` for selection) |
+| `c.m_objects`, `c.m_constObjects`, `c.m_objectIds`, caller resolution hooks | `c.bindings()` members (prefer `bind` for adding an identity) |
+| `c.m_formatState` | `c.formatState()` |
+| `c.m_objectIdentity` | `c.identityEncoding()` |
+| `c.m_field` | `c.field()` for reading; `atField` for nested field location |
+| `c.nestedDocumentIsolated(otherContext)` | Supply separate `CSerializationOptions`, or explicitly choose `nestedDocumentInheritingKnowledge()` |
+
+Do not migrate application code that set internal traversal/session/dispatch
+fields to the library's `detail` bridge. Use prepared plans or public
+component hooks. The asset-read scope cannot borrow a temporary context.
+See the [options guide](serialization-options.md) for a compiled example and
+lifetime rules. Rebuild all translation units; no compatibility alias or
+alternate old-field interface is supplied.

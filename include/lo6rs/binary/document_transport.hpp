@@ -32,10 +32,10 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
            (static_cast<std::uint32_t>(f.m_collectionCounts) << 9) |
            (static_cast<std::uint32_t>(f.m_integers) << 10) |
            (static_cast<std::uint32_t>(f.m_references) << 11) |
-           (graph_bool && c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32
+           (graph_bool && c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32
                 ? ADDRESS_IDENTITY_FLAG
                 : 0u) |
-           (c.m_bLegacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
+           (c.policy().m_bLegacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_stringOffsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(StreamStringRole::CLASS_NAME)) << 15) |
            (static_cast<std::uint32_t>(f.representation(StreamStringRole::SCHEMA)) << 17) |

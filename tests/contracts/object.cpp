@@ -134,7 +134,7 @@ LO6RS_TEST_FORMAT_CASE(address_identity_preserves_mixed_ownership,
     a.m_pNext = a.m_pChild.get();
     a.m_pWeak = a.m_pChild;
     CContext c;
-    c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+    c.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
     auto g = graph<F>(a, c);
     auto& r = dynamic_cast<CTestNode&>(g.root());
     LO6RS_TEST_CHECK(r.m_pChild && r.m_pChild.get() == r.m_pNext &&
@@ -185,7 +185,7 @@ LO6RS_TEST_CASE(duplicate_external_identity_rejected,
     c.bind("one", a);
     LO6RS_TEST_REJECTS_AS(CError, c.bind("one", b));
     LO6RS_TEST_REJECTS_AS(CError, c.bind("two", a));
-    LO6RS_TEST_CHECK(c.m_objects.at("one") == &a);
+    LO6RS_TEST_CHECK(c.bindings().m_objects.at("one") == &a);
 }
 LO6RS_TEST_CASE(duplicate_identity_across_const_and_mutable_rejected,
                 REGISTER_DUPLICATE_IDENTITY_ACROSS_CONST_AND_MUTABLE_REJECTED) {
@@ -193,7 +193,7 @@ LO6RS_TEST_CASE(duplicate_identity_across_const_and_mutable_rejected,
     CContext c;
     c.bind("one", std::as_const(a));
     LO6RS_TEST_REJECTS_AS(CError, c.bind("one", b));
-    LO6RS_TEST_CHECK(c.m_constObjects.at("one") == &a);
+    LO6RS_TEST_CHECK(c.bindings().m_constObjects.at("one") == &a);
 }
 LO6RS_TEST_CASE(reflected_type_checks_do_not_mutate_native_object,
                 REGISTER_REFLECTED_TYPE_CHECKS_DO_NOT_MUTATE_NATIVE_OBJECT) {
@@ -323,7 +323,7 @@ LO6RS_TEST_CASE(unknown_property_with_known_programmatic_name_rejected,
                 REGISTER_UNKNOWN_PROPERTY_WITH_KNOWN_PROGRAMMATIC_NAME_REJECTED) {
     CTestNode a;
     CContext c;
-    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto bytes = save<CText>(a);
     bytes.insert(bytes.find('}'), "\"value\" = 9;\n");
     LO6RS_TEST_REJECTS(load<CText>(bytes, a, c));

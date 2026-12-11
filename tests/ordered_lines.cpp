@@ -101,10 +101,10 @@ void exercise() {
     std::istringstream short_input("X::a\r\n");
     rejects([&] { grammar.read(short_input, 20); });
     CContext limits;
-    limits.m_maxGraphBytes = bytes.size();
-    limits.m_maxCollection = lines.size();
-    limits.m_maxDepth = 3;
-    limits.m_maxString = 15;
+    limits.limits().m_maxGraphBytes = bytes.size();
+    limits.limits().m_maxCollection = lines.size();
+    limits.limits().m_maxDepth = 3;
+    limits.limits().m_maxString = 15;
     check(encode(grammar, read(grammar, bytes, limits), limits) == bytes);
     rejects([&] { grammar.withValue(document, 2, "extra", limits); });
     for (const auto field : {&CContext::m_maxGraphBytes, &CContext::m_maxCollection,
@@ -139,7 +139,7 @@ void directFields() {
     rejects([&] { grammar.encodeField("Item", std::string_view("a\nb"), 20); });
     rejects([&] { COrderedLineGrammar{}.encodeField("Item", std::nullopt, 20); });
     CContext limits;
-    limits.m_maxString = 5;
+    limits.limits().m_maxString = 5;
     rejects([&] { grammar.encodeField("Item", std::string_view(""), 20, limits); });
     std::istringstream truncated(first + "!");
     rejects([&] { grammar.readField(truncated, first.size() - 1); });

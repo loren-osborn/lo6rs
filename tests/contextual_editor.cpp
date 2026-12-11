@@ -57,15 +57,15 @@ CCompatibilityProfile game_b() {
 }
 CContext context_a() {
     CContext context;
-    context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    context.m_pAssetContext->select(CActor::staticClassInfo(), game_a());
+    context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    context.knowledge().m_pAssetContext->select(CActor::staticClassInfo(), game_a());
     context.select(CLocation::staticClassInfo(), "game_a");
     return context;
 }
 CContext context_b() {
     CContext context;
-    context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    context.m_pAssetContext->select(CActor::staticClassInfo(), game_b());
+    context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    context.knowledge().m_pAssetContext->select(CActor::staticClassInfo(), game_b());
     context.select(CLocation::staticClassInfo(), "game_b");
     return context;
 }
@@ -147,9 +147,9 @@ void editors() {
     check(&created.classInfo() == &actor.classInfo(), "contextual factory changed native identity");
     // A separately constructed editor freezes selections, not native global metadata.
     CContext evolving;
-    evolving.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    evolving.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     CSession prior(evolving);
-    evolving.m_pAssetContext->select(CActor::staticClassInfo(), game_b());
+    evolving.knowledge().m_pAssetContext->select(CActor::staticClassInfo(), game_b());
     prior.select(actor);
     check(prior.fields().size() == 3, "existing session changed its selected description");
 }

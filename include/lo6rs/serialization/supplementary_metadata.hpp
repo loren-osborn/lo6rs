@@ -45,7 +45,7 @@ class CSupplementaryInventory {
             throw CError("supplementary metadata requires a scalar or native string value");
     }
     static void requireString(std::string_view value, const CContext& c) {
-        if (value.size() > c.m_maxString)
+        if (value.size() > c.limits().m_maxString)
             throw CError("supplementary metadata string limit exceeded");
     }
     static void requireBag(const CDynamicPropertyBag& bag, const CContext& c) {
@@ -64,14 +64,14 @@ class CSupplementaryInventory {
     }
     void insert(SupplementaryPath path, std::string cls, CDynamicPropertyBag bag,
                 const CContext& c) {
-        if (bag.empty() || m_entries.size() >= c.m_maxCollection || path.size() >= c.m_maxDepth ||
-            path.size() > c.m_maxCollection - m_totalSteps ||
-            bag.entries().size() > c.m_maxCollection - m_totalValues)
+        if (bag.empty() || m_entries.size() >= c.limits().m_maxCollection || path.size() >= c.limits().m_maxDepth ||
+            path.size() > c.limits().m_maxCollection - m_totalSteps ||
+            bag.entries().size() > c.limits().m_maxCollection - m_totalValues)
             throw CError("supplementary metadata inventory limit or empty entry");
         requireString(cls, c);
         for (const auto& step : path) {
             requireString(step.m_field, c);
-            if (step.m_field.empty() || (step.m_index && *step.m_index >= c.m_maxCollection))
+            if (step.m_field.empty() || (step.m_index && *step.m_index >= c.limits().m_maxCollection))
                 throw CError("invalid supplementary metadata location");
         }
         requireBag(bag, c);
@@ -145,29 +145,29 @@ public:
         std::istream source(&limited);
         CSupplementaryInventory result;
         const auto count = F::sequenceBeginRead(source);
-        if (count > c.m_maxCollection)
+        if (count > c.limits().m_maxCollection)
             throw CError("supplementary metadata record limit exceeded");
         for (std::size_t i = 0; i < count; ++i) {
             const auto length = F::sequenceBeginRead(source);
-            if (length >= c.m_maxDepth || length > c.m_maxCollection - result.m_totalSteps)
+            if (length >= c.limits().m_maxDepth || length > c.limits().m_maxCollection - result.m_totalSteps)
                 throw CError("supplementary metadata path limit exceeded");
             SupplementaryPath path;
             for (std::size_t j = 0; j < length; ++j) {
-                auto name = F::stringRead(source, c.m_maxString);
+                auto name = F::stringRead(source, c.limits().m_maxString);
                 std::optional<std::size_t> index;
                 if (F::template scalarRead<bool>(source))
                     index = F::sequenceBeginRead(source);
                 path.push_back({std::move(name), index});
             }
-            auto cls = F::stringRead(source, c.m_maxString);
+            auto cls = F::stringRead(source, c.limits().m_maxString);
             const auto values = F::sequenceBeginRead(source);
-            if (!values || values > c.m_maxCollection - result.m_totalValues)
+            if (!values || values > c.limits().m_maxCollection - result.m_totalValues)
                 throw CError("supplementary metadata value limit exceeded");
             CDynamicPropertyBag bag;
             const auto* schema_ptr = dynamic_property_schema();
             for (std::size_t j = 0; j < values; ++j) {
-                auto key = F::stringRead(source, c.m_maxString);
-                auto tag = F::stringRead(source, c.m_maxString);
+                auto key = F::stringRead(source, c.limits().m_maxString);
+                auto tag = F::stringRead(source, c.limits().m_maxString);
                 const auto* type_ptr = schema_ptr ? schema_ptr->find(tag) : nullptr;
                 if (!type_ptr)
                     throw CError("unregistered supplementary metadata type");

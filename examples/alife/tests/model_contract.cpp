@@ -70,7 +70,7 @@ void test_prototype_and_level() {
         require(copy_ptr && copy_ptr != wall_ptr.get() && copy_ptr->m_wallType.index() == gate &&
                     copy_ptr->m_hp == wall_ptr->m_hp,
                 "legacy model conversion changed values or ownership");
-        CContext profile;
+        CSerializationOptions profile;
         profile.select(CLevelSettings::staticClassInfo(), "asset-header");
         std::stringstream bytes;
         write_tree(bytes, level, format<CAssetHeaderBinary>(), profile);
@@ -282,8 +282,8 @@ void test_historical_geometry_documents(const CContext& options = {}) {
         },
         options);
 }
-CContext historical_geometry_context() {
-    CContext options;
+CSerializationOptions historical_geometry_context() {
+    CSerializationOptions options;
     options.select(CFertilityZone::staticClassInfo(), "legacy_geometry");
     options.select(CTerrainPreview::staticClassInfo(), "legacy_geometry");
     options.select(CEcologicalCreature::staticClassInfo(), "legacy_geometry");

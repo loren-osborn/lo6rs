@@ -53,11 +53,11 @@ class CTreeDiscovery {
     }
     void captureRecord(std::istream& in, std::string name, const CClassInfo& expected,
                        const CContext& c, bool root_bool, bool embedded_bool) {
-        if (name.empty() || !c.m_maxDepth || m_records.size() >= c.m_maxCollection)
+        if (name.empty() || !c.limits().m_maxDepth || m_records.size() >= c.limits().m_maxCollection)
             throw CError("invalid tree class or object limit exceeded during discovery");
         auto cls_ptr = graph_class(name, m_format, c);
-        if (!cls_ptr && c.m_loadGraphClass && !m_groups.contains(name)) {
-            c.m_loadGraphClass(name, m_format);
+        if (!cls_ptr && c.policy().m_loadGraphClass && !m_groups.contains(name)) {
+            c.policy().m_loadGraphClass(name, m_format);
             cls_ptr = graph_class(name, m_format, c);
         }
         if (cls_ptr) {
@@ -67,26 +67,26 @@ class CTreeDiscovery {
         } else if (embedded_bool) {
             throw CError("incompatible embedded tree class");
         }
-        auto record_ptr = std::make_unique<CRecord>(std::move(name), c.m_maxDepth, cls_ptr);
+        auto record_ptr = std::make_unique<CRecord>(std::move(name), c.limits().m_maxDepth, cls_ptr);
         auto index = m_records.size();
         if (!cls_ptr) {
             auto [it, fresh] = m_groups.try_emplace(record_ptr->m_name);
             auto& group = it->second;
-            if (fresh && c.m_unknownBaseFor) {
-                group.m_pBase = c.m_unknownBaseFor(record_ptr->m_name);
+            if (fresh && c.policy().m_unknownBaseFor) {
+                group.m_pBase = c.policy().m_unknownBaseFor(record_ptr->m_name);
                 group.m_bHinted = bool(group.m_pBase);
             }
             narrow(group, expected, record_ptr->m_name);
-            if (root_bool && c.m_pUnknownRootBase)
-                narrow(group, *c.m_pUnknownRootBase, record_ptr->m_name);
+            if (root_bool && c.policy().m_pUnknownRootBase)
+                narrow(group, *c.policy().m_pUnknownRootBase, record_ptr->m_name);
             group.m_members.push_back(index);
         }
         auto opaque = c;
-        opaque.m_maxString = c.m_maxGraphBytes;
+        opaque.limits().m_maxString = c.limits().m_maxGraphBytes;
         m_format.m_pBeginRead(in);
         memory::UnorderedSet<std::string> keys;
         while (auto key = m_format.m_pNextField(in, c)) {
-            if (record_ptr->m_fields.size() >= c.m_maxCollection || !keys.insert(*key).second)
+            if (record_ptr->m_fields.size() >= c.limits().m_maxCollection || !keys.insert(*key).second)
                 throw CError("duplicate tree field or field limit exceeded during discovery");
             record_ptr->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
             m_format.m_pFieldEndRead(in);
@@ -132,7 +132,7 @@ public:
                 continue;
             record.m_pScanned = base_ptr;
             auto c = m_context;
-            c.m_maxDepth = record.m_depth;
+            c.limits().m_maxDepth = record.m_depth;
             auto schema = fields(*base_ptr, c);
             for (auto& field : record.m_fields) {
                 if (field.m_bScanned)

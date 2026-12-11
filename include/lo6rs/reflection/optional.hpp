@@ -81,7 +81,7 @@ public:
         auto child = c.sequenceElement();
         auto& v = *static_cast<const Value*>(ptr);
         validate(ptr);
-        if (v && !c.m_maxCollection)
+        if (v && !c.limits().m_maxCollection)
             throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v ? 1 : 0, c);
         if (v) {
@@ -94,7 +94,7 @@ public:
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                             const serialization::CContext& c) const override {
         auto child = c.sequenceElement();
-        auto sequence = serialization::detail::sequence_reader(s, f, c.m_maxCollection ? 1 : 0, c);
+        auto sequence = serialization::detail::sequence_reader(s, f, c.limits().m_maxCollection ? 1 : 0, c);
         Value next;
         if (sequence.next()) {
             sequence.beginItem();

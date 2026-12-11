@@ -7,24 +7,24 @@
 #include "model/bookmark.hpp"
 
 namespace alife {
-CContext context(bool canonical_bool, bool legacy_level_bool) {
-    CContext c;
+CSerializationOptions context(bool canonical_bool, bool legacy_level_bool) {
+    CSerializationOptions c;
     if (legacy_level_bool)
         c.select(CTerrainSpec::staticClassInfo(), "legacy");
-    c.m_maxCollection = 8192;
+    c.limits().m_maxCollection = 8192;
     // Inline Text may discover a new creature through an ally map before the
     // population sequence reaches it. Budget for a path through all 140
     // creatures, plus container framing, without changing library defaults.
-    c.m_maxDepth = 8 * MAX_POPULATION + 32;
-    c.m_maxGraphBytes = MAX_SAVE_BYTES;
-    c.m_objectIdentity =
+    c.limits().m_maxDepth = 8 * MAX_POPULATION + 32;
+    c.limits().m_maxGraphBytes = MAX_SAVE_BYTES;
+    c.identityEncoding() =
         canonical_bool ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (g_pBehaviorHost)
-        c.m_loadGraphClass = [](std::string_view name, const CFormat& f) {
+        c.policy().m_loadGraphClass = [](std::string_view name, const CFormat& f) {
             if (auto definition_ptr = behavior_definition(name, f.m_bHumanReadable))
                 g_pBehaviorHost->ensure(*definition_ptr);
         };
-    c.m_allowGraphClass = [](const CClassInfo& t) {
+    c.policy().m_allowGraphClass = [](const CClassInfo& t) {
 #ifdef LO6RS_ALIFE_JS
         if (g_pScriptSpeciesHost && g_pScriptSpeciesHost->allows(t))
             return true;

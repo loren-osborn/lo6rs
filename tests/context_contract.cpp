@@ -25,19 +25,30 @@ LO6RS_PROPERTY_NAMED(m_pChild, "child", "Child", shared_object_type<CContextNode
 LO6RS_PROFILE("short", "Short", {CSerializedField{"value", "V"}});
 LO6RS_END_CLASS()
 
-static_assert(std::is_aggregate_v<CContext>);
+// Reusable options cannot be reconstructed from a live operation context.
+static_assert(!std::is_aggregate_v<CContext>);
 static_assert(std::is_copy_constructible_v<CContext>);
 static_assert(std::is_copy_assignable_v<CContext>);
-// Aggregate initialization at an external call site must not need access to
-// the opaque read state's private copy operations or its transaction data.
 static_assert(std::is_default_constructible_v<CContext>);
-static_assert(!std::is_copy_assignable_v<decltype(CContext::m_assetReadState)>);
-static_assert(!std::is_copy_constructible_v<decltype(CContext::m_assetReadState)>);
+static_assert(std::is_convertible_v<CSerializationOptions, CContext>);
+static_assert(!std::is_constructible_v<CSerializationOptions, CContext>);
+template <class T> concept HasOldDepth = requires(T t) { t.m_maxDepth; };
+template <class T> concept HasOldEdge = requires(T t) { t.m_readObjectEdge; };
+template <class T> concept HasAssetReadState = requires(T t) { t.m_assetReadState; };
+template <class T> concept CanIsolate = requires(const CContext& c, const T& t) {
+    c.nestedDocumentIsolated(t);
+};
+static_assert(!HasOldDepth<CContext> && !HasOldDepth<CSerializationOptions>);
+static_assert(!HasOldEdge<CContext> && !HasOldEdge<CSerializationOptions>);
+static_assert(!HasAssetReadState<CContext> && !HasAssetReadState<CSerializationOptions>);
+static_assert(!CanIsolate<CContext> && CanIsolate<CSerializationOptions>);
+static_assert(!std::is_constructible_v<CAssetReadScope, CSerializationOptions>);
+static_assert(!std::is_constructible_v<CAssetReadScope, CContext&&>);
 
 static void default_context(const CContext& context = {}) {
-    LO6RS_TEST_CHECK(context.m_maxDepth == 128);
+    LO6RS_TEST_CHECK(context.limits().m_maxDepth == 128);
     LO6RS_TEST_CHECK(context.compatibilityMode() == CompatibilityMode::STRICT);
-    LO6RS_TEST_CHECK(!context.m_pAssetContext && context.contextualClasses().empty());
+    LO6RS_TEST_CHECK(!context.knowledge().m_pAssetContext && context.contextualClasses().empty());
 }
 
 template <class Action> void rejects(Action action) {
@@ -52,43 +63,43 @@ template <class Action> void rejects(Action action) {
 static void copy_and_location() {
     CContextNode a, b;
     CContext c;
-    c.m_maxDepth = 3;
+    c.limits().m_maxDepth = 3;
     c.bind("a", a);
     c.bind("b", std::as_const(b));
     c.select(CContextNode::staticClassInfo(), "short");
-    c.m_unknownFields = UnknownFieldPolicy::DELEGATE;
-    c.m_formatState = std::string("caller");
+    c.policy().m_unknownFields = UnknownFieldPolicy::DELEGATE;
+    c.formatState() = std::string("caller");
     auto& cls = CContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
-    LO6RS_TEST_CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls &&
-                     field.m_field.m_name == "V");
-    LO6RS_TEST_CHECK(field.m_field.m_pProperty == &property &&
-                     field.m_field.m_pType == &property.type());
+    LO6RS_TEST_CHECK(field.limits().m_maxDepth == 3 && field.field().m_pOwner == &cls &&
+                     field.field().m_name == "V");
+    LO6RS_TEST_CHECK(field.field().m_pProperty == &property &&
+                     field.field().m_pType == &property.type());
     auto element = field.sequenceElement();
-    LO6RS_TEST_CHECK(element.m_maxDepth == 2 && element.m_field.m_sequenceDepth == 1);
-    LO6RS_TEST_CHECK(element.m_field.m_pProperty == &property &&
-                     field.m_field.m_sequenceDepth == 0);
+    LO6RS_TEST_CHECK(element.limits().m_maxDepth == 2 && element.field().m_sequenceDepth == 1);
+    LO6RS_TEST_CHECK(element.field().m_pProperty == &property &&
+                     field.field().m_sequenceDepth == 0);
     auto nested = element.nested();
-    LO6RS_TEST_CHECK(nested.m_maxDepth == 1 && nested.m_field.m_sequenceDepth == 1);
+    LO6RS_TEST_CHECK(nested.limits().m_maxDepth == 1 && nested.field().m_sequenceDepth == 1);
     rejects([&] { (void)nested.nested(); });
-    nested.m_objects.clear();
-    nested.m_constObjects.clear();
-    nested.m_objectIds.clear();
-    nested.m_profiles.clear();
-    nested.m_formatState = std::string("nested");
+    nested.bindings().m_objects.clear();
+    nested.bindings().m_constObjects.clear();
+    nested.bindings().m_objectIds.clear();
+    nested.knowledge().m_profiles.clear();
+    nested.formatState() = std::string("nested");
     LO6RS_TEST_CHECK(c.hasIdentityBindings() && c.hasReadIdentityContext());
-    LO6RS_TEST_CHECK(c.m_objects.at("a") == &a && c.m_constObjects.at("b") == &b);
-    LO6RS_TEST_CHECK(c.m_objectIds.size() == 2 && c.m_profiles.at(&cls) == "short");
-    LO6RS_TEST_CHECK(memory::any_cast<std::string>(c.m_formatState) == "caller");
-    LO6RS_TEST_CHECK(c.m_field.m_pOwner == nullptr && c.m_maxDepth == 3 &&
+    LO6RS_TEST_CHECK(c.bindings().m_objects.at("a") == &a && c.bindings().m_constObjects.at("b") == &b);
+    LO6RS_TEST_CHECK(c.bindings().m_objectIds.size() == 2 && c.knowledge().m_profiles.at(&cls) == "short");
+    LO6RS_TEST_CHECK(memory::any_cast<std::string>(c.formatState()) == "caller");
+    LO6RS_TEST_CHECK(c.field().m_pOwner == nullptr && c.limits().m_maxDepth == 3 &&
                      c.requestsUnknownRecovery());
     LO6RS_TEST_CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
-    LO6RS_TEST_CHECK(scoped.m_bDeferUnknownPopulation && !c.m_bDeferUnknownPopulation);
+    LO6RS_TEST_CHECK(context_execution(scoped).m_bDeferUnknownPopulation && !context_execution(c).m_bDeferUnknownPopulation);
     auto shared_ptr = std::make_shared<int>(1);
-    c.m_formatState = shared_ptr;
-    ++*memory::any_cast<std::shared_ptr<int>>(c.nested().m_formatState);
+    c.formatState() = shared_ptr;
+    ++*memory::any_cast<std::shared_ptr<int>>(c.nested().formatState());
     LO6RS_TEST_CHECK(*shared_ptr == 2);
 }
 
@@ -117,28 +128,28 @@ static void graph_plans() {
                          !plan.stagedBodies());
         LO6RS_TEST_CHECK(plan.m_identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
-    c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+    c.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
     LO6RS_TEST_CHECK(graph_plan(format<CBinary>(), c).m_identity ==
                      ObjectIdentityEncoding::ADDRESS32);
     auto table_ptr = table_graph_envelope();
-    c.m_pStreamGraphEnvelope = table_ptr.get();
+    context_execution(c).m_pStreamGraphEnvelope = table_ptr.get();
     auto streamed = graph_plan(format<CWire>(), c);
     LO6RS_TEST_CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
     LO6RS_TEST_CHECK(streamed.m_envelope == GraphEnvelope::COMPONENT_STREAMED);
     LO6RS_TEST_CHECK(!streamed.budgetsExplicitTableIds());
     auto records_ptr =
         framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-    c.m_pStreamGraphEnvelope = records_ptr.get();
+    context_execution(c).m_pStreamGraphEnvelope = records_ptr.get();
     auto staged = graph_plan(format<CBinary>(), c);
     LO6RS_TEST_CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS &&
                      staged.stagedBodies());
     LO6RS_TEST_CHECK(staged.budgetsExplicitTableIds());
     rejects([&] { (void)graph_plan(format<CText>(), c); });
     CInvalidEnvelope bad;
-    c.m_pStreamGraphEnvelope = &bad;
+    context_execution(c).m_pStreamGraphEnvelope = &bad;
     rejects([&] { (void)graph_plan(format<CWire>(), c); });
-    c.m_pStreamGraphEnvelope = nullptr;
-    c.m_objectIdentity = ObjectIdentityEncoding::FORMAT_DEFINED;
+    context_execution(c).m_pStreamGraphEnvelope = nullptr;
+    c.identityEncoding() = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)graph_plan(format<CBinary>(), c); });
 }
 
@@ -176,7 +187,7 @@ static void component_mode_once() {
           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
         CCountingEnvelope counted(*component_ptr);
         CContext c;
-        c.m_pStreamGraphEnvelope = &counted;
+        context_execution(c).m_pStreamGraphEnvelope = &counted;
         std::stringstream out;
         write_graph(out, root, format<CBinary>(), c);
         LO6RS_TEST_CHECK(counted.m_modeQueries == 1);
@@ -192,8 +203,8 @@ static void document_isolation() {
     CContextNode root;
     root.m_pChild = std::make_shared<CContextNode>();
     CContext options;
-    options.m_formatState = 42;
-    options.m_maxDepth = 16;
+    options.formatState() = 42;
+    options.limits().m_maxDepth = 16;
     for (auto f_ptr : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::stringstream bytes;
         write_graph(bytes, root, *f_ptr, options);
@@ -206,8 +217,8 @@ static void document_isolation() {
         write_tree(tree, root, *f_ptr, options);
         LO6RS_TEST_CHECK(read_tree(tree, *f_ptr, options));
         LO6RS_TEST_CHECK(!options.hasIdentityBindings() && !options.hasTraversalServices());
-        LO6RS_TEST_CHECK(!options.m_bDeferUnknownPopulation && options.m_maxDepth == 16);
-        LO6RS_TEST_CHECK(memory::any_cast<int>(options.m_formatState) == 42);
+        LO6RS_TEST_CHECK(!context_execution(options).m_bDeferUnknownPopulation && options.limits().m_maxDepth == 16);
+        LO6RS_TEST_CHECK(memory::any_cast<int>(options.formatState()) == 42);
     }
     auto check_reentry = [&](const CContext& active) {
         std::istringstream in("unread");
@@ -222,13 +233,13 @@ static void document_isolation() {
     active.bind("root", root);
     check_reentry(active);
     active = options;
-    active.m_readObjectEdge = [](std::istream&, CObjectReadEdge, const CContext&) {
+    context_execution(active).m_readObjectEdge = [](std::istream&, CObjectReadEdge, const CContext&) {
         return std::shared_ptr<CObject>{};
     };
     check_reentry(active);
     active = options;
     CInvalidEnvelope bad;
-    active.m_pStreamGraphEnvelope = &bad;
+    context_execution(active).m_pStreamGraphEnvelope = &bad;
     std::istringstream input("unread");
     std::ostringstream output;
     rejects([&] { (void)read_graph(input, format<CBinary>(), active); });
@@ -279,38 +290,48 @@ static void compiled_document_reentry() {
 static void nested_document_contexts() {
     CContextNode root;
     CContext parent;
-    parent.m_maxDepth = 4;
-    parent.m_maxGraphBytes = 4096;
-    parent.m_maxString = 128;
-    parent.m_maxCollection = 32;
-    parent.m_maxBlobBytes = 64;
+    parent.limits().m_maxDepth = 4;
+    parent.limits().m_maxGraphBytes = 4096;
+    parent.limits().m_maxString = 128;
+    parent.limits().m_maxCollection = 32;
+    parent.limits().m_maxBlobBytes = 64;
     parent.bind("outer", root);
     parent.select(CContextNode::staticClassInfo(), "short");
-    parent.m_formatState = 7;
-    parent.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+    const auto& cls = CContextNode::staticClassInfo();
+    const auto& property = cls.property("value");
+    parent = parent.atField({&cls, &property, &property.type(), "V", 1});
+    parent.formatState() = 7;
+    parent.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
     CInvalidEnvelope envelope;
-    parent.m_pStreamGraphEnvelope = &envelope;
-    parent.m_discoverObject = [](const CObject&) { return std::string("outer"); };
-    parent.m_bDeferUnknownPopulation = true;
-    parent.m_bRequireOriginalGraphForOpaque = true;
+    context_execution(parent).m_pStreamGraphEnvelope = &envelope;
+    parent.bindings().m_discoverObject = [](const CObject&) { return std::string("outer"); };
+    context_execution(parent).m_observeObjectLayout = [](const CObject&, const CContext&) {};
+    context_execution(parent).m_bDeferUnknownPopulation = true;
+    context_execution(parent).m_bRequireOriginalGraphForOpaque = true;
     auto child = parent.nestedDocumentInheritingKnowledge();
     LO6RS_TEST_CHECK(!child.hasIdentityBindings() && !child.hasTraversalServices() &&
-                     !child.hasRepresentationServices() && !child.m_formatState.has_value());
-    LO6RS_TEST_CHECK(child.m_maxDepth == 3 && child.m_profiles == parent.m_profiles &&
-                     child.m_objectIdentity == ObjectIdentityEncoding::SEQUENTIAL &&
-                     !child.m_bDeferUnknownPopulation && !child.m_bRequireOriginalGraphForOpaque);
+                     !child.hasRepresentationServices() && !child.formatState().has_value());
+    LO6RS_TEST_CHECK(child.limits().m_maxDepth == 3 && child.knowledge().m_profiles == parent.knowledge().m_profiles &&
+                     child.identityEncoding() == ObjectIdentityEncoding::SEQUENTIAL &&
+                     !context_execution(child).m_bDeferUnknownPopulation && !context_execution(child).m_bRequireOriginalGraphForOpaque);
+    LO6RS_TEST_CHECK(!child.field().m_pOwner && child.field().m_sequenceDepth == 0 &&
+                     !context_execution(child).m_observeObjectLayout);
     auto isolated = parent.nestedDocumentIsolated();
-    LO6RS_TEST_CHECK(isolated.m_profiles.empty() && isolated.m_maxDepth == 3 &&
-                     isolated.m_maxGraphBytes == 4096 && isolated.m_maxString == 128 &&
-                     isolated.m_maxCollection == 32 && isolated.m_maxBlobBytes == 64);
-    CContext smaller;
-    smaller.m_maxDepth = 2;
-    smaller.m_maxGraphBytes = 256;
-    LO6RS_TEST_CHECK(parent.nestedDocumentIsolated(smaller).m_maxDepth == 2 &&
-                     parent.nestedDocumentIsolated(smaller).m_maxGraphBytes == 256);
-    rejects([&] { (void)parent.nestedDocumentIsolated(parent); });
+    LO6RS_TEST_CHECK(!isolated.field().m_pOwner && isolated.field().m_sequenceDepth == 0 &&
+                     !context_execution(isolated).m_observeObjectLayout);
+    LO6RS_TEST_CHECK(isolated.knowledge().m_profiles.empty() && isolated.limits().m_maxDepth == 3 &&
+                     isolated.limits().m_maxGraphBytes == 4096 && isolated.limits().m_maxString == 128 &&
+                     isolated.limits().m_maxCollection == 32 && isolated.limits().m_maxBlobBytes == 64);
+    CSerializationOptions smaller;
+    smaller.limits().m_maxDepth = 2;
+    smaller.limits().m_maxGraphBytes = 256;
+    LO6RS_TEST_CHECK(parent.nestedDocumentIsolated(smaller).limits().m_maxDepth == 2 &&
+                     parent.nestedDocumentIsolated(smaller).limits().m_maxGraphBytes == 256);
+    CSerializationOptions bound;
+    bound.bind("outer", root);
+    rejects([&] { (void)parent.nestedDocumentIsolated(bound); });
     auto exhausted = parent;
-    exhausted.m_maxDepth = 1;
+    exhausted.limits().m_maxDepth = 1;
     rejects([&] { (void)exhausted.nestedDocumentInheritingKnowledge(); });
     rejects([&] { (void)exhausted.nestedDocumentIsolated(); });
     const auto frame_ptr = base64_field(quoted_field());
@@ -326,22 +347,29 @@ static void nested_document_contexts() {
     LO6RS_TEST_CHECK(in.peek() == 'n' && parent.hasIdentityBindings() &&
                      parent.hasRepresentationServices() && parent.hasTraversalServices());
     // Inherited reads participate in the enclosing asset transaction.
-    CContext options;
+    CSerializationOptions options;
     auto asset_ptr =
         std::make_shared<CAssetContext>(CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
-    options.m_pAssetContext = asset_ptr;
+    options.setAssetContext(asset_ptr);
+    CContext context(options);
+    std::optional<CContext> expired;
     rejects([&] {
-        CAssetReadScope scope(options);
+        CAssetReadScope scope(context);
         auto inherited = scope.options().nestedDocumentInheritingKnowledge();
+        expired = inherited;
         inherited.transitionCompatibility(CompatibilityMode::TRANSLATED);
         LO6RS_TEST_CHECK(scope.options().compatibilityMode() == CompatibilityMode::TRANSLATED);
-        LO6RS_TEST_CHECK(!scope.options().nestedDocumentIsolated().m_pAssetContext);
+        LO6RS_TEST_CHECK(!scope.options().nestedDocumentIsolated().knowledge().m_pAssetContext);
         rejects([&] { (void)scope.options().nestedDocumentIsolated(options); });
         throw CError("outer document rejected");
     });
     LO6RS_TEST_CHECK(asset_ptr->mode() == CompatibilityMode::STRICT);
+    LO6RS_TEST_CHECK(expired && !expired->hasActiveAssetRead());
+    rejects([&] { expired->transitionCompatibility(CompatibilityMode::TRANSLATED); });
+    rejects([&] { (void)expired->nestedDocumentInheritingKnowledge(); });
+    rejects([&] { CAssetReadScope scope(*expired); });
     {
-        CAssetReadScope scope(options);
+        CAssetReadScope scope(context);
         scope.options().nestedDocumentInheritingKnowledge().transitionCompatibility(
             CompatibilityMode::TRANSLATED);
         scope.commit();
@@ -352,6 +380,7 @@ static void nested_document_contexts() {
 int main() try {
     default_context();
     default_context(CContext{});
+    default_context(CSerializationOptions{});
     copy_and_location();
     graph_plans();
     component_mode_once();

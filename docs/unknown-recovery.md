@@ -107,7 +107,7 @@ objects. Direct `read_object` now aggregates its root and ordinary embedded popu
 Required consumer metadata missing from inferred definitions is reported as a
 list of programmatic keys on each unresolved class and unknown property. Known
 class/property contracts remain valid and are not reinterpreted. Optional keys
-are not reported. The read-scoped `CContext::m_captureUnknownMetadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
+are not reported. The read-scoped `CSerializationPolicy::m_captureUnknownMetadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 
 ## Recovery pipeline and failure boundaries
 
@@ -139,7 +139,7 @@ For native snapshot responsibilities, see [serialization](serialization.md#refle
 
 ## Optional population-based type suggestions
 
-A trusted consumer can set `CContext::m_unknownPropertyCandidates` to a callback
+A trusted consumer can set `CSerializationPolicy::m_unknownPropertyCandidates` to a callback
 returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
 originating `CFormat`. Only a format providing both `m_pCompleteGenericValue`
@@ -184,7 +184,7 @@ This is provisional representation evidence only. Observed values cannot
 determine semantic bounds, defaults, enumerator vocabulary, intent, or original
 native precision. Binary bytes may match multiple equally valid codecs; ranking
 is still supplied by the consumer, not resolved by the proof. Promotion is
-separately opt-in through `CContext::m_bPromoteUnknownProperties = true`.
+separately opt-in through `CSerializationPolicy::m_bPromoteUnknownProperties = true`.
 Unmodified original bytes remain authoritative for recovery.
 
 The callback, custom candidate codecs and equivalence proof are trusted host code. They must not
@@ -219,11 +219,11 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
-    CContext c;
-    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    CSerializationOptions c;
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     auto integer_ptr = integer_type<int>();
     auto floating_ptr = float_type<double>();
-    c.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
+    c.policy().m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
                                         const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{integer_ptr, floating_ptr};
     };
@@ -301,7 +301,7 @@ promoted but unmodified graph does not normalize it. The field's equality
 operator compares the serialized key, value and header spelling as before, not
 the identity of its optional typed interpretation.
 
-Extend the program above by setting `c.m_bPromoteUnknownProperties = true`
+Extend the program above by setting `c.policy().m_bPromoteUnknownProperties = true`
 before the read. After the graph has been read:
 
 ```cpp
@@ -417,7 +417,7 @@ sandbox for trusted consumer codecs.
 
 Captured descriptor metadata is independent of opaque instance fields. A
 consumer may supply read-scoped metadata evidence through
-`CContext::m_captureUnknownMetadata`; valid entries satisfy required-key
+`CSerializationPolicy::m_captureUnknownMetadata`; valid entries satisfy required-key
 checks, while raw invalid/unknown/duplicate entries remain provisional evidence.
 See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 

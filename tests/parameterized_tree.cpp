@@ -62,7 +62,7 @@ static int g_factoryCalls = 0;
 void CParameterizedTree::treeParametersWrite(std::ostream& out, const CObject& object,
                                              const CContext& c) {
     if (auto sized_ptr = dynamic_cast<const CSized*>(&object)) {
-        if (!sized_ptr->m_width || sized_ptr->m_width > c.m_maxCollection)
+        if (!sized_ptr->m_width || sized_ptr->m_width > c.limits().m_maxCollection)
             throw CError("invalid construction width");
         CCodec<std::uint32_t, CBinary>::write(out, sized_ptr->m_width, c);
     }
@@ -79,17 +79,17 @@ CParameterizedTree::treeConstructRead(std::istream& in, const CClassInfo& cls, c
         return {};
     if (width == 98)
         return std::make_unique<CHolder>();
-    if (!width || width > c.m_maxCollection)
+    if (!width || width > c.limits().m_maxCollection)
         throw CError("invalid construction width");
     return std::make_unique<CSized>(width);
 }
 void CParameterizedTree::treeEmbeddedParametersRead(std::istream& in, CObject& object,
                                                     const CContext& c) {
     if (auto sized_ptr = dynamic_cast<CSized*>(&object)) {
-        if (c.m_field.m_name != "Embedded" || !c.m_field.m_pProperty)
+        if (c.field().m_name != "Embedded" || !c.field().m_pProperty)
             throw CError("missing embedded field context");
         auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
-        if (!width || width > c.m_maxCollection)
+        if (!width || width > c.limits().m_maxCollection)
             throw CError("invalid embedded width");
         sized_ptr->m_width = width;
     }
@@ -101,7 +101,7 @@ void CSpecializedTree::treeBodyWrite(std::ostream& out, const CObject& object, c
     auto sized_ptr = dynamic_cast<const CSized*>(&object);
     if (sized_ptr) {
         if (sized_ptr->m_pixels.size() != sized_ptr->m_width ||
-            sized_ptr->m_width > c.m_maxCollection)
+            sized_ptr->m_width > c.limits().m_maxCollection)
             throw CError("invalid pixel payload");
         out.write(sized_ptr->m_pixels.data(), sized_ptr->m_pixels.size());
     }
@@ -130,7 +130,7 @@ void CSpecializedTree::treeBodyRead(std::istream& in, CObject& object, const CCo
                                     const std::function<void()>& reflected) {
     auto sized_ptr = dynamic_cast<CSized*>(&object);
     if (sized_ptr) {
-        if (sized_ptr->m_width > c.m_maxCollection)
+        if (sized_ptr->m_width > c.limits().m_maxCollection)
             throw CError("invalid pixel payload");
         sized_ptr->m_pixels.resize(sized_ptr->m_width);
         if (!in.read(sized_ptr->m_pixels.data(), sized_ptr->m_pixels.size()))
@@ -183,7 +183,7 @@ static void specialized_body_tests() {
     LO6RS_TEST_THROWS(read(bad));
     LO6RS_TEST_CHECK(CSized::sm_live == live);
     CContext limited;
-    limited.m_maxGraphBytes = expected.size() - 1;
+    limited.limits().m_maxGraphBytes = expected.size() - 1;
     LO6RS_TEST_THROWS(read(expected, limited));
     std::ostringstream bounded;
     LO6RS_TEST_THROWS(write_tree(bounded, source, f, limited));
@@ -260,19 +260,19 @@ int main() {
         LO6RS_TEST_CHECK(invalid_value_bool);
         LO6RS_TEST_CHECK(CSized::sm_live == 1);
         CContext denied;
-        denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
+        denied.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
         auto before = g_factoryCalls;
         LO6RS_TEST_THROWS(read(expected, denied));
         LO6RS_TEST_THROWS(read(expected, {}, CHolder::staticClassInfo()));
         LO6RS_TEST_CHECK(g_factoryCalls == before);
         CContext limited;
-        limited.m_maxCollection = 3;
+        limited.limits().m_maxCollection = 3;
         LO6RS_TEST_THROWS(read(expected, limited));
         std::ostringstream no_partial;
         LO6RS_TEST_THROWS(write_tree(no_partial, source, f, limited));
         LO6RS_TEST_CHECK(no_partial.str().empty());
         CContext byte_limited;
-        byte_limited.m_maxGraphBytes = expected.size() - 1;
+        byte_limited.limits().m_maxGraphBytes = expected.size() - 1;
         LO6RS_TEST_THROWS(read(expected, byte_limited));
         LO6RS_TEST_CHECK(CSized::sm_live == 1);
         std::ostringstream over_budget;

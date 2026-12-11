@@ -40,7 +40,7 @@ inline bool contextual_replacement_restricted(const CType& type,
 }
 inline bool contextual_replacement_restricted(const CProperty& property,
                                               const serialization::CContext& context) {
-    if (context.m_profiles.empty() && !context.m_pAssetContext)
+    if (context.knowledge().m_profiles.empty() && !context.knowledge().m_pAssetContext)
         return false;
     std::vector<const CType*> visited;
     return contextual_replacement_restricted(property.type(), context, visited) ||

@@ -5,35 +5,35 @@ struct CContextualSequence : CBinary {
     static constexpr std::string_view ID = "contextual-sequence";
     static constexpr std::string_view LABEL = "Contextual sequence";
     template <class C> static char tag(const C& c) {
-        if (c.m_field.m_name == "Historical First")
+        if (c.field().m_name == "Historical First")
             return 'H';
-        if (c.m_field.m_name == "First")
+        if (c.field().m_name == "First")
             return 'A';
-        if (c.m_field.m_name == "Second")
+        if (c.field().m_name == "Second")
             return 'B';
-        if (c.m_field.m_name == "Nested")
+        if (c.field().m_name == "Nested")
             return 'N';
-        if (c.m_field.m_name == "Maybe")
+        if (c.field().m_name == "Maybe")
             return 'M';
-        if (c.m_field.m_name == "Children")
+        if (c.field().m_name == "Children")
             return 'C';
-        if (c.m_field.m_name.empty())
+        if (c.field().m_name.empty())
             return 'U';
         throw CError("unexpected sequence field");
     }
     template <class C>
     static void sequenceItemPrefixWrite(std::ostream& s, const C& c, std::size_t index) {
-        if (!c.m_field.m_name.empty() &&
-            (!c.m_field.m_pOwner || !c.m_field.m_pType || !c.m_field.m_pProperty))
+        if (!c.field().m_name.empty() &&
+            (!c.field().m_pOwner || !c.field().m_pType || !c.field().m_pProperty))
             throw CError("missing field descriptor");
         detail::put(s, tag(c));
-        detail::put(s, static_cast<char>(c.m_field.m_sequenceDepth));
+        detail::put(s, static_cast<char>(c.field().m_sequenceDepth));
         detail::put(s, static_cast<char>(index));
     }
     template <class C>
     static void sequenceItemPrefixRead(std::istream& s, const C& c, std::size_t index) {
         if (detail::get(s) != tag(c) ||
-            detail::get(s) != static_cast<char>(c.m_field.m_sequenceDepth) ||
+            detail::get(s) != static_cast<char>(c.field().m_sequenceDepth) ||
             detail::get(s) != static_cast<char>(index))
             throw CError("incorrect contextual item prefix");
     }
@@ -62,12 +62,12 @@ struct CContextualCount : CBinary {
     static constexpr std::string_view LABEL = "Contextual count";
     static void sequenceBeginContextWrite(std::ostream& s, std::size_t n, const CContext& c) {
         detail::put(s, CContextualSequence::tag(c));
-        detail::put(s, static_cast<char>(c.m_field.m_sequenceDepth));
+        detail::put(s, static_cast<char>(c.field().m_sequenceDepth));
         CBinary::sequenceBeginWrite(s, n);
     }
     static std::size_t sequenceBeginContextRead(std::istream& s, const CContext& c) {
         if (detail::get(s) != CContextualSequence::tag(c) ||
-            detail::get(s) != static_cast<char>(c.m_field.m_sequenceDepth))
+            detail::get(s) != static_cast<char>(c.field().m_sequenceDepth))
             throw CError("incorrect contextual count prefix");
         return CBinary::sequenceBeginRead(s);
     }
@@ -78,7 +78,7 @@ struct CImpliedClass : CBinary {
     static constexpr std::string_view ID = "implied-class";
     static constexpr std::string_view LABEL = "Implied class";
     template <class B> static std::string_view declaredName(const B& base, const CContext& c) {
-        if (auto i = c.m_profiles.find(&base); i != c.m_profiles.end()) {
+        if (auto i = c.knowledge().m_profiles.find(&base); i != c.knowledge().m_profiles.end()) {
             const auto& p = base.profile(i->second);
             if (p.m_serializedClassName)
                 return p.m_serializedClassName->m_programmatic;
@@ -92,7 +92,7 @@ struct CImpliedClass : CBinary {
             CBinary::stringWrite(s, name);
             return;
         }
-        if (!c.m_field.m_pOwner || !c.m_field.m_pProperty)
+        if (!c.field().m_pOwner || !c.field().m_pProperty)
             throw CError("missing header field scope");
         if (name.empty())
             detail::put(s, 0);
@@ -106,8 +106,8 @@ struct CImpliedClass : CBinary {
     template <class B>
     static std::string treeClassContextRead(std::istream& s, const B* base_ptr, const CContext& c) {
         if (!base_ptr)
-            return CBinary::stringRead(s, c.m_maxString);
-        if (!c.m_field.m_pOwner || !c.m_field.m_pProperty)
+            return CBinary::stringRead(s, c.limits().m_maxString);
+        if (!c.field().m_pOwner || !c.field().m_pProperty)
             throw CError("missing header field scope");
         switch (detail::get(s)) {
         case 0:
@@ -115,7 +115,7 @@ struct CImpliedClass : CBinary {
         case 1:
             return std::string(declaredName(*base_ptr, c));
         case 2:
-            return CBinary::stringRead(s, c.m_maxString);
+            return CBinary::stringRead(s, c.limits().m_maxString);
         default:
             throw CError("invalid class header marker");
         }

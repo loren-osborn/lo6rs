@@ -21,6 +21,10 @@ clarifies reflected-layout construction and class policy; continue the wider
 source/API reference comprehensibility review. The [pre-alpha cleanup and
 next interface worklist](development/interface-next.md) remove obsolete source
 spellings and keep historical qualification outside core wherever practical.
+The [options/context separation](serialization-options.md) is implemented in
+its initial scope: reusable application options, private execution services and
+explicit fresh independent-document state. Continue the remaining interface
+worklist without adding compatibility aliases.
 Pause further feature development until the owner resumes it; retain all
 requirements, priorities and release gates below.
 

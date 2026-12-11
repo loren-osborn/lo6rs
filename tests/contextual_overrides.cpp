@@ -61,12 +61,12 @@ public:
 void compound_overrides() {
     const auto& cls = CShape::staticClassInfo();
     CContext learning, independent, strict;
-    learning.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    independent.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    strict.m_pAssetContext = memory::make_shared<CAssetContext>();
+    learning.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    independent.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    strict.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>();
     auto wide_ptr = point_type(integer_type<int>(-100, 100));
     auto choice_ptr = variant_type(string_type(), integer_type<int>(100, 200));
-    auto& context = *learning.m_pAssetContext;
+    auto& context = *learning.knowledge().m_pAssetContext;
     context.allowPropertyOverride(cls, "position", wide_ptr);
     context.allowPropertyOverride(cls, "position", choice_ptr);
     rejects([&] { context.allowPropertyOverride(cls, "position", wide_ptr); });
@@ -84,7 +84,7 @@ void compound_overrides() {
     rejects([&] {
         context.allowPropertyOverride(cls, "position", make_type<CInvalidMapDescriptor>());
     });
-    rejects([&] { strict.m_pAssetContext->allowPropertyOverride(cls, "position", wide_ptr); });
+    rejects([&] { strict.knowledge().m_pAssetContext->allowPropertyOverride(cls, "position", wide_ptr); });
     CShape previous, object;
     auto original = encoded(wide_ptr, CPoint2<int>{3, 4});
     auto expanded = encoded(wide_ptr, CPoint2<int>{30, -40});
@@ -103,7 +103,7 @@ void compound_overrides() {
           "previous instance invalidated");
     auto frozen_ptr = context.freeze();
     CContext frozen;
-    frozen.m_pAssetContext = frozen_ptr;
+    frozen.knowledge().m_pAssetContext = frozen_ptr;
     rejects([&] { frozen_ptr->allowPropertyOverride(cls, "position", string_type()); });
     load(object, expanded, frozen);
     const auto variant =
@@ -144,11 +144,11 @@ void transactional_registration() {
     const auto& cls = CShape::staticClassInfo();
     const auto& property = cls.property("position");
     CContext options;
-    options.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+    options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
                                                                  CompatibilityMode::PERMISSIVE);
     const auto wide_ptr = point_type(integer_type<int>(-100, 100));
-    auto& context = *options.m_pAssetContext;
-    options.m_prepareAssetRead = [&](const CContext& active) {
+    auto& context = *options.knowledge().m_pAssetContext;
+    options.policy().m_prepareAssetRead = [&](const CContext& active) {
         active.transitionCompatibility(CompatibilityMode::PERMISSIVE);
         active.allowPropertyOverride(cls, "position", wide_ptr);
     };
@@ -161,10 +161,10 @@ void transactional_registration() {
     check(context.mode() == CompatibilityMode::PERMISSIVE &&
               options.propertyOverrideTypes(cls, property).size() == 1,
           "registration was not committed exactly once");
-    options.m_prepareAssetRead = {};
+    options.policy().m_prepareAssetRead = {};
     load(object, value, options);
     CContext limited = options;
-    limited.m_maxCollection = 0;
+    limited.limits().m_maxCollection = 0;
     rejects([&] { load(object, value, limited); });
     check(memory::any_cast<CPoint2<int>>(
               reflected_property(CObjectView(object), "position").boxed()) == CPoint2<int>{30, -40},
@@ -176,12 +176,12 @@ void binary_overrides() {
     using Choice = std::variant<std::string, int>;
     auto choice_ptr = variant_type(string_type(), integer_type<int>(100, 200));
     CContext wide_source, variant_source, learning, independent;
-    wide_source.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    variant_source.m_pAssetContext =
+    wide_source.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    variant_source.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    learning.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    independent.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    wide_source.m_pAssetContext->select(
+    learning.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    independent.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    wide_source.knowledge().m_pAssetContext->select(
         cls, CCompatibilityProfile{
                  CName{"wide", "Wide"},
                  {CSerializedField::adapt<CShape, CPoint2<int>>(
@@ -190,7 +190,7 @@ void binary_overrides() {
                   {"weight", "Weight"},
                   {"link", "Link"}},
                  {}});
-    variant_source.m_pAssetContext->select(
+    variant_source.knowledge().m_pAssetContext->select(
         cls, CCompatibilityProfile{
                  CName{"choice", "Choice"},
                  {CSerializedField::adapt<CShape, Choice>(
@@ -200,7 +200,7 @@ void binary_overrides() {
                   {"weight", "Weight"},
                   {"link", "Link"}},
                  {}});
-    auto& context = *learning.m_pAssetContext;
+    auto& context = *learning.knowledge().m_pAssetContext;
     // Multiple semantic alternatives may have identical physical layouts.
     context.allowPropertyOverride(cls, "position", point_type(integer_type<int>(-20, 20)));
     context.allowPropertyOverride(cls, "position", wide_ptr);
@@ -223,7 +223,7 @@ void binary_overrides() {
           "Binary point lost");
     check(binary.encodeObject(object, learning) == wide, "Binary point round trip changed bytes");
     CContext frozen;
-    frozen.m_pAssetContext = context.freeze();
+    frozen.knowledge().m_pAssetContext = context.freeze();
     load_binary(wide, frozen);
     rejects([&] { load_binary(choice, frozen); });
     load_binary(choice, learning);

@@ -59,12 +59,12 @@ class CCompiledStreamFormat {
                              bool mixed) {
             if (format.m_configuration.m_bitObject.has_value() != mixed)
                 throw CError("mixed stream plan requires a bit-framed direct object");
-            if (options.m_pTextClassBodies) {
+            if (detail::context_execution(options).m_pTextClassBodies) {
                 if (!format.nativeTextClassBodies())
                     throw CError("selected bodies require the native Text document profile");
                 detail::require_text_body_options(options);
             }
-            if (options.m_pBinaryInlineBodies) {
+            if (detail::context_execution(options).m_pBinaryInlineBodies) {
                 detail::require_binary_inline_fresh(options);
                 if (!format.binaryInlineBodies())
                     throw CError("selected inline bodies require byte-oriented Wire");
@@ -82,12 +82,12 @@ class CCompiledStreamFormat {
             CContext context = options;
             // An enabled policy uses native codecs, not an independent nested
             // configured session. Only the byte-identical native profile qualifies.
-            if (options.m_pTextClassBodies)
+            if (detail::context_execution(options).m_pTextClassBodies)
                 return context;
-            context.m_pStreamValues = &session;
-            context.m_pStreamCollections = format.m_configuration.m_pCollections.get();
-            context.m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
-            context.m_pStreamTextSyntax = format.m_configuration.m_textSyntax
+            detail::context_execution(context).m_pStreamValues = &session;
+            detail::context_execution(context).m_pStreamCollections = format.m_configuration.m_pCollections.get();
+            detail::context_execution(context).m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
+            detail::context_execution(context).m_pStreamTextSyntax = format.m_configuration.m_textSyntax
                                               ? &*format.m_configuration.m_textSyntax
                                               : nullptr;
             return context;
@@ -279,7 +279,7 @@ public:
         COperation operation(*this, c);
         const auto& options = operation.m_context;
         std::stringbuf buffer;
-        auto remaining = options.m_maxGraphBytes;
+        auto remaining = options.limits().m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         serialization::write_object(out, object, *m_pGrammar, options);
@@ -291,14 +291,14 @@ public:
 private:
     void readObjectBounded(std::istream& in, std::size_t size, CObject& object,
                            const CContext& c) const {
-        if (size > c.m_maxGraphBytes)
+        if (size > c.limits().m_maxGraphBytes)
             throw CError("object byte limit exceeded");
         if (const auto& mixed = m_configuration.m_bitObject) {
             COperation::validate(*this, c, true);
             detail::CLimitedInput limited(in.rdbuf(), size);
             std::istream bounded(&limited);
             auto frame_limits = c;
-            frame_limits.m_maxGraphBytes = size;
+            frame_limits.limits().m_maxGraphBytes = size;
             mixed->frame().read(bounded, frame_limits, [&](CBitReader& reader) {
                 stream_detail::CMixedObjectInput buffer(reader, mixed->m_alignment);
                 std::istream input(&buffer);

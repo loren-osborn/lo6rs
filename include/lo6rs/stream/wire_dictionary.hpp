@@ -47,13 +47,13 @@ public:
         : m_scope(std::move(scope)), m_pCodec(std::move(codec_ptr)),
           m_pDigest(std::move(digest_ptr)) {
         // Retain only resource ceilings, not borrowed services or asset transactions.
-        m_limits.m_maxDepth = limits.m_maxDepth;
-        m_limits.m_maxString = limits.m_maxString;
-        m_limits.m_maxCollection = limits.m_maxCollection;
-        m_limits.m_maxGraphBytes = limits.m_maxGraphBytes;
-        m_limits.m_maxBlobBytes = limits.m_maxBlobBytes;
-        if (m_scope.empty() || m_scope.size() > m_limits.m_maxString || !m_pCodec || !m_pDigest ||
-            m_pDigest->identity().empty() || m_pDigest->identity().size() > m_limits.m_maxString)
+        m_limits.limits().m_maxDepth = limits.limits().m_maxDepth;
+        m_limits.limits().m_maxString = limits.limits().m_maxString;
+        m_limits.limits().m_maxCollection = limits.limits().m_maxCollection;
+        m_limits.limits().m_maxGraphBytes = limits.limits().m_maxGraphBytes;
+        m_limits.limits().m_maxBlobBytes = limits.limits().m_maxBlobBytes;
+        if (m_scope.empty() || m_scope.size() > m_limits.limits().m_maxString || !m_pCodec || !m_pDigest ||
+            m_pDigest->identity().empty() || m_pDigest->identity().size() > m_limits.limits().m_maxString)
             throw CError("invalid Wire dictionary contract");
     }
     std::string_view scope() const noexcept {
@@ -63,8 +63,8 @@ public:
     void validate(const CWireDictionaryToken& token) const {
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||
             token.m_evidence.m_digest.empty() ||
-            token.m_evidence.m_digest.size() > m_limits.m_maxString ||
-            token.m_evidence.m_digest.size() > m_limits.m_maxGraphBytes)
+            token.m_evidence.m_digest.size() > m_limits.limits().m_maxString ||
+            token.m_evidence.m_digest.size() > m_limits.limits().m_maxGraphBytes)
             throw CError("invalid Wire dictionary offer token");
     }
     void requireSame(const CWireDictionaryToken& expected,
@@ -93,12 +93,12 @@ public:
 struct CStringCanonical {
     std::string operator()(const memory::Vector<std::string>& entries,
                            const CContext& limits) const {
-        if (entries.size() > limits.m_maxCollection)
+        if (entries.size() > limits.limits().m_maxCollection)
             throw CError("Wire dictionary count limit exceeded");
         for (const auto& entry : entries)
-            if (entry.size() > limits.m_maxString)
+            if (entry.size() > limits.limits().m_maxString)
                 throw CError("Wire dictionary entry limit exceeded");
-        return canonical_string_dictionary(entries, {limits.m_maxGraphBytes, limits.m_maxDepth});
+        return canonical_string_dictionary(entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
     }
 };
 } // namespace wire_detail

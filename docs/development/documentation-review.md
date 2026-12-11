@@ -335,3 +335,49 @@ Feature work remains paused.
   migration, optional SDKs, sanitizer or pinned formatter/Doxygen qualification.
   The generated reference predates this pass. Fresh source installations are
   required because ordinary incremental installation need not remove old files.
+
+## December 11 pass: serialization options and execution context
+
+Starting at `e443e3cc`, move the 51 public context fields into named caller
+input groups and private operation storage. `CSerializationOptions` is the
+ordinary application input; `CContext` remains the synchronous codec/callback
+contract, with no public data members. `limits`, `policy`, `knowledge` and
+`bindings` group the previous settings without changing defaults. The host
+state and identity encoding are explicit accessors. The conversion from
+options to context is intentionally one-way; no old public field aliases.
+The external binding carrier is also used by traversal in the operation-local
+copy. This is an initial separation, not an assertion that all active services
+have independently lifetime-checked handles. Library detail access is not an
+application extension API.
+
+Independent inherited documents construct fresh options from selected semantic
+inputs and explicitly share an active asset-read transaction. Isolated documents
+accept separate options only, reject external bindings and the same asset
+context, and clamp every limit. New tests check old-member compile rejection,
+field/observer/session isolation, temporary scope construction rejection,
+expired transaction mutation/reentry rejection, and preservation of parent
+rollback. The new [options guide](../serialization-options.md) includes a
+complete tree example that checks class authorization, read boundaries and
+reuse of caller configuration. The [migration note](../pre-alpha-migration.md#context-and-options)
+records mechanical changes. Existing defaults and historical fixture bytes
+are unchanged. Continue the remaining [interface worklist](interface-next.md),
+not feature development.
+
+### Qualification of the options/context pass
+
+- Strict Clang 17 Debug, optional adapters disabled: 17/17 initial selected
+  CTest invocations (0.78 s), then 3/3 final targeted invocations (0.05 s),
+  with two repeated tests; 18 distinct passing tests. The final tests include
+  the additional negative context cases, migrated ALife model and new compiled
+  options guide. A standalone options header probe built successfully.
+  Five additional ALife persistence, recovery and test translation units pass
+  Clang syntax checks with the actual CMake compile flags.
+- Strict GCC 14.2 compiles and runs the exact new documentation example.
+  The 65 historical fixture SHA-256 entries, 27/27 tooling unit checks and
+  public type naming audit pass. Local guide link/heading audit also passes.
+  This does not constitute exhaustive replay
+  of the historical fixtures or a complete compiler/adapter matrix.
+- The context member migration is broad. Full suite rebuild, full ALife
+  runtime qualification, separate consumer migration, SDKs, sanitizers and
+  pinned formatter/Doxygen checks remain outstanding. Generated reference
+  files still describe older revisions. Do not claim a fully green matrix.

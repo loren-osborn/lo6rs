@@ -91,6 +91,14 @@ See [object metadata preservation](record-layouts.md#object-metadata-preservatio
 [reader knowledge](configured-binary.md#what-does-the-reader-need-to-know) and
 [validation and execution](record-layouts.md#validation-and-execution-contract).
 
+## Configure the operation
+
+Defaults need no options. To set limits, authorize classes or attach an asset
+environment, use [CSerializationOptions](serialization-options.md). The selected
+plan determines physical representation; options do not implicitly select a
+different plan after failure. Custom codecs receive a synchronous `CContext`,
+not the reusable caller options.
+
 ## Common next steps
 
 - **Just save game state:** use the native object/tree/graph operations; choose

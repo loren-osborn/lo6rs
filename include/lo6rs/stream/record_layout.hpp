@@ -59,7 +59,7 @@ template <class Record> class CStreamRecordLayout {
                       "record write accessor must expose the same value without mutable storage");
     }
     static void requireDepth(const CContext& c) {
-        if (!c.m_maxDepth)
+        if (!c.limits().m_maxDepth)
             throw CError("serialization depth limit exceeded");
     }
     static void readField(const CField& field, stream_detail::CRecordInput& in, Record& record,
@@ -92,7 +92,7 @@ template <class Record> class CStreamRecordLayout {
                              Record& record, const CContext& c,
                              stream_detail::CRecordLocals& locals) {
         const auto count = layout.physicalFieldCount();
-        if (count > c.m_maxCollection)
+        if (count > c.limits().m_maxCollection)
             throw CError("record sequence exceeds collection limit");
         const auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(in.m_stream, count, c);
@@ -114,7 +114,7 @@ template <class Record> class CStreamRecordLayout {
                               const Record& record, const CContext& c,
                               stream_detail::CRecordLocals& locals) {
         const auto count = layout.physicalFieldCount();
-        if (count > c.m_maxCollection)
+        if (count > c.limits().m_maxCollection)
             throw CError("record sequence exceeds collection limit");
         const auto child = c.sequenceElement();
         detail::sequence_begin<F>(out.m_stream, count, c);
@@ -134,7 +134,7 @@ template <class Record> class CStreamRecordLayout {
                        stream_detail::CRecordLocals& locals) const {
         if (c.hasRepresentationServices())
             throw CError("delimited record requires native Text grammar");
-        if (physicalFieldCount() > c.m_maxCollection)
+        if (physicalFieldCount() > c.limits().m_maxCollection)
             throw CError("record exceeds collection limit");
         const auto syntax = *m_textDelimiters;
         const auto child = c.sequenceElement();
@@ -153,7 +153,7 @@ template <class Record> class CStreamRecordLayout {
                         stream_detail::CRecordLocals& locals) const {
         if (c.hasRepresentationServices())
             throw CError("delimited record requires native Text grammar");
-        if (physicalFieldCount() > c.m_maxCollection)
+        if (physicalFieldCount() > c.limits().m_maxCollection)
             throw CError("record exceeds collection limit");
         const auto syntax = *m_textDelimiters;
         const auto child = c.sequenceElement();
@@ -483,11 +483,11 @@ public:
     /// Read a single record from a consecutive stream; leave the next record untouched.
     /// A failed read consumes an unspecified prefix but does not publish partial storage.
     Record readPrefix(std::istream& in, const CContext& c = {}) const {
-        return readBounded(in, c.m_maxGraphBytes, c);
+        return readBounded(in, c.limits().m_maxGraphBytes, c);
     }
     /// Read exactly one record from a complete byte buffer; reject trailing bytes.
     Record decode(std::string_view data, const CContext& c = {}) const {
-        if (data.size() > c.m_maxGraphBytes)
+        if (data.size() > c.limits().m_maxGraphBytes)
             throw CError("record input exceeds byte budget");
         std::istringstream in{std::string(data)};
         auto record = readBounded(in, data.size(), c);
@@ -504,7 +504,7 @@ public:
     std::string encodeTextIndented(const Record& record, const CContext& c, long text_depth) const {
         requireDepth(c);
         std::stringbuf buffer;
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         out.iword(CText::depthSlot()) = text_depth;

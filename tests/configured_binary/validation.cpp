@@ -59,12 +59,12 @@ void tree_and_errors() {
     patch64(bad, 36, bad.size());
     LO6RS_TEST_THROWS(load_graph(f, bad));
     CContext low;
-    low.m_maxGraphBytes = graph.size() - 1;
+    low.limits().m_maxGraphBytes = graph.size() - 1;
     LO6RS_TEST_THROWS(load_graph(f, graph, low));
     LO6RS_TEST_THROWS(f.writeGraph(rejected, a, low));
     LO6RS_TEST_CHECK(rejected.str().empty());
     low = {};
-    low.m_maxString = 2;
+    low.limits().m_maxString = 2;
     LO6RS_TEST_THROWS(load_graph(f, graph, low));
     auto invalid = CBinaryConfiguration::dictionary();
     invalid.m_sections = {BinarySection::OBJECTS};

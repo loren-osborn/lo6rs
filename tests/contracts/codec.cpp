@@ -77,25 +77,25 @@ LO6RS_TEST_FORMAT_CASE(utf8_and_delimiters, CUtf8AndDelimiters, REGISTER_UTF8_AN
 LO6RS_TEST_FORMAT_CASE(empty_string_zero_budget, CEmptyStringZeroBudget,
                        REGISTER_EMPTY_STRING_ZERO_BUDGET) {
     CContext c;
-    c.m_maxString = 0;
+    c.limits().m_maxString = 0;
     LO6RS_TEST_CHECK(decode<F, std::string>(encode<F>(std::string{}, c), c).empty());
 }
 LO6RS_TEST_FORMAT_CASE(string_exact_budget, CStringExactBudget, REGISTER_STRING_EXACT_BUDGET) {
     CContext c;
-    c.m_maxString = 3;
+    c.limits().m_maxString = 3;
     std::string s = "abc";
     LO6RS_TEST_CHECK(decode<F, std::string>(encode<F>(s, c), c) == s);
 }
 LO6RS_TEST_FORMAT_CASE(string_write_exceeds_budget, CStringWriteExceedsBudget,
                        REGISTER_STRING_WRITE_EXCEEDS_BUDGET) {
     CContext c;
-    c.m_maxString = 2;
+    c.limits().m_maxString = 2;
     LO6RS_TEST_REJECTS_AS(CError, encode<F>(std::string("abc"), c));
 }
 LO6RS_TEST_FORMAT_CASE(string_read_exceeds_budget, CStringReadExceedsBudget,
                        REGISTER_STRING_READ_EXCEEDS_BUDGET) {
     CContext c;
-    c.m_maxString = 2;
+    c.limits().m_maxString = 2;
     LO6RS_TEST_REJECTS_AS(CError, decode<F, std::string>(encode<F>(std::string("abc")), c));
 }
 LO6RS_TEST_FORMAT_CASE(string_truncation_at_each_byte, CStringTruncationAtEachByte,
@@ -107,27 +107,27 @@ LO6RS_TEST_FORMAT_CASE(string_truncation_at_each_byte, CStringTruncationAtEachBy
 LO6RS_TEST_FORMAT_CASE(empty_collection_zero_budget, CEmptyCollectionZeroBudget,
                        REGISTER_EMPTY_COLLECTION_ZERO_BUDGET) {
     CContext c;
-    c.m_maxCollection = 0;
+    c.limits().m_maxCollection = 0;
     std::vector<int> v;
     LO6RS_TEST_CHECK(decode<F, decltype(v)>(encode<F>(v, c), c).empty());
 }
 LO6RS_TEST_FORMAT_CASE(collection_exact_budget, CCollectionExactBudget,
                        REGISTER_COLLECTION_EXACT_BUDGET) {
     CContext c;
-    c.m_maxCollection = 3;
+    c.limits().m_maxCollection = 3;
     std::vector<int> v{3, 1, 3};
     LO6RS_TEST_CHECK(decode<F, decltype(v)>(encode<F>(v, c), c) == v);
 }
 LO6RS_TEST_FORMAT_CASE(collection_write_exceeds_budget, CCollectionWriteExceedsBudget,
                        REGISTER_COLLECTION_WRITE_EXCEEDS_BUDGET) {
     CContext c;
-    c.m_maxCollection = 2;
+    c.limits().m_maxCollection = 2;
     LO6RS_TEST_REJECTS_AS(CError, encode<F>(std::vector<int>{1, 2, 3}, c));
 }
 LO6RS_TEST_FORMAT_CASE(collection_read_exceeds_budget, CCollectionReadExceedsBudget,
                        REGISTER_COLLECTION_READ_EXCEEDS_BUDGET) {
     CContext c;
-    c.m_maxCollection = 2;
+    c.limits().m_maxCollection = 2;
     LO6RS_TEST_REJECTS_AS(CError,
                           decode<F, std::vector<int>>(encode<F>(std::vector<int>{1, 2, 3}), c));
 }
@@ -143,7 +143,7 @@ LO6RS_TEST_FORMAT_CASE(optional_rejects_multiple_elements, COptionalRejectsMulti
 LO6RS_TEST_FORMAT_CASE(absent_optional_zero_budget, CAbsentOptionalZeroBudget,
                        REGISTER_ABSENT_OPTIONAL_ZERO_BUDGET) {
     CContext c;
-    c.m_maxCollection = 0;
+    c.limits().m_maxCollection = 0;
     std::optional<int> x;
     LO6RS_TEST_CHECK(!decode<F, decltype(x)>(encode<F>(x, c), c));
 }

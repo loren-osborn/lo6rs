@@ -9,7 +9,7 @@
 #include <fstream>
 
 namespace alife {
-CContext context(bool canonical_bool = false, bool legacy_level_bool = false);
+CSerializationOptions context(bool canonical_bool = false, bool legacy_level_bool = false);
 const CFormat& file_format(const fs::path& path);
 std::string encode(const CObject& object, const CFormat& f, bool level_bool,
                    bool canonical_bool = false, bool legacy_level_bool = false);

@@ -660,10 +660,10 @@ void parameterized_profiles() {
     rejects([&] { registry.compile(declaration); });
     declaration.m_version = 1;
     CContext limits;
-    limits.m_maxCollection = 0;
+    limits.limits().m_maxCollection = 0;
     rejects([&] { registry.compile(declaration, limits); });
     limits = {};
-    limits.m_maxString = 2;
+    limits.limits().m_maxString = 2;
     rejects([&] { registry.compile(declaration, limits); });
     declaration.m_profile.m_bindings = {{"string", "example.integer24.v1"}};
     rejects([&] { registry.compile(declaration); });
@@ -757,10 +757,10 @@ void recursive_profiles() {
     rejects([&] { registry.compile(declaration); }); // Wrong family.
     outer_ptr->m_inner = "lo6rs.field.quoted.v1";
     CContext limits;
-    limits.m_maxDepth = 2;
+    limits.limits().m_maxDepth = 2;
     rejects([&] { registry.compile(declaration, limits); });
     limits = {};
-    limits.m_maxString = 16; // Local IDs fit; the named host dependency does not.
+    limits.limits().m_maxString = 16; // Local IDs fit; the named host dependency does not.
     rejects([&] { registry.compile(declaration, limits); });
     CPhysicalComponentRegistry duplicate_edges;
     duplicate_edges.addDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
@@ -1492,10 +1492,10 @@ void invalid() {
     rejects([&] { registry.compile(profile); });
     profile = customized();
     CContext limited;
-    limited.m_maxCollection = 1;
+    limited.limits().m_maxCollection = 1;
     rejects([&] { registry.compile(profile, limited); });
     limited = {};
-    limited.m_maxString = 2;
+    limited.limits().m_maxString = 2;
     rejects([&] { registry.compile(profile, limited); });
     profile.replaceGenericData(std::make_unique<CGenericData>());
     rejects([&] { registry.compile(profile); });

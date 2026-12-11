@@ -83,7 +83,7 @@ int main() {
             write_object(again, b, *f_ptr);
             LO6RS_TEST_CHECK(bytes.str() == again.str());
             CContext limit;
-            limit.m_maxCollection = 1;
+            limit.limits().m_maxCollection = 1;
             std::ostringstream bad;
             LO6RS_TEST_THROWS(type_ptr->write(bad, &h.m_ordered, *f_ptr, limit));
             std::ostringstream raw;
@@ -169,8 +169,8 @@ int main() {
         }
         LO6RS_TEST_CHECK(replacements == 2);
         CContext recover;
-        recover.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        recover.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        recover.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
         auto recovered_ptr = read_tree(unknown_in, format<CText>(), recover);
         auto& recovered_holder = dynamic_cast<CHolder&>(*recovered_ptr);
@@ -206,10 +206,10 @@ int main() {
             LO6RS_TEST_CHECK(at != std::string::npos);
             embedded_bytes.insert(at + needle.size(), std::string("\n\"Extra\" = ") + extra + ";");
         }
-        recover.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
+        recover.policy().m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
-        recover.m_bPromoteUnknownProperties = true;
+        recover.policy().m_bPromoteUnknownProperties = true;
         std::istringstream embedded_in(embedded_bytes);
         auto embedded_ptr = read_tree(embedded_in, format<CText>(), recover);
         auto& values = dynamic_cast<CHolder&>(*embedded_ptr).m_embedded;

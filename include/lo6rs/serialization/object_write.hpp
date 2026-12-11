@@ -15,7 +15,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (o.definitionObject() || o.classInfo().inspectionOnly())
         throw CError("live metadata definitions are inspection-only");
     detail::check_format(f);
-    if (!c.m_maxDepth)
+    if (!c.limits().m_maxDepth)
         throw CError("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()))
         throw CError("object class is not available in this asset context");
@@ -27,16 +27,16 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             property.validateConstraint(o);
     detail::require_text_body_format(f, c);
     detail::require_binary_inline_format(f, c);
-    if (c.m_pTextClassBodies && o.genericData())
+    if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
         throw CError("selected Text document bodies cannot preserve retained generic data");
-    if (c.m_pTextClassBodies && c.m_pTextClassBodies->write(s, o, c))
+    if (detail::context_execution(c).m_pTextClassBodies && detail::context_execution(c).m_pTextClassBodies->write(s, o, c))
         return;
     // Reflected bodies include the tagged dynamic section. Check its reader
     // vocabulary before emitting fields or invoking layout observers.
     CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
         .requireDynamicProperties(o);
-    if (c.m_observeObjectLayout)
-        c.m_observeObjectLayout(o, c);
+    if (detail::context_execution(c).m_observeObjectLayout)
+        detail::context_execution(c).m_observeObjectLayout(o, c);
     if (detail::has_selected_profile(o.classInfo(), c) &&
         (!o.dynamicProperties().empty() ||
          (o.genericData() &&
@@ -47,7 +47,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     for (auto& field : fields)
         if (field.m_pTranslationProfile)
             translated.prepareWrite(*field.m_pTranslationProfile, o);
-    auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
+    auto* binary_ptr = f.m_type == typeid(CBinary) ? detail::context_execution(c).m_pBinaryDocument : nullptr;
     if (binary_ptr)
         binary_ptr->registerObject(o.classInfo(), c);
     detail::check_dynamic_schema(o.classInfo(), fields);
@@ -62,13 +62,13 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (binary_opaque_bool && !binary_order_ptr && !generic_ptr->m_properties.empty())
         throw CError("opaque binary fields require their retained class layout");
     if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
-        if (c.m_pAssetContext && !c.acceptsDiscoveredFields())
+        if (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields())
             throw CError("asset context does not allow recovered fields");
-        if (c.m_pAssetContext && c.m_pAssetContext->frozen())
+        if (c.knowledge().m_pAssetContext && c.knowledge().m_pAssetContext->frozen())
             c.validateObservation(detail::object_observation(o));
-        if (!binary_opaque_bool && c.m_pStreamValues && !c.m_pStreamValues->preservesOpaqueValues())
+        if (!binary_opaque_bool && detail::context_execution(c).m_pStreamValues && !detail::context_execution(c).m_pStreamValues->preservesOpaqueValues())
             throw CError("opaque values require their original stream components");
-        if (c.m_bRequireOriginalGraphForOpaque)
+        if (detail::context_execution(c).m_bRequireOriginalGraphForOpaque)
             throw CError("opaque graph fields require the original ObjectGraph identity order");
         if (!binary_opaque_bool) {
             if (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id)
@@ -88,7 +88,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                 throw CError("duplicate generic property: " + std::string(p.m_key));
             if (p.m_pOverrideNative) {
                 if (!p.m_pPromoted || (binary_opaque_bool ? !p.m_bTypedBinary : !f.m_pNextField) ||
-                    (c.m_pAssetContext && !c.acceptsDiscoveredFields()) ||
+                    (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields()) ||
                     std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
                         return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
                     }))
@@ -119,10 +119,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     // original document; ordinary objects always emit their selected schema.
     std::size_t field_count = 0;
     auto count_field = [&](std::string_view name) {
-        if (field_count >= c.m_maxCollection)
+        if (field_count >= c.limits().m_maxCollection)
             throw CError("object field limit exceeded");
         ++field_count;
-        if (f.m_pNextField && name.size() > c.m_maxString)
+        if (f.m_pNextField && name.size() > c.limits().m_maxString)
             throw CError("field name limit exceeded");
     };
     for (auto& field : fields)
@@ -155,7 +155,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
         } else if (opaque_bool && f.m_pWritePreservedHeader && !spelling.empty())
             f.m_pWritePreservedHeader(s, name, spelling, c);
-        else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
+        else if (f.m_type == typeid(CText) && detail::context_execution(c).m_pStreamTextSyntax)
             detail::text_object_field(s, name, c);
         else
             f.m_pFieldWrite(s, name);
@@ -163,7 +163,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     auto end_field = [&] {
         if (layout_ptr)
             f.m_pFieldLayout->m_pFieldEnd(s);
-        else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
+        else if (f.m_type == typeid(CText) && detail::context_execution(c).m_pStreamTextSyntax)
             detail::put(s, detail::text_syntax(c).m_separator);
         else
             f.m_pFieldEndWrite(s);
@@ -232,7 +232,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     };
     if (layout_ptr)
         f.m_pFieldLayout->m_pBegin(s);
-    else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
+    else if (f.m_type == typeid(CText) && detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_begin(s, c);
     else
         f.m_pBeginWrite(s);
@@ -300,7 +300,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     }
     if (layout_ptr)
         f.m_pFieldLayout->m_pEnd(s, layout_ptr->m_closing, c);
-    else if (f.m_type == typeid(CText) && c.m_pStreamTextSyntax)
+    else if (f.m_type == typeid(CText) && detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_end(s, c);
     else
         f.m_pEndWrite(s);

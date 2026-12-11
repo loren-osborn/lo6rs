@@ -95,11 +95,11 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     }
     case TypeKind::OBJECT:
         if (auto class_ptr = t.referencedClass()) {
-            if (c.m_pBinaryInlineBodies && c.m_pBinaryInlineBodies->usesSchemaDescriptions()) {
-                if (!c.m_pBinaryDocument)
+            if (detail::context_execution(c).m_pBinaryInlineBodies && detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions()) {
+                if (!detail::context_execution(c).m_pBinaryDocument)
                     throw CError("dictionary embedded schema requires a document session");
                 const auto& description =
-                    c.m_pBinaryDocument->inlineClassDescription(*class_ptr, c);
+                    detail::context_execution(c).m_pBinaryDocument->inlineClassDescription(*class_ptr, c);
                 if (description)
                     return {"bounded-record",
                             {class_name(*class_ptr, c), "uint32-le-byte-count"},

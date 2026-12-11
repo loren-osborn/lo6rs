@@ -74,14 +74,14 @@ CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
 inline void CContext::selectCompatibility(const CClassInfo& cls,
                                           CCompatibilityProfile profile) const {
     requireAssetRead();
-    m_pAssetContext->requireMutable();
+    knowledge().m_pAssetContext->requireMutable();
     CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
 }
 inline const CClassInfo& CContext::addCompatibilityClass(
     std::unique_ptr<CClassInfo> info_ptr,
     std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
     requireAssetRead();
-    m_pAssetContext->requireMutable();
+    knowledge().m_pAssetContext->requireMutable();
     return CAssetContext::addClass(*m_assetReadState.m_pState, std::move(info_ptr),
                                    std::move(factory));
 }
@@ -93,35 +93,38 @@ inline const CClassInfo& detail::CAssetClassBatch::addClass(
     return CAssetContext::addClass(m_staged, std::move(info_ptr), std::move(factory));
 }
 inline bool CContext::classVisible(const CClassInfo& cls) const {
-    if (!m_pAssetContext)
+    if (!knowledge().m_pAssetContext)
         return true;
     return CAssetContext::visible(
-        m_assetReadState.m_pState ? *m_assetReadState.m_pState : *m_pAssetContext->m_pState, cls);
+        m_assetReadState.m_pState ? *m_assetReadState.m_pState : *knowledge().m_pAssetContext->m_pState, cls);
 }
 inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
-    if (m_pAssetContext) {
+    if (knowledge().m_pAssetContext) {
         if (compatibilityMode() == CompatibilityMode::STRICT)
             return nullptr;
         const auto& profiles = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_profiles
-                                                         : m_pAssetContext->m_pState->m_profiles;
+                                                         : knowledge().m_pAssetContext->m_pState->m_profiles;
         if (auto i = profiles.find(&cls); i != profiles.end())
             return i->second.get();
         return nullptr;
     }
-    if (auto i = m_profiles.find(&cls); i != m_profiles.end())
+    if (auto i = knowledge().m_profiles.find(&cls); i != knowledge().m_profiles.end())
         return &cls.profile(i->second);
     return nullptr;
 }
-inline void CContext::select(const CClassInfo& cls, std::string name) {
-    if (m_pAssetContext) {
-        if (m_assetReadState.m_pState)
-            selectCompatibility(cls, std::move(name));
-        else
-            m_pAssetContext->select(cls, std::move(name));
+inline void CSerializationOptions::select(const CClassInfo& cls, std::string name) {
+    if (knowledge().m_pAssetContext) {
+        knowledge().m_pAssetContext->select(cls, std::move(name));
         return;
     }
     (void)cls.profile(name);
-    m_profiles[&cls] = std::move(name);
+    knowledge().m_profiles[&cls] = std::move(name);
+}
+inline void CContext::select(const CClassInfo& cls, std::string name) {
+    if (knowledge().m_pAssetContext && m_assetReadState.m_pState)
+        selectCompatibility(cls, std::move(name));
+    else
+        m_options.select(cls, std::move(name));
 }
 namespace detail {
 // Object-body hooks use the same exactly-once contract as framed values.

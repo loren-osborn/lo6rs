@@ -26,32 +26,32 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     // nested temporary values have been assigned. Graph/tree readers defer
     // this step until their complete population is available.
     std::optional<CContext> deferred;
-    if (!options.m_bDeferUnknownPopulation &&
-        (options.m_pAssetContext || options.requestsUnknownRecovery() ||
+    if (!detail::context_execution(options).m_bDeferUnknownPopulation &&
+        (options.knowledge().m_pAssetContext || options.requestsUnknownRecovery() ||
          (o.genericData() && o.genericData()->m_unknownClassName))) {
         deferred = options;
-        deferred->m_bDeferUnknownPopulation = true;
+        detail::context_execution(*deferred).m_bDeferUnknownPopulation = true;
     }
     const CContext& c = deferred ? *deferred : options;
-    if (!c.m_maxDepth)
+    if (!c.limits().m_maxDepth)
         throw CError("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()) ||
-        (c.m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
+        (c.knowledge().m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
          !c.acceptsDiscoveredFields()))
         throw CError("object class is not available in this asset context");
     require_text_body_format(f, c);
     require_binary_inline_format(f, c);
-    if (c.m_pTextClassBodies && o.genericData())
+    if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
         throw CError("selected Text document bodies cannot preserve retained generic data");
-    if (c.m_pTextClassBodies && c.m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
+    if (detail::context_execution(c).m_pTextClassBodies && detail::context_execution(c).m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
         asset_scope.commit();
         return;
     }
-    if (c.m_observeObjectLayout)
-        c.m_observeObjectLayout(o, c);
+    if (detail::context_execution(c).m_observeObjectLayout)
+        detail::context_execution(c).m_observeObjectLayout(o, c);
     const bool shim_bool = detail::has_selected_profile(o.classInfo(), c);
     auto fields = detail::fields(o.classInfo(), c);
-    auto* binary_ptr = f.m_type == typeid(CBinary) ? c.m_pBinaryDocument : nullptr;
+    auto* binary_ptr = f.m_type == typeid(CBinary) ? detail::context_execution(c).m_pBinaryDocument : nullptr;
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
@@ -93,8 +93,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
     if (shim_bool && unknown_class)
         throw CError("selected class profile cannot reconstruct an unknown class");
-    if (!f.m_pNextField && (fields.size() > c.m_maxCollection ||
-                            (dynamic_property_schema() && fields.size() == c.m_maxCollection)))
+    if (!f.m_pNextField && (fields.size() > c.limits().m_maxCollection ||
+                            (dynamic_property_schema() && fields.size() == c.limits().m_maxCollection)))
         throw CError("object field limit exceeded");
     auto field_policy = [&] {
         return shim_bool       ? UnknownFieldPolicy::REJECT
@@ -105,7 +105,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         throw CError("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic_ptr;
     memory::Vector<CGenericProperty> unknown;
-    const bool configured_text_bool = f.m_type == typeid(CText) && c.m_pStreamTextSyntax;
+    const bool configured_text_bool = f.m_type == typeid(CText) && detail::context_execution(c).m_pStreamTextSyntax;
     if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectOpen);
     else
@@ -129,7 +129,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             (field_policy() == UnknownFieldPolicy::PRESERVE ||
              field_policy() == UnknownFieldPolicy::DELEGATE))
             layout.emplace();
-        auto layout_budget = c.m_maxGraphBytes;
+        auto layout_budget = c.limits().m_maxGraphBytes;
         for (;;) {
             std::string prefix;
             if (layout) {
@@ -150,7 +150,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                          CFieldLayout{std::move(prefix), header->m_spelling});
             }
             auto* key_ptr = &header->m_key;
-            if (order.size() >= c.m_maxCollection)
+            if (order.size() >= c.limits().m_maxCollection)
                 throw CError("object field limit exceeded");
             if (!keys.emplace(*key_ptr, true).second)
                 throw CError("duplicate serialized field: " + *key_ptr);
@@ -258,7 +258,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             raw.m_kind = CGenericValue::Kind::FRAGMENT;
             binary_ptr->readPayload(s, c, [&](std::istream& source) {
                 for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
-                    if (raw.m_spelling.size() >= c.m_maxGraphBytes)
+                    if (raw.m_spelling.size() >= c.limits().m_maxGraphBytes)
                         throw CError("binary recovered field byte limit exceeded");
                     raw.m_spelling.push_back(static_cast<char>(ch));
                 }
@@ -266,9 +266,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             // Reuse only the physical value/dictionary services; the probe
             // must not resolve objects or publish new contextual definitions.
             auto probe = value_probe_context(c);
-            probe.m_pBinaryDocument = c.m_pBinaryDocument;
-            probe.m_pStreamValues = c.m_pStreamValues;
-            probe.m_pStreamCollections = c.m_pStreamCollections;
+            detail::context_execution(probe).m_pBinaryDocument = detail::context_execution(c).m_pBinaryDocument;
+            detail::context_execution(probe).m_pStreamValues = detail::context_execution(c).m_pStreamValues;
+            detail::context_execution(probe).m_pStreamCollections = detail::context_execution(c).m_pStreamCollections;
             auto decode = [&](const CType& type, const void* current_ptr = nullptr) {
                 std::istringstream source(std::string(raw.m_spelling));
                 auto value = current_ptr ? type.readValue(source, current_ptr, f, probe)
@@ -393,7 +393,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (policy == UnknownFieldPolicy::DELEGATE) {
                 if (o.handleUnknownProperty(p.m_key, p.m_value))
                     continue;
-                policy = c.m_unknownFallback;
+                policy = c.policy().m_unknownFallback;
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
                 if (!p.m_pOverrideNative && declared_property_name(o.classInfo(), p.m_key))

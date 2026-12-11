@@ -22,7 +22,7 @@ class CIndentedField final : public CStreamFieldCodec {
             throw CError("invalid indented field opening");
         std::size_t decoded = 0;
         const auto append = [&](char byte) {
-            if (decoded >= c.m_maxGraphBytes)
+            if (decoded >= c.limits().m_maxGraphBytes)
                 throw CError("indented payload byte limit exceeded");
             ++decoded;
             consume(byte);

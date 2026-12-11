@@ -108,7 +108,7 @@ void framing() {
     rejects([&] { inclusive->skip(underflow, context); });
     const auto small = [&] {
         auto c = context;
-        c.m_maxGraphBytes = 2;
+        c.limits().m_maxGraphBytes = 2;
         return c;
     }();
     std::istringstream oversized(std::string("\x07\0\0\0abc", 7));

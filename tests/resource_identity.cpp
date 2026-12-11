@@ -51,7 +51,7 @@ template <class F> void check_canonical_codec(int index) {
         input.seekg(0);
     }
     CContext migration;
-    migration.m_bLegacyResourceNameDomain = true;
+    migration.policy().m_bLegacyResourceNameDomain = true;
     LO6RS_TEST_CHECK((CCodec<Ref, F>::read(input, migration)).index() == index);
     std::ostringstream old_output;
     CCodec<Ref, F>::write(old_output, ref, migration);

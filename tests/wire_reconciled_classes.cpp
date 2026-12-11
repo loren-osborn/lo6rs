@@ -70,10 +70,10 @@ void classes() {
     bad.front().m_value = reconciliation_detail::classEntryBytes(duplicate, "ZBase", {});
     rejects([&] { (void)reconciled_class_layouts(bad); });
     CContext limits;
-    limits.m_maxDepth = 1;
+    limits.limits().m_maxDepth = 1;
     rejects([&] { (void)reconciled_class_layouts(entries, limits); });
     limits = {};
-    limits.m_maxGraphBytes = 20;
+    limits.limits().m_maxGraphBytes = 20;
     rejects([&] { (void)reconciliation_class_entries(layouts, limits); });
     auto invalid = layouts;
     invalid[1].m_properties[0].m_name = "x";

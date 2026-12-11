@@ -142,7 +142,7 @@ int main() {
         serialization::write_object(file, record, serialization::format<serialization::CText>());
         CRecord restored;
         serialization::CContext context;
-        context.m_unknownFields = serialization::UnknownFieldPolicy::PRESERVE;
+        context.policy().m_unknownFields = serialization::UnknownFieldPolicy::PRESERVE;
         serialization::read_object(file, restored, serialization::format<serialization::CText>(),
                                    context);
         auto restored_token = s.bind(restored);

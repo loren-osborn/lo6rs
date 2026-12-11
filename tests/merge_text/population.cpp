@@ -5,15 +5,15 @@ void population() {
     const auto missing = missing_document();
     const auto forest = UNKNOWN_ROOT + missing;
     auto hinted = preserve_classes();
-    hinted.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
+    hinted.policy().m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
         return name == "Missing" ? &CLeaf::staticClassInfo() : nullptr;
     };
     // Population evidence spans all owning roots and descendants, including
     // unresolved instances that have no opaque fields of their own.
     auto inferred = hinted;
-    inferred.m_bPromoteUnknownProperties = true;
+    inferred.policy().m_bPromoteUnknownProperties = true;
     auto text_type_ptr = string_type();
-    inferred.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&, const CUnknownProperty&,
+    inferred.policy().m_unknownPropertyCandidates = [=](const CUnknownPropertySet&, const CUnknownProperty&,
                                                const CFormat&) {
         return memory::Vector<TypePtr>{text_type_ptr};
     };
@@ -42,7 +42,7 @@ void population() {
     LO6RS_TEST_CHECK(session.undo());
     LO6RS_TEST_CHECK(encode_tree_section(population_views, f, inferred) == forest);
     auto rejected = inferred;
-    rejected.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+    rejected.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                               const CFormat&) {
         return memory::Vector<TypePtr>{nullptr};
     };
@@ -54,10 +54,10 @@ void population() {
                                      "\"Leaf\" {\n    \"Value\" = 2;\n    \"Extra\" = 2.5;\n}\n"
                                      "\"Leaf\" {\n    \"Value\" = 3;\n}\n";
     auto known_recovery = inferred;
-    known_recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    known_recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto integer_ptr = integer_type<int>();
     auto floating_ptr = float_type<double>();
-    known_recovery.m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
+    known_recovery.policy().m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
                                                      const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{integer_ptr, floating_ptr};
     };
@@ -80,7 +80,7 @@ void population() {
     LO6RS_TEST_CHECK(encode_tree_section(known_views, f, known_recovery) == known_forest);
     embedded_population(known_forest, known_recovery, floating_ptr);
     auto suggestion_only = known_recovery;
-    suggestion_only.m_bPromoteUnknownProperties = false;
+    suggestion_only.policy().m_bPromoteUnknownProperties = false;
     std::istringstream suggested_input(known_forest);
     auto suggested = read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
     LO6RS_TEST_CHECK(

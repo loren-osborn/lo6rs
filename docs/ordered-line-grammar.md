@@ -54,7 +54,7 @@ reconstruction or arbitrary changes to an effective contextual schema.
 
 ## Validation and limits
 
-- `CContext::m_maxGraphBytes` bounds the whole input/output extent, including
+- `CSerializationLimits::m_maxGraphBytes` bounds the whole input/output extent, including
   terminators; `m_maxString` bounds each physical line excluding its terminator;
   `m_maxCollection` bounds all occurrences (including markers and blank lines);
   `m_maxDepth` bounds the number of levels, including the root.

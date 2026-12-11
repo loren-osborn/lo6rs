@@ -43,8 +43,8 @@ class CWireMixedRecordingCodec {
 
 public:
     explicit CWireMixedRecordingCodec(CWireMixedMessageCodec messages, const CContext& limits = {})
-        : m_messages(std::move(messages)), m_maxBytes(limits.m_maxGraphBytes),
-          m_maxCount(limits.m_maxCollection) {}
+        : m_messages(std::move(messages)), m_maxBytes(limits.limits().m_maxGraphBytes),
+          m_maxCount(limits.limits().m_maxCollection) {}
     std::string encodeEvent(const CWireMixedEvent& event) const {
         return m_messages.encode(event);
     }

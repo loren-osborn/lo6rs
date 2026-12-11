@@ -35,7 +35,7 @@ void graph_and_schema() {
     CContext reordered;
     reordered.select(CEntry::staticClassInfo(), "reordered");
     LO6RS_TEST_THROWS(load_graph(f, bytes, reordered));
-    reordered.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
+    reordered.policy().m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
         return evidence.m_className == "Entry";
     };
     LO6RS_TEST_THROWS(load_graph(f, bytes, reordered));
@@ -50,7 +50,7 @@ void graph_and_schema() {
     auto old_bytes = graph_bytes(f, a, old);
     LO6RS_TEST_THROWS(load_graph(f, old_bytes));
     CContext approved;
-    approved.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
+    approved.policy().m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
         return evidence.m_className == "Entry";
     };
     auto new_graph = load_graph(f, old_bytes, approved);
@@ -58,9 +58,9 @@ void graph_and_schema() {
                      CEntry{}.m_words); // new field retains default
     LO6RS_TEST_THROWS(load_graph(exact, old_bytes));
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
-    old.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    old.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     LO6RS_TEST_THROWS(load_graph(f, bytes, old)); // this omitted-field profile is not recoverable
-    old.m_unknownFields = UnknownFieldPolicy::IGNORE;
+    old.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
     auto ignored = load_graph(f, old_bytes, old);
     LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(ignored.root()).m_words == CEntry{}.m_words);
@@ -73,7 +73,7 @@ void graph_and_schema() {
     check_graph(g = f.readGraph(stream), a, b);
     LO6RS_TEST_CHECK(f.readGraph(stream, approved).size() == 2 && stream.rdbuf()->sgetc() == EOF);
     CContext addresses;
-    addresses.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+    addresses.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
     auto address_bytes = graph_bytes(f, a, addresses);
     auto addressed = load_graph(f, address_bytes, addresses);
     check_graph(addressed, a, b);
@@ -97,7 +97,7 @@ void independent_field_boundaries() {
     CContext old;
     old.select(CEntry::staticClassInfo(), "old");
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
-    old.m_unknownFields = UnknownFieldPolicy::IGNORE;
+    old.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
     g = load_graph(f, graph_bytes(f, a, old), old);
     auto& restored = dynamic_cast<CEntry&>(g.root());

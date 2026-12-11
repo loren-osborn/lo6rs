@@ -11,8 +11,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
                              const CContext& options, const CObjectGraph* original_ptr) {
     const auto plan = detail::graph_plan(f, options);
     CContext c = options;
-    c.m_objectIdentity = plan.m_identity;
-    c.m_bRequireOriginalGraphForOpaque = !original_ptr;
+    c.identityEncoding() = plan.m_identity;
+    detail::context_execution(c).m_bRequireOriginalGraphForOpaque = !original_ptr;
     if (plan.inlineDefinitions()) {
         detail::write_inline_graph(s, root, f, std::move(c), original_ptr);
         return;
@@ -21,39 +21,39 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     detail::CAddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
-        if (traversal.nodeCount() >= c.m_maxCollection)
+        if (traversal.nodeCount() >= c.limits().m_maxCollection)
             throw CError("graph node limit exceeded");
         if (plan.budgetsExplicitTableIds() &&
-            (id.empty() || id.size() > c.m_maxString || !used_ids.insert(id).second))
+            (id.empty() || id.size() > c.limits().m_maxString || !used_ids.insert(id).second))
             throw CError("invalid or duplicate graph identity");
         return id;
     };
-    c.m_discoverObject = [&](const CObject& o) {
+    c.bindings().m_discoverObject = [&](const CObject& o) {
         return traversal.discover(o, [&] {
             auto id = f.m_pGraphAllocateIdentity
                           ? f.m_pGraphAllocateIdentity(o, traversal.nodeCount(), c)
-                      : c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32
+                      : c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32
                           ? std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o)))
                           : detail::graph_id(traversal.nodeCount());
             return validate_identity(std::move(id));
         });
     };
     if (original_ptr) {
-        if (original_ptr->identityEncoding() != c.m_objectIdentity ||
-            (c.m_objectIdentity == ObjectIdentityEncoding::FORMAT_DEFINED &&
+        if (original_ptr->identityEncoding() != c.identityEncoding() ||
+            (c.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED &&
              original_ptr->identityFormat() != f.m_id))
             throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original_ptr->size(); ++i) {
             auto id = original_ptr->identity(i);
-            if (c.m_objectIdentity == ObjectIdentityEncoding::ADDRESS32)
+            if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
                 address_ids.reserve(detail::address_identity(id));
             traversal.retainIdentity(original_ptr->at(i), validate_identity(std::move(id)));
         }
     }
-    c.m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
+    detail::context_execution(c).m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {
         if (edge.m_kind != ObjectEdgeKind::EMBEDDED)
-            return edge.m_pObject ? c.m_discoverObject(*edge.m_pObject) : std::string{};
+            return edge.m_pObject ? c.bindings().m_discoverObject(*edge.m_pObject) : std::string{};
         const auto& value = *edge.m_pObject;
         traversal.rememberEmbedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
         // Table formats have always written embedded bodies without a separate
@@ -61,23 +61,23 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         write_object(out, value, f, child);
         return std::nullopt;
     };
-    if (c.m_pBinaryInlineBodies)
-        c.m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+    if (detail::context_execution(c).m_pBinaryInlineBodies)
+        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
             (void)detail::inline_class_name(value, f, child, original_ptr != nullptr);
             traversal.rememberEmbedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
         };
-    c.m_discoverObject(root);
+    c.bindings().m_discoverObject(root);
     memory::Vector<CInlineGraphRecord> records;
-    auto remaining = c.m_maxGraphBytes;
+    auto remaining = c.limits().m_maxGraphBytes;
     for (std::size_t i = 0; i < traversal.nodeCount(); ++i) {
         const auto* node_ptr = &traversal.node(i);
-        if (!traversal.beginDefinition(*node_ptr, c.m_maxCollection))
+        if (!traversal.beginDefinition(*node_ptr, c.limits().m_maxCollection))
             throw CError("duplicate staged graph definition");
         auto id = traversal.identity(i);
         auto& cls = node_ptr->classInfo();
         const auto* evidence_ptr = node_ptr->genericData();
         if (!(evidence_ptr && evidence_ptr->m_unknownClassName) &&
-            (!cls.constructible() || (c.m_allowGraphClass && !c.m_allowGraphClass(cls))))
+            (!cls.constructible() || (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
             throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.m_bHumanReadable ? names.m_human : names.m_programmatic);
@@ -102,7 +102,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             }
         } else if (detail::graph_class(name, f, c) != &cls)
             throw CError("ambiguous or unregistered graph class");
-        if (name.size() > remaining || name.size() > c.m_maxString)
+        if (name.size() > remaining || name.size() > c.limits().m_maxString)
             throw CError("graph class name limit exceeded");
         remaining -= name.size();
         if (plan.budgetsExplicitTableIds()) {
@@ -127,11 +127,11 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     }
     if (!s)
         throw CError("graph output stream is invalid");
-    remaining = c.m_maxGraphBytes;
+    remaining = c.limits().m_maxGraphBytes;
     detail::CLimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
     if (plan.componentEnvelope())
-        c.m_pStreamGraphEnvelope->write(out, records, f, c);
+        detail::context_execution(c).m_pStreamGraphEnvelope->write(out, records, f, c);
     else if (plan.m_envelope == detail::GraphEnvelope::FORMAT_RECORDS)
         f.m_pGraphEnvelopeWrite(out, records, c);
     else

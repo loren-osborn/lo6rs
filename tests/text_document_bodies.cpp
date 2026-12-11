@@ -101,7 +101,7 @@ void direct() {
     CPreparedSerializationPlan non_native(CDocumentConfiguration{custom});
     rejects([&] { (void)non_native.encodeObject(source, options); });
     auto permissive = options;
-    permissive.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    permissive.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     rejects([&] { (void)plan_ptr->encodeObject(source, permissive); });
 }
 using Line = CLine<std::int32_t>;
@@ -172,7 +172,7 @@ void tree() {
     rejects([&] { (void)plan_ptr->readTree(missing_name, options); });
     // Seven definitions: root, line, two endpoints, child and two vector elements.
     auto limited = options;
-    limited.m_maxCollection = 6;
+    limited.limits().m_maxCollection = 6;
     std::ostringstream untouched;
     untouched << "prefix";
     rejects([&] { plan_ptr->writeTree(untouched, source, limited); });
@@ -180,7 +180,7 @@ void tree() {
     std::istringstream limited_in(bytes);
     rejects([&] { (void)plan_ptr->readTree(limited_in, limited); });
     auto denied = options;
-    denied.m_allowGraphClass = [](const CClassInfo& cls) {
+    denied.policy().m_allowGraphClass = [](const CClassInfo& cls) {
         return &cls != &Point::staticClassInfo();
     };
     rejects([&] { plan_ptr->writeTree(untouched, source, denied); });
@@ -196,7 +196,7 @@ void tree() {
     std::ostringstream line_tree;
     plan_ptr->writeTree(line_tree, independent, options);
     auto boundary = options;
-    boundary.m_maxGraphBytes = line_tree.str().rfind(" + {");
+    boundary.limits().m_maxGraphBytes = line_tree.str().rfind(" + {");
     std::istringstream exhausted(line_tree.str());
     rejects([&] { (void)plan_ptr->readTree(exhausted, boundary); });
     const auto forest = plan_ptr->encodeTreeSection(roots, options);
@@ -312,7 +312,7 @@ void graph() {
     auto boundary = options;
     const auto marker = root_bytes.rfind(" + {");
     check(marker != std::string::npos, "root extension marker missing");
-    boundary.m_maxGraphBytes = marker;
+    boundary.limits().m_maxGraphBytes = marker;
     std::istringstream exhausted(root_bytes);
     rejects([&] { (void)plan_ptr->readGraph(exhausted, boundary); });
     auto malformed = root_bytes;
@@ -424,7 +424,7 @@ void prefix() {
     check(target == Point(7, 8) && target.dynamicProperties().empty(),
           "extent check committed partial record");
     CContext limited;
-    limited.m_maxGraphBytes = body.find(" + {");
+    limited.limits().m_maxGraphBytes = body.find(" + {");
     std::istringstream exhausted(body);
     rejects([&] { layout.readTextPrefix(exhausted, target, limited); });
     check(target == Point(7, 8), "budget exhaustion dropped dynamic suffix");

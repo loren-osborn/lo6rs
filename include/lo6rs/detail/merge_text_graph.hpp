@@ -16,7 +16,7 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
 inline bool merge_reference_boundary(int ch, const CContext& c) {
     return ch == EOF || merge_space(ch) || ch == text_syntax(c).m_objectOpen || ch == '{' ||
            ch == '}' || ch == ']' || ch == ')' || ch == ';' || ch == ',' ||
-           (c.m_pTextClassBodies && (ch == '(' || ch == '['));
+           (detail::context_execution(c).m_pTextClassBodies && (ch == '(' || ch == '['));
 }
 inline std::string merge_hex_read(std::istream& in, std::string& spelling, const CContext& c) {
     std::uint32_t id = 0;
@@ -48,7 +48,7 @@ inline CInlineGraphReference merge_reference_read(std::istream& in, const CConte
             throw CError("invalid graph null reference");
         return {};
     }
-    auto name = quoted_read(in, c.m_maxString);
+    auto name = quoted_read(in, c.limits().m_maxString);
     if (name.empty() || !merge_space(in.peek()))
         throw CError("invalid typed graph reference");
     in >> std::ws;
@@ -68,7 +68,7 @@ inline void merge_reference_write(std::ostream& out, const CInlineGraphReference
         literal(out, "null");
         return;
     }
-    if (ref.m_name.empty() || ref.m_name.size() > c.m_maxString)
+    if (ref.m_name.empty() || ref.m_name.size() > c.limits().m_maxString)
         throw CError("invalid graph class name");
     quoted_write(out, ref.m_name);
     literal(out, " 0x");
@@ -90,7 +90,7 @@ class CMergeGraphScanner {
     std::string quotedSpelling() {
         std::string raw;
         auto take = [&] {
-            if (raw.size() >= m_context.m_maxGraphBytes)
+            if (raw.size() >= m_context.limits().m_maxGraphBytes)
                 throw CError("graph quoted token limit exceeded");
             auto ch = get(m_in);
             raw += ch;
@@ -112,12 +112,12 @@ class CMergeGraphScanner {
         auto [it, inserted] = m_names.emplace(ref.m_identity, ref.m_name);
         if (!inserted && it->second != ref.m_name)
             throw CError("conflicting class labels for graph identity");
-        if (m_names.size() > m_context.m_maxCollection)
+        if (m_names.size() > m_context.limits().m_maxCollection)
             throw CError("graph identity limit exceeded");
     }
     bool definitionOpen(int ch) const noexcept {
         return ch == text_syntax(m_context).m_objectOpen ||
-               (m_context.m_pTextClassBodies && (ch == '(' || ch == '['));
+               (detail::context_execution(m_context).m_pTextClassBodies && (ch == '(' || ch == '['));
     }
     // Only the opt-in grammar permits a specialized primary body followed by
     // a typed metadata suffix. Capture the entire definition before factories.
@@ -126,7 +126,7 @@ class CMergeGraphScanner {
         auto* buffer_ptr = m_in.rdbuf();
         std::string space;
         while (merge_space(buffer_ptr->sgetc())) {
-            if (space.size() >= m_context.m_maxGraphBytes)
+            if (space.size() >= m_context.limits().m_maxGraphBytes)
                 throw CError("graph extension whitespace limit exceeded");
             space += get(m_in);
         }
@@ -143,7 +143,7 @@ class CMergeGraphScanner {
     }
     void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
-        if (m_records.size() >= m_context.m_maxCollection || m_definitions.contains(ref.m_identity))
+        if (m_records.size() >= m_context.limits().m_maxCollection || m_definitions.contains(ref.m_identity))
             throw CError("duplicate graph definition or node limit exceeded");
         auto index = m_records.size();
         m_definitions.emplace(ref.m_identity, index);
@@ -154,15 +154,15 @@ class CMergeGraphScanner {
             throw CError("expected graph object body");
         put(body, open);
         const auto close = open == '(' ? ')' : open == '[' ? ']' : '}';
-        walk(body, m_context.m_pTextClassBodies ? close : text_syntax(m_context).m_objectClose,
+        walk(body, detail::context_execution(m_context).m_pTextClassBodies ? close : text_syntax(m_context).m_objectClose,
              depth);
-        if (m_context.m_pTextClassBodies)
+        if (detail::context_execution(m_context).m_pTextClassBodies)
             captureExtension(body, depth);
         m_records[index].m_body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
         auto raw = quotedSpelling();
-        auto space = merge_space_read(m_in, m_context.m_maxGraphBytes);
+        auto space = merge_space_read(m_in, m_context.limits().m_maxGraphBytes);
         if (space.empty() || m_in.peek() != '0') {
             literal(out, raw);
             literal(out, space);
@@ -180,8 +180,8 @@ class CMergeGraphScanner {
         raw += get(m_in);
         auto id = merge_hex_read(m_in, raw, m_context);
         std::istringstream name_stream(raw);
-        CInlineGraphReference ref{quoted_read(name_stream, m_context.m_maxString), std::move(id)};
-        auto after = merge_space_read(m_in, m_context.m_maxGraphBytes);
+        CInlineGraphReference ref{quoted_read(name_stream, m_context.limits().m_maxString), std::move(id)};
+        auto after = merge_space_read(m_in, m_context.limits().m_maxGraphBytes);
         if (m_bReading) {
             note(ref);
             literal(out, raw);
@@ -193,11 +193,11 @@ class CMergeGraphScanner {
         } else {
             if (definitionOpen(m_in.peek()))
                 throw CError("opaque value contains an unstaged graph definition");
-            m_context.m_writeOpaqueGraphReference(out, ref, raw + after, !after.empty(), m_context);
+            detail::context_execution(m_context).m_writeOpaqueGraphReference(out, ref, raw + after, !after.empty(), m_context);
         }
     }
     void walk(std::ostream& out, char close, std::size_t depth) {
-        if (depth >= m_context.m_maxDepth)
+        if (depth >= m_context.limits().m_maxDepth)
             throw CError("graph structural depth limit exceeded");
         for (;;) {
             auto ch = m_in.peek();
@@ -250,7 +250,7 @@ inline const CInlineGraphFraming& CText::inlineGraphCodec() {
     return codec;
 }
 inline void CText::writeGeneric(std::ostream& out, const CGenericValue& value, const CContext& c) {
-    if (!c.m_writeOpaqueGraphReference) {
+    if (!detail::context_execution(c).m_writeOpaqueGraphReference) {
         CLegacyText::writeGeneric(out, value, c);
         return;
     }

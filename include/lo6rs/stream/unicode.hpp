@@ -173,11 +173,11 @@ public:
     }
     void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices&) const override {
-        if (value.size() > c.m_maxString)
+        if (value.size() > c.limits().m_maxString)
             throw CError("Unicode string limit exceeded");
         std::istringstream source{std::string(value)};
         std::stringbuf buffer;
-        auto budget = c.m_maxGraphBytes;
+        auto budget = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, budget);
         std::ostream payload(&bounded);
         auto remaining = value.size();
@@ -198,10 +198,10 @@ public:
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         const auto count = m_pLength->read(in);
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         const bool scalar_count = m_unit == StreamCharacterLengthUnit::SCALAR_VALUES;
         if (scalar_count) {
-            if (count > c.m_maxString || count > remaining / m_unitBytes)
+            if (count > c.limits().m_maxString || count > remaining / m_unitBytes)
                 throw CError("Unicode scalar count exceeds limits");
         } else if (m_unit == StreamCharacterLengthUnit::CODE_UNITS) {
             if (count > remaining / m_unitBytes)
@@ -213,7 +213,7 @@ public:
             remaining = count;
         }
         std::stringbuf buffer;
-        auto budget = c.m_maxString;
+        auto budget = c.limits().m_maxString;
         detail::CLimitedOutput bounded(&buffer, budget);
         std::ostream result(&bounded);
         std::size_t scalars = 0;

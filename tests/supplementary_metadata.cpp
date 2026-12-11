@@ -166,22 +166,22 @@ template <class F> void exercise(unsigned int mode) {
     unchanged();
     target.m_bStripMetadata = false;
     CContext limited;
-    limited.m_maxGraphBytes = bytes.m_primary.size() + bytes.m_supplementary.size() - 1;
+    limited.limits().m_maxGraphBytes = bytes.m_primary.size() + bytes.m_supplementary.size() - 1;
     rejects([&] { (void)plan.template encodeSupplemented<F>(source, limited); });
     rejects([&] { read(bytes, limited); });
     unchanged();
     limited = {};
-    limited.m_maxCollection = 5; // five native fields, but six metadata values
+    limited.limits().m_maxCollection = 5; // five native fields, but six metadata values
     rejects([&] { (void)plan.template encodeSupplemented<F>(source, limited); });
     rejects([&] { read(bytes, limited); });
     unchanged();
     limited = {};
-    limited.m_maxBlobBytes = bytes.m_supplementary.size() - 1;
+    limited.limits().m_maxBlobBytes = bytes.m_supplementary.size() - 1;
     rejects([&] { (void)plan.template encodeSupplemented<F>(source, limited); });
     rejects([&] { read(bytes, limited); });
     unchanged();
     CContext selected;
-    selected.m_profiles.emplace(&Point::staticClassInfo(), "legacy");
+    selected.knowledge().m_profiles.emplace(&Point::staticClassInfo(), "legacy");
     rejects([&] { (void)plan.template encodeSupplemented<F>(source, selected); });
     rejects([&] { read(bytes, selected); });
     unchanged();

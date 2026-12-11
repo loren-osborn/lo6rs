@@ -8,7 +8,7 @@ void opaque_layout() {
     const std::string unusual =
         "\"Leaf\" {\r\n\t\"Value\"=1;\r\n \t\"Ex\\\"tra\" \t= \t[3; 4;] \t;\r\n}\n";
     CContext layout_recovery;
-    layout_recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    layout_recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto layout_leaf_ptr = std::dynamic_pointer_cast<CLeaf>(read(unusual, layout_recovery));
     LO6RS_TEST_CHECK(layout_leaf_ptr && layout_leaf_ptr->m_value == 1);
     LO6RS_TEST_CHECK(layout_leaf_ptr->genericProperties().size() == 1);

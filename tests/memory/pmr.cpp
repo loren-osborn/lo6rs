@@ -119,7 +119,7 @@ template <class F> void codec_case(std::string_view test) {
         LO6RS_TEST_CHECK(pmr_result.get_allocator().resource() == memory::resource());
     } else if (test == "limit") {
         CContext c;
-        c.m_maxString = sample_str.size() - 1;
+        c.limits().m_maxString = sample_str.size() - 1;
         bool managed_rejected = false, pmr_rejected = false;
         try {
             (void)CCodec<memory::String, F>::read(managed, c);
@@ -308,7 +308,7 @@ int main(int argc, char** argv_ptr) {
                                        space + "\"" + key + "\" = \"" + raw + "\";" + space + "}\n";
                 std::stringstream in(document);
                 CContext c;
-                c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+                c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
                 CTextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
                 auto& g = *o.genericData();

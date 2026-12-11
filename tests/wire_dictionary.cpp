@@ -94,7 +94,7 @@ void negotiation() {
         (void)CWireStringDictionaryReceiver(contract, memory::Vector<std::string>{"x", "x"});
     });
     CContext limits;
-    limits.m_maxCollection = 1;
+    limits.limits().m_maxCollection = 1;
     const CWireStringDictionaryContract limited("shared strings", codec_ptr, crc32_digest(),
                                                 limits);
     rejects([&] { (void)CWireStringDictionaryAuthority(limited, entries); });

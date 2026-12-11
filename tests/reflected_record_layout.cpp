@@ -112,7 +112,7 @@ void direct() {
     rejects([&] { (void)plan_ptr->encodeObject(source); });
     source.m_x = -4;
     CContext limited;
-    limited.m_maxGraphBytes = 3;
+    limited.limits().m_maxGraphBytes = 3;
     rejects([&] { (void)plan_ptr->encodeObject(source, limited); });
     std::istringstream too_big(golden);
     rejects([&] { plan_ptr->readObject(too_big, 4, target, limited); });
@@ -292,13 +292,13 @@ void nestedBodies() {
     rejects([&] { parent.readObject(invalid, malformed.size(), target); });
     check(target.m_point.m_x == 12 && target.m_marker == 4 && target.m_points.front().m_x == 3);
     CContext limited;
-    limited.m_maxDepth = 1;
+    limited.limits().m_maxDepth = 1;
     rejects([&] { (void)parent.encodeObject(source, limited); });
     std::istringstream depth(golden);
     rejects([&] { parent.readObject(depth, golden.size(), target, limited); });
-    limited.m_maxDepth = 2;
+    limited.limits().m_maxDepth = 2;
     check(parent.encodeObject(source, limited) == golden);
-    limited.m_maxGraphBytes = golden.size() - 1;
+    limited.limits().m_maxGraphBytes = golden.size() - 1;
     rejects([&] { (void)parent.encodeObject(source, limited); });
     // Application policy takes precedence; the existing parent keeps its snapshot.
     CReflectedRecordLayout alternate(CCoordinates::staticClassInfo());
@@ -382,7 +382,7 @@ void runtimeBindings() {
     cls.property("extra").set(*source_ptr, std::uint16_t(19));
     cls.property("m_x").set(*source_ptr, std::int32_t(-4));
     CContext context;
-    context.m_pAssetContext = asset_ptr;
+    context.knowledge().m_pAssetContext = asset_ptr;
     const auto bytes = source_ptr->serialize(mode, registry, context);
     check(bytes == std::string("\x13\xff\xfc", 3));
     std::istringstream input(bytes);
@@ -394,7 +394,7 @@ void runtimeBindings() {
     check(cls.property("extra").get<std::uint16_t>(*target_ptr) == 19 &&
           cls.property("m_x").get<std::int32_t>(*target_ptr) == -4);
     CContext wrong;
-    wrong.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    wrong.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     std::istringstream denied(bytes);
     rejects([&] { target_ptr->deserialize(denied, bytes.size(), mode, registry, wrong); });
     check(denied.tellg() == 0);
@@ -465,13 +465,13 @@ void compoundBindings() {
     unchanged();
     target.m_bReject = false;
     CContext limited;
-    limited.m_maxBlobBytes = 2;
+    limited.limits().m_maxBlobBytes = 2;
     rejects([&] { (void)builder.encodeObject(source, limited); });
     std::istringstream too_large(golden);
     rejects([&] { builder.readObject(too_large, golden.size(), target, limited); });
     unchanged();
     limited = {};
-    limited.m_maxCollection = 3;
+    limited.limits().m_maxCollection = 3;
     source.m_items.push_back(std::nullopt);
     rejects([&] { (void)builder.encodeObject(source, limited); });
     source.m_items.pop_back();
@@ -624,7 +624,7 @@ void runtimeCompoundBindings() {
     cls.property("items").set(*source_ptr, Items{3, 4});
     cls.property("m_x").set(*source_ptr, std::int32_t(8));
     CContext context;
-    context.m_pAssetContext = asset_ptr;
+    context.knowledge().m_pAssetContext = asset_ptr;
     const std::string golden("\x02\x03\x04\x00\x08", 5);
     check(builder.encodeObject(*source_ptr, context) == golden);
     std::istringstream input(golden);

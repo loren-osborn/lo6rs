@@ -39,7 +39,7 @@ class CByteTransformPipeline {
     memory::Vector<CByteTransformStage> m_stages;
 
     std::size_t limit(std::size_t index, const CContext& c) const {
-        return std::min(c.m_maxGraphBytes,
+        return std::min(c.limits().m_maxGraphBytes,
                         index ? m_stages[index - 1].m_maxEncodedBytes : m_maxDecodedBytes);
     }
     std::string apply(std::string_view bytes, const CContext& c, bool forward) const {
@@ -50,7 +50,7 @@ class CByteTransformPipeline {
         for (std::size_t i = 0; i < count; ++i) {
             const auto stage = forward ? i : count - 1 - i;
             auto bounded = c;
-            bounded.m_maxGraphBytes = limit(forward ? stage + 1 : stage, c);
+            bounded.limits().m_maxGraphBytes = limit(forward ? stage + 1 : stage, c);
             auto next = stream_detail::stage_payload(bounded, [&](std::ostream& out) {
                 const auto& transform = *m_stages[stage].m_pTransform;
                 const auto consumed =
@@ -130,7 +130,7 @@ class CTransformedField final : public CStreamFieldCodec {
 
     std::string decode(std::istream& in, const CContext& c) const {
         std::string bytes;
-        const auto maximum = std::min(c.m_maxGraphBytes, m_pipeline.encodedLimit());
+        const auto maximum = std::min(c.limits().m_maxGraphBytes, m_pipeline.encodedLimit());
         read_framed_value(*m_pFrame, in, c, [&](std::istream& payload) {
             for (auto ch = payload.rdbuf()->sbumpc(); ch != EOF; ch = payload.rdbuf()->sbumpc()) {
                 if (bytes.size() == maximum)
@@ -168,7 +168,7 @@ public:
     void write(std::ostream& out, const CContext& c,
                const std::function<void(std::ostream&)>& value) const override {
         auto bounded = c;
-        bounded.m_maxGraphBytes = std::min(c.m_maxGraphBytes, m_pipeline.decodedLimit());
+        bounded.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, m_pipeline.decodedLimit());
         const auto raw = stage_payload(bounded, value);
         const auto encoded = m_pipeline.encode(raw, c);
         write_framed_value(*m_pFrame, out, c,

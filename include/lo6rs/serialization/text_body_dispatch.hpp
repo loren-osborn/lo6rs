@@ -19,19 +19,19 @@ namespace detail {
 // Initial integration is deliberately restricted to strict native Text.
 // Unknown-layout recovery and profile translations require their own body contract.
 inline void require_text_body_options(const CContext& c) {
-    if (!c.m_pTextClassBodies)
+    if (!detail::context_execution(c).m_pTextClassBodies)
         return;
-    if (c.m_pBinaryInlineBodies || c.m_unknownClasses != UnknownClassPolicy::REJECT ||
-        c.m_unknownFields != UnknownFieldPolicy::REJECT ||
-        c.m_unknownFallback != UnknownFieldPolicy::REJECT || c.m_bPromoteUnknownProperties ||
-        c.m_pAssetContext || !c.m_profiles.empty() || c.m_observeObjectLayout ||
-        c.hasRepresentationServices() || c.m_bStructuralTextDocumentBody ||
-        ((c.hasIdentityBindings() || c.hasTraversalServices()) && !c.m_observeStructuralEmbedded))
+    if (detail::context_execution(c).m_pBinaryInlineBodies || c.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
+        c.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
+        c.policy().m_unknownFallback != UnknownFieldPolicy::REJECT || c.policy().m_bPromoteUnknownProperties ||
+        c.knowledge().m_pAssetContext || !c.knowledge().m_profiles.empty() || detail::context_execution(c).m_observeObjectLayout ||
+        c.hasRepresentationServices() || detail::context_execution(c).m_bStructuralTextDocumentBody ||
+        ((c.hasIdentityBindings() || c.hasTraversalServices()) && !detail::context_execution(c).m_observeStructuralEmbedded))
         throw CError("class body selection requires strict native Text without recovery or "
                      "external identity services");
 }
 inline void require_text_body_format(const CFormat& f, const CContext& c) {
-    if (!c.m_pTextClassBodies)
+    if (!detail::context_execution(c).m_pTextClassBodies)
         return;
     require_text_body_options(c);
     if (&f != &format<CText>())
@@ -41,7 +41,7 @@ inline void require_text_body_format(const CFormat& f, const CContext& c) {
 // exact native Text label. This does not introduce global factory aliases.
 inline void read_known_text_class_name(std::istream& in, std::string_view programmatic,
                                        std::string_view human, const CContext& c) {
-    const auto name = optional_text_name(in, c.m_maxString);
+    const auto name = optional_text_name(in, c.limits().m_maxString);
     if (name && std::string_view(*name) != programmatic && std::string_view(*name) != human)
         throw CError("incompatible embedded Text class");
 }

@@ -19,16 +19,16 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(bool(in), "cannot open recovery input");
     require(fs::file_size(input) <= MAX_SAVE_BYTES, "input too large");
     auto c = context();
-    c.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+    c.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
         return behavior_definition(name, true) && &base == &CCreature::staticClassInfo();
     };
-    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    c.m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
                                        const CFormat&) -> memory::Vector<TypePtr> {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
-    c.m_bPromoteUnknownProperties = true;
+    c.policy().m_bPromoteUnknownProperties = true;
     auto graph = read_graph_permissive<CCreature>(in, format<CText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
@@ -52,7 +52,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
                       << (p.m_pSuggestedType ? " promoted" : " opaque") << '\n';
     }
     std::ostringstream out(std::ios::binary);
-    c.m_objectIdentity = graph.identityEncoding();
+    c.identityEncoding() = graph.identityEncoding();
     write_graph(out, graph, format<CText>(), c);
     write_new(output, out.str());
 }

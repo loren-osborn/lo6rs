@@ -144,7 +144,7 @@ int main() {
         read_object(historical, target, f, legacy);
         LO6RS_TEST_CHECK(target.m_first == std::vector<int>{8});
         CContext limited;
-        limited.m_maxCollection = 1;
+        limited.limits().m_maxCollection = 1;
         std::istringstream too_many(expected);
         LO6RS_TEST_THROWS(read_tree(too_many, f, limited));
         std::ostringstream no_partial;
@@ -295,7 +295,7 @@ int main() {
         malformed[derived_offset + 1] = char(12);
         LO6RS_TEST_THROWS(read_header(malformed));
         CContext denied;
-        denied.m_allowGraphClass = [](const CClassInfo& cls) {
+        denied.policy().m_allowGraphClass = [](const CClassInfo& cls) {
             return &cls != &CItem::staticClassInfo();
         };
         LO6RS_TEST_THROWS(read_header(expected, denied));

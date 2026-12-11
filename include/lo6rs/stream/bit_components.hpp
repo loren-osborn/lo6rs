@@ -65,7 +65,7 @@ inline void write_aligned_payload(CBitWriter& writer, std::size_t byte_count,
     if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
         throw CError("invalid aligned byte write extent");
     CContext limit;
-    limit.m_maxGraphBytes = byte_count;
+    limit.limits().m_maxGraphBytes = byte_count;
     const auto bytes = stream_detail::stage_payload(limit, write);
     if (bytes.size() != byte_count)
         throw CError("aligned byte write extent mismatch");
@@ -102,7 +102,7 @@ inline void write_aligned_payload(CStreamBitWriter& writer, std::size_t byte_cou
     if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
         throw CError("invalid aligned byte write extent");
     CContext limit;
-    limit.m_maxGraphBytes = byte_count;
+    limit.limits().m_maxGraphBytes = byte_count;
     const auto bytes = stream_detail::stage_payload(limit, write);
     if (bytes.size() != byte_count)
         throw CError("aligned byte write extent mismatch");

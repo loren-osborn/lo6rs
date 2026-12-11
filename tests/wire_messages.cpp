@@ -72,15 +72,15 @@ void framing() {
         (void)codec.encode(CWireDictionaryReply{token, static_cast<WireDictionaryDecision>(99)});
     });
     CContext limits;
-    limits.m_maxGraphBytes = offer.size() - 1;
+    limits.limits().m_maxGraphBytes = offer.size() - 1;
     const CWireMessageCodec bounded(limits);
     std::ostringstream out;
     rejects([&] { bounded.write(out, token); });
     check(out.str().empty(), "invalid message published output");
     rejects([&] { (void)bounded.decode(offer); });
-    limits.m_maxGraphBytes = offer.size();
+    limits.limits().m_maxGraphBytes = offer.size();
     check(CWireMessageCodec(limits).encode(token) == offer, "exact byte budget rejected");
-    limits.m_maxString = 1;
+    limits.limits().m_maxString = 1;
     rejects([&] { (void)CWireMessageCodec(limits).decode(offer); });
 }
 void exchange() {

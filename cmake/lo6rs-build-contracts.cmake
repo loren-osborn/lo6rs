@@ -28,6 +28,10 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_class_publication_tests tests/class_publication.cpp)
   lo6rs_test(lo6rs_unity_registration_tests tests/unity_registration.cpp)
   lo6rs_test(lo6rs_context_contract_tests tests/context_contract.cpp)
+  lo6rs_header_probe(lo6rs_context_contract_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/format-header-tests/options.cpp"
+    "lo6rs/formats/options.hpp"
+    "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_compiled_operation_tests tests/compiled_operation.cpp)
   lo6rs_test(lo6rs_reconstruction_factories_tests tests/reconstruction_factories.cpp)
   lo6rs_test(lo6rs_parameterized_tree_tests tests/parameterized_tree.cpp)

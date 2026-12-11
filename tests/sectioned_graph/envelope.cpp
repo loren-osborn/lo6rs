@@ -59,12 +59,12 @@ memory::Vector<CInlineGraphRecord> CSectionedGraph::graphEnvelopeRead(std::istre
     if (detail::get(s) != 'S')
         throw CError("missing envelope");
     auto n = static_cast<unsigned char>(detail::get(s));
-    if (!n || n > c.m_maxCollection)
+    if (!n || n > c.limits().m_maxCollection)
         throw CError("record count limit");
     memory::Vector<CInlineGraphRecord> result(n);
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
-        if (len > c.m_maxGraphBytes)
+        if (len > c.limits().m_maxGraphBytes)
             throw CError("body limit");
         i->m_body.resize(len);
         if (!s.read(i->m_body.data(), len))
@@ -147,18 +147,18 @@ void sectioned_test() {
     }
     for (auto limit : {std::size_t(0), std::size_t(1)}) {
         CContext limited;
-        limited.m_maxCollection = limit;
+        limited.limits().m_maxCollection = limit;
         std::istringstream in(expected);
         LO6RS_TEST_THROWS(read_graph(in, f, limited));
         LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     }
     CContext limited;
-    limited.m_maxGraphBytes = expected.size() - 1;
+    limited.limits().m_maxGraphBytes = expected.size() - 1;
     std::istringstream oversized(expected);
     LO6RS_TEST_THROWS(read_graph(oversized, f, limited));
     LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);
     CContext denied;
-    denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
+    denied.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
     std::istringstream unauthorized(expected);
     LO6RS_TEST_THROWS(read_graph(unauthorized, f, denied));
     LO6RS_TEST_CHECK(CSectionNode::sm_live == 0);

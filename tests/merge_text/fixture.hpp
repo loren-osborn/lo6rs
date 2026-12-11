@@ -106,7 +106,7 @@ inline std::shared_ptr<CObject> read(std::string text, CContext c = {}) {
 }
 inline CContext preserve_classes() {
     CContext c;
-    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     return c;
 }
 void roundtrip();

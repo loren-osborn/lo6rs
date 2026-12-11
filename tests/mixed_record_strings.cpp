@@ -93,11 +93,11 @@ void mixedRecord() {
     changed.m_choice = static_cast<Choice>(3);
     rejects([&] { (void)codec.encode(changed); });
     CContext exact;
-    exact.m_maxString = 3;
-    exact.m_maxGraphBytes = golden.size();
+    exact.limits().m_maxString = 3;
+    exact.limits().m_maxGraphBytes = golden.size();
     check(codec.encode(record, exact) == golden && codec.decode(golden, exact) == record,
           "exact mixed record limits");
-    --exact.m_maxGraphBytes;
+    --exact.limits().m_maxGraphBytes;
     rejects([&] { (void)codec.encode(record, exact); });
     rejects([&] { (void)codec.decode(golden, exact); });
 }
@@ -108,8 +108,8 @@ void directCodec() {
         length_prefixed_terminated_string(little_endian_index32(), EmbeddedNulPolicy::ALLOW);
     const std::string multibyte("\xc3\xa9", 2);
     const std::string expected("\x02\0\0\0\xc3\xa9\0", 7);
-    c.m_maxString = 2;
-    c.m_maxGraphBytes = expected.size();
+    c.limits().m_maxString = 2;
+    c.limits().m_maxGraphBytes = expected.size();
     std::ostringstream out;
     codec_ptr->write(out, multibyte, c, {});
     check(out.str() == expected, "byte count, not code points");
@@ -134,13 +134,13 @@ void directCodec() {
     }
     std::istringstream oversized(std::string("\xff\xff\xff\xff", 4));
     rejects([&] { (void)codec_ptr->read(oversized, c, {}); });
-    --c.m_maxGraphBytes;
+    --c.limits().m_maxGraphBytes;
     std::istringstream short_budget(expected + "!");
     rejects([&] { (void)codec_ptr->read(short_budget, c, {}); });
     std::ostringstream short_output;
     rejects([&] { codec_ptr->write(short_output, multibyte, c, {}); });
-    c.m_maxGraphBytes = expected.size();
-    --c.m_maxString;
+    c.limits().m_maxGraphBytes = expected.size();
+    --c.limits().m_maxString;
     std::istringstream long_input(expected);
     rejects([&] { (void)codec_ptr->read(long_input, c, {}); });
     rejects([&] { codec_ptr->write(invalid, multibyte, c, {}); });
@@ -150,8 +150,8 @@ void directCodec() {
                                                 static_cast<EmbeddedNulPolicy>(99));
     });
     const auto var_ptr = length_prefixed_terminated_string(varuint_index());
-    c.m_maxString = 0;
-    c.m_maxGraphBytes = 2;
+    c.limits().m_maxString = 0;
+    c.limits().m_maxGraphBytes = 2;
     std::ostringstream empty;
     var_ptr->write(empty, "", c, {});
     std::istringstream empty_input(empty.str() + "!");

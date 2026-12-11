@@ -15,7 +15,7 @@ namespace lo6rs::serialization {
 template <class Reader>
 auto read_asset_document(std::istream& source, const CContext& options, Reader&& reader) {
     detail::CAssetReadScope scope(options);
-    detail::CLimitedInput bounded(source.rdbuf(), options.m_maxGraphBytes);
+    detail::CLimitedInput bounded(source.rdbuf(), options.limits().m_maxGraphBytes);
     std::istream in(&bounded);
     using Result = std::invoke_result_t<Reader, std::istream&, const CContext&>;
     static_assert(!std::is_reference_v<Result>, "asset document must return an owning result");

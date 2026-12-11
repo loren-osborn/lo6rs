@@ -34,11 +34,11 @@ int main() {
         b.m_label = "semi;\"\\\n";
         b.m_number = 7;
         CContext options;
-        options.m_maxCollection = 32;
-        options.m_maxDepth = 16;
-        options.m_maxString = 512;
-        options.m_maxGraphBytes = 8192;
-        options.m_allowGraphClass = [](const CClassInfo& cls) {
+        options.limits().m_maxCollection = 32;
+        options.limits().m_maxDepth = 16;
+        options.limits().m_maxString = 512;
+        options.limits().m_maxGraphBytes = 8192;
+        options.policy().m_allowGraphClass = [](const CClassInfo& cls) {
             return &cls == &CTestNode::staticClassInfo();
         };
         std::mt19937 rng(0x10a55);
@@ -81,7 +81,7 @@ int main() {
                 }
                 ++local_accepted;
                 auto& graph = *parsed;
-                LO6RS_TEST_CHECK(graph.size() > 0 && graph.size() <= options.m_maxCollection);
+                LO6RS_TEST_CHECK(graph.size() > 0 && graph.size() <= options.limits().m_maxCollection);
                 std::unordered_set<const CObject*> identities;
                 for (std::size_t j = 0; j < graph.size(); ++j)
                     identities.insert(&graph.at(j));
@@ -97,7 +97,7 @@ int main() {
                 // A successful parse must produce a valid, canonical graph. Use a larger
                 // output byte budget to allow normalized formatting to expand the input.
                 auto output_options = options;
-                output_options.m_maxGraphBytes *= 2;
+                output_options.limits().m_maxGraphBytes *= 2;
                 std::stringstream normalized;
                 write_graph(normalized, graph, *f_ptr, output_options);
                 auto reconstructed = read_graph(normalized, *f_ptr, output_options);

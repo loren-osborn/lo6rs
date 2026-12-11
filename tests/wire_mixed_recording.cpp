@@ -79,11 +79,11 @@ void recordings() {
     std::swap(bad.m_negotiation[0], bad.m_negotiation[1]);
     rejects([&] { (void)replay_mixed_wire_receiver(bad, subjects(true), codec); });
     CContext limits;
-    limits.m_maxGraphBytes = bytes.size() - 1;
+    limits.limits().m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).encode(restored); });
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).decode(bytes); });
     limits = {};
-    limits.m_maxCollection = restored.m_negotiation.size();
+    limits.limits().m_maxCollection = restored.m_negotiation.size();
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).decode(bytes); });
     rejects([&] { (void)CWireMixedRecordingCodec(messages, limits).encode(restored); });
 }

@@ -54,13 +54,13 @@ constexpr unsigned FOREST_MODE = 128u;
 constexpr unsigned BINARY_RECOVERY_MODE = 16u | 32u;
 CContext bounded() {
     CContext c;
-    c.m_maxString = 4096;
-    c.m_maxCollection = 128;
-    c.m_maxDepth = 16;
-    c.m_maxGraphBytes = 16384;
-    c.m_maxBlobBytes = 4096;
-    c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    c.m_allowGraphClass = [](const CClassInfo& cl) {
+    c.limits().m_maxString = 4096;
+    c.limits().m_maxCollection = 128;
+    c.limits().m_maxDepth = 16;
+    c.limits().m_maxGraphBytes = 16384;
+    c.limits().m_maxBlobBytes = 4096;
+    c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    c.policy().m_allowGraphClass = [](const CClassInfo& cl) {
         return &cl == &CFuzzNode::staticClassInfo() || &cl == &CFuzzRoot::staticClassInfo();
     };
     return c;
@@ -78,21 +78,21 @@ bool exercise(const std::uint8_t* data_ptr, std::size_t size, std::string* failu
     auto c = bounded();
     // Exercise provisional inference, bounded witness generation and coordinated
     // promotion on mutated unknown fields as well as opaque capture.
-    c.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
+    c.policy().m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
         static const auto integer_ptr = integer_type<std::int64_t>();
         static const auto floating_ptr = float_type<double>();
         static const auto string_ptr = string_type();
         static const auto sequence_ptr = sequence_type<double>(floating_ptr);
         return memory::Vector<TypePtr>{integer_ptr, floating_ptr, string_ptr, sequence_ptr};
     };
-    c.m_bPromoteUnknownProperties = true;
+    c.policy().m_bPromoteUnknownProperties = true;
     if (mode & 8)
-        c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+        c.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
     if (mode & 16)
         c.select(CFuzzNode::staticClassInfo(), "old");
     if (mode & 32) {
-        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        c.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
+        c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        c.policy().m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
             return &base == &CFuzzNode::staticClassInfo();
         };
     }
@@ -101,11 +101,11 @@ bool exercise(const std::uint8_t* data_ptr, std::size_t size, std::string* failu
         // Its complete bounded document, schema inspection and known-class
         // opaque recovery are separate entry points.
         if ((mode & 6) == 6) {
-            c.m_unknownClasses = UnknownClassPolicy::REJECT;
-            c.m_unknownFields = UnknownFieldPolicy::REJECT;
-            c.m_bPromoteUnknownProperties = false;
+            c.policy().m_unknownClasses = UnknownClassPolicy::REJECT;
+            c.policy().m_unknownFields = UnknownFieldPolicy::REJECT;
+            c.policy().m_bPromoteUnknownProperties = false;
             if ((mode & BINARY_RECOVERY_MODE) == BINARY_RECOVERY_MODE) {
-                c.m_profiles.clear();
+                c.knowledge().m_profiles.clear();
                 const auto& binary = default_stream_binary();
                 if (mode & FOREST_MODE)
                     (void)binary.readTreeSectionPermissive<CFuzzNode, CFuzzRoot>(in, size - 1, c);
@@ -186,7 +186,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         for (unsigned addressed : {0u, 8u}) {
             auto c = bounded();
             if (addressed)
-                c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+                c.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream graph;
             write_graph(graph, root, *f_ptr, c);
             result.push_back(std::string(1, char(mode | 1 | addressed)) + graph.str());
@@ -262,7 +262,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         const auto& f = default_stream_binary();
         constexpr unsigned SELECTOR = 6;
         auto c = bounded();
-        c.m_unknownFields = UnknownFieldPolicy::REJECT;
+        c.policy().m_unknownFields = UnknownFieldPolicy::REJECT;
         CFuzzNode node;
         result.push_back(std::string(1, char(SELECTOR)) + f.encodeObject(node, c));
         auto old = c;
@@ -276,7 +276,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         for (unsigned addressed : {0u, 8u}) {
             auto options = c;
             if (addressed)
-                options.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+                options.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
             std::ostringstream out;
             f.writeGraph(out, root, options);
             result.push_back(std::string(1, char(SELECTOR | 1 | addressed)) + out.str());
@@ -308,7 +308,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         b_ptr->m_pLink = a_ptr;
         for (auto identity :
              {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
-            future.m_objectIdentity = identity;
+            future.identityEncoding() = identity;
             std::ostringstream future_graph;
             f.writeGraph(future_graph, root, future);
             result.push_back(

@@ -91,7 +91,7 @@ std::string bytes(std::initializer_list<unsigned char> data) {
 void exercise(bool asset) {
     CContext c;
     if (asset)
-        c.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CStrategy::staticClassInfo(), "short");
     const auto scalar = record_integer<std::uint8_t>(little_endian_integer());
     const auto name_ptr = length_prefixed_terminated_string(little_endian_index32());
@@ -171,13 +171,13 @@ void exercise(bool asset) {
     bad[6] = 1;
     reject_before_factory(bad, c);
     auto limited = c;
-    limited.m_maxString = 0;
+    limited.limits().m_maxString = 0;
     reject_before_factory(expected, limited);
     limited = c;
-    limited.m_maxDepth = 1;
+    limited.limits().m_maxDepth = 1;
     reject_before_factory(expected, limited);
     limited = c;
-    limited.m_maxGraphBytes = expected.size() - 1;
+    limited.limits().m_maxGraphBytes = expected.size() - 1;
     rejects([&] { (void)decode(expected, limited); });
     rejects([&] { (void)layout.encode(original, limited); });
     bad = expected;
@@ -188,12 +188,12 @@ void exercise(bool asset) {
     if (asset) {
         rejects([&] { (void)layout.decode(expected, c); });
         auto staged = c;
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CLinear::staticClassInfo(), "alternate");
         };
         reject_before_factory(expected, staged);
         check(!c.selectedProfile(CLinear::staticClassInfo()));
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CStep::staticClassInfo(), "alternate");
         };
         const int previous = constructions;
@@ -262,11 +262,11 @@ void exercise(bool asset) {
           nested_result.m_collection.m_tail == 9);
     check(outer.encode(nested_result, c) == nested_bytes);
     limited = c;
-    limited.m_maxDepth = 2;
+    limited.limits().m_maxDepth = 2;
     rejects([&] { (void)decode_nested(nested_bytes, limited); });
     rejects([&] { (void)outer.encode(nested, limited); });
     limited = c;
-    limited.m_maxCollection = 1;
+    limited.limits().m_maxCollection = 1;
     rejects([&] { (void)decode_nested(nested_bytes, limited); });
     rejects([&] { (void)outer.encode(nested, limited); });
     const auto empty_bytes = bytes({0, 9});

@@ -81,7 +81,7 @@ int main() {
         std::istringstream bad(text);
         LO6RS_TEST_THROWS(read_graph(bad, format<CLegacyText>(), strict));
         CContext preserve;
-        preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        preserve.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(text);
         auto graph = read_graph_permissive<CBehavior>(input, format<CLegacyText>(), preserve);
         auto& world = dynamic_cast<CWorld&>(graph.root());
@@ -99,12 +99,12 @@ int main() {
         LO6RS_TEST_THROWS(write_graph(binary, graph, format<CBinary>(), preserve));
         LO6RS_TEST_THROWS(write_graph(binary, graph.root(), format<CLegacyText>(), preserve));
         CContext only_unknown = preserve;
-        only_unknown.m_allowUnknownGraphClass = [](std::string_view, auto&) { return false; };
+        only_unknown.policy().m_allowUnknownGraphClass = [](std::string_view, auto&) { return false; };
         std::stringstream denied_output;
         LO6RS_TEST_THROWS(write_graph(denied_output, graph, format<CLegacyText>(), only_unknown));
         LO6RS_TEST_CHECK(denied_output.str().empty());
         CContext specific = preserve;
-        specific.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+        specific.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
             return name == "Future Behavior" && &base == &CBehavior::staticClassInfo();
         };
         std::istringstream accepted(text);
@@ -113,7 +113,7 @@ int main() {
         write_graph(accepted_out, accepted_graph, format<CLegacyText>(), specific);
         LO6RS_TEST_CHECK(accepted_out.str() == text);
         CContext denied = preserve;
-        denied.m_allowGraphClass = [](auto&) { return true; };
+        denied.policy().m_allowGraphClass = [](auto&) { return true; };
         std::istringstream untrusted(text);
         LO6RS_TEST_THROWS(read_graph(untrusted, format<CLegacyText>(), denied));
         std::stringstream root;
@@ -121,7 +121,7 @@ int main() {
         auto roottext = root.str();
         roottext.replace(roottext.find("Known Behavior"), 14, "Future Behavior");
         std::istringstream ri(roottext);
-        preserve.m_pUnknownRootBase = &CBehavior::staticClassInfo();
+        preserve.policy().m_pUnknownRootBase = &CBehavior::staticClassInfo();
         auto rg = read_graph(ri, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(&rg.root()));
         std::stringstream rr;
@@ -166,13 +166,13 @@ int main() {
         };
         LO6RS_TEST_THROWS(read_nested(strict, tree_text));
         CContext tree_policy;
-        tree_policy.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        tree_policy.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
+        tree_policy.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        tree_policy.policy().m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
-        tree_policy.m_bPromoteUnknownProperties = true;
+        tree_policy.policy().m_bPromoteUnknownProperties = true;
         int calls = 0;
-        tree_policy.m_loadGraphClass = [&](auto name, const CFormat&) {
+        tree_policy.policy().m_loadGraphClass = [&](auto name, const CFormat&) {
             LO6RS_TEST_CHECK(name == "Missing");
             ++calls;
         };
@@ -199,12 +199,12 @@ int main() {
             dynamic_cast<CWorld&>(*next_ptr).m_behaviors[0]->genericData()->m_pUnknownClass !=
             data_ptr->m_pUnknownClass);
         CContext tree_denied = tree_policy;
-        tree_denied.m_allowGraphClass = [](auto&) { return true; };
+        tree_denied.policy().m_allowGraphClass = [](auto&) { return true; };
         LO6RS_TEST_THROWS(read_nested(tree_denied, tree_text));
-        tree_denied.m_allowUnknownGraphClass = [](auto, auto&) { return false; };
+        tree_denied.policy().m_allowUnknownGraphClass = [](auto, auto&) { return false; };
         LO6RS_TEST_THROWS(read_nested(tree_denied, tree_text));
         LO6RS_TEST_THROWS(write_nested(*tree_ptr, tree_denied));
-        tree_denied.m_allowUnknownGraphClass = [](auto name, auto& base) {
+        tree_denied.policy().m_allowUnknownGraphClass = [](auto name, auto& base) {
             return name == "Missing" && &base == &CBehavior::staticClassInfo();
         };
         LO6RS_TEST_CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) ==
@@ -232,7 +232,7 @@ int main() {
         LO6RS_TEST_CHECK(
             dynamic_cast<CMixedWorld&>(*read_nested(tree_policy, mixed)).m_pNarrow->m_rank == 8);
         CContext hint = tree_policy;
-        hint.m_unknownBaseFor = [](auto) { return &CBehavior::staticClassInfo(); };
+        hint.policy().m_unknownBaseFor = [](auto) { return &CBehavior::staticClassInfo(); };
         auto mixed_owner_ptr = read_nested(hint, mixed);
         auto& mixed_world = dynamic_cast<CMixedWorld&>(*mixed_owner_ptr);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(mixed_world.m_pBroad.get()));
@@ -240,7 +240,7 @@ int main() {
         LO6RS_TEST_CHECK(mixed_world.m_pBroad->genericData()->m_pUnknownClass ==
                          mixed_world.m_pNarrow->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(write_nested(mixed_world, hint) == mixed);
-        hint.m_unknownBaseFor = [](auto) { return &CObject::staticClassInfo(); };
+        hint.policy().m_unknownBaseFor = [](auto) { return &CObject::staticClassInfo(); };
         LO6RS_TEST_THROWS(read_nested(hint, mixed));
         const std::string forest = R"("Missing" {
     "Weight" = 1;
@@ -267,8 +267,8 @@ int main() {
         // Known classes with opaque fields have the same population support,
         // but graph-origin fields must not escape their identity context.
         CContext field_policy;
-        field_policy.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-        field_policy.m_unknownPropertyCandidates = tree_policy.m_unknownPropertyCandidates;
+        field_policy.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        field_policy.policy().m_unknownPropertyCandidates = tree_policy.policy().m_unknownPropertyCandidates;
         const std::string known_tree = R"("Known Behavior" {
     "Rank" = 7;
     "Label" = "future";

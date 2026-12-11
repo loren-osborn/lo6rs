@@ -46,11 +46,11 @@ record_binary_object_value(std::shared_ptr<const CStreamStringCodec> name_ptr,
         memory::make_shared<std::vector<CAlternative>>(std::move(prepared));
     return {[name_codec, entries_ptr, nullable](auto& in, Pointer& value,
                                                 const CContext& c) {
-                if (c.m_pAssetContext && !c.hasActiveAssetRead())
+                if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
                     throw CError("binary object requires an enclosing asset read transaction");
                 std::string name;
                 auto options = c;
-                options.m_maxString = std::min(c.m_maxString, in.remaining());
+                options.limits().m_maxString = std::min(c.limits().m_maxString, in.remaining());
                 name_codec.read(in, name, options);
                 if (name.empty()) {
                     if (!nullable)

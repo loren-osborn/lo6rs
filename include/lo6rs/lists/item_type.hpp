@@ -98,7 +98,7 @@ public:
                const serialization::CContext& c) const override {
         validate(ptr);
         auto index = *static_cast<const Index*>(ptr);
-        if (c.m_pAssetContext && !index.isNull() && &listFor(index) != capTargetList(c))
+        if (c.knowledge().m_pAssetContext && !index.isNull() && &listFor(index) != capTargetList(c))
             throw serialization::CError(
                 "named list reference belongs to a different asset catalog");
         std::string name;
@@ -106,8 +106,8 @@ public:
             auto& n = listFor(index).itemName(index.value());
             name = f.m_bHumanReadable ? n.m_human : n.m_programmatic;
         }
-        if (f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument)
-            c.m_pBinaryDocument->writeResourceName(s, listFor(index).name().m_programmatic, name,
+        if (f.m_type == typeid(serialization::CBinary) && lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument)
+            lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument->writeResourceName(s, listFor(index).name().m_programmatic, name,
                                                    c);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
@@ -117,8 +117,8 @@ public:
               const serialization::CContext& c) const override {
         auto owner_ptr = c.catalog<List>();
         const auto& list = owner_ptr ? *owner_ptr : m_pAccessor();
-        auto name = f.m_type == typeid(serialization::CBinary) && c.m_pBinaryDocument
-                        ? c.m_pBinaryDocument->readResourceName(s, list.name().m_programmatic, c)
+        auto name = f.m_type == typeid(serialization::CBinary) && lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument
+                        ? lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument->readResourceName(s, list.name().m_programmatic, c)
                         : serialization::read_dispatch<std::string>(
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         auto index = makeIndex(name.empty() ? -1 : list.findId(name, f.m_bHumanReadable),

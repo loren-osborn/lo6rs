@@ -7,7 +7,7 @@ struct CIdentifiedTree : CBinary {
     static constexpr std::string_view ID = "identified-tree", LABEL = "Identified tree";
     using Counter = std::shared_ptr<std::uint32_t>;
     static std::uint32_t next(const CContext& c) {
-        const auto* state_ptr = lo6rs::memory::any_cast<Counter>(&c.m_formatState);
+        const auto* state_ptr = lo6rs::memory::any_cast<Counter>(&c.formatState());
         if (!state_ptr || !*state_ptr || **state_ptr == UINT32_MAX)
             throw CError("missing or exhausted tree identity counter");
         return ++**state_ptr;
@@ -19,7 +19,7 @@ struct CIdentifiedTree : CBinary {
             CBinary::scalarWrite(s, next(c));
     }
     static std::string treeClassContextRead(std::istream& s, const CClassInfo*, const CContext& c) {
-        auto name = CBinary::stringRead(s, c.m_maxString);
+        auto name = CBinary::stringRead(s, c.limits().m_maxString);
         if (!name.empty() && CBinary::scalarRead<std::uint32_t>(s) != next(c))
             throw CError("noncanonical tree definition identity");
         return name;

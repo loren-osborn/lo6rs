@@ -80,10 +80,10 @@ void check_named_lists() {
     b_ptr->insert({"other", "Other"}, "other");
     b_ptr->insert({"same", "Same"}, "b");
     CContext a, b;
-    a.m_pAssetContext = std::make_shared<CAssetContext>();
-    b.m_pAssetContext = std::make_shared<CAssetContext>();
-    a.m_pAssetContext->bindCatalog(a_ptr);
-    b.m_pAssetContext->bindCatalog(b_ptr);
+    a.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    b.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    a.knowledge().m_pAssetContext->bindCatalog(a_ptr);
+    b.knowledge().m_pAssetContext->bindCatalog(b_ptr);
     CNamedAsset x, y;
     const auto& f = format<CText>();
     std::istringstream left(R"({"Name"="Same";})"), right(R"({"Name"="Same";})");
@@ -122,7 +122,7 @@ void check_named_lists() {
     check(*static_cast<const std::string*>(type.dereference(&y.m_name)) == "other");
     check(edit.undo() && y.m_name.value() == 1);
     std::weak_ptr<NamedList> weak = a_ptr;
-    a.m_pAssetContext.reset();
+    a.knowledge().m_pAssetContext.reset();
     a_ptr.reset();
     check(!weak.expired() && *static_cast<const std::string*>(type.dereference(&x.m_name)) == "a");
     x.m_name = {};
@@ -136,11 +136,11 @@ void check_contexts() {
         return list_ptr == a_ptr.get() || list_ptr == b_ptr.get();
     }));
     CContext a, b;
-    a.m_pAssetContext = std::make_shared<CAssetContext>();
-    b.m_pAssetContext = std::make_shared<CAssetContext>();
-    a.m_pAssetContext->bindCatalog(a_ptr);
-    b.m_pAssetContext->bindCatalog(b_ptr);
-    rejects([&] { a.m_pAssetContext->bindCatalog(b_ptr); });
+    a.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    b.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    a.knowledge().m_pAssetContext->bindCatalog(a_ptr);
+    b.knowledge().m_pAssetContext->bindCatalog(b_ptr);
+    rejects([&] { a.knowledge().m_pAssetContext->bindCatalog(b_ptr); });
     const auto& text = format<CText>();
     auto load = [&](CAsset& asset, const CContext& c) {
         std::istringstream source(R"({"Item"="first";"Required"="first";})");
@@ -187,11 +187,11 @@ void check_contexts() {
         std::ostringstream bad;
         write_tree(bad, first, text, b);
     });
-    auto frozen_ptr = a.m_pAssetContext->freeze();
+    auto frozen_ptr = a.knowledge().m_pAssetContext->freeze();
     rejects([&] { frozen_ptr->bindCatalog(b_ptr); });
     std::istringstream input(output.str());
     CContext frozen;
-    frozen.m_pAssetContext = frozen_ptr;
+    frozen.knowledge().m_pAssetContext = frozen_ptr;
     auto restored_ptr = read_tree(input, text, frozen);
     check(*dynamic_cast<CAsset&>(*restored_ptr).m_item == 10);
     // The document factory must construct nonnullable members against the
@@ -199,7 +199,7 @@ void check_contexts() {
     check(native.count(0) == 0);
     std::weak_ptr<Catalog> weak = b_ptr;
     auto borrow = copy.borrow();
-    b.m_pAssetContext.reset();
+    b.knowledge().m_pAssetContext.reset();
     b_ptr.reset();
     check(!weak.expired() && *borrow == 20 && *copy == 20 && *second.m_item == 21);
     // Failed assignment must leave the original catalog and count untouched.
@@ -214,10 +214,10 @@ void check_selected_schema_resources() {
     // contents, select entries from the reader's catalog.
     auto a_ptr = make_catalog(100, false), b_ptr = make_catalog(200, true);
     CContext a, b;
-    a.m_pAssetContext = std::make_shared<CAssetContext>();
-    b.m_pAssetContext = std::make_shared<CAssetContext>();
-    a.m_pAssetContext->bindCatalog(a_ptr);
-    b.m_pAssetContext->bindCatalog(b_ptr);
+    a.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    b.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    a.knowledge().m_pAssetContext->bindCatalog(a_ptr);
+    b.knowledge().m_pAssetContext->bindCatalog(b_ptr);
     b_ptr->appendNamed("extra", [] { return std::make_unique<int>(300); });
     CAsset source;
     std::istringstream original(R"({"Item"="first";"Required"="first";})");
@@ -250,8 +250,8 @@ void check_selected_schema_resources() {
                                                  CAsciibetical{}, ListRegistration::CONTEXT_LOCAL);
     missing_ptr->appendNamed("second", [] { return std::make_unique<int>(400); });
     CContext missing;
-    missing.m_pAssetContext = std::make_shared<CAssetContext>();
-    missing.m_pAssetContext->bindCatalog(missing_ptr);
+    missing.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    missing.knowledge().m_pAssetContext->bindCatalog(missing_ptr);
     std::istringstream absent(bytes);
     rejects([&] { (void)envelope.readTree(absent, codecs, {}, missing); });
     check(missing_ptr->count(0) == 0 && !missing_ptr->resident(0));

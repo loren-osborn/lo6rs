@@ -93,32 +93,33 @@ three modes, contextual profiles/classes, transactional transitions, learned
 supplemental storage and frozen snapshots. Existing unattached options remain
 supported.
 
-An ordinary caller creates a `CContext`, selects the required profiles and
-limits, and passes it to a read or write operation. A format extension may
-inspect the current reflected field or supply a physical encoding service.
-These are different responsibilities, even though the compatibility API
-exposes them on one aggregate.
+An ordinary caller creates a `CSerializationOptions`, configures only the
+required limits and policies, and passes it directly to a read/write operation.
+See the [serialization options guide](serialization-options.md) for a complete
+program. The codec-facing `CContext` is constructed from these values, with
+fresh operation state. A live context does not convert back to reusable options.
 
-| Responsibility | Typical members | Lifetime |
+| Responsibility | Interface | Lifetime |
 |---|---|---|
-| Caller options | `m_maxString`, `m_maxCollection`, `m_maxGraphBytes`, `m_profiles`, `m_unknownFields`, `m_unknownClasses`, `m_objectIdentity`, authorization/definition hooks | Configured before a call; copied into document-local contexts. |
-| External identity bindings | `m_objectIds`, `m_objects`, `m_constObjects`, `bind()` | Borrow live objects for direct-object operations; copied by value. |
-| Internal traversal | `m_discoverObject`, `m_resolveObject`, object-edge callbacks, opaque-reference callbacks, `m_bDeferUnknownPopulation` | Installed for an active graph/tree or population transaction; callbacks borrow operation-local owners. |
-| Physical representation | `m_pBinaryDocument`, `m_pStreamValues`, `m_pStreamCollections`, `m_pStreamGraphEnvelope`, `m_pStreamTextSyntax` | Borrow synchronous compiled-format services; do not start another compiled-format session with these installed. |
-| Current location | `m_field`, remaining `m_maxDepth` | Scoped to the current recursive value. |
-| Consumer state | `format_state` | `lo6rs::memory::any` is copied normally; use a shared handle only when deliberate shared state is required. |
+| Resource ceilings | `limits()` | Configured before a call; copied, with remaining depth consumed by nested values. |
+| Application authority | `policy()` | Unknown handling, class authorization and synchronous trusted hooks. |
+| Semantic knowledge | `knowledge()`, `select()`, `setAssetContext()` | Explicit profiles or a shared asset environment. |
+| External identity bindings | `bind()`, `bindings()` | Borrow live objects for direct-object operations; copied by value. |
+| Consumer state and graph identity encoding | `formatState()`, `identityEncoding()` | Consumer-defined state and explicit physical identity choice for this operation. |
+| Current field | `CContext::field()` | Borrowed read-only location, valid during the synchronous codec call. |
+| Internal traversal and physical sessions | Private execution state | Installed and managed by the selected representation, not caller options. |
 
 `CContext::atField(location)` copies the current context and replaces only its
 field location; it does not consume structural depth. `nested()` copies and
 consumes one depth level, and `sequenceElement()` additionally increments
-`field.m_sequenceDepth`. A format can use these operations when writing a
+`field().m_sequenceDepth`. A format can use these operations when writing a
 recursive value codec. Exhausted depth throws `serialization::CError`.
 Ordinary native codecs avoid per-field copies unless contextual format hooks
 require them; existing nested copies may still copy identity maps. No
 copy-on-write or implicit shared-mutable semantics are introduced.
 
 Document entry points do not install traversal callbacks into the supplied
-caller context. Starting an independent graph, tree or forest with external
+caller options. Starting an independent graph, tree or forest with external
 identity bindings or active traversal callbacks is rejected before I/O.
 Independent compiled stream and Binary operations also reject borrowed
 representation services from another active operation. A configured Binary graph
@@ -165,7 +166,7 @@ write object identities. A custom tree header may write an explicit ID for
 each definition while still rejecting repeated native objects. For example,
 `tests/identified_tree.cpp` demonstrates a Binary-derived format that writes
 and validates sequential definition IDs, including across forest roots, using
-contextual class-header hooks and a fresh shared `CContext::m_formatState`
+contextual class-header hooks and a fresh shared `CContext::formatState()`
 counter per document. Arbitrary tree identity allocation is not yet a common
 format component. This is a synthetic example, not an authenticated historical
 format.
@@ -197,10 +198,10 @@ allowlist, explicitly authorize the missing name and inferred native base via
 re-export, not as authoritative runtime objects.
 
 ```cpp
-CContext recovery;
-recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+CSerializationOptions recovery;
+recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
 // Optional trusted native-base hint for all occurrences of a missing class:
-recovery.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
+recovery.policy().m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
     return name == "Future type" ? &CNativeBase::staticClassInfo() : nullptr;
 };
 auto recovered_ptr = read_tree_permissive<CNativeBase>(input, format<CText>(), recovery);
@@ -354,13 +355,13 @@ an independent representation decision. Current tree encodings omit them.
 See `tests/object_traversal.cpp` for round trips with weak-first and raw-first
 relationships, graph-only ownership, and direct-object const/borrowed bindings.
 
-The Binary, Wire and explicit LegacyText graph envelope contains `Classes` (ordered class names) and `Objects` (the matching sequence of ordinary object bodies). LegacyText uses human-readable class and field names and exposes body values directly, not escaped nested documents. Binary/wire use programmatic class names and their own sequence encodings. It is not a historical external format. No external identity bindings are accepted for automatic graphs. All pointer targets must be live at write time. Embedded reflected values do not have independently reconstructible graph identities: Text and table-based graph writers reject references to an embedded value encountered through ordinary reflected serialization, regardless of whether the reference or the value is discovered first. Use a separately owned graph object if it needs an addressable persistent identity. Custom codecs must preserve this distinction; manually written bodies that bypass the ordinary object-value codec do not automatically participate in this check. Class factories and migration functions may have external side effects that cannot be rolled back. `CContext::m_allowGraphClass` can restrict permitted classes, especially when loading files, and `m_maxGraphBytes` (default 64 MiB), `m_maxCollection`, `m_maxString` and `m_maxDepth` constrain I/O. The graph reader does not require seeking; inline Text stages bounded record bodies; applications should still check framing/trailing data as appropriate. Write buffers encoded bodies to discover references before emitting the class table, with a byte budget, and an output failure can leave a partial stream. These controls do not make arbitrary codecs or native constructors safe for adversarial inputs. Both raw standard collection codecs and reflected array/sequence/optional descriptors now consume the nesting budget when recursing and enforce cardinality (including a populated optional when `m_maxCollection == 0`). For custom recursively composed codecs, `CContext::nested()` supplies a child with a decremented depth limit; custom code is responsible for honoring it.
+The Binary, Wire and explicit LegacyText graph envelope contains `Classes` (ordered class names) and `Objects` (the matching sequence of ordinary object bodies). LegacyText uses human-readable class and field names and exposes body values directly, not escaped nested documents. Binary/wire use programmatic class names and their own sequence encodings. It is not a historical external format. No external identity bindings are accepted for automatic graphs. All pointer targets must be live at write time. Embedded reflected values do not have independently reconstructible graph identities: Text and table-based graph writers reject references to an embedded value encountered through ordinary reflected serialization, regardless of whether the reference or the value is discovered first. Use a separately owned graph object if it needs an addressable persistent identity. Custom codecs must preserve this distinction; manually written bodies that bypass the ordinary object-value codec do not automatically participate in this check. Class factories and migration functions may have external side effects that cannot be rolled back. `CSerializationPolicy::m_allowGraphClass` can restrict permitted classes, especially when loading files, and `m_maxGraphBytes` (default 64 MiB), `m_maxCollection`, `m_maxString` and `m_maxDepth` constrain I/O. The graph reader does not require seeking; inline Text stages bounded record bodies; applications should still check framing/trailing data as appropriate. Write buffers encoded bodies to discover references before emitting the class table, with a byte budget, and an output failure can leave a partial stream. These controls do not make arbitrary codecs or native constructors safe for adversarial inputs. Both raw standard collection codecs and reflected array/sequence/optional descriptors now consume the nesting budget when recursing and enforce cardinality (including a populated optional when `m_maxCollection == 0`). For custom recursively composed codecs, `CContext::nested()` supplies a child with a decremented depth limit; custom code is responsible for honoring it.
 
 See `examples/graph.cpp` and `tests/graph.cpp` for complete runnable examples, round trips in all formats, legacy class names, class policy, malformed data, size limits and consecutive graphs on a stream.
 
 ## On-demand class definitions
 
-Graphs and trees can optionally call `CContext::m_loadGraphClass` for a serialized class
+Graphs and trees can optionally call `CSerializationPolicy::m_loadGraphClass` for a serialized class
 name absent from the registry. The trusted application can register a fully
 built descriptor with `register_runtime_class` and a native bridge factory.
 Lookup and authorization then run normally; unresolved names follow the
@@ -375,8 +376,8 @@ An operation can explicitly select address-derived object identities, without ch
 
 ```cpp
 using namespace lo6rs::serialization;
-CContext options;
-options.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+CSerializationOptions options;
+options.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
 std::stringstream bytes;
 write_graph(bytes, root, format<CBinary>(), options);
 auto restored = read_graph_strict(bytes, format<CBinary>(), options);
@@ -392,7 +393,7 @@ Resource references continue to serialize by the format's canonical name, regard
 
 ### Unknown-field policies
 
-Choose `CContext::m_unknownFields` according to what the caller can safely do
+Choose `CSerializationPolicy::m_unknownFields` according to what the caller can safely do
 with unfamiliar data:
 
 | Policy | Behavior |
@@ -449,7 +450,7 @@ byte-identical reproduction of all known values or the entire document.
 
 ### Recovering unknown classes
 
-`CContext::m_unknownClasses=UnknownClassPolicy::PRESERVE` permits unknown graph class names in formats providing `readGeneric` / `writeGeneric`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
+`CSerializationPolicy::m_unknownClasses=UnknownClassPolicy::PRESERVE` permits unknown graph class names in formats providing `readGeneric` / `writeGeneric`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
 Every non-final polymorphic class explicitly used as a permissive deserialization target needs a compatible unknown factory. `LO6RS_END_CLASS()` generates one for eligible concrete bases and for abstract bases with a complete scoped method list (see [runtime classes](runtime-classes.md#generated-native-bridges)). The internal subclass uses the native descriptor; unresolved logical identity lives in recovery evidence, not a registered generated class name. Exceptional construction and behavior use `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` together with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)` and a compatible concrete type; the missing factory is a link error when explicitly named in a permissive base pack. The legacy convenience macro still supplies an explicit placeholder for eligible bases. Use `LO6RS_DECLARE_CLASS_NO_BRIDGES` and `LO6RS_END_UNKNOWN_CLASS()` for an explicitly recovery-only descriptor, which is exempt from required consumer metadata and not ordinarily constructible through reflection. CObject has a built-in recovery-only placeholder. Final classes cannot have unknown subclasses. The split-TU and archive-anchor tests cover generated factories. The normal terminator rejects unconstructible automatic bridges at compilation. Non-final native opt-outs cannot be named as explicit permissive targets, and missing explicitly required exceptional factories fail linkage. Strict-only pointer reflection does not impose either requirement. Inherited signatures available in a native header compose automatically; hidden scoped-only signatures require explicit composition or a header-visible contract. Dynamically selected root bases and arbitrary manually constructed descriptors still require runtime checks (R04).
 
@@ -464,7 +465,7 @@ opaque values; a class's observed instance population includes instances with
 absent fields. `CObjectGraph::unknownClasses()` and `unknownPropertySets()`
 expose the read-scoped evidence and missing required metadata keys, and instances
 share these descriptors through `CGenericData`. An optional ranked
-`CContext::m_unknownPropertyCandidates` policy tests all present values using the
+`CSerializationPolicy::m_unknownPropertyCandidates` policy tests all present values using the
 originating format's `CType` decoder, complete-value capability and explicit
 `candidateValueEquivalent` proof. Text and LegacyText use exact decimal
 floating witnesses and lexical equivalence; independent formats must opt in
@@ -799,7 +800,7 @@ and the [roadmap](roadmap.md).
 
 ## Symmetric field limits and unknown-class authorization
 
-`CContext::m_maxCollection` bounds the number of emitted/read object fields,
+`CSerializationLimits::m_maxCollection` bounds the number of emitted/read object fields,
 including opaque fields; positional formats also enforce the known schema size.
 Unknown placeholders emit only fields represented in their source schema/order
 plus retained generic properties. Named-field writers additionally enforce
@@ -891,7 +892,7 @@ than guessing a constructor or body layout. Paired `fieldPayloadWrite` /
 using these hooks must not claim the built-in generic structural scan without
 a compatible discovery grammar. These hooks are trusted synchronous code.
 
-`CContext::m_formatState` allows a consumer to pass shared document-specific
+`CContext::formatState()` allows a consumer to pass shared document-specific
 state through nested contexts. Paired codec methods `resourceNameWrite` /
 `resourceNameRead` receive the target catalog and canonical asset name (programmatic name for class descriptors in custom hooks)
 (empty for null); a format can encode file-local dictionary slots and decode
@@ -977,7 +978,7 @@ Graph representations assign their own physical identity tokens, and an
 original graph export can seed its retained tokens before traversal.
 
 A reflected pointer or embedded-value codec reports its relationship through
-`CContext::m_writeObjectEdge` (an internal, synchronous service). The codec
+the internal write-edge service (an internal, synchronous service). The codec
 reports borrowed, shared, weak or embedded storage and does not choose the
 traversal topology. A tree representation permits owning/embedded edges,
 rejects non-null borrowed/weak edges, and writes inline definitions. Inline
@@ -998,12 +999,12 @@ extension hooks and public document functions are unchanged.
 
 ### Shared read-side relationships
 
-`CContext::m_readObjectEdge` is the corresponding internal read service.
+the internal read-edge service is the corresponding internal read service.
 The native codec supplies its declared target class, relationship kind and
 identity decoder. A document reader returns the existing shared ownership
 handle, or an empty handle for null. Raw, shared and weak destinations then
 use that handle as a borrowed address, strong owner or weak observer. The
-embedded-value codec uses `CContext::m_readObjectValue` instead: an embedded
+embedded-value codec uses the internal embedded-value service instead: an embedded
 object has its own storage and is never allocated as an independent node.
 
 The graph reader resolves IDs against the owning `CObjectGraph` population.

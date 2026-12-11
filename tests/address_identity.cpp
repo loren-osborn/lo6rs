@@ -56,7 +56,7 @@ int main() {
         child_ptr->m_pParent = root_ptr;
         child_ptr->m_pRaw = root_ptr.get();
         CContext c;
-        c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+        c.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
         for (auto f_ptr : formats()) {
             std::stringstream s;
             write_graph(s, *root_ptr, *f_ptr, c);
@@ -87,7 +87,7 @@ int main() {
                 unknown.replace(unknown.find("Future Address Node"), 19,
                                 "Unrecognized Address Node");
                 auto preserve = c;
-                preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+                preserve.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f_ptr, preserve);
                 auto& n = dynamic_cast<CTestNode&>(g.root());
@@ -130,7 +130,7 @@ int main() {
         auto opaque = hidden_bytes.str();
         opaque.replace(opaque.find("Future Address Node"), 19, "Unrecognized Address Node");
         auto preserve = c;
-        preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        preserve.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream opaque_input(opaque);
         auto g = read_graph(opaque_input, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(g.size() == 3);

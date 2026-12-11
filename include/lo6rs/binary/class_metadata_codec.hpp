@@ -24,7 +24,7 @@ public:
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role) const {
         if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
-            if (value.size() > c.m_maxString)
+            if (value.size() > c.limits().m_maxString)
                 throw CError("class dictionary string limit exceeded");
             codec_ptr->write(out, value, c, {});
         } else
@@ -33,7 +33,7 @@ public:
     std::string readString(std::istream& in, const CContext& c, StreamStringRole role) const {
         if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
             auto result = codec_ptr->read(in, c, {});
-            if (!in || result.size() > c.m_maxString)
+            if (!in || result.size() > c.limits().m_maxString)
                 throw CError("class dictionary string limit exceeded");
             return result;
         }
@@ -41,8 +41,8 @@ public:
     }
     void writeType(std::ostream& out, const CBinaryTypeLayout& t, const CContext& c,
                    std::size_t depth) const {
-        if (!depth || t.m_tag.empty() || t.m_settings.size() > c.m_maxCollection ||
-            t.m_children.size() > c.m_maxCollection)
+        if (!depth || t.m_tag.empty() || t.m_settings.size() > c.limits().m_maxCollection ||
+            t.m_children.size() > c.limits().m_maxCollection)
             throw CError("invalid binary type description");
         writeString(out, t.m_tag, c, StreamStringRole::SCHEMA);
         index().write(out, t.m_settings.size());

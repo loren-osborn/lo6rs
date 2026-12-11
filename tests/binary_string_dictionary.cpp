@@ -45,7 +45,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
         append_little_endian(expected, start, offset_width);
     expected += "ab" + binary;
     check(writer.encodeStrings(limits) == expected, "string section wire layout");
-    limits.m_maxGraphBytes = expected.size();
+    limits.limits().m_maxGraphBytes = expected.size();
     check(writer.encodeStrings(limits) == expected, "exact byte budget");
     CStringDictionary reader(offsets, index);
     reader.decodeStrings(expected, limits);
@@ -55,7 +55,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
           "string pool round trip");
     rejects([&] { reader.lookupString(3); }, "invalid string ID accepted");
     // The count prefix is part of the section, not merely directory overhead.
-    --limits.m_maxGraphBytes;
+    --limits.limits().m_maxGraphBytes;
     rejects([&] { writer.encodeStrings(limits); }, "count prefix excluded from write budget");
     rejects(
         [&] {
@@ -81,7 +81,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
             invalid.decodeStrings(duplicate, limits);
         },
         "duplicate decoded string accepted");
-    limits.m_maxCollection = 2;
+    limits.limits().m_maxCollection = 2;
     rejects(
         [&] {
             CStringDictionary invalid(offsets, index);
@@ -89,7 +89,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
         },
         "count limit ignored");
     limits = {};
-    limits.m_maxGraphBytes = 4; // existing pool already holds five payload bytes
+    limits.limits().m_maxGraphBytes = 4; // existing pool already holds five payload bytes
     rejects([&] { writer.internString("new", limits); }, "narrower byte budget underflow");
     check(writer.snapshot().size() == 3, "failed insertion changed the pool");
 }
@@ -118,11 +118,11 @@ void check_stored_dictionary() {
     rejects([&] { codec_ptr->write(out, {"a", "a"}, limits); }, "duplicate write accepted");
     check(out.str() == expected, "rejected storage write published bytes");
     auto small = limits;
-    small.m_maxGraphBytes = expected.size() - 1;
+    small.limits().m_maxGraphBytes = expected.size() - 1;
     rejects([&] { (void)codec_ptr->decode(expected, small); }, "storage byte read limit ignored");
     rejects([&] { (void)codec_ptr->encode(entries, small); }, "storage byte write limit ignored");
     small = limits;
-    small.m_maxCollection = 3;
+    small.limits().m_maxCollection = 3;
     rejects([&] { (void)codec_ptr->decode(expected, small); }, "storage count limit ignored");
     rejects([&] { (void)codec_ptr->encode(entries, small); }, "storage count write limit ignored");
     rejects([&] { CStoredStringDictionaryCodec(decimal_index(), dictionary_string()); },
@@ -155,13 +155,13 @@ void check_fixed_pool() {
             "duplicate external entries accepted");
     check(pool.snapshot().empty(), "failed installation changed pool");
     auto small = limits;
-    small.m_maxCollection = 3;
+    small.limits().m_maxCollection = 3;
     rejects([&] { pool.installFixed(entries, small); }, "external count limit ignored");
     small = limits;
-    small.m_maxGraphBytes = 2;
+    small.limits().m_maxGraphBytes = 2;
     rejects([&] { pool.installFixed(entries, small); }, "external byte limit ignored");
     small = limits;
-    small.m_maxString = 2;
+    small.limits().m_maxString = 2;
     rejects([&] { pool.installFixed(entries, small); }, "external entry limit ignored");
     pool.installFixed(entries, limits);
     check(pool.snapshot() == entries, "fixed pool changed entry order");

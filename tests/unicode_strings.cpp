@@ -123,15 +123,15 @@ void errors() {
     rejects([&] { static_cast<void>(bytes_ptr->read(odd, context, services)); },
             "odd UTF-16 extent");
     check(odd.get() == '!', "odd extent rejected before payload");
-    context.m_maxString = 3;
+    context.limits().m_maxString = 3;
     std::ostringstream out;
     rejects([&] { utf16_ptr->write(out, SAMPLE, context, services); }, "semantic byte limit write");
     check(out.str().empty(), "limit before publication");
     std::istringstream too_long(std::string("2;\xd8\x3d\xde\x00", 6));
     rejects([&] { static_cast<void>(utf16_ptr->read(too_long, context, services)); },
             "semantic byte limit read");
-    context.m_maxString = 100;
-    context.m_maxGraphBytes = 3;
+    context.limits().m_maxString = 100;
+    context.limits().m_maxGraphBytes = 3;
     rejects([&] { utf16_ptr->write(out, SAMPLE, context, services); }, "wire byte limit write");
     std::istringstream budget(std::string("2;\xd8\x3d\xde\x00", 6));
     rejects([&] { static_cast<void>(utf16_ptr->read(budget, context, services)); },
@@ -150,7 +150,7 @@ void errors() {
                                                     static_cast<StreamCharacterLengthUnit>(99)));
         },
         "invalid length unit");
-    context.m_maxGraphBytes = 100;
+    context.limits().m_maxGraphBytes = 100;
     const std::string exact("\xef\xbb\xbf"
                             "e\xcc\x81\0",
                             7);
@@ -160,16 +160,16 @@ void errors() {
     std::istringstream exact_in(exact_out.str());
     check(exact_ptr->read(exact_in, context, services) == exact,
           "BOM scalar, combining sequence and embedded NUL preserved");
-    context.m_maxString = 0;
-    context.m_maxGraphBytes = 0;
+    context.limits().m_maxString = 0;
+    context.limits().m_maxGraphBytes = 0;
     std::ostringstream empty;
     exact_ptr->write(empty, "", context, services);
     std::istringstream empty_in(empty.str() + "!");
     check(empty.str() == "0;" && exact_ptr->read(empty_in, context, services).empty() &&
               empty_in.get() == '!',
           "empty with zero budgets");
-    context.m_maxString = 100;
-    context.m_maxGraphBytes = 100;
+    context.limits().m_maxString = 100;
+    context.limits().m_maxGraphBytes = 100;
     const std::string binary("\xff\0", 2);
     std::ostringstream legacy;
     length_prefixed_string(decimal_index())->write(legacy, binary, context, services);

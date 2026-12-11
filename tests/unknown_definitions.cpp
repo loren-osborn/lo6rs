@@ -41,15 +41,15 @@ int main() {
         auto input = bytes;
         input.replace(input.find("\\t"), 2, "\t");
         CContext c;
-        c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         const auto registry_size = class_registry().size();
         auto integer_ptr = integer_type<int>();
         auto floating_ptr = float_type<double>();
         auto boolean_ptr = boolean_type();
         auto string_ptr = string_type();
         auto collection_ptr = sequence_type<int>(integer_ptr);
-        c.m_unknownPropertyCandidates = [&](const CUnknownPropertySet& population,
+        c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet& population,
                                             const CUnknownProperty&, const CFormat& format) {
             LO6RS_TEST_CHECK(population.m_instanceCount > 0 && format.m_id == "legacy-text");
             return memory::Vector<TypePtr>{integer_ptr, floating_ptr, boolean_ptr, string_ptr,
@@ -116,7 +116,7 @@ int main() {
         write_graph(exported, graph, format<CLegacyText>(), c);
         LO6RS_TEST_CHECK(exported.str().find("\"Extra\"  =  0012 \t;") != std::string::npos);
         auto promoting = c;
-        promoting.m_bPromoteUnknownProperties = true;
+        promoting.policy().m_bPromoteUnknownProperties = true;
         auto typed = read_with(input, promoting);
         auto& field = typed.at(0).genericProperties().front();
         LO6RS_TEST_CHECK(field.m_pPromoted && field.m_pPromoted->get<double>() == 12.0);
@@ -276,7 +276,7 @@ int main() {
         LO6RS_TEST_CHECK(known_definition_ptr->find("Extra")->m_pSuggestedType == integer_ptr);
         LO6RS_TEST_CHECK(known_definition_ptr->find("Extra")->m_observedInstances == 1);
         auto no_candidates = c;
-        no_candidates.m_unknownPropertyCandidates = {};
+        no_candidates.policy().m_unknownPropertyCandidates = {};
         LO6RS_TEST_CHECK(!read_with(input, no_candidates)
                               .unknownClasses()[0]
                               ->m_pDefinitions->find("Extra")
@@ -285,7 +285,7 @@ int main() {
         // candidate even when its primitive decoder accepts the spelling.
         auto ranked = c;
         auto bounded_ptr = integer_type<int>(0, 4);
-        ranked.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
+        ranked.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
                                                  const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{bounded_ptr, floating_ptr, integer_ptr};
         };
@@ -299,7 +299,7 @@ int main() {
         auto precise = promoting;
         auto single_ptr = float_type<float>();
         auto wide_integer_ptr = integer_type<std::int64_t>();
-        precise.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
+        precise.policy().m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{single_ptr, floating_ptr, wide_integer_ptr};
         };
         auto precise_graph = read_with(precision, precise);
@@ -341,7 +341,7 @@ int main() {
         // Exact witnesses are bounded, independently of the source spelling.
         check_direct("1e20", floating_ptr);
         auto limited = precise;
-        limited.m_maxString = 16;
+        limited.limits().m_maxString = 16;
         CSample limited_target;
         std::istringstream short_source(R"({"Value" = 0;"Extra" = 1e20;})");
         read_object(short_source, limited_target, format<CText>(), limited);
@@ -351,7 +351,7 @@ int main() {
         LO6RS_TEST_CHECK(limited_target.genericProperties()[0].m_value.render() == "1e20");
         // Equivalent escaped string spelling does not require byte equality.
         auto quoted = precise;
-        quoted.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
+        quoted.policy().m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{string_ptr};
         };
         CSample quoted_target;
@@ -362,7 +362,7 @@ int main() {
         LO6RS_TEST_CHECK(quoted_target.genericProperties()[0].m_value.render() == R"("\x41\x09")");
         auto narrow_list_ptr = sequence_type<float>(single_ptr);
         auto wide_list_ptr = sequence_type<double>(floating_ptr);
-        precise.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
+        precise.policy().m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{narrow_list_ptr, wide_list_ptr};
         };
         std::istringstream nested(R"("Sample" {"Value" = 0;"Extra" = [ 1.25; 16777217; ];})");
@@ -373,7 +373,7 @@ int main() {
         LO6RS_TEST_CHECK(
             precise_tree_ptr->genericProperties()[0].m_pPromoted->get<std::vector<double>>()[1] ==
             16777217.0);
-        precise.m_bPromoteUnknownProperties = false;
+        precise.policy().m_bPromoteUnknownProperties = false;
         std::istringstream lossy(R"("Sample" {"Value" = 0;"Extra" = [1.25; 0.1;];})");
         auto opaque_tree_ptr = read_tree(lossy, format<CText>(), precise);
         LO6RS_TEST_CHECK(!opaque_tree_ptr->genericData()
@@ -381,7 +381,7 @@ int main() {
                               ->m_pSuggestedType);
         LO6RS_TEST_CHECK(!opaque_tree_ptr->genericProperties()[0].m_pPromoted);
         auto invalid = c;
-        invalid.m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
+        invalid.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
                                                   const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{integer_ptr, shared_object_type<CObject>()};
         };
@@ -392,7 +392,7 @@ int main() {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool);
-        invalid.m_unknownPropertyCandidates =
+        invalid.policy().m_unknownPropertyCandidates =
             [](const CUnknownPropertySet&, const CUnknownProperty&,
                const CFormat&) -> memory::Vector<TypePtr> { throw std::bad_alloc(); };
         rejected_bool = false;

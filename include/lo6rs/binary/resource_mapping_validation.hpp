@@ -24,14 +24,14 @@ class CResourceIndexMapping {
 public:
     CResourceIndexMapping(std::string_view catalog, ResourceMapping entries, const CContext& c)
         : m_entries(std::move(entries)) {
-        if (catalog.size() > c.m_maxString || m_entries.size() > c.m_maxCollection ||
+        if (catalog.size() > c.limits().m_maxString || m_entries.size() > c.limits().m_maxCollection ||
             m_entries.size() > UINT32_MAX)
             throw CError("indexed resource mapping limit exceeded");
         for (const auto& entry : m_entries)
-            if (entry && (entry->empty() || entry->size() > c.m_maxString))
+            if (entry && (entry->empty() || entry->size() > c.limits().m_maxString))
                 throw CError("invalid indexed resource identity");
         m_fingerprintInput =
-            canonical_resource_mapping(catalog, m_entries, {c.m_maxGraphBytes, c.m_maxDepth});
+            canonical_resource_mapping(catalog, m_entries, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i] && !m_codes.emplace(*m_entries[i], i + 1).second)
                 throw CError("duplicate indexed resource identity");
@@ -70,13 +70,13 @@ class CResourceMappingDigestSection final : public CStreamSectionComponent {
             auto mapping = m_provider(c);
             if (!mapping)
                 throw CError("missing external resource mapping: " + m_catalog);
-            if (mapping->size() > c.m_maxCollection || m_catalog.size() > c.m_maxString)
+            if (mapping->size() > c.limits().m_maxCollection || m_catalog.size() > c.limits().m_maxString)
                 throw CError("external resource mapping limit exceeded");
             for (const auto& entry : *mapping)
-                if (entry && entry->size() > c.m_maxString)
+                if (entry && entry->size() > c.limits().m_maxString)
                     throw CError("external resource identity limit exceeded");
             return canonical_resource_mapping(m_catalog, *mapping,
-                                              {c.m_maxGraphBytes, c.m_maxDepth});
+                                              {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
         }
 
     public:

@@ -171,8 +171,8 @@ int main() {
         // missing authoritative definition would have supplied.
         using namespace lo6rs::serialization;
         CContext recovery;
-        recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream future(R"({
             "Classes" = [3;"Missing";"Missing";"Native";];
             "Objects" = [3;{"Future" = 12;};
@@ -217,7 +217,7 @@ int main() {
         // A consumer's independently parsed descriptor section supplies original
         // value bytes; no metadata placement is imposed on the object grammar.
         auto external = recovery;
-        external.m_captureUnknownMetadata = [](const CUnknownPropertySet& set,
+        external.policy().m_captureUnknownMetadata = [](const CUnknownPropertySet& set,
                                                const CUnknownProperty* property_ptr,
                                                const CFormat&) {
             memory::Vector<CSerializedMetadata> values;
@@ -295,7 +295,7 @@ int main() {
         CNative destination;
         destination.m_value = 7;
         auto rejected = recovery;
-        rejected.m_captureUnknownMetadata = [](auto&, auto*,
+        rejected.policy().m_captureUnknownMetadata = [](auto&, auto*,
                                                auto&) -> memory::Vector<CSerializedMetadata> {
             throw std::runtime_error("consumer capture failure");
         };
@@ -310,10 +310,10 @@ int main() {
         };
         read_rejects([&] { read_object(changed, destination, format<CText>(), rejected); });
         LO6RS_TEST_CHECK(destination.m_value == 7 && !destination.genericData());
-        rejected.m_captureUnknownMetadata = [](auto&, auto*, auto&) {
+        rejected.policy().m_captureUnknownMetadata = [](auto&, auto*, auto&) {
             return memory::Vector<CSerializedMetadata>{{"priority", memory::String(100, '1')}};
         };
-        rejected.m_maxGraphBytes = 32;
+        rejected.limits().m_maxGraphBytes = 32;
         std::istringstream oversized(R"({"Value" = 2; "Future" = 10;})");
         read_rejects([&] { read_object(oversized, destination, format<CText>(), rejected); });
         LO6RS_TEST_CHECK(destination.m_value == 7 && !destination.genericData());

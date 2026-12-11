@@ -33,10 +33,10 @@ int main(int argc, char** argv_ptr) {
         b.m_weight = 7;
         a.m_neighbours = {&b, &b};
         b.m_neighbours = {&a};
-        serialization::CContext context;
+        serialization::CSerializationOptions context;
         // Limit factory use when loading externally supplied data. Only these two
         // classes are valid for this example's graph.
-        context.m_allowGraphClass = [](const CClassInfo& c) {
+        context.policy().m_allowGraphClass = [](const CClassInfo& c) {
             return &c == &demo::CTestNode::staticClassInfo() ||
                    &c == &demo::CWeightedNode::staticClassInfo();
         };

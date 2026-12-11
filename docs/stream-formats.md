@@ -417,7 +417,7 @@ physical packing order and required final padding. For example:
 const CBitLengthFrame frame(varuint_index(),
                             StreamBitOrder::MOST_SIGNIFICANT_FIRST,
                             StreamPaddingBit::ZERO);
-CContext context;
+CSerializationOptions context;
 std::ostringstream out;
 frame.write(out, context, 3, [](CBitWriter& writer) {
     if (writer.writeBits(5, 3, StreamValueBitOrder::MOST_SIGNIFICANT_FIRST) !=
@@ -863,7 +863,7 @@ int main() {
     const auto text_ptr = framed_string(frame_ptr);
     const auto number_ptr = framed_integer(decimal_integer(), frame_ptr);
     const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
-    CContext context;
+    CSerializationOptions context;
     std::stringstream stream;
     const std::string value("a;\\b\0", 5);
     text_ptr->write(stream, value, context, {});
@@ -1257,7 +1257,7 @@ References can name local or existing host components. Definition order is
 irrelevant to the result: preparation validates all IDs and dependency edges,
 then processes the graph in dependency order, constructing each definition
 once and reusing its immutable component. Missing dependencies, cycles and
-excessive local dependency depth (`CContext::m_maxDepth`) are rejected before
+excessive local dependency depth (`CSerializationLimits::m_maxDepth`) are rejected before
 component construction. The string and collection limits also apply to
 named dependency lists. Every definition is validated, even when not bound
 to a document slot. Host components are already prepared leaves for this
@@ -1907,17 +1907,19 @@ and payload retrieval remain application responsibilities.
 
 `CContext::nestedDocumentInheritingKnowledge()` starts an independent physical
 operation while retaining semantic compatibility policies and the enclosing asset
-transaction. It consumes one depth level, clears identity bindings and traversal
-callbacks, representation services, lexical state and format-private data, and
-starts with sequential object identities. The host selects the child plan and
+transaction. It consumes one depth level and constructs a fresh execution
+context: identity bindings, traversal callbacks, physical services, lexical
+state and format-private data are not inherited. Identity encoding starts at
+sequential. The host selects the child plan and
 frame explicitly; parent dictionaries are not implicitly shared. A failure in
 an inherited read must propagate to the outer asset transaction; catching it
 and continuing is not an independent savepoint.
 
-`nestedDocumentIsolated()` (or its overload accepting independent options)
-selects separate semantic knowledge. Its depth, string, collection, blob and
-byte limits cannot exceed the enclosing limits. It rejects already active
-child services and reuse of the parent's asset environment. Explicit child
+`nestedDocumentIsolated(options)` (default-constructed options when omitted)
+selects separate semantic knowledge. It accepts `CSerializationOptions`, not
+a live `CContext`. Its depth, string, collection, blob and byte limits cannot
+exceed the enclosing limits. It rejects external identity bindings and reuse
+of the parent's asset environment. Explicit child
 options can select a different asset environment, whose transactions are
 independent of the parent. Use a bounded, complete-consumption frame (e.g.
 `length_framed_field()` or `base64_field(quoted_field())`) to enforce the outer

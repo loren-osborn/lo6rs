@@ -11,7 +11,7 @@ namespace lo6rs::serialization::binary_detail {
 /// of the document's dictionaries. Scope is fixed by the enclosing field.
 inline void write_digest_record(std::ostream& out, const CDigestEvidence& evidence,
                                 const CContext& c) {
-    const auto limit = std::min(c.m_maxString, c.m_maxGraphBytes);
+    const auto limit = std::min(c.limits().m_maxString, c.limits().m_maxGraphBytes);
     for (const auto* part : {&evidence.m_algorithm, &evidence.m_digest}) {
         if (part->empty() || part->size() > limit || part->size() > UINT32_MAX)
             throw CError("invalid binary digest evidence extent");
@@ -28,7 +28,7 @@ inline void write_digest_evidence(std::ostream& out, const CStreamDigest& algori
 /// Read structurally valid evidence, without claiming a candidate was verified.
 inline CDigestEvidence read_digest_record(std::istream& in, const CStreamDigest& algorithm,
                                           const CContext& c) {
-    const auto limit = std::min(c.m_maxString, c.m_maxGraphBytes);
+    const auto limit = std::min(c.limits().m_maxString, c.limits().m_maxGraphBytes);
     auto part = [&] { return bytes_read(in, detail::fixed_read<std::uint32_t>(in), limit); };
     CDigestEvidence evidence{part(), part()};
     if (evidence.m_digest.empty() || algorithm.identity().empty() ||

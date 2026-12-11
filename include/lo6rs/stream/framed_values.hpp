@@ -26,9 +26,9 @@ public:
     void write(std::ostream& out, std::string_view v, const CContext& c,
                const CStreamStringServices&) const override {
         auto limit = c;
-        limit.m_maxGraphBytes =
-            std::min(c.m_maxGraphBytes, m_pFrame->payloadByteBudget(c.m_maxString));
-        if (v.size() > std::min(c.m_maxGraphBytes, c.m_maxString))
+        limit.limits().m_maxGraphBytes =
+            std::min(c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
+        if (v.size() > std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString))
             throw CError("stream string limit exceeded");
         write_framed_value(*m_pFrame, out, limit,
                            [&](std::ostream& payload) { detail::literal(payload, v); });
@@ -36,9 +36,9 @@ public:
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         auto limit = c;
-        limit.m_maxGraphBytes =
-            std::min(c.m_maxGraphBytes, m_pFrame->payloadByteBudget(c.m_maxString));
-        const auto decoded_limit = std::min(c.m_maxGraphBytes, c.m_maxString);
+        limit.limits().m_maxGraphBytes =
+            std::min(c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
+        const auto decoded_limit = std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString);
         std::string v;
         read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {
             for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
@@ -56,7 +56,7 @@ class CFramedInteger final : public CStreamIntegerCodec {
     std::size_t m_maximum;
     CContext context() const {
         CContext c;
-        c.m_maxGraphBytes = m_maximum;
+        c.limits().m_maxGraphBytes = m_maximum;
         return c;
     }
 
@@ -96,7 +96,7 @@ class CFramedIndex final : public CStreamIndexCodec {
     std::size_t m_maximum;
     CContext context() const {
         CContext c;
-        c.m_maxGraphBytes = m_maximum;
+        c.limits().m_maxGraphBytes = m_maximum;
         return c;
     }
 

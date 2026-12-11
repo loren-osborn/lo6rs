@@ -25,8 +25,8 @@ void selectedCoverage() {
     const std::array<CByteDigestRegion, 3> regions{
         {{first, {7, 3}}, {first, {2, 3}}, {second, {1, 3}}}};
     CContext c;
-    c.m_maxGraphBytes = 9;
-    c.m_maxCollection = 3;
+    c.limits().m_maxGraphBytes = 9;
+    c.limits().m_maxCollection = 3;
     const auto evidence = make_region_digest_evidence(*crc_ptr, regions, c);
     check(evidence.m_digest == std::string("\xcb\xf4\x39\x26", 4));
     check(make_region_digest_evidence(*adler_ptr, regions, c).m_digest ==
@@ -46,13 +46,13 @@ void selectedCoverage() {
     bad[2].m_region.m_extent = second.size();
     rejects([&] { (void)make_region_digest_evidence(*crc_ptr, bad, c); });
     rejects([&] { (void)verify_region_digest(*crc_ptr, evidence, bad, c); });
-    --c.m_maxGraphBytes;
+    --c.limits().m_maxGraphBytes;
     rejects([&] { (void)make_region_digest_evidence(*crc_ptr, regions, c); });
-    ++c.m_maxGraphBytes;
-    --c.m_maxCollection;
+    ++c.limits().m_maxGraphBytes;
+    --c.limits().m_maxCollection;
     rejects([&] { (void)make_region_digest_evidence(*crc_ptr, regions, c); });
-    c.m_maxCollection = 3;
-    c.m_maxBlobBytes = 8;
+    c.limits().m_maxCollection = 3;
+    c.limits().m_maxBlobBytes = 8;
     rejects([&] { (void)make_region_digest_evidence(*crc_ptr, regions, c); });
 }
 void repetitionAndEmpty() {
@@ -63,12 +63,12 @@ void repetitionAndEmpty() {
     check(make_region_digest_evidence(*crc_ptr, regions, c).m_digest ==
           std::string("\x95\x7c\x49\x12", 4));
     auto empty = c;
-    empty.m_maxBlobBytes = 0;
-    empty.m_maxGraphBytes = 0;
-    empty.m_maxCollection = 0;
+    empty.limits().m_maxBlobBytes = 0;
+    empty.limits().m_maxGraphBytes = 0;
+    empty.limits().m_maxCollection = 0;
     check(make_region_digest_evidence(*crc_ptr, {}, empty).m_digest == std::string(4, '\0'));
     const std::array<CByteDigestRegion, 1> end{{{"abc", {3, 0}}}};
-    empty.m_maxCollection = 1;
+    empty.limits().m_maxCollection = 1;
     check(make_region_digest_evidence(*crc_ptr, end, empty).m_digest == std::string(4, '\0'));
     auto invalid = end;
     invalid[0].m_region.m_offset = 4;

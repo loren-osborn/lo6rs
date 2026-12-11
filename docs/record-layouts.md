@@ -126,8 +126,8 @@ int main() {
     auto inconsistent = record;
     inconsistent.m_values.pop_back();
     rejects([&] { (void)prepared_ptr->encode(inconsistent); });
-    CContext limits;
-    limits.m_maxDepth = 0;
+    CSerializationOptions limits;
+    limits.limits().m_maxDepth = 0;
     rejects([&] { (void)prepared_ptr->decode(golden, limits); });
 }
 ```
@@ -315,8 +315,8 @@ int main() {
     rejects([&] { (void)prepared_ptr->decode(golden.substr(0, 4)); });
     rejects([&] { (void)prepared_ptr->decode(golden + "!"); });
     rejects([&] { (void)prepared_ptr->encode({std::string(65536, 'x')}); });
-    CContext limits;
-    limits.m_maxBlobBytes = 2;
+    CSerializationOptions limits;
+    limits.limits().m_maxBlobBytes = 2;
     rejects([&] { (void)prepared_ptr->decode(golden, limits); });
     rejects([&] { (void)prepared_ptr->encode({"abc"}, limits); });
 }

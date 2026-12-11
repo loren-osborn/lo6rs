@@ -110,7 +110,7 @@ void test() {
     rejects([&] { (void)plan.decode(bad); });
     check(g_live == previous);
     auto options = CContext{};
-    options.m_maxDepth = 2;
+    options.limits().m_maxDepth = 2;
     rejects([&] { (void)plan.encode(source, options); });
     rejects([&] { (void)plan.decode(golden, options); });
     source.m_pRoot->m_children.push_back(leaf);
@@ -150,7 +150,7 @@ void test() {
     rejects([&] { (void)plan.decode(expected.substr(0, expected.size() - 1)); });
     check(g_live == previous);
     options = {};
-    options.m_maxGraphBytes = expected.size() - 1;
+    options.limits().m_maxGraphBytes = expected.size() - 1;
     rejects([&] { (void)plan.encode(deep, options); });
     rejects([&] { (void)plan.decode(expected, options); });
 
@@ -199,7 +199,7 @@ void test() {
 void polymorphic(bool asset) {
     CContext context;
     if (asset)
-        context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     context.select(CNode::staticClassInfo(), "renamed");
     context.select(CBranch::staticClassInfo(), "short");
     CRecursiveRecordValues definitions;
@@ -270,7 +270,7 @@ void polymorphic(bool asset) {
     check(base.encodeObject(target, context) == expected.substr(6));
     if (asset) {
         auto staged = context;
-        staged.m_prepareAssetRead = [](const CContext& active) {
+        staged.policy().m_prepareAssetRead = [](const CContext& active) {
             active.selectCompatibility(CMarker::staticClassInfo(), "renamed");
         };
         rejects([&] { (void)decode(expected.substr(0, expected.size() - 1), staged); });

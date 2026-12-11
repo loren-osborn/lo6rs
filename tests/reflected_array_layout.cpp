@@ -74,14 +74,14 @@ void testArrayLimitAndEvidence() {
     check(split.encodeObject(source) == golden);
     check(whole.encodeObject(source) == std::string("\x01\x02\x03", 3));
     CContext context;
-    context.m_maxCollection = 2; // Only one property, but three array elements.
+    context.limits().m_maxCollection = 2; // Only one property, but three array elements.
     for (const auto* plan_ptr : {&split, &whole}) {
         rejects([&] { (void)plan_ptr->encodeObject(source, context); });
         std::istringstream input(golden);
         rejects([&] { plan_ptr->readObject(input, golden.size(), target, context); });
         check(target.m_values == std::array<std::uint8_t, 3>{4, 5, 6});
     }
-    context.m_maxCollection = 3;
+    context.limits().m_maxCollection = 3;
     check(split.encodeObject(source, context) == golden);
     std::istringstream input(golden);
     split.readObject(input, golden.size(), target, context);
@@ -155,7 +155,7 @@ void testInterleaving() {
     unchanged();
     target.m_bReject = false;
     CContext limited;
-    limited.m_maxCollection = 2;
+    limited.limits().m_maxCollection = 2;
     rejects([&] { (void)prepared_ptr->encodeObject(source, limited); });
     std::istringstream too_many(golden);
     rejects([&] { prepared_ptr->readObject(too_many, golden.size(), target, limited); });

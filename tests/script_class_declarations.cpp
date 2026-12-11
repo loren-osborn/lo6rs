@@ -167,7 +167,7 @@ void consume(CHost& host, const std::filesystem::path& dir) {
                                   [](auto cls) { return cls->name().m_programmatic == "Hunter"; }));
     CContext context;
     int loads = 0;
-    context.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
+    context.policy().m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         LO6RS_TEST_CHECK(name == "Hunter");
         ++loads;
         host.m_declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
@@ -180,8 +180,8 @@ void consume(CHost& host, const std::filesystem::path& dir) {
             std::istringstream strict(bytes);
             rejects([&] { read_graph(strict, *g_formatsToTest[i]); });
             CContext recovery;
-            recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-            recovery.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+            recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+            recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
             std::istringstream unresolved(bytes);
             auto unknown = read_graph(unresolved, *g_formatsToTest[i], recovery);
             LO6RS_TEST_CHECK(unknown.unknownClasses().size() == 1);

@@ -153,7 +153,7 @@ void independent_buffers() {
         rejects([&] { (void)format.loadSections(bad_header, source); });
         check(calls == 0, "invalid header invoked source");
         CContext route_limits;
-        route_limits.m_maxGraphBytes = out.str().size() - 1;
+        route_limits.limits().m_maxGraphBytes = out.str().size() - 1;
         rejects([&] { (void)format.loadSections(staged.m_header, source, route_limits); });
         check(calls == 0, "over-budget header invoked source");
         rejects([&] { (void)format.loadSections(staged.m_header, {}); });
@@ -206,7 +206,7 @@ void independent_buffers() {
         broken.m_header.at(0) ^= 1;
         rejects([&] { (void)format.joinSections(broken); });
         CContext limits;
-        limits.m_maxGraphBytes = out.str().size() - 1;
+        limits.limits().m_maxGraphBytes = out.str().size() - 1;
         rejects([&] { (void)format.joinSections(staged, limits); });
         rejects([&] { (void)format.encodeGraphSections(record, limits); });
     };

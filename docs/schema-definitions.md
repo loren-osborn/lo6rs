@@ -47,8 +47,8 @@ using namespace lo6rs::serialization;
 int main() {
     initialize_self_reflection();
     CSchemaRegistry codecs;
-    CContext source;
-    source.m_pAssetContext = memory::make_shared<CAssetContext>(
+    CSerializationOptions source;
+    source.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
         CompatibilityMode::TRANSLATED);
     const CSchemaNativeBase allowed[] = {
         {&CObject::staticClassInfo(), [](const CClassInfo& cls) {
@@ -58,20 +58,20 @@ int main() {
     auto class_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"Counter", "Counter"}, allowed[0].m_pClass);
     class_ptr->addRuntimeProperty({"count", "Count"}, integer_type<int>(0, 100, 3));
-    const auto& original = source.m_pAssetContext->addClass(
+    const auto& original = source.knowledge().m_pAssetContext->addClass(
         std::move(class_ptr), allowed[0].m_factory);
     auto object_ptr = original.create();
     original.property("count").set(*object_ptr, 42);
 
-    auto document = capture_runtime_schema(*source.m_pAssetContext, codecs);
+    auto document = capture_runtime_schema(*source.knowledge().m_pAssetContext, codecs);
     std::stringstream declarations, payload;
     write_object(declarations, document, format<CText>());
     write_tree(payload, *object_ptr, format<CText>(), source);
 
     CSchemaDocument restored;
     read_object_strict(declarations, restored, format<CText>());
-    CContext target;
-    target.m_pAssetContext = memory::make_shared<CAssetContext>(
+    CSerializationOptions target;
+    target.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
         CompatibilityMode::TRANSLATED);
 
     // Parsing declarations alone does not authorize native construction.
@@ -81,10 +81,10 @@ int main() {
     } catch (const CError&) {
         rejected_bool = true;
     }
-    assert(rejected_bool && target.m_pAssetContext->classes().empty());
+    assert(rejected_bool && target.knowledge().m_pAssetContext->classes().empty());
 
     install_runtime_schema(restored, target, codecs, allowed);
-    const auto& installed = *target.m_pAssetContext->classes().at(0);
+    const auto& installed = *target.knowledge().m_pAssetContext->classes().at(0);
     assert(&installed != &original);
     auto default_ptr = installed.create();
     assert(installed.property("count").get<int>(*default_ptr) == 3);
@@ -261,8 +261,8 @@ using namespace lo6rs::schema;
 // The caller supplies a trusted CSchemaRegistry, native-base allowlist and
 // schema extent from the envelope (schema_size); the existing Binary reader
 // checks that extent against its limits. The outer read bounds the whole file.
-CContext options;
-options.m_pAssetContext = memory::make_shared<CAssetContext>(
+CSerializationOptions options;
+options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
     CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
 auto root_ptr = read_asset_document(input, options,
     [&](std::istream& in, const CContext& active) {

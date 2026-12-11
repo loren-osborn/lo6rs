@@ -23,7 +23,7 @@ public:
                              const schema::CSchemaRegistry& codecs, const CContext& context,
                              std::span<const schema::CSchemaNativeBase> bases)
         : m_document(document), m_codecs(codecs), m_context(context), m_bases(bases) {
-        if (document.m_classes.size() > context.m_maxCollection)
+        if (document.m_classes.size() > context.limits().m_maxCollection)
             throw CError("schema class limit exceeded");
         std::size_t properties = 0, arguments = 0;
         for (std::size_t i = 0; i < document.m_classes.size(); ++i) {
@@ -31,11 +31,11 @@ public:
             if (!m_programmatic.emplace(declaration.m_programmatic, i).second ||
                 !m_human.emplace(declaration.m_human, i).second)
                 throw CError("ambiguous portable Text class declaration");
-            if (declaration.m_properties.size() > context.m_maxCollection - properties)
+            if (declaration.m_properties.size() > context.limits().m_maxCollection - properties)
                 throw CError("schema property limit exceeded");
             properties += declaration.m_properties.size();
             for (const auto& property : declaration.m_properties) {
-                if (property.m_type.m_arguments.size() > context.m_maxCollection - arguments)
+                if (property.m_type.m_arguments.size() > context.limits().m_maxCollection - arguments)
                     throw CError("schema argument limit exceeded");
                 arguments += property.m_type.m_arguments.size();
             }
@@ -43,7 +43,7 @@ public:
     }
 
     void tryInstall(std::string_view name) const {
-        if (!m_context.m_pAssetContext || m_context.m_pAssetContext->frozen() ||
+        if (!m_context.knowledge().m_pAssetContext || m_context.knowledge().m_pAssetContext->frozen() ||
             m_context.compatibilityMode() == CompatibilityMode::STRICT)
             return;
         auto found = m_human.find(name);
@@ -52,7 +52,7 @@ public:
         memory::Vector<std::size_t> ancestry;
         auto index = found->second;
         for (;;) {
-            if (ancestry.size() >= m_context.m_maxDepth)
+            if (ancestry.size() >= m_context.limits().m_maxDepth)
                 throw CError("schema inheritance depth limit exceeded");
             ancestry.push_back(index);
             const auto& declaration = m_document.m_classes[index];

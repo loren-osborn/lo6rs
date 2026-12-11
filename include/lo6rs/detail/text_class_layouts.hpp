@@ -219,7 +219,7 @@ class CTextClassLayouts {
                                                     const CContext& c) const {
         const auto selected = fields(cls, c);
         const auto inherited = cls.parent() ? fields(*cls.parent(), c).size() : 0;
-        if (selected.size() > c.m_maxCollection)
+        if (selected.size() > c.limits().m_maxCollection)
             throw CError("Text class property count exceeded");
         memory::Vector<CBinaryPropertyLayout> result;
         const CBinaryConfiguration descriptions;
@@ -291,7 +291,7 @@ class CTextClassLayouts {
                 ? std::optional<std::size_t>(visit(*cls.parent(), c, depth - 1, capture_bool))
                 : std::nullopt;
         const auto class_name = name(cls, c);
-        if (class_name.empty() || class_name.size() > c.m_maxString ||
+        if (class_name.empty() || class_name.size() > c.limits().m_maxString ||
             graph_class(class_name, format<CText>(), c) != &cls)
             throw CError("invalid or ambiguous Text class layout identity");
         if (auto prior = m_indices.find(class_name); prior != m_indices.end()) {
@@ -306,7 +306,7 @@ class CTextClassLayouts {
         if (!capture_bool)
             throw CError("missing Text class layout: " + class_name);
         auto properties = ownFields(cls, c);
-        if (m_entries.size() >= c.m_maxCollection)
+        if (m_entries.size() >= c.limits().m_maxCollection)
             throw CError("Text class layout count exceeded");
         const auto index = m_entries.size();
         m_entries.push_back({class_name, parent, std::move(properties)});
@@ -317,13 +317,13 @@ class CTextClassLayouts {
 
 public:
     explicit CTextClassLayouts(const CContext& c, TextLayoutEvidence evidence)
-        : m_maxDepth(c.m_maxDepth), m_evidence(evidence) {}
+        : m_maxDepth(c.limits().m_maxDepth), m_evidence(evidence) {}
     CTextClassLayouts(memory::Vector<CBinaryClassLayout> entries, const CContext& c,
                       TextLayoutEvidence evidence,
                       TextClassLayoutMismatchPolicy mismatch_policy =
                           TextClassLayoutMismatchPolicy::REQUIRE_MATCH,
                       TextClassLayoutMismatchHandler mismatch_handler = {})
-        : m_entries(std::move(entries)), m_maxDepth(c.m_maxDepth), m_evidence(evidence),
+        : m_entries(std::move(entries)), m_maxDepth(c.limits().m_maxDepth), m_evidence(evidence),
           m_mismatchPolicy(mismatch_policy), m_mismatchHandler(std::move(mismatch_handler)) {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             m_indices.emplace(m_entries[i].m_name, i);
@@ -343,7 +343,7 @@ public:
                 throw CError("Text class inheritance depth exceeded");
             --depth;
             if (!m_capturedClasses.contains(cls_ptr)) {
-                if (m_capturedClasses.size() >= c.m_maxCollection)
+                if (m_capturedClasses.size() >= c.limits().m_maxCollection)
                     throw CError("Text class selection count exceeded");
                 m_capturedClasses.insert(cls_ptr);
             }

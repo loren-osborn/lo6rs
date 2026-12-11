@@ -19,8 +19,8 @@ class CWireCaptureCodec {
 
 public:
     explicit CWireCaptureCodec(const CContext& limits = {})
-        : m_messages(limits), m_maxBytes(limits.m_maxGraphBytes),
-          m_maxCount(limits.m_maxCollection) {}
+        : m_messages(limits), m_maxBytes(limits.limits().m_maxGraphBytes),
+          m_maxCount(limits.limits().m_maxCollection) {}
     std::string encode(const CWireNegotiationCapture& messages) const {
         if (messages.size() > m_maxCount)
             throw CError("Wire capture count limit exceeded");
@@ -68,11 +68,11 @@ public:
 inline std::shared_ptr<CWireNegotiationReceiver>
 replay_wire_receiver(const CWireNegotiationCapture& messages,
                      CWireNegotiationReceiver::Subjects subjects, const CContext& limits = {}) {
-    if (messages.size() > limits.m_maxCollection || messages.size() % 2)
+    if (messages.size() > limits.limits().m_maxCollection || messages.size() % 2)
         throw CError("invalid Wire replay message count");
     auto session_ptr = std::make_shared<CWireNegotiationReceiver>(std::move(subjects), limits);
     const CWireMessageCodec codec(limits);
-    auto remaining = limits.m_maxGraphBytes;
+    auto remaining = limits.limits().m_maxGraphBytes;
     for (std::size_t i = 0; i < messages.size(); i += 2) {
         const auto incoming = codec.encode(messages[i]);
         const auto recorded = codec.encode(messages[i + 1]);

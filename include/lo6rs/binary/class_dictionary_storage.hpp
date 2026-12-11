@@ -16,7 +16,7 @@ class CStoredClassDictionaryCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pCount;
     std::shared_ptr<const CStreamStringCodec> m_pText;
     void putCount(std::ostream& out, std::size_t count, const CContext& c) const {
-        if (count > c.m_maxCollection)
+        if (count > c.limits().m_maxCollection)
             throw CError("stored class dictionary collection limit exceeded");
         m_pCount->write(out, count);
         if (!out)
@@ -29,7 +29,7 @@ class CStoredClassDictionaryCodec {
         return count;
     }
     void putText(std::ostream& out, std::string_view text, const CContext& c) const {
-        if (text.size() > c.m_maxString)
+        if (text.size() > c.limits().m_maxString)
             throw CError("stored class metadata string limit exceeded");
         m_pText->write(out, text, c, {});
         if (!out)
@@ -37,7 +37,7 @@ class CStoredClassDictionaryCodec {
     }
     std::string getText(std::istream& in, const CContext& c) const {
         auto result = m_pText->read(in, c, {});
-        if (!in || result.size() > c.m_maxString)
+        if (!in || result.size() > c.limits().m_maxString)
             throw CError("invalid stored class metadata string");
         return result;
     }
@@ -68,15 +68,15 @@ class CStoredClassDictionaryCodec {
         return type;
     }
     static void validate(std::span<const CBinaryClassLayout> entries, const CContext& c) {
-        if (entries.size() > c.m_maxCollection)
+        if (entries.size() > c.limits().m_maxCollection)
             throw CError("stored class dictionary count limit exceeded");
         // Canonical validation includes ordered ancestry, unique inherited fields,
         // recursive type depth and canonical byte budget, independent of encoding.
-        (void)canonical_class_dictionary(entries, {c.m_maxGraphBytes, c.m_maxDepth});
+        (void)canonical_class_dictionary(entries, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
         memory::Vector<std::size_t> flattened;
         for (const auto& entry : entries) {
             auto inherited = entry.m_parent ? flattened[*entry.m_parent] : 0;
-            if (entry.m_properties.size() > c.m_maxCollection - inherited)
+            if (entry.m_properties.size() > c.limits().m_maxCollection - inherited)
                 throw CError("stored class inherited property limit exceeded");
             flattened.push_back(inherited + entry.m_properties.size());
         }
@@ -95,7 +95,7 @@ public:
                        const CContext& c = {}) const {
         validate(entries, c);
         std::stringbuf buffer;
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
         putCount(out, entries.size(), c);
@@ -105,7 +105,7 @@ public:
             putCount(out, entry.m_properties.size(), c);
             for (const auto& property : entry.m_properties) {
                 putText(out, property.m_name, c);
-                putType(out, property.m_type, c, c.m_maxDepth);
+                putType(out, property.m_type, c, c.limits().m_maxDepth);
             }
         }
         return std::move(buffer).str();
@@ -120,7 +120,7 @@ public:
     /// Read exactly one bounded extent; no seek or native class installation.
     memory::Vector<CBinaryClassLayout> read(std::istream& in, std::size_t extent,
                                             const CContext& c = {}) const {
-        if (!in || extent > c.m_maxGraphBytes)
+        if (!in || extent > c.limits().m_maxGraphBytes)
             throw CError("stored class dictionary physical limit exceeded");
         detail::CLimitedInput limited(in.rdbuf(), extent);
         std::istream bounded(&limited);
@@ -137,7 +137,7 @@ public:
             auto count = getCount(bounded, c);
             for (std::size_t j = 0; j < count; ++j)
                 entry.m_properties.push_back(
-                    {getText(bounded, c), getType(bounded, c, c.m_maxDepth)});
+                    {getText(bounded, c), getType(bounded, c, c.limits().m_maxDepth)});
             result.push_back(std::move(entry));
         }
         if (limited.remaining())
@@ -148,7 +148,7 @@ public:
     }
     memory::Vector<CBinaryClassLayout> decode(std::string_view bytes,
                                               const CContext& c = {}) const {
-        if (bytes.size() > c.m_maxGraphBytes)
+        if (bytes.size() > c.limits().m_maxGraphBytes)
             throw CError("stored class dictionary physical limit exceeded");
         std::istringstream in{std::string(bytes)};
         return read(in, bytes.size(), c);

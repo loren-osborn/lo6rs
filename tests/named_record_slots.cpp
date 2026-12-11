@@ -108,7 +108,7 @@ void reflected() {
     source.m_items.push_back(nullptr);
     auto four = plan.encodeObject(source);
     auto limited = CContext{};
-    limited.m_maxCollection = 3;
+    limited.limits().m_maxCollection = 3;
     rejects([&] { (void)plan.encodeObject(source, limited); });
     std::istringstream oversized(four);
     rejects([&] { plan.readObject(oversized, four.size(), target, limited); });

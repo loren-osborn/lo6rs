@@ -94,7 +94,7 @@ int main() {
         std::istringstream bad_bool(std::string("\x02", 1));
         LO6RS_TEST_THROWS(CCodec<bool, CBinary>::read(bad_bool, c));
         CContext limited;
-        limited.m_maxString = 2;
+        limited.limits().m_maxString = 2;
         std::stringstream big;
         CCodec<std::string, CWire>::write(big, "abc", c);
         LO6RS_TEST_THROWS(CCodec<std::string, CWire>::read(big, limited));

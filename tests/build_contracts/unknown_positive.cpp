@@ -8,7 +8,7 @@ int main() {
     if (!factory_ptr)
         return 2;
     CContext c;
-    c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     std::istringstream s(
         R"({"Classes"=[2;"Split Holder";"Future Split";];"Objects"=[2;{"Target"="2";};{"Data"=42;};];})");
     auto graph = read_graph_permissive<split::CBase>(s, format<CLegacyText>(), c);

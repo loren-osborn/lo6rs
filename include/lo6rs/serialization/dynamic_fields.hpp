@@ -9,7 +9,7 @@ namespace lo6rs::serialization::detail {
 inline void write_dynamic_section(std::ostream& out, const CObject& object, const CFormat& f,
                                   const CContext& c) {
     auto entries = object.dynamicProperties();
-    if (entries.size() > c.m_maxCollection || (!entries.empty() && c.m_maxCollection < 3))
+    if (entries.size() > c.limits().m_maxCollection || (!entries.empty() && c.limits().m_maxCollection < 3))
         throw CError("dynamic property collection limit exceeded");
     memory::Vector<const CDynamicProperty*> sorted;
     for (auto& p : entries)
@@ -45,11 +45,11 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
         throw CError("dynamic property mode disabled");
     auto entry = c.sequenceElement();
     auto item = entry.sequenceElement();
-    auto outer = sequence_reader(in, f, c.m_maxCollection, c);
+    auto outer = sequence_reader(in, f, c.limits().m_maxCollection, c);
     memory::UnorderedSet<memory::String> keys;
     while (outer.next()) {
         outer.beginItem();
-        if (c.m_maxCollection < 3)
+        if (c.limits().m_maxCollection < 3)
             throw CError("dynamic property entry limit exceeded");
         auto triple = sequence_reader(in, f, 3, entry);
         auto string_item = [&] {

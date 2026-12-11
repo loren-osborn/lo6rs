@@ -72,21 +72,21 @@ static void run(Input mode) {
     g_input = mode;
     CContext c;
     if (mode == Input::VALID)
-        c.m_maxGraphBytes = 17;
+        c.limits().m_maxGraphBytes = 17;
     if (mode == Input::NAME_LIMIT || mode == Input::UNKNOWN_NAME_LIMIT)
-        c.m_maxString = 2;
+        c.limits().m_maxString = 2;
     if (mode == Input::NODE_LIMIT)
-        c.m_maxCollection = 0;
+        c.limits().m_maxCollection = 0;
     if (mode == Input::STAGING_LIMIT)
-        c.m_maxGraphBytes = 14; // one physical byte, but 15 decoded header bytes
+        c.limits().m_maxGraphBytes = 14; // one physical byte, but 15 decoded header bytes
     if (mode == Input::BODY_LIMIT)
-        c.m_maxGraphBytes = 17;
+        c.limits().m_maxGraphBytes = 17;
     int authorized = 0, loaded = 0;
-    c.m_allowGraphClass = [&](const CClassInfo&) {
+    c.policy().m_allowGraphClass = [&](const CClassInfo&) {
         ++authorized;
         return true;
     };
-    c.m_loadGraphClass = [&](std::string_view, const CFormat&) { ++loaded; };
+    c.policy().m_loadGraphClass = [&](std::string_view, const CFormat&) { ++loaded; };
     CPreflightNode::sm_constructed = 0;
     std::istringstream in("x!");
     bool rejected_bool = false;
@@ -112,8 +112,8 @@ int main(int argc, char** argv_ptr) try {
         std::ostringstream out;
         write_graph(out, node, format<CText>());
         CContext c;
-        c.m_maxString = std::string_view("Preflight Node").size();
-        c.m_maxGraphBytes = out.str().size();
+        c.limits().m_maxString = std::string_view("Preflight Node").size();
+        c.limits().m_maxGraphBytes = out.str().size();
         std::istringstream in(out.str());
         auto graph = read_graph(in, format<CText>(), c);
         LO6RS_TEST_CHECK(graph.size() == 1 && graph.identity(0) == "1");
@@ -121,9 +121,9 @@ int main(int argc, char** argv_ptr) try {
         root.m_pChild = std::make_shared<CLongNamedNode>();
         std::ostringstream nested;
         write_graph(nested, root, format<CText>());
-        c.m_maxString =
+        c.limits().m_maxString =
             std::string_view("Very long class name used to expose duplicate staging charge").size();
-        c.m_maxGraphBytes = nested.str().size();
+        c.limits().m_maxGraphBytes = nested.str().size();
         std::istringstream replay(nested.str());
         auto nested_graph = read_graph(replay, format<CText>(), c);
         LO6RS_TEST_CHECK(nested_graph.size() == 2);

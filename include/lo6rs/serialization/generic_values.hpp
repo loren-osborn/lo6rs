@@ -19,12 +19,12 @@ inline const CFormat& generic_format(std::string_view id) {
 // its opaque bytes are independent of its state.
 inline std::optional<memory::String> opaque_context_key(const CFormat& f, const CContext& c) {
     if (!f.m_pOpaqueContextKey) {
-        if (c.m_formatState.has_value())
+        if (c.formatState().has_value())
             throw CError("stateful format has no opaque context identity");
         return std::nullopt;
     }
     auto key = f.m_pOpaqueContextKey(c);
-    if (key.size() > c.m_maxString || key.size() > c.m_maxGraphBytes)
+    if (key.size() > c.limits().m_maxString || key.size() > c.limits().m_maxGraphBytes)
         throw CError("opaque context identity limit exceeded");
     return memory::String(key);
 }
@@ -37,7 +37,7 @@ inline CGenericValue parse_generic_value(std::string_view value, const CFormat& 
     detail::check_format(f);
     if (!f.m_pReadGeneric || !f.m_pWriteGeneric)
         throw CError("generic fields unavailable for format");
-    if (value.size() > c.m_maxString)
+    if (value.size() > c.limits().m_maxString)
         throw CError("opaque value byte limit exceeded");
     std::ostringstream framed;
     framed << value;
@@ -54,13 +54,13 @@ namespace detail {
 // Value-only probing must not expose graph identities or invoke class loaders.
 inline CContext value_probe_context(const CContext& c) {
     CContext probe;
-    probe.m_maxString = c.m_maxString;
-    probe.m_maxCollection = c.m_maxCollection;
-    probe.m_maxDepth = c.m_maxDepth;
-    probe.m_maxGraphBytes = c.m_maxGraphBytes;
-    probe.m_maxBlobBytes = c.m_maxBlobBytes;
-    probe.m_objectIdentity = c.m_objectIdentity;
-    probe.m_formatState = c.m_formatState;
+    probe.limits().m_maxString = c.limits().m_maxString;
+    probe.limits().m_maxCollection = c.limits().m_maxCollection;
+    probe.limits().m_maxDepth = c.limits().m_maxDepth;
+    probe.limits().m_maxGraphBytes = c.limits().m_maxGraphBytes;
+    probe.limits().m_maxBlobBytes = c.limits().m_maxBlobBytes;
+    probe.identityEncoding() = c.identityEncoding();
+    probe.formatState() = c.formatState();
     return probe;
 }
 inline memory::any decode_generic_candidate(const CType& type, const CGenericValue& sample,
@@ -106,7 +106,7 @@ enum class EvidenceSpelling { ORDINARY, EXACT_NUMERIC };
 /// Produce a complete value representation or throw, never a partial proof.
 inline memory::String encode_value_evidence(const CRuntimeValue& value, const CFormat& f,
                                             const CContext& probe, EvidenceSpelling spelling) {
-    CEvidenceOutput buffer(std::min(probe.m_maxString, probe.m_maxGraphBytes));
+    CEvidenceOutput buffer(std::min(probe.limits().m_maxString, probe.limits().m_maxGraphBytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::EXACT_NUMERIC &&
@@ -168,7 +168,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
     const auto& binary = format<CBinary>();
     detail::check_format(binary);
     auto probe = detail::value_probe_context(c);
-    probe.m_formatState.reset();
+    probe.formatState().reset();
     auto encoded =
         detail::encode_value_evidence(requested, binary, probe, detail::EvidenceSpelling::ORDINARY);
     std::istringstream in{std::string(encoded)};

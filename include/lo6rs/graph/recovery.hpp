@@ -21,11 +21,11 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
                                   const CContext& c, const ReferenceConstraint& visit) {
     auto schema = fields(cls, c);
     auto opaque_context = c;
-    opaque_context.m_maxString = c.m_maxGraphBytes;
+    opaque_context.limits().m_maxString = c.limits().m_maxGraphBytes;
     f.m_pBeginRead(in);
     std::size_t n = 0;
     while (auto key = f.m_pNextField(in, c)) {
-        if (n++ >= c.m_maxCollection)
+        if (n++ >= c.limits().m_maxCollection)
             throw CError("object field limit exceeded");
         auto value = f.m_pReadGeneric(in, opaque_context);
         f.m_pFieldEndRead(in);
@@ -91,7 +91,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         auto [it, inserted] = groups.emplace(names[i], populations.size());
         if (inserted) {
             CPopulation group;
-            group.m_pBase = c.m_unknownBaseFor ? c.m_unknownBaseFor(names[i]) : nullptr;
+            group.m_pBase = c.policy().m_unknownBaseFor ? c.policy().m_unknownBaseFor(names[i]) : nullptr;
             group.m_bHinted = bool(group.m_pBase);
             populations.push_back(std::move(group));
         }
@@ -115,8 +115,8 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
                 bases[i] = group.m_pBase;
                 work.push_back(i);
             }
-    if (!known[0] && c.m_pUnknownRootBase)
-        narrow(populations[group_for[0]], *c.m_pUnknownRootBase, names[0]);
+    if (!known[0] && c.policy().m_pUnknownRootBase)
+        narrow(populations[group_for[0]], *c.policy().m_pUnknownRootBase, names[0]);
     auto constrain = [&](std::string_view id, const CClassInfo& expected) {
         auto i = graph_index(id, indices);
         if (known[i]) {

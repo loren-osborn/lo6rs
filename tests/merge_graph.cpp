@@ -120,12 +120,12 @@ int main() {
         replace_all(unknown, "Graph future", "Missing future");
         LO6RS_TEST_THROWS(read(unknown));
         CContext preserve;
-        preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-        preserve.m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
+        preserve.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+        preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.policy().m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<std::shared_ptr<const CType>>{integer_type<int>()};
         };
-        preserve.m_bPromoteUnknownProperties = true;
+        preserve.policy().m_bPromoteUnknownProperties = true;
         auto recovered = read(unknown, preserve);
         auto& recovered_root = dynamic_cast<CTestNode&>(recovered.root());
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownNode*>(recovered_root.m_pChild.get()) &&
@@ -147,7 +147,7 @@ int main() {
         surviving_ptr->m_pChild = std::make_shared<CTestNode>();
         surviving_ptr->m_pAlias = surviving_ptr->m_pChild;
         CContext addressed;
-        addressed.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+        addressed.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
         std::ostringstream address_output;
         write_graph(address_output, *surviving_ptr, f, addressed);
         auto address_graph = read(address_output.str(), addressed);
@@ -192,7 +192,7 @@ int main() {
         write_graph(opaque_output, opaque_graph, f, preserve);
         LO6RS_TEST_CHECK(opaque_output.str() == opaque);
         CContext limited;
-        limited.m_maxGraphBytes = 32;
+        limited.limits().m_maxGraphBytes = 32;
         LO6RS_TEST_THROWS(read(expected, limited));
         std::ostringstream too_large;
         LO6RS_TEST_THROWS(write_graph(too_large, *root_ptr, f, limited));

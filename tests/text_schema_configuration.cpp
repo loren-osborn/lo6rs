@@ -87,12 +87,12 @@ void policy_and_callback() {
             CName{"old", "Old"}, {{"number", "Old Number"}, {"next", "Next"}}, {}};
     };
     CContext writer;
-    writer.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    writer.m_pAssetContext->select(cls, historical());
+    writer.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    writer.knowledge().m_pAssetContext->select(cls, historical());
     auto bytes = graph_bytes(declaration.prepare(), root, codecs, writer);
     const auto fresh = [] {
         CContext context;
-        context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
+        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
                                                                      CompatibilityMode::TRANSLATED);
         return context;
     };
@@ -148,8 +148,8 @@ void selected_layout_evidence() {
     };
     const auto context = [&] {
         CContext result;
-        result.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-        result.m_pAssetContext->select(cls, historical());
+        result.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        result.knowledge().m_pAssetContext->select(cls, historical());
         return result;
     };
     for (const auto& envelope : {CTextRuntimeSchemaEnvelope::withClassLayouts(),
@@ -190,7 +190,7 @@ void selected_layout_evidence() {
         // Even if a callback installs the shim, accepting still cannot waive
         // the contradiction between that shim and the supplied layout.
         CContext transitioning;
-        transitioning.m_pAssetContext = memory::make_shared<CAssetContext>(
+        transitioning.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
             CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
         const auto installing = envelope.withClassLayoutMismatchHandler(
             [&](const CTextClassLayoutMismatch&, const CContext& active) {
@@ -200,7 +200,7 @@ void selected_layout_evidence() {
             });
         std::istringstream bad(changed);
         rejects([&] { (void)installing.readGraph(bad, codecs, {}, transitioning); });
-        check(transitioning.m_pAssetContext->mode() == CompatibilityMode::STRICT &&
+        check(transitioning.knowledge().m_pAssetContext->mode() == CompatibilityMode::STRICT &&
                   !transitioning.selectedProfile(cls),
               "failed shim installation was not rolled back");
     }

@@ -2,10 +2,10 @@
 
 A `serialization::CAssetContext` is a reusable, independently owned environment
 for loading assets from a particular source or version. It is distinct from
-`serialization::CContext`, which still carries one operation's limits, physical
-format services, external identity bindings and traversal callbacks. Attach an
-asset context to a `CContext` through `m_pAssetContext`. The default, unattached
-`CContext` retains the existing serialization API and its default strict policy.
+`serialization::CContext`, the synchronous codec-facing operation context.
+Attach an asset environment to reusable `CSerializationOptions` with
+`setAssetContext(asset_ptr)`. Without an asset environment, the standalone
+policy remains strict by default. See [serialization options](serialization-options.md).
 
 This implementation deliberately does not redesign `CType`, change the native
 wire formats, or introduce new ILCPL dependencies.
@@ -94,8 +94,8 @@ mandatory in every mode.
 
 using namespace lo6rs::serialization;
 
-CContext options;
-options.m_pAssetContext = std::make_shared<CAssetContext>(
+CSerializationOptions options;
+options.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(
     CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
 
 // Reuse options with the same environment for additional assets.
@@ -210,14 +210,14 @@ dictionary distinguishes three cases:
   the operation, the schema callback is not invoked for that discrepancy.
 - Missing or reordered known fields are permitted by an explicitly selected
   `PERMISSIVE` asset mode, the explicit permissive reconstruction entry point,
-  or the narrower `CContext::m_bAllowBinaryKnownFieldMismatch` option. Otherwise
+  or the narrower `CSerializationPolicy::m_bAllowBinaryKnownFieldMismatch` option. Otherwise
   a mechanically reconcilable known-field discrepancy requires one-shot
-  `CContext::m_authorizeBinarySchemaMismatch` approval. An ignore-unknown-fields
+  `CSerializationPolicy::m_authorizeBinarySchemaMismatch` approval. An ignore-unknown-fields
   option alone does not authorize missing known fields.
 
 ```cpp
-CContext options;
-options.m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
+CSerializationOptions options;
+options.policy().m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
     // Example policy: approve exactly one historical layout of a known class.
     return evidence.m_className == "Character" &&
            evidence.m_stored.size() == 1 && evidence.m_expected.size() == 2 &&
@@ -347,8 +347,8 @@ auto rightImages = std::make_shared<Images>(
 // Populate names and loaders independently before constructing references.
 left->bindCatalog(leftImages);
 right->bindCatalog(rightImages);
-CContext readLeft;
-readLeft.m_pAssetContext = left;
+CSerializationOptions readLeft;
+readLeft.setAssetContext(left);
 ```
 
 One concrete catalog type (including its tag) can be bound per context. Bind
@@ -472,13 +472,13 @@ coordinate constraints 0–10:
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 
-CContext options;
-options.m_pAssetContext = memory::make_shared<CAssetContext>(
+CSerializationOptions options;
+options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
     CompatibilityMode::PERMISSIVE);
 const auto& cls = CShape::staticClassInfo();
-options.m_pAssetContext->allowPropertyOverride(
+options.knowledge().m_pAssetContext->allowPropertyOverride(
     cls, "position", point_type(integer_type<int>(-100, 100)));
-options.m_pAssetContext->allowPropertyOverride(
+options.knowledge().m_pAssetContext->allowPropertyOverride(
     cls, "position", variant_type(string_type(), integer_type<int>(100, 200)));
 ```
 
@@ -534,8 +534,8 @@ conversion to a different physical format fails rather than truncating data.
 ## Freeze a learned environment
 
 ```cpp
-CContext compatibility;
-compatibility.m_pAssetContext = options.m_pAssetContext->freeze();
+CSerializationOptions compatibility;
+compatibility.knowledge().m_pAssetContext = options.knowledge().m_pAssetContext->freeze();
 auto inspected = read_tree(otherInput, format<CText>(), compatibility);
 ```
 

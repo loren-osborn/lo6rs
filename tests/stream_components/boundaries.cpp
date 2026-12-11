@@ -111,7 +111,7 @@ void boundaries() {
     std::istringstream short_fixed("ab");
     LO6RS_TEST_THROWS(fixed_ptr->skip(short_fixed, c));
     auto limited = c;
-    limited.m_maxString = 2;
+    limited.limits().m_maxString = 2;
     std::istringstream oversized("abc;");
     LO6RS_TEST_THROWS(strings_ptr->read(oversized, limited, {}));
     auto terminal_ptr = terminator_field(';');

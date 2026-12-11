@@ -25,7 +25,8 @@ See the [one-page migration note](../pre-alpha-migration.md). Do not add old
 names back as aliases. Current default bytes are unchanged in this pass; useful
 historical fixtures are qualification evidence, not a release compatibility
 promise. Continue the [source-grounded next interface worklist](interface-next.md):
-`CContext` options/execution separation, plan/mode vocabulary, remaining
+the completed initial [options/execution separation](../serialization-options.md),
+then plan/mode vocabulary, remaining
 counted-Text and historical resource-domain isolation, descriptor and collection
 interfaces, then reference qualification. Preserve ownership, error and reader-knowledge contracts; do not
 resume feature development yet.

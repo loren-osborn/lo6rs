@@ -114,7 +114,7 @@ static void forest_sections() {
         LO6RS_TEST_THROWS(f_ptr->encodeTreeSection(roots));
         a.m_pLink = nullptr;
         CContext limited;
-        limited.m_maxGraphBytes = bytes.size() - 1;
+        limited.limits().m_maxGraphBytes = bytes.size() - 1;
         std::istringstream too_large(bytes);
         LO6RS_TEST_THROWS(f_ptr->readTreeSectionStrict(too_large, bytes.size(), limited));
         std::istringstream truncated(bytes.substr(0, bytes.size() - 1));
@@ -222,12 +222,12 @@ static void text_layout_and_recovery() {
     LO6RS_TEST_CHECK(label != std::string::npos);
     missing.replace(label, std::string("ProfileNode").size(), "FutureNode");
     CContext recovery;
-    recovery.m_pUnknownRootBase = &CProfileNode::staticClassInfo();
+    recovery.policy().m_pUnknownRootBase = &CProfileNode::staticClassInfo();
     std::istringstream absent(missing);
     auto unknown_graph = compact.readGraphPermissive<CProfileNode>(absent, recovery);
     LO6RS_TEST_CHECK(dynamic_cast<CProfileNode*>(&unknown_graph.root()) &&
                      unknown_graph.root().genericData()->m_unknownClassName == "FutureNode");
-    recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
     compact.writeGraph(reexport, unknown_graph, recovery);
     LO6RS_TEST_CHECK(reexport.str() == missing);
@@ -319,11 +319,11 @@ static void graph_envelopes() {
             LO6RS_TEST_THROWS(custom.readGraphStrict(truncated));
         }
         CContext limited;
-        limited.m_maxCollection = 1;
+        limited.limits().m_maxCollection = 1;
         std::istringstream too_many(bytes);
         LO6RS_TEST_THROWS(custom.readGraphStrict(too_many, limited));
         CContext address;
-        address.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
+        address.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
         std::stringstream ids;
         custom.writeGraph(ids, a, address);
         auto addressed = custom.readGraphStrict(ids, address);
@@ -397,7 +397,7 @@ static void mixed_direct_objects() {
     LO6RS_TEST_THROWS(plan.readObjectStrict(extra, bytes.size() + 1, target));
     LO6RS_TEST_CHECK(unchanged());
     CContext limited;
-    limited.m_maxGraphBytes = bytes.size() - 1;
+    limited.limits().m_maxGraphBytes = bytes.size() - 1;
     LO6RS_TEST_THROWS(plan.encodeObject(source, limited));
     std::ostringstream graph;
     LO6RS_TEST_THROWS(plan.writeGraph(graph, source));

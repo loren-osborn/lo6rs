@@ -77,10 +77,10 @@ public:
         CDefinitionDependencies& operator=(const CDefinitionDependencies&) = delete;
         /// Preparation limits for parameters not expressed as dependencies.
         std::size_t maxString() const noexcept {
-            return m_limits.m_maxString;
+            return m_limits.limits().m_maxString;
         }
         std::size_t maxCollection() const noexcept {
-            return m_limits.m_maxCollection;
+            return m_limits.limits().m_maxCollection;
         }
         /// Resolve an explicitly declared dependency in the required family.
         template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
@@ -522,12 +522,12 @@ public:
         if (profile.m_version != 1)
             throw CError("unsupported physical profile declaration version");
         auto check_string = [&](std::string_view value) {
-            if (value.size() > limits.m_maxString)
+            if (value.size() > limits.limits().m_maxString)
                 throw CError("physical profile string limit exceeded");
         };
         for (auto size : {profile.m_bindings.size(), profile.m_extraSections.size(),
                           profile.m_sectionOrder.size()})
-            if (size > limits.m_maxCollection)
+            if (size > limits.limits().m_maxCollection)
                 throw CError("physical profile collection limit exceeded");
         check_string(profile.m_base);
         auto config = base(profile.m_base);
@@ -583,7 +583,7 @@ public:
         checkRecord(declaration);
         if (declaration.m_version != 1)
             throw CError("unsupported parameterized physical profile version");
-        if (declaration.m_definitions.size() > limits.m_maxCollection)
+        if (declaration.m_definitions.size() > limits.limits().m_maxCollection)
             throw CError("physical component definition collection limit exceeded");
         // Validate all identities before resolving references. The graph is
         // processed iteratively so a malformed chain cannot recurse on the stack.
@@ -603,7 +603,7 @@ public:
                 throw CError("null physical component definition");
             checkRecord(*definition_ptr);
             const auto& id = definition_ptr->m_id;
-            if (id.size() > limits.m_maxString)
+            if (id.size() > limits.limits().m_maxString)
                 throw CError("physical component definition identity limit exceeded");
             validateId(id);
             if (id.starts_with("lo6rs.") || m_components.contains(id) ||
@@ -619,10 +619,10 @@ public:
         for (std::size_t i = 0; i < nodes.size(); ++i) {
             auto& node = nodes[i];
             node.m_dependencies = node.m_pFactory->m_dependencies(*node.m_pDefinition);
-            if (node.m_dependencies.size() > limits.m_maxCollection)
+            if (node.m_dependencies.size() > limits.limits().m_maxCollection)
                 throw CError("physical component dependency collection limit exceeded");
             for (const auto& id : node.m_dependencies) {
-                if (id.size() > limits.m_maxString)
+                if (id.size() > limits.limits().m_maxString)
                     throw CError("physical component dependency identity limit exceeded");
                 validateId(id);
                 const auto found = identities.find(id);
@@ -639,7 +639,7 @@ public:
         // Finish dependency and depth validation before constructing any components.
         for (std::size_t i = 0; i < ready.size(); ++i) {
             const auto& node = nodes[ready[i]];
-            if (node.m_depth > limits.m_maxDepth)
+            if (node.m_depth > limits.limits().m_maxDepth)
                 throw CError("physical component dependency depth limit exceeded");
             for (const auto dependent : node.m_dependents) {
                 auto& child = nodes[dependent];

@@ -50,7 +50,7 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
-        return detail::quoted_read(in, c.m_maxString);
+        return detail::quoted_read(in, c.limits().m_maxString);
     }
 };
 class CTerminatedString final : public CStreamStringCodec {
@@ -75,7 +75,7 @@ public:
             auto ch = detail::get(in);
             if (!ch)
                 return result;
-            if (result.size() >= c.m_maxString)
+            if (result.size() >= c.limits().m_maxString)
                 throw CError("stream string limit exceeded");
             result.push_back(ch);
         }
@@ -104,7 +104,7 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
-        return detail::sized_string_read(in, m_pLength->read(in), c.m_maxString, std::string{});
+        return detail::sized_string_read(in, m_pLength->read(in), c.limits().m_maxString, std::string{});
     }
 };
 class CLengthTerminatedString final : public CStreamStringCodec {
@@ -117,7 +117,7 @@ class CLengthTerminatedString final : public CStreamStringCodec {
     }
     static void validateExtent(std::size_t size, std::size_t remaining, const CContext& c) {
         // Subtraction-free check: one additional byte is mandatory, even for empty strings.
-        if (size >= remaining || size > c.m_maxString || size > std::string{}.max_size() ||
+        if (size >= remaining || size > c.limits().m_maxString || size > std::string{}.max_size() ||
             size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
             throw CError("length-prefixed terminated string exceeds limit");
     }
@@ -143,7 +143,7 @@ public:
         if (!out)
             throw CError("invalid string output stream");
         validatePayload(value);
-        auto remaining = c.m_maxGraphBytes;
+        auto remaining = c.limits().m_maxGraphBytes;
         validateExtent(value.size(), remaining, c);
         detail::CLimitedOutput bound(out.rdbuf(), remaining);
         std::ostream bounded(&bound);
@@ -158,13 +158,13 @@ public:
                      const CStreamStringServices&) const override {
         if (!in)
             throw CError("invalid string input stream");
-        detail::CLimitedInput bound(in.rdbuf(), c.m_maxGraphBytes);
+        detail::CLimitedInput bound(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&bound);
         const auto size = m_pLength->read(bounded);
         if (!bounded)
             throw CError("string length read failed");
         validateExtent(size, bound.remaining(), c);
-        auto result = detail::sized_string_read(bounded, size, c.m_maxString, std::string{});
+        auto result = detail::sized_string_read(bounded, size, c.limits().m_maxString, std::string{});
         validatePayload(result);
         if (detail::get(bounded) != 0)
             throw CError("missing mandatory string NUL terminator");
@@ -218,7 +218,7 @@ public:
     void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {
         std::stringbuf buffer;
-        auto remaining = c.m_maxGraphBytes / 2;
+        auto remaining = c.limits().m_maxGraphBytes / 2;
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream raw(&bounded);
         m_pInner->write(raw, value, c, s);
@@ -234,7 +234,7 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices& s) const override {
-        auto hex = detail::quoted_read(in, c.m_maxGraphBytes);
+        auto hex = detail::quoted_read(in, c.limits().m_maxGraphBytes);
         if (hex.size() % 2)
             throw CError("odd hex adapter payload");
         auto digit = [](char b) -> unsigned {

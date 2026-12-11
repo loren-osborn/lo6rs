@@ -82,7 +82,7 @@ void testComponent() {
         rejects([&] { (void)extension.read(bad, CColor::staticClassInfo(), {}); });
     }
     CContext limited;
-    limited.m_maxCollection = 1;
+    limited.limits().m_maxCollection = 1;
     rejects([&] {
         std::ostringstream dest;
         extension.write(dest, color, limited);
@@ -90,7 +90,7 @@ void testComponent() {
     std::istringstream excessive(expected);
     rejects([&] { (void)extension.read(excessive, CColor::staticClassInfo(), limited); });
     limited = {};
-    limited.m_maxString = 4;
+    limited.limits().m_maxString = 4;
     rejects([&] {
         std::ostringstream dest;
         extension.write(dest, color, limited);
@@ -98,7 +98,7 @@ void testComponent() {
     std::istringstream oversized(expected);
     rejects([&] { (void)extension.read(oversized, CColor::staticClassInfo(), limited); });
     limited = {};
-    limited.m_maxDepth = 1;
+    limited.limits().m_maxDepth = 1;
     rejects([&] {
         std::ostringstream dest;
         extension.write(dest, color, limited);
@@ -211,7 +211,7 @@ void testLayout() {
     rejects([&] { plan_ptr->readObject(doubled, doubled.str().size(), target); });
     checkLabel(target.dynamicSnapshot());
     CContext budget;
-    budget.m_maxGraphBytes = bytes.size() - 1;
+    budget.limits().m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { (void)plan_ptr->encodeObject(source, budget); });
     source.replaceGenericData(std::make_unique<CGenericData>());
     rejects([&] { (void)plan_ptr->encodeObject(source); });

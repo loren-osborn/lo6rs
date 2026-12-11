@@ -413,12 +413,12 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
                                         bool reuse_existing_bool) {
     using namespace serialization;
     detail::check_clean(document);
-    if (!options.m_pAssetContext || document.m_version != 1)
+    if (!options.knowledge().m_pAssetContext || document.m_version != 1)
         throw CError("schema requires an asset context and supported version");
     // Use the outer asset read if present; a private class inventory below
     // prevents a caught batch failure from leaking into that transaction.
     (void)CSchemaDocument::staticClassInfo();
-    if (document.m_classes.size() > options.m_maxCollection)
+    if (document.m_classes.size() > options.limits().m_maxCollection)
         throw CError("schema class limit exceeded");
     for (std::size_t i = 0; i < bases.size(); ++i) {
         const auto& base = bases[i];
@@ -433,7 +433,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     serialization::detail::CAssetReadScope scope(options);
     const auto& active = scope.options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT ||
-        options.m_pAssetContext->frozen())
+        options.knowledge().m_pAssetContext->frozen())
         throw CError("schema installation requires mutable translated or permissive context");
     serialization::detail::CAssetClassBatch batch(active);
     struct CInstalled {
@@ -443,9 +443,9 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     };
     std::map<std::string, CInstalled, std::less<>> installed;
     std::size_t property_count = 0, argument_count = 0;
-    std::size_t remaining_string_bytes = active.m_maxGraphBytes;
+    std::size_t remaining_string_bytes = active.limits().m_maxGraphBytes;
     auto check_string = [&](std::string_view value) {
-        if (value.size() > active.m_maxString || value.size() > remaining_string_bytes)
+        if (value.size() > active.limits().m_maxString || value.size() > remaining_string_bytes)
             throw CError("schema string limit exceeded");
         remaining_string_bytes -= value.size();
     };
@@ -454,7 +454,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         check_string(declaration.m_programmatic);
         check_string(declaration.m_human);
         check_string(declaration.m_parent);
-        if (declaration.m_properties.size() > active.m_maxCollection - property_count)
+        if (declaration.m_properties.size() > active.limits().m_maxCollection - property_count)
             throw CError("schema property limit exceeded");
         property_count += declaration.m_properties.size();
         CInstalled parent{};
@@ -470,7 +470,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
             if (!parent.m_pClass)
                 throw CError("schema native base not authorized");
         }
-        if (parent.m_depth >= active.m_maxDepth)
+        if (parent.m_depth >= active.limits().m_maxDepth)
             throw CError("schema inheritance depth limit exceeded");
         CName name{declaration.m_programmatic, declaration.m_human};
         detail::check_class_name(name);
@@ -479,7 +479,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
             check_string(property.m_programmatic);
             check_string(property.m_human);
             check_string(property.m_type.m_kind);
-            if (property.m_type.m_arguments.size() > active.m_maxCollection - argument_count)
+            if (property.m_type.m_arguments.size() > active.limits().m_maxCollection - argument_count)
                 throw CError("schema argument limit exceeded");
             argument_count += property.m_type.m_arguments.size();
             for (const auto& arg : property.m_type.m_arguments)

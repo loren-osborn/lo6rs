@@ -71,7 +71,7 @@ static void check_recovery_factory(bool graph_bool) {
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
-    c.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
+    c.policy().m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
     for (auto result :
          {RecoveryResult::NULL_OBJECT, RecoveryResult::WRONG_CLASS, RecoveryResult::COMPATIBLE}) {
         g_recoveryResult = result;
@@ -113,16 +113,16 @@ static void check_selected_recovery(bool graph_bool) {
     check(position != std::string::npos, "missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext native;
-    native.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
-    native.m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    native.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    native.policy().m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
+    native.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    native.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     g_recoveryResult = RecoveryResult::COMPATIBLE;
     std::istringstream valid(bytes);
     auto check_export = [&](const auto& recovered) {
         CContext selected = native;
         selected.select(CRecoveryBase::staticClassInfo(), "game");
         int authorization_calls = 0;
-        selected.m_allowUnknownGraphClass = [&](std::string_view, const CClassInfo&) {
+        selected.policy().m_allowUnknownGraphClass = [&](std::string_view, const CClassInfo&) {
             ++authorization_calls;
             return true;
         };

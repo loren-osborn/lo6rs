@@ -68,7 +68,7 @@ void exercise(bool asset) {
     auto syntax = grammar();
     CContext context;
     if (asset)
-        context.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     context.select(CAsset::staticClassInfo(), "first");
     CReflectedRecordLayout layout(CAsset::staticClassInfo(), context);
     auto integer = record_ordered_line(syntax, "Point", record_scalar<int, CText>());
@@ -119,11 +119,11 @@ void exercise(bool asset) {
                                   "Point::8\r\nPoint::12\r\nName::x\r\nNote::\r\nExtra::x\r\n"})
         reject_read(bad, context);
     auto limited = context;
-    limited.m_maxString = 8;
+    limited.limits().m_maxString = 8;
     reject_read(bytes, limited);
     rejects([&] { plan_ptr->encodeObject(source, limited); });
     limited = context;
-    limited.m_maxGraphBytes = bytes.size() - 1;
+    limited.limits().m_maxGraphBytes = bytes.size() - 1;
     reject_read(bytes, limited);
     source.m_note.reset();
     rejects([&] { plan_ptr->encodeObject(source, limited); });
@@ -134,7 +134,7 @@ void exercise(bool asset) {
     source.m_note.reset();
     CContext other;
     if (asset)
-        other.m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        other.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     other.select(CAsset::staticClassInfo(), "second");
     reject_read(bytes, other);
     reject_read(bytes, CContext{});
@@ -207,12 +207,12 @@ void nestedValues() {
     rejects([&] { outer.decode(wrong); });
     rejects([&] { outer.decode(bytes + "Extra=x\n"); });
     auto limited = CContext{};
-    limited.m_maxGraphBytes = bytes.size() - 1;
+    limited.limits().m_maxGraphBytes = bytes.size() - 1;
     rejects([&] { outer.decode(bytes, limited); });
     source.m_parent.m_second = CChildValue{9};
     rejects([&] { outer.encode(source, limited); });
     limited = CContext{};
-    limited.m_maxDepth = 2;
+    limited.limits().m_maxDepth = 2;
     rejects([&] { outer.decode(bytes, limited); });
     rejects([&] { outer.encode(source, limited); });
     rejects([&] { record_ordered_block(syntax, "Child", "NULL", child.asValue()); });

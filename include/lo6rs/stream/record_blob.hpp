@@ -8,7 +8,7 @@
 namespace lo6rs::serialization {
 namespace stream_detail {
 inline void require_blob_extent(std::size_t size, std::size_t remaining, const CContext& c) {
-    if (size > c.m_maxBlobBytes || size > remaining ||
+    if (size > c.limits().m_maxBlobBytes || size > remaining ||
         size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
         throw CError("record blob exceeds byte budget");
 }

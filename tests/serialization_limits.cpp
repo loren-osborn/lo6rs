@@ -43,12 +43,12 @@ template <class F> void direct() {
     std::stringstream stream;
     CCodec<Data, F>::write(stream, v, normal);
     CContext shallow;
-    shallow.m_maxDepth = 2;
+    shallow.limits().m_maxDepth = 2;
     LO6RS_TEST_THROWS(CCodec<Data, F>::read(stream, shallow));
     std::ostringstream out;
     LO6RS_TEST_THROWS(CCodec<Data, F>::write(out, v, shallow));
     CContext zero;
-    zero.m_maxCollection = 0;
+    zero.limits().m_maxCollection = 0;
     std::optional<int> value = 4;
     std::stringstream opt;
     CCodec<std::optional<int>, F>::write(opt, value, normal);
@@ -105,7 +105,7 @@ int main() {
         CValues x;
         for (auto f_ptr : formats()) {
             CContext full;
-            full.m_maxDepth = 4;
+            full.limits().m_maxDepth = 4;
             std::stringstream s;
             write_object(s, x, *f_ptr, full);
             CValues y;
@@ -113,7 +113,7 @@ int main() {
             read_object(s, y, *f_ptr, full);
             LO6RS_TEST_CHECK(y.m_data == x.m_data);
             CContext shallow;
-            shallow.m_maxDepth = 3;
+            shallow.limits().m_maxDepth = 3;
             std::stringstream out;
             LO6RS_TEST_THROWS(write_object(out, x, *f_ptr, shallow));
             std::stringstream valid;
@@ -127,7 +127,7 @@ int main() {
             std::stringstream good;
             write_object(good, fields, *f_ptr);
             CContext small;
-            small.m_maxCollection = 2;
+            small.limits().m_maxCollection = 2;
             std::stringstream bad;
             LO6RS_TEST_THROWS(write_object(bad, fields, *f_ptr, small));
             LO6RS_TEST_CHECK(bad.str().empty());
@@ -137,16 +137,16 @@ int main() {
             LO6RS_TEST_CHECK(unchanged.m_a == 9);
         }
         CContext short_name;
-        short_name.m_maxString = 4;
+        short_name.limits().m_maxString = 4;
         std::stringstream short_out;
         LO6RS_TEST_THROWS(write_object(short_out, fields, format<CText>(), short_name));
         LO6RS_TEST_CHECK(short_out.str().empty());
         CContext preserve;
-        preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
+        preserve.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream extended(R"({"Alpha"=1;"Beta"=2;"Gamma"=3;"Future"=4;})");
         read_object(extended, fields, format<CText>(), preserve);
         CContext three;
-        three.m_maxCollection = 3;
+        three.limits().m_maxCollection = 3;
         std::stringstream too_many;
         LO6RS_TEST_THROWS(write_object(too_many, fields, format<CText>(), three));
         LO6RS_TEST_CHECK(too_many.str().empty());

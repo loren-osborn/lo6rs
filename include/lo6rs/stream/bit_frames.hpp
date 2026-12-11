@@ -26,7 +26,7 @@ class CBitLengthFrame final {
 
     static std::size_t byteCount(std::size_t bits, const CContext& c) {
         const auto count = bits / 8 + (bits % 8 != 0 ? 1u : 0u);
-        if (count > c.m_maxGraphBytes)
+        if (count > c.limits().m_maxGraphBytes)
             throw CError("bit frame payload byte limit exceeded");
         return count;
     }

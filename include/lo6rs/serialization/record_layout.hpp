@@ -61,12 +61,12 @@ template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
 template <class T> CNamedRecordSlots<std::shared_ptr<T>> pack_named_shared_slots(
     const std::vector<std::string>& names, const std::vector<std::shared_ptr<T>>& objects,
     const CContext& c) {
-    if (names.size() != objects.size() || objects.size() > c.m_maxCollection)
+    if (names.size() != objects.size() || objects.size() > c.limits().m_maxCollection)
         throw CError("named owning slot extent mismatch or limit exceeded");
     CNamedRecordSlots<std::shared_ptr<T>> slots;
     slots.reserve(objects.size());
     for (std::size_t i = 0; i < objects.size(); ++i) {
-        if (names[i].size() > c.m_maxString)
+        if (names[i].size() > c.limits().m_maxString)
             throw CError("named owning slot name exceeds limit");
         if (objects[i])
             slots.emplace_back(CNamedRecordItem<std::shared_ptr<T>>{names[i], objects[i]});
@@ -80,10 +80,10 @@ template <class T> CNamedRecordSlots<std::shared_ptr<T>> pack_named_shared_slots
 template <class T> void unpack_named_shared_slots(
     CNamedRecordSlots<std::shared_ptr<T>>& slots, std::vector<std::string>& names,
     std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
-    if (slots.size() > c.m_maxCollection)
+    if (slots.size() > c.limits().m_maxCollection)
         throw CError("named owning slot count exceeds limit");
     for (auto& slot : slots) {
-        if (slot && (!slot->m_value || slot->m_name.size() > c.m_maxString))
+        if (slot && (!slot->m_value || slot->m_name.size() > c.limits().m_maxString))
             throw CError("present named owning slot has an invalid name or null body");
         names.push_back(slot ? std::move(slot->m_name) : std::string{});
         objects.push_back(slot ? std::move(slot->m_value) : nullptr);
@@ -467,10 +467,10 @@ private:
     }
     void requireSupplementaryOptions(const CContext& c) const {
         requireOrdinaryEntry(c);
-        if (!binaryDescription() || c.m_pAssetContext || !c.m_profiles.empty() ||
+        if (!binaryDescription() || c.knowledge().m_pAssetContext || !c.knowledge().m_profiles.empty() ||
             c.hasTraversalServices() || c.hasIdentityBindings() || c.hasRepresentationServices() ||
-            c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.m_bStructuralTextDocumentBody ||
-            c.m_observeStructuralEmbedded || c.m_observeObjectLayout)
+            detail::context_execution(c).m_pBinaryInlineBodies || detail::context_execution(c).m_pTextClassBodies || detail::context_execution(c).m_bStructuralTextDocumentBody ||
+            detail::context_execution(c).m_observeStructuralEmbedded || detail::context_execution(c).m_observeObjectLayout)
             throw CError("supplementary metadata requires an independent described native record");
     }
     template <class T, class Visit> static void visitSupplementaryValues(T& value, Visit visit) {
@@ -685,8 +685,8 @@ private:
         CStreamRecordValue<List> codec{
             [sequence, element_ptr](auto& in, List& list, const CContext& c) {
                 auto bounded = c;
-                bounded.m_maxCollection =
-                    std::min(c.m_maxCollection, static_cast<std::size_t>(INT32_MAX));
+                bounded.limits().m_maxCollection =
+                    std::min(c.limits().m_maxCollection, static_cast<std::size_t>(INT32_MAX));
                 Storage values;
                 sequence.read(in, values, bounded);
                 list = List(element_ptr, std::move(values));
@@ -762,21 +762,21 @@ private:
                 .requireSupported(object);
         else
             metadataCoverage().requireSupported(object);
-        if (c.m_pBinaryInlineBodies || c.m_pTextClassBodies || c.hasTraversalServices() ||
-            c.hasIdentityBindings() || c.m_observeObjectLayout || c.m_pBinaryDocument ||
-            c.m_pStreamValues || c.m_pStreamCollections || c.m_pStreamGraphEnvelope ||
-            c.m_pStreamTextSyntax)
+        if (detail::context_execution(c).m_pBinaryInlineBodies || detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
+            c.hasIdentityBindings() || detail::context_execution(c).m_observeObjectLayout || detail::context_execution(c).m_pBinaryDocument ||
+            detail::context_execution(c).m_pStreamValues || detail::context_execution(c).m_pStreamCollections || detail::context_execution(c).m_pStreamGraphEnvelope ||
+            detail::context_execution(c).m_pStreamTextSyntax)
             throw CError("reflected record requires a standalone direct operation");
-        if (!c.m_maxDepth || m_properties.size() > c.m_maxCollection)
+        if (!c.limits().m_maxDepth || m_properties.size() > c.limits().m_maxCollection)
             throw CError("reflected record depth or field limit exceeded");
         for (const auto& group : m_arrayBindings)
-            if (group.m_bound.size() > c.m_maxCollection)
+            if (group.m_bound.size() > c.limits().m_maxCollection)
                 throw CError("reflected record array exceeds collection limit");
         checkInline(object, c, false);
     }
     // The caller owns transaction setup and the total byte-budget checks.
     CRecord readExactRecord(std::istream& in, std::size_t size, CContext& options) const {
-        options.m_maxGraphBytes = size;
+        options.limits().m_maxGraphBytes = size;
         detail::CLimitedInput bounded(in.rdbuf(), size);
         std::istream source(&bounded);
         auto record = m_layout.readPrefix(source, options);
@@ -855,12 +855,12 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls)
 inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls, const CContext& context)
     : CReflectedRecordLayout(cls) {
     if (!context.classVisible(cls) || !detail::has_selected_profile(cls, context) ||
-        (context.m_pAssetContext && !context.m_profiles.empty()))
+        (context.knowledge().m_pAssetContext && !context.knowledge().m_profiles.empty()))
         throw CError("contextual record requires an explicit effective class profile");
     auto selection_ptr = memory::make_shared<CFieldSelection>();
-    selection_ptr->m_context.m_profiles = context.m_profiles;
-    if (context.m_pAssetContext)
-        selection_ptr->m_context.m_pAssetContext = context.m_pAssetContext->freeze();
+    selection_ptr->m_context.knowledge().m_profiles = context.knowledge().m_profiles;
+    if (context.knowledge().m_pAssetContext)
+        selection_ptr->m_context.knowledge().m_pAssetContext = context.knowledge().m_pAssetContext->freeze();
     for (const auto& field : detail::fields(cls, selection_ptr->m_context)) {
         const auto* property_ptr = field.m_pProperty;
         if (!property_ptr || property_ptr->readOnly() || property_ptr->hasManagedSetter() ||
@@ -875,8 +875,8 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls, con
 }
 
 inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c) const {
-    if (m_pSelection && ((c.m_pAssetContext && !c.m_profiles.empty()) ||
-                         c.m_bStructuralTextDocumentBody || c.m_observeStructuralEmbedded))
+    if (m_pSelection && ((c.knowledge().m_pAssetContext && !c.knowledge().m_profiles.empty()) ||
+                         detail::context_execution(c).m_bStructuralTextDocumentBody || detail::context_execution(c).m_observeStructuralEmbedded))
         throw CError("contextual record requires independent effective class options");
     if (!c.classVisible(*m_pClass) ||
         (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
@@ -1165,11 +1165,11 @@ inline CStreamRecordValue<std::unique_ptr<CObject>> CReflectedRecordLayout::asUn
     auto body = layout_ptr->m_layout.asValue();
     return {[layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c) {
                 requireOrdinaryEntry(c);
-                if (c.m_pAssetContext && !c.hasActiveAssetRead())
+                if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
                     throw CError(
                         "unique record body requires an enclosing asset read transaction");
                 const auto child = c.nested();
-                if (!child.m_maxCollection)
+                if (!child.limits().m_maxCollection)
                     throw CError("unique record body exceeds collection limit");
                 layout_ptr->requireEffectiveDefinition(child);
                 auto object_ptr = layout_ptr->targetClass().create();
@@ -1184,7 +1184,7 @@ inline CStreamRecordValue<std::unique_ptr<CObject>> CReflectedRecordLayout::asUn
                                const CContext& c) {
                 requireOrdinaryEntry(c);
                 const auto child = c.nested();
-                if (!value || !child.m_maxCollection)
+                if (!value || !child.limits().m_maxCollection)
                     throw CError("missing unique record body or collection limit exceeded");
                 layout_ptr->requireObject(*value, child);
                 child.claimRecordObject(*value);
@@ -1212,7 +1212,7 @@ CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() c
             [layout_ptr, body](auto& out, const std::shared_ptr<T>& value, const CContext& c) {
                 requireOrdinaryEntry(c);
                 const auto child = c.nested();
-                if (!value || !child.m_maxCollection)
+                if (!value || !child.limits().m_maxCollection)
                     throw CError("missing shared record body or collection limit exceeded");
                 layout_ptr->requireObject(*value, child);
                 child.claimRecordObject(*value, true);
@@ -1233,8 +1233,8 @@ CStreamRecordValue<T> CReflectedRecordLayout::asValue() const {
     return {[layout_ptr, body](auto& in, T& object, const CContext& c) {
                 const auto child = c.nested();
                 layout_ptr->requireObject(object, child);
-                if (child.m_observeStructuralEmbedded)
-                    child.m_observeStructuralEmbedded(object, child);
+                if (detail::context_execution(child).m_observeStructuralEmbedded)
+                    detail::context_execution(child).m_observeStructuralEmbedded(object, child);
                 CRecord record;
                 body.read(in, record, c);
                 layout_ptr->publish(object, record, child);
@@ -1242,8 +1242,8 @@ CStreamRecordValue<T> CReflectedRecordLayout::asValue() const {
             [layout_ptr, body](auto& out, const T& object, const CContext& c) {
                 const auto child = c.nested();
                 layout_ptr->requireObject(object, child);
-                if (child.m_observeStructuralEmbedded)
-                    child.m_observeStructuralEmbedded(object, child);
+                if (detail::context_execution(child).m_observeStructuralEmbedded)
+                    detail::context_execution(child).m_observeStructuralEmbedded(object, child);
                 child.claimRecordObject(object);
                 body.write(out, layout_ptr->sourceRecord(object), c);
             },
@@ -1288,7 +1288,7 @@ CSupplementedRecord CReflectedRecordLayout::encodeSupplemented(
     collectSupplementary(object, path, inventory, c);
     auto primary = m_layout.encode(sourceRecord(object), options);
     auto metadata = inventory.template encode<F>(
-        c, std::min(c.m_maxBlobBytes, c.m_maxGraphBytes - primary.size()));
+        c, std::min(c.limits().m_maxBlobBytes, c.limits().m_maxGraphBytes - primary.size()));
     return {std::move(primary), std::move(metadata)};
 }
 
@@ -1298,8 +1298,8 @@ void CReflectedRecordLayout::readSupplemented(
     std::istream& in, std::size_t size, std::istream& supplementary,
     std::size_t supplementary_size, CObject& object, const CContext& c) const {
     requireSupplementaryOptions(c);
-    if (size > c.m_maxGraphBytes || supplementary_size > c.m_maxGraphBytes - size ||
-        supplementary_size > c.m_maxBlobBytes || !in || !supplementary)
+    if (size > c.limits().m_maxGraphBytes || supplementary_size > c.limits().m_maxGraphBytes - size ||
+        supplementary_size > c.limits().m_maxBlobBytes || !in || !supplementary)
         throw CError("supplementary record input exceeds byte budget or is unreadable");
     CSupplementaryScope scope(c);
     auto options = scope.options();
@@ -1340,7 +1340,7 @@ inline void CReflectedRecordLayout::readTextPrefix(
     detail::CAssetReadScope scope(c);
     const auto& options = scope.options();
     requireObject(object, options);
-    detail::CLimitedInput limited(in.rdbuf(), options.m_maxGraphBytes);
+    detail::CLimitedInput limited(in.rdbuf(), options.limits().m_maxGraphBytes);
     std::istream source(&limited);
     auto record = m_layout.readPrefix(source, options);
     if (!source)
@@ -1355,7 +1355,7 @@ inline void CReflectedRecordLayout::readTextPrefix(
 inline void CReflectedRecordLayout::readObject(
     std::istream& in, std::size_t size, CObject& object, const CContext& c) const {
     requireOrdinaryEntry(c);
-    if (size > c.m_maxGraphBytes || !in)
+    if (size > c.limits().m_maxGraphBytes || !in)
         throw CError("reflected record input exceeds byte budget or is unreadable");
     detail::CAssetReadScope scope(c);
     auto options = scope.options();
