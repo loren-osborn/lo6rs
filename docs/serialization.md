@@ -25,8 +25,9 @@ physical format implementation map, see [native format infrastructure](stream-fo
 - **Read an older or partly unknown schema:** start with
   [compatibility profiles](#compatibility-profiles) and the separate
   [recovery guide](unknown-recovery.md). Strict loading is the normal path.
-- **Implement a format:** read [stream composition](stream-formats.md), then
-  [adding a format](#adding-a-format) and the relevant structural hooks below.
+- **Implement a format:** begin with [advanced programming workflows](advanced-workflows.md),
+  then [stream composition](stream-formats.md) or [adding a format](#adding-a-format)
+  and the relevant structural hooks.
   The [implementation maps](#reflected-serialization-implementation-map)
   identify where the native traversal and format contracts meet.
 
@@ -38,8 +39,6 @@ physical format implementation map, see [native format infrastructure](stream-fo
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
   - [Definition order and identity presence](#definition-order-and-identity-presence)
-- [Reflected serialization implementation map](#reflected-serialization-implementation-map)
-- [Graph and tree implementation map](#graph-and-tree-implementation-map): [write traversal](#shared-write-traversal), [read relationships](#shared-read-side-relationships)
 - [Usage and format contract](#usage-and-format-contract)
 - [Automatic graph serialization](#automatic-graph-serialization) and [object lifetime](#object-lifetime-after-reconstruction), [class loading](#on-demand-class-definitions) and [identity modes](#optional-32-bit-object-identities)
 - [Unknown fields and classes](#unknown-fields-and-classes) and [compatibility profiles](#compatibility-profiles)
@@ -49,6 +48,8 @@ physical format implementation map, see [native format infrastructure](stream-fo
 - [Limits and authorization](#symmetric-field-limits-and-unknown-class-authorization)
 - [Bulk bytes and images](#bulk-bytes-and-images), [geometry and C strings](#geometry-and-c-string-values), [dynamic properties](#intentional-dynamic-property-sections)
 - [Explicit loading entry points](#explicit-loading-entry-points)
+- [Reflected serialization implementation map](#reflected-serialization-implementation-map)
+- [Graph and tree implementation map](#graph-and-tree-implementation-map): [write traversal](#shared-write-traversal), [read relationships](#shared-read-side-relationships)
 
 ## Choose a document operation
 
@@ -291,171 +292,6 @@ Single-root `read_tree` remains a stream operation, not a trailing-data check.
 The envelope controls compression, length-field encoding and subsequent
 payloads. No image format or external grammar is implied by this example.
 See `tests/tree_sections.cpp` and ALife's integrated metadata fixture.
-
-## Reflected serialization implementation map
-
-Use `<lo6rs/serialization.hpp>` when working with ordinary reflected objects,
-including embedded objects and recovery edits. It includes the narrower
-headers below. For the byte-level representation of a document, see the
-[format infrastructure](stream-formats.md#native-format-infrastructure).
-For native class construction and identity traversal, see `graph.hpp` and
-`tree.hpp` instead.
-
-All paths below are relative to `include/lo6rs/serialization/`.
-
-| Header | Responsibility |
-|---|---|
-| `field_selection.hpp` | Select class profiles, resolve inherited fields and reserve declared property names. |
-| `object_write.hpp` | Emit an object body in schema or retained field order. |
-| `object_read.hpp` | Stage field decoding, validate bounds and publish or roll back native state. |
-| `read_options.hpp` | Shared strict/permissive policy checks for object, tree and graph readers. |
-| `inline_objects.hpp` | Exact native inline-object `CCodec` and `CObjectType`; use this when declaring embedded reflected members. |
-| `dynamic_fields.hpp` | Encode, validate and read the title-wide dynamic-property section. |
-| `generic_values.hpp` | Originating-format checks, opaque-value parsing, bounded value evidence and typed edit staging. |
-| `generic_edits.hpp` | Detached opaque-field snapshots for structural edits and undo. |
-| `recovery_candidates.hpp` | Check value-only type eligibility and prove equivalence for a candidate. |
-| `recovered_metadata.hpp` | Validate independently captured metadata against the consumer schema. |
-| `population.hpp` | Discover final native storage, collect class populations, attach metadata, prove candidate types and publish shared definitions. |
-
-Profile selection and bound-field descriptors are also used by the Binary
-class dictionary. They do not need to import object reading, writing or the
-population builder. The configured format inventory and format validation live
-in `formats/registry.hpp`.
-
-The object reader stages field values and callbacks before applying them. A
-population is finalized only after staged assignments reach their final native
-locations. Graph and tree readers defer this aggregation to their outer
-transaction so recovery definitions describe the complete document rather than
-individual temporary values.
-
-`detail/property_snapshot.hpp` captures a registered property's actual value
-using its descriptor's copy contract and restores it through `CProperty::restore`.
-The snapshot owns the copied value, including retaining handles, and borrows
-only its descriptor. The direct-object reader supplies the destination object
-and restores in registered order; the graph session associates each snapshot
-with its own unpublished node and attempts all restorations in reverse order
-to release owning cycles. The editor uses the same value capture operation
-but maintains its own edit/history and failure policy. These are distinct
-transactions, not interchangeable uses of one generic transaction engine.
-
-## Graph and tree implementation map
-
-Use `<lo6rs/graph.hpp>` for graph I/O and `<lo6rs/tree.hpp>` for tree and
-forest I/O. These are independent entry points: the tree header no longer
-transitively imports graph reconstruction. Include both when using both APIs.
-They share object encounter tracking on write, relationship dispatch on read
-and write, reflected object codecs, factory validation, structural recovery
-scanning and native-base constraints. Ownership and physical reconstruction
-scheduling remain separate decisions. Physical graph record validation
-precedes native class loading.
-
-### Shared write traversal
-
-Native object addresses are the document-local keys for discovering and
-claiming definitions. Two objects with equal values are not the same object.
-The shared `detail/object_traversal.hpp` remembers the encountered objects;
-the topology policy rejects repeated tree identities and permits graph
-references to an already claimed definition. Trees do not emit wire IDs.
-Graph representations assign their own physical identity tokens, and an
-original graph export can seed its retained tokens before traversal.
-
-A reflected pointer or embedded-value codec reports its relationship through
-`CContext::m_writeObjectEdge` (an internal, synchronous service). The codec
-reports borrowed, shared, weak or embedded storage and does not choose the
-traversal topology. A tree representation permits owning/embedded edges,
-rejects non-null borrowed/weak edges, and writes inline definitions. Inline
-graph formats write a reference followed by a definition only on its first
-encounter. Table graph formats stage each discovered body once in encounter
-order and return an identity to the existing native reference codec. The
-representation therefore controls ordering, class framing, null spelling,
-identity encoding and depth accounting; the traversal owns encounter state.
-Embedded graph values remain non-addressable (aliases to them are rejected).
-The historical table behavior of emitting repeated embedded *value* bodies
-is retained; inline graphs continue to reject repeated embedded values.
-Direct-object I/O without traversal still uses the external identity bindings
-in `CContext`.
-
-The write-side service replaces the three previous internal callbacks for
-tree objects, inline graph references and embedded graph values. Format
-extension hooks and public document functions are unchanged.
-
-### Shared read-side relationships
-
-`CContext::m_readObjectEdge` is the corresponding internal read service.
-The native codec supplies its declared target class, relationship kind and
-identity decoder. A document reader returns the existing shared ownership
-handle, or an empty handle for null. Raw, shared and weak destinations then
-use that handle as a borrowed address, strong owner or weak observer. The
-embedded-value codec uses `CContext::m_readObjectValue` instead: an embedded
-object has its own storage and is never allocated as an independent node.
-
-The graph reader resolves IDs against the owning `CObjectGraph` population.
-The tree reader's `CTreeReadSession` owns its counters, inferred base map and
-recovery population and reconstructs inline owning definitions. Both use
-`detail/object_construction.hpp` for checked construction parameters and
-unknown placeholders. No pointer codec chooses between tree and graph.
-The existing external bindings for direct-object reads remain a separate
-contract: a stack object can be borrowed but cannot be read into a shared or
-weak pointer without a shared ownership control block.
-
-Do not install these document callbacks yourself in a public `read_graph`
-or `read_tree` operation. They borrow document-local state and may not escape
-the operation. The earlier internal `read_tree_object`, `read_tree_value` and
-`read_graph_value` callbacks have been replaced; the inline graph identity
-parser remains separately available internally to structural recovery.
-The public `CFormat` extension hooks, document entry points and physical
-encodings have not changed.
-
-The remaining differences are construction schedules. Today's inline Text
-reader stages records before native reconstruction, and table formats may
-preconstruct objects from headers. An ordinary first-encounter format could
-instead construct and register each object immediately before populating it,
-with subsequent identities referring only to previously constructed objects.
-That single-pass reader is a future representation choice, not an implemented
-new mode. Lossless recovery may require a structural discovery pass to infer
-one compatible native base for a population. These concerns are independent
-of whether repeated encounters are allowed.
-
-### Graph reconstruction
-
-Paths are relative to `include/lo6rs/graph/`.
-
-| Header | Responsibility |
-|---|---|
-| `object_graph.hpp` | Owning reconstructed nodes, identities and retained recovery definitions. |
-| `identity.hpp` | Allocate 32-bit identity tokens and look up logical identities. |
-| `options.hpp` | Validate and normalize the envelope, body scheduling and identity policy in `CGraphOperationPlan`. |
-| `records.hpp` | Obtain physical records and validate their names, identities and staging limits. |
-| `recovery.hpp` | Scan typed reference constraints and infer one native base per unresolved class. |
-| `inline_write.hpp` | Emit first-encounter definitions and original opaque references. |
-| `write.hpp` | Stage table bodies and dispatch to the physical envelope; public graph export. |
-| `read_session.hpp` | Single-use graph reader: owns directory, population, Context bindings, authorization, construction, body scheduling, recovery and rollback. |
-| `read.hpp` | Resolve the plan, dispatch into the scoped reader and expose strict/permissive entry points. |
-
-### Tree and forest reconstruction
-
-Paths are relative to `include/lo6rs/tree/`.
-
-| Header | Responsibility |
-|---|---|
-| `framing.hpp` | Ordinary/custom body hooks and unknown-class framing eligibility. |
-| `capture.hpp` | Retain exactly the consumed root bytes for nonseekable recovery. |
-| `discovery.hpp` | Capture structural evidence and narrow unresolved class populations before placeholder construction. |
-| `read_session.hpp` | Install construction callbacks and retain owning instances through finalization. |
-| `read.hpp` | Read one root or a bounded forest; strict/permissive entry points. |
-| `write.hpp` | Stage a complete tree/forest, rejecting repeated identities across all roots. |
-
-### Shared reconstruction internals
-
-`detail/reconstruction_context.hpp` rejects existing traversal state and prepares
-the operation-local read context for outer population finalization;
-`detail/unknown_class_policy.hpp` owns native-base narrowing and unknown-class
-allowlist rules; `detail/recovery_scan.hpp` traverses recognized collection
-children and dynamic-property entries without decoding native values. The
-pointer and embedded-object grammar remains specific to graphs or trees.
-`detail/bounded_stream.hpp` enforces physical byte budgets, and
-`formats/graph_table.hpp` implements the physical positional table. None of
-these common mechanisms requires the graph ownership engine.
 
 ## Usage and format contract
 
@@ -1072,3 +908,168 @@ references, original identities, and context mismatch rejection.
 ### Explicit loading entry points
 
 Use `read_object_strict`, `read_tree_strict`, `read_tree_section_strict`, or `read_graph_strict` for authoritative reconstruction. Each rejects recovery options before reading. Direct strict reconstruction also rejects recovery-only descriptors and unresolved destination objects, even when no opaque fields have yet been captured. Their `*_permissive<Bases...>` counterparts select preservation and verify the explicitly named native factory contracts before I/O. Ordinary generated bridges remain automatic; custom exceptions are required at link time only when explicitly named. Dynamically inferred targets are validated at use. Both modes can use trusted authoritative class loaders. The legacy Context-based entry points remain; the implementation is shared, not a separate strict-only binary.
+
+## Reflected serialization implementation map
+
+Use `<lo6rs/serialization.hpp>` when working with ordinary reflected objects,
+including embedded objects and recovery edits. It includes the narrower
+headers below. For the byte-level representation of a document, see the
+[format infrastructure](stream-formats.md#native-format-infrastructure).
+For native class construction and identity traversal, see `graph.hpp` and
+`tree.hpp` instead.
+
+All paths below are relative to `include/lo6rs/serialization/`.
+
+| Header | Responsibility |
+|---|---|
+| `field_selection.hpp` | Select class profiles, resolve inherited fields and reserve declared property names. |
+| `object_write.hpp` | Emit an object body in schema or retained field order. |
+| `object_read.hpp` | Stage field decoding, validate bounds and publish or roll back native state. |
+| `read_options.hpp` | Shared strict/permissive policy checks for object, tree and graph readers. |
+| `inline_objects.hpp` | Exact native inline-object `CCodec` and `CObjectType`; use this when declaring embedded reflected members. |
+| `dynamic_fields.hpp` | Encode, validate and read the title-wide dynamic-property section. |
+| `generic_values.hpp` | Originating-format checks, opaque-value parsing, bounded value evidence and typed edit staging. |
+| `generic_edits.hpp` | Detached opaque-field snapshots for structural edits and undo. |
+| `recovery_candidates.hpp` | Check value-only type eligibility and prove equivalence for a candidate. |
+| `recovered_metadata.hpp` | Validate independently captured metadata against the consumer schema. |
+| `population.hpp` | Discover final native storage, collect class populations, attach metadata, prove candidate types and publish shared definitions. |
+
+Profile selection and bound-field descriptors are also used by the Binary
+class dictionary. They do not need to import object reading, writing or the
+population builder. The configured format inventory and format validation live
+in `formats/registry.hpp`.
+
+The object reader stages field values and callbacks before applying them. A
+population is finalized only after staged assignments reach their final native
+locations. Graph and tree readers defer this aggregation to their outer
+transaction so recovery definitions describe the complete document rather than
+individual temporary values.
+
+`detail/property_snapshot.hpp` captures a registered property's actual value
+using its descriptor's copy contract and restores it through `CProperty::restore`.
+The snapshot owns the copied value, including retaining handles, and borrows
+only its descriptor. The direct-object reader supplies the destination object
+and restores in registered order; the graph session associates each snapshot
+with its own unpublished node and attempts all restorations in reverse order
+to release owning cycles. The editor uses the same value capture operation
+but maintains its own edit/history and failure policy. These are distinct
+transactions, not interchangeable uses of one generic transaction engine.
+
+## Graph and tree implementation map
+
+Use `<lo6rs/graph.hpp>` for graph I/O and `<lo6rs/tree.hpp>` for tree and
+forest I/O. These are independent entry points: the tree header no longer
+transitively imports graph reconstruction. Include both when using both APIs.
+They share object encounter tracking on write, relationship dispatch on read
+and write, reflected object codecs, factory validation, structural recovery
+scanning and native-base constraints. Ownership and physical reconstruction
+scheduling remain separate decisions. Physical graph record validation
+precedes native class loading.
+
+### Shared write traversal
+
+Native object addresses are the document-local keys for discovering and
+claiming definitions. Two objects with equal values are not the same object.
+The shared `detail/object_traversal.hpp` remembers the encountered objects;
+the topology policy rejects repeated tree identities and permits graph
+references to an already claimed definition. Trees do not emit wire IDs.
+Graph representations assign their own physical identity tokens, and an
+original graph export can seed its retained tokens before traversal.
+
+A reflected pointer or embedded-value codec reports its relationship through
+`CContext::m_writeObjectEdge` (an internal, synchronous service). The codec
+reports borrowed, shared, weak or embedded storage and does not choose the
+traversal topology. A tree representation permits owning/embedded edges,
+rejects non-null borrowed/weak edges, and writes inline definitions. Inline
+graph formats write a reference followed by a definition only on its first
+encounter. Table graph formats stage each discovered body once in encounter
+order and return an identity to the existing native reference codec. The
+representation therefore controls ordering, class framing, null spelling,
+identity encoding and depth accounting; the traversal owns encounter state.
+Embedded graph values remain non-addressable (aliases to them are rejected).
+The historical table behavior of emitting repeated embedded *value* bodies
+is retained; inline graphs continue to reject repeated embedded values.
+Direct-object I/O without traversal still uses the external identity bindings
+in `CContext`.
+
+The write-side service replaces the three previous internal callbacks for
+tree objects, inline graph references and embedded graph values. Format
+extension hooks and public document functions are unchanged.
+
+### Shared read-side relationships
+
+`CContext::m_readObjectEdge` is the corresponding internal read service.
+The native codec supplies its declared target class, relationship kind and
+identity decoder. A document reader returns the existing shared ownership
+handle, or an empty handle for null. Raw, shared and weak destinations then
+use that handle as a borrowed address, strong owner or weak observer. The
+embedded-value codec uses `CContext::m_readObjectValue` instead: an embedded
+object has its own storage and is never allocated as an independent node.
+
+The graph reader resolves IDs against the owning `CObjectGraph` population.
+The tree reader's `CTreeReadSession` owns its counters, inferred base map and
+recovery population and reconstructs inline owning definitions. Both use
+`detail/object_construction.hpp` for checked construction parameters and
+unknown placeholders. No pointer codec chooses between tree and graph.
+The existing external bindings for direct-object reads remain a separate
+contract: a stack object can be borrowed but cannot be read into a shared or
+weak pointer without a shared ownership control block.
+
+Do not install these document callbacks yourself in a public `read_graph`
+or `read_tree` operation. They borrow document-local state and may not escape
+the operation. The earlier internal `read_tree_object`, `read_tree_value` and
+`read_graph_value` callbacks have been replaced; the inline graph identity
+parser remains separately available internally to structural recovery.
+The public `CFormat` extension hooks, document entry points and physical
+encodings have not changed.
+
+The remaining differences are construction schedules. Today's inline Text
+reader stages records before native reconstruction, and table formats may
+preconstruct objects from headers. An ordinary first-encounter format could
+instead construct and register each object immediately before populating it,
+with subsequent identities referring only to previously constructed objects.
+That single-pass reader is a future representation choice, not an implemented
+new mode. Lossless recovery may require a structural discovery pass to infer
+one compatible native base for a population. These concerns are independent
+of whether repeated encounters are allowed.
+
+### Graph reconstruction
+
+Paths are relative to `include/lo6rs/graph/`.
+
+| Header | Responsibility |
+|---|---|
+| `object_graph.hpp` | Owning reconstructed nodes, identities and retained recovery definitions. |
+| `identity.hpp` | Allocate 32-bit identity tokens and look up logical identities. |
+| `options.hpp` | Validate and normalize the envelope, body scheduling and identity policy in `CGraphOperationPlan`. |
+| `records.hpp` | Obtain physical records and validate their names, identities and staging limits. |
+| `recovery.hpp` | Scan typed reference constraints and infer one native base per unresolved class. |
+| `inline_write.hpp` | Emit first-encounter definitions and original opaque references. |
+| `write.hpp` | Stage table bodies and dispatch to the physical envelope; public graph export. |
+| `read_session.hpp` | Single-use graph reader: owns directory, population, Context bindings, authorization, construction, body scheduling, recovery and rollback. |
+| `read.hpp` | Resolve the plan, dispatch into the scoped reader and expose strict/permissive entry points. |
+
+### Tree and forest reconstruction
+
+Paths are relative to `include/lo6rs/tree/`.
+
+| Header | Responsibility |
+|---|---|
+| `framing.hpp` | Ordinary/custom body hooks and unknown-class framing eligibility. |
+| `capture.hpp` | Retain exactly the consumed root bytes for nonseekable recovery. |
+| `discovery.hpp` | Capture structural evidence and narrow unresolved class populations before placeholder construction. |
+| `read_session.hpp` | Install construction callbacks and retain owning instances through finalization. |
+| `read.hpp` | Read one root or a bounded forest; strict/permissive entry points. |
+| `write.hpp` | Stage a complete tree/forest, rejecting repeated identities across all roots. |
+
+### Shared reconstruction internals
+
+`detail/reconstruction_context.hpp` rejects existing traversal state and prepares
+the operation-local read context for outer population finalization;
+`detail/unknown_class_policy.hpp` owns native-base narrowing and unknown-class
+allowlist rules; `detail/recovery_scan.hpp` traverses recognized collection
+children and dynamic-property entries without decoding native values. The
+pointer and embedded-object grammar remains specific to graphs or trees.
+`detail/bounded_stream.hpp` enforces physical byte budgets, and
+`formats/graph_table.hpp` implements the physical positional table. None of
+these common mechanisms requires the graph ownership engine.

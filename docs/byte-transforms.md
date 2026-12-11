@@ -8,6 +8,89 @@ included `lo6rs/stream/deflate_transform.hpp`.
 
 ## A complete composition
 
+Start with a core-only record: three samples followed by an unrelated tail
+byte. Delta encoding transforms the sample bytes `01 03 06` into `01 02 03`;
+Base64 then produces `AQID`. A variable-width length prefix counts the four
+Base64 characters, **not** the three decoded bytes. The following tail byte
+is outside that frame. No zlib or reflected class definition is needed.
+
+<!-- lo6rs-example: framed_byte_record -->
+
+```cpp
+#include <lo6rs/metadata_contract.hpp>
+#include <lo6rs/stream/base64.hpp>
+#include <lo6rs/stream/byte_transforms.hpp>
+#include <lo6rs/stream/record_layout.hpp>
+#include <cassert>
+#include <cstdint>
+#include <sstream>
+#include <string>
+#include <vector>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs::serialization;
+
+struct CPacket {
+    std::vector<std::uint8_t> m_samples;
+    std::uint8_t m_tail{};
+    bool operator==(const CPacket&) const = default;
+};
+
+int main() {
+    const CByteTransformPipeline pipeline(3, {{modular_byte_delta(), 3}});
+    const auto frame = transformed_field(
+        pipeline, base64_field(length_framed_field(varuint_index())));
+    const auto byte = record_integer<std::uint8_t>(little_endian_integer());
+    const auto samples = record_extent_sequence<std::vector<std::uint8_t>>(3, byte);
+    CStreamRecordLayout<CPacket> layout;
+    layout.value("samples", &CPacket::m_samples, record_framed(samples, frame, 3))
+          .value("tail", &CPacket::m_tail, byte);
+
+    const CPacket source{{1, 3, 6}, 42};
+    const std::string expected("\x04" "AQID" "\x2a", 6);
+    assert(layout.encode(source) == expected);
+    assert(layout.decode(expected) == source);
+    std::istringstream input(expected + "!");
+    assert(layout.readPrefix(input) == source && input.get() == '!');
+
+    const auto rejects = [](auto operation) {
+        bool rejected = false;
+        try {
+            operation();
+        } catch (const CError&) {
+            rejected = true;
+        }
+        assert(rejected);
+    };
+    for (std::size_t n = 0; n < expected.size(); ++n)
+        rejects([&] { (void)layout.decode(expected.substr(0, n)); });
+    auto malformed = expected;
+    malformed[1] = '%'; // not a Base64 character
+    rejects([&] { (void)layout.decode(malformed); });
+    const std::string too_short("\x04" "AQI=" "\x2a", 6);
+    rejects([&] { (void)layout.decode(too_short); });
+    const std::string too_long("\x08" "AQIDBA==" "\x2a", 10);
+    rejects([&] { (void)layout.decode(too_long); });
+    rejects([&] { (void)layout.encode(CPacket{{1, 3}, 42}); });
+    rejects([&] { (void)layout.decode(expected + "!"); });
+
+    const CPacket edited{{1, 3, 7}, 42};
+    const std::string changed("\x04" "AQIE" "\x2a", 6);
+    assert(layout.encode(edited) == changed);
+    assert(layout.decode(changed) == edited);
+}
+```
+
+The inner value has an exact three-element extent. The transform's decoded
+and encoded limits are both three bytes; the outer Base64 representation is
+four bytes, with a separate prefix and tail. `record_framed()` also supplies
+an explicit decoded-payload maximum. These are distinct limits. A short or
+oversized decoded payload cannot be interpreted as the tail or the next record.
+The complete program is compiled by the `lo6rs_doc_framed_byte_record` target.
+
+### Add an optional compression stage
+
 The optional DEFLATE adapter needs the consumer's zlib headers and library.
 For a CMake consumer, `find_package(ZLIB REQUIRED)` and link `ZLIB::ZLIB` to
 that consumer executable in addition to its usual LO6RS target. The core

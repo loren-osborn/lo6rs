@@ -1,5 +1,17 @@
 # Asset contexts and compatibility environments
 
+A `serialization::CAssetContext` is a reusable, independently owned environment
+for loading assets from a particular source or version. It is distinct from
+`serialization::CContext`, which still carries one operation's limits, physical
+format services, external identity bindings and traversal callbacks. Attach an
+asset context to a `CContext` through `m_pAssetContext`. The default, unattached
+`CContext` retains the existing serialization API and its default strict policy.
+
+This implementation deliberately does not redesign `CType`, change the native
+wire formats, or introduce new ILCPL dependencies.
+
+For a step-by-step historical format workflow, see [advanced programming workflows](advanced-workflows.md#4-select-the-physical-plan-and-effective-class-separately).
+
 ## Owner-approved contextual class definitions (2026-12-09)
 
 The primary use case is a **multi-game editor**: games sharing engine ancestry
@@ -35,16 +47,6 @@ These are requirements, not a claim that all existing profiles, recovery
 paths or editor backends already implement them. See the release roadmap for
 qualification and remaining work.
 
-
-A `serialization::CAssetContext` is a reusable, independently owned environment
-for loading assets from a particular source or version. It is distinct from
-`serialization::CContext`, which still carries one operation's limits, physical
-format services, external identity bindings and traversal callbacks. Attach an
-asset context to a `CContext` through `m_pAssetContext`. The default, unattached
-`CContext` retains the existing serialization API and its default strict policy.
-
-This implementation deliberately does not redesign `CType`, change the native
-wire formats, or introduce new ILCPL dependencies.
 
 ## Choose the right kind of context or declaration
 

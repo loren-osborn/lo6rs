@@ -7,6 +7,8 @@
 This guide is for developers exposing native objects to trusted scripts, calling
 script functions from C++, or selecting an optional engine. The core's native
 reflection, persistence and runtime class mechanisms work without any engine.
+This is trusted-script integration, not a security sandbox; see the
+[verification and boundaries](#verification-and-boundaries) before exposing native objects.
 For implementation boundaries, see the [contributor source map](development/source-layout.md#optional-adapters).
 
 ## Contents
@@ -14,13 +16,13 @@ For implementation boundaries, see the [contributor source map](development/sour
 - [Architecture and build](#architecture-and-build)
 - [Native properties, methods and custom values](#native-properties-methods-and-custom-values)
 - [Generic/dynamic fields](#genericdynamic-fields)
-- [Verification and boundaries](#verification-and-boundaries)
 - [Semantic defaults and bitfields](#semantic-defaults-and-bitfields)
 - [Native-to-script calls](#native-to-script-calls-engine-neutral)
 - [Runtime methods with an optional engine](#runtime-methods-with-an-optional-engine)
 - [Engine-neutral script class declarations](#engine-neutral-script-class-declarations)
 - [V8 through Node-API](#v8-through-node-api)
 - [Lua 5.4](#lua-54-experimental)
+- [Verification and boundaries](#verification-and-boundaries)
 - [Engine-neutral implementation map](#engine-neutral-implementation-map)
 
 ## Architecture and build
@@ -248,30 +250,6 @@ are also used by the editor, which separately provides undo/redo. Script edits
 are native mutations, **not** entries in an editor's undo history. Opaque
 reference tokens are neither inferred nor rewritten; the original graph
 context requirements continue to apply.
-
-## Verification and boundaries
-
-`tests/scripting_extensions.cpp` exercises the core without an engine, including
-custom nested values, methods, bounds, const/expired bindings, generic mutation
-and persistence. `tests/javascript_bridge.cpp` exercises shared JavaScript protocol dispatch,
-name/token validation and adapter-local registration without an engine SDK.
-Run it even when neither JavaScript engine is enabled:
-
-```sh
-cmake --build build --target lo6rs_javascript_bridge_tests
-ctest --test-dir build -R '^lo6rs_javascript_bridge_tests$' --output-on-failure
-```
-
-The shared suite in `tests/javascript_conformance/` and its `tests/duktape.cpp`
-entry point are compiled for each enabled JavaScript adapter. Both exercise
-the same operations through real JavaScript, including stateful host callbacks. The Duktape-specific GC finalizer
-probe runs only in Duktape; both adapters verify retained-root removal. The alternate-format and binary-only contracts in
-`tests/build_contracts/editor_formats.cpp` verify format independence.
-
-This is trusted-script integration, **not a security sandbox**. It does not
-provide instruction/memory quotas, sandbox policy, or arbitrary runtime synthesis of native virtual overrides. Persistent function handles in both adapters are available for trusted scripts (see below). Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
-engine failures such as allocation failure are not exhaustively tested. The
-long-term engine choice remains open. Script-defined class registration and virtual method bridges remain independent of any chosen engine.
 
 ## Semantic defaults and bitfields
 
@@ -667,6 +645,30 @@ both JavaScript adapters, so mutable native callable captures persist across
 Lua invocations. Shared-session tests also cover direct cross-engine callback
 invocation and mixed semantic/native overloads without relying on serialization.
 
+
+## Verification and boundaries
+
+`tests/scripting_extensions.cpp` exercises the core without an engine, including
+custom nested values, methods, bounds, const/expired bindings, generic mutation
+and persistence. `tests/javascript_bridge.cpp` exercises shared JavaScript protocol dispatch,
+name/token validation and adapter-local registration without an engine SDK.
+Run it even when neither JavaScript engine is enabled:
+
+```sh
+cmake --build build --target lo6rs_javascript_bridge_tests
+ctest --test-dir build -R '^lo6rs_javascript_bridge_tests$' --output-on-failure
+```
+
+The shared suite in `tests/javascript_conformance/` and its `tests/duktape.cpp`
+entry point are compiled for each enabled JavaScript adapter. Both exercise
+the same operations through real JavaScript, including stateful host callbacks. The Duktape-specific GC finalizer
+probe runs only in Duktape; both adapters verify retained-root removal. The alternate-format and binary-only contracts in
+`tests/build_contracts/editor_formats.cpp` verify format independence.
+
+This is trusted-script integration, **not a security sandbox**. It does not
+provide instruction/memory quotas, sandbox policy, or arbitrary runtime synthesis of native virtual overrides. Persistent function handles in both adapters are available for trusted scripts (see below). Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
+engine failures such as allocation failure are not exhaustively tested. The
+long-term engine choice remains open. Script-defined class registration and virtual method bridges remain independent of any chosen engine.
 
 ## Engine-neutral implementation map
 

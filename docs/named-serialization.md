@@ -6,6 +6,10 @@ codec at every call site. The mode is a request; the selected compiled plan
 is the representation used for that operation. Neither a mode number nor a
 class policy is a file-format identifier or a version tag.
 
+See [advanced programming workflows](advanced-workflows.md#4-select-the-physical-plan-and-effective-class-separately)
+for a comparison of mode selection, physical component registries, compatibility
+contexts and recursive grammar definitions.
+
 ## Choose the right interface
 
 | Interface | When to use it |

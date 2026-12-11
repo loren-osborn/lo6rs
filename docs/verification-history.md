@@ -4,6 +4,18 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Advanced programming documentation review (2026-12-11)
+
+From `2f2e6dc2`, handwritten guide and source-map corrections plus one
+new documentation-example registration. All 37 registered Clang 17 Debug
+CTest documentation invocations passed (0.12 s), with strict warnings and
+optional adapters off. All 37 prior marked code blocks are unchanged; the
+new core-only framed byte record also passed strict independent Clang 17
+and GCC 14.2 builds. Naming/style/reference tooling unit tests passed 27/27.
+No library implementation, existing test implementation, dependency, format
+or fixture changes. No full CI, SDK, sanitizer, installed-package re-run or
+pinned Doxygen/formatting qualification. See the [review record](development/documentation-review.md#december-11-pass-advanced-programming-workflows).
+
 ## First-use documentation review (2026-12-11)
 
 Documentation-only pass from `114cfa68`: the first-use source and installed

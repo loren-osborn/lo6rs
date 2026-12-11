@@ -7,6 +7,9 @@ dictionary, property names or collection lengths. It composes existing stream
 codecs in a trusted C++-constructed layout, including ordinary native
 structures that do not derive from `CObject`.
 
+For a task-oriented path through nested values, contextual selection, metadata
+and failure contracts, see [advanced programming workflows](advanced-workflows.md).
+
 This is an opt-in structural layer, not a new default serialization mode.
 Use the [reflected binding](#bind-an-ordered-layout-to-reflected-properties)
 for direct `CObject` payloads. Use the [compiled document interfaces](named-serialization.md)
@@ -383,8 +386,9 @@ validation still runs before publication.
   records are valid and do not advance the stream; repeated reads need an
   independent count or progress check.
 - `encode` stages one bounded output at the outer publication boundary. Nested
-  records and composed values execute synchronously against the same stream,
-  not separate child output buffers. Failure returns no partial encoded result.
+  records and consecutive composed values execute synchronously against the
+  same stream. Explicitly framed or transforming values can stage separately
+  bounded payloads; they do not create independent object identity scopes. Failure returns no partial encoded result.
   Dependent raw extents are rejected before resize if they exceed remaining
   physical capacity. The actual extent of a nonseekable input may be smaller
   than the configured limit; truncation still fails.
@@ -395,26 +399,33 @@ validation still runs before publication.
   `m_maxCollection` limits each sequence; a present optional requires a nonzero
   allowance. `m_maxDepth` counts record nesting, including the root; fixed
   optional and sequence wrappers do not independently consume record depth.
-- Codecs requiring grammar separators, string pools or external section services
-  are rejected. Custom executable values may supply trusted paired callbacks
-  using the synchronous operation types in `stream_detail`. This is an
+- Independently consecutive codec bindings reject codecs requiring grammar
+  separators, string pools or external section services. `record_scalar<T,F>()`
+  can instead use a native Text scalar when the explicitly selected enclosing
+  layout supplies its separators. Custom executable values may supply trusted
+  paired callbacks using the synchronous operation types in `stream_detail`. This is an
   experimental extension seam, not a portable declaration or a sandbox. Such
   code must honor limits and avoid external side effects if atomicity is required.
 
 ## Scope and next integration steps
 
-The typed layout establishes ordered structural execution without changing
-`CType`, `CProperty`, native modes or existing persisted bytes. It is **not**
-automatic reflected-property or runtime-class binding. For reflected objects,
-use the [reflected adapter below](#bind-an-ordered-layout-to-reflected-properties)
-rather than native accessors that bypass managed setters or transactions.
+The native typed layout operates on explicitly bound storage; it does not
+automatically enumerate reflected properties or infer an executable layout from
+a runtime class. For CObjects, use the [reflected adapter](#bind-an-ordered-layout-to-reflected-properties),
+which has explicit value, inline and qualified owning bindings, rather than
+native accessors that bypass managed setters or transactions. Existing default
+format contracts remain unchanged.
 
 Initial typed local values and derived physical metadata are available above
-and through the reflected adapter. Explicit nested reflected bodies are described
-[below](#embed-a-reflected-class-body-inside-another-layout). Next steps include
-ordinary document integration, portable structural declarations and prepared profile integration. Portable declarations require stable
-explicit storage/dependency identifiers instead of serializing arbitrary lambdas. Mixed bit/byte operations, conditional choices, nested format policy and
-external knowledge services remain open.
+and through the reflected adapter. Explicit nested reflected bodies, recursive
+shared ownership and external schema selection are described below. Supported opt-in embedded document selection is
+covered in [named modes](named-serialization.md); it is not arbitrary document
+integration. Bounded mixed bit/byte execution is available through [stream
+components](stream-formats.md#stream-backed-mixed-bit-and-byte-execution).
+Portable structural declarations require stable explicit storage/dependency
+identifiers instead of serializing arbitrary lambdas. Generalized conditional
+choices, structural graph references and additional external knowledge
+services remain open.
 No actual historical asset format is claimed to be fully implemented.
 
 The `lo6rs_stream_record_layout_tests` suite covers the original golden bytes,
@@ -1544,7 +1555,8 @@ slots, semantic edits, replacement and truncation tests.
 The polymorphic codec intentionally does not claim a stable automatic Binary
 schema description. Global object-count/allocation accounting, multiple input
 aliases per class, independent class references, graph-reference wire policies,
-recursive owning reflected-parent publication, mapped/synthetic fields and
-portable declarations remain separate work. The existing reflected property
-eligibility guard is unchanged. These APIs are opt-in, not changes to default
+additional owning reflected-parent storage shapes, mapped/synthetic fields and
+portable declarations remain separate work. The qualified direct shared-owning
+bindings are described [above](#bind-recursively-owned-reflected-objects); the
+ordinary value binding still excludes arbitrary ownership-bearing storage. These APIs are opt-in, not changes to default
 Binary, Wire, Text, tree or graph encodings.

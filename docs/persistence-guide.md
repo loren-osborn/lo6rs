@@ -97,8 +97,8 @@ See [object metadata preservation](record-layouts.md#object-metadata-preservatio
   a compiled document profile if you need configured dictionaries/framing.
 - **Change how a color or point is written:** follow the compiled
   [reflected color example](semantic-types.md#reflected-color-and-application-defined-representations).
-- **Read an externally specified binary layout:** define the field order and
-  codecs explicitly, validate independent golden bytes, then bind reflected
+- **Read an externally specified binary layout:** follow [advanced programming workflows](advanced-workflows.md) to define the
+  field order and codecs, validate independent golden bytes, bind reflected
   fields and choose any needed compatibility context.
 - **Edit a historical asset:** select the contextual class definition first,
   then use the matching [editor context](editor-scripting.md#editing-through-a-game-specific-compatibility-context).

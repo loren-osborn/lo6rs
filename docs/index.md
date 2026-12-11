@@ -17,7 +17,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Save or load objects or a world | [Choose a persistence strategy](persistence-guide.md) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
 | Choose a format by application mode or object class | [Named serialization modes](named-serialization.md) → [stream composition](stream-formats.md) |
 | Define named nullable collection slots | [Named record slots](named-record-slots.md) → [owning reflected objects](record-layouts.md#bind-recursively-owned-reflected-objects) |
-| Define a historical or custom encoding | [Ordered record layouts](record-layouts.md) → [stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
+| Define a historical or custom encoding | [Advanced programming workflows](advanced-workflows.md) → [ordered record layouts](record-layouts.md) or [stream composition](stream-formats.md), depending on the physical contract |
 | Build an editor or script host | [Editing](editor-scripting.md) → [scripting](scripting.md) → [runtime classes](runtime-classes.md) if defining classes at runtime |
 | Resume development and assess release progress | [Current goals and roadmap](development/current-goals-and-roadmap.md) → [continuation prompt](development/continuation-prompt.md) → [release plan](release-plan.md) |
 | Modify LO6RS itself | [Architecture](architecture.md) → [source layout](development/source-layout.md) → [testing](testing.md) and the relevant feature guide |
@@ -43,6 +43,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Choose a persistence strategy](persistence-guide.md) | Decision guide: topology, physical encoding, mode, historical class description and reader knowledge |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Named serialization modes](named-serialization.md) | Application-owned registries, root/direct-object virtual selection, bounded reads and lifetime |
+| [Advanced programming workflows](advanced-workflows.md) | Physical specification, recursive/owning values, effective schemas, preservation, transactions and qualification paths |
 | [Ordered positional record layouts](record-layouts.md) | Trusted native layouts, dependent lengths/counts, optional and nested value composition; direct reflected scalar, compound and explicit inline/owning bindings |
 | [Named and nullable record slots](named-record-slots.md) | Independently configured name, presence and body codecs; ordered reflected owning pairs, duplicate policy and rollback |
 | [Bounded byte transformations](byte-transforms.md) | Reversible pipelines, optional DEFLATE, planar arrays, inclusive lengths, checksums and indexed regions |

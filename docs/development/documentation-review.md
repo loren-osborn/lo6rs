@@ -90,6 +90,58 @@ pass should concentrate on advanced workflow navigation, error and ownership
 contracts, the public header map and the exact declaration/source consistency.
 Do not resume feature implementation without owner direction.
 
+## December 11 pass: advanced programming workflows
+
+Starting from `2f2e6dc2`, this pass adds the [advanced programming workflow](../advanced-workflows.md)
+and reorganizes detailed guides around application tasks. It does not add
+library features or modify persistent names, formats, source or fixture bytes.
+The only non-Markdown change registers one new compiled documentation example.
+
+| Finding | Disposition |
+|---|---|
+| A developer must assemble custom-format prerequisites across the record, stream, named-mode, schema and recovery guides. | New workflow path from independent bytes through physical composition, storage/identity, policy, reader knowledge, rollback and consumer qualification. |
+| The old polymorphic-record conclusion still described recursive owning parent publication as unimplemented, and the record overview conflated open general integration with implemented explicit composition. | Document the qualified native shared-owning subset, explicit inline bodies, bounded mixed execution and opt-in embedded dispatch; keep unqualified shapes and portable grammar work open. |
+| Consecutive codecs and explicitly framed transformed payloads had an overly broad common-stream description. | Clarify shared operation identity/budget versus separately staged physical payloads, and explicit Text grammar separators. |
+| The byte transformation guide began with an optional zlib fragment, not a runnable core program. | Add a complete dependency-free sample: exact three-byte semantic payload, delta, Base64, encoded-length prefix and tail. Test exact bytes, every truncation, malformed Base64, short/oversized payloads, invalid element count, extra bytes, boundary and semantic edit. Retain the existing optional compression fragment. |
+| Reader knowledge, semantic compatibility, grammar recursion, class mode selection and graph ownership can be mistaken for one registry or contract. | Separate tables and scope statements; explain the application-selected exclusive shim, finite approved polymorphic alternatives, depth accounting, conservative replacement and external-evidence limits. |
+| Stream component history interrupted current API descriptions; serialization source maps interrupted usage; scripting verification interrupted common operations. | Move historical verification and implementation maps behind usage material; add meaningful component-family headings. Preserve existing heading anchors and all existing complete example blocks. |
+| The source map duplicated binary object selection and still described the reflected layout as value-only plus inline. | Clarify explicit ownership/pair binding and its separate eligibility checks; link external selector, supplementary inventory, binary embedded dispatcher and asset transaction to their actual headers. |
+
+### Contract review and remaining findings
+
+- `CReflectedRecordLayout` exposes several fundamentally different publication
+  boundaries: bounded direct replacement, framed Text prefix operations,
+  exact inline staged values, private factory ownership and supplementary
+  inventory replacement. The new workflow and reference maps separate those
+  entry points; the upcoming source review should trace their common staging
+  logic and evaluate whether the public surface can be explained or organized
+  more coherently without changing these semantics.
+- `read_asset_document()` rolls back context publication on propagated failure,
+  not external effects of the callback. Its bounded stream is not an implicit
+  exact-extent check. Keep exact body framing and result ownership explicit.
+- `metadataCoverage()` is body-level, while `readerKnowledge()` is a structural
+  prerequisite analysis for supported Binary plans. Neither proves arbitrary
+  executable callbacks, total resource consumption, or complete graph fidelity.
+- The current document/example inventory includes fragments as well as marked
+  complete programs. The full marked-program run does not qualify every code
+  fragment, optional adapter, or API reference entry. The deeper source pass
+  must still assess header isolation, public responsibility boundaries, naming,
+  test correspondence and generated reference freshness.
+
+### Local verification of the advanced pass
+
+Strict Clang 17 Debug, optional adapters off: all 37 registered documentation
+CTest invocations passed (0.12 s). The 37 pre-existing marked C++ blocks
+remain byte-identical; the new example brings the source-block count to 38.
+The new exact program passed independent strict Clang 17 and GCC 14.2 builds.
+Naming/style/reference tooling unit tests passed 27/27, public type-name audit
+passed. Local file/heading checks cover the edited handwritten guides. Full
+external CI, installed-package requalification, SDK/sanitizer runs, external
+links and pinned generated Doxygen/formatting qualification were not run here.
+No library source, existing test implementation, serialized fixture, dependency
+or warning-policy changes. Feature development remains paused. Next: the
+source comprehensibility and declaration/API reference review, not a new feature.
+
 ## Review sequence
 
 1. **First-use experience.** Follow the README and [quick start](../quickstart.md)

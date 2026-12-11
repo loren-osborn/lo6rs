@@ -13,6 +13,8 @@ See the [continuation prompt](development/continuation-prompt.md).
 The [named-slot checkpoint](development/named-record-slots-handoff.md) is the
 last feature increment before the owner-requested
 [documentation and comprehensibility review](development/documentation-review.md).
+The [advanced programming review](development/documentation-review.md#december-11-pass-advanced-programming-workflows)
+is complete for this increment; continue source/API reference comprehensibility.
 Pause further feature development until the owner resumes it; retain all
 requirements, priorities and release gates below.
 

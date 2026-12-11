@@ -93,12 +93,12 @@ for unique staging and shared-owning tree bodies.
 name and payload codecs, and explicit name-duplicate policy. The paired
 reflected binding is documented in [named record slots](../named-record-slots.md).
 `serialization/record_layout.hpp` binds the same executable layout to reflected
-value-only properties and explicit exact-class inline bodies, publishing via existing property snapshots and setters.
-`serialization/binary_object_values.hpp` composes an approved class-name string
-with privately owned exact factory bodies from prepared reflected layouts,
-separate from the graph identity engine.
-`serialization/record_binding.hpp` checks that native and semantic storage
-shapes agree, recursively excluding object and resource references.
+value-only properties, explicit exact-class inline bodies and qualified direct
+shared-owning fields, including the paired named-slot binding. It stages values
+and publishes through the existing property snapshots. `record_binding.hpp`
+checks the ordinary value binding eligibility: native and semantic storage
+shapes must agree, recursively excluding object and resource references. The
+explicit owning and inline APIs have separate eligibility checks.
 `serialization/text_dynamic_extension.hpp` provides the native Text optional
 suffix component, composed outside primary sequence or punctuation framing by
 reflected layouts. `formats/text_names.hpp` supplies bare/quoted name tokens;
@@ -115,7 +115,16 @@ per-record metadata storage, not a second physical codec family.
 Explicit inline bodies are selected through `serialization/modes.hpp` and
 share the enclosing structural layout's bounded operation. Opt-in native Text document traversal resolves
 selected bodies through `serialization/text_body_dispatch.hpp`, with native
-identity/class handling in the existing tree and graph traversals. The historical image implementation belongs to the ALife application in
+identity/class handling in the existing tree and graph traversals. The bounded
+Binary/Wire embedded counterpart is `serialization/binary_inline_dispatch.hpp`.
+`serialization/external_record_schema.hpp` verifies scoped external description
+evidence and prepares an explicitly supplied body; `supplementary_metadata.hpp`
+implements the independently bounded inventory for qualified exact native
+structural paths. `serialization/asset_context.hpp` provides the outer asset
+read transaction for an application-defined header and owning staging result.
+See the [advanced workflow guide](../advanced-workflows.md) for their usage.
+
+The historical image implementation belongs to the ALife application in
 `examples/alife/model/image.hpp`; the former core image headers are removed.
 Generic bulk storage remains in `byte_buffer.hpp`, and explicit descriptor
 layout evidence is resolved by `binary/type_description.hpp`.

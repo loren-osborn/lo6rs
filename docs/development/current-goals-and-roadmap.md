@@ -19,7 +19,10 @@ qualification. All technical requirements and release gates remain in force;
 the continuation order below applies when the owner resumes feature work.
 The December 11 review pass improves first-use paths and persistence choices;
 see the [review findings](documentation-review.md#december-11-pass-first-use-and-conceptual-navigation).
-Continue documentation/source review before any further feature development.
+The subsequent [advanced workflow pass](documentation-review.md#december-11-pass-advanced-programming-workflows)
+adds a task-oriented guide, a compiled core-only transformation example and
+updated contracts/source maps. All registered documentation examples passed.
+Continue the deeper source/API reference review before further feature development.
 
 ## 1. Evidence and authority
 

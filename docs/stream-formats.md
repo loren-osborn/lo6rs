@@ -17,7 +17,9 @@ Text grammar are also supported. No `format<CText>()`, `format<CBinary>()` or
 Start with [the default document profiles](#default-document-profiles) for
 ordinary usage; consult the [component vocabulary](#component-vocabulary)
 and bit cursor details when implementing a specific representation. The
-[persistence decision guide](persistence-guide.md) helps choose the API.
+[persistence decision guide](persistence-guide.md) helps choose the API; the
+[advanced workflow guide](advanced-workflows.md) connects complete programs
+with their contracts and failure tests.
 
 Read this guide when selecting a document profile, defining a new encoding,
 or combining existing codecs. For Binary's physical layout and schema rules,
@@ -45,6 +47,9 @@ virtual root/direct-object policy, see [named serialization modes](named-seriali
 - [Counted versus count-free property collections](#counted-versus-count-free-property-collections)
 - [Consumer-defined dictionary sections](#consumer-defined-dictionary-sections)
 - [Migration status and non-goals](#migration-status-and-non-goals)
+- [Dictionary, schema and section services](#dictionary-schema-and-section-services)
+- [Wire negotiation and session prototypes](#wire-negotiation-and-session-prototypes)
+- [Reflected representation and Text grammar controls](#reflected-representation-and-text-grammar-controls)
 - [Historical verification](#verification-of-the-preceding-stream-component-checkpoint-d33389a)
 
 ## Default document profiles
@@ -1456,8 +1461,11 @@ not required contents of historical asset files. See
 
 ## Next configurable serialization milestone
 
-The component inventory above already supplies a substantial executable
-composition system. The next development goal is to make those building
+This section records the earlier stream-component milestone and its acceptance
+boundaries, not the active continuation order. The [current roadmap](development/current-goals-and-roadmap.md)
+and [documentation review](development/documentation-review.md) supersede its
+next-step recommendations. The component inventory above already supplied a
+substantial executable composition system. At that checkpoint the next development goal is to make those building
 blocks usable for historical file descriptions with minimal application glue,
 not to introduce a competing serialization engine. Keep semantic CType,
 class/schema translation and physical representation separate:
@@ -1476,61 +1484,6 @@ collection byte-extent/implicit-length strategies and class-dependent positional
 field plans remain real work. A successful synthetic profile is not proof of
 historical compatibility. The existing compiled format APIs remain supported
 throughout this milestone.
-
-## Verification of the preceding stream-component checkpoint (`d33389a`)
-
-The following two sections record historical implementation evidence, not the
-latest regression result. See the [current status](status.md#verification-scope)
-and [refactor ledger](development/understandability-progress.md) for current
-qualification boundaries.
-
-- TDD: the new component, custom section, and framing tests each failed to
-  compile against the preceding implementation, then passed after the relevant
-  API and behavior were added. No failing intermediate changes were committed.
-- Clang 17 Debug: 14 targeted CTest suites passed, including configured Binary,
-  component composition, codecs, graph/tree, custom format and unknown data
-  regressions; 13/13 engine-free ALife acceptance suites passed (20.42 s).
-- Clang AddressSanitizer + UndefinedBehaviorSanitizer with leak detection:
-  standalone `stream_components.cpp` passed. GCC C++20 `-O1`, warnings enabled:
-  the same test passed.
-- Independently compiled the same cyclic graph fixture at the previous
-  checkpoint (`4242fd7`) and the new source: 313-byte revision-1 dictionary
-  documents were identical (SHA-256
-  `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`).
-  This is one compatibility witness, not an exhaustive byte-equivalence proof.
-- Full regression, optional scripting adapters, performance and cross-platform
-  qualification were not repeated; clang-format was not installed.
-
-## Verification of generalized boundaries and collection components
-
-- TDD: initial shared boundary/frame tests and later collection tests failed
-  against the preceding implementation (missing APIs). Additional negative
-  tests compiled and failed before independent index validation and the
-  exactly-once framing-adapter checks were added. All pass now; no red commit.
-- Focused Clang Debug regression: 15/15 suites, including the executable
-  `stream_boundaries` documentation example and previous configured Binary,
-  graph/tree, custom format, image and unknown-field tests. Tests cover all
-  256 byte values in escaped framing, independent skipping of a removed field,
-  nested marked collections, every truncated prefix of a nested collection,
-  malformed markers, fixed-array/optional cardinality and read limits.
-- Fresh engine-free ALife: 13/13 suites (23.73 s). Revision-1 dictionary
-  Binary (8010 bytes) and a marked-collection/escaped-field profile (8234
-  bytes) reconstruct the same reproductive world, weak aliases and level tree
-  and match the packed control after another 40 generations (6546-byte initial
-  packed checkpoint). No gameplay changes were introduced.
-- Existing Text and Wire graph output is compared byte-for-byte in the focused
-  component tests; existing packed Binary graph/tree compatibility remains
-  covered. Configured Text rejects replacement collection framing until its
-  discovery parser has migrated. No promotion of the new Binary to the
-  legacy `format<CBinary>()` entry point.
-- Full regression, optional engine configurations, other platforms and
-  performance qualification remain outstanding; clang-format was unavailable.
-- Focused Clang AddressSanitizer/UndefinedBehaviorSanitizer with leak
-  detection: stream component tests passed. Independent compilation of the
-  cyclic-graph golden fixture reproduced the preceding 313-byte revision-1
-  Binary document byte-for-byte (SHA-256
-  `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`).
-  This is a compatibility witness, not exhaustive format qualification.
 
 ## Strict Unicode scalars and counted strings
 
@@ -1638,6 +1591,11 @@ StreamCharacterEncoding::UTF8), base64_field(quoted_field())))` writes
 `"BQ=="Hello` for `Hello`. The raw string payload remains arbitrary bytes.
 These factories are ordinary C++ components; recursive reflected parameters
 and document-level bit transport are still separate work.
+
+## Dictionary, schema and section services
+
+The following components configure document-level knowledge and section
+placement. They are independent of the scalar encodings above.
 
 ### Opt-in embedded class dictionary verification
 
@@ -2118,6 +2076,11 @@ still selected layout checks, not an arbitrary CType exporter. Other scalar
 and aggregate defaults, contextual dynamic vocabulary and resource knowledge,
 and a non-counted editable metadata grammar remain separate work.
 
+## Wire negotiation and session prototypes
+
+These opt-in prototypes do not make the default Wire representation a
+negotiated replication protocol.
+
 ### Initial negotiated Wire dictionary decision tree
 
 `lo6rs/stream/wire_dictionary.hpp` defines a typed, single-exchange protocol
@@ -2345,6 +2308,12 @@ The portable declaration registry does not infer arbitrary custom codec
 prerequisites; these remain host responsibilities. Native implementations and
 named resource catalogs are not embedded by this revision. Legacy defaults,
 revisions 1–5, and Binary bytes are unchanged.
+
+## Reflected representation and Text grammar controls
+
+Use these controls when ordinary document traversal is needed with explicitly
+configured field representations or supported Text grammar changes. For a
+separate ordered body, start with [record layouts](record-layouts.md).
 
 ### Reflected Unicode, variable integers and payload framing
 
@@ -2712,3 +2681,58 @@ unknown-field recovery is not supported by this positional representation.
 Reflected profile declarations for the mixed-object choice, arbitrary
 property-level bit selection, graph and nested plan integration remain future
 work. Ordinary profiles and their serialized bytes are unchanged.
+
+## Verification of the preceding stream-component checkpoint (`d33389a`)
+
+The following two sections record historical implementation evidence, not the
+latest regression result. See the [current status](status.md#verification-scope)
+and [refactor ledger](development/understandability-progress.md) for current
+qualification boundaries.
+
+- TDD: the new component, custom section, and framing tests each failed to
+  compile against the preceding implementation, then passed after the relevant
+  API and behavior were added. No failing intermediate changes were committed.
+- Clang 17 Debug: 14 targeted CTest suites passed, including configured Binary,
+  component composition, codecs, graph/tree, custom format and unknown data
+  regressions; 13/13 engine-free ALife acceptance suites passed (20.42 s).
+- Clang AddressSanitizer + UndefinedBehaviorSanitizer with leak detection:
+  standalone `stream_components.cpp` passed. GCC C++20 `-O1`, warnings enabled:
+  the same test passed.
+- Independently compiled the same cyclic graph fixture at the previous
+  checkpoint (`4242fd7`) and the new source: 313-byte revision-1 dictionary
+  documents were identical (SHA-256
+  `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`).
+  This is one compatibility witness, not an exhaustive byte-equivalence proof.
+- Full regression, optional scripting adapters, performance and cross-platform
+  qualification were not repeated; clang-format was not installed.
+
+## Verification of generalized boundaries and collection components
+
+- TDD: initial shared boundary/frame tests and later collection tests failed
+  against the preceding implementation (missing APIs). Additional negative
+  tests compiled and failed before independent index validation and the
+  exactly-once framing-adapter checks were added. All pass now; no red commit.
+- Focused Clang Debug regression: 15/15 suites, including the executable
+  `stream_boundaries` documentation example and previous configured Binary,
+  graph/tree, custom format, image and unknown-field tests. Tests cover all
+  256 byte values in escaped framing, independent skipping of a removed field,
+  nested marked collections, every truncated prefix of a nested collection,
+  malformed markers, fixed-array/optional cardinality and read limits.
+- Fresh engine-free ALife: 13/13 suites (23.73 s). Revision-1 dictionary
+  Binary (8010 bytes) and a marked-collection/escaped-field profile (8234
+  bytes) reconstruct the same reproductive world, weak aliases and level tree
+  and match the packed control after another 40 generations (6546-byte initial
+  packed checkpoint). No gameplay changes were introduced.
+- Existing Text and Wire graph output is compared byte-for-byte in the focused
+  component tests; existing packed Binary graph/tree compatibility remains
+  covered. Configured Text rejects replacement collection framing until its
+  discovery parser has migrated. No promotion of the new Binary to the
+  legacy `format<CBinary>()` entry point.
+- Full regression, optional engine configurations, other platforms and
+  performance qualification remain outstanding; clang-format was unavailable.
+- Focused Clang AddressSanitizer/UndefinedBehaviorSanitizer with leak
+  detection: stream component tests passed. Independent compilation of the
+  cyclic-graph golden fixture reproduced the preceding 313-byte revision-1
+  Binary document byte-for-byte (SHA-256
+  `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`).
+  This is a compatibility witness, not exhaustive format qualification.
