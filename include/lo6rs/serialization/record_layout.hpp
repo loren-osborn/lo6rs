@@ -7,6 +7,8 @@
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/inline_objects.hpp>
 #include <lo6rs/serialization/record_binding.hpp>
+#include <lo6rs/reflection/object_references.hpp>
+#include <lo6rs/serialization/record_ownership.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>
 #include <lo6rs/serialization/supplementary_metadata.hpp>
 #include <lo6rs/serialization/text_dynamic_extension.hpp>
@@ -142,6 +144,7 @@ private:
     std::shared_ptr<const CFieldSelection> m_pSelection;
     CStreamRecordLayout<CRecord> m_layout;
     memory::Vector<const CProperty*> m_properties;
+    memory::Vector<const CProperty*> m_ownedProperties;
     memory::Vector<CArrayBinding> m_arrayBindings;
     memory::Vector<std::function<void(const CValues&)>> m_checks;
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
@@ -258,7 +261,7 @@ private:
     void requireNativePlan() const {
         if (m_pSelection)
             throw CError(
-                "contextual structural records currently support direct value fields only");
+                "contextual structural records require direct field bindings");
     }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
@@ -406,7 +409,43 @@ private:
             check(values);
     }
 
+    // Only direct property assignment is qualified for shared ownership. A
+    // managed setter could mutate an old pointee through a shallow snapshot.
+    void requireDirectOwnedFields() const {
+        if (!m_ownedProperties.empty()) {
+            if (textFramed())
+                throw CError("owning record fields require a byte-oriented body");
+            for (const auto* property_ptr : m_properties)
+                if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
+                    throw CError("owning record requires direct native properties");
+        }
+    }
+    void requireOwnedReplacement(const CObject& object, const CContext& c) const {
+        if (m_ownedProperties.empty())
+            return;
+        memory::UnorderedSet<const CObject*> seen;
+        seen.insert(&object);
+        for (const auto* property_ptr : m_ownedProperties)
+            detail::require_replaceable_record_value(property_ptr->type(),
+                                                     property_ptr->address(object), c, seen);
+    }
+    template <class T, class Match>
+    CReflectedRecordLayout& bindOwned(std::string_view name, Match matches, CStreamRecordValue<T> codec) {
+        const auto* property_ptr = &resolveProperty(name);
+        if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
+            throw CError("owning record requires a direct native property");
+        m_ownedProperties.push_back(property_ptr);
+        try {
+            return bindChecked<T>(name, std::move(matches), [&](auto access) {
+                m_layout.value(std::string(name), access, std::move(codec));
+            });
+        } catch (...) {
+            m_ownedProperties.pop_back();
+            throw;
+        }
+    }
     void requireComplete() const {
+        requireDirectOwnedFields();
         if (m_properties.size() != requiredPropertyCount())
             throw CError("reflected record must bind every property exactly once");
         for (const auto& group : m_arrayBindings)
@@ -449,7 +488,7 @@ private:
             property_ptr->validateBoxed(record.m_values.at(property_ptr));
         validateValues(record);
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-        // Contextual plans admit only direct, value-only bindings. Omitted
+        // Contextual plans admit only direct bindings. Omitted
         // native fields are neither assigned nor copied for these operations.
         if (m_pSelection) {
             for (auto property_ptr : m_properties)
@@ -542,7 +581,7 @@ public:
     /// steps have stable Binary descriptions. Includes nested body structure.
     std::optional<CBinaryTypeLayout> binaryDescription() const {
         requireComplete();
-        if (m_pSelection || textFramed())
+        if (m_pSelection || textFramed() || !m_ownedProperties.empty())
             return {};
         auto body = m_layout.binaryDescription();
         if (!body)
@@ -606,6 +645,27 @@ public:
         return bind<T>(name, [&](auto access) {
             m_layout.value(std::string(name), access, std::move(codec));
         });
+    }
+    /// Bind a shared-owning native property to a trusted private factory codec.
+    /// A shared body is a tree definition, never an identity reference.
+    template <class T> requires std::derived_from<T, CObject>
+    CReflectedRecordLayout& sharedObject(std::string_view name,
+                                         CStreamRecordValue<std::shared_ptr<T>> codec) {
+        return bindOwned<std::shared_ptr<T>>(name, [](const CType& type) {
+            return shared_object_type<T>(type.nullable())->equals(type);
+        }, std::move(codec));
+    }
+    /// Bind an ordered native vector of shared-owning object values. The caller
+    /// supplies its framing and nullable/polymorphic element representation.
+    template <class T, class A> requires std::derived_from<T, CObject>
+    CReflectedRecordLayout& sharedObjects(std::string_view name,
+        CStreamRecordValue<std::vector<std::shared_ptr<T>, A>> codec) {
+        using Storage = std::vector<std::shared_ptr<T>, A>;
+        return bindOwned<Storage>(name, [](const CType& type) {
+            const auto* element_ptr = type.elementType();
+            return element_ptr && sequence_type<std::shared_ptr<T>, A>(
+                shared_object_type<T>(element_ptr->nullable()))->equals(type);
+        }, std::move(codec));
     }
     /// Bind one element of a fixed native array at this physical position.
     /// All elements must be bound exactly once, and the whole property is
@@ -827,6 +887,7 @@ public:
                     layout_ptr->requireEffectiveDefinition(child);
                     auto object_ptr = layout_ptr->targetClass().create();
                     layout_ptr->requireObject(*object_ptr, child);
+                    layout_ptr->requireOwnedReplacement(*object_ptr, child);
                     CRecord record;
                     body.read(in, record, c);
                     layout_ptr->publish(*object_ptr, record, child);
@@ -839,9 +900,39 @@ public:
                     if (!value || !child.m_maxCollection)
                         throw CError("missing unique record body or collection limit exceeded");
                     layout_ptr->requireObject(*value, child);
+                    child.claimRecordObject(*value);
                     body.write(out, layout_ptr->sourceRecord(*value), c);
                 },
                 layout_ptr->binaryDescription()};
+    }
+    /// Construct an exact concrete reflected class under fresh shared ownership.
+    /// T is the declared native base; no discriminator is inserted. Compose a
+    /// nullable marker or explicit class selector separately when required.
+    template <class T> requires std::derived_from<T, CObject>
+    CStreamRecordValue<std::shared_ptr<T>> asSharedValue() const {
+        auto layout_ptr = prepare();
+        if (!targetClass().constructible() || !targetClass().isA(T::staticClassInfo()) || textFramed())
+            throw CError("shared record body requires a compatible constructible byte-oriented class");
+        auto unique = layout_ptr->asUniqueValue();
+        auto body = layout_ptr->m_layout.asValue();
+        return {[unique](auto& in, std::shared_ptr<T>& value, const CContext& c) {
+                    std::unique_ptr<CObject> next;
+                    unique.read(in, next, c);
+                    auto owner_ptr = memory::share(std::move(next));
+                    auto typed_ptr = std::dynamic_pointer_cast<T>(owner_ptr);
+                    if (!typed_ptr)
+                        throw CError("shared record factory returned an incompatible native class");
+                    value = std::move(typed_ptr);
+                },
+                [layout_ptr, body](auto& out, const std::shared_ptr<T>& value, const CContext& c) {
+                    requireOrdinaryEntry(c);
+                    const auto child = c.nested();
+                    if (!value || !child.m_maxCollection)
+                        throw CError("missing shared record body or collection limit exceeded");
+                    layout_ptr->requireObject(*value, child);
+                    child.claimRecordObject(*value, true);
+                    body.write(out, layout_ptr->sourceRecord(*value), c);
+                }};
     }
     /// Snapshot the layout as a consecutive inline body. It uses the enclosing
     /// bounded operation and consumes one depth level. Read targets must be private
@@ -851,6 +942,8 @@ public:
                  std::copy_constructible<T> && std::is_copy_assignable_v<T>
     CStreamRecordValue<T> asValue() const {
         requireNativePlan();
+        if (!m_ownedProperties.empty())
+            throw CError("owning record cannot be embedded by value");
         if (m_pClass != &T::staticClassInfo())
             throw CError("inline record class mismatch");
         auto layout_ptr = prepare();
@@ -869,6 +962,7 @@ public:
                     layout_ptr->requireObject(object, child);
                     if (child.m_observeStructuralEmbedded)
                         child.m_observeStructuralEmbedded(object, child);
+                    child.claimRecordObject(object);
                     body.write(out, layout_ptr->sourceRecord(object), c);
                 },
                 layout_ptr->binaryDescription()};
@@ -894,7 +988,9 @@ public:
     std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         requireOrdinaryEntry(c);
         requireObject(object, c);
-        return m_layout.encode(sourceRecord(object), c);
+        stream_detail::CRecordTreeWriteScope scope(c);
+        scope.options().claimRecordObject(object);
+        return m_layout.encode(sourceRecord(object), scope.options());
     }
     /// Prepare both extents without mutating the source. The explicitly chosen
     /// carrier grammar is independent of the primary record's field codecs.
@@ -927,6 +1023,7 @@ public:
         CSupplementaryScope scope(c);
         auto options = scope.options();
         requireObject(object, options);
+        requireOwnedReplacement(object, options);
         options.m_maxGraphBytes = size;
         detail::CLimitedInput bounded(in.rdbuf(), size);
         std::istream source(&bounded);
@@ -991,6 +1088,7 @@ public:
         detail::CAssetReadScope scope(c);
         auto options = scope.options();
         requireObject(object, options);
+        requireOwnedReplacement(object, options);
         options.m_maxGraphBytes = size;
         detail::CLimitedInput bounded(in.rdbuf(), size);
         std::istream source(&bounded);

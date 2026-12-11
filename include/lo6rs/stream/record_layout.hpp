@@ -509,7 +509,8 @@ public:
         std::ostream out(&bounded);
         out.iword(CText::depthSlot()) = text_depth;
         stream_detail::CRecordOutput operation{out, remaining};
-        writeFields(operation, record, c);
+        stream_detail::CRecordTreeWriteScope scope(c);
+        writeFields(operation, record, scope.options());
         return std::move(buffer).str();
     }
 };

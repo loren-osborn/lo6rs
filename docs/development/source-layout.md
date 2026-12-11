@@ -83,6 +83,12 @@ families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
 The [ordered record layer](../record-layouts.md) separates reusable executable
 value representations (`stream/record_values.hpp`) from typed ordered storage
 bindings (`stream/record_layout.hpp`); both reuse these physical components.
+`serialization/record_ownership.hpp` supplies conservative preflight for existing
+owned subtrees; the shared-owning reflected bindings reuse native property
+snapshots. `stream/recursive_record_values.hpp` supplies weak definition
+references with prepared owning roots; these are separate from graph identity.
+`serialization/binary_object_values.hpp` provides approved class-name selection
+for unique staging and shared-owning tree bodies.
 `serialization/record_layout.hpp` binds the same executable layout to reflected
 value-only properties and explicit exact-class inline bodies, publishing via existing property snapshots and setters.
 `serialization/binary_object_values.hpp` composes an approved class-name string

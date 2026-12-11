@@ -53,6 +53,7 @@ struct CObjectReadEdge {
 class CTextClassBodyDispatch;
 class CBinaryInlineBodyDispatch;
 class CReflectedRecordLayout;
+namespace stream_detail { class CRecordTreeWriteScope; }
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
@@ -91,6 +92,15 @@ private:
 
     public:
         CRecordSupplementaryState() = default;
+    };
+
+    // A record tree is independent of the ordinary document graph services.
+    friend class stream_detail::CRecordTreeWriteScope;
+    class CRecordTreeWriteState {
+        friend struct CContext;
+        friend class stream_detail::CRecordTreeWriteScope;
+        memory::UnorderedSet<const CObject*> m_seen;
+        bool m_bActive = true;
     };
 
 public:
@@ -194,6 +204,20 @@ public:
     // Internal opaque state. Public solely to preserve CContext's aggregate API.
     CAssetReadState m_assetReadState{};
     CRecordSupplementaryState m_recordSupplementaryState{};
+    std::shared_ptr<CRecordTreeWriteState> m_pRecordTreeWrite{};
+
+    /// Internal structural tree identity claim. This is not a graph reference.
+    void claimRecordObject(const CObject& object, bool required = false) const {
+        if (!m_pRecordTreeWrite) {
+            if (required)
+                throw CError("owning record body requires a structural tree write scope");
+            return;
+        }
+        if (!m_pRecordTreeWrite->m_bActive)
+            throw CError("expired structural tree write scope");
+        if (!m_pRecordTreeWrite->m_seen.insert(&object).second)
+            throw CError("repeated object identity in structural tree");
+    }
 
     /// True only while this context participates in a live asset read.
     bool hasActiveAssetRead() const noexcept {
@@ -340,6 +364,7 @@ public:
         child.m_pTextClassBodies.reset();
         child.m_pBinaryInlineBodies.reset();
         child.m_recordSupplementaryState = {};
+        child.m_pRecordTreeWrite.reset();
         child.m_bStructuralTextDocumentBody = false;
         child.m_observeStructuralEmbedded = {};
         child.m_field = {};
@@ -364,7 +389,7 @@ public:
             options.hasRepresentationServices() || options.m_pTextClassBodies ||
             options.m_pBinaryInlineBodies || options.m_bStructuralTextDocumentBody ||
             options.m_observeStructuralEmbedded || options.m_assetReadState.m_pState ||
-            options.m_recordSupplementaryState.m_pActive ||
+            options.m_recordSupplementaryState.m_pActive || options.m_pRecordTreeWrite ||
             (m_pAssetContext && m_pAssetContext == options.m_pAssetContext))
             throw CError("isolated nested document requires independent options");
         auto child = options;

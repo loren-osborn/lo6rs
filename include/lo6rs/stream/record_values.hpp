@@ -45,6 +45,27 @@ struct CRecordOutput {
         return m_remaining;
     }
 };
+// The outer staged record owns the identity set; nested records and transforms
+// inherit it through their context. Retained context copies expire on exit.
+class CRecordTreeWriteScope {
+    CContext m_options;
+    bool m_bOwner = false;
+public:
+    explicit CRecordTreeWriteScope(const CContext& c) : m_options(c) {
+        if (!m_options.m_pRecordTreeWrite) {
+            m_options.m_pRecordTreeWrite = memory::make_shared<CContext::CRecordTreeWriteState>();
+            m_bOwner = true;
+        } else if (!m_options.m_pRecordTreeWrite->m_bActive)
+            throw CError("expired structural tree write scope");
+    }
+    ~CRecordTreeWriteScope() {
+        if (m_bOwner)
+            m_options.m_pRecordTreeWrite->m_bActive = false;
+    }
+    CRecordTreeWriteScope(const CRecordTreeWriteScope&) = delete;
+    CRecordTreeWriteScope& operator=(const CRecordTreeWriteScope&) = delete;
+    const CContext& options() const noexcept { return m_options; }
+};
 template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
     if (!codec_ptr)
         throw CError("missing record codec");
@@ -269,6 +290,28 @@ CStreamRecordValue<std::optional<T>> record_optional(CStreamRecordValue<T> eleme
                 presence.write(out, value.has_value(), c);
                 if (value)
                     element.write(out, *value, c);
+            }};
+}
+/// Nullable owning storage with a caller-selected presence representation.
+/// The nonnull codec constructs a fresh privately owned value; it must not
+/// resolve an existing identity. No implicit graph reference is introduced.
+template <class T>
+CStreamRecordValue<std::shared_ptr<T>> record_nullable_shared(
+    CStreamRecordValue<std::shared_ptr<T>> element, CStreamRecordValue<bool> presence) {
+    return {[element, presence](auto& in, std::shared_ptr<T>& value, const CContext& c) {
+                bool present = false;
+                presence.read(in, present, c);
+                if (!present) { value.reset(); return; }
+                std::shared_ptr<T> next;
+                element.read(in, next, c);
+                if (!next)
+                    throw CError("nonnull shared record body returned null");
+                value = std::move(next);
+            },
+            [element, presence](auto& out, const std::shared_ptr<T>& value, const CContext& c) {
+                presence.write(out, static_cast<bool>(value), c);
+                if (value)
+                    element.write(out, value, c);
             }};
 }
 namespace stream_detail {

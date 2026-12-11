@@ -114,11 +114,121 @@ schema fingerprint or graph identity is inferred (`binaryDescription()` is
 absent). Schema references, graph references and runtime object ownership are
 separate mechanisms.
 
-A recursive record may compose existing reflected factory-body and polymorphic
-object codecs in its fields, as in `tests/recursive_record_values.cpp`. This
-does not yet make an ownership-bearing property of a reflected parent eligible
-for `CReflectedRecordLayout`, nor prove arbitrary recursive contextual class
-bindings. The legacy recursive object and graph serializers are unchanged.
+A recursive record may compose reflected factory-body and polymorphic object
+codecs. The [owning reflected property](#bind-recursively-owned-reflected-objects)
+interface below also supports actual native shared-owning reflected fields.
+The ordinary recursive document and graph serializers are unchanged.
+
+## Bind recursively owned reflected objects
+
+`CReflectedRecordLayout::sharedObject()` binds a direct native
+`std::shared_ptr<T>` property with `shared_object_type<T>()`. `sharedObjects()`
+binds a native vector of these pointers with the corresponding sequence
+descriptor. These are explicit owning-field bindings, not an expansion of
+`value()` to arbitrary pointer storage. `asSharedValue<T>()` prepares a factory
+body for one exact concrete class, compatible with the declared native base T.
+Use `record_nullable_shared()` to add independently selected presence framing,
+or `record_binary_shared_object<T>()` from
+`<lo6rs/serialization/binary_object_values.hpp>` for approved class-name/null
+selection. The latter shares the unique-body selector's alias table, exact
+class/profile checks and boundary rules.
+
+<!-- lo6rs-example: owned_record_layout -->
+
+```cpp
+#include <lo6rs/serialization/record_layout.hpp>
+#include <lo6rs/stream/recursive_record_values.hpp>
+#include <cassert>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+struct CNode : CObject {
+    std::uint8_t m_value = 0;
+    std::shared_ptr<CNode> m_pChild;
+    LO6RS_DECLARE_CLASS(CNode, CObject);
+};
+LO6RS_BEGIN_CLASS(CNode, "Node")
+LO6RS_PROPERTY(m_value, "Value", integer_type<std::uint8_t>());
+LO6RS_PROPERTY(m_pChild, "Child", shared_object_type<CNode>());
+LO6RS_END_CLASS()
+
+struct CDocument {
+    std::shared_ptr<CNode> m_pRoot;
+};
+CStreamRecordValue<std::shared_ptr<CNode>> node_body() {
+    CRecursiveRecordValues definitions;
+    auto child = definitions.declare<std::shared_ptr<CNode>>("node");
+    auto presence = record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1));
+    CReflectedRecordLayout node(CNode::staticClassInfo());
+    node.value("m_value", record_integer<std::uint8_t>(little_endian_integer()))
+        .sharedObject("m_pChild", record_nullable_shared(child, presence));
+    definitions.define("node", node.asSharedValue<CNode>());
+    return definitions.prepare<std::shared_ptr<CNode>>("node");
+}
+int main() {
+    CStreamRecordLayout<CDocument> document;
+    document.value("root", &CDocument::m_pRoot, node_body());
+    CDocument source{std::make_shared<CNode>()};
+    source.m_pRoot->m_value = 7;
+    source.m_pRoot->m_pChild = std::make_shared<CNode>();
+    source.m_pRoot->m_pChild->m_value = 9;
+    const std::string bytes("\x07\x01\x09\x00", 4);
+    assert(document.encode(source) == bytes);
+    auto target = document.decode(bytes);
+    assert(target.m_pRoot->m_pChild->m_value == 9);
+    assert(!target.m_pRoot->m_pChild->m_pChild);
+    // Recursion of definitions is legal; recursion of object identity is not.
+    source.m_pRoot->m_pChild->m_pChild = source.m_pRoot;
+    bool rejected = false;
+    try {
+        (void)document.encode(source);
+    } catch (const CError&) {
+        rejected = true;
+    }
+    source.m_pRoot->m_pChild->m_pChild.reset();
+    assert(rejected);
+}
+```
+
+The outer staged structural write retains a set of encountered object identities
+across composed record values, including explicitly framed inner payloads using
+the same context. The built-in reflected factory/body codecs claim the object
+before emitting its fields. Repeated identities, including a reference back to
+a direct root, reject rather than duplicate the object or implicitly add a graph
+reference. Explicitly independent nested documents have their own identity
+scopes. Arbitrary executable callbacks remain trusted; a callback must not
+resolve existing identities, bypass the body codecs or suppress failures. Use
+the ordinary graph serializers when shared identity itself must be retained.
+
+On read, the exact class factory creates private storage. The prepared body
+validates all decoded fields and publishes to that private object before it is
+promoted to shared ownership (using the memory provider for its control block).
+The outer record holds these owners until its own extent and semantic checks
+succeed. A failed read does not publish partial owners. Direct replacement of a
+live parent keeps snapshots of its old pointers and values; outside references
+to an old child continue to refer to the old object, not the replacement. Before
+replacing old owned subtrees, a bounded inspection rejects attached dynamic or
+retained generic data, repeated identities, and unqualified relationship or
+collection shapes (borrowed/weak edges, maps and variants). This is deliberately
+conservative and not arbitrary recursive metadata merging. An asset read uses
+the enclosing transaction and the selected effective definitions; native fallback
+is not attempted. Independent profile changes commit only with outer success.
+
+This initial binding requires direct unmanaged native properties throughout an
+owning layout, a byte-oriented body, and shared pointers or native vectors of
+shared pointers. The native/runtime class factory and contextual profile checks
+remain authoritative. Runtime owning-property storage, managed setters, unique
+pointer reflected storage, owning list wrappers and graph identity references
+are not qualified here. Stable recursive Binary descriptions are not inferred.
+No total allocation/object-count limit across the whole tree is added; existing
+per-operation byte/depth/collection limits still apply. Replaced trees are
+inspected conservatively, so the inspection depth can differ from the physical
+codec depth. The regression suite exercises 50 actual reflected parent levels,
+mutual class definitions, nullable polymorphic vectors, contextual profiles,
+metadata refusal, alias/cycle refusal, truncation and private cleanup.
 
 ## A complete record example
 
@@ -510,7 +620,7 @@ address, human label or declaration order. Supported storage includes arithmetic
 and enum scalars, ordinary and allocator-aware strings, `CByteBuffer`, and
 sequences and optionals composed recursively from these value-only types
 (excluding `std::vector<bool>`, which has no ordinary sequence descriptor).
-Explicit exact-class [inline object bodies and vectors](#embed-a-reflected-class-body-inside-another-layout) use dedicated bindings. A runtime-defined property uses the same value-only binding as a native property. The
+Explicit exact-class [inline object bodies and vectors](#embed-a-reflected-class-body-inside-another-layout) and [owning native fields](#bind-recursively-owned-reflected-objects) use dedicated bindings. A runtime-defined property uses the same value-only binding as a native property. The
 semantic descriptor must expose the corresponding collection or optional
 structure; an opaque descriptor with identical native storage is not enough.
 The semantic `CType` still validates the
@@ -618,7 +728,7 @@ and the extent are validated before invoking setters. Publication uses
 failed assignments restore registered values. Unregistered callback side
 effects and input position are not rolled back. The native constructor rejects
 retained generic/dynamic properties, selected compatibility field profiles,
-borrowed document traversal services and unsupported ownership-bearing
+borrowed document traversal services and unqualified ownership-bearing
 properties rather than dropping them silently. Explicit inline object bodies
 and vectors are supported below; object references, resource indices,
 associative containers and variants are not supported yet. Value-only fixed
@@ -1401,7 +1511,9 @@ only the configured spelling is accepted and emitted. Framed Text bodies are
 rejected. All body codecs must have unambiguous consecutive boundaries; an
 unknown unframed class cannot be skipped. An independent exact body with no
 class name may use `asValue<T>()` for native embedded values or
-`asUniqueValue()` for private exact factory-owned staging. Neither implies
+`asUniqueValue()` for private exact factory-owned staging, or
+`record_binary_shared_object<T>()` and `asSharedValue<T>()` for explicitly bound
+shared-owning native fields. None implies
 shared or borrowed graph identity.
 
 Use `read_asset_document` when a context carries an asset context; return the
