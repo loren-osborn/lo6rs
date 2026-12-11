@@ -326,7 +326,10 @@ geometry validator. Existing native terrain and creature positions remain the
 historical two hidden integer properties with a composite point-like editor;
 the waypoint and polygon vertices use reflected `CPoint<int>` and
 `CPolygon<int>` storage. Transitional descriptors preserve historical indexed
-editing and saved bytes; explicit `legacy_geometry` profiles are also available.
+editing and saved bytes; explicit `legacy_geometry` profiles are also available. Their historical
+adapters live in [example-owned support](../support/lo6rs_example/legacy_geometry.hpp),
+not installed LO6RS headers; the profiles qualify useful unreleased formats
+without creating a permanent library compatibility commitment.
 See the [historical geometry guide](../../docs/legacy-geometry.md#actual-consumer-migration-alife).
 
 The raw companion alias is deliberately different from existing weak gameplay

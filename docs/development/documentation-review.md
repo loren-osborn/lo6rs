@@ -144,6 +144,9 @@ source comprehensibility and declaration/API reference review, not a new feature
 
 ## December 11 pass: interface comprehensibility
 
+Historical checkpoint: the subsequent pre-alpha cleanup below supersedes the
+forwarding-overload and source-compatibility decisions in this section.
+
 The owner explicitly authorized source and interface refactoring during the
 review. Continue from `fb595af6`. This pass concentrates on reflected record
 construction, the selection registry and common bounded execution. Feature
@@ -273,3 +276,62 @@ name change or new dependency. The review remains active.
 - Findings that would require breaking or substantive API changes are separated
   from the documentation cleanup for owner review. The owner decides when to
   resume the existing feature roadmap.
+
+## December 11 pass: pre-alpha source and format boundaries
+
+Starting from `efebf505`, apply the owner's [pre-alpha policy](pre-alpha-policy.md)
+and concise [migration note](../pre-alpha-migration.md). No release has occurred;
+API clarity takes precedence over obsolete source compatibility. Remove the
+five forwarding class-policy overloads, `MergeText` and `BinaryStringRole`.
+Rename the prepared facade to `CPreparedSerializationPlan` without an alias;
+this describes its document and structural-body alternatives. Update live
+callers, retaining the historical fixture generators at their original API.
+
+Move the geometry qualification helper out of installed headers and into
+`examples/support/lo6rs_example/legacy_geometry.hpp`. Its ALife and fixture
+consumers still exercise independent field/interaction bindings. The compiled
+historical geometry tutorial now defines its projection using public
+`CSerializedField::adapt()` directly. The generic contextual class/profile
+machinery remains part of the actual library. Historical bytes are evidence
+of expressive power, not a blanket obligation to preserve obsolete defaults
+or dedicated implementations. All current default bytes remain unchanged in
+this increment. The wider counted Text and resource-name-domain cleanup
+requires deliberate extraction/qualification, not a blind deletion of useful
+components or tests.
+
+The [next interface worklist](interface-next.md) audits the 51 public data
+members of `CContext`, distinguishes caller options from operation-scoped
+state, identifies actual legacy-format coupling and the descriptor naming
+issues, and proposes the next sequence with explicit test obligations.
+Do not maintain old aliases during future approved refactors. The generated
+API reference is not yet refreshed; use the handwritten guides and headers.
+Feature work remains paused.
+
+### Qualification of the pre-alpha cleanup
+
+- Strict Clang 17 Debug (optional adapters disabled): 22/22 selected CTest
+  invocations passed (0.66 s), including all migrated class-policy tests,
+  prepared stream/portable profiles, geometry and property constraints,
+  nested Text/Binary, metadata coverage, old counted/default Text, the ALife
+  model contract and five complete documentation examples. Repeated header
+  probes built. A dependent `requires` regression in the reflected-layout
+  suite asserts the five old class-policy overloads are unavailable.
+- A separate strict Clang syntax probe accepts the replacement API, with
+  unchanged default numeric mode IDs and `CText` identity. Its obsolete-call
+  TU reports all five missing members and all three missing type names. A
+  separate include probe rejects the removed `lo6rs/legacy_geometry.hpp`.
+  No old-call overload accidentally resolves to a different operation.
+- Fresh installed-package GCC 14.2 consumer compiles and executes the exact
+  revised historical geometry guide with a second repeated-header TU. The
+  example-owned helper and old header are absent from the installation.
+  An initial test-harness `__has_include` use outside a preprocessing
+  directive was corrected; the final build and run pass.
+- All 65 SHA-256 historical fixture entries match. No fixture or historical
+  generator was rewritten. Naming/style/reference tooling unit tests 27/27
+  and the public type-name audit pass. The edited Markdown links and heading
+  anchors were checked with a limited local checker; no unresolved local
+  destinations or removed headings.
+- No claim of full external CI, full ALife CLI/simulation, separate consumer
+  migration, optional SDKs, sanitizer or pinned formatter/Doxygen qualification.
+  The generated reference predates this pass. Fresh source installations are
+  required because ordinary incremental installation need not remove old files.

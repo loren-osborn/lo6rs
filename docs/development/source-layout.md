@@ -118,7 +118,7 @@ with the existing index codecs, without adding image-specific semantics.
 per-record metadata storage, not a second physical codec family.
 Explicit inline bodies are selected through `serialization/modes.hpp` (named
 `registerClassLayout`, `registerClassDocument`, `registerOrdinaryClassMode` and
-matching replacements; the old overloads forward to them) and
+matching replacements; old overloads removed) and
 share the enclosing structural layout's bounded operation. Opt-in native Text document traversal resolves
 selected bodies through `serialization/text_body_dispatch.hpp`, with native
 identity/class handling in the existing tree and graph traversals. The bounded
@@ -140,8 +140,9 @@ from generic structural values and sequence framing. `geometry.hpp` retains
 the legacy lightweight native geometry and array descriptors. Reflected points
 are in `point.hpp`; reflected lines and rectangles compose them in
 `reflected_geometry.hpp`, and reflected vertex lists in `polygon.hpp`.
-`legacy_geometry.hpp` supplies explicit historical field projections through
-existing compatibility profiles and the transitional indexed polygon view.
+`examples/support/lo6rs_example/legacy_geometry.hpp` (outside the installed
+header tree) supplies example-specific historical field projections through
+ordinary compatibility profiles and an indexed polygon view.
 `reflection/type.hpp` defines the replacement guard composed by concrete
 value collection descriptors; see [legacy geometry](../legacy-geometry.md). See [reflected geometry](../semantic-types.md#reflected-points-lines-and-rectangles) and the
 [reflected color guide](../semantic-types.md#reflected-color-and-application-defined-representations).

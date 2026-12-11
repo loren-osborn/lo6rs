@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void opaque_layout() {
-    const auto& f = format<MergeText>();
+    const auto& f = format<CText>();
     // Hand-authored recovery body: retain the original CRLF, field order,
     // escaped key, separator, and indentation. New fields use normal Text
     // indentation; undo restores the exact original layout.

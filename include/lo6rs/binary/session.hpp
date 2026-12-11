@@ -168,18 +168,18 @@ public:
         return readString(in, c);
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                     BinaryStringRole role = BinaryStringRole::VALUE) override {
+                     StreamStringRole role = StreamStringRole::VALUE) override {
         m_values.writeString(out, value, c, role);
     }
     std::string readString(std::istream& in, const CContext& c,
-                           BinaryStringRole role = BinaryStringRole::VALUE) override {
+                           StreamStringRole role = StreamStringRole::VALUE) override {
         return m_values.readString(in, c, role);
     }
     void writeResourceName(std::ostream& out, std::string_view catalog, std::string_view name,
                            const CContext& c) override {
         auto found = m_resourceSections.find(catalog);
         if (found == m_resourceSections.end()) {
-            writeString(out, name, c, BinaryStringRole::RESOURCE_NAME);
+            writeString(out, name, c, StreamStringRole::RESOURCE_NAME);
             return;
         }
         if (name.size() > c.m_maxString)
@@ -192,7 +192,7 @@ public:
                                  const CContext& c) override {
         auto found = m_resourceSections.find(catalog);
         if (found == m_resourceSections.end())
-            return readString(in, c, BinaryStringRole::RESOURCE_NAME);
+            return readString(in, c, StreamStringRole::RESOURCE_NAME);
         auto code = getIndex(in);
         if (!in)
             throw CError("resource index read failed");

@@ -102,7 +102,7 @@ inline std::string missing_document() {
 inline const std::string UNKNOWN_ROOT = "\"Missing\" {\n    \"Value\" = 4;\n}\n";
 inline std::shared_ptr<CObject> read(std::string text, CContext c = {}) {
     std::istringstream s(std::move(text));
-    return read_tree(s, format<MergeText>(), c);
+    return read_tree(s, format<CText>(), c);
 }
 inline CContext preserve_classes() {
     CContext c;

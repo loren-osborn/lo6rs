@@ -59,6 +59,6 @@ CPolygon<T>::selectSerialization(unsigned int mode,
         layout.template inlineList<Point>("m_vertices", counted_collection(std::move(count_ptr)),
                                           *point_ptr);
     }
-    return memory::make_shared<const CCompiledDocumentFormat>(layout);
+    return memory::make_shared<const CPreparedSerializationPlan>(layout);
 }
 } // namespace lo6rs

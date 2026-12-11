@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void roundtrip() {
-    auto& f = format<MergeText>();
+    auto& f = format<CText>();
     // Old counted data must have an explicit, independently selectable tag.
     auto& legacy = format<CLegacyText>();
     LO6RS_TEST_CHECK(legacy.m_id == "legacy-text" && !legacy.m_pSequenceHasItem &&
@@ -45,7 +45,7 @@ void roundtrip() {
 }
 
 void independent_edits() {
-    const auto& f = format<MergeText>();
+    const auto& f = format<CText>();
     // Independent branches of a tree document edit a property and insert
     // an element. Neither requires rewriting a count or assigning IDs.
     auto edit_branch_ptr = std::dynamic_pointer_cast<CRoot>(read(EXPECTED));

@@ -1,4 +1,4 @@
-#include <lo6rs/legacy_geometry.hpp>
+#include <lo6rs_example/legacy_geometry.hpp>
 #include <lo6rs/lo6rs.hpp>
 #include <filesystem>
 #include <fstream>
@@ -95,7 +95,7 @@ CContext legacy_context() {
 void direct_documents() {
     const auto context = legacy_context();
     for (const auto& [name, configuration] : plans) {
-        CCompiledDocumentFormat plan(configuration);
+        CPreparedSerializationPlan plan(configuration);
         const auto bytes = fixture(std::string(name) + "-object.fixture");
         CGeometryDocument target;
         std::istringstream input(bytes + "!");
@@ -127,7 +127,7 @@ void direct_documents() {
 void tree_and_graph_documents() {
     const auto context = legacy_context();
     for (const auto& [name, configuration] : plans) {
-        CCompiledDocumentFormat plan(configuration);
+        CPreparedSerializationPlan plan(configuration);
         const auto tree_bytes = fixture(std::string(name) + "-tree.fixture");
         const auto graph_bytes = fixture(std::string(name) + "-graph.fixture");
         std::istringstream tree_input(tree_bytes + "!");
@@ -225,11 +225,11 @@ template <class F> void structural_legacy_bodies(unsigned int mode, std::string_
         .value("m_b", channel)
         .value("m_a", channel);
     CSerializationRegistry registry;
-    registry.registerClassMode(mode, signed_point);
-    registry.registerClassMode(mode, line);
-    registry.registerClassMode(mode, rectangle);
-    registry.registerClassMode(mode, polygon);
-    registry.registerClassMode(mode, color);
+    registry.registerClassLayout(mode, signed_point);
+    registry.registerClassLayout(mode, line);
+    registry.registerClassLayout(mode, rectangle);
+    registry.registerClassLayout(mode, polygon);
+    registry.registerClassLayout(mode, color);
     Point point;
     Line segment;
     Rectangle rect;
@@ -363,7 +363,7 @@ void nested_legacy_replacement() {
 void preservation_and_upgrade() {
     const auto context = legacy_context();
     const auto historical = fixture("text-object.fixture");
-    const CCompiledDocumentFormat text(CDocumentConfiguration::text());
+    const CPreparedSerializationPlan text(CDocumentConfiguration::text());
     CGeometryDocument clean;
     std::istringstream input(historical);
     text.readObject(input, historical.size(), clean, context);
@@ -388,7 +388,7 @@ void preservation_and_upgrade() {
          [](CGeometryDocument& value) -> CObject& { return *value.m_optional; },
          [](CGeometryDocument& value) -> CObject& { return value.m_points.back(); }}};
     for (const auto& [name, configuration] : plans) {
-        CCompiledDocumentFormat plan(configuration);
+        CPreparedSerializationPlan plan(configuration);
         const auto bytes = plan.encodeObject(clean, context);
         for (const auto select : targets) {
             CGeometryDocument decorated = clean;

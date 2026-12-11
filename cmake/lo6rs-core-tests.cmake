@@ -200,7 +200,7 @@ if(lo6rs_testing)
     "lo6rs/stream/document.hpp" "" "static_assert(sizeof(lo6rs::serialization::CCompiledStreamFormat) > 0);\n")
   lo6rs_header_probe(lo6rs_stream_profiles_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/configured_stream.cpp"
-    "lo6rs/configured_stream.hpp" "" "static_assert(sizeof(lo6rs::serialization::CCompiledDocumentFormat) > 0);\n")
+    "lo6rs/configured_stream.hpp" "" "static_assert(sizeof(lo6rs::serialization::CPreparedSerializationPlan) > 0);\n")
   lo6rs_test(lo6rs_serialization_modes_tests tests/serialization_modes.cpp)
   lo6rs_test(lo6rs_serialization_dispatch_tests tests/serialization_dispatch.cpp)
   lo6rs_test(lo6rs_text_structural_objects_tests tests/text_structural_objects.cpp)
@@ -379,9 +379,13 @@ if(lo6rs_testing)
       graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  # Historical geometry adapters are example-owned, not installed public headers.
+  foreach(area geometric_values legacy_geometry metadata_coverage property_constraints)
+    target_include_directories(lo6rs_${area}_tests PRIVATE examples/support)
+  endforeach()
   lo6rs_header_probe(lo6rs_legacy_geometry_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/legacy_geometry.cpp"
-    "lo6rs/legacy_geometry.hpp" "" "")
+    "lo6rs_example/legacy_geometry.hpp" "" "")
   lo6rs_header_probe(lo6rs_reflected_polygon_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/polygon.cpp"
     "lo6rs/polygon.hpp" "" "static_assert(std::derived_from<lo6rs::CPolygon<std::int32_t>, lo6rs::CObject>);\n")

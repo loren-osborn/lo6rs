@@ -61,7 +61,7 @@ static void defaults() {
         LO6RS_TEST_CHECK(result_ptr && result_ptr->m_numbers == tree.m_numbers &&
                          !result_ptr->m_pLink);
     }
-    CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
+    CPreparedSerializationPlan packed(CDocumentConfiguration::packed());
     std::stringstream out, old;
     packed.writeGraph(out, a);
     write_graph(old, a, format<CBinary>());
@@ -88,10 +88,10 @@ static void forest_sections() {
     const CObject* roots[] = {&a, &b};
     const CObject* duplicate[] = {&a, &a};
     const CObject* null_root[] = {nullptr};
-    CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
+    CPreparedSerializationPlan packed(CDocumentConfiguration::packed());
     for (const auto* f_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
-          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
+          static_cast<const CPreparedSerializationPlan*>(&packed)}) {
         auto bytes = f_ptr->encodeTreeSection(roots);
         CNonseekableInput source(bytes + "sentinel");
         std::istream in(&source);
@@ -136,10 +136,10 @@ static void direct_objects() {
     CProfileNode a;
     a.m_label = "new";
     a.m_numbers = {{123}};
-    CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
+    CPreparedSerializationPlan packed(CDocumentConfiguration::packed());
     for (const auto* f_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
-          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
+          static_cast<const CPreparedSerializationPlan*>(&packed)}) {
         auto bytes = f_ptr->encodeObject(a);
         CProfileNode target;
         auto original = target.m_label;
@@ -190,7 +190,7 @@ static void text_layout_and_recovery() {
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.m_profile);
     text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
-    CCompiledDocumentFormat compact(config);
+    CPreparedSerializationPlan compact(config);
     std::stringstream out;
     compact.writeGraph(out, a);
     LO6RS_TEST_CHECK(out.str().find("[[12;34;];[];[-56;];]") != std::string::npos);
@@ -233,20 +233,20 @@ static void text_layout_and_recovery() {
     LO6RS_TEST_CHECK(reexport.str() == missing);
     // A custom value encoding does not inherit opaque compatibility implicitly.
     text.m_values.m_pStrings = hex_text_string(terminated_string());
-    CCompiledDocumentFormat custom(config);
+    CPreparedSerializationPlan custom(config);
     std::istringstream unsafe(bytes);
     LO6RS_TEST_THROWS(custom.readGraphPermissive<CProfileNode>(unsafe));
     std::stringstream rejected;
     LO6RS_TEST_THROWS(custom.writeGraph(rejected, preserved));
     text.m_values.m_pStrings = quoted_string();
     text.m_values.m_pBooleans = integer_boolean(decimal_integer(), 1, 7, 9);
-    CCompiledDocumentFormat custom_boolean(config);
+    CPreparedSerializationPlan custom_boolean(config);
     std::istringstream unsafe_boolean(bytes);
     LO6RS_TEST_THROWS(custom_boolean.readGraphPermissive<CProfileNode>(unsafe_boolean));
     std::stringstream rejected_boolean;
     LO6RS_TEST_THROWS(custom_boolean.writeGraph(rejected_boolean, preserved));
     text.m_pCollections = marked_collection('[', '+', ']');
-    LO6RS_TEST_THROWS(CCompiledDocumentFormat(config));
+    LO6RS_TEST_THROWS(CPreparedSerializationPlan(config));
 }
 static void text_syntax() {
     CProfileNode a, b;
@@ -255,7 +255,7 @@ static void text_syntax() {
     auto config = CDocumentConfiguration::text();
     auto& text = std::get<CStreamConfiguration>(config.m_profile);
     text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
-    CCompiledDocumentFormat alternative(config);
+    CPreparedSerializationPlan alternative(config);
     std::stringstream out;
     alternative.writeGraph(out, a);
     auto bytes = out.str();
@@ -280,13 +280,13 @@ static void text_syntax() {
     std::istringstream malformed(bad);
     LO6RS_TEST_THROWS(alternative.readGraphStrict(malformed));
     text.m_textSyntax->m_collectionOpen = '[';
-    LO6RS_TEST_THROWS(CCompiledDocumentFormat(config));
+    LO6RS_TEST_THROWS(CPreparedSerializationPlan(config));
     text.m_textSyntax = CTextSyntax{};
     text.m_textSyntax->m_indentation = "x";
-    LO6RS_TEST_THROWS(CCompiledDocumentFormat(config));
+    LO6RS_TEST_THROWS(CPreparedSerializationPlan(config));
     auto wire = CDocumentConfiguration::wire();
     std::get<CStreamConfiguration>(wire.m_profile).m_textSyntax = CTextSyntax{};
-    LO6RS_TEST_THROWS(CCompiledDocumentFormat(wire));
+    LO6RS_TEST_THROWS(CPreparedSerializationPlan(wire));
 }
 static void graph_envelopes() {
     CProfileNode a, b;
@@ -303,10 +303,10 @@ static void graph_envelopes() {
     auto binary = CDocumentConfiguration::binary();
     auto& bin = std::get<CBinaryConfiguration>(binary.m_profile);
     bin.m_pGraphEnvelope = envelope_ptr;
-    LO6RS_TEST_THROWS(CCompiledDocumentFormat(binary)); // distinct revision for changed envelope
+    LO6RS_TEST_THROWS(CPreparedSerializationPlan(binary)); // distinct revision for changed envelope
     bin.m_revision = 2;
     for (const auto& c : {wire, binary}) {
-        CCompiledDocumentFormat custom(c);
+        CPreparedSerializationPlan custom(c);
         std::stringstream out;
         custom.writeGraph(out, a);
         auto bytes = out.str();
@@ -332,7 +332,7 @@ static void graph_envelopes() {
     }
     auto text = CDocumentConfiguration::text();
     std::get<CStreamConfiguration>(text.m_profile).m_pGraphEnvelope = envelope_ptr;
-    LO6RS_TEST_THROWS(CCompiledDocumentFormat(text));
+    LO6RS_TEST_THROWS(CPreparedSerializationPlan(text));
     LO6RS_TEST_THROWS(framed_graph_envelope(network_index32(), positional_field()));
 }
 struct CMixedFixture : CObject {
@@ -420,7 +420,7 @@ static void mixed_direct_objects() {
         CBitBooleanCodec(2, StreamValueBitOrder::LEAST_SIGNIFICANT_FIRST, 1, 2),
         StreamBitOrder::LEAST_SIGNIFICANT_FIRST, StreamPaddingBit::ONE, StreamPaddingBit::ZERO,
         network_index32()};
-    const CCompiledDocumentFormat document(CDocumentConfiguration{alternate});
+    const CPreparedSerializationPlan document(CDocumentConfiguration{alternate});
     const auto alternate_bytes = document.encodeObject(source);
     LO6RS_TEST_CHECK(alternate_bytes == std::string("\0\0\0\x1a\xf6\xb4\x24\x02", 8));
     reset();

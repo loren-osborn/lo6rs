@@ -71,7 +71,7 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
             .textDynamicExtension()
             .template inlineTextObject<CPoint<T>>(first, *child_ptr)
             .template inlineTextObject<CPoint<T>>(second, *child_ptr);
-        return memory::make_shared<const CCompiledDocumentFormat>(layout);
+        return memory::make_shared<const CPreparedSerializationPlan>(layout);
     case DefaultSerializationTypes::BINARY:
         layout.sequenceFields<CBinary>();
         break;
@@ -83,7 +83,7 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
     }
     layout.inlineObject<CPoint<T>>(first, *child_ptr)
         .template inlineObject<CPoint<T>>(second, *child_ptr);
-    return memory::make_shared<const CCompiledDocumentFormat>(layout);
+    return memory::make_shared<const CPreparedSerializationPlan>(layout);
 }
 } // namespace detail
 

@@ -11,7 +11,7 @@
 namespace lo6rs {
 namespace serialization {
 struct CContext;
-class CCompiledDocumentFormat;
+class CPreparedSerializationPlan;
 class CSerializationRegistry;
 } // namespace serialization
 class CDynamicPropertyBag;
@@ -147,9 +147,9 @@ public:
     /// Select a prepared plan for a named request when no application class
     /// override applies, before any I/O. Return null
     /// to reject the mode. Inherit this policy or override it in a derived class.
-    virtual std::shared_ptr<const serialization::CCompiledDocumentFormat> selectSerialization(
+    virtual std::shared_ptr<const serialization::CPreparedSerializationPlan> selectSerialization(
         unsigned int, const serialization::CSerializationRegistry&,
-        std::shared_ptr<const serialization::CCompiledDocumentFormat> plan_ptr) const {
+        std::shared_ptr<const serialization::CPreparedSerializationPlan> plan_ptr) const {
         return plan_ptr;
     }
     /// Encode a direct object using named dispatch. Include serialization/modes.hpp.

@@ -1,6 +1,6 @@
 # Current implementation status
 
-LO6RS is an independently implemented C++20 library in advanced alpha toward
+LO6RS is an independently implemented C++20 library in pre-alpha development toward
 0.1.0, not a completed production game engine or authenticated implementation
 of historical external formats. This guide helps developers evaluate what they
 can use now, what is experimental, and what still needs design or qualification.
@@ -109,8 +109,8 @@ remaining work.
 
 ## Choose a persistence strategy
 
-Ordinary `format<CText>()` is the count-free readable encoding, with `MergeText`
-as a source alias. Trees reject repeated objects; graphs preserve aliases and
+Ordinary `format<CText>()` is the count-free readable encoding. The old
+`MergeText` source alias has been removed. Trees reject repeated objects; graphs preserve aliases and
 cycles. The normal graph writer emits definitions on first encounter; the
 current reader can also accept forward references. Ordinary tree reads and graph
 population ownership have different lifetime contracts. See [the persistence decision guide](persistence-guide.md) before choosing an API.

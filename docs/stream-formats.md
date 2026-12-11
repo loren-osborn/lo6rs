@@ -57,7 +57,7 @@ virtual root/direct-object policy, see [named serialization modes](named-seriali
 `<lo6rs/configured_stream.hpp>` provides a shared document interface. Use
 `default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
 for new tree and graph I/O. Their factories are ordinary public
-`CDocumentConfiguration` values compiled into immutable `CCompiledDocumentFormat`
+`CDocumentConfiguration` values compiled into immutable `CPreparedSerializationPlan`
 plans. `CDocumentConfiguration::packed()` selects the historical positional
 Binary bytes. The legacy `CFormat` APIs remain unchanged; in particular
 `format<CBinary>()` does not silently start writing the dictionary format.
@@ -175,7 +175,7 @@ int main() {
     auto& text = std::get<CStreamConfiguration>(config.m_profile);
     text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
     text.m_pCollections = text_collection(TextCollectionLayout::COMPACT);
-    CCompiledDocumentFormat custom(config);
+    CPreparedSerializationPlan custom(config);
     std::stringstream data;
     custom.writeTree(data, actor);
     auto restored_ptr = custom.readTreeStrict(data);
@@ -277,7 +277,7 @@ interleaves class, identity and bounded body records; for example:
 auto config = CDocumentConfiguration::wire();
 std::get<CStreamConfiguration>(config.m_profile).m_pGraphEnvelope =
     framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-CCompiledDocumentFormat alternative(config);
+CPreparedSerializationPlan alternative(config);
 ```
 
 A consumer may implement `CStreamGraphEnvelopeCodec` for a different physical
@@ -547,7 +547,7 @@ serializers. Choose the lowest level that supplies the required behavior.
 |---|---|---|
 | Use existing native codecs, or implement a native custom format | `CCodec<T,F>`, `format<F>()`, `ConfiguredFormats` | Both codec directions must be available for reflected native types; the structural format hooks describe traversal framing. |
 | Change value encodings, field boundaries, collection framing or table/section representation | Component factories in `stream_components.hpp`, `CStreamConfiguration` or `CBinaryConfiguration` | Compile a profile; validate representation, boundaries and dependencies before document operations. |
-| Use a single document interface for the configured Text, Binary and Wire profiles | `CDocumentConfiguration`, `CCompiledDocumentFormat` | The facade delegates to the selected compiled stream or Binary implementation; it does not define another grammar. |
+| Use a single document interface for the configured Text, Binary and Wire profiles | `CDocumentConfiguration`, `CPreparedSerializationPlan` | The facade delegates to the selected compiled stream or Binary implementation; it does not define another grammar. |
 
 A component defines representation, not application class identity, object
 ownership or type semantics. A compiled profile owns its component handles;
@@ -1061,7 +1061,7 @@ reflected data. For code that only transports, inspects or edits the declaration
 the executable registry. `CPhysicalProfile` and `CPhysicalBinding` are actual
 CObjects, not a second serialization engine. `CPhysicalComponentRegistry::compile`
 resolves names to trusted immutable component instances and delegates to the
-existing `CCompiledDocumentFormat` constructor. The resulting plan owns the
+existing `CPreparedSerializationPlan` constructor. The resulting plan owns the
 component references and remains usable after the registry or declaration is
 destroyed. Per-document state is still allocated by the existing sessions.
 

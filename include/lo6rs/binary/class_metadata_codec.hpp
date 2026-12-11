@@ -22,7 +22,7 @@ public:
                                                       : m_index;
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                     BinaryStringRole role) const {
+                     StreamStringRole role) const {
         if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
             if (value.size() > c.m_maxString)
                 throw CError("class dictionary string limit exceeded");
@@ -30,7 +30,7 @@ public:
         } else
             m_values.writeString(out, value, c, role);
     }
-    std::string readString(std::istream& in, const CContext& c, BinaryStringRole role) const {
+    std::string readString(std::istream& in, const CContext& c, StreamStringRole role) const {
         if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
             auto result = codec_ptr->read(in, c, {});
             if (!in || result.size() > c.m_maxString)
@@ -44,10 +44,10 @@ public:
         if (!depth || t.m_tag.empty() || t.m_settings.size() > c.m_maxCollection ||
             t.m_children.size() > c.m_maxCollection)
             throw CError("invalid binary type description");
-        writeString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
+        writeString(out, t.m_tag, c, StreamStringRole::SCHEMA);
         index().write(out, t.m_settings.size());
         for (auto& setting : t.m_settings)
-            writeString(out, setting, c, BinaryStringRole::SCHEMA);
+            writeString(out, setting, c, StreamStringRole::SCHEMA);
         index().write(out, t.m_children.size());
         for (auto& child : t.m_children)
             writeType(out, child, c, depth - 1);
@@ -55,12 +55,12 @@ public:
     CBinaryTypeLayout readType(std::istream& in, const CContext& c, std::size_t depth) const {
         if (!depth)
             throw CError("binary type description depth exceeded");
-        CBinaryTypeLayout t{readString(in, c, BinaryStringRole::SCHEMA), {}, {}};
+        CBinaryTypeLayout t{readString(in, c, StreamStringRole::SCHEMA), {}, {}};
         if (t.m_tag.empty())
             throw CError("empty binary type tag");
         auto n = read_dictionary_count(in, index(), c);
         for (std::size_t i = 0; i < n; ++i)
-            t.m_settings.push_back(readString(in, c, BinaryStringRole::SCHEMA));
+            t.m_settings.push_back(readString(in, c, StreamStringRole::SCHEMA));
         n = read_dictionary_count(in, index(), c);
         for (std::size_t i = 0; i < n; ++i)
             t.m_children.push_back(readType(in, c, depth - 1));

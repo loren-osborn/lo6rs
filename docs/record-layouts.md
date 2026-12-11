@@ -527,7 +527,7 @@ CSerializationRegistry::Plan CCoordinatePair::selectSerialization(
         &classInfo() == &staticClassInfo()) {
         CReflectedRecordLayout layout(staticClassInfo());
         layout.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
-        return std::make_shared<const CCompiledDocumentFormat>(layout);
+        return std::make_shared<const CPreparedSerializationPlan>(layout);
     }
     return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
 }
@@ -732,7 +732,7 @@ unsupported metadata rejects before replacing that object.
 
 Use `<lo6rs/serialization/metadata_coverage.hpp>` for the object-body
 capability vocabulary. `CReflectedRecordLayout::metadataCoverage()` and
-`CCompiledDocumentFormat::metadataCoverage(context)` describe the actual
+`CPreparedSerializationPlan::metadataCoverage(context)` describe the actual
 selected body, independent of the named mode ID. The latter delegates to the
 prepared structural, Text/Wire or Binary plan. For example:
 

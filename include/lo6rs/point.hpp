@@ -88,7 +88,7 @@ serialization::CSerializationRegistry::Plan point_default_plan() {
         layout.sequenceFields<F>().value("m_x", coordinate).value("m_y", coordinate);
         if constexpr (std::same_as<F, CText>)
             layout.textDynamicExtension();
-        return memory::make_shared<const CCompiledDocumentFormat>(layout);
+        return memory::make_shared<const CPreparedSerializationPlan>(layout);
     }();
     return plan_ptr;
 }

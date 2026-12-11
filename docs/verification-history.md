@@ -4,6 +4,24 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Pre-alpha interface and historical adapter cleanup (2026-12-11)
+
+Starting at `efebf505`, remove five obsolete class-policy overloads, two old
+source aliases and rename the prepared facade to `CPreparedSerializationPlan`
+(no forwarding alias). Move historical geometry helpers to example-owned
+support. A replacement syntax probe passes; all eight obsolete calls/type
+uses and the obsolete include fail compilation with specific diagnostics.
+The library's general compatibility machinery is unchanged. Strict Clang
+selected CTest 22/22 (0.66 s), including actual ALife model qualification and
+five executable guides. Fresh installed GCC 14.2 historical projection example
+and repeated-header second TU pass after correcting a probe-only use of
+`__has_include`. All 65 historical fixture checksums unchanged; tooling unit
+checks 27/27 pass. See the [pre-alpha migration note](pre-alpha-migration.md),
+[review findings](development/documentation-review.md#december-11-pass-pre-alpha-source-and-format-boundaries)
+and [next interface worklist](development/interface-next.md). No full external
+CI, full ALife simulation, separate consumer, SDK, sanitizer or pinned
+formatter/Doxygen qualification. Feature work remains paused.
+
 ## Reflected serialization interface review (2026-12-11)
 
 Starting from `fb595af6`, reorganized the reflected layout declaration and

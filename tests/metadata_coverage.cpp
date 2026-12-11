@@ -1,5 +1,5 @@
 #include <lo6rs/color.hpp>
-#include <lo6rs/legacy_geometry.hpp>
+#include <lo6rs_example/legacy_geometry.hpp>
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 
@@ -99,7 +99,7 @@ int main() {
             }
             check_label(color);
             // Explicit ordinary reflection, not fallback, preserves the extra information.
-            registry.registerClassMode(mode, CColor::staticClassInfo());
+            registry.registerOrdinaryClassMode(mode, CColor::staticClassInfo());
             check(registry.select(color, mode)->metadataCoverage().m_dynamicProperties ==
                   DynamicPropertyCoverage::TAGGED_VOCABULARY);
             const auto full = color.serialize(mode, registry);
@@ -132,7 +132,7 @@ int main() {
         auto byte =
             record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
         bgra.value("m_b", byte).value("m_g", byte).value("m_r", byte).value("m_a", byte);
-        registry.registerClassMode(Mode::WIRE, bgra);
+        registry.registerClassLayout(Mode::WIRE, bgra);
         rejects([&] { (void)color.serialize(Mode::WIRE, registry); });
         const auto child_ptr = registry.selectInlineLayout(CColor{}, Mode::WIRE);
         CReflectedRecordLayout layout(CPalette::staticClassInfo());

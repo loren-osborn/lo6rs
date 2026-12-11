@@ -198,8 +198,9 @@ A native property may retain its canonical semantic CType while exposing an
 explicit same-storage editor and rich-script value representation, for
 example the indexed components of a reflected point:
 
-The historical indexed view used below is declared in
-`<lo6rs/legacy_geometry.hpp>`.
+This fragment uses the ALife example-owned historical indexed view in
+[`examples/support/lo6rs_example/legacy_geometry.hpp`](../examples/support/lo6rs_example/legacy_geometry.hpp).
+The reusable interaction-binding API does not require that helper.
 
 ```cpp
 LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());

@@ -63,6 +63,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | Document | Authority and purpose |
 |---|---|
 | [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
+| [Pre-alpha evolution policy](development/pre-alpha-policy.md) and [migration note](pre-alpha-migration.md) | Source changes, qualification of historical formats, and current mechanical replacements |
 | [Documentation and comprehensibility review](development/documentation-review.md) | Active feature-development pause; review criteria and initial findings |
 | [Current continuation handoff](development/continuation-handoff.md) | Historical checkpoint context; follow the active review and continuation prompt for the next task |
 | [Serialization design (2026-12-07)](serialization-design-2026-12-07.md) | Encoding, framing, reader knowledge, schemas, negotiated Wire and replay; agreed direction, not current implementation |

@@ -1,5 +1,5 @@
 #include <lo6rs/color.hpp>
-#include <lo6rs/legacy_geometry.hpp>
+#include <lo6rs_example/legacy_geometry.hpp>
 #include <lo6rs/point.hpp>
 #include <lo6rs/reflected_geometry.hpp>
 #include <lo6rs/lo6rs.hpp>
@@ -142,7 +142,7 @@ static void reflected_color() {
     auto byte =
         record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::LITTLE_ENDIAN_ORDER));
     bgra.value("m_b", byte).value("m_g", byte).value("m_r", byte).value("m_a", byte);
-    registry.registerClassMode(BGRA, bgra);
+    registry.registerClassLayout(BGRA, bgra);
     const std::string alternate("\x03\x02\x01\x04", 4);
     LO6RS_TEST_CHECK(color.serialize(BGRA, registry) == alternate);
     CColor decoded;
@@ -158,7 +158,7 @@ static void reflected_color() {
     std::istringstream nested(alternate);
     parent.readObject(nested, alternate.size(), recovered);
     LO6RS_TEST_CHECK(recovered.m_color == color);
-    registry.registerClassMode(Mode::WIRE, bgra);
+    registry.registerClassLayout(Mode::WIRE, bgra);
     LO6RS_TEST_CHECK(color.serialize(Mode::WIRE, registry) == alternate);
     LO6RS_TEST_CHECK(color.serialize(Mode::WIRE) == defaults.back().second);
     registry.removeClassMode(Mode::WIRE, cls);
@@ -235,7 +235,7 @@ static void reflected_point() {
     auto coordinate =
         record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     swapped.value("m_y", coordinate).value("m_x", coordinate);
-    registry.registerClassMode(Mode::WIRE, swapped);
+    registry.registerClassLayout(Mode::WIRE, swapped);
     const std::string bytes("\x00\x04\xff\xfd", 4);
     LO6RS_TEST_CHECK(point.serialize(Mode::WIRE, registry) == bytes);
     Point restored;
@@ -259,7 +259,7 @@ static void reflected_point() {
     LO6RS_TEST_THROWS(restored.deserialize(compact, bytes.size(), Mode::WIRE, registry));
     LO6RS_TEST_CHECK(compact.tellg() == 0);
     registry.removeClassMode(Mode::WIRE, cls);
-    registry.registerClassMode(Mode::WIRE, cls);
+    registry.registerOrdinaryClassMode(Mode::WIRE, cls);
     const auto full = restored.serialize(Mode::WIRE, registry);
     Point decorated;
     std::istringstream full_in(full);
@@ -308,7 +308,7 @@ static void reflected_point_pairs() {
     CReflectedRecordLayout swapped(Point::staticClassInfo());
     auto coordinate = record_integer<T>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     swapped.value("m_y", coordinate).value("m_x", coordinate);
-    registry.registerClassMode(Mode::WIRE, swapped);
+    registry.registerClassLayout(Mode::WIRE, swapped);
     const std::string alternate("\x02\x00\x04\xff\xfd\xff\xfe\x00\x01", 9);
     LO6RS_TEST_CHECK(line.serialize(Mode::WIRE, registry) == alternate);
     LO6RS_TEST_CHECK(rect.serialize(Mode::WIRE, registry) == alternate);
@@ -360,10 +360,10 @@ static void reflected_point_pairs() {
     restored.eraseDynamicProperty("Description");
     // No implicit promotion from a selected point document to an inline body.
     registry.removeClassMode(Mode::WIRE, Point::staticClassInfo());
-    registry.registerClassMode(Mode::WIRE, Point::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, Point::staticClassInfo());
     LO6RS_TEST_THROWS(line.serialize(Mode::WIRE, registry));
     // Explicit full reflection for the enclosing line can retain the child's metadata.
-    registry.registerClassMode(Mode::WIRE, CLine<T>::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, CLine<T>::staticClassInfo());
     const auto full = restored.serialize(Mode::WIRE, registry);
     CLine<T> decorated;
     std::istringstream full_in(full);

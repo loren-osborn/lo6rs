@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void rejection_cases() {
-    const auto& f = format<MergeText>();
+    const auto& f = format<CText>();
     auto preserve = preserve_classes();
     auto missing = missing_document();
     const auto& custom = format<CCustomTreeBody>();

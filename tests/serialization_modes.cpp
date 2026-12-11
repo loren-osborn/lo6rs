@@ -61,7 +61,7 @@ static void registration() {
     LO6RS_TEST_CHECK(registry.lookup(SAVE_GAME) != old_ptr);
     LO6RS_TEST_CHECK(
         old_ptr->encodeObject(object) ==
-        CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(object));
+        CPreparedSerializationPlan(CDocumentConfiguration::packed()).encodeObject(object));
     CSerializationRegistry independent;
     LO6RS_TEST_THROWS(independent.lookup(SAVE_GAME));
     registry.replaceMode(DefaultSerializationTypes::TEXT, CDocumentConfiguration::wire());

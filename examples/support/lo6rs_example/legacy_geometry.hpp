@@ -1,5 +1,5 @@
 /** @file
- * @brief Explicit historical field projections and indexed geometry adapters.
+ * @brief Example-owned historical field projections and indexed geometry adapters.
  */
 #pragma once
 #include <lo6rs/color.hpp>

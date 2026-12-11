@@ -27,6 +27,8 @@ The objective remains an independent, list-oriented C++ reflection, serializatio
 
 **API readability (owner preference, 2026-11-28):** Prefer descriptive, domain-specific scoped enumerations to generic Boolean arguments wherever they express an operation or policy equally well and make call sites clearer. Do not mechanically replace genuine Boolean values or break established APIs without reason. The generated-method X-macro policy (§9) uses `RuntimeOverride` accordingly.
 
+**Later owner policy (December 11):** [pre-alpha API and format evolution](development/pre-alpha-policy.md) supersedes earlier blanket compatibility language; retain all substantive requirements.
+
 ## 1. List taxonomy and ownership
 
 | Kind | Membership and iteration | Identity | Ownership / storage |
@@ -145,7 +147,7 @@ For graph objects, sequential and address32 tokens remain useful default mechani
 - **Unknown data:** new Text must support class/property discovery, full nested opaque spans, typed references, class-wide parent narrowing and population-based inference/promotion for trees and graphs where applicable. Retain untouched bytes and required identity context; preserve strict rejection and trusted on-demand class loading. Reuse the existing logical discovery/construction/rollback mechanisms, not a Text-specific object engine. Format customization remains an independent requirement.
 - **Intentional format revision and migration:** supersede the current experimental Text grammar and named-enum encoding behavior; no blanket obligation to retain the old defaults, automatic format detection or old-format writing. Keep a small representative legacy ALife level and save in an isolated migration test fixture set, with explicit legacy codec/profile/schema mapping and verified conversion. All normal ALife sample levels and saves must be regenerated/migrated to the new representation, including genuine terrain subclasses instead of `TerrainSpec`/`Kind`/`CParameter`. Maintain semantic replay, retention, ownership, editing and recovery tests; replace obsolete golden bytes only as part of the documented revision. Legacy schema interpretation is an explicit consumer migration, not application-owned ordinary serialization. No consumer-specific assumptions or JS dependency are introduced.
 
-The [migration and TDD plan](text-format-revision.md) gives illustrative syntax, merge limitations, staged acceptance tests and open implementation choices. Its examples are not a frozen grammar. The revised grammar is now the normal `CText` tag; `MergeText` is a source alias. `CLegacyText` is the explicitly configured counted migration codec. Full migration regression qualification remains outstanding. The normative requirements above remain in force.
+The [migration and TDD plan](text-format-revision.md) gives illustrative syntax, merge limitations, staged acceptance tests and open implementation choices. Its examples are not a frozen grammar. The revised grammar is now the normal `CText` tag; the former `MergeText` source alias is removed. `CLegacyText` is the explicitly configured counted migration codec. Full migration regression qualification remains outstanding. The normative requirements above remain in force.
 
 ### Format-dependent unknown-data capabilities
 

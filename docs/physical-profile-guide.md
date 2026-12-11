@@ -15,7 +15,7 @@ member binding.
 
 | Need | Use |
 |---|---|
-| Select a standard profile or supply C++ component instances | `CDocumentConfiguration`, then `CCompiledDocumentFormat` |
+| Select a standard profile or supply C++ component instances | `CDocumentConfiguration`, then `CPreparedSerializationPlan` |
 | Save a selection of existing named components | `CPhysicalProfile`, then `CPhysicalComponentRegistry::compile` |
 | Save typed component parameters as well as their bindings | `CParameterizedPhysicalProfile`, then `CPhysicalComponentRegistry::compile` |
 | Dispatch application requests through a virtual object policy | `CSerializationRegistry` and [named modes](named-serialization.md) |

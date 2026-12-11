@@ -2,6 +2,8 @@
 
 This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.
 
+The [owner's pre-alpha API and historical-format policy](development/pre-alpha-policy.md) supersedes earlier blanket source/format compatibility language. Current defaults are provisional; external format definitions are application-owned.
+
 The [shared C++ naming conventions](development/naming-conventions.md) record the source/API refactor and qualification boundary. The serialized data and scripting contracts are unchanged. Complete external CI, pinned formatting and reference generation separately from invocation development.
 
 **Current checkpoint (December 10):** start with the [unified project goals and
@@ -16,7 +18,9 @@ last feature increment before the owner-requested
 The [advanced programming review](development/documentation-review.md#december-11-pass-advanced-programming-workflows)
 is complete for this increment. The [interface-layer refactor](development/documentation-review.md#december-11-pass-interface-comprehensibility)
 clarifies reflected-layout construction and class policy; continue the wider
-source/API reference comprehensibility review.
+source/API reference comprehensibility review. The [pre-alpha cleanup and
+next interface worklist](development/interface-next.md) remove obsolete source
+spellings and keep historical qualification outside core wherever practical.
 Pause further feature development until the owner resumes it; retain all
 requirements, priorities and release gates below.
 
@@ -364,7 +368,7 @@ through explicitly selected historical field profiles without using the old
 point/color bridge as their native CType. The separate structural-body tests
 use generic record layouts with property-local bounds. Dynamic and retained
 child metadata cannot silently disappear on legacy write/replacement. Keep
-native descriptors for compatibility. ALife polygon storage migration and
+useful native descriptors for lightweight storage and qualification. ALife polygon storage migration and
 explicit historical profiles use 36 additional frozen complete-document
 fixtures. Executable-local native property constraints now validate ALife
 coordinate bounds independently of legacy metadata/physical layout checks;
@@ -374,11 +378,11 @@ historical default schema, indexed editing and rich-script arrays. Borrowed
 embedded children reached through constrained properties are read-only in the
 editor; checked parent edits retain validation. The legacy adapters remain
 until their replacements are qualified, and still reject unsupported metadata.
-The transitional point/color factories now live only in the explicitly
-included legacy geometry header alongside the polygon view and historical
-projections.
-Keep the actual compatibility codecs until all consumer byte and presentation
-contracts have qualified replacements.
+The transitional point/color factories, polygon view and historical projections
+now live outside the installed public headers, in the example-owned geometry
+helper. ALife and independent fixtures use them to qualify the reusable field
+and interaction contracts. Keep only meaningful historical qualification; no
+permanent obsolete format API or default codec is implied.
 The historical field adapter is not automatic nested class dispatch; no claim of
 arbitrary historical asset formats or completed bridge retirement.
 

@@ -1,12 +1,11 @@
 # Reading legacy geometry into reflected objects
 
-The compatibility-only point, color and polygon descriptor factories are
-provided by the explicit `<lo6rs/legacy_geometry.hpp>` header. Canonical
-`color.hpp`, `point.hpp`, `polygon.hpp` and the core convenience include no
-longer expose those transitional factories. Existing default physical and
-interaction bindings still use these adapters where their historical bytes
-or indexed presentation are part of an application contract. They are not
-required for new ordinary reflected geometry properties.
+The historical point, color and polygon adapters are **example-owned** in
+[`examples/support/lo6rs_example/legacy_geometry.hpp`](../examples/support/lo6rs_example/legacy_geometry.hpp),
+not installed LO6RS APIs. ALife and the qualification tests use them to exercise
+independent field representations and indexed interaction views. These
+unreleased representations are useful tests, not permanent native format
+commitments. New reflected properties do not require the adapters.
 
 The modern `CColor`, `CPoint<T>`, `CLine<T>`, `CRectangle<T>` and `CPolygon<T>`
 are ordinary reflected objects. A historical property can still be an array,
@@ -16,9 +15,9 @@ semantic definition with the old storage shape.
 
 ## Complete documents: an explicit compatibility profile
 
-Include `<lo6rs/legacy_geometry.hpp>`. `legacy_geometry_field()` produces a
-`CSerializedField` adapter for a registered native member. Supply its original
-CType, including its scalar bounds, defaults and collection element types.
+Use the public `CSerializedField::adapt()` to define an application-owned
+projection for a registered native member. Supply the historical CType,
+including its scalar bounds, defaults and collection element types.
 The ordinary compatibility-profile engine supplies the field order, names,
 physical format, schema description, dictionaries and transaction. No new
 geometry-specific parser or permanent descriptor for the modern class is
@@ -28,7 +27,7 @@ appropriate ordinary collection descriptor).
 <!-- lo6rs-example: legacy_geometry_profile -->
 
 ```cpp
-#include <lo6rs/legacy_geometry.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <cassert>
 #include <sstream>
 
@@ -44,15 +43,27 @@ struct CWaypoint : CObject {
 LO6RS_BEGIN_CLASS(CWaypoint, "Waypoint")
 LO6RS_PROPERTY(m_point, "Point", object_type<CPoint<std::int32_t>>());
 LO6RS_PROFILE("legacy", "Legacy point", {
-    legacy_geometry_field("Point", &CWaypoint::m_point,
-                          point_type(integer_type<std::int32_t>(-10, 10)))});
+    (CSerializedField::adapt<CWaypoint, CPoint2<std::int32_t>>(
+        "Point", point_type(integer_type<std::int32_t>(-10, 10)),
+        [](const CWaypoint& owner) {
+            CObjectMetadataCoverage::fixedFields().requireSupported(owner.m_point);
+            if (owner.m_point.definitionObject() || owner.m_point.classInfo().inspectionOnly())
+                throw CError("inspection-only point");
+            return CPoint2<std::int32_t>{owner.m_point.m_x, owner.m_point.m_y};
+        },
+        [](CWaypoint& owner, CPoint2<std::int32_t> value) {
+            CObjectMetadataCoverage::fixedFields().requireSupported(owner.m_point);
+            if (owner.m_point.definitionObject() || owner.m_point.classInfo().inspectionOnly())
+                throw CError("inspection-only point");
+            owner.m_point = CPoint<std::int32_t>{value.m_x, value.m_y};
+        }))});
 LO6RS_END_CLASS()
 
 int main() {
     CWaypoint waypoint;
     CContext historical;
     historical.select(CWaypoint::staticClassInfo(), "legacy");
-    CCompiledDocumentFormat plan(CDocumentConfiguration::text());
+    CPreparedSerializationPlan plan(CDocumentConfiguration::text());
     const std::string bytes = "{\n    \"Point\" = [\n        -3;\n        4;\n    ];\n}";
     std::istringstream in(bytes);
     plan.readObject(in, bytes.size(), waypoint, historical);
@@ -70,7 +81,8 @@ int main() {
 }
 ```
 
-The adapter supports exact coordinate types and native/modern pairs:
+The example-owned helper `legacy_geometry_field()` generalizes this projection
+to exact coordinate types and native/modern pairs:
 `CPoint2<T>`/`CPoint<T>`, `CLine2<T>`/`CLine<T>`, `CRect<T>`/`CRectangle<T>`,
 `CRgba8`/`CColor`, and `std::vector<CPoint2<T>, A>`/`CPolygon<T>`. Optional
 and vector wrappers compose the conversions recursively. Old array and

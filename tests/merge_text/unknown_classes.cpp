@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void unknown_classes() {
-    const auto& f = format<MergeText>();
+    const auto& f = format<CText>();
     auto wrong = EXPECTED;
     wrong.replace(wrong.find("\"Leaf\""), 6, "\"Root\"");
     LO6RS_TEST_THROWS(read(wrong));
@@ -54,7 +54,7 @@ void unknown_classes() {
 }
 
 void narrowing() {
-    const auto& f = format<MergeText>();
+    const auto& f = format<CText>();
     auto preserve = preserve_classes();
     const auto missing = missing_document();
     const auto forest = UNKNOWN_ROOT + missing;

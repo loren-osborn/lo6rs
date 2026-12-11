@@ -940,7 +940,7 @@ sets the subsequent coverage and clarity milestones.
 
 ### Implemented named-mode contract
 
-`CCompiledDocumentFormat::DefaultSerializationTypes` reserves numeric IDs
+`CPreparedSerializationPlan::DefaultSerializationTypes` reserves numeric IDs
 0–2, with a namespace alias. `CSerializationRegistry` starts with the existing
 compiled defaults; applications own independent registries and may explicitly
 replace a mapping. Lookup returns a shared immutable prepared plan snapshot.

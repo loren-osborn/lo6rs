@@ -516,7 +516,7 @@ public:
     }
     /// Resolve the declaration, then reuse the existing executable compiler.
     /// No mutable registry state is retained by the returned format.
-    CCompiledDocumentFormat compile(const CPhysicalProfile& profile,
+    CPreparedSerializationPlan compile(const CPhysicalProfile& profile,
                                     const CContext& limits = {}) const {
         checkRecord(profile);
         if (profile.m_version != 1)
@@ -571,14 +571,14 @@ public:
             else
                 bindStream(std::get<CStreamConfiguration>(config.m_profile), binding);
         }
-        return CCompiledDocumentFormat(std::move(config));
+        return CPreparedSerializationPlan(std::move(config));
     }
     /** Prepare a profile with local parameterized components. Preparation uses
      * a private registry copy; neither success nor failure changes the host
      * registry or any previously prepared plan. Only explicitly supported
      * definition classes may construct executable components.
      */
-    CCompiledDocumentFormat compile(const CParameterizedPhysicalProfile& declaration,
+    CPreparedSerializationPlan compile(const CParameterizedPhysicalProfile& declaration,
                                     const CContext& limits = {}) const {
         checkRecord(declaration);
         if (declaration.m_version != 1)

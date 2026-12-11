@@ -46,7 +46,7 @@ struct CDispatchGrandchild : CDispatchChild {
         if (mode == DefaultSerializationTypes::TEXT)
             return plan_ptr;
         if (mode == ASSET)
-            return std::make_shared<const CCompiledDocumentFormat>(
+            return std::make_shared<const CPreparedSerializationPlan>(
                 CDocumentConfiguration::packed());
         return CDispatchChild::selectSerialization(mode, registry, std::move(plan_ptr));
     }
@@ -109,7 +109,7 @@ static void dispatch() {
                      default_stream_text().encodeObject(grandchild));
     LO6RS_TEST_CHECK(
         grandchild.serialize(ASSET, registry) ==
-        CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(grandchild));
+        CPreparedSerializationPlan(CDocumentConfiguration::packed()).encodeObject(grandchild));
     roundtrip(grandchild, grandchild_target, ASSET, registry);
     CSerializationRegistry missing;
     missing.registerMode(ASSET, CDocumentConfiguration::text());
@@ -163,8 +163,8 @@ static void applicationOverrides() {
     CDispatchChild child;
     CDispatchGrandchild grandchild;
     LO6RS_TEST_CHECK(!registry.lookupClassOverride(mode, cls));
-    rejects([&] { registry.registerClassMode(999u, cls, CDocumentConfiguration::wire()); });
-    registry.registerClassMode(mode, cls, CDocumentConfiguration::wire());
+    rejects([&] { registry.registerClassDocument(999u, cls, CDocumentConfiguration::wire()); });
+    registry.registerClassDocument(mode, cls, CDocumentConfiguration::wire());
     auto snapshot_ptr = registry.lookupClassOverride(mode, cls);
     LO6RS_TEST_CHECK(snapshot_ptr && registry.select(source, mode) == snapshot_ptr);
     LO6RS_TEST_CHECK(source.serialize(mode, registry) ==
@@ -173,21 +173,21 @@ static void applicationOverrides() {
     rejects([&] { (void)source.serialize(mode, independent); });
     rejects([&] { (void)child.serialize(mode, registry); });
     LO6RS_TEST_CHECK(registry.select(grandchild, mode) == registry.lookup(mode));
-    rejects([&] { registry.registerClassMode(mode, cls, CDocumentConfiguration::text()); });
+    rejects([&] { registry.registerClassDocument(mode, cls, CDocumentConfiguration::text()); });
     rejects([&] {
-        registry.replaceClassMode(mode, child.classInfo(), CDocumentConfiguration::text());
+        registry.replaceClassDocument(mode, child.classInfo(), CDocumentConfiguration::text());
     });
     auto invalid = CStreamConfiguration::native(StreamGrammar::WIRE);
     invalid.m_grammar = static_cast<StreamGrammar>(99);
-    rejects([&] { registry.replaceClassMode(mode, cls, CDocumentConfiguration{invalid}); });
+    rejects([&] { registry.replaceClassDocument(mode, cls, CDocumentConfiguration{invalid}); });
     LO6RS_TEST_CHECK(registry.lookupClassOverride(mode, cls) == snapshot_ptr);
-    registry.replaceClassMode(mode, cls, CDocumentConfiguration::text());
+    registry.replaceClassDocument(mode, cls, CDocumentConfiguration::text());
     LO6RS_TEST_CHECK(source.serialize(mode, registry) ==
                      default_stream_text().encodeObject(source));
     LO6RS_TEST_CHECK(snapshot_ptr->encodeObject(source) ==
                      default_stream_wire().encodeObject(source));
     registry.removeClassMode(mode, cls);
-    registry.registerClassMode(mode, cls);
+    registry.registerOrdinaryClassMode(mode, cls);
     const auto ordinary_ptr = registry.lookup(mode);
     registry.replaceMode(mode, CDocumentConfiguration::packed());
     LO6RS_TEST_CHECK(registry.select(source, mode) == ordinary_ptr);
@@ -195,7 +195,7 @@ static void applicationOverrides() {
     rejects([&] { registry.removeClassMode(mode, cls); });
     rejects([&] { (void)source.serialize(mode, registry); });
     CClassInfo unpublished({"UnpublishedOverride", "Unpublished Override"}, &cls);
-    rejects([&] { registry.registerClassMode(mode, unpublished); });
+    rejects([&] { registry.registerOrdinaryClassMode(mode, unpublished); });
 }
 static void contextualOverrides() {
     CSerializationRegistry registry;
@@ -213,7 +213,7 @@ static void contextualOverrides() {
     const auto& first = make_class(*first_ptr);
     const auto& second = make_class(*second_ptr);
     std::weak_ptr<const CClassInfo> owner_ptr = first.contextOwner();
-    registry.registerClassMode(mode, first, CDocumentConfiguration::packed());
+    registry.registerClassDocument(mode, first, CDocumentConfiguration::packed());
     LO6RS_TEST_CHECK(registry.lookupClassOverride(mode, first));
     LO6RS_TEST_CHECK(!registry.lookupClassOverride(mode, second));
     auto source_ptr = first.create();

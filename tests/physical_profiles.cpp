@@ -58,12 +58,12 @@ LO6RS_PROPERTY_NAMED(m_integer, "integer", "Integer", integer_type<int>());
 LO6RS_PROPERTY_NAMED(m_pNext, "next", "Next", object_pointer_type<CBooleanProfileFixture>());
 LO6RS_END_CLASS()
 
-std::string graph_bytes(const CCompiledDocumentFormat& format, const CObject& root) {
+std::string graph_bytes(const CPreparedSerializationPlan& format, const CObject& root) {
     std::ostringstream out;
     format.writeGraph(out, root);
     return out.str();
 }
-void check_graph(const CCompiledDocumentFormat& format, const std::string& bytes) {
+void check_graph(const CPreparedSerializationPlan& format, const std::string& bytes) {
     std::istringstream input(bytes);
     auto graph = format.readGraphStrict(input);
     const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
@@ -129,7 +129,7 @@ void reflected_digest_profiles() {
     direct.m_revision = 2;
     direct.m_pClassDictionaryDigest = crc32_digest();
     direct.m_pClassDescriptionDigest = crc32_digest();
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "reflected digest policy differs");
     check_graph(prepared, bytes);
     for (const auto* bootstrap_ptr :
@@ -151,7 +151,7 @@ void reflected_digest_profiles() {
     expected.m_sections = {BinarySection::CLASSES, BinarySection::OBJECTS};
     expected.m_pClassDescriptionDigest = crc32_digest();
     const auto external_bytes = graph_bytes(external, a);
-    check(external_bytes == graph_bytes(CCompiledDocumentFormat({expected}), a),
+    check(external_bytes == graph_bytes(CPreparedSerializationPlan({expected}), a),
           "external reflected policy differs");
     check_graph(external, external_bytes);
     const auto analysis = external.readerKnowledge()->analyze({});
@@ -203,7 +203,7 @@ void defaults() {
         profile.m_base = base;
         const auto compiled = registry.compile(profile);
         const auto bytes = graph_bytes(compiled, root);
-        check(bytes == graph_bytes(CCompiledDocumentFormat(configuration), root),
+        check(bytes == graph_bytes(CPreparedSerializationPlan(configuration), root),
               "default profile changed bytes");
         check_graph(compiled, bytes);
     }
@@ -216,7 +216,7 @@ void reflected_self_describing_binary() {
     root.m_pNext = &other;
     other.m_pNext = &root;
     const auto expected =
-        graph_bytes(CCompiledDocumentFormat(CDocumentConfiguration::selfDescribingBinary()), root);
+        graph_bytes(CPreparedSerializationPlan(CDocumentConfiguration::selfDescribingBinary()), root);
     const auto prepared = registry.compile(profile);
     check(graph_bytes(prepared, root) == expected, "self-describing Binary base mismatch");
     check_graph(prepared, expected);
@@ -270,7 +270,7 @@ void transport() {
     expected.m_pFieldComponent = length_framed_field(varuint_index());
     expected.m_pCollectionComponent = marked_collection('B', 'I', 'E');
     expected.m_sectionOrder = {"objects", "classes", "strings"};
-    check(bytes == graph_bytes(CCompiledDocumentFormat({expected}), root),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({expected}), root),
           "declarative/direct mismatch");
     for (const auto* transport_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
@@ -423,10 +423,10 @@ void boolean_profiles() {
     direct.m_values.m_pBooleans = integer_boolean(zigzag_integer(), 1, 7, 9);
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, root);
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), root) &&
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), root) &&
               bytes != graph_bytes(default_stream_wire(), root),
           "Boolean binding not applied");
-    auto verify = [&](const CCompiledDocumentFormat& plan, const std::string& data) {
+    auto verify = [&](const CPreparedSerializationPlan& plan, const std::string& data) {
         std::istringstream input(data);
         auto graph = plan.readGraphStrict(input);
         const auto& result = dynamic_cast<const CBooleanProfileFixture&>(graph.root());
@@ -485,10 +485,10 @@ void floating_profiles() {
     declaration.m_definitions = {integer_ptr};
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, root);
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), root) &&
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), root) &&
               bytes != graph_bytes(default_stream_wire(), root),
           "floating binding not applied");
-    auto verify = [&](const CCompiledDocumentFormat& plan, const std::string& data) {
+    auto verify = [&](const CPreparedSerializationPlan& plan, const std::string& data) {
         std::istringstream input(data);
         auto graph = plan.readGraphStrict(input);
         const auto& result = dynamic_cast<const CFloatingProfileFixture&>(graph.root());
@@ -556,9 +556,9 @@ void base64_profiles() {
     auto direct = CBinaryConfiguration::packed();
     direct.m_pFieldComponent = base64_field(quoted_field());
     const auto packed_bytes = graph_bytes(compiled, a);
-    check(packed_bytes != graph_bytes(CCompiledDocumentFormat(CDocumentConfiguration::packed()), a),
+    check(packed_bytes != graph_bytes(CPreparedSerializationPlan(CDocumentConfiguration::packed()), a),
           "Base64 field binding was ignored");
-    check(packed_bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(packed_bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "Base64 field declaration differs from direct composition");
     check_graph(compiled, packed_bytes);
     // A complete independently configured dictionary Binary document is an
@@ -610,7 +610,7 @@ void parameterized_profiles() {
     direct.m_values.m_pIntegers = fixed_width_integer(3, StreamByteOrder::BIG_ENDIAN_ORDER);
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, a);
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "parameterized encoding differs from direct configuration");
     check_graph(prepared, bytes);
     for (const auto* bootstrap_ptr :
@@ -625,7 +625,7 @@ void parameterized_profiles() {
     integer_ptr->m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER;
     direct.m_values.m_pIntegers = fixed_width_integer(3, StreamByteOrder::LITTLE_ENDIAN_ORDER);
     check(graph_bytes(registry.compile(declaration), a) ==
-              graph_bytes(CCompiledDocumentFormat({direct}), a),
+              graph_bytes(CPreparedSerializationPlan({direct}), a),
           "editing parameters did not change the new plan");
     check(graph_bytes(prepared, a) == bytes, "editing declaration mutated active plan");
     rejects([&] { registry.compile(declaration.m_profile); });
@@ -732,7 +732,7 @@ void recursive_profiles() {
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, a);
     check(calls == 1, "definition was not constructed exactly once");
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "recursive profile differs from direct composition");
     check_graph(prepared, bytes);
     std::reverse(declaration.m_definitions.begin(), declaration.m_definitions.end());
@@ -825,7 +825,7 @@ void reflected_string_profiles() {
         network_index32(), base64_field(delimited_field({'"', '"', ',', {{'A', 'a'}}}))));
     const auto prepared = registry.compile(declaration);
     const auto escaped_bytes = graph_bytes(prepared, a);
-    check(escaped_bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(escaped_bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "reflected length string differs from direct composition");
     check(escaped_bytes.find("\",a,a,a,aBQ==\"Hello") != std::string::npos,
           "custom reflected escape mapping not applied");
@@ -934,9 +934,9 @@ void reflected_unicode_and_framing_profiles() {
                               StreamCharacterLengthUnit::CODE_UNITS));
     const auto prepared = registry.compile(declaration);
     const auto bytes = graph_bytes(prepared, a);
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "reflected Unicode profile differs from direct composition");
-    auto verify = [&](const CCompiledDocumentFormat& format, const std::string& encoded) {
+    auto verify = [&](const CPreparedSerializationPlan& format, const std::string& encoded) {
         std::istringstream in(encoded);
         auto graph = format.readGraphStrict(in);
         const auto& root = dynamic_cast<const CPhysicalFixture&>(graph.root());
@@ -997,7 +997,7 @@ void reflected_unicode_and_framing_profiles() {
     text_direct.m_values.bindString(StreamStringRole::VALUE,
                                     framed_string(base64_field(indented_field("\t "))));
     const auto text_bytes = graph_bytes(text, a);
-    check(text_bytes == graph_bytes(CCompiledDocumentFormat({text_direct}), a),
+    check(text_bytes == graph_bytes(CPreparedSerializationPlan({text_direct}), a),
           "reflected framed Text differs from direct composition");
     verify(text, text_bytes);
     string_ptr->m_frame = indent_ptr->m_id;
@@ -1039,7 +1039,7 @@ void reflected_collection_profiles() {
     direct.m_pCountComponent = direct.m_pIndexComponent;
     direct.m_pFieldComponent = length_framed_field(direct.m_pIndexComponent);
     direct.m_pCollectionComponent = counted_collection(direct.m_pIndexComponent);
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "reflected structural components differ from direct configuration");
     check_graph(prepared, bytes);
     for (const auto* bootstrap_ptr :
@@ -1091,7 +1091,7 @@ void reflected_dictionary_encodings() {
     direct.m_revision = 2;
     direct.m_pStringEntryComponent = framed_string(base64_field(quoted_field()));
     direct.m_pStringCountComponent = decimal_index();
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "reflected dictionary encoding differs from direct configuration");
     check_graph(prepared, bytes);
     for (const auto* bootstrap_ptr :
@@ -1133,7 +1133,7 @@ void reflected_class_dictionary_encoding() {
     direct.m_pClassStringComponent = quoted_string();
     direct.m_pClassIndexComponent = decimal_index();
     direct.m_pClassDictionaryDigest = crc32_digest();
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "reflected independent class encoding differs");
     check_graph(prepared, bytes);
     for (const auto* bootstrap_ptr :
@@ -1196,7 +1196,7 @@ void reflected_external_dictionaries() {
     direct.m_externalClasses = [classes](const CContext&) { return std::optional{classes}; };
     direct.m_pStringDictionaryDigest = crc32_digest();
     direct.m_pClassDictionaryDigest = crc32_digest();
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct}), a), "provider binding differs");
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a), "provider binding differs");
     for (const auto* bootstrap_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
@@ -1263,7 +1263,7 @@ void reflected_indexed_resource_section() {
     direct.m_revision = 4;
     direct.m_extraSections = {indexed_resource_mapping_section(
         "textures.mapping", "textures", crc32_digest(), [&](const CContext&) { return mapping; })};
-    check(graph_bytes(CCompiledDocumentFormat({direct}), a) == bytes, "resource section differs");
+    check(graph_bytes(CPreparedSerializationPlan({direct}), a) == bytes, "resource section differs");
     for (const auto* bootstrap_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
@@ -1353,7 +1353,7 @@ void reflected_structural_policies() {
     direct_text.m_textSyntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "\t"};
     const auto text = registry.compile(declaration);
     const auto text_bytes = graph_bytes(text, a);
-    check(text_bytes == graph_bytes(CCompiledDocumentFormat({direct_text}), a),
+    check(text_bytes == graph_bytes(CPreparedSerializationPlan({direct_text}), a),
           "reflected Text syntax differs from direct configuration");
     check_graph(text, text_bytes);
     syntax_ptr->m_indentation = "x";
@@ -1401,7 +1401,7 @@ void reflected_structural_policies() {
     direct_binary.m_valueComponents = values;
     const auto binary = registry.compile(declaration);
     const auto bytes = graph_bytes(binary, a);
-    check(bytes == graph_bytes(CCompiledDocumentFormat({direct_binary}), a),
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct_binary}), a),
           "reflected Binary layout differs from direct configuration");
     check_graph(binary, bytes);
     std::reverse(declaration.m_profile.m_bindings.begin(), declaration.m_profile.m_bindings.end());

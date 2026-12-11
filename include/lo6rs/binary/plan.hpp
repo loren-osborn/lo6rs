@@ -243,9 +243,9 @@ inline void validate(const CBinaryConfiguration& f) {
         f.m_evolution != BinarySchemaEvolution::EXACT)
         throw CError("external schema requires exact positional layout");
     for (auto mode :
-         {f.m_strings, f.representation(BinaryStringRole::CLASS_NAME),
-          f.representation(BinaryStringRole::SCHEMA), f.representation(BinaryStringRole::ENUM_NAME),
-          f.representation(BinaryStringRole::RESOURCE_NAME)}) {
+         {f.m_strings, f.representation(StreamStringRole::CLASS_NAME),
+          f.representation(StreamStringRole::SCHEMA), f.representation(StreamStringRole::ENUM_NAME),
+          f.representation(StreamStringRole::RESOURCE_NAME)}) {
         switch (mode) {
         case StringRepresentation::LENGTH32:
         case StringRepresentation::LENGTH_VARUINT:

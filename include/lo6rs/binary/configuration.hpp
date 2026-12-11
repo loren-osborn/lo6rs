@@ -79,15 +79,15 @@ struct CBinaryConfiguration {
     // Empty: legacy section order followed by additional registered sections.
     // Otherwise exactly one occurrence of every enabled section name.
     memory::Vector<std::string> m_sectionOrder;
-    StringRepresentation representation(BinaryStringRole role) const noexcept {
+    StringRepresentation representation(StreamStringRole role) const noexcept {
         switch (role) {
-        case BinaryStringRole::CLASS_NAME:
+        case StreamStringRole::CLASS_NAME:
             return m_classNames.value_or(m_strings);
-        case BinaryStringRole::SCHEMA:
+        case StreamStringRole::SCHEMA:
             return m_schemaStrings.value_or(m_strings);
-        case BinaryStringRole::ENUM_NAME:
+        case StreamStringRole::ENUM_NAME:
             return m_enumNames.value_or(m_strings);
-        case BinaryStringRole::RESOURCE_NAME:
+        case StreamStringRole::RESOURCE_NAME:
             return m_resourceNames.value_or(m_strings);
         default:
             return m_strings;

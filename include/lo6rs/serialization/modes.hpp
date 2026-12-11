@@ -6,13 +6,13 @@
 #include <map>
 
 namespace lo6rs::serialization {
-using DefaultSerializationTypes = CCompiledDocumentFormat::DefaultSerializationTypes;
+using DefaultSerializationTypes = CPreparedSerializationPlan::DefaultSerializationTypes;
 /// Registry of immutable prepared plans in one unsigned int ID space.
 /// Each instance starts with the standard modes. Configure before sharing;
 /// concurrent registry mutation requires external synchronization.
 class CSerializationRegistry {
 public:
-    using Plan = std::shared_ptr<const CCompiledDocumentFormat>;
+    using Plan = std::shared_ptr<const CPreparedSerializationPlan>;
 
 private:
     std::map<unsigned int, Plan> m_modes;
@@ -42,7 +42,7 @@ private:
         throw CError("unknown class serialization override");
     }
     static Plan prepare(CDocumentConfiguration configuration) {
-        return std::make_shared<const CCompiledDocumentFormat>(std::move(configuration));
+        return std::make_shared<const CPreparedSerializationPlan>(std::move(configuration));
     }
 
 public:
@@ -98,7 +98,7 @@ public:
         const auto& cls = layout.targetClass();
         if (lookupClassOverride(mode, cls))
             throw CError("duplicate class serialization override");
-        insertClassMode(mode, cls, std::make_shared<const CCompiledDocumentFormat>(layout));
+        insertClassMode(mode, cls, std::make_shared<const CPreparedSerializationPlan>(layout));
     }
     /// Bypass the class's virtual policy using the current ordinary mode snapshot.
     /// Subsequent replacement of the ordinary mode does not change this override.
@@ -108,7 +108,7 @@ public:
     /// Replace an existing override with a new structural snapshot.
     void replaceClassLayout(unsigned int mode, const CReflectedRecordLayout& layout) {
         auto& entry = requireClassMode(mode, layout.targetClass());
-        entry.m_pPlan = std::make_shared<const CCompiledDocumentFormat>(layout);
+        entry.m_pPlan = std::make_shared<const CPreparedSerializationPlan>(layout);
     }
     /// Replace an existing override with an independent whole-document plan.
     void replaceClassDocument(unsigned int mode, const CClassInfo& cls,
@@ -157,25 +157,6 @@ public:
     /// Opt into length-delimited selected embedded bodies in eligible Binary or
     /// byte-oriented Wire documents. Both peers need the same policy.
     CContext binaryInlineContext(unsigned int mode, const CContext& options = {}) const;
-
-    // Source-compatible spellings from the original overloaded interface.
-    void registerClassMode(unsigned int mode, const CClassInfo& cls,
-                           CDocumentConfiguration configuration) {
-        registerClassDocument(mode, cls, std::move(configuration));
-    }
-    void registerClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
-        registerClassLayout(mode, layout);
-    }
-    void registerClassMode(unsigned int mode, const CClassInfo& cls) {
-        registerOrdinaryClassMode(mode, cls);
-    }
-    void replaceClassMode(unsigned int mode, const CClassInfo& cls,
-                          CDocumentConfiguration configuration) {
-        replaceClassDocument(mode, cls, std::move(configuration));
-    }
-    void replaceClassMode(unsigned int mode, const CReflectedRecordLayout& layout) {
-        replaceClassLayout(mode, layout);
-    }
 };
 namespace detail {
 class CRegisteredTextClassBodies final : public CTextClassBodyDispatch {

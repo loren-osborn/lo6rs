@@ -455,8 +455,10 @@ canonical reflected geometry with explicit physical and interaction bindings.
 ### Independent reflected-field representation
 
 A native property may use an independent physical descriptor with exactly the
-same native storage type. For example, a reflected point can keep historical
-array bytes without presenting the array as its semantic CType:
+same native storage type. For example, ALife keeps historical array bytes without presenting the array
+as its semantic CType. The following fragment uses the
+[example-owned historical geometry helper](legacy-geometry.md), not an installed
+legacy API:
 
 ```cpp
 LO6RS_PROPERTY(m_cell, "Cell", object_type<CPoint<int>>());
@@ -584,15 +586,15 @@ int main() {
 
 Use `object_type<CPoint<T>>()` for an ordinary reflected property. For a
 previously array-shaped point property, `legacy_point_type(coordinate_type)`
-(from `<lo6rs/legacy_geometry.hpp>`)
+(in the [example-owned helper](legacy-geometry.md))
 retains the old semantic schema, coordinate constraints and physical body
 while the stored native value is now a CObject. It is a transitional binding,
 not a class override dispatch point. The fixed body rejects unrepresented
 metadata on write. The default point class itself uses the full finite
 coordinate bounds of its specialization; narrower constraints remain a
 property-specific responsibility. Existing `CPoint2<T>`, `CLine2<T>`, `CRect<T>`
-and the native polygon descriptor remain available for compatibility and
-lightweight storage. The reflected polygon uses the [unified list hierarchy](collections.md). Equality of these geometry values compares geometric coordinates,
+and the native polygon descriptor remain useful for lightweight storage
+and independent format qualification. The reflected polygon uses the [unified list hierarchy](collections.md). Equality of these geometry values compares geometric coordinates,
 not dynamic or retained metadata; serialization separately enforces its
 [metadata preservation contract](record-layouts.md#object-metadata-preservation).
 
@@ -769,10 +771,10 @@ Use `object_type<CColor>()` for ordinary reflected object properties, and
 [explicit inline selection](record-layouts.md#embed-a-reflected-class-body-inside-another-layout)
 when the enclosing layout should select the child's custom representation.
 Ordinary document traversal does not yet select custom class bodies automatically.
-For existing array-shaped color properties, `legacy_color_type()` from
-`<lo6rs/legacy_geometry.hpp>` binds the
-new native `CColor` to the previous four-component schema and codecs. It is a
-migration bridge, not a class-policy dispatch point. It rejects unsupported
+For the example's historical array-shaped color properties, `legacy_color_type()`
+in the [example-owned geometry helper](legacy-geometry.md) binds `CColor` to
+the previous four-component schema and codecs. It is a qualification adapter,
+not an installed library API or a class-policy dispatch point. It rejects unsupported
 instance metadata rather than silently losing it. The [object metadata coverage
 contract](record-layouts.md#object-metadata-preservation) is shared by the compact
 layouts and this bridge. Choosing a full reflected body is explicit, never an

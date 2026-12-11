@@ -54,7 +54,7 @@ template <class F> serialization::CSerializationRegistry::Plan color_default_pla
             .value("m_a", channel);
         if constexpr (std::same_as<F, CText>)
             layout.textDynamicExtension();
-        return memory::make_shared<const CCompiledDocumentFormat>(layout);
+        return memory::make_shared<const CPreparedSerializationPlan>(layout);
     }();
     return plan_ptr;
 }

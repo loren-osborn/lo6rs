@@ -6,7 +6,7 @@
 #include "../level.hpp"
 #include "../support.hpp"
 #include <lo6rs/serialization.hpp>
-#include <lo6rs/legacy_geometry.hpp>
+#include <lo6rs_example/legacy_geometry.hpp>
 
 using namespace lo6rs;
 

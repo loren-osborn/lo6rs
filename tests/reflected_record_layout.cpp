@@ -68,7 +68,7 @@ CSerializationRegistry::Plan
 CCoordinates::selectSerialization(unsigned int mode, const CSerializationRegistry& registry,
                                   CSerializationRegistry::Plan plan_ptr) const {
     if (mode == DefaultSerializationTypes::WIRE) {
-        static const auto custom_ptr = std::make_shared<const CCompiledDocumentFormat>(layout());
+        static const auto custom_ptr = std::make_shared<const CPreparedSerializationPlan>(layout());
         return custom_ptr;
     }
     return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
@@ -156,15 +156,30 @@ void dispatch() {
     std::istringstream input(bytes);
     target.deserialize(input, bytes.size(), mode, registry);
     check(target.m_x == -4 && target.m_y == 9);
-    registry.registerClassMode(mode, CCoordinates::staticClassInfo());
+    registry.registerOrdinaryClassMode(mode, CCoordinates::staticClassInfo());
     check(source.serialize(mode, registry) == default_stream_wire().encodeObject(source));
     registry.removeClassMode(mode, CCoordinates::staticClassInfo());
     CReflectedRecordLayout alternative(CCoordinates::staticClassInfo());
     alternative.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
-    registry.registerClassMode(mode, alternative);
+    registry.registerClassLayout(mode, alternative);
     check(source.serialize(mode, registry) == std::string("\xff\xfc\x00\x09", 4));
     check(plan_ptr->encodeObject(source) == bytes);
 }
+// Removed overload names must not silently resolve to a different policy.
+template <class Registry>
+concept HasObsoleteClassPolicy = requires(Registry& r, const CClassInfo& cls) {
+    r.registerClassMode(0u, cls);
+} || requires(Registry& r, const CReflectedRecordLayout& layout) {
+    r.registerClassMode(0u, layout);
+} || requires(Registry& r, const CClassInfo& cls, CDocumentConfiguration config) {
+    r.registerClassMode(0u, cls, config);
+} || requires(Registry& r, const CReflectedRecordLayout& layout) {
+    r.replaceClassMode(0u, layout);
+} || requires(Registry& r, const CClassInfo& cls, CDocumentConfiguration config) {
+    r.replaceClassMode(0u, cls, config);
+};
+static_assert(!HasObsoleteClassPolicy<CSerializationRegistry>);
+
 // Explicit policy operations have the same selection and snapshot contracts.
 void explicitClassPolicy() {
     using Mode = DefaultSerializationTypes;
@@ -197,7 +212,7 @@ void explicitClassPolicy() {
     check(registry.lookupClassOverride(Mode::WIRE, cls) == snapshot_ptr);
     registry.replaceClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed());
     check(source.serialize(Mode::WIRE, registry) ==
-          CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(source));
+          CPreparedSerializationPlan(CDocumentConfiguration::packed()).encodeObject(source));
     registry.replaceOrdinaryClassMode(Mode::WIRE, cls);
     auto ordinary_ptr = registry.lookup(Mode::WIRE);
     check(registry.select(source, Mode::WIRE) == ordinary_ptr);
@@ -210,12 +225,12 @@ void explicitClassPolicy() {
     registry.removeClassMode(Mode::WIRE, cls);
     check(source.serialize(Mode::WIRE, registry) == original);
     rejects([&] { registry.replaceOrdinaryClassMode(Mode::WIRE, cls); });
-    registry.registerClassMode(Mode::WIRE, reversed);
+    registry.registerClassLayout(Mode::WIRE, reversed);
     check(source.serialize(Mode::WIRE, registry) == golden);
     registry.removeClassMode(Mode::WIRE, cls);
     registry.registerClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed());
     check(source.serialize(Mode::WIRE, registry) ==
-          CCompiledDocumentFormat(CDocumentConfiguration::packed()).encodeObject(source));
+          CPreparedSerializationPlan(CDocumentConfiguration::packed()).encodeObject(source));
     registry.removeClassMode(Mode::WIRE, cls);
     registry.registerOrdinaryClassMode(Mode::WIRE, cls);
     check(registry.select(source, Mode::WIRE) == registry.lookup(Mode::WIRE));
@@ -288,7 +303,7 @@ void nestedBodies() {
     // Application policy takes precedence; the existing parent keeps its snapshot.
     CReflectedRecordLayout alternate(CCoordinates::staticClassInfo());
     alternate.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
-    registry.registerClassMode(mode, alternate);
+    registry.registerClassLayout(mode, alternate);
     const auto replacement_ptr = registry.selectInlineLayout(prototype, mode);
     CReflectedRecordLayout replacement(CEnvelope::staticClassInfo());
     replacement.inlineObject<CCoordinates>("m_point", *replacement_ptr)
@@ -300,7 +315,7 @@ void nestedBodies() {
           std::string("\xff\xfc\x00\x09\x01\x00\x03\x00\x05\x07", 10));
     check(parent.encodeObject(source) == golden);
     registry.removeClassMode(mode, CCoordinates::staticClassInfo());
-    registry.registerClassMode(mode, CCoordinates::staticClassInfo());
+    registry.registerOrdinaryClassMode(mode, CCoordinates::staticClassInfo());
     rejects([&] { (void)registry.selectInlineLayout(prototype, mode); });
     CReflectedRecordLayout wrong(CEnvelope::staticClassInfo());
     CReflectedRecordLayout other(COther::staticClassInfo());
@@ -361,7 +376,7 @@ void runtimeBindings() {
         .value("m_x", coordinate_codec());
     CSerializationRegistry registry;
     constexpr auto mode = DefaultSerializationTypes::BINARY;
-    registry.registerClassMode(mode, builder);
+    registry.registerClassLayout(mode, builder);
     auto source_ptr = cls.create();
     auto target_ptr = cls.create();
     cls.property("extra").set(*source_ptr, std::uint16_t(19));

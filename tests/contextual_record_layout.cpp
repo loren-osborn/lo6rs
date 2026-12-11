@@ -122,7 +122,7 @@ void exercise(bool asset) {
     check(!plan_ptr->binaryDescription());
     rejects([&] { plan_ptr->asValue<CAsset>(); });
     rejects([&] { first_layout.sequenceFields<CText>(); });
-    CCompiledDocumentFormat facade(*plan_ptr);
+    CPreparedSerializationPlan facade(*plan_ptr);
     std::istringstream valid(bytes);
     facade.readObject(valid, bytes.size(), target, first);
     // A native plan is never an alternative under a selected shim.

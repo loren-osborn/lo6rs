@@ -30,7 +30,6 @@ struct CContext;
 // Binary codecs. No thread-local state or additional native codec instantiations.
 enum class BinaryIntegerEncoding { FIXED_LITTLE_ENDIAN, ZIGZAG_VARUINT };
 enum class StreamStringRole { VALUE, CLASS_NAME, SCHEMA, ENUM_NAME, RESOURCE_NAME };
-using BinaryStringRole = StreamStringRole; // compatibility spelling
 // Semantic integer storage, independent of the selected physical encoding.
 enum class StreamSignedness { UNSIGNED_VALUE, SIGNED_VALUE };
 struct CStreamIntegerShape {
@@ -121,16 +120,16 @@ public:
     virtual std::string readReference(std::istream&, const CContext&) = 0;
     virtual bool requiresDocumentEnd() const noexcept = 0;
     virtual void writeString(std::ostream&, std::string_view, const CContext&,
-                             BinaryStringRole = BinaryStringRole::VALUE) = 0;
+                             StreamStringRole = StreamStringRole::VALUE) = 0;
     virtual std::string readString(std::istream&, const CContext&,
-                                   BinaryStringRole = BinaryStringRole::VALUE) = 0;
+                                   StreamStringRole = StreamStringRole::VALUE) = 0;
     /// Catalog-aware resource references retain the named representation by default.
     virtual void writeResourceName(std::ostream& out, std::string_view, std::string_view name,
                                    const CContext& c) {
-        writeString(out, name, c, BinaryStringRole::RESOURCE_NAME);
+        writeString(out, name, c, StreamStringRole::RESOURCE_NAME);
     }
     virtual std::string readResourceName(std::istream& in, std::string_view, const CContext& c) {
-        return readString(in, c, BinaryStringRole::RESOURCE_NAME);
+        return readString(in, c, StreamStringRole::RESOURCE_NAME);
     }
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readClass(std::istream&, const CContext&) = 0;

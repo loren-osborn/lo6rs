@@ -44,7 +44,7 @@ An independent C++20 library for native-object reflection, semantic types, seria
 
 LO6RS draws inspiration from Reflexive Entertainment’s Velocity Engine.
 
-**Development status:** advanced alpha toward the initial 0.1.0 release, with provisional APIs and file formats. The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](docs/status.md) for verified functionality and limitations.
+**Development status:** pre-alpha development toward the initial 0.1.0 release, with provisional APIs and file formats. See the [pre-alpha evolution policy](docs/development/pre-alpha-policy.md) and [source migration note](docs/pre-alpha-migration.md). The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](docs/status.md) for verified functionality and limitations.
 
 ## Build and try it
 

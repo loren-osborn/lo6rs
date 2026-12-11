@@ -15,7 +15,7 @@ contexts and recursive grammar definitions.
 | Interface | When to use it |
 |---|---|
 | `CObject::serialize` / `deserialize` | The application knows the mode and already has a destination object when reading. An exact-class application override wins; otherwise the object's virtual policy chooses the plan. |
-| `CCompiledDocumentFormat` | The application knows the physical plan and explicitly wants to read or write an object, tree, forest or graph. |
+| `CPreparedSerializationPlan` | The application knows the physical plan: a complete document (object, tree, forest or graph), or an exact structural body (direct object only). |
 | `format<CText>()`, `format<CBinary>()`, `format<CWire>()` | The application needs a native format contract, including legacy packed Binary. |
 
 The named registry starts with the three **compiled document defaults**,
@@ -124,7 +124,7 @@ enums explicitly. `registerMode` rejects an existing ID, including a standard
 mode. `replaceMode` deliberately replaces an existing mapping; it rejects an
 unknown ID. Both operations prepare the configuration before installing it,
 so failed preparation leaves a previous mapping intact. `lookup` returns an
-owning `shared_ptr<const CCompiledDocumentFormat>` snapshot; an older snapshot
+owning `shared_ptr<const CPreparedSerializationPlan>` snapshot; an older snapshot
 remains valid after replacement. Configure before sharing a registry;
 concurrent mutation requires external synchronization. Calls without an
 explicit registry use the read-only standard registry. Pass a `CContext` to
@@ -162,10 +162,10 @@ that snapshot explicitly, without an intermediate removal.
   before constructing an object. A null result means no override; it does not
   indicate rejection or resolve the instance's virtual policy.
 
-The previous `registerClassMode` and `replaceClassMode` overloads remain
-source-compatible forwarding entry points. Prefer the explicit names in new
-code; the choice is visible at the call site, rather than hidden in overload
-resolution. There is no change to precedence or on-disk representation.
+The previous overloaded entry points have been removed. Use the explicit
+names above so the policy choice is visible at the call site. See the
+[pre-alpha migration note](pre-alpha-migration.md) for mechanical replacements.
+There is no change to precedence or on-disk representation.
 
 Class definitions must be authoritative and published. Context-local definitions
 are retained while an override or structural layout borrows their descriptors.

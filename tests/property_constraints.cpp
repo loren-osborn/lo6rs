@@ -1,5 +1,5 @@
 #include <lo6rs/lo6rs.hpp>
-#include <lo6rs/legacy_geometry.hpp>
+#include <lo6rs_example/legacy_geometry.hpp>
 #include <lo6rs/editor.hpp>
 #include <lo6rs/scripting.hpp>
 #include <iostream>
@@ -230,7 +230,7 @@ void serialization_contract() {
     for (const auto& configuration :
          {CDocumentConfiguration::text(), CDocumentConfiguration::packed(),
           CDocumentConfiguration::wire(), CDocumentConfiguration::binary()}) {
-        CCompiledDocumentFormat plan(configuration);
+        CPreparedSerializationPlan plan(configuration);
         const auto bytes = plan.encodeObject(value);
         CConstrainedGeometry restored;
         std::istringstream input(bytes);
@@ -313,7 +313,7 @@ void default_field_binding() {
     for (const auto& configuration :
          {CDocumentConfiguration::text(), CDocumentConfiguration::packed(),
           CDocumentConfiguration::wire(), CDocumentConfiguration::binary()}) {
-        CCompiledDocumentFormat plan(configuration);
+        CPreparedSerializationPlan plan(configuration);
         auto bytes = plan.encodeObject(value);
         CBoundGeometry restored;
         std::istringstream in(bytes);
@@ -351,8 +351,8 @@ template <class F> void structural_record() {
         result.template sequenceFields<F>().value("m_marker", scalar).value("m_limit", scalar);
         return result;
     };
-    CCompiledDocumentFormat plan(layout(CConstrainedRecord::staticClassInfo()));
-    CCompiledDocumentFormat source_plan(layout(CUncheckedRecord::staticClassInfo()));
+    CPreparedSerializationPlan plan(layout(CConstrainedRecord::staticClassInfo()));
+    CPreparedSerializationPlan source_plan(layout(CUncheckedRecord::staticClassInfo()));
     CConstrainedRecord value;
     CUncheckedRecord source;
     check(plan.encodeObject(value) == source_plan.encodeObject(source),

@@ -163,8 +163,6 @@ inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CC
     return CFieldHeader{std::move(name), {}};
 }
 } // namespace detail
-// Transitional spelling is a source alias, not a competing format identity.
-using MergeText = CText;
 } // namespace lo6rs::serialization
 
 #include <lo6rs/detail/merge_text_graph.hpp>

@@ -211,7 +211,7 @@ void verify_geometry_documents(std::string_view name, Check check, const CContex
                            std::pair{"wire", CDocumentConfiguration::wire()},
                            std::pair{"dictionary", CDocumentConfiguration::binary()}};
     for (const auto& [encoding, configuration] : plans) {
-        CCompiledDocumentFormat plan(configuration);
+        CPreparedSerializationPlan plan(configuration);
         const auto prefix = std::string(name) + "-" + encoding;
         const auto object_bytes = geometry_fixture(prefix + "-object.fixture");
         T restored;
@@ -376,7 +376,7 @@ void test_geometry_editor() {
 void test_historical_geometry_preservation() {
     configure_dynamic_properties({{"string", string_type()}});
     const auto options = historical_geometry_context();
-    const CCompiledDocumentFormat plan(CDocumentConfiguration::text());
+    const CPreparedSerializationPlan plan(CDocumentConfiguration::text());
     CFertilityZone zone;
     zone.m_x = 1;
     const auto bytes = plan.encodeObject(zone, options);

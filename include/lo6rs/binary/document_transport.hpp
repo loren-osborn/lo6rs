@@ -37,10 +37,10 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
                 : 0u) |
            (c.m_bLegacyResourceNameDomain ? LEGACY_RESOURCE_FLAG : 0u) |
            (static_cast<std::uint32_t>(f.m_stringOffsets) << 14) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::CLASS_NAME)) << 15) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::SCHEMA)) << 17) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::ENUM_NAME)) << 19) |
-           (static_cast<std::uint32_t>(f.representation(BinaryStringRole::RESOURCE_NAME)) << 21) |
+           (static_cast<std::uint32_t>(f.representation(StreamStringRole::CLASS_NAME)) << 15) |
+           (static_cast<std::uint32_t>(f.representation(StreamStringRole::SCHEMA)) << 17) |
+           (static_cast<std::uint32_t>(f.representation(StreamStringRole::ENUM_NAME)) << 19) |
+           (static_cast<std::uint32_t>(f.representation(StreamStringRole::RESOURCE_NAME)) << 21) |
            (std::uint32_t(f.customComponents()) << 23) |
            (std::uint32_t(!f.m_extraSections.empty()) << 24) |
            (mode == DocumentMode::DIRECT_OBJECT ? DIRECT_OBJECT_FLAG : 0u) |

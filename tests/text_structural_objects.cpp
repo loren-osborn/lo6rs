@@ -191,11 +191,11 @@ void testDefinition() {
     const auto point = pointLayout();
     const auto layout = lineLayout(point);
     CSerializationRegistry registry;
-    registry.registerClassMode(Mode::TEXT, point);
-    registry.registerClassMode(Mode::TEXT, layout);
+    registry.registerClassLayout(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, layout);
     CReflectedRecordLayout probe_layout(CFactoryProbe::staticClassInfo());
     probe_layout.textDelimitedFields('(', ')', ',').value("m_value", record_scalar<int, CText>());
-    registry.registerClassMode(Mode::TEXT, probe_layout);
+    registry.registerClassLayout(Mode::TEXT, probe_layout);
     Line source{{-3, 4}, {1, -2}};
     source.addDynamicProperty("Description", "string", std::string("A line property"));
     source.m_start.addDynamicProperty("Label", "string", std::string("A point property"));
@@ -246,7 +246,7 @@ void testDefinition() {
     rejects([&] { (void)read_text_definition(bad, bytes.size(), registry, Mode::TEXT); });
     rejects([&] { (void)encode_text_definition(source, registry, Mode::WIRE); });
     CSerializationRegistry ordinary;
-    ordinary.registerClassMode(Mode::TEXT, Line::staticClassInfo());
+    ordinary.registerOrdinaryClassMode(Mode::TEXT, Line::staticClassInfo());
     rejects([&] { (void)encode_text_definition(source, ordinary, Mode::TEXT); });
     std::istringstream ordinary_input(bytes);
     rejects(
@@ -257,7 +257,7 @@ void testInheritedProfileDefinition() {
     CSerializationRegistry registry;
     CReflectedRecordLayout layout(CDerivedFactoryProbe::staticClassInfo());
     layout.textDelimitedFields('(', ')', ',').value("m_value", record_scalar<int, CText>());
-    registry.registerClassMode(Mode::TEXT, layout);
+    registry.registerClassLayout(Mode::TEXT, layout);
     CDerivedFactoryProbe original;
     original.m_value = 17;
     const auto bytes = encode_text_definition(original, registry, Mode::TEXT);

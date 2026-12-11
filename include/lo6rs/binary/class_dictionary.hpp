@@ -44,10 +44,10 @@ class CClassDictionary {
     }
 
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                     BinaryStringRole role) {
+                     StreamStringRole role) {
         m_values.writeString(out, value, c, role);
     }
-    std::string readString(std::istream& in, const CContext& c, BinaryStringRole role) {
+    std::string readString(std::istream& in, const CContext& c, StreamStringRole role) {
         return m_values.readString(in, c, role);
     }
     CClassMetadataCodec classMetadata() const noexcept {
@@ -142,11 +142,11 @@ class CClassDictionary {
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
         const auto metadata = classMetadata();
-        metadata.writeString(m_classOut, entry.m_name, c, BinaryStringRole::CLASS_NAME);
+        metadata.writeString(m_classOut, entry.m_name, c, StreamStringRole::CLASS_NAME);
         metadata.index().write(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
         metadata.index().write(m_classOut, entry.m_properties.size());
         for (auto& p : entry.m_properties) {
-            metadata.writeString(m_classOut, p.m_name, c, BinaryStringRole::SCHEMA);
+            metadata.writeString(m_classOut, p.m_name, c, StreamStringRole::SCHEMA);
             metadata.writeType(m_classOut, p.m_type, c, c.m_maxDepth);
         }
         if (!m_classOut)
@@ -243,7 +243,7 @@ public:
                          ? 0
                          : registerClass(knownClass(name, c), c, c.m_maxDepth, recovery_ptr) + 1);
         } else {
-            writeString(out, name, c, BinaryStringRole::CLASS_NAME);
+            writeString(out, name, c, StreamStringRole::CLASS_NAME);
             if (!name.empty() &&
                 m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
                 putIndex(out, version(name, c));
@@ -258,7 +258,7 @@ public:
                 throw CError("invalid binary class index");
             return m_classes[id - 1].m_name;
         }
-        auto name = readString(in, c, BinaryStringRole::CLASS_NAME);
+        auto name = readString(in, c, StreamStringRole::CLASS_NAME);
         if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
             const auto stored = getIndex(in);
             if (stored > std::numeric_limits<std::uint32_t>::max())
@@ -433,7 +433,7 @@ public:
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             metadata.index().write(out, m_externalEvidence.size());
             for (const auto& [name, evidence] : m_externalEvidence) {
-                metadata.writeString(out, name, c, BinaryStringRole::CLASS_NAME);
+                metadata.writeString(out, name, c, StreamStringRole::CLASS_NAME);
                 write_digest_record(out, evidence, c);
             }
             if (!out)
@@ -451,7 +451,7 @@ public:
         metadata.index().write(out, types.size());
         memory::Vector<CBinaryPropertyLayout> vocabulary;
         for (auto& t : types) {
-            metadata.writeString(out, t.m_tag, c, BinaryStringRole::SCHEMA);
+            metadata.writeString(out, t.m_tag, c, StreamStringRole::SCHEMA);
             auto type = describe(*t.m_pType, m_configuration, c, c.m_maxDepth);
             metadata.writeType(out, type, c, c.m_maxDepth);
             if (m_configuration.m_pDynamicVocabularyDigest)
@@ -482,7 +482,7 @@ public:
             m_configuration.m_externalClasses ? 0 : read_dictionary_count(in, metadata.index(), c);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             for (std::size_t i = 0; i < n; ++i) {
-                auto name = metadata.readString(in, c, BinaryStringRole::CLASS_NAME);
+                auto name = metadata.readString(in, c, StreamStringRole::CLASS_NAME);
                 if (name.empty() || m_externalEvidence.contains(name))
                     throw CError("empty or duplicate external class evidence identity");
                 m_externalEvidence.emplace(
@@ -495,7 +495,7 @@ public:
         if (m_configuration.m_externalClasses)
             installExternalClasses(c, dynamic_enabled_bool);
         for (std::size_t i = 0; i < n; ++i) {
-            auto name = metadata.readString(in, c, BinaryStringRole::CLASS_NAME);
+            auto name = metadata.readString(in, c, StreamStringRole::CLASS_NAME);
             auto parent = metadata.index().read(in);
             if (name.empty() || parent > i)
                 throw CError("invalid binary class definition");
@@ -505,7 +505,7 @@ public:
                                    {}};
             auto size = read_dictionary_count(in, metadata.index(), c);
             for (std::size_t j = 0; j < size; ++j) {
-                auto field = metadata.readString(in, c, BinaryStringRole::SCHEMA);
+                auto field = metadata.readString(in, c, StreamStringRole::SCHEMA);
                 if (field.empty() || (dynamic_enabled_bool && field == DYNAMIC_SECTION_NAME))
                     throw CError("invalid binary field name");
                 cls.m_properties.push_back(
@@ -518,7 +518,7 @@ public:
         auto types = read_dictionary_count(in, metadata.index(), c);
         memory::UnorderedSet<std::string> tags;
         for (std::size_t i = 0; i < types; ++i) {
-            auto tag = metadata.readString(in, c, BinaryStringRole::SCHEMA);
+            auto tag = metadata.readString(in, c, StreamStringRole::SCHEMA);
             if (tag.empty() || !tags.insert(tag).second)
                 throw CError("invalid binary dynamic type tag");
             m_dynamicTypes.push_back({std::move(tag), metadata.readType(in, c, c.m_maxDepth)});

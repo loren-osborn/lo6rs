@@ -49,7 +49,7 @@ struct CConditional : CObject {
         if (mode == Mode::BINARY && m_value != 0) {
             CReflectedRecordLayout layout(staticClassInfo());
             layout.value("m_value", record_scalar<int, CBinary>());
-            return std::make_shared<const CCompiledDocumentFormat>(layout);
+            return std::make_shared<const CPreparedSerializationPlan>(layout);
         }
         return plan_ptr;
     }
@@ -176,20 +176,20 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     rejects([&] { (void)plan_ptr->encodeObject(source, limited); });
     rejects([&] { (void)read(bytes, bytes.size(), limited); });
     unchanged();
-    registry.registerClassMode(mode, Point::staticClassInfo());
-    registry.registerClassMode(mode, CLine<std::int32_t>::staticClassInfo());
+    registry.registerOrdinaryClassMode(mode, Point::staticClassInfo());
+    registry.registerOrdinaryClassMode(mode, CLine<std::int32_t>::staticClassInfo());
     check(plan_ptr->encodeObject(source, options) == bytes, "registry snapshot changed");
     check(plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)) == original,
           "ordinary application override ignored");
     registry.removeClassMode(mode, Point::staticClassInfo());
-    registry.registerClassMode(mode, Point::staticClassInfo(), CDocumentConfiguration::text());
+    registry.registerClassDocument(mode, Point::staticClassInfo(), CDocumentConfiguration::text());
     rejects([&] { (void)plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)); });
     registry.removeClassMode(mode, Point::staticClassInfo());
     CReflectedRecordLayout text(Point::staticClassInfo());
     text.sequenceFields<CText>()
         .value("m_x", record_scalar<std::int32_t, CText>())
         .value("m_y", record_scalar<std::int32_t, CText>());
-    registry.registerClassMode(mode, text);
+    registry.registerClassLayout(mode, text);
     rejects([&] { (void)plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)); });
     check(plan_ptr->encodeObject(source) == original, "historical default changed");
     // A configured Wire sibling retains the configured fixed integer codec,
@@ -308,7 +308,7 @@ void dictionary() {
     swapped.sequenceFields<CBinary>()
         .value("m_y", record_scalar<std::int32_t, CBinary>())
         .value("m_x", record_scalar<std::int32_t, CBinary>());
-    registry.registerClassMode(Mode::BINARY, swapped);
+    registry.registerClassLayout(Mode::BINARY, swapped);
     rejects([&] { read(bytes, registry.binaryInlineContext(Mode::BINARY)); });
     unchanged();
     check(plan_ptr->encodeObject(source, options) == bytes, "dictionary snapshot changed");
@@ -340,7 +340,7 @@ void dictionary_compounds_and_policy() {
     // declared element type and reject an incompatible selection on read.
     CReflectedRecordLayout qualified(CConditional::staticClassInfo());
     qualified.value("m_value", record_scalar<int, CBinary>());
-    registry.registerClassMode(Mode::BINARY, qualified);
+    registry.registerClassLayout(Mode::BINARY, qualified);
     const auto selected = registry.binaryInlineContext(Mode::BINARY);
     const auto empty = plan_ptr->encodeObject(conditional, selected);
     check(empty != original, "empty collection lost selected element schema");
@@ -358,7 +358,7 @@ void dictionary_compounds_and_policy() {
           "exact class override did not suppress value-dependent policy");
     CReflectedRecordLayout undescribed(CConditional::staticClassInfo());
     undescribed.value("m_value", record_integer<int>(little_endian_integer()));
-    registry.replaceClassMode(Mode::BINARY, undescribed);
+    registry.replaceClassLayout(Mode::BINARY, undescribed);
     conditional.m_values.clear();
     rejects([&] {
         (void)plan_ptr->encodeObject(conditional, registry.binaryInlineContext(Mode::BINARY));

@@ -18,10 +18,17 @@ source comprehensibility, public API/header map and reference review next,
 without introducing new features or changing persistent names.
 The owner then authorized interface-layer refactoring. The [interface pass](documentation-review.md#december-11-pass-interface-comprehensibility)
 organizes the public reflected-layout contract and introduces named class
-policy operations with forwarding compatibility overloads. Continue the
-`CContext`/compiled-plan and wider public-interface audit, then reference
-qualification. Preserve existing aggregate, ownership, error and wire
-contracts; do not resume feature development yet.
+policy operations. The subsequent owner-approved [pre-alpha policy](pre-alpha-policy.md)
+removes obsolete forwarding overloads, aliases and installed historical geometry
+adapters, and renames the prepared facade to `CPreparedSerializationPlan`.
+See the [one-page migration note](../pre-alpha-migration.md). Do not add old
+names back as aliases. Current default bytes are unchanged in this pass; useful
+historical fixtures are qualification evidence, not a release compatibility
+promise. Continue the [source-grounded next interface worklist](interface-next.md):
+`CContext` options/execution separation, plan/mode vocabulary, remaining
+counted-Text and historical resource-domain isolation, descriptor and collection
+interfaces, then reference qualification. Preserve ownership, error and reader-knowledge contracts; do not
+resume feature development yet.
 
 Continue LO6RS development from the **main HEAD of the attached Git bundle**.
 Treat it as the authoritative baseline. Verify the bundle, clone `main`, check
@@ -105,7 +112,7 @@ per-class shim **exclusively replaces** the native definition in that context,
 for persistence AND editing, including inherited/nested fields. No fallback to
 native or automatic context escalation, even in permissive mode. Keep native
 reflection separate from contextual description, semantic types, physical plans,
-interaction and native invocation. Preserve all default and historical wire
+interaction and native invocation. Retain meaningful independent default and historical wire
 contracts unless a change is explicitly approved.
 
 Continue the existing retained physical-fragment/provenance and supplementary

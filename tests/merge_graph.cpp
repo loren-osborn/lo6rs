@@ -45,7 +45,7 @@ void replace_all(std::string& value, std::string_view from, std::string_view to)
 }
 int main() {
     try {
-        auto& f = format<MergeText>();
+        auto& f = format<CText>();
         auto root_ptr = std::make_shared<CTestNode>();
         auto child_ptr = std::make_shared<CFuture>();
         child_ptr->m_value = 20;

@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void population() {
-    const auto& f = format<MergeText>();
+    const auto& f = format<CText>();
     const auto missing = missing_document();
     const auto forest = UNKNOWN_ROOT + missing;
     auto hinted = preserve_classes();

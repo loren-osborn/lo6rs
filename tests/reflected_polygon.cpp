@@ -57,7 +57,7 @@ void defaults() {
     const auto coordinate =
         record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     point.value("m_y", coordinate).value("m_x", coordinate);
-    registry.registerClassMode(Mode::WIRE, point);
+    registry.registerClassLayout(Mode::WIRE, point);
     const std::string alternate("\x02\x00\x04\xff\xfd\xff\xfe\x00\x01", 9);
     check(source.serialize(Mode::WIRE, registry) == alternate);
     check(original_ptr->encodeObject(source) == source.serialize(Mode::WIRE));
@@ -66,7 +66,7 @@ void defaults() {
     target.deserialize(in, alternate.size(), Mode::WIRE, registry);
     check(target == source);
     registry.removeClassMode(Mode::WIRE, Point::staticClassInfo());
-    registry.registerClassMode(Mode::WIRE, Point::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, Point::staticClassInfo());
     reject([&] { (void)source.serialize(Mode::WIRE, registry); });
 }
 void metadata() {
@@ -88,7 +88,7 @@ void metadata() {
     point_only.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("Corner"));
     reject([&] { (void)point_only.serialize(Mode::WIRE); });
     CSerializationRegistry registry;
-    registry.registerClassMode(Mode::WIRE, Polygon::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, Polygon::staticClassInfo());
     const auto full = source.serialize(Mode::WIRE, registry);
     Polygon restored;
     std::istringstream full_in(full);

@@ -1,5 +1,5 @@
 /** @file
- * @brief Common compiled document facade for Text, Wire and composed Binary.
+ * @brief Prepared serialization plans for documents and exact structural bodies.
  */
 #pragma once
 #include <lo6rs/configured_binary.hpp>
@@ -29,9 +29,10 @@ struct CDocumentConfiguration {
         return {CBinaryConfiguration::packed()};
     }
 };
-/// Dispatch a common document API to its selected compiled physical profile.
-/// Does not change the native configured format inventory or infer a grammar from input.
-class CCompiledDocumentFormat {
+/// Immutable prepared representation: a compiled Text/Wire or Binary document,
+/// or an exact-class structural body. Document-only operations reject a
+/// structural body before I/O. Does not infer a grammar from input.
+class CPreparedSerializationPlan {
     using RecordPlan = std::shared_ptr<const CReflectedRecordLayout>;
     using Plan = std::variant<CCompiledStreamFormat, CCompiledBinaryFormat, RecordPlan>;
     Plan m_plan;
@@ -67,9 +68,9 @@ class CCompiledDocumentFormat {
 public:
     /// Reserved application-facing mode IDs, not physical format identifiers.
     enum DefaultSerializationTypes : unsigned int { TEXT = 0, BINARY = 1, WIRE = 2 };
-    explicit CCompiledDocumentFormat(CDocumentConfiguration c) : m_plan(compile(std::move(c))) {}
+    explicit CPreparedSerializationPlan(CDocumentConfiguration c) : m_plan(compile(std::move(c))) {}
     /// Trusted structural plan, limited to exact-class direct object operations.
-    explicit CCompiledDocumentFormat(const CReflectedRecordLayout& layout)
+    explicit CPreparedSerializationPlan(const CReflectedRecordLayout& layout)
         : m_plan(layout.prepare()) {}
     bool nativeTextClassBodies() const noexcept {
         const auto* plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan);
@@ -213,16 +214,16 @@ public:
             in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };
-inline const CCompiledDocumentFormat& default_stream_text() {
-    static const CCompiledDocumentFormat p(CDocumentConfiguration::text());
+inline const CPreparedSerializationPlan& default_stream_text() {
+    static const CPreparedSerializationPlan p(CDocumentConfiguration::text());
     return p;
 }
-inline const CCompiledDocumentFormat& default_stream_binary() {
-    static const CCompiledDocumentFormat p(CDocumentConfiguration::binary());
+inline const CPreparedSerializationPlan& default_stream_binary() {
+    static const CPreparedSerializationPlan p(CDocumentConfiguration::binary());
     return p;
 }
-inline const CCompiledDocumentFormat& default_stream_wire() {
-    static const CCompiledDocumentFormat p(CDocumentConfiguration::wire());
+inline const CPreparedSerializationPlan& default_stream_wire() {
+    static const CPreparedSerializationPlan p(CDocumentConfiguration::wire());
     return p;
 }
 } // namespace lo6rs::serialization

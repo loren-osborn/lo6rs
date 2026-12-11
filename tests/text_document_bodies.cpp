@@ -39,7 +39,7 @@ void direct() {
         .value("m_x", coordinate)
         .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, point);
     const auto plan_ptr = registry.lookup(Mode::TEXT);
     const auto options = registry.textDocumentContext(Mode::TEXT);
     CEnvelope source;
@@ -84,11 +84,11 @@ void direct() {
     check(restored == source.m_point && restored.dynamicProperties().size() == 1,
           "root reconstruction");
     rejects([&] { (void)point.encodeObject(source.m_point, options); });
-    registry.replaceClassMode(Mode::TEXT, Point::staticClassInfo(), CDocumentConfiguration::wire());
+    registry.replaceClassDocument(Mode::TEXT, Point::staticClassInfo(), CDocumentConfiguration::wire());
     rejects(
         [&] { (void)plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)); });
     registry.removeClassMode(Mode::TEXT, Point::staticClassInfo());
-    registry.registerClassMode(Mode::TEXT, Point::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::TEXT, Point::staticClassInfo());
     check(plan_ptr->encodeObject(source, options) == specialized, "policy snapshot changed");
     check(plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)) == original,
           "ordinary override ignored");
@@ -98,7 +98,7 @@ void direct() {
     rejects([&] { (void)registry.textDocumentContext(Mode::WIRE); });
     auto custom = CStreamConfiguration::native(StreamGrammar::TEXT);
     custom.m_textSyntax->m_separator = ',';
-    CCompiledDocumentFormat non_native(CDocumentConfiguration{custom});
+    CPreparedSerializationPlan non_native(CDocumentConfiguration{custom});
     rejects([&] { (void)non_native.encodeObject(source, options); });
     auto permissive = options;
     permissive.m_unknownFields = UnknownFieldPolicy::PRESERVE;
@@ -126,7 +126,7 @@ void tree() {
         .value("m_x", coordinate)
         .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, point);
     const auto plan_ptr = registry.lookup(Mode::TEXT);
     const auto options = registry.textDocumentContext(Mode::TEXT);
     CTreeHolder source;
@@ -226,7 +226,7 @@ void graph() {
         .value("m_x", coordinate)
         .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    registry.registerClassMode(Mode::TEXT, point);
+    registry.registerClassLayout(Mode::TEXT, point);
     const auto plan_ptr = registry.lookup(Mode::TEXT);
     const auto options = registry.textDocumentContext(Mode::TEXT);
     CTreeHolder source;
