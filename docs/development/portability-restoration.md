@@ -285,3 +285,15 @@ rather than compiler RTTI. These are non-CObject policy types; the persistent
 format identifiers and wire encodings are unchanged. This is not a replacement
 for CObject class identity. Self-reflection bootstrap, remaining native value
 RTTI, structured error propagation and full compiler-feature builds remain open.
+
+### Catalog binding WIP
+
+Repair ordered-line limit tests to use CContext::limits() and pointers to
+CSerializationLimits members. Context-local catalog bindings now use existing
+ILCPL exact native type identity, with equality lookup in a vector instead of
+ordering compiler type_index keys. Binding and lookup share the same typed
+key; duplicate and null bindings remain rejected. This trades logarithmic
+lookup for linear lookup in the small context-local catalog set. No new RTTI
+mechanism or persistent identity is introduced. The existing throwing binding
+interface still requires migration to explicit results. Universal class-info
+bootstrap and complete portability qualification remain outstanding.

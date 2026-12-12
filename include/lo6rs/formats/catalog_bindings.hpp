@@ -4,7 +4,8 @@
 #pragma once
 #include <lo6rs/memory.hpp>
 #include <memory>
-#include <typeindex>
+#include <ilcpl/type_identity.hpp>
+#include <algorithm>
 #include <utility>
 
 namespace lo6rs {
@@ -13,17 +14,24 @@ namespace serialization::detail {
 // The concrete catalog type includes its tag. One catalog of each type may be
 // bound per environment. Different contexts may bind the same type/name.
 class CCatalogBindings {
-    memory::Map<std::type_index, std::shared_ptr<CListBase>> m_catalogs;
+    memory::Vector<std::pair<ilcpl::CTypeId, std::shared_ptr<CListBase>>> m_catalogs;
+
+    template <class List> auto position() const {
+        return std::find_if(m_catalogs.begin(), m_catalogs.end(), [](const auto& entry) {
+            return entry.first == ilcpl::type_id<List>();
+        });
+    }
 
 public:
     template <class List> void bind(std::shared_ptr<List> list_ptr) {
         if (!list_ptr)
             throw std::invalid_argument("null asset catalog");
-        if (!m_catalogs.emplace(typeid(List), std::move(list_ptr)).second)
+        if (position<List>() != m_catalogs.end())
             throw std::invalid_argument("asset catalog type already bound");
+        m_catalogs.emplace_back(ilcpl::type_id<List>(), std::move(list_ptr));
     }
     template <class List> std::shared_ptr<List> find() const {
-        auto i = m_catalogs.find(typeid(List));
+        auto i = position<List>();
         return i == m_catalogs.end() ? nullptr : std::static_pointer_cast<List>(i->second);
     }
 };

@@ -71,6 +71,20 @@ struct CNamedAsset : CObject {
 LO6RS_BEGIN_CLASS(CNamedAsset, "Named Asset")
 LO6RS_PROPERTY(m_name, "Name", contextual_list_item_type(&native_names));
 LO6RS_END_CLASS()
+void check_catalog_binding_types() {
+    serialization::detail::CCatalogBindings bindings;
+    auto catalog_ptr = make_catalog(1, false);
+    auto names_ptr = std::make_shared<NamedList>(CName{"names", "Names"},
+                                                value_type<std::string>(), true,
+                                                ListRegistration::CONTEXT_LOCAL);
+    check(!bindings.find<Catalog>() && !bindings.find<NamedList>());
+    rejects([&] { bindings.bind(std::shared_ptr<Catalog>{}); });
+    bindings.bind(catalog_ptr);
+    check(bindings.find<Catalog>() == catalog_ptr && !bindings.find<NamedList>());
+    bindings.bind(names_ptr);
+    rejects([&] { bindings.bind(catalog_ptr); });
+    check(bindings.find<Catalog>() == catalog_ptr && bindings.find<NamedList>() == names_ptr);
+}
 void check_named_lists() {
     auto a_ptr = std::make_shared<NamedList>(CName{"names", "Names"}, value_type<std::string>(),
                                              true, ListRegistration::CONTEXT_LOCAL);
@@ -288,6 +302,7 @@ void check_selected_schema_resources() {
 }
 } // namespace
 int main() try {
+    check_catalog_binding_types();
     check_contexts();
     check_named_lists();
     check_selected_schema_resources();
