@@ -1,4 +1,7 @@
-#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/reflection.hpp>
+#if defined(REJECT_MISSING_CUSTOM_FACTORY) || defined(REJECT_NONRECOVERABLE_TARGET)
+#include <lo6rs/tree/read.hpp>
+#endif
 using namespace lo6rs;
 struct CBase : CObject {
 #if defined(REJECT_MISSING_GENERATED_FACTORY) || defined(REJECT_MISSING_CUSTOM_FACTORY)
