@@ -279,3 +279,68 @@ CI build. Full CI, Apple Clang, MSVC, SDK configurations, pinned clang-format
 and Doxygen regeneration remain unqualified. Actual compiler-cache hit rates
 remain unmeasured in this environment. The native runtime feature migration
 is unchanged.
+
+## Fourth build-efficiency checkpoint: narrow test dependencies
+
+Start from `c99a744d`. Keep the test cases, independent translation units,
+archive anchor, failure diagnostics, coverage policy, and CI matrix intact.
+No public library implementation or PCH/caching policy is changed here.
+
+- The cross-TU registration/codec fixture no longer imports object
+  serialization into definition-only translation units. The graph bridge
+  fixture requires reflection, not a graph reader; its actual positive
+  consumer still imports and exercises graph and tree reconstruction.
+- The five resource rejection fixtures import only their required list,
+  dependency-order, index, or callback interfaces. The generated-placeholder
+  positive link fixture imports reflection instead of serialization.
+- Four drivers (configured binary, stream components, sectioned graph and
+  merge text) share a lightweight `cases.hpp` with their fixture TUs. They
+  no longer parse the complete serialization fixture just to call the test
+  scenarios. The primitive codec contract uses the existing format include
+  and explicitly checks that native `CObject` remains incomplete.
+- The optional-engine configuration contract checks each test's own output
+  from its existing verbose CTest batch instead of running all ten skip
+  tests again. Check the precise executed marker and numbered output, not
+  command display or another test's diagnostics; regression checks cover
+  missing markers, colliding test numbers, and misleading command text.
+  Fresh SDK discovery, strict/relaxed configuration, AUTO/OFF transitions,
+  and explicit skip and diagnostic requirements remain unchanged.
+
+Local Clang 17/Ninja strict Debug `-O0 -g0`, two build jobs, PCH and cache off,
+core-only, separate before/after trees. Single samples, not full-CI estimates:
+
+| Measurement | Before | After |
+|---|---:|---:|
+| Two cross-TU executables and archive, clean build (s) | 27.37 | 19.98 |
+| Nine positive/negative cross-TU and resource CTest contracts (s) | 26.56 | 18.28 |
+| Four test driver objects, Ninja command interval (s) | 21.693 | 0.691 |
+| Primitive codec and placeholder-link executables, clean build (s) | 12.49 | 3.77 |
+| Optional SDK configuration contract (CTest wall s) | 38.09 | 35.54 |
+
+The driver measurement excludes reconfiguration; the after invocation also
+reconfigured after the source edit (4.80 seconds total including configure).
+The two codec/placeholder build timings include the needed default provider
+and linking. These distinct workloads are not additive estimates of full
+build or CI time. Clang passed all nine cross-TU/resource contracts, both
+codec/placeholder tests, and the complete optional SDK contract, before and
+after. All four driver objects compile, and `nm -C -u` confirms that every
+original scenario call is retained. The core CTest inventories have the
+same 371 names. Full CI turnaround on the preceding PCH/cache rollout is
+still unmeasured; do not extrapolate the subset improvements to that matrix.
+
+Next profile the expensive reflection/schema headers and independent probes,
+particularly `text_runtime_schema.hpp`. Keep their actual independent
+compilation: blanket PCH, combining probes, or suppressing diagnostics would
+invalidate their contracts. Consider targeted PCH for compatible multi-TU
+behavioral fixtures only after measuring setup cost and preserving narrow
+header tests. Continue foundational RTTI/exception work without introducing
+new full CI jobs. No fixed 45-minute CI goal has been established.
+
+GCC 14.2 strict Debug qualification passed all 12 selected CTest entries,
+including the full sectioned-graph executable and the actual negative
+compile/link targets. A separate Clang link check confirms the expected
+unresolved `CCodec<CCustom, CWire>::read` symbol, not an unrelated missing
+provider. The other three driver executables were not fully rebuilt in this
+pass; their individual driver objects and scenario references were verified.
+Full CI, SDK-enabled builds, MSVC, AppleClang, pinned formatting and Doxygen
+regeneration remain unverified.
