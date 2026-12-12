@@ -385,21 +385,56 @@ Source: [`include/lo6rs/reflection/macros.hpp:125`](../../include/lo6rs/reflecti
 
 Source: [`include/lo6rs/reflection/macros.hpp:127`](../../include/lo6rs/reflection/macros.hpp#L127)
 
+<a name="reflection_2macros_8hpp_1a399549f91a8000ac1c3b97d814868f22"></a>
+
+### LO6RS\_DETAIL\_RUNTIME\_METHOD\_required
+
+```cpp
+#define LO6RS_DETAIL_RUNTIME_METHOD_required , 1
+```
+
+Source: [`include/lo6rs/reflection/macros.hpp:131`](../../include/lo6rs/reflection/macros.hpp#L131)
+
+<a name="reflection_2macros_8hpp_1a26d0eb6cb10db406262d67f2cccb7583"></a>
+
+### LO6RS\_DETAIL\_RUNTIME\_METHOD\_fallback\_allowed
+
+```cpp
+#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed , 2
+```
+
+Source: [`include/lo6rs/reflection/macros.hpp:132`](../../include/lo6rs/reflection/macros.hpp#L132)
+
+<a name="reflection_2macros_8hpp_1adb232eace95ee872de41e3a244f75f45"></a>
+
+### LO6RS\_DETAIL\_RUNTIME\_POLICY
+
+```cpp
+#define LO6RS_DETAIL_RUNTIME_POLICY(POLICY) LO6RS_DETAIL_METHOD_PRESENT(LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY))
+```
+
+Source: [`include/lo6rs/reflection/macros.hpp:133`](../../include/lo6rs/reflection/macros.hpp#L133)
+
 <a name="reflection_2macros_8hpp_1a4957cd8a9b24285239538e0d07b27f2d"></a>
 
 ### LO6RS\_DETAIL\_REGISTER\_METHOD
 
 ```cpp
-#define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(Lo6rsSelf::*) PARAMS QUAL>::value,   \
+#define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) static_assert(LO6RS_DETAIL_RUNTIME_POLICY(POLICY) != 0,                                        \
+              "invalid generated runtime override policy: " #POLICY                            \
+              " (expected required or fallback_allowed)");                                     \
+static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(Lo6rsSelf::*) PARAMS QUAL>::value,   \
               "generated methods require non-noexcept const or nonconst value signatures");    \
 builder_ptr->addGeneratedMethod(                                                               \
     ::lo6rs::CName{KEY, HUMAN},                                                                \
     static_cast<RESULT(Lo6rsSelf::*) PARAMS QUAL>(&Lo6rsSelf::METHOD), __VA_ARGS__);           \
-builder_ptr->markRuntimeExtensible(                                                            \
-    KEY, ::lo6rs::detail::LO6RS_DETAIL_JOIN(RuntimeOverride_, POLICY));
+builder_ptr->markRuntimeExtensible(KEY,                                                        \
+                                   LO6RS_DETAIL_RUNTIME_POLICY(POLICY) == 2                    \
+                                       ? ::lo6rs::detail::RuntimeOverride_fallback_allowed     \
+                                       : ::lo6rs::detail::RuntimeOverride_required);
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:129`](../../include/lo6rs/reflection/macros.hpp#L129)
+Source: [`include/lo6rs/reflection/macros.hpp:136`](../../include/lo6rs/reflection/macros.hpp#L136)
 
 <a name="reflection_2macros_8hpp_1a5d7edfaadc01a40fe1894cf783968d7f"></a>
 
@@ -409,17 +444,18 @@ Source: [`include/lo6rs/reflection/macros.hpp:129`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) RESULT METHOD PARAMS QUAL override FALLBACK
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:138`](../../include/lo6rs/reflection/macros.hpp#L138)
+Source: [`include/lo6rs/reflection/macros.hpp:150`](../../include/lo6rs/reflection/macros.hpp#L150)
 
 <a name="reflection_2macros_8hpp_1a0539c4aa5a28409b06163b7be8330848"></a>
 
 ### LO6RS\_DETAIL\_RUNTIME\_METHOD
 
 ```cpp
-#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...) LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
+#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...) LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_,                                                \
+                  LO6RS_DETAIL_RUNTIME_POLICY(POLICY))(__VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:142`](../../include/lo6rs/reflection/macros.hpp#L142)
+Source: [`include/lo6rs/reflection/macros.hpp:154`](../../include/lo6rs/reflection/macros.hpp#L154)
 
 <a name="reflection_2macros_8hpp_1aa3d80084cd8cd50d68a375f4e44f5d6f"></a>
 
@@ -430,26 +466,26 @@ Source: [`include/lo6rs/reflection/macros.hpp:142`](../../include/lo6rs/reflecti
     ::lo6rs::CObjectView(*this), KEY, {LO6RS_DETAIL_UNPAREN ARGS});
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:144`](../../include/lo6rs/reflection/macros.hpp#L144)
+Source: [`include/lo6rs/reflection/macros.hpp:157`](../../include/lo6rs/reflection/macros.hpp#L157)
 
-<a name="reflection_2macros_8hpp_1a7e5a4dbb1ce628647f7ab9cb04a2473d"></a>
+<a name="reflection_2macros_8hpp_1a36707de24972bbcef418975a2fc84cf9"></a>
 
-### LO6RS\_DETAIL\_RUNTIME\_METHOD\_required
+### LO6RS\_DETAIL\_RUNTIME\_METHOD\_1
 
 ```cpp
-#define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) RESULT METHOD PARAMS QUAL override {                                                           \
+#define LO6RS_DETAIL_RUNTIME_METHOD_1(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) RESULT METHOD PARAMS QUAL override {                                                           \
     LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                               \
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:148`](../../include/lo6rs/reflection/macros.hpp#L148)
+Source: [`include/lo6rs/reflection/macros.hpp:161`](../../include/lo6rs/reflection/macros.hpp#L161)
 
-<a name="reflection_2macros_8hpp_1aa8fc4c697fda86a02aa5ac21070bbce8"></a>
+<a name="reflection_2macros_8hpp_1a3a254474ef13566c4d4668f84052e0f4"></a>
 
-### LO6RS\_DETAIL\_RUNTIME\_METHOD\_fallback\_allowed
+### LO6RS\_DETAIL\_RUNTIME\_METHOD\_2
 
 ```cpp
-#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) RESULT METHOD PARAMS QUAL override {                                                           \
+#define LO6RS_DETAIL_RUNTIME_METHOD_2(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) RESULT METHOD PARAMS QUAL override {                                                           \
     if (::lo6rs::detail::has_generated_implementation<RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(  \
             *this, KEY)) {                                                                     \
         LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                           \
@@ -458,7 +494,17 @@ Source: [`include/lo6rs/reflection/macros.hpp:148`](../../include/lo6rs/reflecti
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:153`](../../include/lo6rs/reflection/macros.hpp#L153)
+Source: [`include/lo6rs/reflection/macros.hpp:166`](../../include/lo6rs/reflection/macros.hpp#L166)
+
+<a name="reflection_2macros_8hpp_1a0046dae68add5258b5a8b80963331ef7"></a>
+
+### LO6RS\_DETAIL\_RUNTIME\_METHOD\_0
+
+```cpp
+#define LO6RS_DETAIL_RUNTIME_METHOD_0(...) LO6RS_DETAIL_RUNTIME_METHOD_1(__VA_ARGS__)
+```
+
+Source: [`include/lo6rs/reflection/macros.hpp:176`](../../include/lo6rs/reflection/macros.hpp#L176)
 
 <a name="reflection_2macros_8hpp_1ad8378d0314645ece8c0196942c9c57da"></a>
 
@@ -492,7 +538,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:153`](../../include/lo6rs/reflecti
 };
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:166`](../../include/lo6rs/reflection/macros.hpp#L166)
+Source: [`include/lo6rs/reflection/macros.hpp:182`](../../include/lo6rs/reflection/macros.hpp#L182)
 
 Publish a header-visible virtual signature list for generated descendant bridges.
 
@@ -506,7 +552,7 @@ Place at global namespace scope after CLASS is declared. LIST is expanded here, 
 #define LO6RS_DETAIL_GENERATE_0() ::lo6rs::detail::install_default_bridges<Lo6rsSelf>(*builder_ptr);
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:192`](../../include/lo6rs/reflection/macros.hpp#L192)
+Source: [`include/lo6rs/reflection/macros.hpp:208`](../../include/lo6rs/reflection/macros.hpp#L208)
 
 <a name="reflection_2macros_8hpp_1a6ff4f9c952392602793750f5e834fbc4"></a>
 
@@ -540,7 +586,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:192`](../../include/lo6rs/reflecti
 }.template operator()<Lo6rsSelf>();
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:195`](../../include/lo6rs/reflection/macros.hpp#L195)
+Source: [`include/lo6rs/reflection/macros.hpp:211`](../../include/lo6rs/reflection/macros.hpp#L211)
 
 <a name="reflection_2macros_8hpp_1a293ac842257c1c7f92e968d19fe2fc35"></a>
 
@@ -550,7 +596,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:195`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_METHOD_KEY(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) KEY,
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:222`](../../include/lo6rs/reflection/macros.hpp#L222)
+Source: [`include/lo6rs/reflection/macros.hpp:238`](../../include/lo6rs/reflection/macros.hpp#L238)
 
 <a name="reflection_2macros_8hpp_1ae54d8011481c3d46e6a3560eeaa785bf"></a>
 
@@ -562,7 +608,7 @@ LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()           
     LO6RS_DETAIL_END_CLASS(false)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:227`](../../include/lo6rs/reflection/macros.hpp#L227)
+Source: [`include/lo6rs/reflection/macros.hpp:243`](../../include/lo6rs/reflection/macros.hpp#L243)
 
 Finish registration and generate native bridges from the scoped method list, if any.
 
@@ -580,7 +626,7 @@ builder_ptr->markRecoveryOnly();                                                
 LO6RS_DETAIL_END_CLASS(true)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:232`](../../include/lo6rs/reflection/macros.hpp#L232)
+Source: [`include/lo6rs/reflection/macros.hpp:248`](../../include/lo6rs/reflection/macros.hpp#L248)
 
 Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.
 
@@ -597,7 +643,7 @@ return *info_ptr;                                                               
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:238`](../../include/lo6rs/reflection/macros.hpp#L238)
+Source: [`include/lo6rs/reflection/macros.hpp:254`](../../include/lo6rs/reflection/macros.hpp#L254)
 
 <a name="reflection_2macros_8hpp_1a6779c2a4678479a73dc3618112e372f0"></a>
 
@@ -610,7 +656,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:238`](../../include/lo6rs/reflecti
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:247`](../../include/lo6rs/reflection/macros.hpp#L247)
+Source: [`include/lo6rs/reflection/macros.hpp:263`](../../include/lo6rs/reflection/macros.hpp#L263)
 
 Explicit archive anchor when a class's translation unit would otherwise be discarded by a static-library linker.
 
@@ -637,7 +683,7 @@ namespace {                                                                     
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:257`](../../include/lo6rs/reflection/macros.hpp#L257)
+Source: [`include/lo6rs/reflection/macros.hpp:273`](../../include/lo6rs/reflection/macros.hpp#L273)
 
 Exceptional factories provide an out-of-line symbol.
 
@@ -655,7 +701,7 @@ LO6RS_BEGIN_CLASS_NAMED(PLACEHOLDER, PROGRAMMATIC, HUMAN)                       
 LO6RS_END_UNKNOWN_CLASS() LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:273`](../../include/lo6rs/reflection/macros.hpp#L273)
+Source: [`include/lo6rs/reflection/macros.hpp:289`](../../include/lo6rs/reflection/macros.hpp#L289)
 
 Define a recovery-only placeholder while preserving its explicit wire identity.
 
@@ -667,6 +713,6 @@ Define a recovery-only placeholder while preserving its explicit wire identity.
 #define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN) LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(BASE, PLACEHOLDER, #PLACEHOLDER, HUMAN)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:281`](../../include/lo6rs/reflection/macros.hpp#L281)
+Source: [`include/lo6rs/reflection/macros.hpp:297`](../../include/lo6rs/reflection/macros.hpp#L297)
 
 Compatibility convenience: the native placeholder name is its wire name.

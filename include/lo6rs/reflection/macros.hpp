@@ -142,10 +142,10 @@ public:                                                                         
     builder_ptr->addGeneratedMethod(                                                               \
         ::lo6rs::CName{KEY, HUMAN},                                                                \
         static_cast<RESULT(Lo6rsSelf::*) PARAMS QUAL>(&Lo6rsSelf::METHOD), __VA_ARGS__);           \
-    builder_ptr->markRuntimeExtensible(                                                            \
-        KEY, LO6RS_DETAIL_RUNTIME_POLICY(POLICY) == 2                                              \
-                 ? ::lo6rs::detail::RuntimeOverride_fallback_allowed                               \
-                 : ::lo6rs::detail::RuntimeOverride_required);
+    builder_ptr->markRuntimeExtensible(KEY,                                                        \
+                                       LO6RS_DETAIL_RUNTIME_POLICY(POLICY) == 2                    \
+                                           ? ::lo6rs::detail::RuntimeOverride_fallback_allowed     \
+                                           : ::lo6rs::detail::RuntimeOverride_required);
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,        \
                                     FALLBACK, ...)                                                 \
     RESULT METHOD PARAMS QUAL override FALLBACK

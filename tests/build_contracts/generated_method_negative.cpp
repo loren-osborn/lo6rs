@@ -15,16 +15,16 @@ struct CNative : lo6rs::CObject {
     LO6RS_DECLARE_CLASS(CNative, lo6rs::CObject);
 };
 #if defined(REJECT_BOOLEAN_POLICY)
-#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                             \
     X(true, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #elif defined(REJECT_INVALID_POLICY)
-#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                             \
     X(unknown_policy, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #elif defined(REJECT_REFERENCE_METHOD)
-#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                             \
     X(required, int&, run, "run", (), , (), "Run", { throw 1; }, lo6rs::integer_type<int>())
 #else
-#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                             \
     X(required, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #endif
 #if defined(REJECT_INHERITABLE_POLICY)

@@ -659,7 +659,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:59`](../../include/lo6
 CNativeMethodSignature lo6rs::NATIVE_METHOD_SIGNATURE {}
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:23`](../../include/lo6rs/reflection/method_parameters.hpp#L23)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:22`](../../include/lo6rs/reflection/method_parameters.hpp#L22)
 
 <a name="namespacelo6rs_1add7ab16959c7f734fe82d7cb10b9df04"></a>
 
@@ -1055,7 +1055,7 @@ template <class T>
 CNamedParameter< T > lo6rs::parameter(std::string_view name, TypedType< T > type)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:64`](../../include/lo6rs/reflection/method_parameters.hpp#L64)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:63`](../../include/lo6rs/reflection/method_parameters.hpp#L63)
 
 <a name="namespacelo6rs_1a88d62b32bbbf0dfb591afc994dcd6a9d"></a>
 
@@ -1066,7 +1066,7 @@ template <class T>
 CNamedParameter< T > lo6rs::parameter(std::string_view name, TypedType< T > type, std::type_identity_t< T > initial)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:68`](../../include/lo6rs/reflection/method_parameters.hpp#L68)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:67`](../../include/lo6rs/reflection/method_parameters.hpp#L67)
 
 <a name="namespacelo6rs_1a6467a9fc9e1c4587592372d6cecb7805"></a>
 
@@ -1077,7 +1077,7 @@ template <class T>
 CNativeNamedParameter< T > lo6rs::native_parameter(std::string_view name)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:76`](../../include/lo6rs/reflection/method_parameters.hpp#L76)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:75`](../../include/lo6rs/reflection/method_parameters.hpp#L75)
 
 <a name="namespacelo6rs_1a5e1cf44ead7ac94833571f00d2d8ff57"></a>
 
@@ -1088,7 +1088,7 @@ template <class T>
 CNativeNamedParameter< T > lo6rs::native_parameter(std::string_view name, std::type_identity_t< T > initial)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:80`](../../include/lo6rs/reflection/method_parameters.hpp#L80)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:79`](../../include/lo6rs/reflection/method_parameters.hpp#L79)
 
 <a name="namespacelo6rs_1a7ef32eb4f505f929ad553224cc1dfadf"></a>
 

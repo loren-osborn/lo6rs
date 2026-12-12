@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:25`](../../include/lo6rs/reflection/method_parameters.hpp#L25)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:24`](../../include/lo6rs/reflection/method_parameters.hpp#L24)
 
 A named invocation parameter; an absent default makes the argument required.
 
@@ -24,7 +24,7 @@ A named invocation parameter; an absent default makes the argument required.
 TypePtr lo6rs::CParameter::m_pType
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:26`](../../include/lo6rs/reflection/method_parameters.hpp#L26)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:25`](../../include/lo6rs/reflection/method_parameters.hpp#L25)
 
 <a name="structlo6rs_1_1_c_parameter_1a39611a90a5ba00f51afc458ed515f9cb"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:26`](../../include/lo6r
 Passing lo6rs::CParameter::m_passing
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:27`](../../include/lo6rs/reflection/method_parameters.hpp#L27)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:26`](../../include/lo6rs/reflection/method_parameters.hpp#L26)
 
 <a name="structlo6rs_1_1_c_parameter_1afc76f18bbc0d93733ad1c634bc7a7e00"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:27`](../../include/lo6r
 memory::String lo6rs::CParameter::m_internalName
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:28`](../../include/lo6rs/reflection/method_parameters.hpp#L28)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:27`](../../include/lo6rs/reflection/method_parameters.hpp#L27)
 
 <a name="structlo6rs_1_1_c_parameter_1a177d853a43da387e2fceda0870355e1f"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:28`](../../include/lo6r
 std::optional<memory::any> lo6rs::CParameter::m_defaultValue
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:29`](../../include/lo6rs/reflection/method_parameters.hpp#L29)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:28`](../../include/lo6rs/reflection/method_parameters.hpp#L28)
 
 <a name="structlo6rs_1_1_c_parameter_1afb632325bd896a6ddf9e54327528e01c"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:29`](../../include/lo6r
 const CNativeCallValue* lo6rs::CParameter::m_pNativeValue {}
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:30`](../../include/lo6rs/reflection/method_parameters.hpp#L30)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:29`](../../include/lo6rs/reflection/method_parameters.hpp#L29)
 
 <a name="structlo6rs_1_1_c_parameter_1a7ed68b94992aca80ee6378f7fe520a4c"></a>
 
@@ -74,7 +74,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:30`](../../include/lo6r
 lo6rs::CParameter::CParameter(TypePtr type_ptr={}, Passing passing=Passing::VALUE, memory::String name={}, std::optional< memory::any > default_value={}, const CNativeCallValue *native_ptr=nullptr)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:32`](../../include/lo6rs/reflection/method_parameters.hpp#L32)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:31`](../../include/lo6rs/reflection/method_parameters.hpp#L31)
 
 <a name="structlo6rs_1_1_c_parameter_1a388e01f3f9311ddab369b0f08657b329"></a>
 
@@ -84,7 +84,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:32`](../../include/lo6r
 lo6rs::CParameter::LO6RS_DECLARE_NATIVE_CAST(CParameter, CObject)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6rs/reflection/method_parameters.hpp#L41)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:40`](../../include/lo6rs/reflection/method_parameters.hpp#L40)
 
 <a name="structlo6rs_1_1_c_parameter_1a54b6952a2f7f4dd2ecc3402eb3a4dfa2"></a>
 
@@ -94,7 +94,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6r
 const CClassInfo & lo6rs::CParameter::classInfo() const override
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:42`](../../include/lo6rs/reflection/method_parameters.hpp#L42)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6rs/reflection/method_parameters.hpp#L41)
 
 <a name="structlo6rs_1_1_c_parameter_1a8d5eafc54f52ff481894372e2ac40216"></a>
 
@@ -104,7 +104,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:42`](../../include/lo6r
 bool lo6rs::CParameter::hasDefault() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:45`](../../include/lo6rs/reflection/method_parameters.hpp#L45)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:44`](../../include/lo6rs/reflection/method_parameters.hpp#L44)
 
 <a name="structlo6rs_1_1_c_parameter_1a9fab493ea21ee17acde9f71d06898211"></a>
 
@@ -114,7 +114,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:45`](../../include/lo6r
 std::optional< memory::any > lo6rs::CParameter::defaultArgument() const
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:49`](../../include/lo6rs/reflection/method_parameters.hpp#L49)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:48`](../../include/lo6rs/reflection/method_parameters.hpp#L48)
 
 Owned snapshot, preserving the method's established copy contract.
 
@@ -126,4 +126,4 @@ Owned snapshot, preserving the method's established copy contract.
 static const CClassInfo & lo6rs::CParameter::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:38`](../../include/lo6rs/reflection/method_parameters.hpp#L38)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:37`](../../include/lo6rs/reflection/method_parameters.hpp#L37)

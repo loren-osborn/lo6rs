@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:22`](../../include/lo6rs/reflection/method_parameters.hpp#L22)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:21`](../../include/lo6rs/reflection/method_parameters.hpp#L21)
 
 Explicit marker for a generated virtual method whose value signature needs no semantic descriptors.
 Follow it with optional native\_parameter rows.
