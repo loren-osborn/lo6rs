@@ -25,7 +25,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
-                                       const CFormat&) -> memory::Vector<TypePtr> {
+                                                const CFormat&) -> memory::Vector<TypePtr> {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
     c.policy().m_bPromoteUnknownProperties = true;

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:34`](../../include/lo6rs/formats/catalog_bindings.hpp#L34)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:59`](../../include/lo6rs/formats/catalog_bindings.hpp#L59)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/catalog_bindings.hpp:34`](../../include/lo6rs/fo
 lo6rs::serialization::detail::CCatalogScope::CCatalogScope(const CCatalogBindings *bindings_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:38`](../../include/lo6rs/formats/catalog_bindings.hpp#L38)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:63`](../../include/lo6rs/formats/catalog_bindings.hpp#L63)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_scope_1ad275ef9fff5f329442974fa861e9f20f"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/catalog_bindings.hpp:38`](../../include/lo6rs/fo
 lo6rs::serialization::detail::CCatalogScope::CCatalogScope(const CCatalogScope &)=delete
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:40`](../../include/lo6rs/formats/catalog_bindings.hpp#L40)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:65`](../../include/lo6rs/formats/catalog_bindings.hpp#L65)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_scope_1afbecbac7651f58c02f99936e622c9f52"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/catalog_bindings.hpp:40`](../../include/lo6rs/fo
 CCatalogScope & lo6rs::serialization::detail::CCatalogScope::operator=(const CCatalogScope &)=delete
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:41`](../../include/lo6rs/formats/catalog_bindings.hpp#L41)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:66`](../../include/lo6rs/formats/catalog_bindings.hpp#L66)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_scope_1a63269776747262e614b1c365cd5c79bc"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/formats/catalog_bindings.hpp:41`](../../include/lo6rs/fo
 lo6rs::serialization::detail::CCatalogScope::~CCatalogScope()
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:42`](../../include/lo6rs/formats/catalog_bindings.hpp#L42)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:67`](../../include/lo6rs/formats/catalog_bindings.hpp#L67)

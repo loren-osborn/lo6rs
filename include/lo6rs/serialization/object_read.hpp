@@ -43,7 +43,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     require_binary_inline_format(f, c);
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
         throw CError("selected Text document bodies cannot preserve retained generic data");
-    if (detail::context_execution(c).m_pTextClassBodies && detail::context_execution(c).m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
+    if (detail::context_execution(c).m_pTextClassBodies &&
+        detail::context_execution(c).m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
         asset_scope.commit();
         return;
     }
@@ -51,7 +52,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         detail::context_execution(c).m_observeObjectLayout(o, c);
     const bool shim_bool = detail::has_selected_profile(o.classInfo(), c);
     auto fields = detail::fields(o.classInfo(), c);
-    auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>() ? detail::context_execution(c).m_pBinaryDocument : nullptr;
+    auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>()
+                           ? detail::context_execution(c).m_pBinaryDocument
+                           : nullptr;
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
@@ -93,8 +96,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
     if (shim_bool && unknown_class)
         throw CError("selected class profile cannot reconstruct an unknown class");
-    if (!f.m_pNextField && (fields.size() > c.limits().m_maxCollection ||
-                            (dynamic_property_schema() && fields.size() == c.limits().m_maxCollection)))
+    if (!f.m_pNextField &&
+        (fields.size() > c.limits().m_maxCollection ||
+         (dynamic_property_schema() && fields.size() == c.limits().m_maxCollection)))
         throw CError("object field limit exceeded");
     auto field_policy = [&] {
         return shim_bool       ? UnknownFieldPolicy::REJECT
@@ -105,7 +109,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         throw CError("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic_ptr;
     memory::Vector<CGenericProperty> unknown;
-    const bool configured_text_bool = f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax;
+    const bool configured_text_bool =
+        f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax;
     if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectOpen);
     else
@@ -266,9 +271,12 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             // Reuse only the physical value/dictionary services; the probe
             // must not resolve objects or publish new contextual definitions.
             auto probe = value_probe_context(c);
-            detail::context_execution(probe).m_pBinaryDocument = detail::context_execution(c).m_pBinaryDocument;
-            detail::context_execution(probe).m_pStreamValues = detail::context_execution(c).m_pStreamValues;
-            detail::context_execution(probe).m_pStreamCollections = detail::context_execution(c).m_pStreamCollections;
+            detail::context_execution(probe).m_pBinaryDocument =
+                detail::context_execution(c).m_pBinaryDocument;
+            detail::context_execution(probe).m_pStreamValues =
+                detail::context_execution(c).m_pStreamValues;
+            detail::context_execution(probe).m_pStreamCollections =
+                detail::context_execution(c).m_pStreamCollections;
             auto decode = [&](const CType& type, const void* current_ptr = nullptr) {
                 std::istringstream source(std::string(raw.m_spelling));
                 auto value = current_ptr ? type.readValue(source, current_ptr, f, probe)

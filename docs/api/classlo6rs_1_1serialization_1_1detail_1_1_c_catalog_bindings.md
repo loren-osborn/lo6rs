@@ -6,10 +6,50 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:15`](../../include/lo6rs/formats/catalog_bindings.hpp#L15)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:16`](../../include/lo6rs/formats/catalog_bindings.hpp#L16)
 
 
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1ab00d361d39ddab12d837071ed7f4c96d"></a>
+
+### BindResult
+
+```cpp
+enum class BindResult { SUCCESS, NULL_CATALOG, DUPLICATE_TYPE }
+```
+
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:26`](../../include/lo6rs/formats/catalog_bindings.hpp#L26)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1ab00d361d39ddab12d837071ed7f4c96dad0749aaba8b833466dfcbb0428e4f89c"></a>
+
+**`SUCCESS`**
+
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1ab00d361d39ddab12d837071ed7f4c96dac96aae0105ae946e7ec7dabe9e3707cc"></a>
+
+**`NULL_CATALOG`**
+
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1ab00d361d39ddab12d837071ed7f4c96da1e7f43c591bb2ba3a3a43214ac328546"></a>
+
+**`DUPLICATE_TYPE`**
+
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1ab603a4278643eff0b22c9b87ed55e80c"></a>
+
+### tryBind
+
+```cpp
+template <class List>
+BindResult lo6rs::serialization::detail::CCatalogBindings::tryBind(std::shared_ptr< List > list_ptr)
+```
+
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:30`](../../include/lo6rs/formats/catalog_bindings.hpp#L30)
+
+Report recoverable binding failures without throwing or changing state.
+
+Allocation failure follows the container's allocation policy.
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1aa1a801b670ebaff9e1a54c0008927bde"></a>
 
@@ -20,7 +60,7 @@ template <class List>
 void lo6rs::serialization::detail::CCatalogBindings::bind(std::shared_ptr< List > list_ptr)
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:19`](../../include/lo6rs/formats/catalog_bindings.hpp#L19)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:40`](../../include/lo6rs/formats/catalog_bindings.hpp#L40)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1af982e7ce8a10e5d54ea10ad1e7aa001b"></a>
 
@@ -31,4 +71,4 @@ template <class List>
 std::shared_ptr< List > lo6rs::serialization::detail::CCatalogBindings::find() const
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:25`](../../include/lo6rs/formats/catalog_bindings.hpp#L25)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:50`](../../include/lo6rs/formats/catalog_bindings.hpp#L50)

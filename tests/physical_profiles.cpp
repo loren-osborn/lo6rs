@@ -215,8 +215,8 @@ void reflected_self_describing_binary() {
     CPhysicalFixture root, other;
     root.m_pNext = &other;
     other.m_pNext = &root;
-    const auto expected =
-        graph_bytes(CPreparedSerializationPlan(CDocumentConfiguration::selfDescribingBinary()), root);
+    const auto expected = graph_bytes(
+        CPreparedSerializationPlan(CDocumentConfiguration::selfDescribingBinary()), root);
     const auto prepared = registry.compile(profile);
     check(graph_bytes(prepared, root) == expected, "self-describing Binary base mismatch");
     check_graph(prepared, expected);
@@ -556,7 +556,8 @@ void base64_profiles() {
     auto direct = CBinaryConfiguration::packed();
     direct.m_pFieldComponent = base64_field(quoted_field());
     const auto packed_bytes = graph_bytes(compiled, a);
-    check(packed_bytes != graph_bytes(CPreparedSerializationPlan(CDocumentConfiguration::packed()), a),
+    check(packed_bytes !=
+              graph_bytes(CPreparedSerializationPlan(CDocumentConfiguration::packed()), a),
           "Base64 field binding was ignored");
     check(packed_bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
           "Base64 field declaration differs from direct composition");
@@ -1196,7 +1197,8 @@ void reflected_external_dictionaries() {
     direct.m_externalClasses = [classes](const CContext&) { return std::optional{classes}; };
     direct.m_pStringDictionaryDigest = crc32_digest();
     direct.m_pClassDictionaryDigest = crc32_digest();
-    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a), "provider binding differs");
+    check(bytes == graph_bytes(CPreparedSerializationPlan({direct}), a),
+          "provider binding differs");
     for (const auto* bootstrap_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));
@@ -1263,7 +1265,8 @@ void reflected_indexed_resource_section() {
     direct.m_revision = 4;
     direct.m_extraSections = {indexed_resource_mapping_section(
         "textures.mapping", "textures", crc32_digest(), [&](const CContext&) { return mapping; })};
-    check(graph_bytes(CPreparedSerializationPlan({direct}), a) == bytes, "resource section differs");
+    check(graph_bytes(CPreparedSerializationPlan({direct}), a) == bytes,
+          "resource section differs");
     for (const auto* bootstrap_ptr :
          {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
         std::istringstream encoded(graph_bytes(*bootstrap_ptr, profile));

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:121`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L121)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:122`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L122)
 
 An indexed section owns the mapping for the entire operation, including the object traversal that precedes writer-side section finalization.
 
@@ -25,7 +25,7 @@ An indexed section owns the mapping for the entire operation, including the obje
 lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::CIndexedResourceMappingSection(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:167`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L167)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:168`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L168)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1a91f50320103abd6d0b0712e3d71c9c86"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:167`](../../inclu
 CStreamSectionSpec lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::specification() const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:176`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L176)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:177`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L177)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1af7e196aa4da53e8386b7a8397f62d5f2"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:176`](../../inclu
 std::string_view lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::indexedResourceCatalog() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:179`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L179)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:180`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L180)
 
 Nonempty only when this section supplies physical resource index interpretation.
 
@@ -59,7 +59,7 @@ The returned catalog identity must remain stable throughout preparation/use.
 CStreamSectionKnowledge lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::readerKnowledge() const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:182`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L182)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:183`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L183)
 
 Optional semantic contract; legacy sections remain opaque services.
 
@@ -71,7 +71,7 @@ Optional semantic contract; legacy sections remain opaque services.
 StreamRepresentation lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:186`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L186)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:187`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L187)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1a0cff3915840d591eff7d66cb6d97d940"></a>
 
@@ -81,4 +81,4 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:186`](../../inclu
 std::unique_ptr< CStreamSectionState > lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::create(StreamDirection direction, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:189`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L189)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:190`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L190)

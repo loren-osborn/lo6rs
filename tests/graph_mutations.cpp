@@ -81,7 +81,8 @@ int main() {
                 }
                 ++local_accepted;
                 auto& graph = *parsed;
-                LO6RS_TEST_CHECK(graph.size() > 0 && graph.size() <= options.limits().m_maxCollection);
+                LO6RS_TEST_CHECK(graph.size() > 0 &&
+                                 graph.size() <= options.limits().m_maxCollection);
                 std::unordered_set<const CObject*> identities;
                 for (std::size_t j = 0; j < graph.size(); ++j)
                     identities.insert(&graph.at(j));

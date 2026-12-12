@@ -62,7 +62,8 @@ template <class F> static void check_reference_services() {
         ++discoveries;
         return std::string("17");
     };
-    context.bindings().m_resolveObject = [&](std::string_view id, const CClassInfo& expected) -> CObject* {
+    context.bindings().m_resolveObject = [&](std::string_view id,
+                                             const CClassInfo& expected) -> CObject* {
         LO6RS_TEST_CHECK(&expected == &CRollbackNode::staticClassInfo());
         ++resolutions;
         if (id == "17")
@@ -113,17 +114,19 @@ template <class F> static void check_reference_services() {
 
     // A representation may return an identity or write the entire edge itself.
     CContext document;
-    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge = [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
-        LO6RS_TEST_CHECK(edge.m_pObject == target_ptr.get() &&
-                         edge.m_kind == ObjectEdgeKind::SHARED &&
-                         &edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
-        return std::optional<std::string>{"17"};
-    };
+    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge =
+        [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
+            LO6RS_TEST_CHECK(edge.m_pObject == target_ptr.get() &&
+                             edge.m_kind == ObjectEdgeKind::SHARED &&
+                             &edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+            return std::optional<std::string>{"17"};
+        };
     std::stringstream edge;
     Codec::write(edge, target_ptr, document);
     LO6RS_TEST_CHECK(edge.str() == token("17").str());
-    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge = [&](std::istream& in, CObjectReadEdge request,
-                                    const CContext& active) -> std::shared_ptr<CObject> {
+    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge =
+        [&](std::istream& in, CObjectReadEdge request,
+            const CContext& active) -> std::shared_ptr<CObject> {
         LO6RS_TEST_CHECK(request.m_kind == ObjectEdgeKind::SHARED &&
                          &request.m_pDeclaredClass() == &CRollbackNode::staticClassInfo() &&
                          &request.m_pCodecFormat() == &format<F>() &&
@@ -131,33 +134,38 @@ template <class F> static void check_reference_services() {
         return target_ptr;
     };
     LO6RS_TEST_CHECK(Codec::read(edge, document) == target_ptr);
-    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge = [](std::ostream& out, CObjectWriteEdge,
-                                    const CContext&) -> std::optional<std::string> {
+    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge =
+        [](std::ostream& out, CObjectWriteEdge, const CContext&) -> std::optional<std::string> {
         out.put('!');
         return std::nullopt;
     };
     std::stringstream complete;
     Codec::write(complete, target_ptr, document);
     LO6RS_TEST_CHECK(complete.str() == "!");
-    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge = [](std::ostream&, CObjectWriteEdge, const CContext&) {
-        return std::optional<std::string>{""};
-    };
+    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge =
+        [](std::ostream&, CObjectWriteEdge, const CContext&) {
+            return std::optional<std::string>{""};
+        };
     rejects_reference([&] { Codec::write(rejected, target_ptr, document); });
     LO6RS_TEST_CHECK(rejected.str().empty());
     Codec::write(rejected, {}, document);
     LO6RS_TEST_CHECK(rejected.str() == token("").str());
-    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge = [](std::istream&, CObjectReadEdge, const CContext&) {
-        return std::make_shared<CUnknownObject>();
-    };
+    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge =
+        [](std::istream&, CObjectReadEdge, const CContext&) {
+            return std::make_shared<CUnknownObject>();
+        };
     rejects_reference([&] { (void)Codec::read(complete, document); });
-    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge = [](std::istream&, CObjectReadEdge,
-                                   const CContext&) -> std::shared_ptr<CObject> { return {}; };
+    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge =
+        [](std::istream&, CObjectReadEdge, const CContext&) -> std::shared_ptr<CObject> {
+        return {};
+    };
     LO6RS_TEST_CHECK(!Codec::read(complete, document));
     // The alternative identity reader owns the physical syntax, not resolution.
-    lo6rs::serialization::detail::context_execution(context).m_readGraphReference = [](std::istream& in, const CContext&) {
-        LO6RS_TEST_CHECK(in.get() == '!');
-        return std::string("17");
-    };
+    lo6rs::serialization::detail::context_execution(context).m_readGraphReference =
+        [](std::istream& in, const CContext&) {
+            LO6RS_TEST_CHECK(in.get() == '!');
+            return std::string("17");
+        };
     std::istringstream custom("!?");
     LO6RS_TEST_CHECK(Codec::read(custom, context) == target_ptr && custom.get() == '?' &&
                      resolutions == 5);
@@ -197,15 +205,17 @@ template <class F> static void check_nonowning_reference_services() {
     CContext document;
     ObjectEdgeKind observed = ObjectEdgeKind::SHARED;
     int writes = 0;
-    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge = [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
-        observed = edge.m_kind;
-        ++writes;
-        LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
-        LO6RS_TEST_CHECK(!edge.m_pObject || edge.m_pObject == target_ptr.get());
-        return std::optional<std::string>{edge.m_pObject ? "12" : ""};
-    };
-    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge = [&](std::istream& in, CObjectReadEdge edge,
-                                    const CContext& active) -> std::shared_ptr<CObject> {
+    lo6rs::serialization::detail::context_execution(document).m_writeObjectEdge =
+        [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
+            observed = edge.m_kind;
+            ++writes;
+            LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+            LO6RS_TEST_CHECK(!edge.m_pObject || edge.m_pObject == target_ptr.get());
+            return std::optional<std::string>{edge.m_pObject ? "12" : ""};
+        };
+    lo6rs::serialization::detail::context_execution(document).m_readObjectEdge =
+        [&](std::istream& in, CObjectReadEdge edge,
+            const CContext& active) -> std::shared_ptr<CObject> {
         observed = edge.m_kind;
         LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
         const auto id = edge.m_pReadIdentity(in, active);

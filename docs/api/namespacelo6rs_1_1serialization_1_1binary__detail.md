@@ -398,7 +398,7 @@ Describe prerequisites and evidence without creating document session state.
 bool lo6rs::serialization::binary_detail::direct_opaque_shape(const CBinaryTypeLayout &type, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:23`](../../include/lo6rs/binary/recovery.hpp#L23)
+Source: [`include/lo6rs/binary/recovery.hpp:26`](../../include/lo6rs/binary/recovery.hpp#L26)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a25e353a50310b0cc76b3ac5a45548899"></a>
 
@@ -408,7 +408,7 @@ Source: [`include/lo6rs/binary/recovery.hpp:23`](../../include/lo6rs/binary/reco
 bool lo6rs::serialization::binary_detail::supports_recovery(const CBinaryConfiguration &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:38`](../../include/lo6rs/binary/recovery.hpp#L38)
+Source: [`include/lo6rs/binary/recovery.hpp:41`](../../include/lo6rs/binary/recovery.hpp#L41)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a3ea96d690d3fe65de26d01625ba8a7bd"></a>
 

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/associative.hpp:91`](../../include/lo6rs/formats/associative.hpp#L91)
+Source: [`include/lo6rs/formats/associative.hpp:92`](../../include/lo6rs/formats/associative.hpp#L92)
 
 ```cpp
 template <class M, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::detail::CAssociativeCodec
 using lo6rs::serialization::detail::CAssociativeCodec< M, F >::K = typename M::key_type
 ```
 
-Source: [`include/lo6rs/formats/associative.hpp:92`](../../include/lo6rs/formats/associative.hpp#L92)
+Source: [`include/lo6rs/formats/associative.hpp:93`](../../include/lo6rs/formats/associative.hpp#L93)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_associative_codec_1a2323563c45921fa1f116617918741c6e"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/formats/associative.hpp:92`](../../include/lo6rs/formats
 using lo6rs::serialization::detail::CAssociativeCodec< M, F >::V = typename M::mapped_type
 ```
 
-Source: [`include/lo6rs/formats/associative.hpp:93`](../../include/lo6rs/formats/associative.hpp#L93)
+Source: [`include/lo6rs/formats/associative.hpp:94`](../../include/lo6rs/formats/associative.hpp#L94)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_associative_codec_1a4335d18fd0c83987c515098acf36316b"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/formats/associative.hpp:93`](../../include/lo6rs/formats
 static void lo6rs::serialization::detail::CAssociativeCodec< M, F >::write(std::ostream &s, const M &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/associative.hpp:94`](../../include/lo6rs/formats/associative.hpp#L94)
+Source: [`include/lo6rs/formats/associative.hpp:95`](../../include/lo6rs/formats/associative.hpp#L95)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_associative_codec_1af4d5110e9b3f2e634660d2d92c3e3fbb"></a>
 
@@ -54,4 +54,4 @@ Source: [`include/lo6rs/formats/associative.hpp:94`](../../include/lo6rs/formats
 static M lo6rs::serialization::detail::CAssociativeCodec< M, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/associative.hpp:100`](../../include/lo6rs/formats/associative.hpp#L100)
+Source: [`include/lo6rs/formats/associative.hpp:101`](../../include/lo6rs/formats/associative.hpp#L101)

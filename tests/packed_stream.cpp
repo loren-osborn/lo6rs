@@ -17,60 +17,86 @@ void check(bool condition, std::source_location where = std::source_location::cu
         throw std::runtime_error("packed stream check failed at " + std::to_string(where.line()));
 }
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const std::exception&) { return; }
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected packed stream rejection");
 }
-using Command = std::variant<std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t,
-                             std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t,
-                             std::string, std::uint8_t>;
+using Command =
+    std::variant<std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t,
+                 std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t, std::string, std::uint8_t>;
 // Deliberately not semantic ordinal order; 2 and 9 are distinct aliases of
 // the same value shape. Code 15 is a zero-payload control.
 constexpr std::array<std::uint64_t, 12> TAGS{9, 2, 11, 0, 5, 3, 8, 4, 6, 1, 7, 15};
-auto tag_codec() { return bit_bounded_integer(CBitBoundedIntegerCodec<std::uint64_t>(0, 15)); }
+auto tag_codec() {
+    return bit_bounded_integer(CBitBoundedIntegerCodec<std::uint64_t>(0, 15));
+}
 template <std::size_t I> auto command_case() {
     if constexpr (I == 10)
-        return bit_variant_case<I, Command>(TAGS[I], bit_aligned_value(record_string(terminated_string()), ZERO));
+        return bit_variant_case<I, Command>(
+            TAGS[I], bit_aligned_value(record_string(terminated_string()), ZERO));
     else
-        return bit_variant_case<I, Command>(TAGS[I], bit_bounded_integer(CBitBoundedIntegerCodec<std::uint8_t>(0, I == 11 ? 0 : 7)));
+        return bit_variant_case<I, Command>(
+            TAGS[I],
+            bit_bounded_integer(CBitBoundedIntegerCodec<std::uint8_t>(0, I == 11 ? 0 : 7)));
 }
 template <std::size_t... I> auto table(std::index_sequence<I...>) {
     return std::vector<CBitVariantCase<Command>>{command_case<I>()...};
 }
-auto command_value() { return bit_variant<Command>(tag_codec(), table(std::make_index_sequence<12>{})); }
-struct CRecord { Command m_command; };
+auto command_value() {
+    return bit_variant<Command>(tag_codec(), table(std::make_index_sequence<12>{}));
+}
+struct CRecord {
+    Command m_command;
+};
 auto layout() {
     CStreamRecordLayout<CRecord> result;
-    result.value("command", [](auto& record) -> auto& { return record; },
-                 record_bit_group<CRecord>(LSB, ZERO, bit_member("opcode", &CRecord::m_command, command_value())));
+    result.value(
+        "command", [](auto& record) -> auto& { return record; },
+        record_bit_group<CRecord>(LSB, ZERO,
+                                  bit_member("opcode", &CRecord::m_command, command_value())));
     return result;
 }
 template <std::size_t... I> auto all_commands(std::index_sequence<I...>) {
     auto make = []<std::size_t J>(std::integral_constant<std::size_t, J>) {
-        if constexpr (J == 10) return CRecord{Command(std::in_place_index<J>, "ab")};
-        else return CRecord{Command(std::in_place_index<J>, static_cast<std::uint8_t>(J == 11 ? 0 : J % 8))};
+        if constexpr (J == 10)
+            return CRecord{Command(std::in_place_index<J>, "ab")};
+        else
+            return CRecord{
+                Command(std::in_place_index<J>, static_cast<std::uint8_t>(J == 11 ? 0 : J % 8))};
     };
     return std::vector<CRecord>{make(std::integral_constant<std::size_t, I>{})...};
 }
 class CNonseekable : public std::streambuf {
     std::string m_bytes;
+
 public:
-    explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) { setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size()); }
+    explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+        setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
+    }
 };
 void stream_cases() {
     const auto records = all_commands(std::make_index_sequence<12>{});
     const auto codec = layout();
-    const std::string golden("\x09\x12\x2b\x30\x45\x53\x68\x74\x06\x11\x07" "ab\0\x0f", 15);
+    const std::string golden("\x09\x12\x2b\x30\x45\x53\x68\x74\x06\x11\x07"
+                             "ab\0\x0f",
+                             15);
     check(encode_record_stream(records, codec) == golden);
     CNonseekable buffer(golden);
     std::istream input(&buffer);
     const auto decoded = read_records_to_eof(input, codec);
     check(decoded.size() == 12);
-    for (std::size_t i = 0; i < decoded.size(); ++i) check(decoded[i].m_command == records[i].m_command);
+    for (std::size_t i = 0; i < decoded.size(); ++i)
+        check(decoded[i].m_command == records[i].m_command);
     check(encode_record_stream(decoded, codec) == golden);
     auto edited = decoded;
     edited[0].m_command.emplace<0>(7);
     check(encode_record_stream(edited, codec) == std::string("\x79", 1) + golden.substr(1));
-    for (auto invalid : {std::string("\x0a", 1), std::string("\x0c", 1), std::string("\x0d", 1), std::string("\x0e", 1), std::string("\x87", 1), golden.substr(0, 12), golden.substr(0, 13)}) {
+    for (auto invalid : {std::string("\x0a", 1), std::string("\x0c", 1), std::string("\x0d", 1),
+                         std::string("\x0e", 1), std::string("\x87", 1), golden.substr(0, 12),
+                         golden.substr(0, 13)}) {
         std::istringstream in(invalid);
         rejects([&] { (void)read_records_to_eof(in, codec); });
     }
@@ -108,14 +134,18 @@ LO6RS_BEGIN_CLASS(CReflectedCommand, "Command")
 LO6RS_PROPERTY(m_value, "Value", variant_type(integer_type<std::uint8_t>(0, 7), string_type()));
 LO6RS_END_CLASS()
 void reflected_variant() {
-    auto value = bit_variant<Small>(tag_codec(), {
-        bit_variant_case<0, Small>(11, bit_bounded_integer(CBitBoundedIntegerCodec<std::uint8_t>(0, 7))),
-        bit_variant_case<1, Small>(3, bit_aligned_value(record_string(terminated_string()), ZERO))});
+    auto value = bit_variant<Small>(
+        tag_codec(), {bit_variant_case<0, Small>(
+                          11, bit_bounded_integer(CBitBoundedIntegerCodec<std::uint8_t>(0, 7))),
+                      bit_variant_case<1, Small>(
+                          3, bit_aligned_value(record_string(terminated_string()), ZERO))});
     auto plan = CReflectedRecordLayout::forClass<CReflectedCommand>();
     plan.bitFields(LSB, ZERO, bit_field("m_value", value));
     CReflectedCommand source, target;
     source.m_value.emplace<1>("ab");
-    const std::string golden("\x03" "ab\0", 4);
+    const std::string golden("\x03"
+                             "ab\0",
+                             4);
     check(plan.encodeObject(source) == golden);
     std::istringstream good(golden);
     plan.readObject(good, golden.size(), target);
@@ -127,4 +157,8 @@ void reflected_variant() {
     check(target.m_value == Small(std::in_place_index<1>, "ab"));
 }
 } // namespace
-int main() { stream_cases(); reflected_variant(); std::cout << "packed stream tests passed\n"; }
+int main() {
+    stream_cases();
+    reflected_variant();
+    std::cout << "packed stream tests passed\n";
+}

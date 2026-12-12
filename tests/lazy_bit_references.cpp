@@ -17,7 +17,11 @@ void check(bool condition, std::source_location where = std::source_location::cu
         throw std::runtime_error("lazy reference check failed at " + std::to_string(where.line()));
 }
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const std::exception&) { return; }
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected lazy reference rejection");
 }
 // Consumer-owned, deliberately not a new core resource dictionary. The source
@@ -47,7 +51,8 @@ struct CSession {
 };
 CSession& session(const CContext& c) {
     const auto* holder_ptr = memory::any_cast<std::shared_ptr<CSession>>(&c.formatState());
-    if (!holder_ptr || !*holder_ptr || !(*holder_ptr)->m_pFacts || (*holder_ptr)->m_pFacts->m_revision != 1)
+    if (!holder_ptr || !*holder_ptr || !(*holder_ptr)->m_pFacts ||
+        (*holder_ptr)->m_pFacts->m_revision != 1)
         throw CError("missing or incompatible source facts/session");
     return **holder_ptr;
 }
@@ -134,19 +139,26 @@ CBitRecordValue<CReference> reference(unsigned ns_index) {
             }};
 }
 using Command = std::variant<CReference, CReference, unsigned>;
-struct CRecord { Command m_command; };
+struct CRecord {
+    Command m_command;
+};
 auto layout() {
-    const CBitRecordValue<unsigned> reset{
-        [](auto&, unsigned& value, const CContext& c) { session(c).m_namespaces = {}; value = 0; },
-        [](auto&, const unsigned& value, const CContext& c) {
-            if (value != 0) throw CError("invalid reset payload");
-            session(c).m_namespaces = {};
-        }};
-    auto command = bit_variant<Command>(bit_bounded_integer(CBitBoundedIntegerCodec<std::uint64_t>(0, 3)), {
-        bit_variant_case<0, Command>(0, reference(0)), bit_variant_case<1, Command>(1, reference(1)),
-        bit_variant_case<2, Command>(2, reset)});
+    const CBitRecordValue<unsigned> reset{[](auto&, unsigned& value, const CContext& c) {
+                                              session(c).m_namespaces = {};
+                                              value = 0;
+                                          },
+                                          [](auto&, const unsigned& value, const CContext& c) {
+                                              if (value != 0)
+                                                  throw CError("invalid reset payload");
+                                              session(c).m_namespaces = {};
+                                          }};
+    auto command = bit_variant<Command>(
+        bit_bounded_integer(CBitBoundedIntegerCodec<std::uint64_t>(0, 3)),
+        {bit_variant_case<0, Command>(0, reference(0)),
+         bit_variant_case<1, Command>(1, reference(1)), bit_variant_case<2, Command>(2, reset)});
     CStreamRecordLayout<CRecord> result;
-    result.value("reference command", [](auto& record) -> auto& { return record; },
+    result.value(
+        "reference command", [](auto& record) -> auto& { return record; },
         record_bit_group<CRecord>(LSB, ZERO, bit_member("command", &CRecord::m_command, command)));
     return result;
 }
@@ -161,7 +173,8 @@ std::vector<CRecord> decode(std::string_view bytes, std::shared_ptr<const CSourc
     std::istringstream in{std::string(bytes)};
     return read_records_to_eof(in, layout(), fresh(std::move(facts_ptr)));
 }
-std::string encode(const std::vector<CRecord>& records, std::shared_ptr<const CSourceFacts> facts_ptr) {
+std::string encode(const std::vector<CRecord>& records,
+                   std::shared_ptr<const CSourceFacts> facts_ptr) {
     return encode_record_stream(records, layout(), fresh(std::move(facts_ptr)));
 }
 std::shared_ptr<CSourceFacts> facts(int offset = 0) {
@@ -175,9 +188,8 @@ void qualification() {
     // A[0] first + repeat, B[0] first + repeat, reset, A[4] first + repeat.
     // Independently calculated bytes: size and index at their exact bit offsets,
     // terminated names only on first use, external widths 2/0/5 bits.
-    const unsigned char raw[]{0x0c, 'o', 'a', 'k', 0, 0x01, 0x10,
-                              0x05, 'e', 'l', 'm', 0, 0x01, 0x02,
-                              0x94, 'a', 's', 'h', 0, 0x14, 0x90, 0x02};
+    const unsigned char raw[]{0x0c, 'o',  'a',  'k',  0,   0x01, 0x10, 0x05, 'e',  'l',  'm',
+                              0,    0x01, 0x02, 0x94, 'a', 's',  'h',  0,    0x14, 0x90, 0x02};
     const std::string golden(reinterpret_cast<const char*>(raw), sizeof(raw));
     const auto records = decode(golden, source_ptr);
     check(records.size() == 7);
@@ -191,7 +203,8 @@ void qualification() {
     check(encode(records, source_ptr) == golden && encode(records, source_ptr) == golden);
     const auto different_ptr = facts(1000);
     const auto local = decode(golden, different_ptr);
-    check(std::get<0>(local[0].m_command).m_localId == 1042 && encode(local, different_ptr) == golden);
+    check(std::get<0>(local[0].m_command).m_localId == 1042 &&
+          encode(local, different_ptr) == golden);
     rejects([&] { (void)encode(records, different_ptr); });
     auto edited = records;
     std::get<0>(edited[1].m_command).m_slot = 2;
@@ -217,15 +230,22 @@ void qualification() {
     auto changed_ptr = facts();
     changed_ptr->m_assets[0]["ash"].m_historicalSlots = 3;
     rejects([&] { (void)encode(records, changed_ptr); });
-    for (const auto& bytes : {std::string("\0", 1), std::string("\x18", 1), std::string("\x6c", 1),
-                              golden.substr(0, 3), golden.substr(0, 5), golden.substr(0, golden.size() - 1)})
+    for (const auto& bytes :
+         {std::string("\0", 1), std::string("\x18", 1), std::string("\x6c", 1), golden.substr(0, 3),
+          golden.substr(0, 5), golden.substr(0, golden.size() - 1)})
         rejects([&] { (void)decode(bytes, source_ptr); });
-    check(encode(decode(golden, source_ptr), source_ptr) == golden); // failure didn't pollute new session
+    check(encode(decode(golden, source_ptr), source_ptr) ==
+          golden); // failure didn't pollute new session
     auto fixed_ptr = facts();
     fixed_ptr->m_fixedSizes[1] = 1;
-    const std::string fixed_bytes("\x01" "elm\0\x01", 6);
+    const std::string fixed_bytes("\x01"
+                                  "elm\0\x01",
+                                  6);
     auto fixed = decode(fixed_bytes, fixed_ptr);
     check(fixed.size() == 2 && encode(fixed, fixed_ptr) == fixed_bytes);
 }
 } // namespace
-int main() { qualification(); std::cout << "lazy source reference tests passed\n"; }
+int main() {
+    qualification();
+    std::cout << "lazy source reference tests passed\n";
+}

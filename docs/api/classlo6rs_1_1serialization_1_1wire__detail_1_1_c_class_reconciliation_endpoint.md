@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:34`](../../include/lo6rs/stream/wire_mixed_session.hpp#L34)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:35`](../../include/lo6rs/stream/wire_mixed_session.hpp#L35)
 
 ```cpp
 template <class Endpoint>
@@ -28,4 +28,4 @@ class lo6rs::serialization::wire_detail::CClassReconciliationEndpoint
 lo6rs::serialization::wire_detail::CClassReconciliationEndpoint< Endpoint >::CClassReconciliationEndpoint(std::string scope, std::shared_ptr< const CStreamDigest > digest_ptr, const memory::Vector< CBinaryClassLayout > &layouts, CReconciliationLimits limits={}, const CContext &context={})
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:36`](../../include/lo6rs/stream/wire_mixed_session.hpp#L36)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:37`](../../include/lo6rs/stream/wire_mixed_session.hpp#L37)

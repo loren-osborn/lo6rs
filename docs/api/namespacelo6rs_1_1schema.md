@@ -63,7 +63,7 @@ Compatibility profiles, discovered overrides, catalogs and executable bindings a
 void lo6rs::schema::install_runtime_schema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:519`](../../include/lo6rs/schema_definitions.hpp#L519)
+Source: [`include/lo6rs/schema_definitions.hpp:520`](../../include/lo6rs/schema_definitions.hpp#L520)
 
 Install an entire topologically ordered schema in a class-only savepoint.
 

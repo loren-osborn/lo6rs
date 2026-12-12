@@ -104,7 +104,8 @@ public:
     }
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
-        return detail::sized_string_read(in, m_pLength->read(in), c.limits().m_maxString, std::string{});
+        return detail::sized_string_read(in, m_pLength->read(in), c.limits().m_maxString,
+                                         std::string{});
     }
 };
 class CLengthTerminatedString final : public CStreamStringCodec {
@@ -164,7 +165,8 @@ public:
         if (!bounded)
             throw CError("string length read failed");
         validateExtent(size, bound.remaining(), c);
-        auto result = detail::sized_string_read(bounded, size, c.limits().m_maxString, std::string{});
+        auto result =
+            detail::sized_string_read(bounded, size, c.limits().m_maxString, std::string{});
         validatePayload(result);
         if (detail::get(bounded) != 0)
             throw CError("missing mandatory string NUL terminator");

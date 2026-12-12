@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:159`](../../include/lo6rs/reflection/type_capabilities.hpp#L159)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:162`](../../include/lo6rs/reflection/type_capabilities.hpp#L162)
 
 Trusted native codec evidence, independent of native storage and semantic kind.
 
@@ -20,4 +20,4 @@ Trusted native codec evidence, independent of native storage and semantic kind.
 std::optional< serialization::CBinaryTypeLayout >(*) lo6rs::CBinaryLayoutCapability::m_pBinaryTypeLayout(const CType &)(const CType &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:156`](../../include/lo6rs/reflection/type_capabilities.hpp#L156)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:159`](../../include/lo6rs/reflection/type_capabilities.hpp#L159)

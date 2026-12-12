@@ -42,7 +42,7 @@ class CSupplementaryInventory {
               type.kind() == TypeKind::ENUMERATION ||
               (type.kind() == TypeKind::VALUE &&
                (type.nativeType() == ilcpl::type_id<std::string>() ||
-                   type.nativeType() == ilcpl::type_id<bool>()))))
+                type.nativeType() == ilcpl::type_id<bool>()))))
             throw CError("supplementary metadata requires a scalar or native string value");
     }
     static void requireString(std::string_view value, const CContext& c) {
@@ -65,14 +65,16 @@ class CSupplementaryInventory {
     }
     void insert(SupplementaryPath path, std::string cls, CDynamicPropertyBag bag,
                 const CContext& c) {
-        if (bag.empty() || m_entries.size() >= c.limits().m_maxCollection || path.size() >= c.limits().m_maxDepth ||
+        if (bag.empty() || m_entries.size() >= c.limits().m_maxCollection ||
+            path.size() >= c.limits().m_maxDepth ||
             path.size() > c.limits().m_maxCollection - m_totalSteps ||
             bag.entries().size() > c.limits().m_maxCollection - m_totalValues)
             throw CError("supplementary metadata inventory limit or empty entry");
         requireString(cls, c);
         for (const auto& step : path) {
             requireString(step.m_field, c);
-            if (step.m_field.empty() || (step.m_index && *step.m_index >= c.limits().m_maxCollection))
+            if (step.m_field.empty() ||
+                (step.m_index && *step.m_index >= c.limits().m_maxCollection))
                 throw CError("invalid supplementary metadata location");
         }
         requireBag(bag, c);
@@ -150,7 +152,8 @@ public:
             throw CError("supplementary metadata record limit exceeded");
         for (std::size_t i = 0; i < count; ++i) {
             const auto length = F::sequenceBeginRead(source);
-            if (length >= c.limits().m_maxDepth || length > c.limits().m_maxCollection - result.m_totalSteps)
+            if (length >= c.limits().m_maxDepth ||
+                length > c.limits().m_maxCollection - result.m_totalSteps)
                 throw CError("supplementary metadata path limit exceeded");
             SupplementaryPath path;
             for (std::size_t j = 0; j < length; ++j) {

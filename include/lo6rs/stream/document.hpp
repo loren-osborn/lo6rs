@@ -85,11 +85,13 @@ class CCompiledStreamFormat {
             if (detail::context_execution(options).m_pTextClassBodies)
                 return context;
             detail::context_execution(context).m_pStreamValues = &session;
-            detail::context_execution(context).m_pStreamCollections = format.m_configuration.m_pCollections.get();
-            detail::context_execution(context).m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
-            detail::context_execution(context).m_pStreamTextSyntax = format.m_configuration.m_textSyntax
-                                              ? &*format.m_configuration.m_textSyntax
-                                              : nullptr;
+            detail::context_execution(context).m_pStreamCollections =
+                format.m_configuration.m_pCollections.get();
+            detail::context_execution(context).m_pStreamGraphEnvelope =
+                format.m_configuration.m_pGraphEnvelope.get();
+            detail::context_execution(context).m_pStreamTextSyntax =
+                format.m_configuration.m_textSyntax ? &*format.m_configuration.m_textSyntax
+                                                    : nullptr;
             return context;
         }
         COperation(const CCompiledStreamFormat& format, const CContext& options)

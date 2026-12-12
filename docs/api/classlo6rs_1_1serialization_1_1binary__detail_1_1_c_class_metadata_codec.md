@@ -33,22 +33,22 @@ const CStreamIndexCodec & lo6rs::serialization::binary_detail::CClassMetadataCod
 
 Source: [`include/lo6rs/binary/class_metadata_codec.hpp:20`](../../include/lo6rs/binary/class_metadata_codec.hpp#L20)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a0094b9b6a59d47fe53d0595319987665"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a55b9ad07f6aaf66fb02693585ede819e"></a>
 
 ### writeString
 
 ```cpp
-void lo6rs::serialization::binary_detail::CClassMetadataCodec::writeString(std::ostream &out, std::string_view value, const CContext &c, BinaryStringRole role) const
+void lo6rs::serialization::binary_detail::CClassMetadataCodec::writeString(std::ostream &out, std::string_view value, const CContext &c, StreamStringRole role) const
 ```
 
 Source: [`include/lo6rs/binary/class_metadata_codec.hpp:24`](../../include/lo6rs/binary/class_metadata_codec.hpp#L24)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a0deb4b5b7e97a50b19b058ec220bf138"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a4dcde578b465b3d288b9e61d78d154ae"></a>
 
 ### readString
 
 ```cpp
-std::string lo6rs::serialization::binary_detail::CClassMetadataCodec::readString(std::istream &in, const CContext &c, BinaryStringRole role) const
+std::string lo6rs::serialization::binary_detail::CClassMetadataCodec::readString(std::istream &in, const CContext &c, StreamStringRole role) const
 ```
 
 Source: [`include/lo6rs/binary/class_metadata_codec.hpp:33`](../../include/lo6rs/binary/class_metadata_codec.hpp#L33)

@@ -81,12 +81,12 @@ serialization::CSerializationRegistry::Plan lo6rs::CRectangle< T >::selectSerial
 
 Source: [`include/lo6rs/reflected_geometry.hpp:35`](../../include/lo6rs/reflected_geometry.hpp#L35)
 
-<a name="classlo6rs_1_1_c_rectangle_1a0efdf5d4de8f90251a81aff7299df11d"></a>
+<a name="classlo6rs_1_1_c_rectangle_1ad6d1ad05519e6bfb02b33afeb078c30d"></a>
 
 ### staticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CRectangle< T >::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::CRectangle< T >::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)

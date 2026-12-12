@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:181`](../../include/lo6rs/stream/wire_dictionary.hpp#L181)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:183`](../../include/lo6rs/stream/wire_dictionary.hpp#L183)
 
 ```cpp
 template <class Contract>
@@ -26,7 +26,7 @@ A hash alone never provides a mapping. Failed synchronization leaves the receive
 lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::CDictionaryReceiver(Contract contract, std::optional< typename Contract::Mapping > candidate=std::nullopt)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:189`](../../include/lo6rs/stream/wire_dictionary.hpp#L189)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:191`](../../include/lo6rs/stream/wire_dictionary.hpp#L191)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1afa6e669f8e762866e25a02f65436923b"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:189`](../../include/lo6rs/str
 lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::CDictionaryReceiver(const CDictionaryReceiver &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:195`](../../include/lo6rs/stream/wire_dictionary.hpp#L195)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:197`](../../include/lo6rs/stream/wire_dictionary.hpp#L197)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1ab8ac406e1f2820bd2ec500f961a3ba26"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:195`](../../include/lo6rs/str
 CDictionaryReceiver & lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::operator=(const CDictionaryReceiver &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:196`](../../include/lo6rs/stream/wire_dictionary.hpp#L196)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:198`](../../include/lo6rs/stream/wire_dictionary.hpp#L198)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a9c0f3a3565d5bca49cbbeebebeb8e898"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:196`](../../include/lo6rs/str
 CWireDictionaryReply lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::answer(const CWireDictionaryToken &offer)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:197`](../../include/lo6rs/stream/wire_dictionary.hpp#L197)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:199`](../../include/lo6rs/stream/wire_dictionary.hpp#L199)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a3aa752b18f7d278cb167b4e48aa960e4"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:197`](../../include/lo6rs/str
 CWireDictionaryConfirmation lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::accept(const CWireDictionaryTransfer &transfer)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:208`](../../include/lo6rs/stream/wire_dictionary.hpp#L208)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:210`](../../include/lo6rs/stream/wire_dictionary.hpp#L210)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a2ca2a3f88212d507e19023d20f9f0a86"></a>
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:208`](../../include/lo6rs/str
 std::string_view lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:220`](../../include/lo6rs/stream/wire_dictionary.hpp#L220)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:222`](../../include/lo6rs/stream/wire_dictionary.hpp#L222)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a855eace5c41a293b6e0b92a46345b148"></a>
 
@@ -86,7 +86,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:220`](../../include/lo6rs/str
 bool lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::initial() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:223`](../../include/lo6rs/stream/wire_dictionary.hpp#L223)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:225`](../../include/lo6rs/stream/wire_dictionary.hpp#L225)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a2d30890c2abf0fded59369fc3d9833df"></a>
 
@@ -96,7 +96,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:223`](../../include/lo6rs/str
 bool lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::ready() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:226`](../../include/lo6rs/stream/wire_dictionary.hpp#L226)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:228`](../../include/lo6rs/stream/wire_dictionary.hpp#L228)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a5989858784bd4c91741faa6c311ba708"></a>
 
@@ -106,4 +106,4 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:226`](../../include/lo6rs/str
 const Contract::Mapping & lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::mapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:229`](../../include/lo6rs/stream/wire_dictionary.hpp#L229)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:231`](../../include/lo6rs/stream/wire_dictionary.hpp#L231)

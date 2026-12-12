@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:30`](../../include/lo6rs/serialization/record_binding.hpp#L30)
+Source: [`include/lo6rs/serialization/record_binding.hpp:31`](../../include/lo6rs/serialization/record_binding.hpp#L31)
 
 ```cpp
 template <class A>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, st
 using lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, std::char_traits< char >, A > >::Storage = std::basic_string<char, std::char_traits<char>, A>
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:31`](../../include/lo6rs/serialization/record_binding.hpp#L31)
+Source: [`include/lo6rs/serialization/record_binding.hpp:32`](../../include/lo6rs/serialization/record_binding.hpp#L32)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1basic__string_3_01char_0024e360e27ed0c848155f41f0840c69ed_1a67b498a01ea34600ec0d64a742fa3e8c"></a>
 
@@ -35,7 +35,7 @@ bool lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, std:
 std::is_copy_constructible_v<Storage> && std::default_initializable<Storage>
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:32`](../../include/lo6rs/serialization/record_binding.hpp#L32)
+Source: [`include/lo6rs/serialization/record_binding.hpp:33`](../../include/lo6rs/serialization/record_binding.hpp#L33)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1basic__string_3_01char_0024e360e27ed0c848155f41f0840c69ed_1a2608c10720644973ac575fec30b6c580"></a>
 
@@ -45,4 +45,4 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:32`](../../include/lo6r
 static bool lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, std::char_traits< char >, A > >::matches(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:34`](../../include/lo6rs/serialization/record_binding.hpp#L34)
+Source: [`include/lo6rs/serialization/record_binding.hpp:35`](../../include/lo6rs/serialization/record_binding.hpp#L35)

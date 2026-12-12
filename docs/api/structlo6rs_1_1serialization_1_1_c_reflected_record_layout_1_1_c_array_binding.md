@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:136`](../../include/lo6rs/serialization/record_layout.hpp#L136)
+Source: [`include/lo6rs/serialization/record_layout.hpp:440`](../../include/lo6rs/serialization/record_layout.hpp#L440)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:136`](../../include/lo6r
 const CProperty* lo6rs::serialization::CReflectedRecordLayout::CArrayBinding::m_pProperty
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:137`](../../include/lo6rs/serialization/record_layout.hpp#L137)
+Source: [`include/lo6rs/serialization/record_layout.hpp:441`](../../include/lo6rs/serialization/record_layout.hpp#L441)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_array_binding_1a6373c433f9063877a56326482f05aec9"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:137`](../../include/lo6r
 memory::Vector<std::uint8_t> lo6rs::serialization::CReflectedRecordLayout::CArrayBinding::m_bound
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:138`](../../include/lo6rs/serialization/record_layout.hpp#L138)
+Source: [`include/lo6rs/serialization/record_layout.hpp:442`](../../include/lo6rs/serialization/record_layout.hpp#L442)

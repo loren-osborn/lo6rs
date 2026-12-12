@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/fallback_value.hpp:45`](../../include/lo6rs/fallback_value.hpp#L45)
+Source: [`include/lo6rs/fallback_value.hpp:46`](../../include/lo6rs/fallback_value.hpp#L46)
 
 An immutable value-only fallback with the exact original [CType](classlo6rs_1_1_c_type.md).
 The native address bridge is materialized only when a legacy address-based caller asks for one; ordinary boxing, evidence and serialization need not cache it.
@@ -21,7 +21,7 @@ The native address bridge is materialized only when a legacy address-based calle
 lo6rs::CFallbackValue::CFallbackValue(CRuntimeValue native)
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:99`](../../include/lo6rs/fallback_value.hpp#L99)
+Source: [`include/lo6rs/fallback_value.hpp:100`](../../include/lo6rs/fallback_value.hpp#L100)
 
 Transfer an already validated native value without a second construction.
 
@@ -33,7 +33,7 @@ Transfer an already validated native value without a second construction.
 lo6rs::CFallbackValue::CFallbackValue(TypePtr type_ptr, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:102`](../../include/lo6rs/fallback_value.hpp#L102)
+Source: [`include/lo6rs/fallback_value.hpp:103`](../../include/lo6rs/fallback_value.hpp#L103)
 
 <a name="classlo6rs_1_1_c_fallback_value_1a08bc3d29515b40e347eb97bcbb1c7137"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/fallback_value.hpp:102`](../../include/lo6rs/fallback_va
 lo6rs::CFallbackValue::CFallbackValue(const CFallbackValue &)=default
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:104`](../../include/lo6rs/fallback_value.hpp#L104)
+Source: [`include/lo6rs/fallback_value.hpp:105`](../../include/lo6rs/fallback_value.hpp#L105)
 
 <a name="classlo6rs_1_1_c_fallback_value_1ad648a120ddcdd703f49f1f36e759b8d4"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/fallback_value.hpp:104`](../../include/lo6rs/fallback_va
 lo6rs::CFallbackValue::CFallbackValue(CFallbackValue &&) noexcept=default
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:105`](../../include/lo6rs/fallback_value.hpp#L105)
+Source: [`include/lo6rs/fallback_value.hpp:106`](../../include/lo6rs/fallback_value.hpp#L106)
 
 <a name="classlo6rs_1_1_c_fallback_value_1ac414fcbb40f47ef4f773f6c0b1a967e7"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/fallback_value.hpp:105`](../../include/lo6rs/fallback_va
 CFallbackValue & lo6rs::CFallbackValue::operator=(CFallbackValue other) noexcept
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:108`](../../include/lo6rs/fallback_value.hpp#L108)
+Source: [`include/lo6rs/fallback_value.hpp:109`](../../include/lo6rs/fallback_value.hpp#L109)
 
 <a name="classlo6rs_1_1_c_fallback_value_1ae5e5960e39cb834b64520a22814af134"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/fallback_value.hpp:108`](../../include/lo6rs/fallback_va
 const CType & lo6rs::CFallbackValue::type() const
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:116`](../../include/lo6rs/fallback_value.hpp#L116)
+Source: [`include/lo6rs/fallback_value.hpp:117`](../../include/lo6rs/fallback_value.hpp#L117)
 
 <a name="classlo6rs_1_1_c_fallback_value_1add4c60f3d5f70a4a3cdb9ec707a646c1"></a>
 
@@ -83,7 +83,7 @@ Source: [`include/lo6rs/fallback_value.hpp:116`](../../include/lo6rs/fallback_va
 TypePtr lo6rs::CFallbackValue::descriptor() const noexcept
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:121`](../../include/lo6rs/fallback_value.hpp#L121)
+Source: [`include/lo6rs/fallback_value.hpp:122`](../../include/lo6rs/fallback_value.hpp#L122)
 
 <a name="classlo6rs_1_1_c_fallback_value_1af6ae792f3b476003cb1b07b0b3af25a4"></a>
 
@@ -93,7 +93,7 @@ Source: [`include/lo6rs/fallback_value.hpp:121`](../../include/lo6rs/fallback_va
 const CFallbackStorage & lo6rs::CFallbackValue::storage() const noexcept
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:124`](../../include/lo6rs/fallback_value.hpp#L124)
+Source: [`include/lo6rs/fallback_value.hpp:125`](../../include/lo6rs/fallback_value.hpp#L125)
 
 <a name="classlo6rs_1_1_c_fallback_value_1a73c083a2d0382187c225ed82874ae89c"></a>
 
@@ -103,7 +103,7 @@ Source: [`include/lo6rs/fallback_value.hpp:124`](../../include/lo6rs/fallback_va
 bool lo6rs::CFallbackValue::compoundStorage() const noexcept
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:127`](../../include/lo6rs/fallback_value.hpp#L127)
+Source: [`include/lo6rs/fallback_value.hpp:128`](../../include/lo6rs/fallback_value.hpp#L128)
 
 <a name="classlo6rs_1_1_c_fallback_value_1a24858436a49359982fe75e39faf377e3"></a>
 
@@ -113,7 +113,7 @@ Source: [`include/lo6rs/fallback_value.hpp:127`](../../include/lo6rs/fallback_va
 memory::any lo6rs::CFallbackValue::boxed() const
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:130`](../../include/lo6rs/fallback_value.hpp#L130)
+Source: [`include/lo6rs/fallback_value.hpp:131`](../../include/lo6rs/fallback_value.hpp#L131)
 
 <a name="classlo6rs_1_1_c_fallback_value_1a09584b0468cc06f6a975586650059fb6"></a>
 
@@ -123,7 +123,7 @@ Source: [`include/lo6rs/fallback_value.hpp:130`](../../include/lo6rs/fallback_va
 void lo6rs::CFallbackValue::write(std::ostream &out, const serialization::CFormat &format, const serialization::CContext &context) const
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:159`](../../include/lo6rs/fallback_value.hpp#L159)
+Source: [`include/lo6rs/fallback_value.hpp:160`](../../include/lo6rs/fallback_value.hpp#L160)
 
 Encode with the original descriptor, not the variant's physical layout.
 
@@ -137,7 +137,7 @@ Managed native boxes retain the original address-based codec contract.
 const void * lo6rs::CFallbackValue::address() const
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:168`](../../include/lo6rs/fallback_value.hpp#L168)
+Source: [`include/lo6rs/fallback_value.hpp:169`](../../include/lo6rs/fallback_value.hpp#L169)
 
 A stable native address for existing erased reflection consumers.
 
@@ -150,4 +150,4 @@ template <class T>
 const T & lo6rs::CFallbackValue::get() const
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:176`](../../include/lo6rs/fallback_value.hpp#L176)
+Source: [`include/lo6rs/fallback_value.hpp:177`](../../include/lo6rs/fallback_value.hpp#L177)

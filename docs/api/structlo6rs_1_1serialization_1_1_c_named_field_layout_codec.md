@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/sessions.hpp:175`](../../include/lo6rs/formats/sessions.hpp#L175)
+Source: [`include/lo6rs/formats/sessions.hpp:174`](../../include/lo6rs/formats/sessions.hpp#L174)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:175`](../../include/lo6rs/formats/s
 std::string(*) lo6rs::serialization::CNamedFieldLayoutCodec::m_pReadSpace(std::istream &, std::size_t)(std::istream &, std::size_t)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:176`](../../include/lo6rs/formats/sessions.hpp#L176)
+Source: [`include/lo6rs/formats/sessions.hpp:175`](../../include/lo6rs/formats/sessions.hpp#L175)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_field_layout_codec_1a5a692baabae630f2439cac3068970200"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:176`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CNamedFieldLayoutCodec::m_pBegin(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:177`](../../include/lo6rs/formats/sessions.hpp#L177)
+Source: [`include/lo6rs/formats/sessions.hpp:176`](../../include/lo6rs/formats/sessions.hpp#L176)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_field_layout_codec_1a317991cd298eaf8a74e4d499cb049866"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:177`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CNamedFieldLayoutCodec::m_pField(std::ostream &, std::string_view, std::string_view, std::string_view, const CContext &)(std::ostream &, std::string_view, std::string_view, std::string_view, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:178`](../../include/lo6rs/formats/sessions.hpp#L178)
+Source: [`include/lo6rs/formats/sessions.hpp:177`](../../include/lo6rs/formats/sessions.hpp#L177)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_field_layout_codec_1a83a15c79d4d0eeefc8e3b57bdbcad88b"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:178`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CNamedFieldLayoutCodec::m_pFieldEnd(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:180`](../../include/lo6rs/formats/sessions.hpp#L180)
+Source: [`include/lo6rs/formats/sessions.hpp:179`](../../include/lo6rs/formats/sessions.hpp#L179)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_field_layout_codec_1a76211ae618b264f1c4851a88926349a9"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:180`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CNamedFieldLayoutCodec::m_pEnd(std::ostream &, std::string_view, const CContext &)(std::ostream &, std::string_view, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:181`](../../include/lo6rs/formats/sessions.hpp#L181)
+Source: [`include/lo6rs/formats/sessions.hpp:180`](../../include/lo6rs/formats/sessions.hpp#L180)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_field_layout_codec_1a4e1d8fa093cd0389c1aede12c661359b"></a>
 
@@ -69,4 +69,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:181`](../../include/lo6rs/formats/s
 void(*) lo6rs::serialization::CNamedFieldLayoutCodec::m_pNewField(std::ostream &, std::string_view)(std::ostream &, std::string_view)
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:184`](../../include/lo6rs/formats/sessions.hpp#L184)
+Source: [`include/lo6rs/formats/sessions.hpp:183`](../../include/lo6rs/formats/sessions.hpp#L183)

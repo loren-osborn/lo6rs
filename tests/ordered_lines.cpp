@@ -107,8 +107,9 @@ void exercise() {
     limits.limits().m_maxString = 15;
     check(encode(grammar, read(grammar, bytes, limits), limits) == bytes);
     rejects([&] { grammar.withValue(document, 2, "extra", limits); });
-    for (const auto field : {&CSerializationLimits::m_maxGraphBytes, &CSerializationLimits::m_maxCollection,
-                             &CSerializationLimits::m_maxDepth, &CSerializationLimits::m_maxString}) {
+    for (const auto field :
+         {&CSerializationLimits::m_maxGraphBytes, &CSerializationLimits::m_maxCollection,
+          &CSerializationLimits::m_maxDepth, &CSerializationLimits::m_maxString}) {
         auto small = limits;
         small.limits().*field = 1;
         rejects([&] { read(grammar, bytes, small); });
@@ -182,7 +183,8 @@ void blocks() {
     rejects([&] { grammar.encodeBlock("Root", "Record", body, bytes.size() - 1); });
     rejects([&] { grammar.blockBody(read(grammar, bytes + "Extra=x\n")); });
     for (const auto field :
-         {&CSerializationLimits::m_maxCollection, &CSerializationLimits::m_maxDepth, &CSerializationLimits::m_maxString}) {
+         {&CSerializationLimits::m_maxCollection, &CSerializationLimits::m_maxDepth,
+          &CSerializationLimits::m_maxString}) {
         CContext small;
         small.limits().*field = 2;
         std::istringstream in(bytes);

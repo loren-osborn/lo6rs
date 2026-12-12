@@ -46,7 +46,8 @@ class CWireMixedMessageCodec {
 public:
     explicit CWireMixedMessageCodec(std::vector<CWireReconciliationContract> contracts = {},
                                     const CContext& limits = {})
-        : m_full(limits), m_maxFrame(limits.limits().m_maxGraphBytes), m_maxString(limits.limits().m_maxString) {
+        : m_full(limits), m_maxFrame(limits.limits().m_maxGraphBytes),
+          m_maxString(limits.limits().m_maxString) {
         if (contracts.size() > limits.limits().m_maxCollection)
             throw CError("mixed Wire contract count exceeded");
         for (auto& value : contracts) {

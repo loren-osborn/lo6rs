@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:63`](../../include/lo6rs/serialization/record_layout.hpp#L63)
+Source: [`include/lo6rs/serialization/record_layout.hpp:113`](../../include/lo6rs/serialization/record_layout.hpp#L113)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:63`](../../include/lo6rs
 CContext lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::m_context
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:64`](../../include/lo6rs/serialization/record_layout.hpp#L64)
+Source: [`include/lo6rs/serialization/record_layout.hpp:114`](../../include/lo6rs/serialization/record_layout.hpp#L114)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1a5dcc76d7e61460a57777a209e8b6d355"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:64`](../../include/lo6rs
 memory::Vector<CField> lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::m_fields
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:69`](../../include/lo6rs/serialization/record_layout.hpp#L69)
+Source: [`include/lo6rs/serialization/record_layout.hpp:119`](../../include/lo6rs/serialization/record_layout.hpp#L119)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1aafa49f24d8953fd9342135e2edb76c6c"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:69`](../../include/lo6rs
 const CProperty & lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::property(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:71`](../../include/lo6rs/serialization/record_layout.hpp#L71)
+Source: [`include/lo6rs/serialization/record_layout.hpp:121`](../../include/lo6rs/serialization/record_layout.hpp#L121)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1a5e067d4818d0361bb2cf5245f223b7b9"></a>
 
@@ -53,4 +53,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:71`](../../include/lo6rs
 bool lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::matches(const CClassInfo &cls, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:77`](../../include/lo6rs/serialization/record_layout.hpp#L77)
+Source: [`include/lo6rs/serialization/record_layout.hpp:127`](../../include/lo6rs/serialization/record_layout.hpp#L127)

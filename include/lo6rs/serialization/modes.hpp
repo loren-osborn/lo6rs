@@ -253,7 +253,8 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
         if (!lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument)
             throw CError("dictionary embedded selection requires a document session");
         if (describeLayout(layout_ptr) !=
-            lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument->inlineClassDescription(object.classInfo(), c))
+            lo6rs::serialization::detail::context_execution(c)
+                .m_pBinaryDocument->inlineClassDescription(object.classInfo(), c))
             throw CError("embedded selection differs from the class schema prototype");
     }
     static CContext bodyOptions(const CContext& c) {
@@ -282,7 +283,8 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
         lo6rs::serialization::detail::context_execution(child).m_pStreamCollections = nullptr;
         lo6rs::serialization::detail::context_execution(child).m_pStreamGraphEnvelope = nullptr;
         lo6rs::serialization::detail::context_execution(child).m_pStreamTextSyntax = nullptr;
-        child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, c.limits().m_maxBlobBytes);
+        child.limits().m_maxGraphBytes =
+            std::min(c.limits().m_maxGraphBytes, c.limits().m_maxBlobBytes);
         return child;
     }
 
@@ -318,7 +320,8 @@ public:
         if (!layout_ptr)
             return false;
         if (lo6rs::serialization::detail::context_execution(c).m_observeStructuralEmbedded)
-            lo6rs::serialization::detail::context_execution(c).m_observeStructuralEmbedded(object, c);
+            lo6rs::serialization::detail::context_execution(c).m_observeStructuralEmbedded(object,
+                                                                                           c);
         const auto bytes = layout_ptr->encodeObject(object, bodyOptions(c));
         if (m_pGrammar == &format<CBinary>())
             CBinary::sequenceBeginWrite(out, bytes.size());
@@ -333,7 +336,8 @@ public:
         if (!layout_ptr)
             return false;
         if (lo6rs::serialization::detail::context_execution(c).m_observeStructuralEmbedded)
-            lo6rs::serialization::detail::context_execution(c).m_observeStructuralEmbedded(object, c);
+            lo6rs::serialization::detail::context_execution(c).m_observeStructuralEmbedded(object,
+                                                                                           c);
         const auto size = m_pGrammar == &format<CBinary>() ? CBinary::sequenceBeginRead(in)
                                                            : CWire::sequenceBeginRead(in);
         layout_ptr->readObject(in, size, object, bodyOptions(c));
@@ -345,25 +349,31 @@ inline CContext CSerializationRegistry::binaryInlineContext(unsigned int mode,
                                                             const CContext& options) const {
     const auto plan_ptr = lookup(mode);
     const auto* grammar_ptr = plan_ptr->binaryInlineGrammar();
-    if (!grammar_ptr || lo6rs::serialization::detail::context_execution(options).m_pBinaryInlineBodies || options.hasRepresentationServices() ||
-        options.hasTraversalServices() || options.hasIdentityBindings() ||
+    if (!grammar_ptr ||
+        lo6rs::serialization::detail::context_execution(options).m_pBinaryInlineBodies ||
+        options.hasRepresentationServices() || options.hasTraversalServices() ||
+        options.hasIdentityBindings() ||
         lo6rs::serialization::detail::context_execution(options).m_observeStructuralEmbedded)
         throw CError("binary inline selection requires a fresh eligible Binary or byte-oriented "
                      "Wire context");
     auto c = options;
-    lo6rs::serialization::detail::context_execution(c).m_pBinaryInlineBodies = std::make_shared<const detail::CRegisteredBinaryInlineBodies>(
-        *this, mode, *grammar_ptr, plan_ptr->dictionaryInlineBodies());
+    lo6rs::serialization::detail::context_execution(c).m_pBinaryInlineBodies =
+        std::make_shared<const detail::CRegisteredBinaryInlineBodies>(
+            *this, mode, *grammar_ptr, plan_ptr->dictionaryInlineBodies());
     detail::require_binary_inline_options(c);
     return c;
 }
 inline CContext CSerializationRegistry::textDocumentContext(unsigned int mode,
                                                             const CContext& options) const {
-    if (!lookup(mode)->nativeTextClassBodies() || lo6rs::serialization::detail::context_execution(options).m_pTextClassBodies ||
-        lo6rs::serialization::detail::context_execution(options).m_pBinaryInlineBodies || options.hasTraversalServices() ||
+    if (!lookup(mode)->nativeTextClassBodies() ||
+        lo6rs::serialization::detail::context_execution(options).m_pTextClassBodies ||
+        lo6rs::serialization::detail::context_execution(options).m_pBinaryInlineBodies ||
+        options.hasTraversalServices() ||
         lo6rs::serialization::detail::context_execution(options).m_observeStructuralEmbedded)
         throw CError("Text class selection requires a fresh native Text document context");
     auto c = options;
-    lo6rs::serialization::detail::context_execution(c).m_pTextClassBodies = std::make_shared<const detail::CRegisteredTextClassBodies>(*this, mode);
+    lo6rs::serialization::detail::context_execution(c).m_pTextClassBodies =
+        std::make_shared<const detail::CRegisteredTextClassBodies>(*this, mode);
     detail::require_text_body_options(c);
     return c;
 }

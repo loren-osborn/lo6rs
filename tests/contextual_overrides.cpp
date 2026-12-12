@@ -61,8 +61,10 @@ public:
 void compound_overrides() {
     const auto& cls = CShape::staticClassInfo();
     CContext learning, independent, strict;
-    learning.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    independent.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    learning.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    independent.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     strict.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>();
     auto wide_ptr = point_type(integer_type<int>(-100, 100));
     auto choice_ptr = variant_type(string_type(), integer_type<int>(100, 200));
@@ -84,7 +86,9 @@ void compound_overrides() {
     rejects([&] {
         context.allowPropertyOverride(cls, "position", make_type<CInvalidMapDescriptor>());
     });
-    rejects([&] { strict.knowledge().m_pAssetContext->allowPropertyOverride(cls, "position", wide_ptr); });
+    rejects([&] {
+        strict.knowledge().m_pAssetContext->allowPropertyOverride(cls, "position", wide_ptr);
+    });
     CShape previous, object;
     auto original = encoded(wide_ptr, CPoint2<int>{3, 4});
     auto expanded = encoded(wide_ptr, CPoint2<int>{30, -40});
@@ -144,8 +148,8 @@ void transactional_registration() {
     const auto& cls = CShape::staticClassInfo();
     const auto& property = cls.property("position");
     CContext options;
-    options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                                 CompatibilityMode::PERMISSIVE);
+    options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
+        CompatibilityMode::STRICT, CompatibilityMode::PERMISSIVE);
     const auto wide_ptr = point_type(integer_type<int>(-100, 100));
     auto& context = *options.knowledge().m_pAssetContext;
     options.policy().m_prepareAssetRead = [&](const CContext& active) {
@@ -176,11 +180,14 @@ void binary_overrides() {
     using Choice = std::variant<std::string, int>;
     auto choice_ptr = variant_type(string_type(), integer_type<int>(100, 200));
     CContext wide_source, variant_source, learning, independent;
-    wide_source.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    wide_source.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     variant_source.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    learning.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    independent.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    learning.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    independent.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     wide_source.knowledge().m_pAssetContext->select(
         cls, CCompatibilityProfile{
                  CName{"wide", "Wide"},

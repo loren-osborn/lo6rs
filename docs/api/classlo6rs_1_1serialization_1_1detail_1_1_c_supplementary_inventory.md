@@ -23,7 +23,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:30`](../../incl
 void lo6rs::serialization::detail::CSupplementaryInventory::collect(const SupplementaryPath &path, const CObject &object, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:85`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L85)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:88`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L88)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a7fc5bd34efa430c160547e4d321dc4b7"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:85`](../../incl
 CDynamicPropertyBag lo6rs::serialization::detail::CSupplementaryInventory::take(const SupplementaryPath &path, const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:94`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L94)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:97`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L97)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a85d7348a342edce20ae0bf888598a4b5"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:94`](../../incl
 void lo6rs::serialization::detail::CSupplementaryInventory::requireConsumed() const
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:107`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L107)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:110`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L110)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a1087a612dd75a1f257a8ed2446f6f031"></a>
 
@@ -54,7 +54,7 @@ template <class F>
 std::string lo6rs::serialization::detail::CSupplementaryInventory::encode(const CContext &c, std::size_t budget) const
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:111`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L111)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:114`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L114)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a2aaff6e86f6d8b9248adf5dc8e8cf6ac"></a>
 
@@ -65,4 +65,4 @@ template <class F>
 static CSupplementaryInventory lo6rs::serialization::detail::CSupplementaryInventory::decode(std::istream &in, std::size_t size, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:143`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L143)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:146`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L146)

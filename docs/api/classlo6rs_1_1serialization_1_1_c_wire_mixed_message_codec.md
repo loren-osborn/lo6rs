@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:47`](../../include/lo6rs/
 std::string lo6rs::serialization::CWireMixedMessageCodec::encode(const CWireMixedEvent &event) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:59`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L59)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:60`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L60)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_mixed_message_codec_1a86478225a0ecac809696ae6bc840e32a"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:59`](../../include/lo6rs/
 CWireMixedEvent lo6rs::serialization::CWireMixedMessageCodec::decode(std::string_view bytes) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:81`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L81)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:82`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L82)
 
 Decode exactly one frame. Never select a new scope or strategy from input.
 
@@ -53,7 +53,7 @@ Decode exactly one frame. Never select a new scope or strategy from input.
 CWireMixedEvent lo6rs::serialization::CWireMixedMessageCodec::read(std::istream &in, std::size_t available=SIZE_MAX) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:112`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L112)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:113`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L113)
 
 Read one frame from a sequential transport, with an optional outer limit.
 
@@ -65,4 +65,4 @@ Read one frame from a sequential transport, with an optional outer limit.
 void lo6rs::serialization::CWireMixedMessageCodec::write(std::ostream &out, const CWireMixedEvent &event) const
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:128`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L128)
+Source: [`include/lo6rs/stream/wire_mixed_messages.hpp:129`](../../include/lo6rs/stream/wire_mixed_messages.hpp#L129)

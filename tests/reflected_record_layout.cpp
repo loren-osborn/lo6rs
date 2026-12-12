@@ -206,7 +206,8 @@ void explicitClassPolicy() {
     std::istringstream in(golden + "!");
     target.deserialize(in, golden.size(), Mode::WIRE, registry);
     check(target.m_x == -4 && target.m_y == 9 && in.get() == '!');
-    rejects([&] { registry.registerClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed()); });
+    rejects(
+        [&] { registry.registerClassDocument(Mode::WIRE, cls, CDocumentConfiguration::packed()); });
     rejects([&] { registry.registerOrdinaryClassMode(Mode::WIRE, cls); });
     rejects([&] { registry.replaceClassLayout(Mode::WIRE, incomplete); });
     check(registry.lookupClassOverride(Mode::WIRE, cls) == snapshot_ptr);
@@ -394,7 +395,8 @@ void runtimeBindings() {
     check(cls.property("extra").get<std::uint16_t>(*target_ptr) == 19 &&
           cls.property("m_x").get<std::int32_t>(*target_ptr) == -4);
     CContext wrong;
-    wrong.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    wrong.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     std::istringstream denied(bytes);
     rejects([&] { target_ptr->deserialize(denied, bytes.size(), mode, registry, wrong); });
     check(denied.tellg() == 0);

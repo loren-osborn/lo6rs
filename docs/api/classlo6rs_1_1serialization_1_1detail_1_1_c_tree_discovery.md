@@ -27,7 +27,7 @@ The Format and options must outlive this discovery pass.
 lo6rs::serialization::detail::CTreeDiscovery::CTreeDiscovery(const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/tree/discovery.hpp:116`](../../include/lo6rs/tree/discovery.hpp#L116)
+Source: [`include/lo6rs/tree/discovery.hpp:119`](../../include/lo6rs/tree/discovery.hpp#L119)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery_1a824e252f083faa38a8434ad96603ec13"></a>
 
@@ -37,7 +37,7 @@ Source: [`include/lo6rs/tree/discovery.hpp:116`](../../include/lo6rs/tree/discov
 std::string lo6rs::serialization::detail::CTreeDiscovery::captureRoot(std::istream &in, const CClassInfo &expected)
 ```
 
-Source: [`include/lo6rs/tree/discovery.hpp:117`](../../include/lo6rs/tree/discovery.hpp#L117)
+Source: [`include/lo6rs/tree/discovery.hpp:120`](../../include/lo6rs/tree/discovery.hpp#L120)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_tree_discovery_1a3b6e1144ca0d4897e3d053f0d1a5b4c9"></a>
 
@@ -47,4 +47,4 @@ Source: [`include/lo6rs/tree/discovery.hpp:117`](../../include/lo6rs/tree/discov
 void lo6rs::serialization::detail::CTreeDiscovery::finish(TreeUnknownBases &bases)
 ```
 
-Source: [`include/lo6rs/tree/discovery.hpp:124`](../../include/lo6rs/tree/discovery.hpp#L124)
+Source: [`include/lo6rs/tree/discovery.hpp:127`](../../include/lo6rs/tree/discovery.hpp#L127)

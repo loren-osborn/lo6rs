@@ -50,6 +50,7 @@ struct CRecordOutput {
 class CRecordTreeWriteScope {
     CContext m_options;
     bool m_bOwner = false;
+
 public:
     explicit CRecordTreeWriteScope(const CContext& c) : m_options(c) {
         if (!m_options.m_pRecordTreeWrite) {
@@ -64,7 +65,9 @@ public:
     }
     CRecordTreeWriteScope(const CRecordTreeWriteScope&) = delete;
     CRecordTreeWriteScope& operator=(const CRecordTreeWriteScope&) = delete;
-    const CContext& options() const noexcept { return m_options; }
+    const CContext& options() const noexcept {
+        return m_options;
+    }
 };
 template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
     if (!codec_ptr)
@@ -148,7 +151,8 @@ CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
     return {
         [inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c) {
             auto child = c.nested();
-            child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
+            child.limits().m_maxGraphBytes =
+                std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
             auto framed = c;
             framed.limits().m_maxGraphBytes =
                 std::min({c.limits().m_maxGraphBytes, in.remaining(),
@@ -165,7 +169,8 @@ CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
         },
         [inner, frame_ptr, maximum_decoded_bytes](auto& out, const T& value, const CContext& c) {
             auto child = c.nested();
-            child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
+            child.limits().m_maxGraphBytes =
+                std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
             auto framed = c;
             framed.limits().m_maxGraphBytes =
                 std::min({c.limits().m_maxGraphBytes, out.remaining(),
@@ -296,12 +301,16 @@ CStreamRecordValue<std::optional<T>> record_optional(CStreamRecordValue<T> eleme
 /// The nonnull codec constructs a fresh privately owned value; it must not
 /// resolve an existing identity. No implicit graph reference is introduced.
 template <class T>
-CStreamRecordValue<std::shared_ptr<T>> record_nullable_shared(
-    CStreamRecordValue<std::shared_ptr<T>> element, CStreamRecordValue<bool> presence) {
+CStreamRecordValue<std::shared_ptr<T>>
+record_nullable_shared(CStreamRecordValue<std::shared_ptr<T>> element,
+                       CStreamRecordValue<bool> presence) {
     return {[element, presence](auto& in, std::shared_ptr<T>& value, const CContext& c) {
                 bool present = false;
                 presence.read(in, present, c);
-                if (!present) { value.reset(); return; }
+                if (!present) {
+                    value.reset();
+                    return;
+                }
                 std::shared_ptr<T> next;
                 element.read(in, next, c);
                 if (!next)

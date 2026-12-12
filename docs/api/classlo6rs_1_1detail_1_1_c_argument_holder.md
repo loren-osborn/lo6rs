@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:154`](../../include/lo6rs/reflection/method_parameters.hpp#L154)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:156`](../../include/lo6rs/reflection/method_parameters.hpp#L156)
 
 ```cpp
 template <class A>
@@ -24,7 +24,7 @@ class lo6rs::detail::CArgumentHolder
 lo6rs::detail::CArgumentHolder< A >::CArgumentHolder(const memory::any &a, const CType *type_ptr)
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:161`](../../include/lo6rs/reflection/method_parameters.hpp#L161)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:163`](../../include/lo6rs/reflection/method_parameters.hpp#L163)
 
 <a name="classlo6rs_1_1detail_1_1_c_argument_holder_1a60b84663040ffaa249963cc20aa1e2be"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:161`](../../include/lo6
 decltype(auto) lo6rs::detail::CArgumentHolder< A >::get()
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:212`](../../include/lo6rs/reflection/method_parameters.hpp#L212)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:215`](../../include/lo6rs/reflection/method_parameters.hpp#L215)

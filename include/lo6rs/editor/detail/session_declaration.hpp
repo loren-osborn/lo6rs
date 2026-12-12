@@ -77,7 +77,8 @@ public:
         : CSession(backend_ptr, editors_ptr, readable_ptr, retention) {
         m_compatibilityContext.knowledge().m_profiles = compatibility.knowledge().m_profiles;
         if (compatibility.knowledge().m_pAssetContext)
-            m_compatibilityContext.knowledge().m_pAssetContext = compatibility.knowledge().m_pAssetContext->freeze();
+            m_compatibilityContext.knowledge().m_pAssetContext =
+                compatibility.knowledge().m_pAssetContext->freeze();
     }
     /// Effective class name for contextual presentation, not native type identity.
     CName className() const;

@@ -55,9 +55,9 @@ class CBitBoundedIntegerCodec final {
     }
 
 public:
-    constexpr CBitBoundedIntegerCodec(T minimum, T maximum,
-                                      BoundedBitEncoding encoding = BoundedBitEncoding::FIXED_WIDTH,
-                                      BoundedBitRangePolicy policy = BoundedBitRangePolicy::REJECT) noexcept
+    constexpr CBitBoundedIntegerCodec(
+        T minimum, T maximum, BoundedBitEncoding encoding = BoundedBitEncoding::FIXED_WIDTH,
+        BoundedBitRangePolicy policy = BoundedBitRangePolicy::REJECT) noexcept
         : m_minimum(minimum), m_maximum(maximum), m_encoding(encoding), m_policy(policy) {}
     constexpr StreamBitError status() const noexcept {
         if (m_minimum > m_maximum)
@@ -73,9 +73,9 @@ public:
         if (status() != StreamBitError::NONE)
             return std::nullopt;
         const auto k = width();
-        const bool variable = k && m_encoding == BoundedBitEncoding::COMPACT_LOW_PREFIX &&
-                              range() - ((std::uint64_t{1} << (k - 1)) - 1) <
-                                  (std::uint64_t{1} << (k - 1));
+        const bool variable =
+            k && m_encoding == BoundedBitEncoding::COMPACT_LOW_PREFIX &&
+            range() - ((std::uint64_t{1} << (k - 1)) - 1) < (std::uint64_t{1} << (k - 1));
         return CBitExtent{variable ? k - 1 : k, k};
     }
     template <class Writer>
@@ -88,7 +88,8 @@ public:
                 return StreamBitError::VALUE_OUT_OF_RANGE;
             value = value < m_minimum ? m_minimum : m_maximum;
         }
-        const auto offset = static_cast<std::uint64_t>(value) - static_cast<std::uint64_t>(m_minimum);
+        const auto offset =
+            static_cast<std::uint64_t>(value) - static_cast<std::uint64_t>(m_minimum);
         // A single cursor call preflights the complete chosen extent. A short
         // prefix is already the entire offset; it needs no masking or suffix.
         return writer.writeBits(offset, encodedWidth(offset), LOW);
@@ -102,7 +103,8 @@ public:
         std::uint64_t offset = 0;
         if (k && m_encoding == BoundedBitEncoding::COMPACT_LOW_PREFIX) {
             const auto mask = (std::uint64_t{1} << (k - 1)) - 1;
-            if (const auto error = reader.readBits(offset, k - 1, LOW); error != StreamBitError::NONE)
+            if (const auto error = reader.readBits(offset, k - 1, LOW);
+                error != StreamBitError::NONE)
                 return error;
             if (offset < range() - mask) {
                 std::uint64_t high = 0;
@@ -110,7 +112,8 @@ public:
                     return error;
                 offset |= high << (k - 1);
             }
-        } else if (const auto error = reader.readBits(offset, k, LOW); error != StreamBitError::NONE) {
+        } else if (const auto error = reader.readBits(offset, k, LOW);
+                   error != StreamBitError::NONE) {
             return error;
         }
         if (offset > range())

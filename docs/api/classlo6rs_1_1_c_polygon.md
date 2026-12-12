@@ -94,12 +94,12 @@ serialization::CSerializationRegistry::Plan lo6rs::CPolygon< T >::selectSerializ
 
 Source: [`include/lo6rs/polygon.hpp:25`](../../include/lo6rs/polygon.hpp#L25)
 
-<a name="classlo6rs_1_1_c_polygon_1afeb532dab1c713f8bf8d4a0e910b6b5a"></a>
+<a name="classlo6rs_1_1_c_polygon_1a71e77ecbeeed7986b80c28c130b8a4b1"></a>
 
 ### staticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CPolygon< T >::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::CPolygon< T >::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:134`](../../include/lo6rs/detail/runtime_class_impl.hpp#L134)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:135`](../../include/lo6rs/detail/runtime_class_impl.hpp#L135)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:134`](../../include/lo6rs/
 const CProperty* lo6rs::CRuntimeDefined< Base >::CSlot::m_pProperty
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:135`](../../include/lo6rs/detail/runtime_class_impl.hpp#L135)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:136`](../../include/lo6rs/detail/runtime_class_impl.hpp#L136)
 
 <a name="structlo6rs_1_1_c_runtime_defined_1_1_c_slot_1af1d203cbae7a5197734cda4943eb241d"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:135`](../../include/lo6rs/
 CRuntimeValue lo6rs::CRuntimeDefined< Base >::CSlot::m_value
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:136`](../../include/lo6rs/detail/runtime_class_impl.hpp#L136)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:137`](../../include/lo6rs/detail/runtime_class_impl.hpp#L137)

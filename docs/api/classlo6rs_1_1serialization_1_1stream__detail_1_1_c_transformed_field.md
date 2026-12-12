@@ -101,7 +101,7 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:168`](../../include/lo6rs/str
 void lo6rs::serialization::stream_detail::CTransformedField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:177`](../../include/lo6rs/stream/byte_transforms.hpp#L177)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:178`](../../include/lo6rs/stream/byte_transforms.hpp#L178)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a8e5a17e58a0519e7b19d7dd3f73f2bac"></a>
 
@@ -111,4 +111,4 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:177`](../../include/lo6rs/str
 void lo6rs::serialization::stream_detail::CTransformedField::skip(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:184`](../../include/lo6rs/stream/byte_transforms.hpp#L184)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:185`](../../include/lo6rs/stream/byte_transforms.hpp#L185)

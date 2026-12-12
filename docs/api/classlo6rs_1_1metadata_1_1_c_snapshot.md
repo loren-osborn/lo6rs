@@ -29,7 +29,7 @@ Source: [`include/lo6rs/metadata.hpp:212`](../../include/lo6rs/metadata.hpp#L212
 lo6rs::metadata::CSnapshot::CSnapshot(const CObject &recovered)
 ```
 
-Source: [`include/lo6rs/metadata.hpp:345`](../../include/lo6rs/metadata.hpp#L345)
+Source: [`include/lo6rs/metadata.hpp:343`](../../include/lo6rs/metadata.hpp#L343)
 
 <a name="classlo6rs_1_1metadata_1_1_c_snapshot_1ad77084038c755374ef6b288ab4b2a2a0"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/metadata.hpp:345`](../../include/lo6rs/metadata.hpp#L345
 const CNode & lo6rs::metadata::CSnapshot::root() const
 ```
 
-Source: [`include/lo6rs/metadata.hpp:371`](../../include/lo6rs/metadata.hpp#L371)
+Source: [`include/lo6rs/metadata.hpp:369`](../../include/lo6rs/metadata.hpp#L369)
 
 <a name="classlo6rs_1_1metadata_1_1_c_snapshot_1a281581e7b49aa88726591e64f44499f9"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/metadata.hpp:371`](../../include/lo6rs/metadata.hpp#L371
 void lo6rs::metadata::CSnapshot::attach(editor::CSession &session, std::string prefix="metadata") const
 ```
 
-Source: [`include/lo6rs/metadata.hpp:374`](../../include/lo6rs/metadata.hpp#L374)
+Source: [`include/lo6rs/metadata.hpp:372`](../../include/lo6rs/metadata.hpp#L372)

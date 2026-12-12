@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:119`](../../include/lo6rs/stream/bit_stream.hpp#L119)
+Source: [`include/lo6rs/stream/bit_stream.hpp:142`](../../include/lo6rs/stream/bit_stream.hpp#L142)
 
 Sequential reader with one cached octet and an exact meaningful extent.
 No seeking or read-ahead beyond the current physical octet. Validation failures leave position and output unchanged. Transport failure is terminal; a failed bit read preserves its output value, while an aligned byte transfer may have filled part of the caller's span. Stream exceptions propagate with terminal cursor state. The host must discard the failed enclosing operation.
@@ -25,7 +25,7 @@ No seeking or read-ahead beyond the current physical octet. Validation failures 
 lo6rs::serialization::CStreamBitReader::CStreamBitReader(std::istream &in, std::size_t extent, StreamBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:139`](../../include/lo6rs/stream/bit_stream.hpp#L139)
+Source: [`include/lo6rs/stream/bit_stream.hpp:162`](../../include/lo6rs/stream/bit_stream.hpp#L162)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_bit_reader_1ae7dbaec0ef85b750b9072aa635820f7a"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/bit_stream.hpp:139`](../../include/lo6rs/stream/b
 StreamBitError lo6rs::serialization::CStreamBitReader::readBits(std::uint64_t &value, unsigned width, StreamValueBitOrder order)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:143`](../../include/lo6rs/stream/bit_stream.hpp#L143)
+Source: [`include/lo6rs/stream/bit_stream.hpp:166`](../../include/lo6rs/stream/bit_stream.hpp#L166)
 
 Decode at most 64 bits; publish the result only on success.
 
@@ -47,7 +47,7 @@ Decode at most 64 bits; publish the result only on success.
 StreamBitError lo6rs::serialization::CStreamBitReader::byteReadStatus(std::size_t count) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:158`](../../include/lo6rs/stream/bit_stream.hpp#L158)
+Source: [`include/lo6rs/stream/bit_stream.hpp:181`](../../include/lo6rs/stream/bit_stream.hpp#L181)
 
 Preflight an aligned byte read without accessing the stream.
 
@@ -59,9 +59,24 @@ Preflight an aligned byte read without accessing the stream.
 StreamBitError lo6rs::serialization::CStreamBitReader::readBytes(std::span< std::byte > bytes)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:162`](../../include/lo6rs/stream/bit_stream.hpp#L162)
+Source: [`include/lo6rs/stream/bit_stream.hpp:185`](../../include/lo6rs/stream/bit_stream.hpp#L185)
 
 Transfer aligned octets directly into the caller's span.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_bit_reader_1a8513e762ec9fc62045b2aab06fe49b82"></a>
+
+### withAlignedInput
+
+```cpp
+template <class Action>
+StreamBitError lo6rs::serialization::CStreamBitReader::withAlignedInput(std::size_t maximum_bytes, Action action)
+```
+
+Source: [`include/lo6rs/stream/bit_stream.hpp:206`](../../include/lo6rs/stream/bit_stream.hpp#L206)
+
+Run a synchronous byte reader at an already aligned position.
+
+The callback determines the actual extent within maximum\_bytes, using a nonseekable bounded view. No read-ahead or implicit padding. Failure is terminal; semantic effects must be staged by the enclosing operation.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_bit_reader_1a6fa1529e5f8c638c9e4f807d3ae967f2"></a>
 
@@ -71,7 +86,7 @@ Transfer aligned octets directly into the caller's span.
 StreamBitError lo6rs::serialization::CStreamBitReader::skipBits(std::size_t count)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:179`](../../include/lo6rs/stream/bit_stream.hpp#L179)
+Source: [`include/lo6rs/stream/bit_stream.hpp:223`](../../include/lo6rs/stream/bit_stream.hpp#L223)
 
 Consume uninterpreted bits, without seeking or inspecting padding.
 
@@ -83,7 +98,7 @@ Consume uninterpreted bits, without seeking or inspecting padding.
 StreamBitError lo6rs::serialization::CStreamBitReader::alignToByte(StreamPaddingBit padding) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:195`](../../include/lo6rs/stream/bit_stream.hpp#L195)
+Source: [`include/lo6rs/stream/bit_stream.hpp:239`](../../include/lo6rs/stream/bit_stream.hpp#L239)
 
 Check buffered internal padding without consuming it on mismatch.
 
@@ -95,7 +110,7 @@ Check buffered internal padding without consuming it on mismatch.
 StreamBitError lo6rs::serialization::CStreamBitReader::verifyFinalPadding(StreamPaddingBit padding) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:211`](../../include/lo6rs/stream/bit_stream.hpp#L211)
+Source: [`include/lo6rs/stream/bit_stream.hpp:255`](../../include/lo6rs/stream/bit_stream.hpp#L255)
 
 Check unused final bits without reading another octet.
 
@@ -107,7 +122,7 @@ Check unused final bits without reading another octet.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::position() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:137`](../../include/lo6rs/stream/bit_stream.hpp#L137)
+Source: [`include/lo6rs/stream/bit_stream.hpp:160`](../../include/lo6rs/stream/bit_stream.hpp#L160)
 
 Number of meaningful bits consumed or produced, including internal alignment.
 
@@ -119,6 +134,6 @@ Number of meaningful bits consumed or produced, including internal alignment.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::remaining() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:138`](../../include/lo6rs/stream/bit_stream.hpp#L138)
+Source: [`include/lo6rs/stream/bit_stream.hpp:161`](../../include/lo6rs/stream/bit_stream.hpp#L161)
 
 Remaining bit budget; zero for an invalid cursor.

@@ -125,7 +125,9 @@ struct CText : CLegacyText {
 namespace detail {
 inline const CTextSyntax& text_syntax(const CContext& c) {
     static const CTextSyntax native;
-    return detail::context_execution(c).m_pStreamTextSyntax ? *detail::context_execution(c).m_pStreamTextSyntax : native;
+    return detail::context_execution(c).m_pStreamTextSyntax
+               ? *detail::context_execution(c).m_pStreamTextSyntax
+               : native;
 }
 inline void text_line(std::ostream& s, const CContext& c) {
     put(s, '\n');

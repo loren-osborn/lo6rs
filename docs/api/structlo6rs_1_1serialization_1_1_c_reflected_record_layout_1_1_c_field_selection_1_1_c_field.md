@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:65`](../../include/lo6rs/serialization/record_layout.hpp#L65)
+Source: [`include/lo6rs/serialization/record_layout.hpp:115`](../../include/lo6rs/serialization/record_layout.hpp#L115)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:65`](../../include/lo6rs
 std::string lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::CField::m_name
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:66`](../../include/lo6rs/serialization/record_layout.hpp#L66)
+Source: [`include/lo6rs/serialization/record_layout.hpp:116`](../../include/lo6rs/serialization/record_layout.hpp#L116)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1_1_c_field_1a2ab4927545d91ad884ae27c2a7d402c8"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:66`](../../include/lo6rs
 const CProperty* lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::CField::m_pProperty
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:67`](../../include/lo6rs/serialization/record_layout.hpp#L67)
+Source: [`include/lo6rs/serialization/record_layout.hpp:117`](../../include/lo6rs/serialization/record_layout.hpp#L117)

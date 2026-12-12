@@ -431,12 +431,12 @@ bool lo6rs::serialization::CBinaryConfiguration::customComponents() const
 
 Source: [`include/lo6rs/binary/configuration.hpp:71`](../../include/lo6rs/binary/configuration.hpp#L71)
 
-<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a5667f260f520650bbad390f78842489c"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_binary_configuration_1a66d4e264eb0097f60912653576200e5b"></a>
 
 ### representation
 
 ```cpp
-StringRepresentation lo6rs::serialization::CBinaryConfiguration::representation(BinaryStringRole role) const noexcept
+StringRepresentation lo6rs::serialization::CBinaryConfiguration::representation(StreamStringRole role) const noexcept
 ```
 
 Source: [`include/lo6rs/binary/configuration.hpp:82`](../../include/lo6rs/binary/configuration.hpp#L82)

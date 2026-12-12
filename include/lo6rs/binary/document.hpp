@@ -47,8 +47,10 @@ class CCompiledBinaryFormat {
                 m_session.seedRecovery(std::move(provenance_ptr), m_context, recoveryKind(mode));
             detail::context_execution(m_context).m_pBinaryDocument = &m_session;
             detail::context_execution(m_context).m_pStreamValues = &m_session.values();
-            detail::context_execution(m_context).m_pStreamCollections = format.m_pPropertyCollections.get();
-            detail::context_execution(m_context).m_pStreamGraphEnvelope = format.m_configuration.m_pGraphEnvelope.get();
+            detail::context_execution(m_context).m_pStreamCollections =
+                format.m_pPropertyCollections.get();
+            detail::context_execution(m_context).m_pStreamGraphEnvelope =
+                format.m_configuration.m_pGraphEnvelope.get();
         }
         COperation(const COperation&) = delete;
         COperation& operator=(const COperation&) = delete;
@@ -67,7 +69,8 @@ class CCompiledBinaryFormat {
         if (detail::context_execution(c).m_pBinaryInlineBodies) {
             detail::require_binary_inline_fresh(c);
             if (!binaryInlineBodies() ||
-                detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions() != dictionaryInlineBodies())
+                detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions() !=
+                    dictionaryInlineBodies())
                 throw CError("selected inline bodies require their matching Binary profile");
             detail::require_binary_inline_format(format<CBinary>(), c);
         }

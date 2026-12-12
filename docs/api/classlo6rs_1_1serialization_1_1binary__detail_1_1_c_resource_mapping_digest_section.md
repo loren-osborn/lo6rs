@@ -24,7 +24,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:61`](../../includ
 lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CResourceMappingDigestSection(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:96`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L96)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:97`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L97)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1a8fb44f72ec2f0666d60a1f40eb0e6b80"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:96`](../../includ
 CStreamSectionSpec lo6rs::serialization::binary_detail::CResourceMappingDigestSection::specification() const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:105`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L105)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:106`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L106)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1a028f8409ea4119271537232503a5b37d"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:105`](../../inclu
 CStreamSectionKnowledge lo6rs::serialization::binary_detail::CResourceMappingDigestSection::readerKnowledge() const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:108`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L108)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:109`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L109)
 
 Optional semantic contract; legacy sections remain opaque services.
 
@@ -56,7 +56,7 @@ Optional semantic contract; legacy sections remain opaque services.
 StreamRepresentation lo6rs::serialization::binary_detail::CResourceMappingDigestSection::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:112`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L112)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:113`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L113)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1a383271cdcf910c6f5aeaafa8eede6139"></a>
 
@@ -66,4 +66,4 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:112`](../../inclu
 std::unique_ptr< CStreamSectionState > lo6rs::serialization::binary_detail::CResourceMappingDigestSection::create(StreamDirection, const CContext &) const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:115`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L115)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:116`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L116)

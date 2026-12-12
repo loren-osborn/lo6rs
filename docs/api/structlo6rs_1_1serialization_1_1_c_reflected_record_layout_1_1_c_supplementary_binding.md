@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:151`](../../include/lo6rs/serialization/record_layout.hpp#L151)
+Source: [`include/lo6rs/serialization/record_layout.hpp:456`](../../include/lo6rs/serialization/record_layout.hpp#L456)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:151`](../../include/lo6r
 std::function<void(const CObject&, CPath&, CInventory&, const CContext&)> lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding::m_collect
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:152`](../../include/lo6rs/serialization/record_layout.hpp#L152)
+Source: [`include/lo6rs/serialization/record_layout.hpp:457`](../../include/lo6rs/serialization/record_layout.hpp#L457)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_binding_1a6e893257ea409cee7177e89b04c677e6"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:152`](../../include/lo6r
 std::function<void(CRecord*, CObject*, CPath&, CInventory&)> lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding::m_apply
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:153`](../../include/lo6rs/serialization/record_layout.hpp#L153)
+Source: [`include/lo6rs/serialization/record_layout.hpp:458`](../../include/lo6rs/serialization/record_layout.hpp#L458)

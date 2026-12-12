@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:197`](../../include/lo6rs/stream/strings.hpp#L197)
+Source: [`include/lo6rs/stream/strings.hpp:199`](../../include/lo6rs/stream/strings.hpp#L199)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/strings.hpp:197`](../../include/lo6rs/stream/stri
 lo6rs::serialization::stream_detail::CHexString::CHexString(std::shared_ptr< const CStreamStringCodec > inner_ptr)
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:201`](../../include/lo6rs/stream/strings.hpp#L201)
+Source: [`include/lo6rs/stream/strings.hpp:203`](../../include/lo6rs/stream/strings.hpp#L203)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string_1ad793a2e87d700eed4a7cdaeb92581bcd"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/strings.hpp:201`](../../include/lo6rs/stream/stri
 CStreamBoundary lo6rs::serialization::stream_detail::CHexString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:206`](../../include/lo6rs/stream/strings.hpp#L206)
+Source: [`include/lo6rs/stream/strings.hpp:208`](../../include/lo6rs/stream/strings.hpp#L208)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string_1a6d755fc7b4ca2248719bfe79d23f5886"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/strings.hpp:206`](../../include/lo6rs/stream/stri
 StreamRepresentation lo6rs::serialization::stream_detail::CHexString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:209`](../../include/lo6rs/stream/strings.hpp#L209)
+Source: [`include/lo6rs/stream/strings.hpp:211`](../../include/lo6rs/stream/strings.hpp#L211)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string_1a95b19fbb3f1af93d32c01689eecc54df"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/strings.hpp:209`](../../include/lo6rs/stream/stri
 StreamPoolRequirement lo6rs::serialization::stream_detail::CHexString::poolRequirement() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:212`](../../include/lo6rs/stream/strings.hpp#L212)
+Source: [`include/lo6rs/stream/strings.hpp:214`](../../include/lo6rs/stream/strings.hpp#L214)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string_1a387820f823e91b8802c1fe8bc672e474"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/stream/strings.hpp:212`](../../include/lo6rs/stream/stri
 memory::Vector< std::string > lo6rs::serialization::stream_detail::CHexString::sectionDependencies() const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:215`](../../include/lo6rs/stream/strings.hpp#L215)
+Source: [`include/lo6rs/stream/strings.hpp:217`](../../include/lo6rs/stream/strings.hpp#L217)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string_1a5f3c45d3d533b37ad701a96e47de2dbd"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/stream/strings.hpp:215`](../../include/lo6rs/stream/stri
 void lo6rs::serialization::stream_detail::CHexString::write(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &s) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:218`](../../include/lo6rs/stream/strings.hpp#L218)
+Source: [`include/lo6rs/stream/strings.hpp:220`](../../include/lo6rs/stream/strings.hpp#L220)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string_1ab88d12026da45075b2c536ef66536350"></a>
 
@@ -83,4 +83,4 @@ Source: [`include/lo6rs/stream/strings.hpp:218`](../../include/lo6rs/stream/stri
 std::string lo6rs::serialization::stream_detail::CHexString::read(std::istream &in, const CContext &c, const CStreamStringServices &s) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:235`](../../include/lo6rs/stream/strings.hpp#L235)
+Source: [`include/lo6rs/stream/strings.hpp:237`](../../include/lo6rs/stream/strings.hpp#L237)

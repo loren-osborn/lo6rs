@@ -98,7 +98,8 @@ public:
             checkKey(object.classInfo(), entry.m_key);
             if (detail::context_execution(c).m_bStructuralTextDocumentBody)
                 requireDocumentValue(entry.m_value.type(), child.limits().m_maxDepth);
-            if (entry.m_key.size() > c.limits().m_maxString || entry.m_tag.size() > c.limits().m_maxString)
+            if (entry.m_key.size() > c.limits().m_maxString ||
+                entry.m_tag.size() > c.limits().m_maxString)
                 throw CError("dynamic extension string limit exceeded");
             sorted.push_back(&entry);
         }

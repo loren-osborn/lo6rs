@@ -12,6 +12,7 @@ Type-erased list contract and registration lifetime.
 
 ## Related declarations
 
+- Class: [`lo6rs::CRetentionInfo`](structlo6rs_1_1_c_retention_info.md)
 - Class: [`lo6rs::CListBase`](classlo6rs_1_1_c_list_base.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

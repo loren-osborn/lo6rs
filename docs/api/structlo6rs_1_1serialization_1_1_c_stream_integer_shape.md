@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/sessions.hpp:36`](../../include/lo6rs/formats/sessions.hpp#L36)
+Source: [`include/lo6rs/formats/sessions.hpp:35`](../../include/lo6rs/formats/sessions.hpp#L35)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:36`](../../include/lo6rs/formats/se
 unsigned lo6rs::serialization::CStreamIntegerShape::m_bytes
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:37`](../../include/lo6rs/formats/sessions.hpp#L37)
+Source: [`include/lo6rs/formats/sessions.hpp:36`](../../include/lo6rs/formats/sessions.hpp#L36)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_integer_shape_1a8ef784a7b28773c475dd94eb2cdde437"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/formats/sessions.hpp:37`](../../include/lo6rs/formats/se
 StreamSignedness lo6rs::serialization::CStreamIntegerShape::m_signedness
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:38`](../../include/lo6rs/formats/sessions.hpp#L38)
+Source: [`include/lo6rs/formats/sessions.hpp:37`](../../include/lo6rs/formats/sessions.hpp#L37)

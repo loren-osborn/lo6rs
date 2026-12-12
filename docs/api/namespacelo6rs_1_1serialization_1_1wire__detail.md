@@ -44,7 +44,7 @@ template <class Entry, class Endpoint>
 std::function< std::optional< memory::Vector< Entry > >(const CContext &)> lo6rs::serialization::wire_detail::provider(std::shared_ptr< const Endpoint > endpoint_ptr)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:251`](../../include/lo6rs/stream/wire_dictionary.hpp#L251)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:253`](../../include/lo6rs/stream/wire_dictionary.hpp#L253)
 
 <a name="namespacelo6rs_1_1serialization_1_1wire__detail_1a3f2147e85a3d559caad804556dd33ecc"></a>
 
@@ -76,7 +76,7 @@ template <class Session, class Provider>
 auto lo6rs::serialization::wire_detail::gateMixedProvider(std::shared_ptr< Session > session_ptr, Provider provider)
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:172`](../../include/lo6rs/stream/wire_mixed_session.hpp#L172)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:173`](../../include/lo6rs/stream/wire_mixed_session.hpp#L173)
 
 <a name="namespacelo6rs_1_1serialization_1_1wire__detail_1a0231c7ba8be8906afa7c896da50e0e8a"></a>
 

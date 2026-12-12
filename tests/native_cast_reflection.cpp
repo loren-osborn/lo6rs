@@ -9,15 +9,17 @@ void check(bool ok) {
 }
 struct CBase : CObject {
     int m_value = 4;
-    int value() const { return m_value; }
+    int value() const {
+        return m_value;
+    }
     LO6RS_DECLARE_CLASS(CBase, CObject);
 };
 LO6RS_BEGIN_CLASS(CBase, "Cast Base")
 LO6RS_PROPERTY(m_value, "Value", ([] {
-    const auto& info = CBase::getClassInfo();
-    check(info.name().m_programmatic == "CBase");
-    return integer_type<int>();
-})());
+                   const auto& info = CBase::getClassInfo();
+                   check(info.name().m_programmatic == "CBase");
+                   return integer_type<int>();
+               })());
 LO6RS_METHOD(value, "Value Method", integer_type<int>());
 LO6RS_END_CLASS()
 struct CLeading {
@@ -31,20 +33,24 @@ LO6RS_BEGIN_CLASS(CDerived, "Cast Derived")
 LO6RS_END_CLASS()
 // A logical class label cannot confer access to an unrelated native member.
 struct CImpostor : CObject {
-    const CClassInfo& classInfo() const override { return CDerived::staticClassInfo(); }
+    const CClassInfo& classInfo() const override {
+        return CDerived::staticClassInfo();
+    }
     LO6RS_DECLARE_NATIVE_CAST(CImpostor, CObject);
 };
 struct CManual : CBase {
     int m_extra = 8;
     const CClassInfo& m_descriptor;
     explicit CManual(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
-    const CClassInfo& classInfo() const override { return m_descriptor; }
+    const CClassInfo& classInfo() const override {
+        return m_descriptor;
+    }
     LO6RS_DECLARE_NATIVE_CAST(CManual, CBase);
 };
 static_assert(detail::DeclaredNativeCast<CBase>);
 struct CUndeclared : CBase {};
 static_assert(!detail::DeclaredNativeCast<CUndeclared>);
-}
+} // namespace
 int main() {
     CDerived derived;
     CObject& object = derived;
@@ -61,7 +67,8 @@ int main() {
     try {
         (void)property.get<int>(impostor);
         std::abort();
-    } catch (const std::bad_cast&) {}
+    } catch (const std::bad_cast&) {
+    }
     // A runtime layout retains its native base. The runtime descriptor object
     // is a different actual native type from the instance it describes.
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
@@ -80,7 +87,8 @@ int main() {
     try {
         (void)definition.property("extra").address(impostor);
         std::abort();
-    } catch (const std::invalid_argument&) {}
+    } catch (const std::invalid_argument&) {
+    }
     // A hand-built native bridge can expose a member on its own subobject.
     CClassInfo manual_info({"ManualCast", "Manual Cast"}, &CBase::staticClassInfo());
     manual_info.addProperty({"extra", "Extra"}, &CManual::m_extra, integer_type<int>());

@@ -44,7 +44,7 @@ Source: [`include/lo6rs/binary/string_dictionary.hpp:29`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CStringDictionary::installFixed(const memory::Vector< std::string > &entries, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:46`](../../include/lo6rs/binary/string_dictionary.hpp#L46)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:47`](../../include/lo6rs/binary/string_dictionary.hpp#L47)
 
 Install an ordered, immutable logical mapping in a fresh session.
 
@@ -58,7 +58,7 @@ Reject duplicates and limits before publishing the candidate.
 std::string_view lo6rs::serialization::binary_detail::CStringDictionary::lookupString(std::size_t id) const override
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:61`](../../include/lo6rs/binary/string_dictionary.hpp#L61)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:62`](../../include/lo6rs/binary/string_dictionary.hpp#L62)
 
 Borrow the exact byte spelling associated with an encounter-order ID.
 
@@ -70,7 +70,7 @@ Borrow the exact byte spelling associated with an encounter-order ID.
 std::string lo6rs::serialization::binary_detail::CStringDictionary::encodeStrings(const CContext &c) const
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:69`](../../include/lo6rs/binary/string_dictionary.hpp#L69)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:70`](../../include/lo6rs/binary/string_dictionary.hpp#L70)
 
 Encode the count, offset directory and blob within the complete section budget.
 
@@ -82,7 +82,7 @@ Encode the count, offset directory and blob within the complete section budget.
 void lo6rs::serialization::binary_detail::CStringDictionary::decodeStrings(std::string_view bytes, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:95`](../../include/lo6rs/binary/string_dictionary.hpp#L95)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:96`](../../include/lo6rs/binary/string_dictionary.hpp#L96)
 
 Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
 
@@ -94,6 +94,6 @@ Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
 memory::Vector< std::string > lo6rs::serialization::binary_detail::CStringDictionary::snapshot() const
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:128`](../../include/lo6rs/binary/string_dictionary.hpp#L128)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:129`](../../include/lo6rs/binary/string_dictionary.hpp#L129)
 
 Copy ordered dictionary evidence for inspection or lossless replay.

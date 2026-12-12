@@ -13,12 +13,12 @@ Required callbacks describe ordinary field/sequence framing; null optional callb
 
 ## Members
 
-<a name="structlo6rs_1_1serialization_1_1_c_format_1af9314fd10bc9b9c68c31503408652bae"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_format_1a4dd1c718b0d7e6d6a89e783cca7acc83"></a>
 
 ### m\_type
 
 ```cpp
-std::type_index lo6rs::serialization::CFormat::m_type
+ilcpl::CTypeId lo6rs::serialization::CFormat::m_type
 ```
 
 Source: [`include/lo6rs/formats/descriptor.hpp:14`](../../include/lo6rs/formats/descriptor.hpp#L14)

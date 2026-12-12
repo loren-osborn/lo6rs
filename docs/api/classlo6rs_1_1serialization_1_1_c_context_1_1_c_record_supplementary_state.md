@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/context.hpp:83`](../../include/lo6rs/formats/context.hpp#L83)
+Source: [`include/lo6rs/formats/context.hpp:127`](../../include/lo6rs/formats/context.hpp#L127)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/formats/context.hpp:83`](../../include/lo6rs/formats/con
 lo6rs::serialization::CContext::CRecordSupplementaryState::CRecordSupplementaryState()=default
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:93`](../../include/lo6rs/formats/context.hpp#L93)
+Source: [`include/lo6rs/formats/context.hpp:137`](../../include/lo6rs/formats/context.hpp#L137)

@@ -25,6 +25,16 @@ static const CClassInfo & lo6rs::CUnknownObject::staticClassInfo()
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:10`](../../include/lo6rs/reflection/unknown_object.hpp#L10)
 
+<a name="classlo6rs_1_1_c_unknown_object_1a3e277839dddfad06047524b00cb5b813"></a>
+
+### LO6RS\_DECLARE\_NATIVE\_CAST
+
+```cpp
+lo6rs::CUnknownObject::LO6RS_DECLARE_NATIVE_CAST(CUnknownObject, CObject)
+```
+
+Source: [`include/lo6rs/reflection/unknown_object.hpp:21`](../../include/lo6rs/reflection/unknown_object.hpp#L21)
+
 <a name="classlo6rs_1_1_c_unknown_object_1a94bf176f5801ea41a21713ec3a4b45aa"></a>
 
 ### classInfo
@@ -33,4 +43,4 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:10`](../../include/lo6rs/r
 const CClassInfo & lo6rs::CUnknownObject::classInfo() const override
 ```
 
-Source: [`include/lo6rs/reflection/unknown_object.hpp:21`](../../include/lo6rs/reflection/unknown_object.hpp#L21)
+Source: [`include/lo6rs/reflection/unknown_object.hpp:22`](../../include/lo6rs/reflection/unknown_object.hpp#L22)

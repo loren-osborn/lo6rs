@@ -135,7 +135,8 @@ int main() {
             if (node_ptr->m_programmatic == "tag" && node_ptr->m_attribute) {
                 LO6RS_TEST_CHECK(memory::any_cast<CTag>(node_ptr->m_attribute->m_value).m_code ==
                                  42);
-                LO6RS_TEST_CHECK(node_ptr->m_attribute->m_pType->nativeType() == ilcpl::type_id<CTag>());
+                LO6RS_TEST_CHECK(node_ptr->m_attribute->m_pType->nativeType() ==
+                                 ilcpl::type_id<CTag>());
                 found = true;
             }
         LO6RS_TEST_CHECK(found);
@@ -218,8 +219,8 @@ int main() {
         // value bytes; no metadata placement is imposed on the object grammar.
         auto external = recovery;
         external.policy().m_captureUnknownMetadata = [](const CUnknownPropertySet& set,
-                                               const CUnknownProperty* property_ptr,
-                                               const CFormat&) {
+                                                        const CUnknownProperty* property_ptr,
+                                                        const CFormat&) {
             memory::Vector<CSerializedMetadata> values;
             if (!property_ptr && set.m_className == "Missing") {
                 values.push_back({"version", "3"});
@@ -295,8 +296,8 @@ int main() {
         CNative destination;
         destination.m_value = 7;
         auto rejected = recovery;
-        rejected.policy().m_captureUnknownMetadata = [](auto&, auto*,
-                                               auto&) -> memory::Vector<CSerializedMetadata> {
+        rejected.policy().m_captureUnknownMetadata =
+            [](auto&, auto*, auto&) -> memory::Vector<CSerializedMetadata> {
             throw std::runtime_error("consumer capture failure");
         };
         std::istringstream changed(R"({"Value" = 2; "Future" = 10;})");

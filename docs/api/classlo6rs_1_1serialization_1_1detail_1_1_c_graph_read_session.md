@@ -25,6 +25,6 @@ Nested Context copies borrow this session; no callback or unpublished population
 static CObjectGraph lo6rs::serialization::detail::CGraphReadSession::reconstruct(std::istream &source, const CFormat &format, const CContext &options, CGraphOperationPlan plan)
 ```
 
-Source: [`include/lo6rs/graph/read_session.hpp:353`](../../include/lo6rs/graph/read_session.hpp#L353)
+Source: [`include/lo6rs/graph/read_session.hpp:364`](../../include/lo6rs/graph/read_session.hpp#L364)
 
 A session is single-use and cannot be retained by the caller.

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:37`](../../include/lo6rs/stream/wire_graph.hpp#L37)
+Source: [`include/lo6rs/stream/wire_graph.hpp:38`](../../include/lo6rs/stream/wire_graph.hpp#L38)
 
 Authoritative graph messages using the immutable ordered session mappings.
 Caller selects the agreed sectioned Binary plan and digest policies before the exchange. LWG1 frames are magic + network-order 32-bit payload extent + ordinary Binary graph. Each frame has fresh physical identities. Output is staged before publication, but transport I/O failures can partially write.
@@ -21,7 +21,7 @@ Caller selects the agreed sectioned Binary plan and digest policies before the e
 lo6rs::serialization::CWireGraphWriter::CWireGraphWriter(std::shared_ptr< CWireNegotiationAuthority > session_ptr, CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
 ```
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:42`](../../include/lo6rs/stream/wire_graph.hpp#L42)
+Source: [`include/lo6rs/stream/wire_graph.hpp:43`](../../include/lo6rs/stream/wire_graph.hpp#L43)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_graph_writer_1a8d1e44066e1e8127aedd6932ab2942e6"></a>
 
@@ -33,7 +33,7 @@ lo6rs::serialization::CWireGraphWriter::CWireGraphWriter(std::shared_ptr< Sessio
 requires std::is_same_v<Session, CWireMixedAuthority>
 ```
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:50`](../../include/lo6rs/stream/wire_graph.hpp#L50)
+Source: [`include/lo6rs/stream/wire_graph.hpp:51`](../../include/lo6rs/stream/wire_graph.hpp#L51)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_graph_writer_1a396f232f0f8717f3acc94e72c9de1746"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/stream/wire_graph.hpp:50`](../../include/lo6rs/stream/wi
 void lo6rs::serialization::CWireGraphWriter::write(std::ostream &out, const CObject &root, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:55`](../../include/lo6rs/stream/wire_graph.hpp#L55)
+Source: [`include/lo6rs/stream/wire_graph.hpp:56`](../../include/lo6rs/stream/wire_graph.hpp#L56)

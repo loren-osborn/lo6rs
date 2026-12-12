@@ -21,7 +21,7 @@ This representation contains class descriptions, not native factories or the sep
 lo6rs::serialization::CStoredClassDictionaryCodec::CStoredClassDictionaryCodec(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamStringCodec > text_ptr)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:86`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L86)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:87`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L87)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a903ba0ade5a9ad868ad5bef6ccf78e93"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:86`](../../include/l
 StreamRepresentation lo6rs::serialization::CStoredClassDictionaryCodec::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:91`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L91)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:92`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L92)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a474f6ff5705f0acc0157fd6f30a1e148"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:91`](../../include/l
 std::string lo6rs::serialization::CStoredClassDictionaryCodec::encode(const memory::Vector< CBinaryClassLayout > &entries, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:94`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L94)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:95`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L95)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a57cd98b0fbeb6ff2620e52f791af13a6"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:94`](../../include/l
 void lo6rs::serialization::CStoredClassDictionaryCodec::write(std::ostream &out, const memory::Vector< CBinaryClassLayout > &entries, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:114`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L114)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:115`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L115)
 
 Stage before output; transport failure may publish a partial byte sequence.
 
@@ -63,7 +63,7 @@ Stage before output; transport failure may publish a partial byte sequence.
 memory::Vector< CBinaryClassLayout > lo6rs::serialization::CStoredClassDictionaryCodec::read(std::istream &in, std::size_t extent, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:121`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L121)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:122`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L122)
 
 Read exactly one bounded extent; no seek or native class installation.
 
@@ -75,4 +75,4 @@ Read exactly one bounded extent; no seek or native class installation.
 memory::Vector< CBinaryClassLayout > lo6rs::serialization::CStoredClassDictionaryCodec::decode(std::string_view bytes, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:149`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L149)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:150`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L150)

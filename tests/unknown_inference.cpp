@@ -102,7 +102,9 @@ int main() {
         LO6RS_TEST_CHECK(again.str() == bytes);
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
-        wrong.policy().m_unknownBaseFor = [](std::string_view) { return &COther::staticClassInfo(); };
+        wrong.policy().m_unknownBaseFor = [](std::string_view) {
+            return &COther::staticClassInfo();
+        };
         std::istringstream wrong_hint(bytes);
         LO6RS_TEST_THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
         auto incompatible = bytes;

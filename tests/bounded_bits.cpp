@@ -29,12 +29,14 @@ void golden() {
         for (int value = 0; value <= 5; ++value) {
             const auto before = writer.position();
             check(codec.write(writer, value) == OK, "golden write");
-            check(writer.position() - before == (policy == COMPACT && (value == 2 || value == 3) ? 2u : 3u),
+            check(writer.position() - before ==
+                      (policy == COMPACT && (value == 2 || value == 3) ? 2u : 3u),
                   "per-value width");
         }
         check(writer.position() == count && writer.finish(ZERO) == OK, "golden extent");
-        check(bytes == (policy == FIXED ? std::array{std::byte{0x88}, std::byte{0xc6}, std::byte{0x02}}
-                                       : std::array{std::byte{0x88}, std::byte{0xb3}, std::byte{0}}),
+        check(bytes == (policy == FIXED
+                            ? std::array{std::byte{0x88}, std::byte{0xc6}, std::byte{0x02}}
+                            : std::array{std::byte{0x88}, std::byte{0xb3}, std::byte{0}}),
               "golden bytes");
         const auto extent = codec.bitExtent();
         check(extent && extent->m_minimum == (policy == FIXED ? 3u : 2u) && extent->m_maximum == 3,
@@ -62,7 +64,8 @@ void exhaustive() {
                             --length;
                         std::array<std::byte, 3> bytes{}, expected{};
                         auto set = [&](unsigned bit) {
-                            expected[bit / 8] |= static_cast<std::byte>(1u << (packing == LSB ? bit % 8 : 7 - bit % 8));
+                            expected[bit / 8] |= static_cast<std::byte>(
+                                1u << (packing == LSB ? bit % 8 : 7 - bit % 8));
                         };
                         for (unsigned i = 0; i < length; ++i)
                             if ((v >> i) & 1u)
@@ -70,17 +73,20 @@ void exhaustive() {
                         set(offset + length); // independent adjacent sentinel
                         const auto bits = offset + length + 1;
                         CBitWriter writer(bytes, bits, packing);
-                        CBitBoundedIntegerCodec<int> codec(-127, static_cast<int>(count) - 128, policy);
+                        CBitBoundedIntegerCodec<int> codec(-127, static_cast<int>(count) - 128,
+                                                           policy);
                         check(writer.writeBits(0, offset, LOW) == OK &&
                                   codec.write(writer, static_cast<int>(v) - 127) == OK &&
-                                  writer.position() == offset + length && writer.writeBits(1, 1, LOW) == OK &&
-                                  writer.finish(ZERO) == OK && bytes == expected,
+                                  writer.position() == offset + length &&
+                                  writer.writeBits(1, 1, LOW) == OK && writer.finish(ZERO) == OK &&
+                                  bytes == expected,
                               "exhaustive independent writer");
                         CBitReader reader(expected, bits, packing);
                         int value = 999;
                         std::uint64_t sentinel = 0;
                         check(reader.skipBits(offset) == OK && codec.read(reader, value) == OK &&
-                                  value == static_cast<int>(v) - 127 && reader.position() == offset + length &&
+                                  value == static_cast<int>(v) - 127 &&
+                                  reader.position() == offset + length &&
                                   reader.readBits(sentinel, 1, LOW) == OK && sentinel == 1,
                               "exhaustive independent reader");
                         CBitReader skipped(expected, bits, packing);
@@ -93,7 +99,8 @@ template <class T> void extrema(T minimum, T maximum, T middle) {
     for (auto packing : {LSB, MSB})
         for (auto policy : {FIXED, COMPACT}) {
             CBitBoundedIntegerCodec<T> codec(minimum, maximum, policy);
-            const auto bits = static_cast<unsigned>(std::numeric_limits<std::make_unsigned_t<T>>::digits);
+            const auto bits =
+                static_cast<unsigned>(std::numeric_limits<std::make_unsigned_t<T>>::digits);
             check(codec.bitExtent()->m_minimum == bits && codec.bitExtent()->m_maximum == bits,
                   "full range fixed extent");
             for (const auto value : {minimum, maximum, middle}) {
@@ -104,13 +111,15 @@ template <class T> void extrema(T minimum, T maximum, T middle) {
                       "extrema write");
                 CBitReader reader(bytes, bits + 3, packing);
                 T result{};
-                check(reader.skipBits(3) == OK && codec.read(reader, result) == OK && result == value,
+                check(reader.skipBits(3) == OK && codec.read(reader, result) == OK &&
+                          result == value,
                       "extrema read");
             }
         }
 }
 class CNonseekable final : public std::streambuf {
     std::string m_bytes;
+
 public:
     explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
         setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
@@ -121,19 +130,22 @@ void errors_and_streams() {
     CBitWriter writer(bytes, 8, LSB);
     const CBitBoundedIntegerCodec<int> invalid(2, 1),
         bad_policy(0, 5, static_cast<BoundedBitEncoding>(99)),
-        singleton(-5, -5, COMPACT, BoundedBitRangePolicy::CLAMP),
-        fixed(0, 5, FIXED), compact(0, 5, COMPACT),
-        clamp(-2, 3, COMPACT, BoundedBitRangePolicy::CLAMP);
+        singleton(-5, -5, COMPACT, BoundedBitRangePolicy::CLAMP), fixed(0, 5, FIXED),
+        compact(0, 5, COMPACT), clamp(-2, 3, COMPACT, BoundedBitRangePolicy::CLAMP);
     check(invalid.status() == StreamBitError::INVALID_RANGE && !invalid.bitExtent() &&
               invalid.write(writer, 1) == StreamBitError::INVALID_RANGE &&
               bad_policy.write(writer, 2) == StreamBitError::INVALID_POLICY,
           "invalid description");
-    check(singleton.bitExtent()->m_maximum == 0 && singleton.write(writer, -4) == StreamBitError::VALUE_OUT_OF_RANGE &&
-              singleton.write(writer, -5) == OK && fixed.write(writer, 6) == StreamBitError::VALUE_OUT_OF_RANGE &&
-              writer.position() == 0 && bytes[0] == std::byte{0xff}, "no invalid write");
+    check(singleton.bitExtent()->m_maximum == 0 &&
+              singleton.write(writer, -4) == StreamBitError::VALUE_OUT_OF_RANGE &&
+              singleton.write(writer, -5) == OK &&
+              fixed.write(writer, 6) == StreamBitError::VALUE_OUT_OF_RANGE &&
+              writer.position() == 0 && bytes[0] == std::byte{0xff},
+          "no invalid write");
     CBitReader empty(bytes, 0, LSB);
     int result = 42;
-    check(singleton.read(empty, result) == OK && result == -5 && empty.position() == 0, "zero-width constant");
+    check(singleton.read(empty, result) == OK && result == -5 && empty.position() == 0,
+          "zero-width constant");
     CBitReader invalid_code(bytes, 3, LSB);
     result = 42;
     check(fixed.read(invalid_code, result) == StreamBitError::VALUE_OUT_OF_RANGE && result == 42,
@@ -145,17 +157,20 @@ void errors_and_streams() {
               "missing prefix or suffix");
     }
     CBitWriter too_short(bytes, 2, LSB);
-    check(compact.write(too_short, 5) == StreamBitError::OUT_OF_BOUNDS && too_short.position() == 0 &&
-              bytes[0] == std::byte{0xff}, "preflight complete variable extent");
+    check(compact.write(too_short, 5) == StreamBitError::OUT_OF_BOUNDS &&
+              too_short.position() == 0 && bytes[0] == std::byte{0xff},
+          "preflight complete variable extent");
     check(clamp.write(writer, -99) == OK && clamp.write(writer, 99) == OK, "explicit clamp");
     CBitReader clamped(bytes, writer.position(), LSB);
-    check(clamp.read(clamped, result) == OK && result == -2 && clamp.read(clamped, result) == OK && result == 3,
+    check(clamp.read(clamped, result) == OK && result == -2 && clamp.read(clamped, result) == OK &&
+              result == 3,
           "clamped endpoint reconstruction");
     std::ostringstream out;
     CStreamBitWriter stream_writer(out, 16, LSB);
     for (int i = 0; i <= 5; ++i)
         check(compact.write(stream_writer, i) == OK, "stream write");
-    check(stream_writer.finish(ZERO) == OK && out.str() == std::string("\x88\xb3", 2), "stream golden");
+    check(stream_writer.finish(ZERO) == OK && out.str() == std::string("\x88\xb3", 2),
+          "stream golden");
     CNonseekable source(out.str() + "!");
     std::istream in(&source);
     CStreamBitReader stream_reader(in, 16, LSB);
@@ -165,16 +180,20 @@ void errors_and_streams() {
     CNonseekable short_source(std::string("\0", 1));
     std::istream short_in(&short_source);
     CStreamBitReader short_reader(short_in, 9, LSB);
-    check(short_reader.skipBits(6) == OK && compact.read(short_reader, result) == StreamBitError::IO_FAILURE &&
-              result == 5, "missing physical suffix preserves value");
+    check(short_reader.skipBits(6) == OK &&
+              compact.read(short_reader, result) == StreamBitError::IO_FAILURE && result == 5,
+          "missing physical suffix preserves value");
 }
 } // namespace
 int main() {
     golden();
     exhaustive();
-    extrema(std::numeric_limits<std::int64_t>::min(), std::numeric_limits<std::int64_t>::max(), std::int64_t{0});
-    extrema(std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max(), std::uint64_t{0x8000000000000000ULL});
-    extrema(std::numeric_limits<std::int8_t>::min(), std::numeric_limits<std::int8_t>::max(), std::int8_t{0});
+    extrema(std::numeric_limits<std::int64_t>::min(), std::numeric_limits<std::int64_t>::max(),
+            std::int64_t{0});
+    extrema(std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max(),
+            std::uint64_t{0x8000000000000000ULL});
+    extrema(std::numeric_limits<std::int8_t>::min(), std::numeric_limits<std::int8_t>::max(),
+            std::int8_t{0});
     errors_and_streams();
     std::cout << "bounded integer tests passed\n";
 }

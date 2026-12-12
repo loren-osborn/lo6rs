@@ -12,8 +12,33 @@ Native object identity, lifetime, and retained dynamic/opaque state.
 
 ## Related declarations
 
+- Class: [`lo6rs::detail::CNativeClassId`](classlo6rs_1_1detail_1_1_c_native_class_id.md)
 - Class: [`lo6rs::detail::CDynamicStorage`](classlo6rs_1_1detail_1_1_c_dynamic_storage.md)
 - Class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
+- Class: [`lo6rs::detail::CObjectCastAccess`](structlo6rs_1_1detail_1_1_c_object_cast_access.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
+
+## Members
+
+<a name="object__base_8hpp_1a06eea99123c55092df71a1b2c59ba7a9"></a>
+
+### LO6RS\_DECLARE\_NATIVE\_CAST
+
+```cpp
+#define LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT) const void* nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override {      \
+    static_assert(::std::same_as<::std::remove_cvref_t<decltype(*this)>, CLASS>);              \
+    static_assert(::std::derived_from<CLASS, PARENT> && !::std::same_as<CLASS, PARENT>);       \
+    if (type == ::lo6rs::detail::native_class_id<CLASS>())                                     \
+        return this;                                                                           \
+    return PARENT::nativeAddress(type);                                                        \
+}                                                                                              \
+using Lo6rsNativeCastSelf = CLASS
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:294`](../../include/lo6rs/reflection/object_base.hpp#L294)
+
+Opt in to native casting for a manually defined class.
+
+Ordinary LO6RS\_DECLARE\_CLASS variants already emit this override. PARENT must be the actual accessible native reflected base, not a compatibility descriptor.

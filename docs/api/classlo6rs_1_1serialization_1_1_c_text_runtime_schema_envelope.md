@@ -21,7 +21,7 @@ Native classes, schema type codecs, and authorized native bases still come from 
 lo6rs::serialization::CTextRuntimeSchemaEnvelope::CTextRuntimeSchemaEnvelope()=default
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:366`](../../include/lo6rs/text_runtime_schema.hpp#L366)
+Source: [`include/lo6rs/text_runtime_schema.hpp:372`](../../include/lo6rs/text_runtime_schema.hpp#L372)
 
 Preserve the original counted framing by default.
 
@@ -33,7 +33,7 @@ Preserve the original counted framing by default.
 CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withMetadataEmission(TextSchemaEmission emission) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:406`](../../include/lo6rs/text_runtime_schema.hpp#L406)
+Source: [`include/lo6rs/text_runtime_schema.hpp:412`](../../include/lo6rs/text_runtime_schema.hpp#L412)
 
 Return a copy selecting which optional metadata sections to emit.
 
@@ -47,7 +47,7 @@ Only revision 7 supports this policy. Omitted sections are not computed; portabl
 CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withClassLayoutPolicy(TextClassLayoutPolicy policy) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:424`](../../include/lo6rs/text_runtime_schema.hpp#L424)
+Source: [`include/lo6rs/text_runtime_schema.hpp:430`](../../include/lo6rs/text_runtime_schema.hpp#L430)
 
 Return a copy with explicitly selected class layout coverage.
 
@@ -61,7 +61,7 @@ Revisions 37 retain their selected physical framing. Supplementary coverage allo
 CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withClassLayoutMismatchHandler(TextClassLayoutMismatchHandler handler) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:447`](../../include/lo6rs/text_runtime_schema.hpp#L447)
+Source: [`include/lo6rs/text_runtime_schema.hpp:453`](../../include/lo6rs/text_runtime_schema.hpp#L453)
 
 Select a trusted synchronous mismatch handler for known class layouts.
 
@@ -75,7 +75,7 @@ Called only for conflicting unshimmed layouts under REQUIRE\_MATCH. Select a con
 CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withClassLayoutMismatchPolicy(TextClassLayoutMismatchPolicy policy) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:460`](../../include/lo6rs/text_runtime_schema.hpp#L460)
+Source: [`include/lo6rs/text_runtime_schema.hpp:466`](../../include/lo6rs/text_runtime_schema.hpp#L466)
 
 Select whether layout conflicts require resolution.
 
@@ -89,7 +89,7 @@ ALLOW\_MISMATCH bypasses notification for unshimmed classes, not class/field dec
 CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy policy) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:475`](../../include/lo6rs/text_runtime_schema.hpp#L475)
+Source: [`include/lo6rs/text_runtime_schema.hpp:481`](../../include/lo6rs/text_runtime_schema.hpp#L481)
 
 Select eager installation (legacy) or consult the portable declarations only for missing named classes.
 
@@ -103,7 +103,7 @@ On-demand installation requires supplementary layout coverage when a layout inve
 memory::Vector< CBinaryClassLayout > lo6rs::serialization::CTextRuntimeSchemaEnvelope::readClassLayouts(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:487`](../../include/lo6rs/text_runtime_schema.hpp#L487)
+Source: [`include/lo6rs/text_runtime_schema.hpp:493`](../../include/lo6rs/text_runtime_schema.hpp#L493)
 
 Inspect the class layout section immediately following the mode-specific schema inspection.
 
@@ -117,7 +117,7 @@ No class is installed or native binding selected.
 void lo6rs::serialization::CTextRuntimeSchemaEnvelope::writeTree(std::ostream &out, const CObject &root, const schema::CSchemaRegistry &codecs, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:494`](../../include/lo6rs/text_runtime_schema.hpp#L494)
+Source: [`include/lo6rs/text_runtime_schema.hpp:500`](../../include/lo6rs/text_runtime_schema.hpp#L500)
 
 Stage a complete tree and the source environment's portable runtime declarations.
 
@@ -131,7 +131,7 @@ A source without an asset environment supplies an empty runtime schema.
 void lo6rs::serialization::CTextRuntimeSchemaEnvelope::writeGraph(std::ostream &out, const CObject &root, const schema::CSchemaRegistry &codecs, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:502`](../../include/lo6rs/text_runtime_schema.hpp#L502)
+Source: [`include/lo6rs/text_runtime_schema.hpp:508`](../../include/lo6rs/text_runtime_schema.hpp#L508)
 
 Stage a graph with fresh identities and portable runtime declarations.
 
@@ -143,7 +143,7 @@ Stage a graph with fresh identities and portable runtime declarations.
 void lo6rs::serialization::CTextRuntimeSchemaEnvelope::writeGraph(std::ostream &out, const CObjectGraph &graph, const schema::CSchemaRegistry &codecs, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:510`](../../include/lo6rs/text_runtime_schema.hpp#L510)
+Source: [`include/lo6rs/text_runtime_schema.hpp:516`](../../include/lo6rs/text_runtime_schema.hpp#L516)
 
 Re-export a reconstructed graph with its retained identities.
 
@@ -155,7 +155,7 @@ Re-export a reconstructed graph with its retained identities.
 void lo6rs::serialization::CTextRuntimeSchemaEnvelope::writeForest(std::ostream &out, std::span< const CObject *const > roots, const schema::CSchemaRegistry &codecs, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:518`](../../include/lo6rs/text_runtime_schema.hpp#L518)
+Source: [`include/lo6rs/text_runtime_schema.hpp:524`](../../include/lo6rs/text_runtime_schema.hpp#L524)
 
 Stage an ordered forest with a shared traversal budget. An empty forest is valid.
 
@@ -167,7 +167,7 @@ Stage an ordered forest with a shared traversal budget. An empty forest is valid
 void lo6rs::serialization::CTextRuntimeSchemaEnvelope::writeObject(std::ostream &out, const CObject &object, const schema::CSchemaRegistry &codecs, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:526`](../../include/lo6rs/text_runtime_schema.hpp#L526)
+Source: [`include/lo6rs/text_runtime_schema.hpp:532`](../../include/lo6rs/text_runtime_schema.hpp#L532)
 
 Stage a class-identified direct object body for an authoritative destination.
 
@@ -179,7 +179,7 @@ Stage a class-identified direct object body for an authoritative destination.
 schema::CSchemaDocument lo6rs::serialization::CTextRuntimeSchemaEnvelope::readSchema(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:536`](../../include/lo6rs/text_runtime_schema.hpp#L536)
+Source: [`include/lo6rs/text_runtime_schema.hpp:542`](../../include/lo6rs/text_runtime_schema.hpp#L542)
 
 Inspect and consume only the tree header and runtime schema, without installing it.
 
@@ -191,7 +191,7 @@ Inspect and consume only the tree header and runtime schema, without installing 
 schema::CSchemaDocument lo6rs::serialization::CTextRuntimeSchemaEnvelope::readGraphSchema(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:540`](../../include/lo6rs/text_runtime_schema.hpp#L540)
+Source: [`include/lo6rs/text_runtime_schema.hpp:546`](../../include/lo6rs/text_runtime_schema.hpp#L546)
 
 Inspect and consume only the graph header and runtime schema, without installing it.
 
@@ -203,7 +203,7 @@ Inspect and consume only the graph header and runtime schema, without installing
 schema::CSchemaDocument lo6rs::serialization::CTextRuntimeSchemaEnvelope::readForestSchema(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:544`](../../include/lo6rs/text_runtime_schema.hpp#L544)
+Source: [`include/lo6rs/text_runtime_schema.hpp:550`](../../include/lo6rs/text_runtime_schema.hpp#L550)
 
 Inspect only the forest header and portable declarations.
 
@@ -215,7 +215,7 @@ Inspect only the forest header and portable declarations.
 schema::CSchemaDocument lo6rs::serialization::CTextRuntimeSchemaEnvelope::readObjectSchema(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:548`](../../include/lo6rs/text_runtime_schema.hpp#L548)
+Source: [`include/lo6rs/text_runtime_schema.hpp:554`](../../include/lo6rs/text_runtime_schema.hpp#L554)
 
 Inspect only the direct-object header and portable declarations.
 
@@ -227,7 +227,7 @@ Inspect only the direct-object header and portable declarations.
 CTextSchemaMetadata lo6rs::serialization::CTextRuntimeSchemaEnvelope::inspectTreeMetadata(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:557`](../../include/lo6rs/text_runtime_schema.hpp#L557)
+Source: [`include/lo6rs/text_runtime_schema.hpp:563`](../../include/lo6rs/text_runtime_schema.hpp#L563)
 
 Inspect the entire tree prelude, preserving absent versus empty metadata.
 
@@ -241,7 +241,7 @@ Consume through the required payload tag (revision 7), leaving the payload frame
 CTextSchemaMetadata lo6rs::serialization::CTextRuntimeSchemaEnvelope::inspectGraphMetadata(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:561`](../../include/lo6rs/text_runtime_schema.hpp#L561)
+Source: [`include/lo6rs/text_runtime_schema.hpp:567`](../../include/lo6rs/text_runtime_schema.hpp#L567)
 
 Inspect the graph prelude with the same contract as [inspectTreeMetadata()](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md#classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope_1a1357b0b05eac1fb2eece18b2bd34f416).
 
@@ -253,7 +253,7 @@ Inspect the graph prelude with the same contract as [inspectTreeMetadata()](clas
 CTextSchemaMetadata lo6rs::serialization::CTextRuntimeSchemaEnvelope::inspectForestMetadata(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:565`](../../include/lo6rs/text_runtime_schema.hpp#L565)
+Source: [`include/lo6rs/text_runtime_schema.hpp:571`](../../include/lo6rs/text_runtime_schema.hpp#L571)
 
 Inspect the forest prelude with the same contract as [inspectTreeMetadata()](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md#classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope_1a1357b0b05eac1fb2eece18b2bd34f416).
 
@@ -265,7 +265,7 @@ Inspect the forest prelude with the same contract as [inspectTreeMetadata()](cla
 CTextSchemaMetadata lo6rs::serialization::CTextRuntimeSchemaEnvelope::inspectObjectMetadata(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:569`](../../include/lo6rs/text_runtime_schema.hpp#L569)
+Source: [`include/lo6rs/text_runtime_schema.hpp:575`](../../include/lo6rs/text_runtime_schema.hpp#L575)
 
 Inspect the direct-object prelude with the same contract as [inspectTreeMetadata()](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md#classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope_1a1357b0b05eac1fb2eece18b2bd34f416).
 
@@ -277,7 +277,7 @@ Inspect the direct-object prelude with the same contract as [inspectTreeMetadata
 std::shared_ptr< CObject > lo6rs::serialization::CTextRuntimeSchemaEnvelope::readTree(std::istream &in, const schema::CSchemaRegistry &codecs, std::span< const schema::CSchemaNativeBase > bases, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:577`](../../include/lo6rs/text_runtime_schema.hpp#L577)
+Source: [`include/lo6rs/text_runtime_schema.hpp:583`](../../include/lo6rs/text_runtime_schema.hpp#L583)
 
 Read one tree and consult supplied runtime classes in the enclosing asset transaction according to the selected declaration policy.
 
@@ -291,7 +291,7 @@ Actual installation requires host-authorized mutable translated/permissive knowl
 CObjectGraph lo6rs::serialization::CTextRuntimeSchemaEnvelope::readGraph(std::istream &in, const schema::CSchemaRegistry &codecs, std::span< const schema::CSchemaNativeBase > bases, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:587`](../../include/lo6rs/text_runtime_schema.hpp#L587)
+Source: [`include/lo6rs/text_runtime_schema.hpp:593`](../../include/lo6rs/text_runtime_schema.hpp#L593)
 
 Read one graph with the same transactional installation contract as [readTree()](classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope.md#classlo6rs_1_1serialization_1_1_c_text_runtime_schema_envelope_1a6fda22c3f470739382268b77ae955873).
 
@@ -305,7 +305,7 @@ The graph mode and envelope revision must be selected before reading.
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CTextRuntimeSchemaEnvelope::readForest(std::istream &in, const schema::CSchemaRegistry &codecs, std::span< const schema::CSchemaNativeBase > bases, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:597`](../../include/lo6rs/text_runtime_schema.hpp#L597)
+Source: [`include/lo6rs/text_runtime_schema.hpp:603`](../../include/lo6rs/text_runtime_schema.hpp#L603)
 
 Read an entire ordered forest in one asset transaction, including empty forests.
 
@@ -317,7 +317,7 @@ Read an entire ordered forest in one asset transaction, including empty forests.
 void lo6rs::serialization::CTextRuntimeSchemaEnvelope::readObject(std::istream &in, CObject &object, const schema::CSchemaRegistry &codecs, std::span< const schema::CSchemaNativeBase > bases, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:608`](../../include/lo6rs/text_runtime_schema.hpp#L608)
+Source: [`include/lo6rs/text_runtime_schema.hpp:614`](../../include/lo6rs/text_runtime_schema.hpp#L614)
 
 Restore an existing authoritative object, checking the exact class and complete body extent before native publication.
 
@@ -331,7 +331,7 @@ As with other inherited transactions, a caller must not expose changes before ou
 static CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::mergeFriendly()
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:368`](../../include/lo6rs/text_runtime_schema.hpp#L368)
+Source: [`include/lo6rs/text_runtime_schema.hpp:374`](../../include/lo6rs/text_runtime_schema.hpp#L374)
 
 Explicitly select revision 2 with editable, indented schema and payload sections.
 
@@ -343,7 +343,7 @@ Explicitly select revision 2 with editable, indented schema and payload sections
 static CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withClassLayouts()
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:373`](../../include/lo6rs/text_runtime_schema.hpp#L373)
+Source: [`include/lo6rs/text_runtime_schema.hpp:379`](../../include/lo6rs/text_runtime_schema.hpp#L379)
 
 Select revision 3: indented declarations, selected class layouts, and payload.
 
@@ -357,7 +357,7 @@ Supplied shapes must match the host-selected native/runtime layouts exactly.
 static CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withExtendedClassLayouts()
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:379`](../../include/lo6rs/text_runtime_schema.hpp#L379)
+Source: [`include/lo6rs/text_runtime_schema.hpp:385`](../../include/lo6rs/text_runtime_schema.hpp#L385)
 
 Select revision 4: additionally verify known numeric constraints/defaults and paired enumeration spellings/defaults, recursively through types.
 
@@ -371,7 +371,7 @@ This remains selected evidence, not complete semantic equivalence.
 static CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts()
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:384`](../../include/lo6rs/text_runtime_schema.hpp#L384)
+Source: [`include/lo6rs/text_runtime_schema.hpp:390`](../../include/lo6rs/text_runtime_schema.hpp#L390)
 
 Select revision 5: revision 4 evidence plus known Boolean/string defaults, C-string byte limits/defaults and paired bitfield member spellings.
 
@@ -383,7 +383,7 @@ Select revision 5: revision 4 evidence plus known Boolean/string defaults, C-str
 static CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withSelectedSchema()
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:390`](../../include/lo6rs/text_runtime_schema.hpp#L390)
+Source: [`include/lo6rs/text_runtime_schema.hpp:396`](../../include/lo6rs/text_runtime_schema.hpp#L396)
 
 Select revision 6: embed revision 5 class layouts and only the portable runtime declarations of encountered object classes and their ancestors.
 
@@ -397,7 +397,7 @@ Native bindings and custom codec prerequisites remain host knowledge.
 static CTextRuntimeSchemaEnvelope lo6rs::serialization::CTextRuntimeSchemaEnvelope::withOptionalSchemaSections()
 ```
 
-Source: [`include/lo6rs/text_runtime_schema.hpp:397`](../../include/lo6rs/text_runtime_schema.hpp#L397)
+Source: [`include/lo6rs/text_runtime_schema.hpp:403`](../../include/lo6rs/text_runtime_schema.hpp#L403)
 
 Select revision 7: tagged optional schema/layout sections in fixed order before the mandatory payload.
 

@@ -58,8 +58,8 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     std::ostringstream direct_before;
     write_object(direct_before, direct, f, known_recovery);
     auto callback_failure = known_recovery;
-    callback_failure.policy().m_unknownPropertyCandidates = [](const auto&, const auto&,
-                                                      const auto&) -> memory::Vector<TypePtr> {
+    callback_failure.policy().m_unknownPropertyCandidates =
+        [](const auto&, const auto&, const auto&) -> memory::Vector<TypePtr> {
         throw std::runtime_error("candidate policy failure");
     };
     auto changed_bytes = direct_bytes;

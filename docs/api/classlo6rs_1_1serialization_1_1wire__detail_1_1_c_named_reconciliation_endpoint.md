@@ -28,4 +28,4 @@ class lo6rs::serialization::wire_detail::CNamedReconciliationEndpoint
 lo6rs::serialization::wire_detail::CNamedReconciliationEndpoint< Endpoint, Resource >::CNamedReconciliationEndpoint(std::string scope, std::shared_ptr< const CStreamDigest > digest_ptr, const memory::Vector< std::string > &names, CReconciliationLimits limits={}, const CContext &context={})
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:28`](../../include/lo6rs/stream/wire_mixed_session.hpp#L28)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:29`](../../include/lo6rs/stream/wire_mixed_session.hpp#L29)

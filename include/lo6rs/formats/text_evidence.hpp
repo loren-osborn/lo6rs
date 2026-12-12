@@ -191,7 +191,8 @@ inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view ori
             continue;
         if (a.front() == '"' && b.front() == '"') {
             std::istringstream left{std::string(a)}, right{std::string(b)};
-            if (quoted_read(left, c.limits().m_maxString) == quoted_read(right, c.limits().m_maxString))
+            if (quoted_read(left, c.limits().m_maxString) ==
+                quoted_read(right, c.limits().m_maxString))
                 continue;
         } else {
             auto x = decimal_evidence(a), y = decimal_evidence(b);

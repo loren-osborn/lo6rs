@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/lists/base.hpp:24`](../../include/lo6rs/lists/base.hpp#L24)
+Source: [`include/lo6rs/lists/base.hpp:30`](../../include/lo6rs/lists/base.hpp#L30)
 
 A type-erased view of a named list; its IDs belong to that list.
 
@@ -29,7 +29,7 @@ A type-erased view of a named list; its IDs belong to that list.
 lo6rs::CListBase::CListBase(CName n, ListRegistration registration=ListRegistration::GLOBAL)
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:28`](../../include/lo6rs/lists/base.hpp#L28)
+Source: [`include/lo6rs/lists/base.hpp:34`](../../include/lo6rs/lists/base.hpp#L34)
 
 <a name="classlo6rs_1_1_c_list_base_1aac0c8a4ab2c107948fc84dec8cab2b8a"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/lists/base.hpp:28`](../../include/lo6rs/lists/base.hpp#L
 lo6rs::CListBase::CListBase(const CListBase &)=delete
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:41`](../../include/lo6rs/lists/base.hpp#L41)
+Source: [`include/lo6rs/lists/base.hpp:47`](../../include/lo6rs/lists/base.hpp#L47)
 
 <a name="classlo6rs_1_1_c_list_base_1a8139e3f6aa457477e0b55c42cfeab7c0"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/lists/base.hpp:41`](../../include/lo6rs/lists/base.hpp#L
 CListBase & lo6rs::CListBase::operator=(const CListBase &)=delete
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:42`](../../include/lo6rs/lists/base.hpp#L42)
+Source: [`include/lo6rs/lists/base.hpp:48`](../../include/lo6rs/lists/base.hpp#L48)
 
 <a name="classlo6rs_1_1_c_list_base_1aa079e72a99840ea874e5f2a28d6595ea"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/lists/base.hpp:42`](../../include/lo6rs/lists/base.hpp#L
 lo6rs::CListBase::~CListBase() override
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:43`](../../include/lo6rs/lists/base.hpp#L43)
+Source: [`include/lo6rs/lists/base.hpp:49`](../../include/lo6rs/lists/base.hpp#L49)
 
 <a name="classlo6rs_1_1_c_list_base_1a1c10b64e9c2c10aaa95761d84da4184c"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/lists/base.hpp:43`](../../include/lo6rs/lists/base.hpp#L
 const CName & lo6rs::CListBase::name() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:47`](../../include/lo6rs/lists/base.hpp#L47)
+Source: [`include/lo6rs/lists/base.hpp:53`](../../include/lo6rs/lists/base.hpp#L53)
 
 <a name="classlo6rs_1_1_c_list_base_1a31e35db4471f420395a47bbe8f9f61ce"></a>
 
@@ -79,7 +79,31 @@ Source: [`include/lo6rs/lists/base.hpp:47`](../../include/lo6rs/lists/base.hpp#L
 ListIndexSemantics lo6rs::CListBase::indexSemantics() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:50`](../../include/lo6rs/lists/base.hpp#L50)
+Source: [`include/lo6rs/lists/base.hpp:56`](../../include/lo6rs/lists/base.hpp#L56)
+
+<a name="classlo6rs_1_1_c_list_base_1a8aa38a8d1eb5fbcc9711b374f553e2e5"></a>
+
+### retentionInfo
+
+```cpp
+virtual std::optional< CRetentionInfo > lo6rs::CListBase::retentionInfo(std::int32_t) const
+```
+
+Source: [`include/lo6rs/lists/base.hpp:60`](../../include/lo6rs/lists/base.hpp#L60)
+
+Retention information, when supported by this list.
+
+<a name="classlo6rs_1_1_c_list_base_1a0917edb692caa9e355c4fcb878a3c202"></a>
+
+### matchesNamedList
+
+```cpp
+virtual bool lo6rs::CListBase::matchesNamedList(ilcpl::CTypeId, ilcpl::CTypeId) const noexcept
+```
+
+Source: [`include/lo6rs/lists/base.hpp:64`](../../include/lo6rs/lists/base.hpp#L64)
+
+Exact ordinary named-list value/tag contract, not a native cast.
 
 <a name="classlo6rs_1_1_c_list_base_1aee1e56c5bbaf1a31f39d567013981d94"></a>
 
@@ -89,7 +113,7 @@ Source: [`include/lo6rs/lists/base.hpp:50`](../../include/lo6rs/lists/base.hpp#L
 virtual const CName & lo6rs::CListBase::itemName(std::int32_t) const =0
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:53`](../../include/lo6rs/lists/base.hpp#L53)
+Source: [`include/lo6rs/lists/base.hpp:67`](../../include/lo6rs/lists/base.hpp#L67)
 
 <a name="classlo6rs_1_1_c_list_base_1a819eb5c6901a2d3218a16c16f1f6b012"></a>
 
@@ -99,7 +123,7 @@ Source: [`include/lo6rs/lists/base.hpp:53`](../../include/lo6rs/lists/base.hpp#L
 virtual std::int32_t lo6rs::CListBase::findId(std::string_view, bool human_bool=false) const =0
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:54`](../../include/lo6rs/lists/base.hpp#L54)
+Source: [`include/lo6rs/lists/base.hpp:68`](../../include/lo6rs/lists/base.hpp#L68)
 
 <a name="classlo6rs_1_1_c_list_base_1a2d771de9f631876b00bb5ded6106e752"></a>
 
@@ -109,4 +133,4 @@ Source: [`include/lo6rs/lists/base.hpp:54`](../../include/lo6rs/lists/base.hpp#L
 virtual std::int32_t lo6rs::CListBase::insertValue(CName, const memory::any &)
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:55`](../../include/lo6rs/lists/base.hpp#L55)
+Source: [`include/lo6rs/lists/base.hpp:69`](../../include/lo6rs/lists/base.hpp#L69)

@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:54`](../../include/lo6rs/serialization/record_layout.hpp#L54)
+Source: [`include/lo6rs/serialization/record_layout.hpp:104`](../../include/lo6rs/serialization/record_layout.hpp#L104)
 
 Ordered structural layout for one exact reflected class.
-Supports value-only scalars, strings, blobs, sequences, optionals and explicit inline bodies. Bind every property once, or every element of a supported fixed array once. Decode into private storage, validate every value and extent, then publish through the existing property assignment/restore contracts.
+Build the physical fields in order, then prepare an immutable snapshot or execute directly. Supports value properties, explicit embedded bodies and qualified owning fields. Bind every property once, or every element of a supported fixed array once. Decode into private storage, validate every value and extent, then publish through the existing property assignment/restore contracts.
 
 ## Related declarations
 
@@ -32,7 +32,7 @@ Supports value-only scalars, strings, blobs, sequences, optionals and explicit i
 lo6rs::serialization::CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:498`](../../include/lo6rs/serialization/record_layout.hpp#L498)
+Source: [`include/lo6rs/serialization/record_layout.hpp:166`](../../include/lo6rs/serialization/record_layout.hpp#L166)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a945850a708d8ac21cb8a8408ac09bda0"></a>
 
@@ -42,11 +42,23 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:498`](../../include/lo6r
 lo6rs::serialization::CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo &cls, const CContext &context)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:506`](../../include/lo6rs/serialization/record_layout.hpp#L506)
+Source: [`include/lo6rs/serialization/record_layout.hpp:172`](../../include/lo6rs/serialization/record_layout.hpp#L172)
 
 Prepare direct structural fields against an explicitly selected shim.
 
-Binding names are the effective serialized field names. The same selected definitions must be supplied at execution; no native fallback. Only direct, unmanaged value fields are supported in this initial API.
+Binding names are the effective serialized field names. The same selected definitions must be supplied at execution; no native fallback. Contextual bindings require direct, unmanaged properties; explicit native shared-owning bindings are also supported for byte-oriented bodies.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a50abebfdadbee4c52d29a2066da1830f"></a>
+
+### prepare
+
+```cpp
+std::shared_ptr< const CReflectedRecordLayout > lo6rs::serialization::CReflectedRecordLayout::prepare() const
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:190`](../../include/lo6rs/serialization/record_layout.hpp#L190)
+
+Validate completeness and snapshot the builder, retaining descriptor ownership.
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ae88ef25b77c5831b64ec50f021457f29"></a>
 
@@ -56,7 +68,7 @@ Binding names are the effective serialized field names. The same selected defini
 const CClassInfo & lo6rs::serialization::CReflectedRecordLayout::targetClass() const noexcept
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:527`](../../include/lo6rs/serialization/record_layout.hpp#L527)
+Source: [`include/lo6rs/serialization/record_layout.hpp:191`](../../include/lo6rs/serialization/record_layout.hpp#L191)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a53fff495b9b7a2f3e7800ad7e5c12909"></a>
 
@@ -66,7 +78,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:527`](../../include/lo6r
 void lo6rs::serialization::CReflectedRecordLayout::requireEffectiveDefinition(const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:532`](../../include/lo6rs/serialization/record_layout.hpp#L532)
+Source: [`include/lo6rs/serialization/record_layout.hpp:196`](../../include/lo6rs/serialization/record_layout.hpp#L196)
 
 Preflight the class and profile selection without constructing an object or reading bytes.
 
@@ -80,7 +92,7 @@ Execution repeats this check on its actual options.
 std::optional< CBinaryTypeLayout > lo6rs::serialization::CReflectedRecordLayout::binaryDescription() const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:543`](../../include/lo6rs/serialization/record_layout.hpp#L543)
+Source: [`include/lo6rs/serialization/record_layout.hpp:199`](../../include/lo6rs/serialization/record_layout.hpp#L199)
 
 Physical shape of this prepared standalone body, when all serialized steps have stable Binary descriptions.
 
@@ -94,11 +106,21 @@ Includes nested body structure.
 CObjectMetadataCoverage lo6rs::serialization::CReflectedRecordLayout::metadataCoverage() const noexcept
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:555`](../../include/lo6rs/serialization/record_layout.hpp#L555)
+Source: [`include/lo6rs/serialization/record_layout.hpp:202`](../../include/lo6rs/serialization/record_layout.hpp#L202)
 
 The primary fixed fields alone cannot represent additional properties.
 
 An installed extension contributes its own metadata coverage.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ad7c02d40d20a510065333bac0129e0dc"></a>
+
+### textFramed
+
+```cpp
+bool lo6rs::serialization::CReflectedRecordLayout::textFramed() const noexcept
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:206`](../../include/lo6rs/serialization/record_layout.hpp#L206)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ae5c1c81a43abd8e9b29231a7aa6a5a6c"></a>
 
@@ -109,7 +131,7 @@ template <class F>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::sequenceFields()
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:561`](../../include/lo6rs/serialization/record_layout.hpp#L561)
+Source: [`include/lo6rs/serialization/record_layout.hpp:213`](../../include/lo6rs/serialization/record_layout.hpp#L213)
 
 Frame the physical fields as a fixed-cardinality sequence in F.
 
@@ -123,19 +145,9 @@ Use [checkValues()](classlo6rs_1_1serialization_1_1_c_reflected_record_layout.md
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::textDelimitedFields(char open, char close, char separator)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:572`](../../include/lo6rs/serialization/record_layout.hpp#L572)
+Source: [`include/lo6rs/serialization/record_layout.hpp:215`](../../include/lo6rs/serialization/record_layout.hpp#L215)
 
 Compose a punctuation-delimited native Text body, independent of class identity.
-
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ad7c02d40d20a510065333bac0129e0dc"></a>
-
-### textFramed
-
-```cpp
-bool lo6rs::serialization::CReflectedRecordLayout::textFramed() const noexcept
-```
-
-Source: [`include/lo6rs/serialization/record_layout.hpp:579`](../../include/lo6rs/serialization/record_layout.hpp#L579)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ade3984bf54dd8c30adbaf9a76140e7a6"></a>
 
@@ -145,7 +157,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:579`](../../include/lo6r
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::textDynamicExtension(TextDynamicValueSyntax syntax=TextDynamicValueSyntax::TAG_THEN_VALUE)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:586`](../../include/lo6rs/serialization/record_layout.hpp#L586)
+Source: [`include/lo6rs/serialization/record_layout.hpp:220`](../../include/lo6rs/serialization/record_layout.hpp#L220)
 
 Preserve typed dynamic properties in an optional suffix following a complete framed native Text body.
 
@@ -161,7 +173,7 @@ CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::value(std
 requires (detail::CRecordBinding<T>::SUPPORTED)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:605`](../../include/lo6rs/serialization/record_layout.hpp#L605)
+Source: [`include/lo6rs/serialization/record_layout.hpp:226`](../../include/lo6rs/serialization/record_layout.hpp#L226)
 
 Bind a supported value by its programmatic property name, not offset or label.
 
@@ -175,7 +187,7 @@ CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::arrayElem
 requires (detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:615`](../../include/lo6rs/serialization/record_layout.hpp#L615)
+Source: [`include/lo6rs/serialization/record_layout.hpp:232`](../../include/lo6rs/serialization/record_layout.hpp#L232)
 
 Bind one element of a fixed native array at this physical position.
 
@@ -191,117 +203,181 @@ CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::arrayElem
 requires (sizeof...(Local) > 0 && detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:624`](../../include/lo6rs/serialization/record_layout.hpp#L624)
+Source: [`include/lo6rs/serialization/record_layout.hpp:237`](../../include/lo6rs/serialization/record_layout.hpp#L237)
 
 Split array binding with an instance-dependent codec chosen from earlier locals.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a8c5b7ad41b9d4759f4e52154c9f49ef7"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1af7948e86877a7674f9d1259029d4f9dd"></a>
+
+### bitFields
+
+```cpp
+template <class... Field>
+CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::bitFields(StreamBitOrder order, StreamPaddingBit final_padding, Field... fields)
+requires ((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:246`](../../include/lo6rs/serialization/record_layout.hpp#L246)
+
+Bind several value-only properties to one explicitly byte-ended bit group.
+
+No padding between bit fields; aligned byte values opt in.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a6f53ff688c4ea77602d04f143c7e6062"></a>
 
 ### inlineObject
 
 ```cpp
 template <class T>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::inlineObject(std::string_view name, const CReflectedRecordLayout &child)
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:637`](../../include/lo6rs/serialization/record_layout.hpp#L637)
+Source: [`include/lo6rs/serialization/record_layout.hpp:254`](../../include/lo6rs/serialization/record_layout.hpp#L254)
 
 Embed a prepared exact native class body, not an independent document.
 
 The child layout itself must bind every property and may not bind references.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a5a4f417c5082ac84988b194e9fa1f7bf"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1abf73efb04c9b5bf4fdaa1e55a85dd934"></a>
 
 ### inlineTextObject
 
 ```cpp
 template <class T>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::inlineTextObject(std::string_view name, const CReflectedRecordLayout &child, CTextKnownClassName identity={})
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:647`](../../include/lo6rs/serialization/record_layout.hpp#L647)
+Source: [`include/lo6rs/serialization/record_layout.hpp:260`](../../include/lo6rs/serialization/record_layout.hpp#L260)
 
 Apply an optional exact class name in the enclosing Text value context.
 
 The embedded object already has a definite native type; no factory is used.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a9fc8e73361c845ec2ebdde55526f0e93"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a54abf01ccb08a8c713cae07150c910a4"></a>
 
 ### inlineObjects
 
 ```cpp
 template <class T, class A = std::allocator<T>>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::inlineObjects(std::string_view name, std::shared_ptr< const CStreamCollectionCodec > boundary_ptr, const CReflectedRecordLayout &child)
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T> && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+requires detail::RecordInlineObject<T> && detail::RecordInlineAllocator<A, T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:661`](../../include/lo6rs/serialization/record_layout.hpp#L661)
+Source: [`include/lo6rs/serialization/record_layout.hpp:267`](../../include/lo6rs/serialization/record_layout.hpp#L267)
 
 Embed a counted or marker-delimited sequence of exact native class bodies.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a389c531af41a84c17259350d73b51f89"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1aecada6efeae5b6babc59d4458aa485b2"></a>
 
 ### inlineTextObjects
 
 ```cpp
 template <class T, class A = std::allocator<T>>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::inlineTextObjects(std::string_view name, std::shared_ptr< const CStreamCollectionCodec > boundary_ptr, const CReflectedRecordLayout &child, CTextKnownClassName identity={})
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T> && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+requires detail::RecordInlineObject<T> && detail::RecordInlineAllocator<A, T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:685`](../../include/lo6rs/serialization/record_layout.hpp#L685)
+Source: [`include/lo6rs/serialization/record_layout.hpp:275`](../../include/lo6rs/serialization/record_layout.hpp#L275)
 
 Embed a native vector of definite-type Text objects.
 
 The collection grammar supplies its boundaries; each element independently accepts an omitted or matching class name. Native list adapters remain separate.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a83077b461892ddbcb517a49f94521db3"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1abff8ee52e8b213cba73181546eb8b02f"></a>
 
 ### inlineList
 
 ```cpp
 template <class T>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::inlineList(std::string_view name, std::shared_ptr< const CStreamCollectionCodec > boundary_ptr, const CReflectedRecordLayout &child)
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:708`](../../include/lo6rs/serialization/record_layout.hpp#L708)
+Source: [`include/lo6rs/serialization/record_layout.hpp:282`](../../include/lo6rs/serialization/record_layout.hpp#L282)
 
 Embed a positional value list of exact native class bodies.
 
 The list's semantic element descriptor must be the ordinary exact object descriptor.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a5656703c3f6a78e955370af8f8901939"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a2129ebf580ebaa8a5eadf221350e4b59"></a>
 
 ### inlineTextList
 
 ```cpp
 template <class T>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::inlineTextList(std::string_view name, std::shared_ptr< const CStreamCollectionCodec > boundary_ptr, const CReflectedRecordLayout &child, CTextKnownClassName identity={})
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:718`](../../include/lo6rs/serialization/record_layout.hpp#L718)
+Source: [`include/lo6rs/serialization/record_layout.hpp:289`](../../include/lo6rs/serialization/record_layout.hpp#L289)
 
 Text list field with optional exact class names for each embedded value.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ab5be1a82737d85a519f988f800090022"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a2fa505b8197389cb7d6cae5a2077887f"></a>
 
 ### textListBody
 
 ```cpp
 template <class T>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::textListBody(std::string_view name, const CReflectedRecordLayout &child, CTextKnownClassName identity={}, TextCollectionLayout layout=TextCollectionLayout::INDENTED)
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:733`](../../include/lo6rs/serialization/record_layout.hpp#L733)
+Source: [`include/lo6rs/serialization/record_layout.hpp:298`](../../include/lo6rs/serialization/record_layout.hpp#L298)
 
 A single native Text collection is the entire primary body, without another field envelope.
 
 It can be followed by the metadata suffix. Do not add physical fields or framing before or after this binding.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a03ae0f7d4241afec1b848400b7c24538"></a>
+
+### sharedObject
+
+```cpp
+template <class T>
+CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::sharedObject(std::string_view name, CStreamRecordValue< std::shared_ptr< T > > codec)
+requires std::derived_from<T, CObject>
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:307`](../../include/lo6rs/serialization/record_layout.hpp#L307)
+
+Bind a shared-owning native property to a trusted private factory codec.
+
+A shared body is a tree definition, never an identity reference.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1aa1de7927f8443aa39f3f5bb542fa32e4"></a>
+
+### sharedObjects
+
+```cpp
+template <class T, class A>
+CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::sharedObjects(std::string_view name, CStreamRecordValue< std::vector< std::shared_ptr< T >, A > > codec)
+requires std::derived_from<T, CObject>
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:314`](../../include/lo6rs/serialization/record_layout.hpp#L314)
+
+Bind an ordered native vector of shared-owning object values.
+
+The caller supplies its framing and nullable/polymorphic element representation.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1aaf548f94e116ecc0c4b371fce7cb9105"></a>
+
+### namedSharedObjects
+
+```cpp
+template <class T>
+CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::namedSharedObjects(std::string_view names, std::string_view objects, CStreamRecordValue< CNamedRecordSlots< std::shared_ptr< T > > > codec)
+requires std::derived_from<T, CObject>
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:323`](../../include/lo6rs/serialization/record_layout.hpp#L323)
+
+Interleave two direct native vector properties as named owning slots.
+
+Both vectors have the same extent; an absent object requires an empty name. A present slot must decode a nonnull object. Names are not class discriminators. The selected codec controls presence, naming and count.
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a1a6b966d87a36c9189235db4748ca769"></a>
 
@@ -312,7 +388,7 @@ template <class T, class Derive>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::local(std::string name, CStreamRecordLocal< T > key, CStreamRecordValue< T > codec, Derive derive)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:747`](../../include/lo6rs/serialization/record_layout.hpp#L747)
+Source: [`include/lo6rs/serialization/record_layout.hpp:330`](../../include/lo6rs/serialization/record_layout.hpp#L330)
 
 Read temporary metadata or derive it from the complete source on write.
 
@@ -328,7 +404,7 @@ CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::valueAsLo
 requires (detail::CRecordBinding<T>::SUPPORTED && std::copy_constructible<T>)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:763`](../../include/lo6rs/serialization/record_layout.hpp#L763)
+Source: [`include/lo6rs/serialization/record_layout.hpp:336`](../../include/lo6rs/serialization/record_layout.hpp#L336)
 
 Bind a semantic field and publish its value as an earlier local for later representation selection without a second physical encoding.
 
@@ -342,7 +418,7 @@ CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::valueFrom
 requires (detail::CRecordBinding<T>::SUPPORTED)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:773`](../../include/lo6rs/serialization/record_layout.hpp#L773)
+Source: [`include/lo6rs/serialization/record_layout.hpp:342`](../../include/lo6rs/serialization/record_layout.hpp#L342)
 
 Select a reflected property's representation using a declared earlier local.
 
@@ -356,7 +432,7 @@ CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::valueFrom
 requires (sizeof...(Local) > 0 && detail::CRecordBinding<T>::SUPPORTED)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:781`](../../include/lo6rs/serialization/record_layout.hpp#L781)
+Source: [`include/lo6rs/serialization/record_layout.hpp:348`](../../include/lo6rs/serialization/record_layout.hpp#L348)
 
 Select a representation from multiple typed, previously declared locals.
 
@@ -368,7 +444,7 @@ Select a representation from multiple typed, previously declared locals.
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::checkValues(std::function< void(const CValues &)> check)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:791`](../../include/lo6rs/serialization/record_layout.hpp#L791)
+Source: [`include/lo6rs/serialization/record_layout.hpp:354`](../../include/lo6rs/serialization/record_layout.hpp#L354)
 
 Add a complete-record invariant.
 
@@ -383,53 +459,71 @@ template <std::integral T>
 CReflectedRecordLayout & lo6rs::serialization::CReflectedRecordLayout::constant(std::string name, T expected, std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:799`](../../include/lo6rs/serialization/record_layout.hpp#L799)
+Source: [`include/lo6rs/serialization/record_layout.hpp:357`](../../include/lo6rs/serialization/record_layout.hpp#L357)
 
 A physical marker has no corresponding semantic property.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a50abebfdadbee4c52d29a2066da1830f"></a>
-
-### prepare
-
-```cpp
-std::shared_ptr< const CReflectedRecordLayout > lo6rs::serialization::CReflectedRecordLayout::prepare() const
-```
-
-Source: [`include/lo6rs/serialization/record_layout.hpp:806`](../../include/lo6rs/serialization/record_layout.hpp#L806)
-
-Validate completeness and snapshot the builder, retaining descriptor ownership.
-
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ae8b3fe0408783c46b9021d9be53f6ec3"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a0bfd41ee12ecb651f33dd8639ca0e632"></a>
 
 ### asValue
 
 ```cpp
 template <class T>
 CStreamRecordValue< T > lo6rs::serialization::CReflectedRecordLayout::asValue() const
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:816`](../../include/lo6rs/serialization/record_layout.hpp#L816)
+Source: [`include/lo6rs/serialization/record_layout.hpp:366`](../../include/lo6rs/serialization/record_layout.hpp#L366)
 
 Snapshot the layout as a consecutive inline body.
 
 It uses the enclosing bounded operation and consumes one depth level. Read targets must be private staging storage; the containing record controls final publication.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ab19b28f593c6ed05e11edcf7aa033224"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a97671b48106b65421e1fa8fd1046c400"></a>
 
 ### asTextValue
 
 ```cpp
 template <class T>
 CStreamRecordValue< T > lo6rs::serialization::CReflectedRecordLayout::asTextValue(CTextKnownClassName identity={}) const
-requires std::derived_from<T, CObject> && std::default_initializable<T> && std::copy_constructible<T> && std::is_copy_assignable_v<T>
+requires detail::RecordInlineObject<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:845`](../../include/lo6rs/serialization/record_layout.hpp#L845)
+Source: [`include/lo6rs/serialization/record_layout.hpp:371`](../../include/lo6rs/serialization/record_layout.hpp#L371)
 
 Reusable exact-type Text envelope as a bounded consecutive value.
 
 This does not participate in graph identity or factory construction.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a56c0226e5456261f14b735509bf6b9ae"></a>
+
+### asUniqueValue
+
+```cpp
+CStreamRecordValue< std::unique_ptr< CObject > > lo6rs::serialization::CReflectedRecordLayout::asUniqueValue() const
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:376`](../../include/lo6rs/serialization/record_layout.hpp#L376)
+
+Construct one exact class in private unique ownership from a consecutive body.
+
+The enclosing record owns publication, byte limits and any asset transaction. No class name or graph identity is read or written here. Contextual plans retain their selected direct-field definition.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a30d656c0659c19b984732bd85f4008cd"></a>
+
+### asSharedValue
+
+```cpp
+template <class T>
+CStreamRecordValue< std::shared_ptr< T > > lo6rs::serialization::CReflectedRecordLayout::asSharedValue() const
+requires std::derived_from<T, CObject>
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:382`](../../include/lo6rs/serialization/record_layout.hpp#L382)
+
+Construct an exact concrete reflected class under fresh shared ownership.
+
+T is the declared native base; no discriminator is inserted. Compose a nullable marker or explicit class selector separately when required.
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a98f99472ce119b7044c7d558e171ce14"></a>
 
@@ -439,7 +533,23 @@ This does not participate in graph identity or factory construction.
 std::string lo6rs::serialization::CReflectedRecordLayout::encodeObject(const CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:858`](../../include/lo6rs/serialization/record_layout.hpp#L858)
+Source: [`include/lo6rs/serialization/record_layout.hpp:386`](../../include/lo6rs/serialization/record_layout.hpp#L386)
+
+Stage the complete standalone body; return bytes only on success.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ae380f3ffb19729f3aafed0014e9416b4"></a>
+
+### readObject
+
+```cpp
+void lo6rs::serialization::CReflectedRecordLayout::readObject(std::istream &in, std::size_t size, CObject &object, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:390`](../../include/lo6rs/serialization/record_layout.hpp#L390)
+
+Read exactly the supplied byte extent, leaving following bytes untouched.
+
+On failure registered state is restored; arbitrary setter side effects and consumed input cannot be rolled back.
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a07ca4e9bba0cce2197284c67ed688f3a"></a>
 
@@ -451,7 +561,7 @@ CSupplementedRecord lo6rs::serialization::CReflectedRecordLayout::encodeSuppleme
 requires (std::same_as<F, CBinary> || std::same_as<F, CWire>)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:867`](../../include/lo6rs/serialization/record_layout.hpp#L867)
+Source: [`include/lo6rs/serialization/record_layout.hpp:396`](../../include/lo6rs/serialization/record_layout.hpp#L396)
 
 Prepare both extents without mutating the source.
 
@@ -467,7 +577,7 @@ void lo6rs::serialization::CReflectedRecordLayout::readSupplemented(std::istream
 requires (std::same_as<F, CBinary> || std::same_as<F, CWire>)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:884`](../../include/lo6rs/serialization/record_layout.hpp#L884)
+Source: [`include/lo6rs/serialization/record_layout.hpp:401`](../../include/lo6rs/serialization/record_layout.hpp#L401)
 
 Reconstruct both bounded extents into private values before publishing.
 
@@ -481,7 +591,7 @@ A complete empty inventory replaces rather than retains prior metadata.
 void lo6rs::serialization::CReflectedRecordLayout::writeTextPrefix(std::ostream &out, const CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:916`](../../include/lo6rs/serialization/record_layout.hpp#L916)
+Source: [`include/lo6rs/serialization/record_layout.hpp:408`](../../include/lo6rs/serialization/record_layout.hpp#L408)
 
 Stage a framed Text body using the enclosing indentation before writing it.
 
@@ -495,22 +605,46 @@ The caller owns the enclosing delimiter and transport budget.
 void lo6rs::serialization::CReflectedRecordLayout::readTextPrefix(std::istream &in, CObject &object, const CContext &c={}, const std::function< void()> &check_end={}, const std::function< void()> &finalize={}) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:927`](../../include/lo6rs/serialization/record_layout.hpp#L927)
+Source: [`include/lo6rs/serialization/record_layout.hpp:412`](../../include/lo6rs/serialization/record_layout.hpp#L412)
 
 Read one complete framed Text body, leaving the enclosing separator untouched.
 
 The caller may validate its boundary before publication. No format inference, factory dispatch, or identity services are installed.
 
-<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1ae380f3ffb19729f3aafed0014e9416b4"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1a06f51762e51637e838dc0ae6469f4a46"></a>
 
-### readObject
+### forClass
 
 ```cpp
-void lo6rs::serialization::CReflectedRecordLayout::readObject(std::istream &in, std::size_t size, CObject &object, const CContext &c={}) const
+template <class T>
+static CReflectedRecordLayout lo6rs::serialization::CReflectedRecordLayout::forClass()
+requires std::derived_from<T, CObject>
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:950`](../../include/lo6rs/serialization/record_layout.hpp#L950)
+Source: [`include/lo6rs/serialization/record_layout.hpp:176`](../../include/lo6rs/serialization/record_layout.hpp#L176)
 
-Read exactly the supplied byte extent, leaving following bytes untouched.
+Construct a native layout without spelling out staticClassInfo().
 
-On failure registered state is restored; arbitrary setter side effects and consumed input cannot be rolled back.
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1aa0628916a508365cca085f146fc714b0"></a>
+
+### forContextualClass
+
+```cpp
+static CReflectedRecordLayout lo6rs::serialization::CReflectedRecordLayout::forContextualClass(const CClassInfo &cls, const CContext &context)
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:180`](../../include/lo6rs/serialization/record_layout.hpp#L180)
+
+Construct a layout using the selected effective fields, never native fallback.
+
+<a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1aa47200eb38c35a13eb444879b688674e"></a>
+
+### forContextualClass
+
+```cpp
+template <class T>
+static CReflectedRecordLayout lo6rs::serialization::CReflectedRecordLayout::forContextualClass(const CContext &context)
+requires std::derived_from<T, CObject>
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:186`](../../include/lo6rs/serialization/record_layout.hpp#L186)

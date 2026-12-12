@@ -84,7 +84,8 @@ void direct() {
     check(restored == source.m_point && restored.dynamicProperties().size() == 1,
           "root reconstruction");
     rejects([&] { (void)point.encodeObject(source.m_point, options); });
-    registry.replaceClassDocument(Mode::TEXT, Point::staticClassInfo(), CDocumentConfiguration::wire());
+    registry.replaceClassDocument(Mode::TEXT, Point::staticClassInfo(),
+                                  CDocumentConfiguration::wire());
     rejects(
         [&] { (void)plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)); });
     registry.removeClassMode(Mode::TEXT, Point::staticClassInfo());

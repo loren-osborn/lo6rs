@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:243`](../../include/lo6rs/stream/wire_dictionary.hpp#L243)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:245`](../../include/lo6rs/stream/wire_dictionary.hpp#L245)
 
 Receiver of an ordered string dictionary exchange.
 

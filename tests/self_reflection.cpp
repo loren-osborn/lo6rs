@@ -280,8 +280,10 @@ void concrete_registration() {
 }
 void contextual_descriptors() {
     CContext left, right;
-    left.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    right.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    left.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    right.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto define = [](CAssetContext& context, int max) -> const CClassInfo& {
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
             CName{"LocalExample", "Local Example"}, &CExample::staticClassInfo());

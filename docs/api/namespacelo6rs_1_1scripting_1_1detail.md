@@ -56,7 +56,7 @@ Source: [`include/lo6rs/scripting/detail/method_resolution.hpp:13`](../../includ
 ilcpl::CArgumentScore lo6rs::scripting::detail::assess_native_call(const CValueConversions &conversions, const CNativeCallValue &type, const CValue &value, const CObjectBindings &bindings, Passing passing, ilcpl::CConversionPolicy policy)
 ```
 
-Source: [`include/lo6rs/scripting/detail/method_resolution.hpp:88`](../../include/lo6rs/scripting/detail/method_resolution.hpp#L88)
+Source: [`include/lo6rs/scripting/detail/method_resolution.hpp:89`](../../include/lo6rs/scripting/detail/method_resolution.hpp#L89)
 
 <a name="namespacelo6rs_1_1scripting_1_1detail_1a4b2204994da8c884509a6005d11339b3"></a>
 

@@ -88,7 +88,8 @@ void modes() {
 }
 void overrides() {
     CContext options;
-    options.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    options.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     CHealth earlier, object;
     load(earlier, R"({"Health"=75;"Label"="native";})", options);
     load(object, R"({"Health"=300;"Label"="native";})", options);
@@ -125,7 +126,8 @@ void overrides() {
     auto encoded = save(object, options);
     check(encoded.find("300") != std::string::npos, "override not serialized");
     CContext fresh;
-    fresh.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    fresh.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     CHealth decoded;
     load(decoded, encoded, fresh);
     check(memory::any_cast<std::int32_t>(
@@ -140,7 +142,8 @@ void overrides() {
           "alternate number not retained");
     const auto count = options.knowledge().m_pAssetContext->observations().size();
     rejects([&] { load(object, R"({"Health"=500;"Label"=oops;})", options); });
-    check(options.knowledge().m_pAssetContext->observations().size() == count, "failed override was published");
+    check(options.knowledge().m_pAssetContext->observations().size() == count,
+          "failed override was published");
     check(memory::any_cast<std::string>(
               reflected_property(CObjectView(object), "health").boxed()) == "infinite",
           "failed load destroyed override");
@@ -152,8 +155,10 @@ void overrides() {
 }
 void local_definitions() {
     CContext first, second, strict;
-    first.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    second.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    first.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    second.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     strict.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
     auto define = [](CAssetContext& context, int min, int max) -> const CClassInfo& {
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
@@ -195,7 +200,8 @@ void local_definitions() {
 }
 void versioned_read() {
     CContext writer;
-    writer.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    writer.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto profile = [] {
         return CCompatibilityProfile{
             CName{"v1", "Version 1"},
@@ -229,7 +235,8 @@ void versioned_read() {
     };
     std::istringstream malformed("1\ninvalid body");
     rejects([&] { read(malformed); });
-    check(reader.knowledge().m_pAssetContext->mode() == CompatibilityMode::STRICT, "version transition leaked");
+    check(reader.knowledge().m_pAssetContext->mode() == CompatibilityMode::STRICT,
+          "version transition leaked");
     std::istringstream input(data.str());
     auto object_ptr = read(input);
     check(dynamic_cast<CHealth&>(*object_ptr).m_health == 33, "versioned translation failed");
@@ -271,8 +278,8 @@ void configured_version_notification() {
     };
     const auto fresh = [] {
         CContext c;
-        c.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                            CompatibilityMode::TRANSLATED);
+        c.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(
+            CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
         return c;
     };
     CHealth sample;
@@ -286,7 +293,8 @@ void configured_version_notification() {
     };
     const auto historical = [&](std::uint64_t version) {
         CContext writer;
-        writer.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+        writer.knowledge().m_pAssetContext =
+            std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
         writer.knowledge().m_pAssetContext->select(cls, profile(version));
         return encode(version, writer);
     };
@@ -462,7 +470,8 @@ void scalar_evidence_contracts() {
 }
 void frozen_context() {
     CContext learning;
-    learning.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    learning.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     CHealth object;
     load(object, R"({"Health"=300;"Label"="native";"Extra"=5;})", learning);
     load(object, R"({"Health"=500;"Label"="native";"Extra"=10;})", learning);
@@ -477,15 +486,18 @@ void frozen_context() {
     rejects([&] { load(object, R"({"Health"=501;"Label"="native";"Extra"=7;})", frozen); });
     rejects([&] { load(object, R"({"Health"="invalid";"Label"="native";"Extra"=7;})", frozen); });
     rejects([&] { load(object, R"({"Health"=400;"Label"="native";"New"=7;})", frozen); });
-    check(frozen.knowledge().m_pAssetContext->observations().size() == count, "frozen context learned");
-    check(learning.knowledge().m_pAssetContext->observations().size() == count, "original context changed");
+    check(frozen.knowledge().m_pAssetContext->observations().size() == count,
+          "frozen context learned");
+    check(learning.knowledge().m_pAssetContext->observations().size() == count,
+          "original context changed");
     check(memory::any_cast<std::int32_t>(
               reflected_property(CObjectView(object), "health").boxed()) == 400,
           "frozen rollback failed");
-    rejects([&] { frozen.knowledge().m_pAssetContext->transitionTo(CompatibilityMode::PERMISSIVE); });
+    rejects(
+        [&] { frozen.knowledge().m_pAssetContext->transitionTo(CompatibilityMode::PERMISSIVE); });
     CContext limited;
-    limited.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE,
-                                                              CompatibilityMode::PERMISSIVE, 0);
+    limited.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(
+        CompatibilityMode::PERMISSIVE, CompatibilityMode::PERMISSIVE, 0);
     rejects([&] { load(object, R"({"Health"=700;"Label"="native";})", limited); });
     check(limited.knowledge().m_pAssetContext->observations().empty(),
           "failed observation limit published schema");
@@ -501,7 +513,8 @@ void frozen_context() {
 void document_modes() {
     CHealth sample;
     CContext options;
-    options.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    options.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     std::ostringstream tree;
     write_tree(tree, sample, text_format());
     auto unknown = tree.str();
@@ -581,7 +594,8 @@ void whole_class_translation() {
                 native.m_health = static_cast<std::uint8_t>(total);
             })};
     CContext options;
-    options.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    options.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     options.knowledge().m_pAssetContext->select(CHealth::staticClassInfo(), profile);
     CHealth original;
     original.m_health = 41;
@@ -639,7 +653,8 @@ void whole_class_translation() {
 }
 void binary_overrides() {
     CContext historical;
-    historical.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    historical.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     historical.knowledge().m_pAssetContext->select(
         CHealth::staticClassInfo(),
         CCompatibilityProfile{
@@ -660,7 +675,8 @@ void binary_overrides() {
     strict.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
     rejects([&] { load_binary(sample, strict, encoded); });
     CContext learning;
-    learning.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    learning.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     load_binary(sample, learning, encoded);
     auto property = reflected_property(CObjectView(sample), "health");
     check(property.overridden(), "binary source layout override missing");
@@ -699,7 +715,8 @@ void binary_overrides() {
           "truncated binary read changed object or context");
     // A field with the same physical type but a violated native semantic range.
     CContext bounded;
-    bounded.knowledge().m_pAssetContext = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    bounded.knowledge().m_pAssetContext =
+        std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     bounded.knowledge().m_pAssetContext->select(
         CHealth::staticClassInfo(),
         CCompatibilityProfile{

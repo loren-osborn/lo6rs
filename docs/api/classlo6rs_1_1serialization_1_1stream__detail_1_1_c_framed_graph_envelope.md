@@ -53,4 +53,4 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:60`](../../include/lo6rs/stre
 memory::Vector< CInlineGraphRecord > lo6rs::serialization::stream_detail::CFramedGraphEnvelope::read(std::istream &in, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:76`](../../include/lo6rs/stream/graph_envelopes.hpp#L76)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:77`](../../include/lo6rs/stream/graph_envelopes.hpp#L77)

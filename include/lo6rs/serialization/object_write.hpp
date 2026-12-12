@@ -29,7 +29,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     detail::require_binary_inline_format(f, c);
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
         throw CError("selected Text document bodies cannot preserve retained generic data");
-    if (detail::context_execution(c).m_pTextClassBodies && detail::context_execution(c).m_pTextClassBodies->write(s, o, c))
+    if (detail::context_execution(c).m_pTextClassBodies &&
+        detail::context_execution(c).m_pTextClassBodies->write(s, o, c))
         return;
     // Reflected bodies include the tagged dynamic section. Check its reader
     // vocabulary before emitting fields or invoking layout observers.
@@ -47,7 +48,9 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     for (auto& field : fields)
         if (field.m_pTranslationProfile)
             translated.prepareWrite(*field.m_pTranslationProfile, o);
-    auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>() ? detail::context_execution(c).m_pBinaryDocument : nullptr;
+    auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>()
+                           ? detail::context_execution(c).m_pBinaryDocument
+                           : nullptr;
     if (binary_ptr)
         binary_ptr->registerObject(o.classInfo(), c);
     detail::check_dynamic_schema(o.classInfo(), fields);
@@ -66,7 +69,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             throw CError("asset context does not allow recovered fields");
         if (c.knowledge().m_pAssetContext && c.knowledge().m_pAssetContext->frozen())
             c.validateObservation(detail::object_observation(o));
-        if (!binary_opaque_bool && detail::context_execution(c).m_pStreamValues && !detail::context_execution(c).m_pStreamValues->preservesOpaqueValues())
+        if (!binary_opaque_bool && detail::context_execution(c).m_pStreamValues &&
+            !detail::context_execution(c).m_pStreamValues->preservesOpaqueValues())
             throw CError("opaque values require their original stream components");
         if (detail::context_execution(c).m_bRequireOriginalGraphForOpaque)
             throw CError("opaque graph fields require the original ObjectGraph identity order");
@@ -155,7 +159,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
         } else if (opaque_bool && f.m_pWritePreservedHeader && !spelling.empty())
             f.m_pWritePreservedHeader(s, name, spelling, c);
-        else if (f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax)
+        else if (f.m_type == ilcpl::type_id<CText>() &&
+                 detail::context_execution(c).m_pStreamTextSyntax)
             detail::text_object_field(s, name, c);
         else
             f.m_pFieldWrite(s, name);
@@ -163,7 +168,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     auto end_field = [&] {
         if (layout_ptr)
             f.m_pFieldLayout->m_pFieldEnd(s);
-        else if (f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax)
+        else if (f.m_type == ilcpl::type_id<CText>() &&
+                 detail::context_execution(c).m_pStreamTextSyntax)
             detail::put(s, detail::text_syntax(c).m_separator);
         else
             f.m_pFieldEndWrite(s);
@@ -232,7 +238,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     };
     if (layout_ptr)
         f.m_pFieldLayout->m_pBegin(s);
-    else if (f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax)
+    else if (f.m_type == ilcpl::type_id<CText>() &&
+             detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_begin(s, c);
     else
         f.m_pBeginWrite(s);
@@ -300,7 +307,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     }
     if (layout_ptr)
         f.m_pFieldLayout->m_pEnd(s, layout_ptr->m_closing, c);
-    else if (f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax)
+    else if (f.m_type == ilcpl::type_id<CText>() &&
+             detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_end(s, c);
     else
         f.m_pEndWrite(s);

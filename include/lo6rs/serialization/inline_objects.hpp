@@ -20,11 +20,13 @@ struct CCodec<T, F> {
         auto child = c;
         --child.limits().m_maxDepth;
         detail::require_binary_inline_format(format<F>(), child);
-        if (lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies && lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies->write(s, v, child))
+        if (lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies &&
+            lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies->write(
+                s, v, child))
             return;
         if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge) {
-            if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
-                                        child))
+            if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge(
+                    s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo}, child))
                 throw CError("embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
@@ -36,7 +38,9 @@ struct CCodec<T, F> {
         --child.limits().m_maxDepth;
         T v;
         detail::require_binary_inline_format(format<F>(), child);
-        if (lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies && lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies->read(s, v, child))
+        if (lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies &&
+            lo6rs::serialization::detail::context_execution(child).m_pBinaryInlineBodies->read(
+                s, v, child))
             return v;
         if (lo6rs::serialization::detail::context_execution(child).m_readObjectValue)
             lo6rs::serialization::detail::context_execution(child).m_readObjectValue(s, v, child);

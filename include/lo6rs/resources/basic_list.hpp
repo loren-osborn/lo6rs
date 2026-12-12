@@ -83,11 +83,12 @@ private:
     void validatePayloadDependencies(const T& payload) const
         requires std::derived_from<T, CObject>
     {
-        visit_owned_resource_references(payload, [this](const CResourceList& list, std::int32_t index) {
-            catalog_detail::check_dependency_between(*this, list);
-            if (!list.validId(index) || !list.count(index))
-                throw std::logic_error("invalid retained resource dependency");
-        });
+        visit_owned_resource_references(
+            payload, [this](const CResourceList& list, std::int32_t index) {
+                catalog_detail::check_dependency_between(*this, list);
+                if (!list.validId(index) || !list.count(index))
+                    throw std::logic_error("invalid retained resource dependency");
+            });
     }
     T& loadResource(std::int32_t i) {
         catalog_detail::check_dependency(*this);
@@ -204,8 +205,9 @@ public:
         return ilcpl::type_id<Tag>();
     }
     bool permits(ilcpl::CTypeId t) const noexcept override {
-        return t == ilcpl::type_id<Tag>() ? same_list_policy<Tag> != SameList::PROHIBITED
-                                : catalog_detail::permits_tag(t, typename Tag::Dependencies{});
+        return t == ilcpl::type_id<Tag>()
+                   ? same_list_policy<Tag> != SameList::PROHIBITED
+                   : catalog_detail::permits_tag(t, typename Tag::Dependencies{});
     }
     void seal() {
         checkMutation();

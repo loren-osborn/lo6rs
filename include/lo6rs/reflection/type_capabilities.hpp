@@ -31,8 +31,7 @@ using ClassAccessor = const CClassInfo& (*)();
 namespace resources {
 class CResourceList;
 }
-using ResourceReferenceVisitor =
-    std::function<void(const resources::CResourceList&, std::int32_t)>;
+using ResourceReferenceVisitor = std::function<void(const resources::CResourceList&, std::int32_t)>;
 enum class ObjectReferenceKind { NONE, BORROWED, SHARED, WEAK };
 enum class TypeKind {
     VALUE,

@@ -56,12 +56,12 @@ Source: [`include/lo6rs/physical_profiles.hpp:512`](../../include/lo6rs/physical
 
 Register an application-owned component under its own stable namespace.
 
-<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a7278a9c2709eb0c8d1be65acdf8f2b5d"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ac610f55ab4ea9385ef588cbe8b9aa324"></a>
 
 ### compile
 
 ```cpp
-CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CPhysicalProfile &profile, const CContext &limits={}) const
+CPreparedSerializationPlan lo6rs::serialization::CPhysicalComponentRegistry::compile(const CPhysicalProfile &profile, const CContext &limits={}) const
 ```
 
 Source: [`include/lo6rs/physical_profiles.hpp:519`](../../include/lo6rs/physical_profiles.hpp#L519)
@@ -70,12 +70,12 @@ Resolve the declaration, then reuse the existing executable compiler.
 
 No mutable registry state is retained by the returned format.
 
-<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a3730ab48db9b95ab048c4ca6e2b2ebf2"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ab9f9438c893b1813e343e6e10322a4c6"></a>
 
 ### compile
 
 ```cpp
-CCompiledDocumentFormat lo6rs::serialization::CPhysicalComponentRegistry::compile(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
+CPreparedSerializationPlan lo6rs::serialization::CPhysicalComponentRegistry::compile(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
 ```
 
 Source: [`include/lo6rs/physical_profiles.hpp:581`](../../include/lo6rs/physical_profiles.hpp#L581)

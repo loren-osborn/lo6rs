@@ -50,8 +50,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             traversal.retainIdentity(original_ptr->at(i), validate_identity(std::move(id)));
         }
     }
-    detail::context_execution(c).m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
-                              const CContext& child) -> std::optional<std::string> {
+    detail::context_execution(c).m_writeObjectEdge =
+        [&](std::ostream& out, CObjectWriteEdge edge,
+            const CContext& child) -> std::optional<std::string> {
         if (edge.m_kind != ObjectEdgeKind::EMBEDDED)
             return edge.m_pObject ? c.bindings().m_discoverObject(*edge.m_pObject) : std::string{};
         const auto& value = *edge.m_pObject;
@@ -62,7 +63,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         return std::nullopt;
     };
     if (detail::context_execution(c).m_pBinaryInlineBodies)
-        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value,
+                                                                       const CContext& child) {
             (void)detail::inline_class_name(value, f, child, original_ptr != nullptr);
             traversal.rememberEmbedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
         };
@@ -77,7 +79,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         auto& cls = node_ptr->classInfo();
         const auto* evidence_ptr = node_ptr->genericData();
         if (!(evidence_ptr && evidence_ptr->m_unknownClassName) &&
-            (!cls.constructible() || (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
+            (!cls.constructible() ||
+             (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
             throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.m_bHumanReadable ? names.m_human : names.m_programmatic);

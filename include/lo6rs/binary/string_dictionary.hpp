@@ -33,7 +33,8 @@ public:
             return *found;
         if (m_fixed)
             throw CError("string absent from fixed binary dictionary");
-        if (m_offsets.size() >= c.limits().m_maxCollection || m_blob.size() > c.limits().m_maxGraphBytes ||
+        if (m_offsets.size() >= c.limits().m_maxCollection ||
+            m_blob.size() > c.limits().m_maxGraphBytes ||
             value.size() > c.limits().m_maxGraphBytes - m_blob.size())
             throw CError("binary string dictionary budget exceeded");
         auto id = m_strings.append(memory::String(value), c.limits().m_maxCollection);

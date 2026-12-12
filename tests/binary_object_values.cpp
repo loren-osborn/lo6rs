@@ -91,7 +91,8 @@ std::string bytes(std::initializer_list<unsigned char> data) {
 void exercise(bool asset) {
     CContext c;
     if (asset)
-        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        c.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CStrategy::staticClassInfo(), "short");
     const auto scalar = record_integer<std::uint8_t>(little_endian_integer());
     const auto name_ptr = length_prefixed_terminated_string(little_endian_index32());
@@ -103,7 +104,7 @@ void exercise(bool asset) {
     step.value("Count", scalar).value("Name", record_string(name_ptr));
     const auto& base = CStrategy::staticClassInfo();
     const std::vector<CBinaryObjectAlternative> alternatives{{"L", linear_ptr},
-                                                              {"S", step.prepare()}};
+                                                             {"S", step.prepare()}};
     const auto codec = record_binary_object(name_ptr, base, alternatives, true);
     check(!codec.binaryDescription());
     CStreamRecordLayout<CRecord> layout;
@@ -125,8 +126,8 @@ void exercise(bool asset) {
     original.m_second = std::move(step_ptr);
     original.m_tail = 19;
     // Independent physical fixture: exact body, alias + body, alias + body, sentinel.
-    const auto expected = bytes({5, 1, 0, 0, 0, 'L', 0, 8, 7, 1, 0, 0, 0, 'S', 0, 3,
-                                 2, 0, 0, 0, 'x', 'y', 0, 19});
+    const auto expected =
+        bytes({5, 1, 0, 0, 0, 'L', 0, 8, 7, 1, 0, 0, 0, 'S', 0, 3, 2, 0, 0, 0, 'x', 'y', 0, 19});
     check(layout.encode(original, c) == expected);
     auto read = [&](std::istream& in, const CContext& options, bool exact) {
         return read_asset_document(in, options, [&](auto& bounded, const auto& active) {
@@ -230,14 +231,16 @@ void exercise(bool asset) {
     CStreamRecordLayout<CCollection> collection;
     CStreamRecordLocal<std::uint8_t> count;
     collection
-        .local("count", count, scalar, [](const CCollection& value) {
-            if (value.m_items.size() > 255)
-                throw CError("too many collection slots");
-            return static_cast<std::uint8_t>(value.m_items.size());
-        })
-        .valueFrom("items", &CCollection::m_items, count, [codec](std::uint8_t n) {
-            return record_sequence<std::vector<std::unique_ptr<CObject>>>(n, codec);
-        })
+        .local("count", count, scalar,
+               [](const CCollection& value) {
+                   if (value.m_items.size() > 255)
+                       throw CError("too many collection slots");
+                   return static_cast<std::uint8_t>(value.m_items.size());
+               })
+        .valueFrom("items", &CCollection::m_items, count,
+                   [codec](std::uint8_t n) {
+                       return record_sequence<std::vector<std::unique_ptr<CObject>>>(n, codec);
+                   })
         .value("tail", &CCollection::m_tail, scalar);
     CStreamRecordLayout<COuter> outer;
     outer.value("collection", &COuter::m_collection, collection.asValue());
@@ -257,9 +260,8 @@ void exercise(bool asset) {
         });
     };
     auto nested_result = decode_nested(nested_bytes, c);
-    check(nested_result.m_collection.m_items.size() == 2 &&
-          nested_result.m_collection.m_items[0] && !nested_result.m_collection.m_items[1] &&
-          nested_result.m_collection.m_tail == 9);
+    check(nested_result.m_collection.m_items.size() == 2 && nested_result.m_collection.m_items[0] &&
+          !nested_result.m_collection.m_items[1] && nested_result.m_collection.m_tail == 9);
     check(outer.encode(nested_result, c) == nested_bytes);
     limited = c;
     limited.limits().m_maxDepth = 2;

@@ -65,8 +65,9 @@ inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t c
         f.m_pSequenceBeginWrite(out, count);
 }
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
-    return f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
-                                                              : f.m_pSequenceBeginRead(in);
+    return f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument
+               ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
+               : f.m_pSequenceBeginRead(in);
 }
 } // namespace detail
 } // namespace lo6rs::serialization

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:199`](../../include/lo6rs/detail/runtime_class_impl.hpp#L199)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:211`](../../include/lo6rs/detail/runtime_class_impl.hpp#L211)
 
 ```cpp
 template <class C, class R, class... A>
@@ -30,4 +30,4 @@ struct lo6rs::detail::CGeneratedSignature< R(C::*)(A...)>
 using lo6rs::detail::CGeneratedSignature< R(C::*)(A...)>::Result = R
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:201`](../../include/lo6rs/detail/runtime_class_impl.hpp#L201)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:213`](../../include/lo6rs/detail/runtime_class_impl.hpp#L213)

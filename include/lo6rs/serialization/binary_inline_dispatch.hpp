@@ -21,20 +21,24 @@ namespace detail {
 inline void require_binary_inline_options(const CContext& c) {
     if (!detail::context_execution(c).m_pBinaryInlineBodies)
         return;
-    if (detail::context_execution(c).m_pTextClassBodies || detail::context_execution(c).m_bStructuralTextDocumentBody ||
+    if (detail::context_execution(c).m_pTextClassBodies ||
+        detail::context_execution(c).m_bStructuralTextDocumentBody ||
         c.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
         c.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
-        c.policy().m_unknownFallback != UnknownFieldPolicy::REJECT || c.policy().m_bPromoteUnknownProperties ||
-        c.policy().m_bAllowBinaryKnownFieldMismatch || c.knowledge().m_pAssetContext || !c.knowledge().m_profiles.empty() ||
+        c.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
+        c.policy().m_bPromoteUnknownProperties || c.policy().m_bAllowBinaryKnownFieldMismatch ||
+        c.knowledge().m_pAssetContext || !c.knowledge().m_profiles.empty() ||
         detail::context_execution(c).m_observeObjectLayout ||
-        ((c.hasIdentityBindings() || c.hasTraversalServices()) && !detail::context_execution(c).m_observeStructuralEmbedded))
+        ((c.hasIdentityBindings() || c.hasTraversalServices()) &&
+         !detail::context_execution(c).m_observeStructuralEmbedded))
         throw CError("bounded binary inline selection requires strict object options and a "
                      "qualified traversal observer");
 }
 // Only document-local traversal sessions may add observers or identity services.
 inline void require_binary_inline_fresh(const CContext& c) {
     if (detail::context_execution(c).m_pBinaryInlineBodies &&
-        (c.hasIdentityBindings() || c.hasTraversalServices() || detail::context_execution(c).m_observeStructuralEmbedded))
+        (c.hasIdentityBindings() || c.hasTraversalServices() ||
+         detail::context_execution(c).m_observeStructuralEmbedded))
         throw CError("bounded binary inline selection requires independent document options");
 }
 inline void require_binary_inline_format(const CFormat& f, const CContext& c) {

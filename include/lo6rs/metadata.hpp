@@ -329,10 +329,8 @@ public:
                 auto& item = make(list_ptr->itemName(id), "list entry", n);
                 item.m_details.push_back("index: " + std::to_string(id));
                 if (auto retention = list_ptr->retentionInfo(id)) {
-                    item.m_details.push_back("retain count: " +
-                                             std::to_string(retention->m_count));
-                    item.m_details.push_back(retention->m_bResident ? "resident"
-                                                                       : "not resident");
+                    item.m_details.push_back("retain count: " + std::to_string(retention->m_count));
+                    item.m_details.push_back(retention->m_bResident ? "resident" : "not resident");
                 }
             }
         }

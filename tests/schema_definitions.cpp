@@ -527,9 +527,8 @@ void supplementary_layout_envelope() {
                 (void)supplementary.readTree(pending, codecs, {}, permissive);
         };
         rejects(read_future);
-        permissive.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo&) {
-            return name == "Future Schema";
-        };
+        permissive.policy().m_allowUnknownGraphClass =
+            [](std::string_view name, const CClassInfo&) { return name == "Future Schema"; };
         read_future();
     }
 }
@@ -563,7 +562,8 @@ void class_layout_mismatch_callback() {
     source.m_native = 73;
     const auto fresh = [](CompatibilityMode ceiling = CompatibilityMode::TRANSLATED) {
         CContext c;
-        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT, ceiling);
+        c.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::STRICT, ceiling);
         return c;
     };
     for (auto coverage : {TextClassLayoutPolicy::EXACT, TextClassLayoutPolicy::SUPPLEMENTARY}) {
@@ -775,11 +775,13 @@ void on_demand_schema_envelope() {
     auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"DemandParent", "Demand Parent"},
                                                              &CBase::staticClassInfo());
     parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
-    const auto& parent = source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
+    const auto& parent =
+        source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
     auto child_ptr =
         std::make_unique<CRuntimeDefinedClass>(CName{"DemandChild", "Demand Child"}, &parent);
     child_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type());
-    const auto& child = source.knowledge().m_pAssetContext->addClass(std::move(child_ptr), factory());
+    const auto& child =
+        source.knowledge().m_pAssetContext->addClass(std::move(child_ptr), factory());
     auto first_ptr = parent.create();
     auto second_ptr = child.create();
     parent.property("score").set(*first_ptr, 3);
@@ -831,7 +833,8 @@ void on_demand_schema_envelope() {
     auto failed = environment();
     std::istringstream truncated(edited.substr(0, edited.size() - 1));
     rejects([&] { (void)envelope.readForest(truncated, codecs, bases, failed); });
-    check(failed.knowledge().m_pAssetContext->classes().empty(), "on-demand failure published classes");
+    check(failed.knowledge().m_pAssetContext->classes().empty(),
+          "on-demand failure published classes");
     auto bad_payload = edited;
     const std::string field = "\"Score\" = 7;";
     const auto offset = bad_payload.rfind(field);
@@ -870,8 +873,8 @@ void on_demand_schema_envelope() {
     auto conflicting_parent_ptr =
         std::make_unique<CRuntimeDefinedClass>(CName{"DemandParent", "Demand Parent"}, &base);
     conflicting_parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 20));
-    const auto& conflicting_parent =
-        conflict.knowledge().m_pAssetContext->addClass(std::move(conflicting_parent_ptr), factory());
+    const auto& conflicting_parent = conflict.knowledge().m_pAssetContext->addClass(
+        std::move(conflicting_parent_ptr), factory());
     std::istringstream conflicting(child_out.str());
     rejects([&] { (void)envelope.readTree(conflicting, codecs, bases, conflict); });
     check(conflict.knowledge().m_pAssetContext->classes().size() == 1 &&
@@ -883,16 +886,17 @@ void on_demand_schema_envelope() {
     auto translated = environment();
     std::istringstream unavailable(future);
     rejects([&] { (void)envelope.readTree(unavailable, codecs, bases, translated); });
-    check(translated.knowledge().m_pAssetContext->classes().empty(), "unavailable schema published classes");
+    check(translated.knowledge().m_pAssetContext->classes().empty(),
+          "unavailable schema published classes");
     auto permissive = environment(CompatibilityMode::PERMISSIVE);
-    permissive.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&,
-                                                const CUnknownProperty& property, const CFormat&) {
-        if (property.m_name == "Score")
-            return memory::Vector<TypePtr>{integer_type<int>()};
-        if (property.m_name == "Flag")
-            return memory::Vector<TypePtr>{boolean_type()};
-        return memory::Vector<TypePtr>{};
-    };
+    permissive.policy().m_unknownPropertyCandidates =
+        [](const CUnknownPropertySet&, const CUnknownProperty& property, const CFormat&) {
+            if (property.m_name == "Score")
+                return memory::Vector<TypePtr>{integer_type<int>()};
+            if (property.m_name == "Flag")
+                return memory::Vector<TypePtr>{boolean_type()};
+            return memory::Vector<TypePtr>{};
+        };
     permissive.policy().m_bPromoteUnknownProperties = true;
     std::istringstream recovery(future);
     auto recovered_ptr = envelope.readTree(recovery, codecs, bases, permissive);
@@ -917,11 +921,13 @@ void selected_schema_envelope() {
     auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"SelectedParent", "Selected Parent"}, &CBase::staticClassInfo());
     parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
-    const auto& parent = source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
+    const auto& parent =
+        source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
     auto child_ptr =
         std::make_unique<CRuntimeDefinedClass>(CName{"SelectedChild", "Selected Child"}, &parent);
     child_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type());
-    const auto& child = source.knowledge().m_pAssetContext->addClass(std::move(child_ptr), factory());
+    const auto& child =
+        source.knowledge().m_pAssetContext->addClass(std::move(child_ptr), factory());
     auto root_ptr = child.create();
     child.property("score").set(*root_ptr, 7);
     child.property("flag").set(*root_ptr, true);
@@ -930,7 +936,8 @@ void selected_schema_envelope() {
     auto unused_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Unused", "Unused"},
                                                              &CBase::staticClassInfo());
     unused_ptr->addRuntimeProperty({"items", "Items"}, sequence_type(integer_type<int>()));
-    const auto& unused = source.knowledge().m_pAssetContext->addClass(std::move(unused_ptr), factory());
+    const auto& unused =
+        source.knowledge().m_pAssetContext->addClass(std::move(unused_ptr), factory());
     std::ostringstream after;
     envelope.writeTree(after, *root_ptr, codecs, source);
     check(before.str() == after.str(), "unrelated runtime declaration changed document");
@@ -999,7 +1006,8 @@ void selected_schema_envelope() {
     auto failed = environment();
     std::istringstream truncated(after.str().substr(0, after.str().size() - 1));
     rejects([&] { (void)envelope.readTree(truncated, codecs, bases, failed); });
-    check(failed.knowledge().m_pAssetContext->classes().empty(), "failed selected schema published classes");
+    check(failed.knowledge().m_pAssetContext->classes().empty(),
+          "failed selected schema published classes");
     std::istringstream wrong(after.str());
     rejects([&] { (void)legacy.readTree(wrong, codecs, bases, failed); });
     std::ostringstream empty;
@@ -1088,7 +1096,8 @@ void envelope_modes_rollback() {
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"ForestLocal", "Forest Local"}, &CBase::staticClassInfo());
     definition_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
-    const auto& definition = source.knowledge().m_pAssetContext->addClass(std::move(definition_ptr), factory());
+    const auto& definition =
+        source.knowledge().m_pAssetContext->addClass(std::move(definition_ptr), factory());
     auto local_ptr = definition.create();
     definition.property("score").set(*local_ptr, 7);
     CBase native;
@@ -1121,7 +1130,8 @@ void envelope_modes_rollback() {
     auto direct_target = environment();
     std::istringstream direct_in(direct.str());
     envelope.readObject(direct_in, destination, codecs, bases, direct_target);
-    check(destination.m_native == 51 && direct_target.knowledge().m_pAssetContext->classes().size() == 1,
+    check(destination.m_native == 51 &&
+              direct_target.knowledge().m_pAssetContext->classes().size() == 1,
           "direct object did not publish runtime declarations");
     destination.m_native = 77;
     auto invalid_direct = direct.str();
@@ -1422,11 +1432,13 @@ void schema_round_trip() {
     parent_ptr->addRuntimeProperty({"flag", "Flag"}, boolean_type(true),
                                    PropertyPresentation::NON_EDITABLE);
     parent_ptr->addRuntimeProperty({"text", "Text"}, value_type(std::string("default")));
-    const auto& parent = source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
+    const auto& parent =
+        source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
     auto child_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Derived", "Derived"}, &parent);
     child_ptr->addRuntimeProperty({"scale", "Scale"}, float_type<double>(-2.0, 3.0, 0.25));
     child_ptr->addRuntimeProperty({"point", "Point"}, point_type(integer_type<int>(-2, 5)));
-    const auto& child = source.knowledge().m_pAssetContext->addClass(std::move(child_ptr), factory());
+    const auto& child =
+        source.knowledge().m_pAssetContext->addClass(std::move(child_ptr), factory());
     initialize_self_reflection();
     CSchemaRegistry codecs;
     codecs.addType<CPoint2<int>>(
@@ -1467,7 +1479,8 @@ void schema_round_trip() {
     auto target = environment();
     install_runtime_schema(loaded_binary, target, codecs, bases);
     const auto& restored = *target.knowledge().m_pAssetContext->classes().at(1);
-    check(&restored != &child && restored.parent() == target.knowledge().m_pAssetContext->classes().at(0).get(),
+    check(&restored != &child &&
+              restored.parent() == target.knowledge().m_pAssetContext->classes().at(0).get(),
           "schema identity lost");
     for (auto prop_ptr : child.properties()) {
         const auto& other = restored.property(prop_ptr->name().m_programmatic);
@@ -1488,7 +1501,8 @@ void schema_round_trip() {
     check(&restored_ptr->classInfo() == &restored &&
               restored.property("scale").get<double>(*restored_ptr) == 2.5,
           "reconstructed schema could not load instance");
-    check(binary.encodeObject(capture_runtime_schema(*target.knowledge().m_pAssetContext, codecs)) == bytes,
+    check(binary.encodeObject(
+              capture_runtime_schema(*target.knowledge().m_pAssetContext, codecs)) == bytes,
           "re-export changed schema");
     // A fixed Text envelope supplies portable runtime declarations before a
     // dependent object tree. No physical format switch or hidden installation.
@@ -1505,20 +1519,23 @@ void schema_round_trip() {
     auto envelope_target = environment();
     std::istringstream envelope_input(envelope_bytes + "following");
     auto envelope_root = envelope.readTree(envelope_input, codecs, bases, envelope_target);
-    check(envelope_input.peek() == 'f' && envelope_target.knowledge().m_pAssetContext->classes().size() == 2 &&
+    check(envelope_input.peek() == 'f' &&
+              envelope_target.knowledge().m_pAssetContext->classes().size() == 2 &&
               envelope_root->classInfo().property("scale").get<double>(*envelope_root) == 2.5,
           "Text envelope schema did not drive reconstruction");
     auto failed_target = environment();
     std::istringstream damaged(envelope_bytes.substr(0, envelope_bytes.size() - 2));
     rejects([&] { (void)envelope.readTree(damaged, codecs, bases, failed_target); });
-    check(failed_target.knowledge().m_pAssetContext->classes().empty(), "failed Text envelope leaked schema");
+    check(failed_target.knowledge().m_pAssetContext->classes().empty(),
+          "failed Text envelope leaked schema");
     auto corrupt_payload = envelope_bytes;
     const auto last_brace = corrupt_payload.rfind('}');
     check(last_brace != std::string::npos, "missing Text payload body");
     corrupt_payload[last_brace] = ']'; // Same extent: fail after schema installation.
     std::istringstream invalid_body(corrupt_payload);
     rejects([&] { (void)envelope.readTree(invalid_body, codecs, bases, failed_target); });
-    check(failed_target.knowledge().m_pAssetContext->classes().empty(), "invalid Text payload leaked schema");
+    check(failed_target.knowledge().m_pAssetContext->classes().empty(),
+          "invalid Text payload leaked schema");
     std::istringstream strict_input(envelope_bytes);
     rejects([&] {
         (void)envelope.readTree(strict_input, codecs, bases,
@@ -1526,7 +1543,8 @@ void schema_round_trip() {
     });
     std::istringstream untrusted(envelope_bytes);
     rejects([&] { (void)envelope.readTree(untrusted, codecs, {}, failed_target); });
-    check(failed_target.knowledge().m_pAssetContext->classes().empty(), "unauthorized Text schema installed");
+    check(failed_target.knowledge().m_pAssetContext->classes().empty(),
+          "unauthorized Text schema installed");
     std::istringstream wrong_header("LO6T-RUNTIME-2\n");
     rejects([&] { (void)envelope.readSchema(wrong_header); });
     CContext tiny = source;
@@ -1554,12 +1572,14 @@ void schema_round_trip() {
     auto outside_target = environment();
     std::istringstream outside_input(outside_range);
     rejects([&] { (void)editable.readTree(outside_input, codecs, bases, outside_target); });
-    check(outside_target.knowledge().m_pAssetContext->classes().empty(), "out-of-range edit leaked schema");
+    check(outside_target.knowledge().m_pAssetContext->classes().empty(),
+          "out-of-range edit leaked schema");
     edited.replace(scale_pos, 3, "2.75");
     auto edited_target = environment();
     std::istringstream edited_input(edited + "following");
     const auto edited_root = editable.readTree(edited_input, codecs, bases, edited_target);
-    check(edited_input.peek() == 'f' && edited_target.knowledge().m_pAssetContext->classes().size() == 2 &&
+    check(edited_input.peek() == 'f' &&
+              edited_target.knowledge().m_pAssetContext->classes().size() == 2 &&
               edited_root->classInfo().property("scale").get<double>(*edited_root) == 2.75,
           "manual length-changing edit failed");
     auto editable_failed = environment();
@@ -1569,7 +1589,8 @@ void schema_round_trip() {
     invalid_edit[editable_brace] = ']';
     std::istringstream invalid_edit_input(invalid_edit);
     rejects([&] { (void)editable.readTree(invalid_edit_input, codecs, bases, editable_failed); });
-    check(editable_failed.knowledge().m_pAssetContext->classes().empty(), "editable payload leaked schema");
+    check(editable_failed.knowledge().m_pAssetContext->classes().empty(),
+          "editable payload leaked schema");
     std::istringstream truncated_edit(edited.substr(0, edited.size() - 1));
     rejects([&] { (void)editable.readTree(truncated_edit, codecs, bases, editable_failed); });
     check(editable_failed.knowledge().m_pAssetContext->classes().empty(),
@@ -1617,17 +1638,20 @@ void schema_round_trip() {
         rejects([&] {
             (void)graph_envelope.readGraph(invalid_graph_input, codecs, bases, graph_failed);
         });
-        check(graph_failed.knowledge().m_pAssetContext->classes().empty(), "failed graph leaked schema");
+        check(graph_failed.knowledge().m_pAssetContext->classes().empty(),
+              "failed graph leaked schema");
     }
     std::istringstream graph_wrong_mode(editable_bytes);
     rejects([&] { (void)editable.readGraph(graph_wrong_mode, codecs, bases, failed_target); });
-    check(failed_target.knowledge().m_pAssetContext->classes().empty(), "wrong graph mode leaked schema");
+    check(failed_target.knowledge().m_pAssetContext->classes().empty(),
+          "wrong graph mode leaked schema");
     // Failure after the first valid class must not publish any class in the batch.
     auto malformed = loaded;
     malformed.m_classes.at(1).m_properties.at(0).m_type.m_kind = "unknown.codec";
     auto rejected = environment();
     rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
-    check(rejected.knowledge().m_pAssetContext->classes().empty(), "invalid schema partially published");
+    check(rejected.knowledge().m_pAssetContext->classes().empty(),
+          "invalid schema partially published");
     rejects([&] { install_runtime_schema(loaded, rejected, codecs, {}); });
     rejects([&] {
         install_runtime_schema(loaded, environment(CompatibilityMode::STRICT), codecs, bases);
@@ -1636,7 +1660,8 @@ void schema_round_trip() {
     frozen.knowledge().m_pAssetContext = rejected.knowledge().m_pAssetContext->freeze();
     rejects([&] { install_runtime_schema(loaded, frozen, codecs, bases); });
     rejects([&] { install_runtime_schema(loaded, target, codecs, bases); });
-    check(target.knowledge().m_pAssetContext->classes().size() == 2, "duplicate damaged existing classes");
+    check(target.knowledge().m_pAssetContext->classes().size() == 2,
+          "duplicate damaged existing classes");
     malformed = loaded;
     malformed.m_version = 2;
     rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
@@ -1644,7 +1669,8 @@ void schema_round_trip() {
     malformed.m_classes.at(0).m_properties.at(1).m_type.m_arguments.at(2) =
         std::string("not a word");
     rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
-    check(rejected.knowledge().m_pAssetContext->classes().empty(), "malformed argument changed target");
+    check(rejected.knowledge().m_pAssetContext->classes().empty(),
+          "malformed argument changed target");
     malformed = loaded;
     malformed.m_classes.at(1).m_parent = "Derived";
     rejects([&] { install_runtime_schema(malformed, rejected, codecs, bases); });
@@ -1664,13 +1690,14 @@ void schema_round_trip() {
         rejects([&] { install_runtime_schema(bad_batch, active, codecs, bases); });
         check(active.contextualClasses().empty(), "partial nested schema became visible");
     });
-    check(rejected.knowledge().m_pAssetContext->classes().empty(), "nested schema failure leaked state");
+    check(rejected.knowledge().m_pAssetContext->classes().empty(),
+          "nested schema failure leaked state");
 
     const auto payload = object_stream.str();
     const std::string document = "2" + bytes + payload;
     CContext from_header;
-    from_header.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                                     CompatibilityMode::TRANSLATED);
+    from_header.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
+        CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
     auto read_header = [&](std::istream& in, const CContext& active) {
         check(in.get() == '2', "invalid header version");
         active.transitionCompatibility(CompatibilityMode::TRANSLATED);
@@ -1713,7 +1740,8 @@ void schema_round_trip() {
     std::istringstream prepared_input(payload);
     auto prepared_ptr = read_tree(prepared_input, text, prepared);
     check(prepare_calls == 1 && prepared.knowledge().m_pAssetContext->classes().size() == 2 &&
-              &prepared_ptr->classInfo() == prepared.knowledge().m_pAssetContext->classes().back().get(),
+              &prepared_ptr->classInfo() ==
+                  prepared.knowledge().m_pAssetContext->classes().back().get(),
           "schema installation during preparation failed");
 
     // A later failed batch must preserve unrelated previously staged classes.
@@ -1733,12 +1761,14 @@ void schema_round_trip() {
                   copy.contextualClasses().front().get() == &unrelated,
               "successful batch replaced unrelated staged definitions");
     });
-    check(existing.knowledge().m_pAssetContext->classes().size() == 3, "unrelated class not committed");
+    check(existing.knowledge().m_pAssetContext->classes().size() == 3,
+          "unrelated class not committed");
     std::istringstream frozen_input;
     read_asset_document(frozen_input, frozen, [&](std::istream&, const CContext& active) {
         rejects([&] { install_runtime_schema(loaded, active, codecs, bases); });
     });
-    check(frozen.knowledge().m_pAssetContext->classes().empty(), "nested install bypassed frozen policy");
+    check(frozen.knowledge().m_pAssetContext->classes().empty(),
+          "nested install bypassed frozen policy");
 
     malformed = loaded;
     malformed.m_classes.at(0).m_properties.at(1).m_type.m_arguments.at(1) = std::uint64_t{0};
@@ -1760,7 +1790,8 @@ void schema_round_trip() {
             "i32", [](const CType&) -> std::optional<SchemaArguments> { return {}; },
             [](const SchemaArguments&) { return integer_type<int>(); });
     });
-    check(rejected.knowledge().m_pAssetContext->classes().empty(), "rejected schemas published definitions");
+    check(rejected.knowledge().m_pAssetContext->classes().empty(),
+          "rejected schemas published definitions");
     auto retained_ptr = restored.create();
     target.knowledge().m_pAssetContext.reset();
     check(&retained_ptr->classInfo() == &restored, "reconstructed definition expired early");

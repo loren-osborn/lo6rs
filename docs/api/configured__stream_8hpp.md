@@ -8,11 +8,11 @@ Kind: file
 
 Source: [`include/lo6rs/configured_stream.hpp`](../../include/lo6rs/configured_stream.hpp)
 
-Common compiled document facade for Text, Wire and composed Binary.
+Prepared serialization plans for documents and exact structural bodies.
 
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CDocumentConfiguration`](structlo6rs_1_1serialization_1_1_c_document_configuration.md)
-- Class: [`lo6rs::serialization::CCompiledDocumentFormat`](classlo6rs_1_1serialization_1_1_c_compiled_document_format.md)
+- Class: [`lo6rs::serialization::CPreparedSerializationPlan`](classlo6rs_1_1serialization_1_1_c_prepared_serialization_plan.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

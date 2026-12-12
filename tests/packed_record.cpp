@@ -18,12 +18,18 @@ void check(bool condition, std::source_location where = std::source_location::cu
     if (!condition)
         throw std::runtime_error("packed record check failed at " + std::to_string(where.line()));
 }
-template <class F> void rejects(F action, std::source_location where = std::source_location::current()) {
-    try { action(); } catch (const std::exception&) { return; }
+template <class F>
+void rejects(F action, std::source_location where = std::source_location::current()) {
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected packed record rejection at " + std::to_string(where.line()));
 }
 class CNonseekable final : public std::streambuf {
     std::string m_data;
+
 public:
     explicit CNonseekable(std::string bytes) : m_data(std::move(bytes)) {
         setg(m_data.data(), m_data.data(), m_data.data() + m_data.size());
@@ -43,8 +49,20 @@ LO6RS_PROPERTY(m_constant, "Constant", integer_type<int>());
 LO6RS_PROPERTY(m_word, "Word", integer_type<std::uint16_t>());
 LO6RS_PROPERTY(m_name, "Name", string_type());
 LO6RS_PROPERTY(m_tail, "Tail", integer_type<int>(0, 7));
-LO6RS_PROFILE("fixed", "Fixed", {{"m_index", "Index"}, {"m_marker", "Marker"}, {"m_constant", "Constant"}, {"m_word", "Word"}, {"m_name", "Name"}, {"m_tail", "Tail"}});
-LO6RS_PROFILE("compact", "Compact", {{"m_index", "Index"}, {"m_marker", "Marker"}, {"m_constant", "Constant"}, {"m_word", "Word"}, {"m_name", "Name"}, {"m_tail", "Tail"}});
+LO6RS_PROFILE("fixed", "Fixed",
+              {{"m_index", "Index"},
+               {"m_marker", "Marker"},
+               {"m_constant", "Constant"},
+               {"m_word", "Word"},
+               {"m_name", "Name"},
+               {"m_tail", "Tail"}});
+LO6RS_PROFILE("compact", "Compact",
+              {{"m_index", "Index"},
+               {"m_marker", "Marker"},
+               {"m_constant", "Constant"},
+               {"m_word", "Word"},
+               {"m_name", "Name"},
+               {"m_tail", "Tail"}});
 LO6RS_END_CLASS()
 struct CFacts {
     int m_slotCount;
@@ -59,26 +77,31 @@ CSerializationOptions options(int slots, BoundedBitEncoding encoding) {
 auto index_value(BoundedBitEncoding expected) {
     return bit_bounded_integer_from<int>([expected](const CContext& c) {
         const auto* facts_ptr = memory::any_cast<CFacts>(&c.formatState());
-        if (!facts_ptr || facts_ptr->m_slotCount < 1 || facts_ptr->m_slotCount > 21 || facts_ptr->m_encoding != expected)
+        if (!facts_ptr || facts_ptr->m_slotCount < 1 || facts_ptr->m_slotCount > 21 ||
+            facts_ptr->m_encoding != expected)
             throw CError("missing or incompatible historical slot facts");
         return CBitBoundedIntegerCodec<int>(0, facts_ptr->m_slotCount - 1, expected);
     });
 }
-auto small(int maximum) { return bit_bounded_integer(CBitBoundedIntegerCodec<int>(0, maximum)); }
+auto small(int maximum) {
+    return bit_bounded_integer(CBitBoundedIntegerCodec<int>(0, maximum));
+}
 CReflectedRecordLayout layout(const CSerializationOptions& opts, BoundedBitEncoding encoding,
                               StreamBitOrder packing = LSB) {
     auto result = CReflectedRecordLayout::forContextualClass<CPacked>(opts);
-    result.bitFields(packing, ZERO,
-        bit_field("Index", index_value(encoding)),
+    result.bitFields(
+        packing, ZERO, bit_field("Index", index_value(encoding)),
         bit_field("Constant", bit_bounded_integer(CBitBoundedIntegerCodec<int>(-7, -7))),
         bit_field("Marker", small(1)),
-        bit_field("Word", bit_aligned_value(record_integer<std::uint16_t>(little_endian_integer()), ZERO)),
+        bit_field("Word",
+                  bit_aligned_value(record_integer<std::uint16_t>(little_endian_integer()), ZERO)),
         bit_field("Name", bit_aligned_value(record_string(terminated_string()), ZERO)),
         bit_field("Tail", small(7)));
     return result;
 }
 std::string golden(unsigned first, unsigned tail = 5) {
-    const unsigned char bytes[]{static_cast<unsigned char>(first), 0x34, 0x12, 'x', 'y', 0, static_cast<unsigned char>(tail)};
+    const unsigned char bytes[]{static_cast<unsigned char>(first), 0x34, 0x12, 'x', 'y', 0,
+                                static_cast<unsigned char>(tail)};
     return {reinterpret_cast<const char*>(bytes), sizeof(bytes)};
 }
 void exercise() {
@@ -91,8 +114,9 @@ void exercise() {
     check(compact_layout->encodeObject(source, compact) == golden(0x06));
     check(layout(compact, COMPACT, MSB).encodeObject(source, compact) == golden(0x60, 0xa0));
     check(!compact_layout->binaryDescription());
-    for (const auto& [plan_ptr, opts, bytes] : {std::tuple{fixed_layout, fixed, golden(0x0a)},
-                                               std::tuple{compact_layout, compact, golden(0x06)}}) {
+    for (const auto& [plan_ptr, opts, bytes] :
+         {std::tuple{fixed_layout, fixed, golden(0x0a)},
+          std::tuple{compact_layout, compact, golden(0x06)}}) {
         CPacked target;
         target.m_index = 0;
         target.m_name = "previous";
@@ -100,10 +124,14 @@ void exercise() {
         std::istream input(&buffer);
         plan_ptr->readObject(input, bytes.size(), target, opts);
         check(target.m_index == 2 && target.m_name == "xy" && target.m_word == 0x1234 &&
-              target.m_marker == 1 && target.m_constant == -7 && target.m_tail == 5 && input.get() == '!');
+              target.m_marker == 1 && target.m_constant == -7 && target.m_tail == 5 &&
+              input.get() == '!');
         target.m_index = 3;
         const auto edited = plan_ptr->encodeObject(target, opts);
-        check(edited == golden(opts.knowledge().m_profiles.at(&CPacked::staticClassInfo()) == "fixed" ? 0x0b : 0x07));
+        check(edited ==
+              golden(opts.knowledge().m_profiles.at(&CPacked::staticClassInfo()) == "fixed"
+                         ? 0x0b
+                         : 0x07));
         for (std::size_t n = 0; n < bytes.size(); ++n) {
             std::istringstream truncated(bytes.substr(0, n));
             rejects([&] { plan_ptr->readObject(truncated, bytes.size(), target, opts); });
@@ -173,7 +201,8 @@ void dependent_padding() {
     check(plan.encodeObject(source) == golden);
     std::istringstream input(golden + "!");
     plan.readObject(input, 1, target);
-    check(target.m_count == 6 && target.m_index == 2 && target.m_padding == 7 && input.get() == '!');
+    check(target.m_count == 6 && target.m_index == 2 && target.m_padding == 7 &&
+          input.get() == '!');
     check(plan.encodeObject(target) == golden);
     source.m_padding = 8;
     rejects([&] { (void)plan.encodeObject(source); });
@@ -203,12 +232,15 @@ CBitRecordValue<float> biased_float(bool quantize_bool) {
             }};
 }
 void biased_example() {
-    struct CNumber { float m_value; };
+    struct CNumber {
+        float m_value;
+    };
     const auto layout = [](bool quantize_bool) {
         CStreamRecordLayout<CNumber> result;
-        result.value("biased", [](auto& record) -> auto& { return record; },
-            record_bit_group<CNumber>(LSB, ZERO,
-                bit_member("value", &CNumber::m_value, biased_float(quantize_bool))));
+        result.value(
+            "biased", [](auto& record) -> auto& { return record; },
+            record_bit_group<CNumber>(
+                LSB, ZERO, bit_member("value", &CNumber::m_value, biased_float(quantize_bool))));
         return result;
     };
     const auto exact = layout(false);
@@ -216,8 +248,7 @@ void biased_example() {
     check(exact.encode({833}) == std::string("\xff\x03", 2));
     check(exact.decode(std::string("\xff\x03", 2)).m_value == 833);
     check(exact.encode({0}) == std::string("\xbe\0", 2));
-    for (const auto value : {-191.0f, 834.0f, 0.5f,
-                             std::numeric_limits<float>::infinity(),
+    for (const auto value : {-191.0f, 834.0f, 0.5f, std::numeric_limits<float>::infinity(),
                              std::numeric_limits<float>::quiet_NaN()})
         rejects([&] { (void)exact.encode({value}); });
     const auto rounded = layout(true);
@@ -227,10 +258,18 @@ void biased_example() {
 }
 void binding_errors() {
     auto builder = CReflectedRecordLayout::forClass<CPacked>();
-    rejects([&] { builder.bitFields(LSB, ZERO, bit_field("m_index", small(7)), bit_field("m_index", small(7))); });
-    rejects([&] { builder.bitFields(LSB, ZERO, bit_field("m_index", small(7)), bit_field("missing", small(7))); });
+    rejects([&] {
+        builder.bitFields(LSB, ZERO, bit_field("m_index", small(7)),
+                          bit_field("m_index", small(7)));
+    });
+    rejects([&] {
+        builder.bitFields(LSB, ZERO, bit_field("m_index", small(7)),
+                          bit_field("missing", small(7)));
+    });
     rejects([&] { builder.bitFields(LSB, ZERO, bit_field("m_word", small(7))); });
-    rejects([&] { builder.bitFields(static_cast<StreamBitOrder>(99), ZERO, bit_field("m_index", small(7))); });
+    rejects([&] {
+        builder.bitFields(static_cast<StreamBitOrder>(99), ZERO, bit_field("m_index", small(7)));
+    });
     auto text = CReflectedRecordLayout::forClass<CPacked>();
     text.sequenceFields<CText>();
     rejects([&] { text.bitFields(LSB, ZERO, bit_field("m_index", small(7))); });

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:120`](../../include/lo6rs/stream/wire_dictionary.hpp#L120)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:122`](../../include/lo6rs/stream/wire_dictionary.hpp#L122)
 
 ```cpp
 template <class Contract>
@@ -26,7 +26,7 @@ A matched reply, or confirmation after transfer, unlocks dependent sends. Invali
 lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::CDictionaryAuthority(Contract contract, typename Contract::Mapping mapping)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:128`](../../include/lo6rs/stream/wire_dictionary.hpp#L128)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:130`](../../include/lo6rs/stream/wire_dictionary.hpp#L130)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a7b341c365ffd1891396041282326998e"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:128`](../../include/lo6rs/str
 lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::CDictionaryAuthority(const CDictionaryAuthority &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:131`](../../include/lo6rs/stream/wire_dictionary.hpp#L131)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:133`](../../include/lo6rs/stream/wire_dictionary.hpp#L133)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1aa57817b3ece73a674cdc8c2f670750a9"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:131`](../../include/lo6rs/str
 CDictionaryAuthority & lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::operator=(const CDictionaryAuthority &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:132`](../../include/lo6rs/stream/wire_dictionary.hpp#L132)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:134`](../../include/lo6rs/stream/wire_dictionary.hpp#L134)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a10ad8854a2df640364a023a3373528df"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:132`](../../include/lo6rs/str
 CWireDictionaryToken lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::offer()
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:133`](../../include/lo6rs/stream/wire_dictionary.hpp#L133)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:135`](../../include/lo6rs/stream/wire_dictionary.hpp#L135)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ac07dfd5319aa80b94c6c8eecffb6a1d3"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:133`](../../include/lo6rs/str
 std::optional< CWireDictionaryTransfer > lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::respond(const CWireDictionaryReply &reply)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:141`](../../include/lo6rs/stream/wire_dictionary.hpp#L141)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:143`](../../include/lo6rs/stream/wire_dictionary.hpp#L143)
 
 Nullopt means the matching branch needs no dictionary transfer.
 
@@ -78,7 +78,7 @@ Nullopt means the matching branch needs no dictionary transfer.
 void lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::confirm(const CWireDictionaryConfirmation &confirmation)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:155`](../../include/lo6rs/stream/wire_dictionary.hpp#L155)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:157`](../../include/lo6rs/stream/wire_dictionary.hpp#L157)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a82ff5b174b020c4b8b1e108252d33d9e"></a>
 
@@ -88,7 +88,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:155`](../../include/lo6rs/str
 std::string_view lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:161`](../../include/lo6rs/stream/wire_dictionary.hpp#L161)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:163`](../../include/lo6rs/stream/wire_dictionary.hpp#L163)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ae8e0578a6628d36cfb23b62e461f39b1"></a>
 
@@ -98,7 +98,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:161`](../../include/lo6rs/str
 bool lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::initial() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:164`](../../include/lo6rs/stream/wire_dictionary.hpp#L164)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:166`](../../include/lo6rs/stream/wire_dictionary.hpp#L166)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a0a489b6bf30dc4795210ce990832cf1b"></a>
 
@@ -108,7 +108,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:164`](../../include/lo6rs/str
 bool lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::ready() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:167`](../../include/lo6rs/stream/wire_dictionary.hpp#L167)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:169`](../../include/lo6rs/stream/wire_dictionary.hpp#L169)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1afb55b99eda7dd6eb9252509b596e5b34"></a>
 
@@ -118,6 +118,6 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:167`](../../include/lo6rs/str
 const Contract::Mapping & lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::mapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:171`](../../include/lo6rs/stream/wire_dictionary.hpp#L171)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:173`](../../include/lo6rs/stream/wire_dictionary.hpp#L173)
 
 The authority must not encode dependent indices before peer agreement.

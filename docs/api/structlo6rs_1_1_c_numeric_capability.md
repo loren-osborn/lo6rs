@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:70`](../../include/lo6rs/reflection/type_capabilities.hpp#L70)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:73`](../../include/lo6rs/reflection/type_capabilities.hpp#L73)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:70`](../../include/lo6r
 std::optional< CNumericBounds >(*) lo6rs::CNumericCapability::m_pNumericBounds(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:68`](../../include/lo6rs/reflection/type_capabilities.hpp#L68)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:71`](../../include/lo6rs/reflection/type_capabilities.hpp#L71)

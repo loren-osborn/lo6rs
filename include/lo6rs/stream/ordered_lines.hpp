@@ -202,7 +202,8 @@ class COrderedLineGrammar {
         auto remaining = c.limits().m_maxGraphBytes;
         for (const auto& record : document.m_records) {
             if (record.m_depth >= c.limits().m_maxDepth ||
-                (record.kind() == OrderedLineKind::OPEN && record.m_depth == c.limits().m_maxDepth - 1) ||
+                (record.kind() == OrderedLineKind::OPEN &&
+                 record.m_depth == c.limits().m_maxDepth - 1) ||
                 record.m_bytes.size() > c.limits().m_maxString || record.m_bytes.size() > remaining)
                 throw CError("ordered line document exceeds limit");
             remaining -= record.m_bytes.size();
@@ -251,14 +252,16 @@ public:
                                  const CContext& c = {}) const {
         validateFieldName(name);
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
-        if (!c.limits().m_maxDepth || !c.limits().m_maxCollection || name.size() > c.limits().m_maxString ||
-            name.size() > remaining || m_options.m_separator.size() > c.limits().m_maxString - name.size() ||
+        if (!c.limits().m_maxDepth || !c.limits().m_maxCollection ||
+            name.size() > c.limits().m_maxString || name.size() > remaining ||
+            m_options.m_separator.size() > c.limits().m_maxString - name.size() ||
             m_options.m_separator.size() > remaining - name.size())
             throw CError("ordered line field exceeds limit");
         const auto prefix = name.size() + m_options.m_separator.size();
         if (m_options.m_lineEnding.size() > remaining - prefix)
             throw CError("ordered line field exceeds byte limit");
-        return std::min(c.limits().m_maxString - prefix, remaining - prefix - m_options.m_lineEnding.size());
+        return std::min(c.limits().m_maxString - prefix,
+                        remaining - prefix - m_options.m_lineEnding.size());
     }
     /// Consume exactly one standalone field occurrence. The remaining budget
     /// may include later fields; neither their bytes nor their semantics are read.

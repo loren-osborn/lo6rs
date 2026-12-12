@@ -31,3 +31,4 @@ Specialized semantic descriptor operations and capability concepts.
 - Class: [`lo6rs::CBinaryLayoutCapability`](structlo6rs_1_1_c_binary_layout_capability.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

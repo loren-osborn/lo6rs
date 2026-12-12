@@ -6,13 +6,15 @@
 
 namespace lo6rs::serialization::detail {
 inline const CContext& strict_read_options(const CContext& options) {
-    if (options.knowledge().m_pAssetContext && options.knowledge().m_pAssetContext->ceiling() != CompatibilityMode::STRICT)
+    if (options.knowledge().m_pAssetContext &&
+        options.knowledge().m_pAssetContext->ceiling() != CompatibilityMode::STRICT)
         throw CError(
             "strict read requires a strict-only asset context; use the context-aware read");
     if (options.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
         options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
         options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
-        options.policy().m_bPromoteUnknownProperties || options.policy().m_bAllowBinaryKnownFieldMismatch)
+        options.policy().m_bPromoteUnknownProperties ||
+        options.policy().m_bAllowBinaryKnownFieldMismatch)
         throw CError("strict reconstruction does not accept recovery options");
     return options;
 }

@@ -479,7 +479,8 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
             check_string(property.m_programmatic);
             check_string(property.m_human);
             check_string(property.m_type.m_kind);
-            if (property.m_type.m_arguments.size() > active.limits().m_maxCollection - argument_count)
+            if (property.m_type.m_arguments.size() >
+                active.limits().m_maxCollection - argument_count)
                 throw CError("schema argument limit exceeded");
             argument_count += property.m_type.m_arguments.size();
             for (const auto& arg : property.m_type.m_arguments)

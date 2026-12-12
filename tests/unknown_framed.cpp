@@ -199,7 +199,8 @@ static void staged_recovery_test() {
     c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.policy().m_bPromoteUnknownProperties = true;
-    c.policy().m_unknownPropertyCandidates = [](const auto&, const CUnknownProperty& p, const auto&) {
+    c.policy().m_unknownPropertyCandidates = [](const auto&, const CUnknownProperty& p,
+                                                const auto&) {
         return p.m_name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
                                     : memory::Vector<TypePtr>{};
     };
@@ -284,8 +285,8 @@ int main() {
         c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
         auto integer_ptr = integer_type<int>();
         auto string_ptr = string_type();
-        c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
-                                            const CFormat&) {
+        c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
+                                                     const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{integer_ptr, string_ptr};
         };
         auto load = [&](const std::string& input, const CContext& options,
@@ -374,8 +375,9 @@ int main() {
         // an explicit common base hint enables safe preservation.
         LO6RS_TEST_CHECK(!format<CFramedOpaqueOnly>().m_pCompleteGenericValue);
         auto opaque = c;
-        opaque.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
-                                                const CFormat&) -> memory::Vector<TypePtr> {
+        opaque.policy().m_unknownPropertyCandidates =
+            [](const CUnknownPropertySet&, const CUnknownProperty&,
+               const CFormat&) -> memory::Vector<TypePtr> {
             throw std::runtime_error("unexpected inference callback");
         };
         rejected_bool = false;

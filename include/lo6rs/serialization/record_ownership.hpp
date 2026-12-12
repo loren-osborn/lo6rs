@@ -9,8 +9,8 @@ namespace lo6rs::serialization::detail {
 // Existing owned subtrees are replaced, not patched. Refuse to discard
 // attached metadata or traverse unsupported ownership/collection shapes.
 inline void require_replaceable_record_value(const CType& type, const void* storage_ptr,
-                                    const CContext& c,
-                                    memory::UnorderedSet<const CObject*>& seen) {
+                                             const CContext& c,
+                                             memory::UnorderedSet<const CObject*>& seen) {
     if (type.kind() == TypeKind::OBJECT ||
         type.objectReferenceKind() == ObjectReferenceKind::SHARED) {
         const auto* object_ptr = type.objectTarget(storage_ptr);
@@ -26,8 +26,8 @@ inline void require_replaceable_record_value(const CType& type, const void* stor
         if (object_ptr->definitionObject() || !child.classVisible(object_ptr->classInfo()))
             throw CError("unavailable object in replaced structural tree");
         for (const auto* property_ptr : object_ptr->classInfo().properties())
-            require_replaceable_record_value(property_ptr->type(), property_ptr->address(*object_ptr),
-                                    child, seen);
+            require_replaceable_record_value(property_ptr->type(),
+                                             property_ptr->address(*object_ptr), child, seen);
     } else if (type.kind() == TypeKind::ARRAY || type.kind() == TypeKind::SEQUENCE ||
                type.kind() == TypeKind::OPTIONAL) {
         const auto* element_ptr = type.elementType();
@@ -38,7 +38,8 @@ inline void require_replaceable_record_value(const CType& type, const void* stor
             throw CError("replaced structural tree collection exceeds limit");
         const auto child = c.nested();
         for (std::size_t i = 0; i < size; ++i)
-            require_replaceable_record_value(*element_ptr, type.elementAddress(storage_ptr, i), child, seen);
+            require_replaceable_record_value(*element_ptr, type.elementAddress(storage_ptr, i),
+                                             child, seen);
     } else if (type.objectReferenceKind() != ObjectReferenceKind::NONE ||
                type.kind() == TypeKind::ASSOCIATIVE || type.kind() == TypeKind::VARIANT) {
         throw CError("unsupported relationship in replaced structural tree");

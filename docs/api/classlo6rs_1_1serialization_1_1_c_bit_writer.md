@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:112`](../../include/lo6rs/stream/bit_cursor.hpp#L112)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:114`](../../include/lo6rs/stream/bit_cursor.hpp#L114)
 
 Sequential unsigned bit writer over a mutable, non-owning byte span.
 The span must outlive the writer; no concurrent mutation is supported. The explicit bit limit is a maximum, not a requirement to fill the span. Invalid construction is reported by subsequent operations. Validation errors leave bytes and position unchanged. New partial bytes are initialized on first use; bytes beyond the written extent are untouched.
@@ -25,7 +25,7 @@ The span must outlive the writer; no concurrent mutation is supported. The expli
 lo6rs::serialization::CBitWriter::CBitWriter(std::span< std::byte > bytes, std::size_t limit, StreamBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:120`](../../include/lo6rs/stream/bit_cursor.hpp#L120)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:122`](../../include/lo6rs/stream/bit_cursor.hpp#L122)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_writer_1ab0c5e9194478fbad5452058b2d648773"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:120`](../../include/lo6rs/stream/b
 StreamBitError lo6rs::serialization::CBitWriter::writeBits(std::uint64_t value, unsigned width, StreamValueBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:124`](../../include/lo6rs/stream/bit_cursor.hpp#L124)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:126`](../../include/lo6rs/stream/bit_cursor.hpp#L126)
 
 Write up to 64 bits, rejecting values which do not fit (including width zero).
 
@@ -47,7 +47,7 @@ Write up to 64 bits, rejecting values which do not fit (including width zero).
 StreamBitError lo6rs::serialization::CBitWriter::byteWriteStatus(std::size_t count) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:144`](../../include/lo6rs/stream/bit_cursor.hpp#L144)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:146`](../../include/lo6rs/stream/bit_cursor.hpp#L146)
 
 Preflight an aligned byte transfer without changing bytes or position.
 
@@ -59,7 +59,7 @@ Preflight an aligned byte transfer without changing bytes or position.
 StreamBitError lo6rs::serialization::CBitWriter::writeBytes(std::span< const std::byte > bytes) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:149`](../../include/lo6rs/stream/bit_cursor.hpp#L149)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:151`](../../include/lo6rs/stream/bit_cursor.hpp#L151)
 
 Copy raw octets at a byte boundary, independent of packing order.
 
@@ -73,7 +73,7 @@ Overlapping source and destination are permitted; no implicit padding.
 StreamBitError lo6rs::serialization::CBitWriter::alignToByte(StreamPaddingBit padding) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:159`](../../include/lo6rs/stream/bit_cursor.hpp#L159)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:161`](../../include/lo6rs/stream/bit_cursor.hpp#L161)
 
 Pad to the next octet boundary within the meaningful bit budget.
 
@@ -85,7 +85,7 @@ Pad to the next octet boundary within the meaningful bit budget.
 StreamBitError lo6rs::serialization::CBitWriter::finish(StreamPaddingBit padding) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:176`](../../include/lo6rs/stream/bit_cursor.hpp#L176)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:178`](../../include/lo6rs/stream/bit_cursor.hpp#L178)
 
 Finalize the last physical octet and prohibit subsequent writes.
 
@@ -99,7 +99,7 @@ Final padding is outside the meaningful extent: [position()](classlo6rs_1_1seria
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::position() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:117`](../../include/lo6rs/stream/bit_cursor.hpp#L117)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:119`](../../include/lo6rs/stream/bit_cursor.hpp#L119)
 
 Number of meaningful bits consumed or produced, including internal alignment.
 
@@ -111,6 +111,6 @@ Number of meaningful bits consumed or produced, including internal alignment.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::remaining() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:118`](../../include/lo6rs/stream/bit_cursor.hpp#L118)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:120`](../../include/lo6rs/stream/bit_cursor.hpp#L120)
 
 Remaining bit budget; zero for an invalid cursor.

@@ -15,7 +15,9 @@ void check(bool ok) {
 }
 // No descriptor registry or format configuration is required by a native cast.
 struct CBase : CObject {
-    const CClassInfo& classInfo() const override { std::abort(); }
+    const CClassInfo& classInfo() const override {
+        std::abort();
+    }
     LO6RS_DECLARE_NATIVE_CAST(CBase, CObject);
 };
 struct CLeading {
@@ -31,7 +33,9 @@ struct COther : CBase {
 };
 struct CUndeclared : CDerived {};
 struct CVirtual : virtual CObject {
-    const CClassInfo& classInfo() const override { std::abort(); }
+    const CClassInfo& classInfo() const override {
+        std::abort();
+    }
     LO6RS_DECLARE_NATIVE_CAST(CVirtual, CObject);
 };
 static_assert(std::same_as<decltype(object_cast<CDerived>(static_cast<const CObject*>(nullptr))),
@@ -39,7 +43,7 @@ static_assert(std::same_as<decltype(object_cast<CDerived>(static_cast<const CObj
 static_assert(std::same_as<decltype(object_cast<const CDerived>(static_cast<CObject*>(nullptr))),
                            const CDerived*>);
 static_assert(noexcept(object_cast<CDerived>(nullptr)));
-}
+} // namespace
 int main() {
     CDerived object;
     CObject* ptr = &object;

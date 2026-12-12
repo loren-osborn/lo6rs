@@ -41,7 +41,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:37`](../../include/lo6rs/formats/se
 std::size_t lo6rs::serialization::detail::CSequenceReader::reserveHint() const
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:46`](../../include/lo6rs/formats/sequence.hpp#L46)
+Source: [`include/lo6rs/formats/sequence.hpp:47`](../../include/lo6rs/formats/sequence.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1aee969d60cfd699b4a1786242f7d0a92c"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:46`](../../include/lo6rs/formats/se
 bool lo6rs::serialization::detail::CSequenceReader::next()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:49`](../../include/lo6rs/formats/sequence.hpp#L49)
+Source: [`include/lo6rs/formats/sequence.hpp:50`](../../include/lo6rs/formats/sequence.hpp#L50)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a10f93481a40885a1cf3977549270c1ae"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:49`](../../include/lo6rs/formats/se
 void lo6rs::serialization::detail::CSequenceReader::beginItem()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:61`](../../include/lo6rs/formats/sequence.hpp#L61)
+Source: [`include/lo6rs/formats/sequence.hpp:62`](../../include/lo6rs/formats/sequence.hpp#L62)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1aed476efd5d91c5b273ec1eaaa70b4069"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:61`](../../include/lo6rs/formats/se
 void lo6rs::serialization::detail::CSequenceReader::item()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:67`](../../include/lo6rs/formats/sequence.hpp#L67)
+Source: [`include/lo6rs/formats/sequence.hpp:68`](../../include/lo6rs/formats/sequence.hpp#L68)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a973f5f7c5d77a9700df48db311c4c76b"></a>
 
@@ -81,4 +81,4 @@ Source: [`include/lo6rs/formats/sequence.hpp:67`](../../include/lo6rs/formats/se
 void lo6rs::serialization::detail::CSequenceReader::finish()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:74`](../../include/lo6rs/formats/sequence.hpp#L74)
+Source: [`include/lo6rs/formats/sequence.hpp:75`](../../include/lo6rs/formats/sequence.hpp#L75)

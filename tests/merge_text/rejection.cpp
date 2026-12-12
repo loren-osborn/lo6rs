@@ -10,7 +10,9 @@ void rejection_cases() {
     std::istringstream custom_in(missing);
     LO6RS_TEST_THROWS(read_tree(custom_in, custom, preserve));
     CContext denied;
-    denied.policy().m_allowGraphClass = [](const CClassInfo& c) { return &c != &COther::staticClassInfo(); };
+    denied.policy().m_allowGraphClass = [](const CClassInfo& c) {
+        return &c != &COther::staticClassInfo();
+    };
     LO6RS_TEST_THROWS(read(EXPECTED, denied));
     CContext small;
     small.limits().m_maxCollection = 2;

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:125`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L125)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:126`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L126)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:125`](../../inclu
 lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::CState::CState(std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider, StreamDirection direction, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:143`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L143)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:144`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L144)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1_1_c_state_1af2d9405b05c29bca4ad46fa004ff0a08"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:143`](../../inclu
 void lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::CState::write(std::ostream &out, const CContext &c, const CStreamStringServices &) override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:150`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L150)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:151`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L151)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1_1_c_state_1a9cda5772cd39dcaf90aecadab57bfac8"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:150`](../../inclu
 void lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::CState::read(std::istream &in, const CContext &c, const CStreamStringServices &) override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:153`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L153)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:154`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L154)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1_1_c_state_1acfa3fea0325672ff39928ab262be21fd"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:153`](../../inclu
 std::size_t lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::CState::resourceCode(std::string_view name) const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:158`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L158)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:159`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L159)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1_1_c_state_1a4d2d948a56d84037a741eeeb6b118b64"></a>
 
@@ -63,4 +63,4 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:158`](../../inclu
 std::string lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::CState::resourceName(std::size_t code) const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:161`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L161)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:162`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L162)

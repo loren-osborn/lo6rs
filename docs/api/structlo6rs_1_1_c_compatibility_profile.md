@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:82`](../../include/lo6rs/reflection/compatibility.hpp#L82)
+Source: [`include/lo6rs/reflection/compatibility.hpp:83`](../../include/lo6rs/reflection/compatibility.hpp#L83)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:82`](../../include/lo6rs/re
 CName lo6rs::CCompatibilityProfile::m_name
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:83`](../../include/lo6rs/reflection/compatibility.hpp#L83)
+Source: [`include/lo6rs/reflection/compatibility.hpp:84`](../../include/lo6rs/reflection/compatibility.hpp#L84)
 
 <a name="structlo6rs_1_1_c_compatibility_profile_1a76ec0fb5a2d8ad8c9b1b028aaebc6a6c"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:83`](../../include/lo6rs/re
 std::vector<CSerializedField> lo6rs::CCompatibilityProfile::m_fields
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:84`](../../include/lo6rs/reflection/compatibility.hpp#L84)
+Source: [`include/lo6rs/reflection/compatibility.hpp:85`](../../include/lo6rs/reflection/compatibility.hpp#L85)
 
 <a name="structlo6rs_1_1_c_compatibility_profile_1aadb61f1ff77025907b2691544d2f432a"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:84`](../../include/lo6rs/re
 std::optional<CName> lo6rs::CCompatibilityProfile::m_serializedClassName
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:85`](../../include/lo6rs/reflection/compatibility.hpp#L85)
+Source: [`include/lo6rs/reflection/compatibility.hpp:86`](../../include/lo6rs/reflection/compatibility.hpp#L86)
 
 <a name="structlo6rs_1_1_c_compatibility_profile_1ab57dd4034ae9d53252d46d316cbb7b16"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/reflection/compatibility.hpp:85`](../../include/lo6rs/re
 std::shared_ptr<const CClassTranslation> lo6rs::CCompatibilityProfile::m_pTranslation {}
 ```
 
-Source: [`include/lo6rs/reflection/compatibility.hpp:86`](../../include/lo6rs/reflection/compatibility.hpp#L86)
+Source: [`include/lo6rs/reflection/compatibility.hpp:87`](../../include/lo6rs/reflection/compatibility.hpp#L87)

@@ -47,10 +47,12 @@ template <class Object> void binding_failure_sweep(Object& target) {
                 LO6RS_TEST_CHECK(c.bindings().m_objectIds.size() == 3 &&
                                  c.bindings().m_objectIds.at(&target) == "target");
                 if constexpr (std::is_const_v<Object>) {
-                    LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 1 && c.bindings().m_constObjects.size() == 2);
+                    LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 1 &&
+                                     c.bindings().m_constObjects.size() == 2);
                     LO6RS_TEST_CHECK(c.bindings().m_constObjects.at("target") == &target);
                 } else {
-                    LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 2 && c.bindings().m_constObjects.size() == 1);
+                    LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 2 &&
+                                     c.bindings().m_constObjects.size() == 1);
                     LO6RS_TEST_CHECK(c.bindings().m_objects.at("target") == &target);
                 }
             };
@@ -64,7 +66,8 @@ template <class Object> void binding_failure_sweep(Object& target) {
                 probe::cancel_failure();
                 ++failures;
                 check_existing();
-                LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 1 && c.bindings().m_constObjects.size() == 1 &&
+                LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 1 &&
+                                 c.bindings().m_constObjects.size() == 1 &&
                                  c.bindings().m_objectIds.size() == 2);
                 LO6RS_TEST_CHECK(!c.bindings().m_objects.contains("target") &&
                                  !c.bindings().m_constObjects.contains("target") &&
@@ -91,9 +94,11 @@ static void invalid_bindings() {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool);
-        LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 1 && c.bindings().m_constObjects.empty() &&
+        LO6RS_TEST_CHECK(c.bindings().m_objects.size() == 1 &&
+                         c.bindings().m_constObjects.empty() &&
                          c.bindings().m_objectIds.size() == 1);
-        LO6RS_TEST_CHECK(c.bindings().m_objects.at("a") == &a && c.bindings().m_objectIds.at(&a) == "a");
+        LO6RS_TEST_CHECK(c.bindings().m_objects.at("a") == &a &&
+                         c.bindings().m_objectIds.at(&a) == "a");
     };
     reject("", b);
     reject("", std::as_const(b));

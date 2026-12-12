@@ -31,4 +31,4 @@ Source: [`include/lo6rs/detail/text_runtime_declarations.hpp:22`](../../include/
 void lo6rs::serialization::detail::CTextRuntimeDeclarations::tryInstall(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/detail/text_runtime_declarations.hpp:45`](../../include/lo6rs/detail/text_runtime_declarations.hpp#L45)
+Source: [`include/lo6rs/detail/text_runtime_declarations.hpp:46`](../../include/lo6rs/detail/text_runtime_declarations.hpp#L46)

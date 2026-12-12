@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/modes.hpp:154`](../../include/lo6rs/serialization/modes.hpp#L154)
+Source: [`include/lo6rs/serialization/modes.hpp:162`](../../include/lo6rs/serialization/modes.hpp#L162)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:154`](../../include/lo6rs/serial
 lo6rs::serialization::detail::CRegisteredTextClassBodies::CRegisteredTextClassBodies(const CSerializationRegistry &registry, unsigned int mode)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:192`](../../include/lo6rs/serialization/modes.hpp#L192)
+Source: [`include/lo6rs/serialization/modes.hpp:200`](../../include/lo6rs/serialization/modes.hpp#L200)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_text_class_bodies_1a05f826ab3a82d46caf1be6681f6c7cd0"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:192`](../../include/lo6rs/serial
 bool lo6rs::serialization::detail::CRegisteredTextClassBodies::write(std::ostream &out, const CObject &object, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:194`](../../include/lo6rs/serialization/modes.hpp#L194)
+Source: [`include/lo6rs/serialization/modes.hpp:202`](../../include/lo6rs/serialization/modes.hpp#L202)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_text_class_bodies_1ab6ab2561e6dd239cae72b642b9f49fd7"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/serialization/modes.hpp:194`](../../include/lo6rs/serial
 bool lo6rs::serialization::detail::CRegisteredTextClassBodies::read(std::istream &in, CObject &object, const CContext &c, const std::function< void()> &check_end, const std::function< void()> &finalize) const override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:201`](../../include/lo6rs/serialization/modes.hpp#L201)
+Source: [`include/lo6rs/serialization/modes.hpp:209`](../../include/lo6rs/serialization/modes.hpp#L209)

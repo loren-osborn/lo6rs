@@ -30,17 +30,10 @@ Source: [`include/lo6rs/bitfield.hpp:6`](../../include/lo6rs/bitfield.hpp#L6)
 - Class: [`lo6rs::detail::CIsStructuredCollection< std::optional< T > >`](structlo6rs_1_1detail_1_1_c_is_structured_collection_3_01std_1_1optional_3_01_t_01_4_01_4.md)
 - Class: [`lo6rs::detail::CIsVector`](structlo6rs_1_1detail_1_1_c_is_vector.md)
 - Class: [`lo6rs::detail::CIsVector< std::vector< T, A > >`](structlo6rs_1_1detail_1_1_c_is_vector_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< CColor, CRgba8 >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_color_00_01_c_rgba8_01_4.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< CLine< T >, CLine2< T > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_line_3_01_t_01_4_00_01_c_line2_3_01_t_01_4_01_4.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< CPoint< T >, CPoint2< T > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_point_3_01_t_01_4_00_01_c_point2_3_01_t_01_4_01_4.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< CPolygon< T >, std::vector< CPoint2< T >, A > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_polygon_3_01_t_01_4_00_01std_1_1vea526532e11156d6ad5790128b2048f59.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< CRectangle< T >, CRect< T > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01_c_rectangle_3_01_t_01_4_00_01_c_rect_3_01_t_01_4_01_4.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< std::optional< Modern >, std::optional< Legacy > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01std_1_1optional_3_01_modern_01_4_00_0d595285f3343f0413f111aec85aa989d.md)
-- Class: [`lo6rs::detail::CLegacyGeometryProjection< std::vector< Modern, A >, std::vector< Legacy, B > >`](structlo6rs_1_1detail_1_1_c_legacy_geometry_projection_3_01std_1_1vector_3_01_modern_00_01_a_01_81d71966047a58da0c5fa0b318ddadf7.md)
-- Class: [`lo6rs::detail::CLegacyPointPairProjection`](structlo6rs_1_1detail_1_1_c_legacy_point_pair_projection.md)
-- Class: [`lo6rs::detail::CLegacyPolygonType`](classlo6rs_1_1detail_1_1_c_legacy_polygon_type.md)
 - Class: [`lo6rs::detail::CListSource`](structlo6rs_1_1detail_1_1_c_list_source.md)
+- Class: [`lo6rs::detail::CNativeClassBuildGuard`](structlo6rs_1_1detail_1_1_c_native_class_build_guard.md)
+- Class: [`lo6rs::detail::CNativeClassId`](classlo6rs_1_1detail_1_1_c_native_class_id.md)
+- Class: [`lo6rs::detail::CObjectCastAccess`](structlo6rs_1_1detail_1_1_c_object_cast_access.md)
 - Class: [`lo6rs::detail::CPositionalListStorage`](structlo6rs_1_1detail_1_1_c_positional_list_storage.md)
 - Class: [`lo6rs::detail::CPositionalListStorage< memory::Vector< T > >`](structlo6rs_1_1detail_1_1_c_positional_list_storage_3_01memory_1_1_vector_3_01_t_01_4_01_4.md)
 - Class: [`lo6rs::detail::CPositionalListStorage< std::array< T, N > >`](structlo6rs_1_1detail_1_1_c_positional_list_storage_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
@@ -100,7 +93,7 @@ template <class T>
 using lo6rs::detail::StorageType = std::remove_cvref_t<T>
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:89`](../../include/lo6rs/reflection/method_parameters.hpp#L89)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:90`](../../include/lo6rs/reflection/method_parameters.hpp#L90)
 
 <a name="namespacelo6rs_1_1detail_1ab572350e8a83499aeff0d0cf89e6d473"></a>
 
@@ -175,7 +168,18 @@ std::is_lvalue_reference_v<T>
     : Passing::VALUE
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:84`](../../include/lo6rs/reflection/method_parameters.hpp#L84)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:85`](../../include/lo6rs/reflection/method_parameters.hpp#L85)
+
+<a name="namespacelo6rs_1_1detail_1a2ed9ff90de89d08cf2ea3b43157d5f6f"></a>
+
+### g\_nativeClassToken
+
+```cpp
+template <class T>
+unsigned char lo6rs::detail::g_nativeClassToken {}
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:31`](../../include/lo6rs/reflection/object_base.hpp#L31)
 
 <a name="namespacelo6rs_1_1detail_1a2a80d1a47c206a5cc41551d13d6324e9"></a>
 
@@ -186,7 +190,7 @@ template <class T>
 const CClassInfo &(*) lo6rs::detail::g_pDescriptorClass()() = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:31`](../../include/lo6rs/reflection/object_base.hpp#L31)
+Source: [`include/lo6rs/reflection/object_base.hpp:55`](../../include/lo6rs/reflection/object_base.hpp#L55)
 
 <a name="namespacelo6rs_1_1detail_1a422c53b3b0f47110c3eb2cdee4056be6"></a>
 
@@ -382,7 +386,7 @@ const auto* const lo6rs::detail::UNKNOWN_OBJECT_REGISTRATION =
 &CUnknownObject::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/reflection/unknown_object.hpp:31`](../../include/lo6rs/reflection/unknown_object.hpp#L31)
+Source: [`include/lo6rs/reflection/unknown_object.hpp:32`](../../include/lo6rs/reflection/unknown_object.hpp#L32)
 
 <a name="namespacelo6rs_1_1detail_1a2b04f80d926e523a7613ed3a9dd53000"></a>
 
@@ -428,7 +432,7 @@ template <class MethodPointer>
 void lo6rs::detail::require_generated_signature(const CObject &object, std::string_view key)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:209`](../../include/lo6rs/detail/runtime_class_impl.hpp#L209)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:221`](../../include/lo6rs/detail/runtime_class_impl.hpp#L221)
 
 <a name="namespacelo6rs_1_1detail_1a5136204977c851492441144d5c28ccc1"></a>
 
@@ -439,7 +443,7 @@ template <class MethodPointer>
 bool lo6rs::detail::has_generated_implementation(const CObject &object, std::string_view key)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:216`](../../include/lo6rs/detail/runtime_class_impl.hpp#L216)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:228`](../../include/lo6rs/detail/runtime_class_impl.hpp#L228)
 
 <a name="namespacelo6rs_1_1detail_1a7971fd914e4dc8d148e2439d899590b3"></a>
 
@@ -450,7 +454,7 @@ template <class R, class MethodPointer>
 R lo6rs::detail::invoke_generated(CObjectView receiver, std::string_view key, const std::vector< memory::any > &args)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:222`](../../include/lo6rs/detail/runtime_class_impl.hpp#L222)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:234`](../../include/lo6rs/detail/runtime_class_impl.hpp#L234)
 
 <a name="namespacelo6rs_1_1detail_1adc88b4dea1a2a7348004d759043ad761"></a>
 
@@ -461,7 +465,7 @@ template <class Unknown, class Runtime, class Native>
 void lo6rs::detail::install_method_bridges(CClassInfo &builder, std::initializer_list< std::string_view > keys)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:271`](../../include/lo6rs/detail/runtime_class_impl.hpp#L271)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:283`](../../include/lo6rs/detail/runtime_class_impl.hpp#L283)
 
 <a name="namespacelo6rs_1_1detail_1a6ff8837263da0a7beb3efd9dee7acbaf"></a>
 
@@ -472,7 +476,7 @@ template <class Native>
 void lo6rs::detail::install_default_bridges(CClassInfo &builder)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:298`](../../include/lo6rs/detail/runtime_class_impl.hpp#L298)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:310`](../../include/lo6rs/detail/runtime_class_impl.hpp#L310)
 
 <a name="namespacelo6rs_1_1detail_1ae8227bc9e76349e4a21f6a32109d5234"></a>
 
@@ -482,17 +486,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:298`](../../include/lo6rs/
 const CClassInfo & lo6rs::detail::native_runtime_base(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:327`](../../include/lo6rs/detail/runtime_class_impl.hpp#L327)
-
-<a name="namespacelo6rs_1_1detail_1ad52f747fbf6311e9b648e7398bf04672"></a>
-
-### require\_legacy\_geometry\_metadata
-
-```cpp
-void lo6rs::detail::require_legacy_geometry_metadata(const CObject &object)
-```
-
-Source: [`include/lo6rs/legacy_geometry.hpp:29`](../../include/lo6rs/legacy_geometry.hpp#L29)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:339`](../../include/lo6rs/detail/runtime_class_impl.hpp#L339)
 
 <a name="namespacelo6rs_1_1detail_1aebfa565ed3342e20ed9319d6c0fdd97d"></a>
 
@@ -502,7 +496,7 @@ Source: [`include/lo6rs/legacy_geometry.hpp:29`](../../include/lo6rs/legacy_geom
 auto & lo6rs::detail::lists()
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:12`](../../include/lo6rs/lists/base.hpp#L12)
+Source: [`include/lo6rs/lists/base.hpp:18`](../../include/lo6rs/lists/base.hpp#L18)
 
 <a name="namespacelo6rs_1_1detail_1ae8b89383bdc2e0e997ad43d9c97cd4ca"></a>
 
@@ -609,6 +603,16 @@ std::optional< CDynamicPropertySchema > & lo6rs::detail::dynamic_schema_storage(
 
 Source: [`include/lo6rs/reflection/dynamic_properties.hpp:44`](../../include/lo6rs/reflection/dynamic_properties.hpp#L44)
 
+<a name="namespacelo6rs_1_1detail_1a6941e08b75046a7214c4834bab5a140a"></a>
+
+### native\_class\_build\_mutex
+
+```cpp
+std::recursive_mutex & lo6rs::detail::native_class_build_mutex()
+```
+
+Source: [`include/lo6rs/reflection/macros.hpp:12`](../../include/lo6rs/reflection/macros.hpp#L12)
+
 <a name="namespacelo6rs_1_1detail_1ab305338d41f42218ce2e9de418c40a75"></a>
 
 ### native\_call\_value
@@ -618,7 +622,18 @@ template <class A>
 const CNativeCallValue & lo6rs::detail::native_call_value()
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:90`](../../include/lo6rs/reflection/method_parameters.hpp#L90)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:91`](../../include/lo6rs/reflection/method_parameters.hpp#L91)
+
+<a name="namespacelo6rs_1_1detail_1a9b3c11bd0fb6946f6d7eb2ce861a81fc"></a>
+
+### native\_class\_id
+
+```cpp
+template <class T>
+CNativeClassId lo6rs::detail::native_class_id()
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:41`](../../include/lo6rs/reflection/object_base.hpp#L41)
 
 <a name="namespacelo6rs_1_1detail_1a61877a976e705ac62f43797b087e6f46"></a>
 
@@ -629,7 +644,18 @@ template <class T>
 const CClassInfo & lo6rs::detail::descriptor_class()
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:32`](../../include/lo6rs/reflection/object_base.hpp#L32)
+Source: [`include/lo6rs/reflection/object_base.hpp:56`](../../include/lo6rs/reflection/object_base.hpp#L56)
+
+<a name="namespacelo6rs_1_1detail_1a73afcd3b17be9186c450708af96b7e30"></a>
+
+### require\_object\_cast
+
+```cpp
+template <class T, class S>
+decltype(auto) lo6rs::detail::require_object_cast(S &object)
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:280`](../../include/lo6rs/reflection/object_base.hpp#L280)
 
 <a name="namespacelo6rs_1_1detail_1a6c92dc2531b83797b01013a29f453f26"></a>
 
@@ -659,7 +685,7 @@ Source: [`include/lo6rs/reflection/registry.hpp:32`](../../include/lo6rs/reflect
 std::unique_ptr< CObject > lo6rs::detail::make_unknown(const CClassInfo &base)
 ```
 
-Source: [`include/lo6rs/reflection/unknown_object.hpp:56`](../../include/lo6rs/reflection/unknown_object.hpp#L56)
+Source: [`include/lo6rs/reflection/unknown_object.hpp:57`](../../include/lo6rs/reflection/unknown_object.hpp#L57)
 
 <a name="namespacelo6rs_1_1detail_1aa0de2cc813122e991db63160fe992a6f"></a>
 
@@ -669,7 +695,7 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:56`](../../include/lo6rs/r
 bool lo6rs::detail::valid_owned_value_layout(const TypePtr &type) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:410`](../../include/lo6rs/reflection/type.hpp#L410)
+Source: [`include/lo6rs/reflection/type.hpp:413`](../../include/lo6rs/reflection/type.hpp#L413)
 
 Validate the common layout preconditions before accepting an owned value type.
 
@@ -1036,7 +1062,7 @@ template <class Base>
 void lo6rs::detail::require_unknown_factory()
 ```
 
-Source: [`include/lo6rs/reflection/unknown_object.hpp:35`](../../include/lo6rs/reflection/unknown_object.hpp#L35)
+Source: [`include/lo6rs/reflection/unknown_object.hpp:36`](../../include/lo6rs/reflection/unknown_object.hpp#L36)
 
 <a name="namespacelo6rs_1_1detail_1ab8cd76949b312594a2b34ea84677168c"></a>
 
@@ -1069,7 +1095,7 @@ template <class D, class T>
 void lo6rs::detail::register_numeric_descriptor(CName name, TypedType< T > type_ptr)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:261`](../../include/lo6rs/self_reflection.hpp#L261)
+Source: [`include/lo6rs/self_reflection.hpp:260`](../../include/lo6rs/self_reflection.hpp#L260)
 
 <a name="namespacelo6rs_1_1detail_1a130e813017ef7a57337bce3fe1427921"></a>
 
@@ -1080,4 +1106,4 @@ template <std::integral T>
 void lo6rs::detail::register_integer_descriptor(std::string_view programmatic, std::string_view human)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:269`](../../include/lo6rs/self_reflection.hpp#L269)
+Source: [`include/lo6rs/self_reflection.hpp:268`](../../include/lo6rs/self_reflection.hpp#L268)

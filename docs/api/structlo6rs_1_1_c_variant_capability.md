@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:132`](../../include/lo6rs/reflection/type_capabilities.hpp#L132)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:135`](../../include/lo6rs/reflection/type_capabilities.hpp#L135)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:132`](../../include/lo6
 std::size_t(*) lo6rs::CVariantCapability::m_pAlternativeCount(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:133`](../../include/lo6rs/reflection/type_capabilities.hpp#L133)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:136`](../../include/lo6rs/reflection/type_capabilities.hpp#L136)
 
 <a name="structlo6rs_1_1_c_variant_capability_1aee100deab87ea5b1e61b58f69e4a03e2"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:133`](../../include/lo6
 const CType *(*) lo6rs::CVariantCapability::m_pAlternativeType(const CType &, std::size_t)(const CType &, std::size_t) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:134`](../../include/lo6rs/reflection/type_capabilities.hpp#L134)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:137`](../../include/lo6rs/reflection/type_capabilities.hpp#L137)
 
 <a name="structlo6rs_1_1_c_variant_capability_1a89b9d02faa101c65f8d02be7777cc3b1"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:134`](../../include/lo6
 std::size_t(*) lo6rs::CVariantCapability::m_pActiveAlternative(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:135`](../../include/lo6rs/reflection/type_capabilities.hpp#L135)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:138`](../../include/lo6rs/reflection/type_capabilities.hpp#L138)
 
 <a name="structlo6rs_1_1_c_variant_capability_1a672ea77d4ad3eb2091ebd5ff57fb55e3"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:135`](../../include/lo6
 std::size_t(*) lo6rs::CVariantCapability::m_pAlternativeIndex(const CType &, const void *)(const CType &, const void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:136`](../../include/lo6rs/reflection/type_capabilities.hpp#L136)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:139`](../../include/lo6rs/reflection/type_capabilities.hpp#L139)
 
 <a name="structlo6rs_1_1_c_variant_capability_1adf0c5a2b11d7f57ea8b2b79ec775bdf3"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:136`](../../include/lo6
 memory::any(*) lo6rs::CVariantCapability::m_pAlternativeValue(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:137`](../../include/lo6rs/reflection/type_capabilities.hpp#L137)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:140`](../../include/lo6rs/reflection/type_capabilities.hpp#L140)
 
 <a name="structlo6rs_1_1_c_variant_capability_1a69d3c76adc4b590f9afc3ba428188013"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:137`](../../include/lo6
 memory::any(*) lo6rs::CVariantCapability::m_pComposeAlternative(const CType &, std::size_t, const memory::any &)(const CType &, std::size_t, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:138`](../../include/lo6rs/reflection/type_capabilities.hpp#L138)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:141`](../../include/lo6rs/reflection/type_capabilities.hpp#L141)
 
 <a name="structlo6rs_1_1_c_variant_capability_1ad54d15c75ab5c353da9b889880f4ba30"></a>
 
@@ -79,4 +79,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:138`](../../include/lo6
 void *(*) lo6rs::CVariantCapability::m_pAlternativeAddress(const CType &, void *)(const CType &, void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:139`](../../include/lo6rs/reflection/type_capabilities.hpp#L139)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:142`](../../include/lo6rs/reflection/type_capabilities.hpp#L142)

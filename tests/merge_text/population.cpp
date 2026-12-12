@@ -13,8 +13,8 @@ void population() {
     auto inferred = hinted;
     inferred.policy().m_bPromoteUnknownProperties = true;
     auto text_type_ptr = string_type();
-    inferred.policy().m_unknownPropertyCandidates = [=](const CUnknownPropertySet&, const CUnknownProperty&,
-                                               const CFormat&) {
+    inferred.policy().m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
+                                                        const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{text_type_ptr};
     };
     std::istringstream population_input(forest);
@@ -42,8 +42,8 @@ void population() {
     LO6RS_TEST_CHECK(session.undo());
     LO6RS_TEST_CHECK(encode_tree_section(population_views, f, inferred) == forest);
     auto rejected = inferred;
-    rejected.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
-                                              const CFormat&) {
+    rejected.policy().m_unknownPropertyCandidates = [](const CUnknownPropertySet&,
+                                                       const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{nullptr};
     };
     std::istringstream rejected_population(forest);
@@ -57,10 +57,10 @@ void population() {
     known_recovery.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     auto integer_ptr = integer_type<int>();
     auto floating_ptr = float_type<double>();
-    known_recovery.policy().m_unknownPropertyCandidates = [=](const CUnknownPropertySet&,
-                                                     const CUnknownProperty&, const CFormat&) {
-        return memory::Vector<TypePtr>{integer_ptr, floating_ptr};
-    };
+    known_recovery.policy().m_unknownPropertyCandidates =
+        [=](const CUnknownPropertySet&, const CUnknownProperty&, const CFormat&) {
+            return memory::Vector<TypePtr>{integer_ptr, floating_ptr};
+        };
     std::istringstream known_input(known_forest);
     auto known_roots = read_tree_section(known_input, known_forest.size(), f, known_recovery);
     auto* known_first_ptr = known_roots[0]->genericData();

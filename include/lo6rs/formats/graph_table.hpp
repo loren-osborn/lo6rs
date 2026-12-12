@@ -43,7 +43,8 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
     table_count_write(out, f, records.size(), c);
     for (const auto& record : records) {
         if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
-            detail::context_execution(c).m_pBinaryDocument->writeClass(out, record.m_reference.m_name, c);
+            detail::context_execution(c).m_pBinaryDocument->writeClass(
+                out, record.m_reference.m_name, c);
         else
             graph_string(out, record.m_reference.m_name, f, c);
         f.m_pSequenceItemWrite(out);
@@ -81,9 +82,10 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
         throw CError("invalid graph node count");
     memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
-        record.m_reference.m_name = f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument
-                                        ? detail::context_execution(c).m_pBinaryDocument->readClass(in, c)
-                                        : graph_string(in, f, c);
+        record.m_reference.m_name =
+            f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument
+                ? detail::context_execution(c).m_pBinaryDocument->readClass(in, c)
+                : graph_string(in, f, c);
         f.m_pSequenceItemRead(in);
     }
     f.m_pSequenceEndRead(in);

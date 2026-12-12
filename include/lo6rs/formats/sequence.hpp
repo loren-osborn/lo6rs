@@ -36,7 +36,8 @@ public:
     }
     CSequenceReader(std::istream& in, std::size_t limit, const CContext& context)
         : m_in(in), m_count(0), m_limit(limit), m_pHasItem(nullptr), m_pItem(nullptr),
-          m_pEnd(nullptr), m_pContext(&context), m_pCollection(detail::context_execution(context).m_pStreamCollections) {
+          m_pEnd(nullptr), m_pContext(&context),
+          m_pCollection(detail::context_execution(context).m_pStreamCollections) {
         auto count = m_pCollection->beginRead(in, context);
         m_bProbe = !count;
         m_count = count.value_or(0);
@@ -158,7 +159,8 @@ inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::
         return {in, limit, c};
     return {in,
             limit,
-            f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
+            f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument
+                ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
             : f.m_pSequenceBeginContextRead ? f.m_pSequenceBeginContextRead(in, c)
                                             : f.m_pSequenceBeginRead(in),
             f.m_pSequenceHasItem,
@@ -171,7 +173,8 @@ inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t coun
                            const CContext& c) {
     if (detail::context_execution(c).m_pStreamCollections)
         detail::context_execution(c).m_pStreamCollections->beginWrite(out, count, c);
-    else if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
+    else if (f.m_type == ilcpl::type_id<CBinary>() &&
+             detail::context_execution(c).m_pBinaryDocument)
         detail::context_execution(c).m_pBinaryDocument->writeCount(out, count);
     else if (f.m_pSequenceBeginContextWrite)
         f.m_pSequenceBeginContextWrite(out, count, c);

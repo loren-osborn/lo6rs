@@ -76,7 +76,8 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
     if (detail::context_execution(options).m_pBinaryInlineBodies &&
         (plan.inlineDefinitions() || plan.m_envelope == GraphEnvelope::FORMAT_RECORDS ||
          (detail::context_execution(options).m_pStreamGraphEnvelope &&
-          detail::context_execution(options).m_pStreamGraphEnvelope != table_graph_envelope().get())))
+          detail::context_execution(options).m_pStreamGraphEnvelope !=
+              table_graph_envelope().get())))
         throw CError("selected binary bodies require an ordinary table graph envelope");
     return plan;
 }

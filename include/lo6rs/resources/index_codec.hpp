@@ -26,7 +26,8 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
     using Catalog = typename Ref::CatalogType;
     static void write(std::ostream& s, const Ref& r, const CContext& c) {
         auto catalog_ptr = c.catalog<Catalog>();
-        if (c.knowledge().m_pAssetContext && r && &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
+        if (c.knowledge().m_pAssetContext && r &&
+            &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
             throw CError("resource belongs to a different asset catalog");
         std::string n;
         if (r) {

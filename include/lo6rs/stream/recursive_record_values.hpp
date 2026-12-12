@@ -82,9 +82,8 @@ public:
     template <class T> CStreamRecordValue<T> declare(std::string name) {
         requireMutable();
         auto& entries = m_pDefinitions->m_entries;
-        if (name.empty() || std::any_of(entries.begin(), entries.end(), [&](const auto& entry) {
-                return entry.m_name == name;
-            }))
+        if (name.empty() || std::any_of(entries.begin(), entries.end(),
+                                        [&](const auto& entry) { return entry.m_name == name; }))
             throw CError("empty or duplicate recursive record declaration");
         auto result = reference<T>(entries.size());
         entries.push_back({std::move(name), ilcpl::type_id<CStreamRecordValue<T>>(), {}});

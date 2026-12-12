@@ -26,8 +26,8 @@ struct CClassCanonical {
                            const CContext& limits) const {
         if (entries.size() > limits.limits().m_maxCollection)
             throw CError("Wire class dictionary count limit exceeded");
-        auto bytes =
-            canonical_class_dictionary(entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
+        auto bytes = canonical_class_dictionary(
+            entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
         memory::Vector<std::size_t> flattened;
         for (const auto& entry : entries) {
             text(entry.m_name, limits);

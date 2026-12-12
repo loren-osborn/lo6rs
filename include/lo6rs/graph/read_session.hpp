@@ -64,32 +64,34 @@ class CGraphReadSession {
             throw CError("unregistered or rejected embedded graph class");
     }
     void installInlineServices() {
-        if (detail::context_execution(m_context).m_pTextClassBodies || detail::context_execution(m_context).m_pBinaryInlineBodies)
-            detail::context_execution(m_context).m_observeStructuralEmbedded = [this](const CObject& value,
-                                                           const CContext& child) {
-                authorizeEmbedded(value, child);
-            };
+        if (detail::context_execution(m_context).m_pTextClassBodies ||
+            detail::context_execution(m_context).m_pBinaryInlineBodies)
+            detail::context_execution(m_context).m_observeStructuralEmbedded =
+                [this](const CObject& value, const CContext& child) {
+                    authorizeEmbedded(value, child);
+                };
         if (!m_plan.inlineDefinitions())
             return;
-        detail::context_execution(m_context).m_readGraphReference = [this](std::istream& stream, const CContext& child) {
+        detail::context_execution(m_context).m_readGraphReference = [this](std::istream& stream,
+                                                                           const CContext& child) {
             auto ref = m_format.m_pInlineGraph->m_pReadReference(stream, child);
             if (!ref.m_identity.empty() &&
                 m_names[graph_index(ref.m_identity, m_indices)] != ref.m_name)
                 throw CError("conflicting class labels for graph identity");
             return ref.m_identity;
         };
-        detail::context_execution(m_context).m_readObjectValue = [this](std::istream& stream, CObject& value,
-                                             const CContext& child) {
-            if (detail::context_execution(child).m_pTextClassBodies) {
-                read_known_text_class_name(stream, value.classInfo().name().m_programmatic,
-                                           value.classInfo().name().m_human, child);
-                authorizeEmbedded(value, child);
-            } else if (!m_format.m_pTreeClassRead ||
-                       graph_class(m_format.m_pTreeClassRead(stream, child), m_format, child) !=
-                           &value.classInfo())
-                throw CError("incompatible embedded graph class");
-            read_object(stream, value, m_format, child);
-        };
+        detail::context_execution(m_context).m_readObjectValue =
+            [this](std::istream& stream, CObject& value, const CContext& child) {
+                if (detail::context_execution(child).m_pTextClassBodies) {
+                    read_known_text_class_name(stream, value.classInfo().name().m_programmatic,
+                                               value.classInfo().name().m_human, child);
+                    authorizeEmbedded(value, child);
+                } else if (!m_format.m_pTreeClassRead ||
+                           graph_class(m_format.m_pTreeClassRead(stream, child), m_format, child) !=
+                               &value.classInfo())
+                    throw CError("incompatible embedded graph class");
+                read_object(stream, value, m_format, child);
+            };
     }
     memory::Vector<const CClassInfo*> authorizeClasses() {
         if (m_context.policy().m_loadGraphClass) {
@@ -106,8 +108,8 @@ class CGraphReadSession {
             auto cls_ptr = graph_class(m_names[i], m_format, m_context);
             classes[i] = cls_ptr;
             if (cls_ptr) {
-                if (!cls_ptr->constructible() ||
-                    (m_context.policy().m_allowGraphClass && !m_context.policy().m_allowGraphClass(*cls_ptr)))
+                if (!cls_ptr->constructible() || (m_context.policy().m_allowGraphClass &&
+                                                  !m_context.policy().m_allowGraphClass(*cls_ptr)))
                     throw CError("nonconstructible or rejected graph class: " + m_names[i]);
             } else {
                 if (m_context.unknownClasses() != UnknownClassPolicy::PRESERVE ||
@@ -153,10 +155,11 @@ class CGraphReadSession {
                 throw CError("incompatible unknown object reference");
             return m_result.m_nodes[i].get();
         }
-        auto base_ptr =
-            !m_inferredBases.empty()
-                ? m_inferredBases[i]
-                : (m_context.policy().m_unknownBaseFor ? m_context.policy().m_unknownBaseFor(m_names[i]) : nullptr);
+        auto base_ptr = !m_inferredBases.empty()
+                            ? m_inferredBases[i]
+                            : (m_context.policy().m_unknownBaseFor
+                                   ? m_context.policy().m_unknownBaseFor(m_names[i])
+                                   : nullptr);
         if (!base_ptr)
             base_ptr = &expected;
         if (!base_ptr->isA(expected))
@@ -168,15 +171,18 @@ class CGraphReadSession {
     }
     void installRelationshipServices() {
         if (m_bUnresolvedClasses)
-            m_context.bindings().m_resolveObject = [this](std::string_view id, const CClassInfo& expected) {
+            m_context.bindings().m_resolveObject = [this](std::string_view id,
+                                                          const CClassInfo& expected) {
                 return placeholder(graph_index(id, m_indices), expected);
             };
         // Resolve through the owning population, not through the destination
         // pointer kind. The codec supplies the physical identity decoder.
-        detail::context_execution(m_context).m_readObjectEdge = [this](std::istream& stream, CObjectReadEdge edge,
-                                            const CContext& child) -> std::shared_ptr<CObject> {
-            auto id = detail::context_execution(child).m_readGraphReference ? detail::context_execution(child).m_readGraphReference(stream, child)
-                                                 : edge.m_pReadIdentity(stream, child);
+        detail::context_execution(m_context).m_readObjectEdge =
+            [this](std::istream& stream, CObjectReadEdge edge,
+                   const CContext& child) -> std::shared_ptr<CObject> {
+            auto id = detail::context_execution(child).m_readGraphReference
+                          ? detail::context_execution(child).m_readGraphReference(stream, child)
+                          : edge.m_pReadIdentity(stream, child);
             if (id.empty())
                 return {};
             auto i = graph_index(id, m_indices);
@@ -190,7 +196,8 @@ class CGraphReadSession {
     }
     void finishStreamedBody(std::istream& in) const {
         if (m_plan.componentEnvelope())
-            detail::context_execution(m_context).m_pStreamGraphEnvelope->finishBody(in, m_format, m_context);
+            detail::context_execution(m_context).m_pStreamGraphEnvelope->finishBody(in, m_format,
+                                                                                    m_context);
         else
             m_format.m_pSequenceItemRead(in);
     }
@@ -251,8 +258,9 @@ class CGraphReadSession {
         auto bodies = captureBodies(in);
         inferBases(bodies);
         if (!m_result.m_nodes[0])
-            placeholder(0, m_context.policy().m_pUnknownRootBase ? *m_context.policy().m_pUnknownRootBase
-                                                        : CObject::staticClassInfo());
+            placeholder(0, m_context.policy().m_pUnknownRootBase
+                               ? *m_context.policy().m_pUnknownRootBase
+                               : CObject::staticClassInfo());
         memory::Vector<bool> done(size());
         auto parse = [&](std::size_t i) {
             parseBody(i, bodies[i]);
@@ -283,7 +291,8 @@ class CGraphReadSession {
     void finishDocument(std::istream& in, std::istream& source) {
         if (!m_plan.stagedBodies()) {
             if (m_plan.componentEnvelope())
-                detail::context_execution(m_context).m_pStreamGraphEnvelope->finish(in, m_format, m_context);
+                detail::context_execution(m_context).m_pStreamGraphEnvelope->finish(in, m_format,
+                                                                                    m_context);
             else
                 finish_graph_table(in, m_format);
         }
@@ -291,8 +300,10 @@ class CGraphReadSession {
             throw CError("graph read failed or byte budget exceeded");
         // A framed configured document owns exactly this object section.
         // Check inside the graph transaction so rejection rolls back owning cycles.
-        if (m_format.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(m_context).m_pBinaryDocument &&
-            detail::context_execution(m_context).m_pBinaryDocument->requiresDocumentEnd() && source.rdbuf()->sgetc() != EOF)
+        if (m_format.m_type == ilcpl::type_id<CBinary>() &&
+            detail::context_execution(m_context).m_pBinaryDocument &&
+            detail::context_execution(m_context).m_pBinaryDocument->requiresDocumentEnd() &&
+            source.rdbuf()->sgetc() != EOF)
             throw CError("trailing configured binary object data");
         m_result.finalizeUnknownDefinitions(m_format, m_context);
     }

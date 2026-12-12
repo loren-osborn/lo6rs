@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:55`](../../include/lo6rs/serialization/record_layout.hpp#L55)
+Source: [`include/lo6rs/serialization/record_layout.hpp:105`](../../include/lo6rs/serialization/record_layout.hpp#L105)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:55`](../../include/lo6rs
 const CObject* lo6rs::serialization::CReflectedRecordLayout::CRecord::m_pSource = nullptr
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:56`](../../include/lo6rs/serialization/record_layout.hpp#L56)
+Source: [`include/lo6rs/serialization/record_layout.hpp:106`](../../include/lo6rs/serialization/record_layout.hpp#L106)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_record_1aa5043b81dc6fb945ff70e4d3f5ee7f4b"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:56`](../../include/lo6rs
 memory::UnorderedMap<const CProperty*, memory::any> lo6rs::serialization::CReflectedRecordLayout::CRecord::m_values
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:57`](../../include/lo6rs/serialization/record_layout.hpp#L57)
+Source: [`include/lo6rs/serialization/record_layout.hpp:107`](../../include/lo6rs/serialization/record_layout.hpp#L107)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_record_1a2de62f4f7ea4e17aa2c575b067f42e5d"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:57`](../../include/lo6rs
 CDynamicPropertyBag lo6rs::serialization::CReflectedRecordLayout::CRecord::m_dynamic {}
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:58`](../../include/lo6rs/serialization/record_layout.hpp#L58)
+Source: [`include/lo6rs/serialization/record_layout.hpp:108`](../../include/lo6rs/serialization/record_layout.hpp#L108)

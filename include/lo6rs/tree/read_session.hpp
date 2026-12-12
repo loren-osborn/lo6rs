@@ -45,12 +45,14 @@ class CTreeReadSession {
     const CClassInfo* resolve(std::string_view name, const CContext& child) {
         countDefinition(child);
         auto cls_ptr = detail::graph_class(name, m_format, child);
-        if (!cls_ptr && child.policy().m_loadGraphClass && !m_unknownBases.contains(std::string(name))) {
+        if (!cls_ptr && child.policy().m_loadGraphClass &&
+            !m_unknownBases.contains(std::string(name))) {
             child.policy().m_loadGraphClass(name, m_format);
             cls_ptr = detail::graph_class(name, m_format, child);
         }
-        if (cls_ptr && (m_unknownBases.contains(std::string(name)) ||
-                        (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(*cls_ptr))))
+        if (cls_ptr &&
+            (m_unknownBases.contains(std::string(name)) ||
+             (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(*cls_ptr))))
             throw CError("rejected tree class: " + std::string(name));
         return cls_ptr;
     }
@@ -134,14 +136,18 @@ public:
     void install(CContext& c, bool discovered_bool = false) {
         m_bDiscovered = discovered_bool;
         m_bRecover = c.knowledge().m_pAssetContext || c.requestsUnknownRecovery();
-        if (detail::context_execution(c).m_pTextClassBodies || detail::context_execution(c).m_pBinaryInlineBodies)
-            detail::context_execution(c).m_observeStructuralEmbedded = [this](const CObject& value, const CContext& child) {
-                authorizeEmbedded(value, child);
+        if (detail::context_execution(c).m_pTextClassBodies ||
+            detail::context_execution(c).m_pBinaryInlineBodies)
+            detail::context_execution(c).m_observeStructuralEmbedded =
+                [this](const CObject& value, const CContext& child) {
+                    authorizeEmbedded(value, child);
+                };
+        detail::context_execution(c).m_readObjectEdge =
+            [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
+                return readEdge(in, edge, child);
             };
-        detail::context_execution(c).m_readObjectEdge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
-            return readEdge(in, edge, child);
-        };
-        detail::context_execution(c).m_readObjectValue = [this](std::istream& in, CObject& object, const CContext& child) {
+        detail::context_execution(c).m_readObjectValue = [this](std::istream& in, CObject& object,
+                                                                const CContext& child) {
             readValue(in, object, child);
         };
     }

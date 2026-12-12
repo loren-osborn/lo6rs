@@ -26,7 +26,7 @@ Doxygen reused member IDs on this page. Declarations may belong to different con
 using lo6rs::serialization::CCodec< T, F >::U = std::underlying_type_t<T>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:183`](../../include/lo6rs/formats/value_codecs.hpp#L183)
+Source: [`include/lo6rs/formats/value_codecs.hpp:188`](../../include/lo6rs/formats/value_codecs.hpp#L188)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:24`](../../include/lo6rs/format
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:54`](../../include/lo6rs/formats/value_codecs.hpp#L54)
+Source: [`include/lo6rs/formats/value_codecs.hpp:57`](../../include/lo6rs/formats/value_codecs.hpp#L57)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-2"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:54`](../../include/lo6rs/format
 static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:184`](../../include/lo6rs/formats/value_codecs.hpp#L184)
+Source: [`include/lo6rs/formats/value_codecs.hpp:189`](../../include/lo6rs/formats/value_codecs.hpp#L189)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a30087e6f8e27682737509ecbdc612725-2"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:184`](../../include/lo6rs/forma
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:187`](../../include/lo6rs/formats/value_codecs.hpp#L187)
+Source: [`include/lo6rs/formats/value_codecs.hpp:192`](../../include/lo6rs/formats/value_codecs.hpp#L192)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-3"></a>
 
@@ -86,4 +86,4 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:15`](../../include/lo6r
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:32`](../../include/lo6rs/serialization/inline_objects.hpp#L32)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:34`](../../include/lo6rs/serialization/inline_objects.hpp#L34)

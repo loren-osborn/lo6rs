@@ -53,7 +53,8 @@ class CTreeDiscovery {
     }
     void captureRecord(std::istream& in, std::string name, const CClassInfo& expected,
                        const CContext& c, bool root_bool, bool embedded_bool) {
-        if (name.empty() || !c.limits().m_maxDepth || m_records.size() >= c.limits().m_maxCollection)
+        if (name.empty() || !c.limits().m_maxDepth ||
+            m_records.size() >= c.limits().m_maxCollection)
             throw CError("invalid tree class or object limit exceeded during discovery");
         auto cls_ptr = graph_class(name, m_format, c);
         if (!cls_ptr && c.policy().m_loadGraphClass && !m_groups.contains(name)) {
@@ -67,7 +68,8 @@ class CTreeDiscovery {
         } else if (embedded_bool) {
             throw CError("incompatible embedded tree class");
         }
-        auto record_ptr = std::make_unique<CRecord>(std::move(name), c.limits().m_maxDepth, cls_ptr);
+        auto record_ptr =
+            std::make_unique<CRecord>(std::move(name), c.limits().m_maxDepth, cls_ptr);
         auto index = m_records.size();
         if (!cls_ptr) {
             auto [it, fresh] = m_groups.try_emplace(record_ptr->m_name);
@@ -86,7 +88,8 @@ class CTreeDiscovery {
         m_format.m_pBeginRead(in);
         memory::UnorderedSet<std::string> keys;
         while (auto key = m_format.m_pNextField(in, c)) {
-            if (record_ptr->m_fields.size() >= c.limits().m_maxCollection || !keys.insert(*key).second)
+            if (record_ptr->m_fields.size() >= c.limits().m_maxCollection ||
+                !keys.insert(*key).second)
                 throw CError("duplicate tree field or field limit exceeded during discovery");
             record_ptr->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
             m_format.m_pFieldEndRead(in);

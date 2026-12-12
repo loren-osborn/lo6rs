@@ -99,12 +99,15 @@ int main() {
         LO6RS_TEST_THROWS(write_graph(binary, graph, format<CBinary>(), preserve));
         LO6RS_TEST_THROWS(write_graph(binary, graph.root(), format<CLegacyText>(), preserve));
         CContext only_unknown = preserve;
-        only_unknown.policy().m_allowUnknownGraphClass = [](std::string_view, auto&) { return false; };
+        only_unknown.policy().m_allowUnknownGraphClass = [](std::string_view, auto&) {
+            return false;
+        };
         std::stringstream denied_output;
         LO6RS_TEST_THROWS(write_graph(denied_output, graph, format<CLegacyText>(), only_unknown));
         LO6RS_TEST_CHECK(denied_output.str().empty());
         CContext specific = preserve;
-        specific.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+        specific.policy().m_allowUnknownGraphClass = [](std::string_view name,
+                                                        const CClassInfo& base) {
             return name == "Future Behavior" && &base == &CBehavior::staticClassInfo();
         };
         std::istringstream accepted(text);
@@ -167,7 +170,8 @@ int main() {
         LO6RS_TEST_THROWS(read_nested(strict, tree_text));
         CContext tree_policy;
         tree_policy.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
-        tree_policy.policy().m_unknownPropertyCandidates = [](const auto&, const auto&, const auto&) {
+        tree_policy.policy().m_unknownPropertyCandidates = [](const auto&, const auto&,
+                                                              const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
         tree_policy.policy().m_bPromoteUnknownProperties = true;
@@ -268,7 +272,8 @@ int main() {
         // but graph-origin fields must not escape their identity context.
         CContext field_policy;
         field_policy.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
-        field_policy.policy().m_unknownPropertyCandidates = tree_policy.policy().m_unknownPropertyCandidates;
+        field_policy.policy().m_unknownPropertyCandidates =
+            tree_policy.policy().m_unknownPropertyCandidates;
         const std::string known_tree = R"("Known Behavior" {
     "Rank" = 7;
     "Label" = "future";

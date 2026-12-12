@@ -158,7 +158,8 @@ void managed_lifetime() {
 }
 void binary_recovery() {
     CContext historical;
-    historical.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    historical.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     historical.knowledge().m_pAssetContext->select(
         CSubject::staticClassInfo(),
         CCompatibilityProfile{
@@ -170,7 +171,8 @@ void binary_recovery() {
     const auto& binary = default_binary_format();
     auto encoded = binary.encodeObject(CSubject{}, historical);
     CContext learning;
-    learning.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    learning.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     CSubject subject;
     std::istringstream in(encoded);
     binary.readObject(in, encoded.size(), subject, learning);
@@ -195,7 +197,8 @@ void binary_recovery() {
 void recovery() {
     CSubject subject;
     CContext c;
-    c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    c.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     auto& f = format<CText>();
     std::istringstream input(R"({"Value"=300;"Extra"="Wire name";"Wide"=18446744073709551615;})");
     read_object(input, subject, f, c);

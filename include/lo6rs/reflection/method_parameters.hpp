@@ -123,7 +123,8 @@ template <class A> const CNativeCallValue& native_call_value() {
                 value.m_pBoxObject = [](CObjectRef ref) -> memory::any {
                     if (ref.m_bReadOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto object_ptr = object_cast<std::remove_pointer_t<T>>(const_cast<CObject*>(ref.m_pObject));
+                    auto object_ptr =
+                        object_cast<std::remove_pointer_t<T>>(const_cast<CObject*>(ref.m_pObject));
                     if (ref.m_pObject && !object_ptr)
                         throw std::invalid_argument("incompatible object argument");
                     return object_ptr;
@@ -197,7 +198,8 @@ public:
                 if (auto reference_ptr = memory::any_cast<CObjectRef>(&a)) {
                     if (reference_ptr->m_bReadOnly && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto object = object_cast<std::remove_pointer_t<T>>(const_cast<CObject*>(reference_ptr->m_pObject));
+                    auto object = object_cast<std::remove_pointer_t<T>>(
+                        const_cast<CObject*>(reference_ptr->m_pObject));
                     if (reference_ptr->m_pObject && !object)
                         throw std::invalid_argument("incompatible object argument");
                     m_own.emplace(object);

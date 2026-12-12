@@ -13,7 +13,8 @@ namespace detail {
 template <class F, class T>
 void write_reference(std::ostream& s, T* ptr, ObjectEdgeKind kind, const CContext& c) {
     if (lo6rs::serialization::detail::context_execution(c).m_writeObjectEdge) {
-        auto id = lo6rs::serialization::detail::context_execution(c).m_writeObjectEdge(s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+        auto id = lo6rs::serialization::detail::context_execution(c).m_writeObjectEdge(
+            s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
             if (ptr && id->empty())
                 throw CError("empty nonnull object identity");
@@ -61,7 +62,9 @@ T* resolve_reference(const std::string& id, const CContext& c,
 }
 
 template <class T, class F> T* read_bound_reference(std::istream& s, const CContext& c) {
-    auto id = lo6rs::serialization::detail::context_execution(c).m_readGraphReference ? lo6rs::serialization::detail::context_execution(c).m_readGraphReference(s, c) : read_object_identity<F>(s, c);
+    auto id = lo6rs::serialization::detail::context_execution(c).m_readGraphReference
+                  ? lo6rs::serialization::detail::context_execution(c).m_readGraphReference(s, c)
+                  : read_object_identity<F>(s, c);
     return resolve_reference<T>(id, c, &std::remove_const_t<T>::staticClassInfo);
 }
 
@@ -80,8 +83,8 @@ template <class T, class F>
 std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, const CContext& c) {
     auto expected_class = &std::remove_const_t<T>::staticClassInfo;
     if (lo6rs::serialization::detail::context_execution(c).m_readObjectEdge) {
-        auto owner =
-            lo6rs::serialization::detail::context_execution(c).m_readObjectEdge(s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);
+        auto owner = lo6rs::serialization::detail::context_execution(c).m_readObjectEdge(
+            s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);
         auto result = shared_object_cast<T>(owner);
         if (owner && !result)
             throw CError("incompatible object reference");

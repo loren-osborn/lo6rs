@@ -9,7 +9,7 @@ Kind: class
 Source: [`include/lo6rs/stream/bit_frames.hpp:22`](../../include/lo6rs/stream/bit_frames.hpp#L22)
 
 A byte-stream envelope carrying a meaningful bit count and packed octets.
-The index codec encodes the count, not the rounded byte length. Packing and final padding are independently configured; internal alignment is part of the meaningful extent. The payload limit is [CContext::m\_maxGraphBytes](structlo6rs_1_1serialization_1_1_c_context.md#structlo6rs_1_1serialization_1_1_c_context_1a465c4ecc3b902fdb12d6b3676c52c641), excluding the prefix. This frame is binary-only even with a textual count. It can be nested in an ordinary byte frame or transformation such as Base64. The configuration is fixed for the operation and no seeking is required.
+The index codec encodes the count, not the rounded byte length. Packing and final padding are independently configured; internal alignment is part of the meaningful extent. The payload limit is CContext::m\_maxGraphBytes, excluding the prefix. This frame is binary-only even with a textual count. It can be nested in an ordinary byte frame or transformation such as Base64. The configuration is fixed for the operation and no seeking is required.
 
 ## Members
 

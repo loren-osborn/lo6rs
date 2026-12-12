@@ -60,7 +60,7 @@ template <class T, class Tag, class Order = CAsciibetical, bool Permanent = fals
 using lo6rs::resources::StaticResourceList = CBasicResourceList<T, Tag, false, Order, Permanent>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:390`](../../include/lo6rs/resources/basic_list.hpp#L390)
+Source: [`include/lo6rs/resources/basic_list.hpp:389`](../../include/lo6rs/resources/basic_list.hpp#L389)
 
 <a name="namespacelo6rs_1_1resources_1a032bd9bfe11cf89e765a7218fe01d014"></a>
 
@@ -71,7 +71,7 @@ template <class T, class Tag, class Order = CAsciibetical, bool Permanent = fals
 using lo6rs::resources::DynamicResourceList = CBasicResourceList<T, Tag, true, Order, Permanent>
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:392`](../../include/lo6rs/resources/basic_list.hpp#L392)
+Source: [`include/lo6rs/resources/basic_list.hpp:391`](../../include/lo6rs/resources/basic_list.hpp#L391)
 
 <a name="namespacelo6rs_1_1resources_1ace9b4be84d86d1c9035cb0c085234dbe"></a>
 

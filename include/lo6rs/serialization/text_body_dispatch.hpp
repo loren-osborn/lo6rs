@@ -21,12 +21,16 @@ namespace detail {
 inline void require_text_body_options(const CContext& c) {
     if (!detail::context_execution(c).m_pTextClassBodies)
         return;
-    if (detail::context_execution(c).m_pBinaryInlineBodies || c.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
+    if (detail::context_execution(c).m_pBinaryInlineBodies ||
+        c.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
         c.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
-        c.policy().m_unknownFallback != UnknownFieldPolicy::REJECT || c.policy().m_bPromoteUnknownProperties ||
-        c.knowledge().m_pAssetContext || !c.knowledge().m_profiles.empty() || detail::context_execution(c).m_observeObjectLayout ||
-        c.hasRepresentationServices() || detail::context_execution(c).m_bStructuralTextDocumentBody ||
-        ((c.hasIdentityBindings() || c.hasTraversalServices()) && !detail::context_execution(c).m_observeStructuralEmbedded))
+        c.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
+        c.policy().m_bPromoteUnknownProperties || c.knowledge().m_pAssetContext ||
+        !c.knowledge().m_profiles.empty() || detail::context_execution(c).m_observeObjectLayout ||
+        c.hasRepresentationServices() ||
+        detail::context_execution(c).m_bStructuralTextDocumentBody ||
+        ((c.hasIdentityBindings() || c.hasTraversalServices()) &&
+         !detail::context_execution(c).m_observeStructuralEmbedded))
         throw CError("class body selection requires strict native Text without recovery or "
                      "external identity services");
 }

@@ -44,7 +44,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:44`](../../include/lo6rs/stre
 std::string_view lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:59`](../../include/lo6rs/stream/wire_dictionary.hpp#L59)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:60`](../../include/lo6rs/stream/wire_dictionary.hpp#L60)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract_1aad7bf7fe99cf2de1087a4af088e406bc"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:59`](../../include/lo6rs/stre
 void lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::validate(const CWireDictionaryToken &token) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:63`](../../include/lo6rs/stream/wire_dictionary.hpp#L63)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:64`](../../include/lo6rs/stream/wire_dictionary.hpp#L64)
 
 Validate scope and digest algorithm before examining a candidate mapping.
 
@@ -66,7 +66,7 @@ Validate scope and digest algorithm before examining a candidate mapping.
 void lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::requireSame(const CWireDictionaryToken &expected, const CWireDictionaryToken &supplied) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:70`](../../include/lo6rs/stream/wire_dictionary.hpp#L70)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:71`](../../include/lo6rs/stream/wire_dictionary.hpp#L71)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract_1a28040e3b83bff876dd475ff490287b28"></a>
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:70`](../../include/lo6rs/stre
 CWireDictionaryToken lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::evidence(const memory::Vector< Entry > &mapping) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:76`](../../include/lo6rs/stream/wire_dictionary.hpp#L76)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:77`](../../include/lo6rs/stream/wire_dictionary.hpp#L77)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract_1a6e10c77c25f9d357c9025162bb74c52c"></a>
 
@@ -86,7 +86,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:76`](../../include/lo6rs/stre
 bool lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::matches(const CWireDictionaryToken &token, const memory::Vector< Entry > &mapping) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:81`](../../include/lo6rs/stream/wire_dictionary.hpp#L81)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:82`](../../include/lo6rs/stream/wire_dictionary.hpp#L82)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract_1ab31578e999637c388515761c747df6bc"></a>
 
@@ -96,7 +96,7 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:81`](../../include/lo6rs/stre
 std::string lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::encode(const memory::Vector< Entry > &mapping) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:86`](../../include/lo6rs/stream/wire_dictionary.hpp#L86)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:87`](../../include/lo6rs/stream/wire_dictionary.hpp#L87)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract_1ae3c2494d9b71129f3669f207413ece3d"></a>
 
@@ -106,4 +106,4 @@ Source: [`include/lo6rs/stream/wire_dictionary.hpp:86`](../../include/lo6rs/stre
 memory::Vector< Entry > lo6rs::serialization::wire_detail::CDictionaryContract< Entry, Codec, Canonical >::decode(std::string_view bytes) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:89`](../../include/lo6rs/stream/wire_dictionary.hpp#L89)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:90`](../../include/lo6rs/stream/wire_dictionary.hpp#L90)

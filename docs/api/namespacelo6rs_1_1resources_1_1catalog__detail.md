@@ -115,13 +115,13 @@ void lo6rs::resources::catalog_detail::check_dependency(const CResourceList &tar
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:52`](../../include/lo6rs/resources/detail/operations.hpp#L52)
 
-<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a6683563aabdf86a6b8b71c07f2196b94"></a>
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aad9774cd4dac3335525bdf53c9165962"></a>
 
 ### permits\_tag
 
 ```cpp
 template <class... D>
-bool lo6rs::resources::catalog_detail::permits_tag(std::type_index t, CDependencies< D... >) noexcept
+bool lo6rs::resources::catalog_detail::permits_tag(ilcpl::CTypeId t, CDependencies< D... >) noexcept
 ```
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:57`](../../include/lo6rs/resources/detail/operations.hpp#L57)

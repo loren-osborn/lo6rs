@@ -93,9 +93,9 @@ CStreamRecordValue<CNode> recursive_node(const CContext& c) {
     auto child = definitions.declare<CNode>("node");
     CStreamRecordLayout<CNode> node;
     node.value("leaf", &CNode::m_leaf, object)
-        .value("children", &CNode::m_children,
-               record_sequence<std::vector<CNode>>(counted_collection(little_endian_index32()),
-                                                   child))
+        .value(
+            "children", &CNode::m_children,
+            record_sequence<std::vector<CNode>>(counted_collection(little_endian_index32()), child))
         .value("tail", &CNode::m_tail, byte);
     definitions.define("node", node.asValue());
     // Only the root owns the complete definition set. The builder may die.
@@ -104,7 +104,8 @@ CStreamRecordValue<CNode> recursive_node(const CContext& c) {
 void exercise_tree(bool asset) {
     CContext c;
     if (asset)
-        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        c.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CLeaf::staticClassInfo(), "short");
     auto root = recursive_node(c);
     check(!root.binaryDescription());
@@ -205,9 +206,8 @@ void exercise_tree(bool asset) {
     // Nullable leaf and sibling slots use the same recursive grammar.
     CDocument siblings;
     siblings.m_root.m_children.resize(2);
-    const auto empty = bytes({0, 0, 0, 0, 0, 2, 0, 0, 0,
-                              0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+    const auto empty = bytes(
+        {0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
     check(document.encode(siblings, c) == empty);
     check(decode(empty, c).m_root.m_children.size() == 2);
     limited = c;

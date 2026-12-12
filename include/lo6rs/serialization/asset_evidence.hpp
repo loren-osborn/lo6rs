@@ -209,8 +209,8 @@ CContext::retainObservation(std::shared_ptr<const CUnknownPropertySet> observati
         throw CError("compatibility context does not allow discovery");
     // Bound both retained populations and their field records. Existing
     // per-document byte/collection limits still apply independently.
-    const auto remaining =
-        knowledge().m_pAssetContext->m_maxObservations - m_assetReadState.m_pState->m_observationCost;
+    const auto remaining = knowledge().m_pAssetContext->m_maxObservations -
+                           m_assetReadState.m_pState->m_observationCost;
     if (!remaining || observation_ptr->m_properties.size() >= remaining)
         throw CError("asset context observation limit exceeded");
     const auto cost = observation_ptr->m_properties.size() + 1;

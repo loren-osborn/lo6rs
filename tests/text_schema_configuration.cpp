@@ -87,13 +87,14 @@ void policy_and_callback() {
             CName{"old", "Old"}, {{"number", "Old Number"}, {"next", "Next"}}, {}};
     };
     CContext writer;
-    writer.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
+    writer.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     writer.knowledge().m_pAssetContext->select(cls, historical());
     auto bytes = graph_bytes(declaration.prepare(), root, codecs, writer);
     const auto fresh = [] {
         CContext context;
-        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::STRICT,
-                                                                     CompatibilityMode::TRANSLATED);
+        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
+            CompatibilityMode::STRICT, CompatibilityMode::TRANSLATED);
         return context;
     };
     for (const auto* bootstrap_ptr :
@@ -148,7 +149,8 @@ void selected_layout_evidence() {
     };
     const auto context = [&] {
         CContext result;
-        result.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        result.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
         result.knowledge().m_pAssetContext->select(cls, historical());
         return result;
     };

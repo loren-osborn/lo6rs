@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:199`](../../include/lo6rs/stream/bit_cursor.hpp#L199)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:201`](../../include/lo6rs/stream/bit_cursor.hpp#L201)
 
 Sequential reader over a non-owning byte span and exact meaningful extent.
 The span must outlive the reader and remain unchanged except for explicit overlapping byte transfers. Failed validation never consumes input or changes the output. A span may contain additional bytes beyond the bounded payload.
@@ -25,7 +25,7 @@ The span must outlive the reader and remain unchanged except for explicit overla
 lo6rs::serialization::CBitReader::CBitReader(std::span< const std::byte > bytes, std::size_t extent, StreamBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:210`](../../include/lo6rs/stream/bit_cursor.hpp#L210)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:212`](../../include/lo6rs/stream/bit_cursor.hpp#L212)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_reader_1a7f0938ce1d190da513fe6de49f1dce4d"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/bit_cursor.hpp:210`](../../include/lo6rs/stream/b
 StreamBitError lo6rs::serialization::CBitReader::readBits(std::uint64_t &value, unsigned width, StreamValueBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:214`](../../include/lo6rs/stream/bit_cursor.hpp#L214)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:216`](../../include/lo6rs/stream/bit_cursor.hpp#L216)
 
 Decode up to 64 bits, updating value and position only on success.
 
@@ -47,7 +47,7 @@ Decode up to 64 bits, updating value and position only on success.
 StreamBitError lo6rs::serialization::CBitReader::peekBytes(std::size_t count, std::span< const std::byte > &bytes) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:232`](../../include/lo6rs/stream/bit_cursor.hpp#L232)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:234`](../../include/lo6rs/stream/bit_cursor.hpp#L234)
 
 Borrow an aligned byte window without consuming it.
 
@@ -61,7 +61,7 @@ The view shares the backing storage lifetime. On failure, bytes and position and
 StreamBitError lo6rs::serialization::CBitReader::readBytes(std::span< std::byte > bytes) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:240`](../../include/lo6rs/stream/bit_cursor.hpp#L240)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:242`](../../include/lo6rs/stream/bit_cursor.hpp#L242)
 
 Copy raw octets at a byte boundary, allowing overlapping ranges.
 
@@ -73,7 +73,7 @@ Copy raw octets at a byte boundary, allowing overlapping ranges.
 StreamBitError lo6rs::serialization::CBitReader::skipBits(std::size_t count) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:250`](../../include/lo6rs/stream/bit_cursor.hpp#L250)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:252`](../../include/lo6rs/stream/bit_cursor.hpp#L252)
 
 Skip known meaningful bits without interpreting them or testing padding.
 
@@ -85,7 +85,7 @@ Skip known meaningful bits without interpreting them or testing padding.
 StreamBitError lo6rs::serialization::CBitReader::alignToByte(StreamPaddingBit padding) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:259`](../../include/lo6rs/stream/bit_cursor.hpp#L259)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:261`](../../include/lo6rs/stream/bit_cursor.hpp#L261)
 
 Verify and consume padding up to the next octet boundary within the extent.
 
@@ -97,7 +97,7 @@ Verify and consume padding up to the next octet boundary within the extent.
 StreamBitError lo6rs::serialization::CBitReader::verifyFinalPadding(StreamPaddingBit padding) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:276`](../../include/lo6rs/stream/bit_cursor.hpp#L276)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:278`](../../include/lo6rs/stream/bit_cursor.hpp#L278)
 
 Verify unused bits of the final physical octet after consuming the exact extent.
 
@@ -111,7 +111,7 @@ Does not consume padding or inspect bytes outside the bounded payload.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::position() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:207`](../../include/lo6rs/stream/bit_cursor.hpp#L207)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:209`](../../include/lo6rs/stream/bit_cursor.hpp#L209)
 
 Number of meaningful bits consumed or produced, including internal alignment.
 
@@ -123,6 +123,6 @@ Number of meaningful bits consumed or produced, including internal alignment.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::remaining() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_cursor.hpp:208`](../../include/lo6rs/stream/bit_cursor.hpp#L208)
+Source: [`include/lo6rs/stream/bit_cursor.hpp:210`](../../include/lo6rs/stream/bit_cursor.hpp#L210)
 
 Remaining bit budget; zero for an invalid cursor.

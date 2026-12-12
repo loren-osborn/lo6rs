@@ -23,7 +23,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:65`](../../includ
 lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CState::CState(std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:83`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L83)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:84`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L84)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1_1_c_state_1a32d135814a7a75f4d73062b1a3f5cfdd"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:83`](../../includ
 void lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CState::write(std::ostream &out, const CContext &c, const CStreamStringServices &) override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:87`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L87)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:88`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L88)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1_1_c_state_1a9eb250bbd6049a2b7f1dc75cc5e7e249"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:87`](../../includ
 void lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CState::read(std::istream &in, const CContext &c, const CStreamStringServices &) override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:90`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L90)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:91`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L91)

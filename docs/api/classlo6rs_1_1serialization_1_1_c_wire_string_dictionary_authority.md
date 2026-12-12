@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:237`](../../include/lo6rs/stream/wire_dictionary.hpp#L237)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:239`](../../include/lo6rs/stream/wire_dictionary.hpp#L239)
 
 Authoritative ordered string dictionary exchange.
 

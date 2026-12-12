@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:64`](../../include/lo6rs/stream/wire_mixed_session.hpp#L64)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:65`](../../include/lo6rs/stream/wire_mixed_session.hpp#L65)
 
 ```cpp
 template <class FullString, class FullClass, class ReconString, class ReconClass, class ReconResource>
@@ -28,7 +28,7 @@ class lo6rs::serialization::wire_detail::CMixedSubjects
 using lo6rs::serialization::wire_detail::CMixedSubjects< FullString, FullClass, ReconString, ReconClass, ReconResource >::ReconciledString = ReconString
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:72`](../../include/lo6rs/stream/wire_mixed_session.hpp#L72)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:73`](../../include/lo6rs/stream/wire_mixed_session.hpp#L73)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_mixed_subjects_1a55c4c16a6419419601596310543e9242"></a>
 
@@ -38,7 +38,7 @@ Source: [`include/lo6rs/stream/wire_mixed_session.hpp:72`](../../include/lo6rs/s
 using lo6rs::serialization::wire_detail::CMixedSubjects< FullString, FullClass, ReconString, ReconClass, ReconResource >::ReconciledClass = ReconClass
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:73`](../../include/lo6rs/stream/wire_mixed_session.hpp#L73)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:74`](../../include/lo6rs/stream/wire_mixed_session.hpp#L74)
 
 <a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_mixed_subjects_1af2483bed33e3f3a8c9a9e04b87a4a7a0"></a>
 
@@ -48,4 +48,4 @@ Source: [`include/lo6rs/stream/wire_mixed_session.hpp:73`](../../include/lo6rs/s
 using lo6rs::serialization::wire_detail::CMixedSubjects< FullString, FullClass, ReconString, ReconClass, ReconResource >::ReconciledResource = ReconResource
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:74`](../../include/lo6rs/stream/wire_mixed_session.hpp#L74)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:75`](../../include/lo6rs/stream/wire_mixed_session.hpp#L75)

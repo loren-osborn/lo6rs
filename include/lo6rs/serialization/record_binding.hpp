@@ -22,9 +22,8 @@ inline bool record_unowned_type(const CType& type) {
 template <class T> struct CRecordBinding {
     static constexpr bool SUPPORTED = std::is_arithmetic_v<T> || std::is_enum_v<T>;
     static bool matches(const CType& type) {
-        return SUPPORTED &&
-            type.nativeType() == ilcpl::type_id<std::remove_cvref_t<T>>() && record_unowned_type(type) &&
-               !type.hasCapability<CResourceTraversalCapability>() &&
+        return SUPPORTED && type.nativeType() == ilcpl::type_id<std::remove_cvref_t<T>>() &&
+               record_unowned_type(type) && !type.hasCapability<CResourceTraversalCapability>() &&
                (type.kind() == TypeKind::INTEGER || type.kind() == TypeKind::FLOATING ||
                 type.kind() == TypeKind::ENUMERATION || type.kind() == TypeKind::VALUE);
     }
@@ -35,16 +34,16 @@ template <class A> struct CRecordBinding<std::basic_string<char, std::char_trait
         std::is_copy_constructible_v<Storage> && std::default_initializable<Storage>;
     static bool matches(const CType& type) {
         return type.nativeType() == ilcpl::type_id<std::remove_cvref_t<Storage>>() &&
-            type.kind() == TypeKind::VALUE &&
-               record_unowned_type(type) && !type.hasCapability<CResourceTraversalCapability>();
+               type.kind() == TypeKind::VALUE && record_unowned_type(type) &&
+               !type.hasCapability<CResourceTraversalCapability>();
     }
 };
 template <> struct CRecordBinding<CByteBuffer> {
     static constexpr bool SUPPORTED = true;
     static bool matches(const CType& type) {
         return type.nativeType() == ilcpl::type_id<CByteBuffer>() &&
-            type.kind() == TypeKind::BLOB &&
-               record_unowned_type(type) && !type.hasCapability<CResourceTraversalCapability>();
+               type.kind() == TypeKind::BLOB && record_unowned_type(type) &&
+               !type.hasCapability<CResourceTraversalCapability>();
     }
 };
 template <class T, class A> struct CRecordBinding<std::vector<T, A>> {
@@ -88,8 +87,8 @@ template <class... T> struct CRecordBinding<std::variant<T...>> {
                                       std::copy_constructible<Storage>;
     template <std::size_t... I>
     static bool matchesAlternatives(const CType& type, std::index_sequence<I...>) {
-        return ((type.alternativeType(I) &&
-                 CRecordBinding<T>::matches(*type.alternativeType(I))) && ...);
+        return ((type.alternativeType(I) && CRecordBinding<T>::matches(*type.alternativeType(I))) &&
+                ...);
     }
     static bool matches(const CType& type) {
         return SUPPORTED && type.nativeType() == ilcpl::type_id<std::remove_cvref_t<Storage>>() &&

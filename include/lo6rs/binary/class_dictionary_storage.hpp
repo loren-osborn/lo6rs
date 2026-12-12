@@ -72,7 +72,8 @@ class CStoredClassDictionaryCodec {
             throw CError("stored class dictionary count limit exceeded");
         // Canonical validation includes ordered ancestry, unique inherited fields,
         // recursive type depth and canonical byte budget, independent of encoding.
-        (void)canonical_class_dictionary(entries, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
+        (void)canonical_class_dictionary(entries,
+                                         {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
         memory::Vector<std::size_t> flattened;
         for (const auto& entry : entries) {
             auto inherited = entry.m_parent ? flattened[*entry.m_parent] : 0;

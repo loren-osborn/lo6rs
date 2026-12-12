@@ -52,8 +52,9 @@ public:
         m_limits.limits().m_maxCollection = limits.limits().m_maxCollection;
         m_limits.limits().m_maxGraphBytes = limits.limits().m_maxGraphBytes;
         m_limits.limits().m_maxBlobBytes = limits.limits().m_maxBlobBytes;
-        if (m_scope.empty() || m_scope.size() > m_limits.limits().m_maxString || !m_pCodec || !m_pDigest ||
-            m_pDigest->identity().empty() || m_pDigest->identity().size() > m_limits.limits().m_maxString)
+        if (m_scope.empty() || m_scope.size() > m_limits.limits().m_maxString || !m_pCodec ||
+            !m_pDigest || m_pDigest->identity().empty() ||
+            m_pDigest->identity().size() > m_limits.limits().m_maxString)
             throw CError("invalid Wire dictionary contract");
     }
     std::string_view scope() const noexcept {
@@ -98,7 +99,8 @@ struct CStringCanonical {
         for (const auto& entry : entries)
             if (entry.size() > limits.limits().m_maxString)
                 throw CError("Wire dictionary entry limit exceeded");
-        return canonical_string_dictionary(entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
+        return canonical_string_dictionary(
+            entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
     }
 };
 } // namespace wire_detail

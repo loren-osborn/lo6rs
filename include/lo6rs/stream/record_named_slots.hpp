@@ -27,12 +27,14 @@ record_named_slot(CStreamRecordValue<std::string> name, CStreamRecordValue<bool>
     CStreamRecordValue<Item> present{
         [name, body, accept_name](auto& in, Item& item, const CContext& c) {
             name.read(in, item.m_name, c);
-            if (item.m_name.size() > c.limits().m_maxString || (accept_name && !accept_name(item.m_name)))
+            if (item.m_name.size() > c.limits().m_maxString ||
+                (accept_name && !accept_name(item.m_name)))
                 throw CError("invalid named record slot name");
             body.read(in, item.m_value, c);
         },
         [name, body, accept_name](auto& out, const Item& item, const CContext& c) {
-            if (item.m_name.size() > c.limits().m_maxString || (accept_name && !accept_name(item.m_name)))
+            if (item.m_name.size() > c.limits().m_maxString ||
+                (accept_name && !accept_name(item.m_name)))
                 throw CError("invalid named record slot name");
             name.write(out, item.m_name, c);
             body.write(out, item.m_value, c);

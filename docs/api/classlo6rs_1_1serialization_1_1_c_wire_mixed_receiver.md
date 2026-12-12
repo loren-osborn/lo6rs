@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:135`](../../include/lo6rs/stream/wire_mixed_session.hpp#L135)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:136`](../../include/lo6rs/stream/wire_mixed_session.hpp#L136)
 
 Receiver follows the same explicitly selected subject list and strategies.
 
@@ -24,7 +24,7 @@ Receiver follows the same explicitly selected subject list and strategies.
 lo6rs::serialization::CWireMixedReceiver::CWireMixedReceiver(Subjects subjects, const CContext &limits={})
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:145`](../../include/lo6rs/stream/wire_mixed_session.hpp#L145)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:146`](../../include/lo6rs/stream/wire_mixed_session.hpp#L146)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_mixed_receiver_1acdc465a41082e1da2fe0ceeefce7f616"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/stream/wire_mixed_session.hpp:145`](../../include/lo6rs/
 CWireMixedEvent lo6rs::serialization::CWireMixedReceiver::receive(const CWireMixedEvent &message)
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:147`](../../include/lo6rs/stream/wire_mixed_session.hpp#L147)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:148`](../../include/lo6rs/stream/wire_mixed_session.hpp#L148)

@@ -74,9 +74,8 @@ LO6RS_END_CLASS()
 void check_catalog_binding_types() {
     serialization::detail::CCatalogBindings bindings;
     auto catalog_ptr = make_catalog(1, false);
-    auto names_ptr = std::make_shared<NamedList>(CName{"names", "Names"},
-                                                value_type<std::string>(), true,
-                                                ListRegistration::CONTEXT_LOCAL);
+    auto names_ptr = std::make_shared<NamedList>(CName{"names", "Names"}, value_type<std::string>(),
+                                                 true, ListRegistration::CONTEXT_LOCAL);
     check(!bindings.find<Catalog>() && !bindings.find<NamedList>());
     using Result = serialization::detail::CCatalogBindings::BindResult;
     check(bindings.tryBind(std::shared_ptr<Catalog>{}) == Result::NULL_CATALOG);
@@ -115,8 +114,7 @@ void check_named_lists() {
     auto wrong_value_ptr = std::make_shared<CList<int, CNameTag>>(
         CName{"names", "Names"}, value_type<int>(), true, ListRegistration::CONTEXT_LOCAL);
     auto wrong_tag_ptr = std::make_shared<CList<std::string, CTag>>(
-        CName{"names", "Names"}, value_type<std::string>(), true,
-        ListRegistration::CONTEXT_LOCAL);
+        CName{"names", "Names"}, value_type<std::string>(), true, ListRegistration::CONTEXT_LOCAL);
     wrong_value_ptr->insert({"same", "Same"}, 1);
     wrong_tag_ptr->insert({"same", "Same"}, "wrong");
     for (const std::shared_ptr<CListBase>& wrong_ptr :

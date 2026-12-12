@@ -168,7 +168,8 @@ public:
     void write(std::ostream& out, const CContext& c,
                const std::function<void(std::ostream&)>& value) const override {
         auto bounded = c;
-        bounded.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, m_pipeline.decodedLimit());
+        bounded.limits().m_maxGraphBytes =
+            std::min(c.limits().m_maxGraphBytes, m_pipeline.decodedLimit());
         const auto raw = stage_payload(bounded, value);
         const auto encoded = m_pipeline.encode(raw, c);
         write_framed_value(*m_pFrame, out, c,

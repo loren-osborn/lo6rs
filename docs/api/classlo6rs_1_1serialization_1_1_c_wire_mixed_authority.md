@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:82`](../../include/lo6rs/stream/wire_mixed_session.hpp#L82)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:83`](../../include/lo6rs/stream/wire_mixed_session.hpp#L83)
 
 One fixed ordered list of full-replacement or reconciliation prerequisites.
 Fresh subjects are handed over for exclusive synchronous use. No received message can change the subject order, roles or strategy. On failure discard the session and endpoints; there is no implicit retry or fallback.
@@ -25,7 +25,7 @@ Fresh subjects are handed over for exclusive synchronous use. No received messag
 lo6rs::serialization::CWireMixedAuthority::CWireMixedAuthority(Subjects subjects, const CContext &limits={})
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:92`](../../include/lo6rs/stream/wire_mixed_session.hpp#L92)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:93`](../../include/lo6rs/stream/wire_mixed_session.hpp#L93)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_mixed_authority_1a614e96ea28185353c76cea4a254fbe67"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/wire_mixed_session.hpp:92`](../../include/lo6rs/s
 CWireMixedEvent lo6rs::serialization::CWireMixedAuthority::offer()
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:94`](../../include/lo6rs/stream/wire_mixed_session.hpp#L94)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:95`](../../include/lo6rs/stream/wire_mixed_session.hpp#L95)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_mixed_authority_1a7af6a961bb8e5d05304408730c0d5edb"></a>
 
@@ -45,6 +45,6 @@ Source: [`include/lo6rs/stream/wire_mixed_session.hpp:94`](../../include/lo6rs/s
 std::optional< CWireMixedEvent > lo6rs::serialization::CWireMixedAuthority::receive(const CWireMixedEvent &message)
 ```
 
-Source: [`include/lo6rs/stream/wire_mixed_session.hpp:98`](../../include/lo6rs/stream/wire_mixed_session.hpp#L98)
+Source: [`include/lo6rs/stream/wire_mixed_session.hpp:99`](../../include/lo6rs/stream/wire_mixed_session.hpp#L99)
 
 Returns the next authority event, or no event when this subject agrees.

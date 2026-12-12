@@ -276,8 +276,8 @@ public:
         if (std::none_of(m_nodes.begin(), m_nodes.end(),
                          [](const auto& node) { return node->genericData(); }))
             return;
-        const bool infer_bool = c.policy().m_unknownPropertyCandidates && f.m_pCompleteGenericValue &&
-                                f.m_pCandidateValueEquivalent;
+        const bool infer_bool = c.policy().m_unknownPropertyCandidates &&
+                                f.m_pCompleteGenericValue && f.m_pCandidateValueEquivalent;
         memory::Vector<memory::String> required_class, required_property;
         for (auto& definition : metadata_schema().definitions()) {
             if (!definition.m_bRequired)
@@ -287,8 +287,9 @@ public:
             if (metadata_applies(definition.m_target, MetadataTarget::PROPERTY))
                 required_property.push_back(definition.m_name.m_programmatic);
         }
-        auto populations = collectPopulations(m_nodes, infer_bool, bool(c.knowledge().m_pAssetContext),
-                                              required_property, m_unknown_property_sets);
+        auto populations =
+            collectPopulations(m_nodes, infer_bool, bool(c.knowledge().m_pAssetContext),
+                               required_property, m_unknown_property_sets);
         attachMetadata(populations, f, c, required_class, m_unknown_classes);
         if (infer_bool)
             inferProperties(populations, f, c);

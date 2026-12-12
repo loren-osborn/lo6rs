@@ -417,7 +417,8 @@ void traversal(unsigned int mode, bool packed_bool) {
     check(dynamic_cast<const Point&>(*restored.at(1)) == independent, "forest root mismatch");
     // Caller-injected observers cannot impersonate the operation's traversal.
     auto external = options;
-    lo6rs::serialization::detail::context_execution(external).m_observeStructuralEmbedded = [](const CObject&, const CContext&) {};
+    lo6rs::serialization::detail::context_execution(external).m_observeStructuralEmbedded =
+        [](const CObject&, const CContext&) {};
     rejects([&] { (void)registry.binaryInlineContext(mode, external); });
     rejects([&] { (void)plan_ptr->encodeObject(source, external); });
     std::istringstream external_tree(tree);

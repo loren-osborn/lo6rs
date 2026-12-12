@@ -91,7 +91,8 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         auto [it, inserted] = groups.emplace(names[i], populations.size());
         if (inserted) {
             CPopulation group;
-            group.m_pBase = c.policy().m_unknownBaseFor ? c.policy().m_unknownBaseFor(names[i]) : nullptr;
+            group.m_pBase =
+                c.policy().m_unknownBaseFor ? c.policy().m_unknownBaseFor(names[i]) : nullptr;
             group.m_bHinted = bool(group.m_pBase);
             populations.push_back(std::move(group));
         }

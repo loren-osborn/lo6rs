@@ -64,7 +64,8 @@ public:
         m_pCount->write(out, records.size());
         for (const auto& record : records) {
             if (detail::context_execution(c).m_pBinaryDocument)
-                detail::context_execution(c).m_pBinaryDocument->writeClass(out, record.m_reference.m_name, c);
+                detail::context_execution(c).m_pBinaryDocument->writeClass(
+                    out, record.m_reference.m_name, c);
             else
                 detail::graph_string(out, record.m_reference.m_name, f, c);
             detail::graph_identity_write(out, record.m_reference.m_identity, f, c);
@@ -82,8 +83,10 @@ public:
         auto remaining = c.limits().m_maxGraphBytes;
         for (std::size_t i = 0; i < n; ++i) {
             CInlineGraphRecord record;
-            record.m_reference.m_name = detail::context_execution(c).m_pBinaryDocument ? detail::context_execution(c).m_pBinaryDocument->readClass(in, c)
-                                                            : detail::graph_string(in, f, c);
+            record.m_reference.m_name =
+                detail::context_execution(c).m_pBinaryDocument
+                    ? detail::context_execution(c).m_pBinaryDocument->readClass(in, c)
+                    : detail::graph_string(in, f, c);
             record.m_reference.m_identity = detail::graph_identity_read(in, f, c);
             for (auto size :
                  {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {

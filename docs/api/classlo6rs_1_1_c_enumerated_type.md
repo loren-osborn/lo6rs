@@ -140,4 +140,4 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:83`](../../include/lo6rs/refl
 void lo6rs::CEnumeratedType< T >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:97`](../../include/lo6rs/reflection/enumeration.hpp#L97)
+Source: [`include/lo6rs/reflection/enumeration.hpp:98`](../../include/lo6rs/reflection/enumeration.hpp#L98)

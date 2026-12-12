@@ -37,6 +37,16 @@ const CRuntimeValue & lo6rs::CFallbackObject::value() const noexcept
 
 Source: [`include/lo6rs/fallback_value.hpp:28`](../../include/lo6rs/fallback_value.hpp#L28)
 
+<a name="classlo6rs_1_1_c_fallback_object_1a5e1429ea3662654a2532a8368d82bca9"></a>
+
+### LO6RS\_DECLARE\_NATIVE\_CAST
+
+```cpp
+lo6rs::CFallbackObject::LO6RS_DECLARE_NATIVE_CAST(CFallbackObject, CObject)
+```
+
+Source: [`include/lo6rs/fallback_value.hpp:37`](../../include/lo6rs/fallback_value.hpp#L37)
+
 <a name="classlo6rs_1_1_c_fallback_object_1adf452c8248dd3809a571f896c1c73a77"></a>
 
 ### classInfo
@@ -45,7 +55,7 @@ Source: [`include/lo6rs/fallback_value.hpp:28`](../../include/lo6rs/fallback_val
 const CClassInfo & lo6rs::CFallbackObject::classInfo() const override
 ```
 
-Source: [`include/lo6rs/fallback_value.hpp:37`](../../include/lo6rs/fallback_value.hpp#L37)
+Source: [`include/lo6rs/fallback_value.hpp:38`](../../include/lo6rs/fallback_value.hpp#L38)
 
 <a name="classlo6rs_1_1_c_fallback_object_1a6b1db6d32d239f653b422636c88196bb"></a>
 

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:19`](../../include/lo6rs/stream/bit_stream.hpp#L19)
+Source: [`include/lo6rs/stream/bit_stream.hpp:20`](../../include/lo6rs/stream/bit_stream.hpp#L20)
 
 Stream-backed bit writer with one pending octet and a maximum bit extent.
 The stream must outlive the cursor and must not be accessed independently until [finish()](classlo6rs_1_1serialization_1_1_c_stream_bit_writer.md#classlo6rs_1_1serialization_1_1_c_stream_bit_writer_1a3e3a477d97e524558b15890c716a1021). No seeking, implicit alignment or destructor publication. Validation errors do not change state. I/O failure is terminal: previously emitted bytes cannot be rolled back, and position is not a retry offset. Exceptions enabled on the underlying stream propagate; the cursor remains terminal. [finish()](classlo6rs_1_1serialization_1_1_c_stream_bit_writer.md#classlo6rs_1_1serialization_1_1_c_stream_bit_writer_1a3e3a477d97e524558b15890c716a1021) emits final padding but does not flush the host stream.
@@ -25,7 +25,7 @@ The stream must outlive the cursor and must not be accessed independently until 
 lo6rs::serialization::CStreamBitWriter::CStreamBitWriter(std::ostream &out, std::size_t limit, StreamBitOrder order) noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:37`](../../include/lo6rs/stream/bit_stream.hpp#L37)
+Source: [`include/lo6rs/stream/bit_stream.hpp:38`](../../include/lo6rs/stream/bit_stream.hpp#L38)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_bit_writer_1a446669c5048b9463595d1fec59ff52e0"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/bit_stream.hpp:37`](../../include/lo6rs/stream/bi
 StreamBitError lo6rs::serialization::CStreamBitWriter::writeBits(std::uint64_t value, unsigned width, StreamValueBitOrder order)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:41`](../../include/lo6rs/stream/bit_stream.hpp#L41)
+Source: [`include/lo6rs/stream/bit_stream.hpp:42`](../../include/lo6rs/stream/bit_stream.hpp#L42)
 
 Write at most 64 significant bits; no implicit padding.
 
@@ -47,7 +47,7 @@ Write at most 64 significant bits; no implicit padding.
 StreamBitError lo6rs::serialization::CStreamBitWriter::byteWriteStatus(std::size_t count) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:59`](../../include/lo6rs/stream/bit_stream.hpp#L59)
+Source: [`include/lo6rs/stream/bit_stream.hpp:60`](../../include/lo6rs/stream/bit_stream.hpp#L60)
 
 Preflight a raw aligned byte transfer.
 
@@ -59,9 +59,24 @@ Preflight a raw aligned byte transfer.
 StreamBitError lo6rs::serialization::CStreamBitWriter::writeBytes(std::span< const std::byte > bytes)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:63`](../../include/lo6rs/stream/bit_stream.hpp#L63)
+Source: [`include/lo6rs/stream/bit_stream.hpp:64`](../../include/lo6rs/stream/bit_stream.hpp#L64)
 
 Transfer raw octets in bounded chunks, independent of packing order.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_bit_writer_1a2f87b9361a0bb92351b4900ee850e1c5"></a>
+
+### withAlignedOutput
+
+```cpp
+template <class Action>
+StreamBitError lo6rs::serialization::CStreamBitWriter::withAlignedOutput(std::size_t maximum_bytes, Action action)
+```
+
+Source: [`include/lo6rs/stream/bit_stream.hpp:86`](../../include/lo6rs/stream/bit_stream.hpp#L86)
+
+Run a synchronous byte writer at an already aligned position, bounded by both the cursor and maximum\_bytes.
+
+No prefix or padding is added. The callback must not retain the stream, reenter this cursor or suppress I/O failures. Failure is terminal, including a thrown callback.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_bit_writer_1a73499f6db4dfc61a2efa10cdf32bfb38"></a>
 
@@ -71,7 +86,7 @@ Transfer raw octets in bounded chunks, independent of packing order.
 StreamBitError lo6rs::serialization::CStreamBitWriter::alignToByte(StreamPaddingBit padding)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:81`](../../include/lo6rs/stream/bit_stream.hpp#L81)
+Source: [`include/lo6rs/stream/bit_stream.hpp:104`](../../include/lo6rs/stream/bit_stream.hpp#L104)
 
 Write explicit internal padding within the meaningful extent.
 
@@ -83,7 +98,7 @@ Write explicit internal padding within the meaningful extent.
 StreamBitError lo6rs::serialization::CStreamBitWriter::finish(StreamPaddingBit padding)
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:93`](../../include/lo6rs/stream/bit_stream.hpp#L93)
+Source: [`include/lo6rs/stream/bit_stream.hpp:116`](../../include/lo6rs/stream/bit_stream.hpp#L116)
 
 Publish the final partial octet without increasing the meaningful extent.
 
@@ -95,7 +110,7 @@ Publish the final partial octet without increasing the meaningful extent.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::position() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:35`](../../include/lo6rs/stream/bit_stream.hpp#L35)
+Source: [`include/lo6rs/stream/bit_stream.hpp:36`](../../include/lo6rs/stream/bit_stream.hpp#L36)
 
 Number of meaningful bits consumed or produced, including internal alignment.
 
@@ -107,6 +122,6 @@ Number of meaningful bits consumed or produced, including internal alignment.
 std::size_t lo6rs::serialization::stream_detail::CBitCursorState::remaining() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_stream.hpp:36`](../../include/lo6rs/stream/bit_stream.hpp#L36)
+Source: [`include/lo6rs/stream/bit_stream.hpp:37`](../../include/lo6rs/stream/bit_stream.hpp#L37)
 
 Remaining bit budget; zero for an invalid cursor.

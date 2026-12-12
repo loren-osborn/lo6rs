@@ -107,7 +107,8 @@ template <class F> struct CCodec<alife::CImage, F> {
     static void write(std::ostream& s, const CImage& image, const CContext& c) {
         image.validate();
         auto size = image.packedSize();
-        if (size > c.limits().m_maxBlobBytes || image.m_palette.m_bytes.size() > c.limits().m_maxBlobBytes - size)
+        if (size > c.limits().m_maxBlobBytes ||
+            image.m_palette.m_bytes.size() > c.limits().m_maxBlobBytes - size)
             throw CError("image byte limit exceeded");
         if (c.limits().m_maxCollection < 5)
             throw CError("image field limit exceeded");
@@ -153,9 +154,10 @@ template <class F> struct CCodec<alife::CImage, F> {
         if (image.m_pixels.m_bytes.size() != size)
             throw CError("image pixel size mismatch");
         auto palette = child;
-        palette.limits().m_maxBlobBytes = image.m_format == alife::PixelFormat::INDEXED8
-                                     ? std::min<std::size_t>(1024, c.limits().m_maxBlobBytes - size)
-                                     : 0;
+        palette.limits().m_maxBlobBytes =
+            image.m_format == alife::PixelFormat::INDEXED8
+                ? std::min<std::size_t>(1024, c.limits().m_maxBlobBytes - size)
+                : 0;
         image.m_palette = item.template operator()<CByteBuffer>(palette);
         sequence.finish();
         image.validate();

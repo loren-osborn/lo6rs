@@ -14,7 +14,8 @@ template <class Endpoint, bool Resource> class CNamedReconciliationEndpoint : pu
                                                 CReconciliationLimits limits,
                                                 const CContext& context) {
         return {std::move(scope), std::move(digest_ptr), limits,
-                [count = context.limits().m_maxCollection, size = context.limits().m_maxString](const auto& entries) {
+                [count = context.limits().m_maxCollection,
+                 size = context.limits().m_maxString](const auto& entries) {
                     if (entries.size() > count)
                         throw CError("reconciled name count exceeded");
                     for (const auto& entry : entries)

@@ -21,3 +21,4 @@ Retained unknown values, field spelling and document provenance.
 - Class: [`lo6rs::serialization::CGenericData`](structlo6rs_1_1serialization_1_1_c_generic_data.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)

@@ -45,22 +45,22 @@ lo6rs::resources::CClassResourceList::CClassResourceList()
 
 Source: [`include/lo6rs/resources/class_catalog.hpp:50`](../../include/lo6rs/resources/class_catalog.hpp#L50)
 
-<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1aa8c2139423ec5e26826b7e2efaf58e09"></a>
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a94e3d77416d7ca313a9781efe4312fde"></a>
 
 ### tagType
 
 ```cpp
-std::type_index lo6rs::resources::CClassResourceList::tagType() const noexcept override
+ilcpl::CTypeId lo6rs::resources::CClassResourceList::tagType() const noexcept override
 ```
 
 Source: [`include/lo6rs/resources/class_catalog.hpp:51`](../../include/lo6rs/resources/class_catalog.hpp#L51)
 
-<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a3d161d21d8b880511d291e26df6cd791"></a>
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1acdfcc3cfe30e2c05b6ad9bf9f286429d"></a>
 
 ### permits
 
 ```cpp
-bool lo6rs::resources::CClassResourceList::permits(std::type_index t) const noexcept override
+bool lo6rs::resources::CClassResourceList::permits(ilcpl::CTypeId t) const noexcept override
 ```
 
 Source: [`include/lo6rs/resources/class_catalog.hpp:54`](../../include/lo6rs/resources/class_catalog.hpp#L54)

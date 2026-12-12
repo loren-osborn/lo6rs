@@ -35,7 +35,8 @@ class CSession final : public CBinaryDocumentSession {
         m_strings.installFixed(*entries, c);
     }
     std::string stringFingerprintInput(const CContext& c) const {
-        return canonical_string_dictionary(m_strings.snapshot(), {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
+        return canonical_string_dictionary(m_strings.snapshot(),
+                                           {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
     }
     std::string encodeStringSection(const CContext& c) const {
         if (!m_configuration.m_externalStrings && !m_configuration.m_pStringEntryComponent)
@@ -209,7 +210,8 @@ public:
     }
     const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
                                                                    const CContext& c) override {
-        if (!detail::context_execution(c).m_pBinaryInlineBodies || !detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions())
+        if (!detail::context_execution(c).m_pBinaryInlineBodies ||
+            !detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions())
             throw CError("no dictionary embedded selection policy");
         // A dictionary prototype is host construction, not an object definition.
         // In traversal contexts authorize its declared class before invoking it.

@@ -25,7 +25,8 @@ template <class T>
 concept RecordInlineObject = std::derived_from<T, CObject> && std::default_initializable<T> &&
                              std::copy_constructible<T> && std::is_copy_assignable_v<T>;
 template <class A, class T>
-concept RecordInlineAllocator = std::default_initializable<A> &&
+concept RecordInlineAllocator =
+    std::default_initializable<A> &&
     (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>);
 
 // Published native/global descriptors are permanent; contextual definitions
@@ -59,9 +60,10 @@ template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
 };
 // Parallel properties are ordinary semantic vectors, while the physical slot
 // count includes holes. Conversion is private to the staged record operation.
-template <class T> CNamedRecordSlots<std::shared_ptr<T>> pack_named_shared_slots(
-    const std::vector<std::string>& names, const std::vector<std::shared_ptr<T>>& objects,
-    const CContext& c) {
+template <class T>
+CNamedRecordSlots<std::shared_ptr<T>>
+pack_named_shared_slots(const std::vector<std::string>& names,
+                        const std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
     if (names.size() != objects.size() || objects.size() > c.limits().m_maxCollection)
         throw CError("named owning slot extent mismatch or limit exceeded");
     CNamedRecordSlots<std::shared_ptr<T>> slots;
@@ -78,9 +80,10 @@ template <class T> CNamedRecordSlots<std::shared_ptr<T>> pack_named_shared_slots
     }
     return slots;
 }
-template <class T> void unpack_named_shared_slots(
-    CNamedRecordSlots<std::shared_ptr<T>>& slots, std::vector<std::string>& names,
-    std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
+template <class T>
+void unpack_named_shared_slots(CNamedRecordSlots<std::shared_ptr<T>>& slots,
+                               std::vector<std::string>& names,
+                               std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
     if (slots.size() > c.limits().m_maxCollection)
         throw CError("named owning slot count exceeds limit");
     for (auto& slot : slots) {
@@ -168,16 +171,18 @@ public:
     /// shared-owning bindings are also supported for byte-oriented bodies.
     CReflectedRecordLayout(const CClassInfo& cls, const CContext& context);
     /// Construct a native layout without spelling out staticClassInfo().
-    template <class T> requires std::derived_from<T, CObject>
+    template <class T>
+        requires std::derived_from<T, CObject>
     static CReflectedRecordLayout forClass() {
         return CReflectedRecordLayout(T::staticClassInfo());
     }
     /// Construct a layout using the selected effective fields, never native fallback.
     static CReflectedRecordLayout forContextualClass(const CClassInfo& cls,
-                                                      const CContext& context) {
+                                                     const CContext& context) {
         return CReflectedRecordLayout(cls, context);
     }
-    template <class T> requires std::derived_from<T, CObject>
+    template <class T>
+        requires std::derived_from<T, CObject>
     static CReflectedRecordLayout forContextualClass(const CContext& context) {
         return forContextualClass(T::staticClassInfo(), context);
     }
@@ -236,7 +241,8 @@ public:
     /// Bind several value-only properties to one explicitly byte-ended bit
     /// group. No padding between bit fields; aligned byte values opt in.
     template <class... Field>
-        requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
+        requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) &&
+                 sizeof...(Field) > 0)
     CReflectedRecordLayout& bitFields(StreamBitOrder order, StreamPaddingBit final_padding,
                                       Field... fields);
 
@@ -256,8 +262,7 @@ public:
                                              CTextKnownClassName identity = {});
     /// Embed a counted or marker-delimited sequence of exact native class bodies.
     template <class T, class A = std::allocator<T>>
-        requires detail::RecordInlineObject<T> &&
-                 detail::RecordInlineAllocator<A, T>
+        requires detail::RecordInlineObject<T> && detail::RecordInlineAllocator<A, T>
     CReflectedRecordLayout&
     inlineObjects(std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
                   const CReflectedRecordLayout& child);
@@ -265,8 +270,7 @@ public:
     /// grammar supplies its boundaries; each element independently accepts an
     /// omitted or matching class name. Native list adapters remain separate.
     template <class T, class A = std::allocator<T>>
-        requires detail::RecordInlineObject<T> &&
-                 detail::RecordInlineAllocator<A, T>
+        requires detail::RecordInlineObject<T> && detail::RecordInlineAllocator<A, T>
     CReflectedRecordLayout&
     inlineTextObjects(std::string_view name,
                       std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
@@ -298,22 +302,26 @@ public:
     // Owning object definitions (not graph references).
     /// Bind a shared-owning native property to a trusted private factory codec.
     /// A shared body is a tree definition, never an identity reference.
-    template <class T> requires std::derived_from<T, CObject>
+    template <class T>
+        requires std::derived_from<T, CObject>
     CReflectedRecordLayout& sharedObject(std::string_view name,
                                          CStreamRecordValue<std::shared_ptr<T>> codec);
     /// Bind an ordered native vector of shared-owning object values. The caller
     /// supplies its framing and nullable/polymorphic element representation.
-    template <class T, class A> requires std::derived_from<T, CObject>
-    CReflectedRecordLayout& sharedObjects(std::string_view name,
-        CStreamRecordValue<std::vector<std::shared_ptr<T>, A>> codec);
+    template <class T, class A>
+        requires std::derived_from<T, CObject>
+    CReflectedRecordLayout&
+    sharedObjects(std::string_view name,
+                  CStreamRecordValue<std::vector<std::shared_ptr<T>, A>> codec);
     /// Interleave two direct native vector properties as named owning slots.
     /// Both vectors have the same extent; an absent object requires an empty
     /// name. A present slot must decode a nonnull object. Names are not class
     /// discriminators. The selected codec controls presence, naming and count.
-    template <class T> requires std::derived_from<T, CObject>
-    CReflectedRecordLayout& namedSharedObjects(
-        std::string_view names, std::string_view objects,
-        CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec);
+    template <class T>
+        requires std::derived_from<T, CObject>
+    CReflectedRecordLayout&
+    namedSharedObjects(std::string_view names, std::string_view objects,
+                       CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec);
 
     // Derived fields, dependent codecs and validation.
     /// Read temporary metadata or derive it from the complete source on write.
@@ -369,7 +377,8 @@ public:
     /// Construct an exact concrete reflected class under fresh shared ownership.
     /// T is the declared native base; no discriminator is inserted. Compose a
     /// nullable marker or explicit class selector separately when required.
-    template <class T> requires std::derived_from<T, CObject>
+    template <class T>
+        requires std::derived_from<T, CObject>
     CStreamRecordValue<std::shared_ptr<T>> asSharedValue() const;
 
     // Execute a direct or supplemented operation.
@@ -478,10 +487,14 @@ private:
     }
     void requireSupplementaryOptions(const CContext& c) const {
         requireOrdinaryEntry(c);
-        if (!binaryDescription() || c.knowledge().m_pAssetContext || !c.knowledge().m_profiles.empty() ||
-            c.hasTraversalServices() || c.hasIdentityBindings() || c.hasRepresentationServices() ||
-            detail::context_execution(c).m_pBinaryInlineBodies || detail::context_execution(c).m_pTextClassBodies || detail::context_execution(c).m_bStructuralTextDocumentBody ||
-            detail::context_execution(c).m_observeStructuralEmbedded || detail::context_execution(c).m_observeObjectLayout)
+        if (!binaryDescription() || c.knowledge().m_pAssetContext ||
+            !c.knowledge().m_profiles.empty() || c.hasTraversalServices() ||
+            c.hasIdentityBindings() || c.hasRepresentationServices() ||
+            detail::context_execution(c).m_pBinaryInlineBodies ||
+            detail::context_execution(c).m_pTextClassBodies ||
+            detail::context_execution(c).m_bStructuralTextDocumentBody ||
+            detail::context_execution(c).m_observeStructuralEmbedded ||
+            detail::context_execution(c).m_observeObjectLayout)
             throw CError("supplementary metadata requires an independent described native record");
     }
     template <class T, class Visit> static void visitSupplementaryValues(T& value, Visit visit) {
@@ -554,8 +567,7 @@ private:
     }
     void requireNativePlan() const {
         if (m_pSelection)
-            throw CError(
-                "contextual structural records require direct field bindings");
+            throw CError("contextual structural records require direct field bindings");
     }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
@@ -620,7 +632,7 @@ private:
     }
     template <class T> static bool inlineTypeMatches(const CType& type) {
         return type.nativeType() == ilcpl::type_id<std::remove_cvref_t<T>>() &&
-            type.kind() == TypeKind::OBJECT &&
+               type.kind() == TypeKind::OBJECT &&
                type.objectReferenceKind() == ObjectReferenceKind::NONE &&
                !type.hasCapability<CListCapability>() &&
                type.referencedClass() == &T::staticClassInfo();
@@ -671,9 +683,9 @@ private:
     // The vector's semantic shape and native storage must agree regardless of
     // whether its elements have Text class-name envelopes.
     template <class T, class A>
-    CReflectedRecordLayout& bindVector(
-        std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
-        const CReflectedRecordLayout& child, CStreamRecordValue<T> element) {
+    CReflectedRecordLayout&
+    bindVector(std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+               const CReflectedRecordLayout& child, CStreamRecordValue<T> element) {
         using Storage = std::vector<T, A>;
         auto codec = record_sequence<Storage>(std::move(boundary_ptr), std::move(element));
         return bindInline<Storage>(
@@ -681,9 +693,8 @@ private:
             [](const CType& type) {
                 const auto* element_ptr = type.elementType();
                 return type.nativeType() == ilcpl::type_id<std::remove_cvref_t<Storage>>() &&
-                    type.kind() == TypeKind::SEQUENCE &&
-                       detail::record_unowned_type(type) && element_ptr &&
-                       inlineTypeMatches<T>(*element_ptr);
+                       type.kind() == TypeKind::SEQUENCE && detail::record_unowned_type(type) &&
+                       element_ptr && inlineTypeMatches<T>(*element_ptr);
             },
             std::move(codec));
     }
@@ -744,7 +755,8 @@ private:
                                                      property_ptr->address(object), c, seen);
     }
     template <class T, class Match>
-    CReflectedRecordLayout& bindOwned(std::string_view name, Match matches, CStreamRecordValue<T> codec) {
+    CReflectedRecordLayout& bindOwned(std::string_view name, Match matches,
+                                      CStreamRecordValue<T> codec) {
         const auto* property_ptr = &resolveProperty(name);
         if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
             throw CError("owning record requires a direct native property");
@@ -776,9 +788,13 @@ private:
                 .requireSupported(object);
         else
             metadataCoverage().requireSupported(object);
-        if (detail::context_execution(c).m_pBinaryInlineBodies || detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
-            c.hasIdentityBindings() || detail::context_execution(c).m_observeObjectLayout || detail::context_execution(c).m_pBinaryDocument ||
-            detail::context_execution(c).m_pStreamValues || detail::context_execution(c).m_pStreamCollections || detail::context_execution(c).m_pStreamGraphEnvelope ||
+        if (detail::context_execution(c).m_pBinaryInlineBodies ||
+            detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
+            c.hasIdentityBindings() || detail::context_execution(c).m_observeObjectLayout ||
+            detail::context_execution(c).m_pBinaryDocument ||
+            detail::context_execution(c).m_pStreamValues ||
+            detail::context_execution(c).m_pStreamCollections ||
+            detail::context_execution(c).m_pStreamGraphEnvelope ||
             detail::context_execution(c).m_pStreamTextSyntax)
             throw CError("reflected record requires a standalone direct operation");
         if (!c.limits().m_maxDepth || m_properties.size() > c.limits().m_maxCollection)
@@ -866,7 +882,8 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls)
     m_properties.reserve(cls.properties().size());
 }
 
-inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls, const CContext& context)
+inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls,
+                                                      const CContext& context)
     : CReflectedRecordLayout(cls) {
     if (!context.classVisible(cls) || !detail::has_selected_profile(cls, context) ||
         (context.knowledge().m_pAssetContext && !context.knowledge().m_profiles.empty()))
@@ -874,14 +891,14 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls, con
     auto selection_ptr = memory::make_shared<CFieldSelection>();
     selection_ptr->m_context.knowledge().m_profiles = context.knowledge().m_profiles;
     if (context.knowledge().m_pAssetContext)
-        selection_ptr->m_context.knowledge().m_pAssetContext = context.knowledge().m_pAssetContext->freeze();
+        selection_ptr->m_context.knowledge().m_pAssetContext =
+            context.knowledge().m_pAssetContext->freeze();
     for (const auto& field : detail::fields(cls, selection_ptr->m_context)) {
         const auto* property_ptr = field.m_pProperty;
         if (!property_ptr || property_ptr->readOnly() || property_ptr->hasManagedSetter() ||
-            std::any_of(selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
-                        [property_ptr](const auto& entry) {
-                            return entry.m_pProperty == property_ptr;
-                        }))
+            std::any_of(
+                selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
+                [property_ptr](const auto& entry) { return entry.m_pProperty == property_ptr; }))
             throw CError("contextual record requires distinct direct unmanaged properties");
         selection_ptr->m_fields.push_back({std::string(field.m_name), property_ptr});
     }
@@ -890,11 +907,11 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls, con
 
 inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c) const {
     if (m_pSelection && ((c.knowledge().m_pAssetContext && !c.knowledge().m_profiles.empty()) ||
-                         detail::context_execution(c).m_bStructuralTextDocumentBody || detail::context_execution(c).m_observeStructuralEmbedded))
+                         detail::context_execution(c).m_bStructuralTextDocumentBody ||
+                         detail::context_execution(c).m_observeStructuralEmbedded))
         throw CError("contextual record requires independent effective class options");
-    if (!c.classVisible(*m_pClass) ||
-        (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
-                      : detail::has_selected_profile(*m_pClass, c)))
+    if (!c.classVisible(*m_pClass) || (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
+                                                    : detail::has_selected_profile(*m_pClass, c)))
         throw CError("reflected record requires its prepared effective class definition");
 }
 
@@ -923,8 +940,8 @@ template <class F> CReflectedRecordLayout& CReflectedRecordLayout::sequenceField
     return *this;
 }
 
-inline CReflectedRecordLayout& CReflectedRecordLayout::textDelimitedFields(
-    char open, char close, char separator) {
+inline CReflectedRecordLayout& CReflectedRecordLayout::textDelimitedFields(char open, char close,
+                                                                           char separator) {
     requireNativePlan();
     requireAdditionalFields();
     if (m_bPackedFields)
@@ -954,17 +971,18 @@ CReflectedRecordLayout::textDynamicExtension(TextDynamicValueSyntax syntax) {
 
 template <class T>
     requires(detail::CRecordBinding<T>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::value(
-    std::string_view name, CStreamRecordValue<T> codec) {
-    return bind<T>(name, [&](auto access) {
-        m_layout.value(std::string(name), access, std::move(codec));
-    });
+CReflectedRecordLayout& CReflectedRecordLayout::value(std::string_view name,
+                                                      CStreamRecordValue<T> codec) {
+    return bind<T>(
+        name, [&](auto access) { m_layout.value(std::string(name), access, std::move(codec)); });
 }
 
 template <class... Field>
-    requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
-CReflectedRecordLayout& CReflectedRecordLayout::bitFields(
-    StreamBitOrder order, StreamPaddingBit final_padding, Field... fields) {
+    requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) &&
+             sizeof...(Field) > 0)
+CReflectedRecordLayout& CReflectedRecordLayout::bitFields(StreamBitOrder order,
+                                                          StreamPaddingBit final_padding,
+                                                          Field... fields) {
     requireAdditionalFields();
     if (m_bTextBody)
         throw CError("packed bit groups require a binary record");
@@ -981,20 +999,24 @@ CReflectedRecordLayout& CReflectedRecordLayout::bitFields(
             throw CError("duplicate reflected bit property binding");
         properties.push_back(&property);
         if constexpr (requires { field.m_factory; }) {
-            return bit_member_from(std::move(field.m_name), CAccess<V>{&property},
+            return bit_member_from(
+                std::move(field.m_name), CAccess<V>{&property},
                 [factory = std::move(field.m_factory), cls_ptr = m_pClass,
                  selection_ptr = m_pSelection](const CRecord& record, const CContext& c) {
                     const CValues values(*cls_ptr, record, selection_ptr.get());
                     return std::invoke(factory, values, c);
                 });
         } else {
-            return bit_member(std::move(field.m_name), CAccess<V>{&property}, std::move(field.m_value));
+            return bit_member(std::move(field.m_name), CAccess<V>{&property},
+                              std::move(field.m_value));
         }
     };
     auto members = std::tuple{member(std::move(fields))...};
-    auto codec = std::apply([&](auto&&... bound) {
-        return record_bit_group<CRecord>(order, final_padding, std::move(bound)...);
-    }, std::move(members));
+    auto codec = std::apply(
+        [&](auto&&... bound) {
+            return record_bit_group<CRecord>(order, final_padding, std::move(bound)...);
+        },
+        std::move(members));
     const auto previous = m_properties.size();
     m_properties.insert(m_properties.end(), properties.begin(), properties.end());
     try {
@@ -1007,26 +1029,35 @@ CReflectedRecordLayout& CReflectedRecordLayout::bitFields(
     return *this;
 }
 
-template <class T> requires std::derived_from<T, CObject>
-CReflectedRecordLayout& CReflectedRecordLayout::sharedObject(
-    std::string_view name, CStreamRecordValue<std::shared_ptr<T>> codec) {
-    return bindOwned<std::shared_ptr<T>>(name, [](const CType& type) {
-        return shared_object_type<T>(type.nullable())->equals(type);
-    }, std::move(codec));
+template <class T>
+    requires std::derived_from<T, CObject>
+CReflectedRecordLayout&
+CReflectedRecordLayout::sharedObject(std::string_view name,
+                                     CStreamRecordValue<std::shared_ptr<T>> codec) {
+    return bindOwned<std::shared_ptr<T>>(
+        name,
+        [](const CType& type) { return shared_object_type<T>(type.nullable())->equals(type); },
+        std::move(codec));
 }
 
-template <class T, class A> requires std::derived_from<T, CObject>
+template <class T, class A>
+    requires std::derived_from<T, CObject>
 CReflectedRecordLayout& CReflectedRecordLayout::sharedObjects(
     std::string_view name, CStreamRecordValue<std::vector<std::shared_ptr<T>, A>> codec) {
     using Storage = std::vector<std::shared_ptr<T>, A>;
-    return bindOwned<Storage>(name, [](const CType& type) {
-        const auto* element_ptr = type.elementType();
-        return element_ptr && sequence_type<std::shared_ptr<T>, A>(
-            shared_object_type<T>(element_ptr->nullable()))->equals(type);
-    }, std::move(codec));
+    return bindOwned<Storage>(
+        name,
+        [](const CType& type) {
+            const auto* element_ptr = type.elementType();
+            return element_ptr && sequence_type<std::shared_ptr<T>, A>(
+                                      shared_object_type<T>(element_ptr->nullable()))
+                                      ->equals(type);
+        },
+        std::move(codec));
 }
 
-template <class T> requires std::derived_from<T, CObject>
+template <class T>
+    requires std::derived_from<T, CObject>
 CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
     std::string_view names, std::string_view objects,
     CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec) {
@@ -1040,28 +1071,32 @@ CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
         throw CError("named owning slots require direct native properties");
     m_ownedProperties.push_back(objects_ptr);
     try {
-        return bindChecked<Names>(names, detail::CRecordBinding<Names>::matches,
-            [&](auto name_access) {
-                bindChecked<Objects>(objects, [](const CType& type) {
-                    return sequence_type(shared_object_type<T>())->equals(type);
-                }, [&](auto object_access) {
-                    CStreamRecordValue<CRecord> combined{
-                        [codec, name_access, object_access](auto& in, CRecord& record,
-                                                           const CContext& c) {
-                            Slots slots;
-                            codec.read(in, slots, c);
-                            detail::unpack_named_shared_slots(
-                                slots, name_access(record), object_access(record), c);
-                        },
-                        [codec, name_access, object_access](auto& out, const CRecord& record,
-                                                           const CContext& c) {
-                            auto slots = detail::pack_named_shared_slots(
-                                name_access(record), object_access(record), c);
-                            codec.write(out, slots, c);
-                        }};
-                    m_layout.value(std::string(objects), [](auto& record) -> auto& { return record; },
-                                   std::move(combined));
-                });
+        return bindChecked<Names>(
+            names, detail::CRecordBinding<Names>::matches, [&](auto name_access) {
+                bindChecked<Objects>(
+                    objects,
+                    [](const CType& type) {
+                        return sequence_type(shared_object_type<T>())->equals(type);
+                    },
+                    [&](auto object_access) {
+                        CStreamRecordValue<CRecord> combined{
+                            [codec, name_access, object_access](auto& in, CRecord& record,
+                                                                const CContext& c) {
+                                Slots slots;
+                                codec.read(in, slots, c);
+                                detail::unpack_named_shared_slots(slots, name_access(record),
+                                                                  object_access(record), c);
+                            },
+                            [codec, name_access, object_access](auto& out, const CRecord& record,
+                                                                const CContext& c) {
+                                auto slots = detail::pack_named_shared_slots(
+                                    name_access(record), object_access(record), c);
+                                codec.write(out, slots, c);
+                            }};
+                        m_layout.value(
+                            std::string(objects), [](auto& record) -> auto& { return record; },
+                            std::move(combined));
+                    });
             });
     } catch (...) {
         m_ownedProperties.pop_back();
@@ -1071,8 +1106,9 @@ CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
 
 template <class T, std::size_t N>
     requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(
-    std::string_view name, std::size_t index, CStreamRecordValue<T> codec) {
+CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(std::string_view name,
+                                                             std::size_t index,
+                                                             CStreamRecordValue<T> codec) {
     return bindArrayElement<T, N>(name, index, [&](auto access) {
         m_layout.value(arrayFieldName(name, index), access, std::move(codec));
     });
@@ -1080,9 +1116,10 @@ CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(
 
 template <class T, std::size_t N, class... Local, class Factory>
     requires(sizeof...(Local) > 0 && detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::arrayElementFrom(
-    std::string_view name, std::size_t index, std::tuple<CStreamRecordLocal<Local>...> keys,
-    Factory factory) {
+CReflectedRecordLayout&
+CReflectedRecordLayout::arrayElementFrom(std::string_view name, std::size_t index,
+                                         std::tuple<CStreamRecordLocal<Local>...> keys,
+                                         Factory factory) {
     return bindArrayElement<T, N>(name, index, [&](auto access) {
         m_layout.valueFrom(arrayFieldName(name, index), access, std::move(keys),
                            std::move(factory));
@@ -1091,35 +1128,33 @@ CReflectedRecordLayout& CReflectedRecordLayout::arrayElementFrom(
 
 template <class T>
     requires detail::RecordInlineObject<T>
-CReflectedRecordLayout& CReflectedRecordLayout::inlineObject(
-    std::string_view name, const CReflectedRecordLayout& child) {
+CReflectedRecordLayout& CReflectedRecordLayout::inlineObject(std::string_view name,
+                                                             const CReflectedRecordLayout& child) {
     auto codec = child.asValue<T>();
     return bindInline<T>(name, child, inlineTypeMatches<T>, std::move(codec));
 }
 
 template <class T>
     requires detail::RecordInlineObject<T>
-CReflectedRecordLayout& CReflectedRecordLayout::inlineTextObject(
-    std::string_view name, const CReflectedRecordLayout& child, CTextKnownClassName identity) {
+CReflectedRecordLayout&
+CReflectedRecordLayout::inlineTextObject(std::string_view name, const CReflectedRecordLayout& child,
+                                         CTextKnownClassName identity) {
     return bindInline<T>(name, child, inlineTypeMatches<T>,
                          child.asTextValue<T>(std::move(identity)));
 }
 
 template <class T, class A>
-    requires detail::RecordInlineObject<T> &&
-             detail::RecordInlineAllocator<A, T>
+    requires detail::RecordInlineObject<T> && detail::RecordInlineAllocator<A, T>
 CReflectedRecordLayout&
-CReflectedRecordLayout::inlineObjects(
-    std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
-    const CReflectedRecordLayout& child) {
+CReflectedRecordLayout::inlineObjects(std::string_view name,
+                                      std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+                                      const CReflectedRecordLayout& child) {
     return bindVector<T, A>(name, std::move(boundary_ptr), child, child.asValue<T>());
 }
 
 template <class T, class A>
-    requires detail::RecordInlineObject<T> &&
-             detail::RecordInlineAllocator<A, T>
-CReflectedRecordLayout&
-CReflectedRecordLayout::inlineTextObjects(
+    requires detail::RecordInlineObject<T> && detail::RecordInlineAllocator<A, T>
+CReflectedRecordLayout& CReflectedRecordLayout::inlineTextObjects(
     std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
     const CReflectedRecordLayout& child, CTextKnownClassName identity) {
     stream_detail::require_record_codec(boundary_ptr);
@@ -1130,16 +1165,16 @@ CReflectedRecordLayout::inlineTextObjects(
 
 template <class T>
     requires detail::RecordInlineObject<T>
-CReflectedRecordLayout& CReflectedRecordLayout::inlineList(
-    std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
-    const CReflectedRecordLayout& child) {
+CReflectedRecordLayout&
+CReflectedRecordLayout::inlineList(std::string_view name,
+                                   std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
+                                   const CReflectedRecordLayout& child) {
     return bindList<T>(name, std::move(boundary_ptr), child, child.asValue<T>());
 }
 
 template <class T>
     requires detail::RecordInlineObject<T>
-CReflectedRecordLayout&
-CReflectedRecordLayout::inlineTextList(
+CReflectedRecordLayout& CReflectedRecordLayout::inlineTextList(
     std::string_view name, std::shared_ptr<const CStreamCollectionCodec> boundary_ptr,
     const CReflectedRecordLayout& child, CTextKnownClassName identity) {
     stream_detail::require_record_codec(boundary_ptr);
@@ -1151,12 +1186,10 @@ CReflectedRecordLayout::inlineTextList(
 template <class T>
     requires detail::RecordInlineObject<T>
 CReflectedRecordLayout&
-CReflectedRecordLayout::textListBody(
-    std::string_view name, const CReflectedRecordLayout& child, CTextKnownClassName identity,
-    TextCollectionLayout layout) {
+CReflectedRecordLayout::textListBody(std::string_view name, const CReflectedRecordLayout& child,
+                                     CTextKnownClassName identity, TextCollectionLayout layout) {
     if (!m_layout.emptyUnframed() || m_pClass->properties().size() != 1)
-        throw CError(
-            "complete Text list body requires one property and an empty unframed layout");
+        throw CError("complete Text list body requires one property and an empty unframed layout");
     inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
     m_bTextBody = true;
     m_bWholeTextList = true;
@@ -1164,8 +1197,8 @@ CReflectedRecordLayout::textListBody(
 }
 
 template <class T, class Derive>
-CReflectedRecordLayout& CReflectedRecordLayout::local(
-    std::string name, CStreamRecordLocal<T> key, CStreamRecordValue<T> codec, Derive derive) {
+CReflectedRecordLayout& CReflectedRecordLayout::local(std::string name, CStreamRecordLocal<T> key,
+                                                      CStreamRecordValue<T> codec, Derive derive) {
     requireAdditionalFields();
     static_assert(std::same_as<std::invoke_result_t<const Derive&, const CValues&>, T>);
     m_layout.local(std::move(name), std::move(key), std::move(codec),
@@ -1179,8 +1212,9 @@ CReflectedRecordLayout& CReflectedRecordLayout::local(
 
 template <class T>
     requires(detail::CRecordBinding<T>::SUPPORTED && std::copy_constructible<T>)
-CReflectedRecordLayout& CReflectedRecordLayout::valueAsLocal(
-    std::string_view name, CStreamRecordLocal<T> key, CStreamRecordValue<T> codec) {
+CReflectedRecordLayout& CReflectedRecordLayout::valueAsLocal(std::string_view name,
+                                                             CStreamRecordLocal<T> key,
+                                                             CStreamRecordValue<T> codec) {
     return bind<T>(name, [&](auto access) {
         m_layout.valueAsLocal(std::string(name), access, std::move(key), std::move(codec));
     });
@@ -1188,22 +1222,24 @@ CReflectedRecordLayout& CReflectedRecordLayout::valueAsLocal(
 
 template <class Local, class Factory, class T>
     requires(detail::CRecordBinding<T>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::valueFrom(
-    std::string_view name, CStreamRecordLocal<Local> key, Factory factory) {
+CReflectedRecordLayout& CReflectedRecordLayout::valueFrom(std::string_view name,
+                                                          CStreamRecordLocal<Local> key,
+                                                          Factory factory) {
     return valueFrom(name, std::tuple{std::move(key)}, std::move(factory));
 }
 
 template <class... Local, class Factory, class T>
     requires(sizeof...(Local) > 0 && detail::CRecordBinding<T>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::valueFrom(
-    std::string_view name, std::tuple<CStreamRecordLocal<Local>...> keys, Factory factory) {
+CReflectedRecordLayout&
+CReflectedRecordLayout::valueFrom(std::string_view name,
+                                  std::tuple<CStreamRecordLocal<Local>...> keys, Factory factory) {
     return bind<T>(name, [&](auto access) {
         m_layout.valueFrom(std::string(name), access, std::move(keys), std::move(factory));
     });
 }
 
-inline CReflectedRecordLayout& CReflectedRecordLayout::checkValues(
-    std::function<void(const CValues&)> check) {
+inline CReflectedRecordLayout&
+CReflectedRecordLayout::checkValues(std::function<void(const CValues&)> check) {
     if (!check)
         throw CError("missing reflected record validation callback");
     m_checks.push_back(std::move(check));
@@ -1211,8 +1247,9 @@ inline CReflectedRecordLayout& CReflectedRecordLayout::checkValues(
 }
 
 template <std::integral T>
-CReflectedRecordLayout& CReflectedRecordLayout::constant(
-    std::string name, T expected, std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+CReflectedRecordLayout&
+CReflectedRecordLayout::constant(std::string name, T expected,
+                                 std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
     requireAdditionalFields();
     m_layout.constant(std::move(name), expected, std::move(codec_ptr));
     return *this;
@@ -1228,37 +1265,37 @@ inline CStreamRecordValue<std::unique_ptr<CObject>> CReflectedRecordLayout::asUn
     if (!targetClass().constructible())
         throw CError("unique record body requires a constructible class");
     auto body = layout_ptr->m_layout.asValue();
-    return {[layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c) {
-                requireOrdinaryEntry(c);
-                if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                    throw CError(
-                        "unique record body requires an enclosing asset read transaction");
-                const auto child = c.nested();
-                if (!child.limits().m_maxCollection)
-                    throw CError("unique record body exceeds collection limit");
-                layout_ptr->requireEffectiveDefinition(child);
-                auto object_ptr = layout_ptr->targetClass().create();
-                layout_ptr->requireObject(*object_ptr, child);
-                layout_ptr->requireOwnedReplacement(*object_ptr, child);
-                CRecord record;
-                body.read(in, record, c);
-                layout_ptr->publish(*object_ptr, record, child);
-                value = std::move(object_ptr);
-            },
-            [layout_ptr, body](auto& out, const std::unique_ptr<CObject>& value,
-                               const CContext& c) {
-                requireOrdinaryEntry(c);
-                const auto child = c.nested();
-                if (!value || !child.limits().m_maxCollection)
-                    throw CError("missing unique record body or collection limit exceeded");
-                layout_ptr->requireObject(*value, child);
-                child.claimRecordObject(*value);
-                body.write(out, layout_ptr->sourceRecord(*value), c);
-            },
-            layout_ptr->binaryDescription()};
+    return {
+        [layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c) {
+            requireOrdinaryEntry(c);
+            if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
+                throw CError("unique record body requires an enclosing asset read transaction");
+            const auto child = c.nested();
+            if (!child.limits().m_maxCollection)
+                throw CError("unique record body exceeds collection limit");
+            layout_ptr->requireEffectiveDefinition(child);
+            auto object_ptr = layout_ptr->targetClass().create();
+            layout_ptr->requireObject(*object_ptr, child);
+            layout_ptr->requireOwnedReplacement(*object_ptr, child);
+            CRecord record;
+            body.read(in, record, c);
+            layout_ptr->publish(*object_ptr, record, child);
+            value = std::move(object_ptr);
+        },
+        [layout_ptr, body](auto& out, const std::unique_ptr<CObject>& value, const CContext& c) {
+            requireOrdinaryEntry(c);
+            const auto child = c.nested();
+            if (!value || !child.limits().m_maxCollection)
+                throw CError("missing unique record body or collection limit exceeded");
+            layout_ptr->requireObject(*value, child);
+            child.claimRecordObject(*value);
+            body.write(out, layout_ptr->sourceRecord(*value), c);
+        },
+        layout_ptr->binaryDescription()};
 }
 
-template <class T> requires std::derived_from<T, CObject>
+template <class T>
+    requires std::derived_from<T, CObject>
 CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() const {
     auto layout_ptr = prepare();
     if (!targetClass().constructible() || !targetClass().isA(T::staticClassInfo()) || textFramed())
@@ -1331,8 +1368,8 @@ CStreamRecordValue<T> CReflectedRecordLayout::asTextValue(CTextKnownClassName id
             }};
 }
 
-inline std::string CReflectedRecordLayout::encodeObject(
-    const CObject& object, const CContext& c) const {
+inline std::string CReflectedRecordLayout::encodeObject(const CObject& object,
+                                                        const CContext& c) const {
     requireOrdinaryEntry(c);
     requireObject(object, c);
     stream_detail::CRecordTreeWriteScope scope(c);
@@ -1342,8 +1379,8 @@ inline std::string CReflectedRecordLayout::encodeObject(
 
 template <class F>
     requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
-CSupplementedRecord CReflectedRecordLayout::encodeSupplemented(
-    const CObject& object, const CContext& c) const {
+CSupplementedRecord CReflectedRecordLayout::encodeSupplemented(const CObject& object,
+                                                               const CContext& c) const {
     requireSupplementaryOptions(c);
     CSupplementaryScope scope(c);
     const auto& options = scope.options();
@@ -1359,11 +1396,13 @@ CSupplementedRecord CReflectedRecordLayout::encodeSupplemented(
 
 template <class F>
     requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
-void CReflectedRecordLayout::readSupplemented(
-    std::istream& in, std::size_t size, std::istream& supplementary,
-    std::size_t supplementary_size, CObject& object, const CContext& c) const {
+void CReflectedRecordLayout::readSupplemented(std::istream& in, std::size_t size,
+                                              std::istream& supplementary,
+                                              std::size_t supplementary_size, CObject& object,
+                                              const CContext& c) const {
     requireSupplementaryOptions(c);
-    if (size > c.limits().m_maxGraphBytes || supplementary_size > c.limits().m_maxGraphBytes - size ||
+    if (size > c.limits().m_maxGraphBytes ||
+        supplementary_size > c.limits().m_maxGraphBytes - size ||
         supplementary_size > c.limits().m_maxBlobBytes || !in || !supplementary)
         throw CError("supplementary record input exceeds byte budget or is unreadable");
     CSupplementaryScope scope(c);
@@ -1386,19 +1425,20 @@ void CReflectedRecordLayout::readSupplemented(
     });
 }
 
-inline void CReflectedRecordLayout::writeTextPrefix(
-    std::ostream& out, const CObject& object, const CContext& c) const {
+inline void CReflectedRecordLayout::writeTextPrefix(std::ostream& out, const CObject& object,
+                                                    const CContext& c) const {
     requireOrdinaryEntry(c);
     if (!textFramed() || !out)
         throw CError("Text prefix requires a writable framed Text body");
     requireObject(object, c);
-    detail::literal(out, m_layout.encodeTextIndented(sourceRecord(object), c,
-                                                     out.iword(CText::depthSlot())));
+    detail::literal(
+        out, m_layout.encodeTextIndented(sourceRecord(object), c, out.iword(CText::depthSlot())));
 }
 
-inline void CReflectedRecordLayout::readTextPrefix(
-    std::istream& in, CObject& object, const CContext& c,
-    const std::function<void()>& check_end, const std::function<void()>& finalize) const {
+inline void CReflectedRecordLayout::readTextPrefix(std::istream& in, CObject& object,
+                                                   const CContext& c,
+                                                   const std::function<void()>& check_end,
+                                                   const std::function<void()>& finalize) const {
     requireOrdinaryEntry(c);
     if (!textFramed() || !in)
         throw CError("Text prefix requires a readable framed Text body");
@@ -1417,8 +1457,8 @@ inline void CReflectedRecordLayout::readTextPrefix(
     scope.commit();
 }
 
-inline void CReflectedRecordLayout::readObject(
-    std::istream& in, std::size_t size, CObject& object, const CContext& c) const {
+inline void CReflectedRecordLayout::readObject(std::istream& in, std::size_t size, CObject& object,
+                                               const CContext& c) const {
     requireOrdinaryEntry(c);
     if (size > c.limits().m_maxGraphBytes || !in)
         throw CError("reflected record input exceeds byte budget or is unreadable");

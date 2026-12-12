@@ -86,8 +86,9 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             f.m_pInlineGraph->m_pDefinitionSeparator(out);
         write_object(out, *object_ptr, f, body_context);
     };
-    detail::context_execution(c).m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
-                              const CContext& child) -> std::optional<std::string> {
+    detail::context_execution(c).m_writeObjectEdge =
+        [&](std::ostream& out, CObjectWriteEdge edge,
+            const CContext& child) -> std::optional<std::string> {
         if (edge.m_kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.m_pObject;
             traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
@@ -100,19 +101,20 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         return std::nullopt;
     };
     if (detail::context_execution(c).m_pTextClassBodies)
-        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value,
+                                                                       const CContext& child) {
             (void)inline_class_name(value, f, child, original_ptr != nullptr);
             traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
         };
-    detail::context_execution(c).m_writeOpaqueGraphReference = [&](std::ostream& out, const CInlineGraphReference& ref,
-                                        std::string_view spelling, bool has_separator_bool,
-                                        const CContext& child) {
-        auto it = by_id.find(ref.m_identity);
-        if (!original_ptr || it == by_id.end() ||
-            inline_class_name(*it->second, f, child, true) != ref.m_name)
-            throw CError("unresolved opaque graph reference");
-        write_node(out, it->second, child, false, spelling, has_separator_bool);
-    };
+    detail::context_execution(c).m_writeOpaqueGraphReference =
+        [&](std::ostream& out, const CInlineGraphReference& ref, std::string_view spelling,
+            bool has_separator_bool, const CContext& child) {
+            auto it = by_id.find(ref.m_identity);
+            if (!original_ptr || it == by_id.end() ||
+                inline_class_name(*it->second, f, child, true) != ref.m_name)
+                throw CError("unresolved opaque graph reference");
+            write_node(out, it->second, child, false, spelling, has_separator_bool);
+        };
     if (!s)
         throw CError("graph output stream is invalid");
     auto remaining = c.limits().m_maxGraphBytes;

@@ -14,6 +14,7 @@ Composable byte-oriented values for ordered structural layouts.
 
 - Class: [`lo6rs::serialization::stream_detail::CRecordInput`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_input.md)
 - Class: [`lo6rs::serialization::stream_detail::CRecordOutput`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_output.md)
+- Class: [`lo6rs::serialization::stream_detail::CRecordTreeWriteScope`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_tree_write_scope.md)
 - Class: [`lo6rs::serialization::CStreamRecordValue`](classlo6rs_1_1serialization_1_1_c_stream_record_value.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

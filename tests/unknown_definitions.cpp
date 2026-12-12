@@ -50,7 +50,8 @@ int main() {
         auto string_ptr = string_type();
         auto collection_ptr = sequence_type<int>(integer_ptr);
         c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet& population,
-                                            const CUnknownProperty&, const CFormat& format) {
+                                                     const CUnknownProperty&,
+                                                     const CFormat& format) {
             LO6RS_TEST_CHECK(population.m_instanceCount > 0 && format.m_id == "legacy-text");
             return memory::Vector<TypePtr>{integer_ptr, floating_ptr, boolean_ptr, string_ptr,
                                            collection_ptr};
@@ -286,7 +287,7 @@ int main() {
         auto ranked = c;
         auto bounded_ptr = integer_type<int>(0, 4);
         ranked.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
-                                                 const CUnknownProperty&, const CFormat&) {
+                                                          const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{bounded_ptr, floating_ptr, integer_ptr};
         };
         LO6RS_TEST_CHECK(read_with(known_only, ranked)
@@ -381,10 +382,10 @@ int main() {
                               ->m_pSuggestedType);
         LO6RS_TEST_CHECK(!opaque_tree_ptr->genericProperties()[0].m_pPromoted);
         auto invalid = c;
-        invalid.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
-                                                  const CUnknownProperty&, const CFormat&) {
-            return memory::Vector<TypePtr>{integer_ptr, shared_object_type<CObject>()};
-        };
+        invalid.policy().m_unknownPropertyCandidates =
+            [&](const CUnknownPropertySet&, const CUnknownProperty&, const CFormat&) {
+                return memory::Vector<TypePtr>{integer_ptr, shared_object_type<CObject>()};
+            };
         rejected_bool = false;
         try {
             (void)read_with(known_only, invalid);

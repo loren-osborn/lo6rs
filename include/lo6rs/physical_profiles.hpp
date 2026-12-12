@@ -517,7 +517,7 @@ public:
     /// Resolve the declaration, then reuse the existing executable compiler.
     /// No mutable registry state is retained by the returned format.
     CPreparedSerializationPlan compile(const CPhysicalProfile& profile,
-                                    const CContext& limits = {}) const {
+                                       const CContext& limits = {}) const {
         checkRecord(profile);
         if (profile.m_version != 1)
             throw CError("unsupported physical profile declaration version");
@@ -579,7 +579,7 @@ public:
      * definition classes may construct executable components.
      */
     CPreparedSerializationPlan compile(const CParameterizedPhysicalProfile& declaration,
-                                    const CContext& limits = {}) const {
+                                       const CContext& limits = {}) const {
         checkRecord(declaration);
         if (declaration.m_version != 1)
             throw CError("unsupported parameterized physical profile version");

@@ -21,7 +21,8 @@ inline std::string gather_digest_regions(std::span<const CByteDigestRegion> regi
     if (regions.size() > c.limits().m_maxCollection)
         throw CError("digest region count exceeds limit");
     std::string bytes;
-    const auto limit = std::min({c.limits().m_maxGraphBytes, c.limits().m_maxBlobBytes, bytes.max_size()});
+    const auto limit =
+        std::min({c.limits().m_maxGraphBytes, c.limits().m_maxBlobBytes, bytes.max_size()});
     std::size_t total = 0;
     // Validate every selection and the aggregate size before allocating staging storage.
     for (const auto& entry : regions) {

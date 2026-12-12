@@ -40,7 +40,8 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
     for (const auto& record : records) {
         if (!staged_records_bool && !record.m_body.empty())
             throw CError("streamed graph envelope supplied a staged body");
-        if (record.m_reference.m_name.empty() || record.m_reference.m_name.size() > c.limits().m_maxString ||
+        if (record.m_reference.m_name.empty() ||
+            record.m_reference.m_name.size() > c.limits().m_maxString ||
             record.m_reference.m_identity.empty() ||
             (!plan.inlineDefinitions() &&
              (staged_records_bool || c.identityEncoding() != ObjectIdentityEncoding::SEQUENTIAL) &&

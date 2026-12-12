@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:21`](../../include/lo6rs/serialization/record_binding.hpp#L21)
+Source: [`include/lo6rs/serialization/record_binding.hpp:22`](../../include/lo6rs/serialization/record_binding.hpp#L22)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::detail::CRecordBinding
 bool lo6rs::serialization::detail::CRecordBinding< T >::SUPPORTED = std::is_arithmetic_v<T> || std::is_enum_v<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:22`](../../include/lo6rs/serialization/record_binding.hpp#L22)
+Source: [`include/lo6rs/serialization/record_binding.hpp:23`](../../include/lo6rs/serialization/record_binding.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_1ac10e55ad113ca8c2dcea389f4c02bbfd"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:22`](../../include/lo6r
 static bool lo6rs::serialization::detail::CRecordBinding< T >::matches(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:23`](../../include/lo6rs/serialization/record_binding.hpp#L23)
+Source: [`include/lo6rs/serialization/record_binding.hpp:24`](../../include/lo6rs/serialization/record_binding.hpp#L24)

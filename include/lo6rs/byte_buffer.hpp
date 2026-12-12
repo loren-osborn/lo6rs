@@ -60,8 +60,10 @@ template <class F> struct CCodec<CByteBuffer, F> {
                 throw CError("truncated blob");
         } else {
             auto limited = c;
-            limited.limits().m_maxString = std::min(
-                c.limits().m_maxString, c.limits().m_maxBlobBytes > SIZE_MAX / 2 ? SIZE_MAX : c.limits().m_maxBlobBytes * 2);
+            limited.limits().m_maxString =
+                std::min(c.limits().m_maxString, c.limits().m_maxBlobBytes > SIZE_MAX / 2
+                                                     ? SIZE_MAX
+                                                     : c.limits().m_maxBlobBytes * 2);
             auto hex = CCodec<memory::String, F>::read(s, limited);
             if (hex.size() % 2 || hex.size() / 2 > c.limits().m_maxBlobBytes)
                 throw CError("invalid hex blob size");

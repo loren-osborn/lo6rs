@@ -101,7 +101,8 @@ void test_local_contracts() {
         }
         require(rejected_bool, "strict level load accepted missing terrain");
         auto recovery = context();
-        recovery.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+        recovery.policy().m_allowUnknownGraphClass = [](std::string_view name,
+                                                        const CClassInfo& base) {
             return name == "Unavailable terrain" && &base == &CTerrain::staticClassInfo();
         };
         recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/record_values.hpp:85`](../../include/lo6rs/stream/record_values.hpp#L85)
+Source: [`include/lo6rs/stream/record_values.hpp:109`](../../include/lo6rs/stream/record_values.hpp#L109)
 
 ```cpp
 template <class T>
@@ -26,7 +26,7 @@ Callbacks must not retain operation references or mutate the prepared representa
 using lo6rs::serialization::CStreamRecordValue< T >::Value = T
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:91`](../../include/lo6rs/stream/record_values.hpp#L91)
+Source: [`include/lo6rs/stream/record_values.hpp:115`](../../include/lo6rs/stream/record_values.hpp#L115)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1aa99f326eb8c9095663e7aabb4cb2c835"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:91`](../../include/lo6rs/stream
 lo6rs::serialization::CStreamRecordValue< T >::CStreamRecordValue(decltype(m_read) read, decltype(m_write) write, std::optional< CBinaryTypeLayout > description={})
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:92`](../../include/lo6rs/stream/record_values.hpp#L92)
+Source: [`include/lo6rs/stream/record_values.hpp:116`](../../include/lo6rs/stream/record_values.hpp#L116)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a63e1ed26f46a9fc537db07df98ede5ee"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:92`](../../include/lo6rs/stream
 const std::optional< CBinaryTypeLayout > & lo6rs::serialization::CStreamRecordValue< T >::binaryDescription() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:101`](../../include/lo6rs/stream/record_values.hpp#L101)
+Source: [`include/lo6rs/stream/record_values.hpp:125`](../../include/lo6rs/stream/record_values.hpp#L125)
 
 Stable physical evidence for a standalone byte-oriented value.
 
@@ -60,7 +60,7 @@ Custom callbacks may supply a trusted exact description; absent means unknown.
 void lo6rs::serialization::CStreamRecordValue< T >::read(stream_detail::CRecordInput &in, T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:104`](../../include/lo6rs/stream/record_values.hpp#L104)
+Source: [`include/lo6rs/stream/record_values.hpp:128`](../../include/lo6rs/stream/record_values.hpp#L128)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a5fe697f823be254f6d8268e4e7829ceb"></a>
 
@@ -70,4 +70,4 @@ Source: [`include/lo6rs/stream/record_values.hpp:104`](../../include/lo6rs/strea
 void lo6rs::serialization::CStreamRecordValue< T >::write(stream_detail::CRecordOutput &out, const T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:109`](../../include/lo6rs/stream/record_values.hpp#L109)
+Source: [`include/lo6rs/stream/record_values.hpp:133`](../../include/lo6rs/stream/record_values.hpp#L133)

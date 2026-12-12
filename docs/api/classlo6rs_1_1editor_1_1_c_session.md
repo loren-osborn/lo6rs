@@ -45,7 +45,7 @@ Only the compatibility selections and owned asset environment are copied; editor
 CName lo6rs::editor::CSession::className() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:83`](../../include/lo6rs/editor/detail/session_declaration.hpp#L83)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:84`](../../include/lo6rs/editor/detail/session_declaration.hpp#L84)
 
 Effective class name for contextual presentation, not native type identity.
 
@@ -57,7 +57,7 @@ Effective class name for contextual presentation, not native type identity.
 lo6rs::editor::CSession::CSession(HistoryRetention retention)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:86`](../../include/lo6rs/editor/detail/session_declaration.hpp#L86)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:87`](../../include/lo6rs/editor/detail/session_declaration.hpp#L87)
 
 Edit without retaining successful snapshots, if requested.
 
@@ -72,7 +72,7 @@ template <class Edit>
 void lo6rs::editor::CSession::transaction(Edit &&edit)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:90`](../../include/lo6rs/editor/detail/session_declaration.hpp#L90)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:91`](../../include/lo6rs/editor/detail/session_declaration.hpp#L91)
 
 Group reflected edits; roll them back on failure.
 
@@ -86,7 +86,7 @@ Untracked native changes and arbitrary method side effects are outside this cont
 memory::any & lo6rs::editor::CSession::applicationContext() noexcept
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:93`](../../include/lo6rs/editor/detail/session_declaration.hpp#L93)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:94`](../../include/lo6rs/editor/detail/session_declaration.hpp#L94)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1af96f49db8f397f26ae6240a1bfb1d3ce"></a>
 
@@ -96,7 +96,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:93`](../../include
 const memory::any & lo6rs::editor::CSession::applicationContext() const noexcept
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:96`](../../include/lo6rs/editor/detail/session_declaration.hpp#L96)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:97`](../../include/lo6rs/editor/detail/session_declaration.hpp#L97)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1aece9ca28d14c7fd59822c7423f94bf84"></a>
 
@@ -106,7 +106,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:96`](../../include
 memory::any & lo6rs::editor::CSession::formatState() noexcept
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:100`](../../include/lo6rs/editor/detail/session_declaration.hpp#L100)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:101`](../../include/lo6rs/editor/detail/session_declaration.hpp#L101)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1aa17674d4d21beeabbf5d8e486592f1b1"></a>
 
@@ -116,7 +116,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:100`](../../includ
 const memory::any & lo6rs::editor::CSession::formatState() const noexcept
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:103`](../../include/lo6rs/editor/detail/session_declaration.hpp#L103)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:104`](../../include/lo6rs/editor/detail/session_declaration.hpp#L104)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a2d93704bde6310b6f7f433af3448f2a1"></a>
 
@@ -126,7 +126,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:103`](../../includ
 void lo6rs::editor::CSession::clearHistory()
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:107`](../../include/lo6rs/editor/detail/session_declaration.hpp#L107)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:108`](../../include/lo6rs/editor/detail/session_declaration.hpp#L108)
 
 Release all owning history snapshots. Not permitted during an edit.
 
@@ -138,7 +138,7 @@ Release all owning history snapshots. Not permitted during an edit.
 bool lo6rs::editor::CSession::undo()
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:110`](../../include/lo6rs/editor/detail/session_declaration.hpp#L110)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:111`](../../include/lo6rs/editor/detail/session_declaration.hpp#L111)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a051fc8450ed7e478ecf349fda1fd42c8"></a>
 
@@ -148,7 +148,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:110`](../../includ
 bool lo6rs::editor::CSession::redo()
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:113`](../../include/lo6rs/editor/detail/session_declaration.hpp#L113)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:114`](../../include/lo6rs/editor/detail/session_declaration.hpp#L114)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a6d67cebc251778fb806c1429ec078532"></a>
 
@@ -158,7 +158,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:113`](../../includ
 const auto & lo6rs::editor::CSession::genericFields() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:118`](../../include/lo6rs/editor/detail/session_declaration.hpp#L118)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:119`](../../include/lo6rs/editor/detail/session_declaration.hpp#L119)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a8ea26372e1fb93d929b008ed779bbd11"></a>
 
@@ -168,7 +168,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:118`](../../includ
 void lo6rs::editor::CSession::editGenericText(std::string_view key, std::string_view value)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:120`](../../include/lo6rs/editor/detail/session_declaration.hpp#L120)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:121`](../../include/lo6rs/editor/detail/session_declaration.hpp#L121)
 
 Replace retained opaque evidence using its originating format, dropping its promotion.
 
@@ -180,7 +180,7 @@ Replace retained opaque evidence using its originating format, dropping its prom
 void lo6rs::editor::CSession::editPromoted(std::string_view key, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:122`](../../include/lo6rs/editor/detail/session_declaration.hpp#L122)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:123`](../../include/lo6rs/editor/detail/session_declaration.hpp#L123)
 
 Encode a typed edit using the originating format and preserve undo evidence.
 
@@ -192,7 +192,7 @@ Encode a typed edit using the originating format and preserve undo evidence.
 void lo6rs::editor::CSession::addGenericText(std::string key, std::string_view value)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:124`](../../include/lo6rs/editor/detail/session_declaration.hpp#L124)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:125`](../../include/lo6rs/editor/detail/session_declaration.hpp#L125)
 
 Explicitly add an opaque field without inferring its type or object references.
 
@@ -204,7 +204,7 @@ Explicitly add an opaque field without inferring its type or object references.
 void lo6rs::editor::CSession::eraseGeneric(std::string_view key)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:125`](../../include/lo6rs/editor/detail/session_declaration.hpp#L125)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:126`](../../include/lo6rs/editor/detail/session_declaration.hpp#L126)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a7dd91d8c8c06962870520749d30a20d9"></a>
 
@@ -214,7 +214,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:125`](../../includ
 void lo6rs::editor::CSession::addDynamic(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:126`](../../include/lo6rs/editor/detail/session_declaration.hpp#L126)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:127`](../../include/lo6rs/editor/detail/session_declaration.hpp#L127)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1abc0d8a7694dda2e2e6a710da2ba5aaf7"></a>
 
@@ -224,7 +224,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:126`](../../includ
 void lo6rs::editor::CSession::renameDynamic(std::string_view key, std::string_view replacement)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:127`](../../include/lo6rs/editor/detail/session_declaration.hpp#L127)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:128`](../../include/lo6rs/editor/detail/session_declaration.hpp#L128)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a931231ad03669976382363ff8321eb46"></a>
 
@@ -234,7 +234,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:127`](../../includ
 void lo6rs::editor::CSession::eraseDynamic(std::string_view key)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:128`](../../include/lo6rs/editor/detail/session_declaration.hpp#L128)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:129`](../../include/lo6rs/editor/detail/session_declaration.hpp#L129)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a2af7d891f2fb459227372c9cdd9a03f5"></a>
 
@@ -244,7 +244,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:128`](../../includ
 std::string lo6rs::editor::CSession::text(std::string_view n) const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:129`](../../include/lo6rs/editor/detail/session_declaration.hpp#L129)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:130`](../../include/lo6rs/editor/detail/session_declaration.hpp#L130)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a136c0bdc9d5f6530b5bceee9a81b2f86"></a>
 
@@ -254,7 +254,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:129`](../../includ
 void lo6rs::editor::CSession::edit(std::string_view n, memory::any next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:130`](../../include/lo6rs/editor/detail/session_declaration.hpp#L130)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:131`](../../include/lo6rs/editor/detail/session_declaration.hpp#L131)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1adf0673e54edfeb21031faf2fbbed586d"></a>
 
@@ -264,7 +264,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:130`](../../includ
 void lo6rs::editor::CSession::editText(std::string_view n, std::string_view value)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:132`](../../include/lo6rs/editor/detail/session_declaration.hpp#L132)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:133`](../../include/lo6rs/editor/detail/session_declaration.hpp#L133)
 
 Decode one complete property value in the selected readable format, then commit.
 
@@ -276,7 +276,7 @@ Decode one complete property value in the selected readable format, then commit.
 void lo6rs::editor::CSession::reset(std::string_view n)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:134`](../../include/lo6rs/editor/detail/session_declaration.hpp#L134)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:135`](../../include/lo6rs/editor/detail/session_declaration.hpp#L135)
 
 Restore an authoritative default; inferred fields have no such default.
 
@@ -288,7 +288,7 @@ Restore an authoritative default; inferred fields have no such default.
 memory::any lo6rs::editor::CSession::bitfieldValue(std::string_view n, std::string_view member) const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:136`](../../include/lo6rs/editor/detail/session_declaration.hpp#L136)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:137`](../../include/lo6rs/editor/detail/session_declaration.hpp#L137)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a6e9042a522577aef442574c13f83bff2"></a>
 
@@ -298,7 +298,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:136`](../../includ
 void lo6rs::editor::CSession::editBitfield(std::string_view n, std::string_view member, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:137`](../../include/lo6rs/editor/detail/session_declaration.hpp#L137)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:138`](../../include/lo6rs/editor/detail/session_declaration.hpp#L138)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ad77e46efb8ca7284a4c7df620b278078"></a>
 
@@ -308,7 +308,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:137`](../../includ
 void lo6rs::editor::CSession::editBitfieldText(std::string_view n, std::string_view member, std::string_view text)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:138`](../../include/lo6rs/editor/detail/session_declaration.hpp#L138)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:139`](../../include/lo6rs/editor/detail/session_declaration.hpp#L139)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a4897a163144e5a79c439176357d39b6e"></a>
 
@@ -318,7 +318,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:138`](../../includ
 void lo6rs::editor::CSession::setMapEntry(std::string_view n, const memory::any &key, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:139`](../../include/lo6rs/editor/detail/session_declaration.hpp#L139)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:140`](../../include/lo6rs/editor/detail/session_declaration.hpp#L140)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1aaebc2b79e95e97ede57f23868ea6d0df"></a>
 
@@ -328,7 +328,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:139`](../../includ
 void lo6rs::editor::CSession::eraseMapEntry(std::string_view n, const memory::any &key)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:140`](../../include/lo6rs/editor/detail/session_declaration.hpp#L140)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:141`](../../include/lo6rs/editor/detail/session_declaration.hpp#L141)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1aaab165bf44daac59b9cb47432a325a32"></a>
 
@@ -338,7 +338,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:140`](../../includ
 void lo6rs::editor::CSession::renameMapKey(std::string_view n, const memory::any &old_key, const memory::any &new_key)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:141`](../../include/lo6rs/editor/detail/session_declaration.hpp#L141)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:142`](../../include/lo6rs/editor/detail/session_declaration.hpp#L142)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a3350f352a9b631c9285285619b662271"></a>
 
@@ -348,7 +348,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:141`](../../includ
 void lo6rs::editor::CSession::editPath(std::string_view n, std::span< const std::size_t > path, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:142`](../../include/lo6rs/editor/detail/session_declaration.hpp#L142)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:143`](../../include/lo6rs/editor/detail/session_declaration.hpp#L143)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a5975b1d2b9bb0d796dfd7935cc8be453"></a>
 
@@ -358,7 +358,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:142`](../../includ
 void lo6rs::editor::CSession::editPath(std::string_view n, std::initializer_list< std::size_t > path, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:143`](../../include/lo6rs/editor/detail/session_declaration.hpp#L143)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:144`](../../include/lo6rs/editor/detail/session_declaration.hpp#L144)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a21eef523435e9e51efdecdb19c3db988"></a>
 
@@ -368,7 +368,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:143`](../../includ
 void lo6rs::editor::CSession::editElement(std::string_view n, std::size_t index, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:145`](../../include/lo6rs/editor/detail/session_declaration.hpp#L145)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:146`](../../include/lo6rs/editor/detail/session_declaration.hpp#L146)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1abd42940ea9c56ebfb88e9176f7c6b7d2"></a>
 
@@ -378,7 +378,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:145`](../../includ
 void lo6rs::editor::CSession::insertPath(std::string_view n, std::span< const std::size_t > path, std::size_t index, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:146`](../../include/lo6rs/editor/detail/session_declaration.hpp#L146)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:147`](../../include/lo6rs/editor/detail/session_declaration.hpp#L147)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a039004d208f3f119c45c4ef0c3ffe518"></a>
 
@@ -388,7 +388,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:146`](../../includ
 void lo6rs::editor::CSession::insertPath(std::string_view n, std::initializer_list< std::size_t > path, std::size_t index, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:148`](../../include/lo6rs/editor/detail/session_declaration.hpp#L148)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:149`](../../include/lo6rs/editor/detail/session_declaration.hpp#L149)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a72606ad12db2abb9236a2f9c5987711c"></a>
 
@@ -398,7 +398,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:148`](../../includ
 void lo6rs::editor::CSession::erasePath(std::string_view n, std::span< const std::size_t > path, std::size_t index)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:150`](../../include/lo6rs/editor/detail/session_declaration.hpp#L150)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:151`](../../include/lo6rs/editor/detail/session_declaration.hpp#L151)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a982e2dded60ad1d188a0832c474e0121"></a>
 
@@ -408,7 +408,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:150`](../../includ
 void lo6rs::editor::CSession::erasePath(std::string_view n, std::initializer_list< std::size_t > path, std::size_t index)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:151`](../../include/lo6rs/editor/detail/session_declaration.hpp#L151)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:152`](../../include/lo6rs/editor/detail/session_declaration.hpp#L152)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ab1b21912f987af9ba73834f5ba866a94"></a>
 
@@ -418,7 +418,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:151`](../../includ
 void lo6rs::editor::CSession::insertElement(std::string_view n, std::size_t index, const memory::any &next)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:152`](../../include/lo6rs/editor/detail/session_declaration.hpp#L152)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:153`](../../include/lo6rs/editor/detail/session_declaration.hpp#L153)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a7d2f85e0e4db50c2d89f81c943eb2c30"></a>
 
@@ -428,7 +428,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:152`](../../includ
 void lo6rs::editor::CSession::eraseElement(std::string_view n, std::size_t index)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:153`](../../include/lo6rs/editor/detail/session_declaration.hpp#L153)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:154`](../../include/lo6rs/editor/detail/session_declaration.hpp#L154)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1abf821adf739def9d6a4bc6e321a68712"></a>
 
@@ -438,7 +438,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:153`](../../includ
 void lo6rs::editor::CSession::insertDefault(std::string_view n, std::size_t index)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:154`](../../include/lo6rs/editor/detail/session_declaration.hpp#L154)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:155`](../../include/lo6rs/editor/detail/session_declaration.hpp#L155)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1add2890a9339890fe7a3d76059be4d507"></a>
 
@@ -448,7 +448,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:154`](../../includ
 void lo6rs::editor::CSession::editPathText(std::string_view n, std::span< const std::size_t > path, std::string_view text)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:155`](../../include/lo6rs/editor/detail/session_declaration.hpp#L155)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:156`](../../include/lo6rs/editor/detail/session_declaration.hpp#L156)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a4aabdbff1d1a8aa58d1927de1ba06ddf"></a>
 
@@ -458,7 +458,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:155`](../../includ
 void lo6rs::editor::CSession::insertPathText(std::string_view n, std::span< const std::size_t > path, std::size_t index, std::string_view text)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:156`](../../include/lo6rs/editor/detail/session_declaration.hpp#L156)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:157`](../../include/lo6rs/editor/detail/session_declaration.hpp#L157)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a5ad4523b68506baf41487edc0e93db38"></a>
 
@@ -468,7 +468,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:156`](../../includ
 bool lo6rs::editor::CSession::trySpecializedEditor(std::string_view name, CBackend &backend)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:159`](../../include/lo6rs/editor/detail/session_declaration.hpp#L159)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:160`](../../include/lo6rs/editor/detail/session_declaration.hpp#L160)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a1e82b6d69c8690ddcdb65c2b42f6f88c"></a>
 
@@ -478,7 +478,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:159`](../../includ
 bool lo6rs::editor::CSession::editInteractively(std::string_view name, CBackend &backend)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:160`](../../include/lo6rs/editor/detail/session_declaration.hpp#L160)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:161`](../../include/lo6rs/editor/detail/session_declaration.hpp#L161)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ac76dfd8eb87709ae0572431d746b2d24"></a>
 
@@ -488,7 +488,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:160`](../../includ
 bool lo6rs::editor::CSession::editInteractively(std::string_view name)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:161`](../../include/lo6rs/editor/detail/session_declaration.hpp#L161)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:162`](../../include/lo6rs/editor/detail/session_declaration.hpp#L162)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a4de04522c5d23b30026804c9fd50e7d8"></a>
 
@@ -498,7 +498,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:161`](../../includ
 void lo6rs::editor::CSession::present()
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:162`](../../include/lo6rs/editor/detail/session_declaration.hpp#L162)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:163`](../../include/lo6rs/editor/detail/session_declaration.hpp#L163)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ad7b98bd5643db71bedda9d2c85edc2a6"></a>
 
@@ -508,7 +508,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:162`](../../includ
 void lo6rs::editor::CSession::present(CBackend &backend)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:163`](../../include/lo6rs/editor/detail/session_declaration.hpp#L163)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:164`](../../include/lo6rs/editor/detail/session_declaration.hpp#L164)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a37f7648e5f8d0fa76475561ab1137a70"></a>
 
@@ -518,7 +518,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:163`](../../includ
 std::vector< CField > lo6rs::editor::CSession::fields() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:165`](../../include/lo6rs/editor/detail/session_declaration.hpp#L165)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:166`](../../include/lo6rs/editor/detail/session_declaration.hpp#L166)
 
 Copy visible fields; snapshots retain provisional type descriptors.
 
@@ -530,7 +530,7 @@ Copy visible fields; snapshots retain provisional type descriptors.
 bool lo6rs::editor::CSession::editable(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:166`](../../include/lo6rs/editor/detail/session_declaration.hpp#L166)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:167`](../../include/lo6rs/editor/detail/session_declaration.hpp#L167)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a0a517d058aca5faa4c4f4d1029bf4e20"></a>
 
@@ -540,7 +540,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:166`](../../includ
 std::vector< CEditorRegistry::CComposite > lo6rs::editor::CSession::composites() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:167`](../../include/lo6rs/editor/detail/session_declaration.hpp#L167)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:168`](../../include/lo6rs/editor/detail/session_declaration.hpp#L168)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a9f90d426bb6b1669995318e71095ad36"></a>
 
@@ -550,7 +550,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:167`](../../includ
 std::vector< std::string > lo6rs::editor::CSession::compositeText(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:168`](../../include/lo6rs/editor/detail/session_declaration.hpp#L168)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:169`](../../include/lo6rs/editor/detail/session_declaration.hpp#L169)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a15191e8f5f2004d3a17dc0c031a5dbc9"></a>
 
@@ -560,7 +560,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:168`](../../includ
 void lo6rs::editor::CSession::editComposite(std::string_view name, const std::vector< memory::any > &values, const std::function< void()> &validate={})
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:170`](../../include/lo6rs/editor/detail/session_declaration.hpp#L170)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:171`](../../include/lo6rs/editor/detail/session_declaration.hpp#L171)
 
 Validate all values, then apply them as one transaction with optional post-validation.
 
@@ -572,7 +572,7 @@ Validate all values, then apply them as one transaction with optional post-valid
 void lo6rs::editor::CSession::editCompositeText(std::string_view name, std::istream &input, const std::function< void()> &validate={})
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:173`](../../include/lo6rs/editor/detail/session_declaration.hpp#L173)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:174`](../../include/lo6rs/editor/detail/session_declaration.hpp#L174)
 
 Decode all composite components before applying any edits.
 
@@ -584,7 +584,7 @@ Decode all composite components before applying any edits.
 bool lo6rs::editor::CSession::editCompositeInteractively(std::string_view name, CBackend &backend)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:176`](../../include/lo6rs/editor/detail/session_declaration.hpp#L176)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:177`](../../include/lo6rs/editor/detail/session_declaration.hpp#L177)
 
 Use the registered control or prompt each component; canceled values are not committed.
 
@@ -596,7 +596,7 @@ Use the registered control or prompt each component; canceled values are not com
 void lo6rs::editor::CSession::bindView(std::string id, CObjectView view)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:179`](../../include/lo6rs/editor/detail/session_declaration.hpp#L179)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:180`](../../include/lo6rs/editor/detail/session_declaration.hpp#L180)
 
 Bind a live view to a unique identity; an expired binding may be reused.
 
@@ -608,7 +608,7 @@ Bind a live view to a unique identity; an expired binding may be reused.
 void lo6rs::editor::CSession::bind(std::string id, CObject &o)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:180`](../../include/lo6rs/editor/detail/session_declaration.hpp#L180)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:181`](../../include/lo6rs/editor/detail/session_declaration.hpp#L181)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ad84821349f3699ea2d41cb469d36600c"></a>
 
@@ -618,7 +618,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:180`](../../includ
 void lo6rs::editor::CSession::bind(std::string id, const CObject &o)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:181`](../../include/lo6rs/editor/detail/session_declaration.hpp#L181)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:182`](../../include/lo6rs/editor/detail/session_declaration.hpp#L182)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1aa540d9b640165e986edf81ee76c4182b"></a>
 
@@ -628,7 +628,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:181`](../../includ
 std::vector< std::string > lo6rs::editor::CSession::objectNames() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:182`](../../include/lo6rs/editor/detail/session_declaration.hpp#L182)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:183`](../../include/lo6rs/editor/detail/session_declaration.hpp#L183)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a6bb681d1ac4ca45a65e7eb61742953f3"></a>
 
@@ -638,7 +638,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:182`](../../includ
 CObject & lo6rs::editor::CSession::create(std::string_view class_name, std::string id)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:184`](../../include/lo6rs/editor/detail/session_declaration.hpp#L184)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:185`](../../include/lo6rs/editor/detail/session_declaration.hpp#L185)
 
 Construct a registered class, bind it, and select it as a session-owned object.
 
@@ -650,7 +650,7 @@ Construct a registered class, bind it, and select it as a session-owned object.
 CObject & lo6rs::editor::CSession::duplicate(std::string id)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:186`](../../include/lo6rs/editor/detail/session_declaration.hpp#L186)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:187`](../../include/lo6rs/editor/detail/session_declaration.hpp#L187)
 
 Copy reflected, dynamic and preserved generic state; do not clone reference targets.
 
@@ -662,7 +662,7 @@ Copy reflected, dynamic and preserved generic state; do not clone reference targ
 std::vector< std::pair< std::int32_t, CName > > lo6rs::editor::CSession::listChoices(std::string_view n) const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:187`](../../include/lo6rs/editor/detail/session_declaration.hpp#L187)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:188`](../../include/lo6rs/editor/detail/session_declaration.hpp#L188)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ac7c969ec6bf44a84c8006b1033a2d9f6"></a>
 
@@ -672,7 +672,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:187`](../../includ
 void lo6rs::editor::CSession::chooseListItem(std::string_view n, std::int32_t id)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:188`](../../include/lo6rs/editor/detail/session_declaration.hpp#L188)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:189`](../../include/lo6rs/editor/detail/session_declaration.hpp#L189)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ad36340759d82f4e689775a942cc1e18e"></a>
 
@@ -682,7 +682,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:188`](../../includ
 std::vector< std::string > lo6rs::editor::CSession::objectChoices(std::string_view n) const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:189`](../../include/lo6rs/editor/detail/session_declaration.hpp#L189)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:190`](../../include/lo6rs/editor/detail/session_declaration.hpp#L190)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a7bc9d56094644a8ae8124f3f6fb3e3cc"></a>
 
@@ -692,7 +692,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:189`](../../includ
 void lo6rs::editor::CSession::chooseObject(std::string_view n, std::optional< std::string_view > id)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:190`](../../include/lo6rs/editor/detail/session_declaration.hpp#L190)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:191`](../../include/lo6rs/editor/detail/session_declaration.hpp#L191)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a55741282920cbba8a3f63f5be70055a3"></a>
 
@@ -702,7 +702,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:190`](../../includ
 void lo6rs::editor::CSession::selectView(CObjectView view)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:192`](../../include/lo6rs/editor/detail/session_declaration.hpp#L192)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:193`](../../include/lo6rs/editor/detail/session_declaration.hpp#L193)
 
 Select a live view and retain the previous live selection in navigation history.
 
@@ -714,7 +714,7 @@ Select a live view and retain the previous live selection in navigation history.
 void lo6rs::editor::CSession::select(CObject &o)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:193`](../../include/lo6rs/editor/detail/session_declaration.hpp#L193)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:194`](../../include/lo6rs/editor/detail/session_declaration.hpp#L194)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a49c15d2761275dd221db7c88c99db4e7"></a>
 
@@ -724,7 +724,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:193`](../../includ
 void lo6rs::editor::CSession::select(const CObject &o)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:194`](../../include/lo6rs/editor/detail/session_declaration.hpp#L194)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:195`](../../include/lo6rs/editor/detail/session_declaration.hpp#L195)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a9a8a5128d46ef8bdc773fb73f2392857"></a>
 
@@ -734,7 +734,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:194`](../../includ
 void lo6rs::editor::CSession::select(std::string_view id)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:195`](../../include/lo6rs/editor/detail/session_declaration.hpp#L195)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:196`](../../include/lo6rs/editor/detail/session_declaration.hpp#L196)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a42560509e34f26f9021d0bb07373b5e2"></a>
 
@@ -744,7 +744,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:195`](../../includ
 CObject & lo6rs::editor::CSession::selected() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:196`](../../include/lo6rs/editor/detail/session_declaration.hpp#L196)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:197`](../../include/lo6rs/editor/detail/session_declaration.hpp#L197)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1ab4e6bc6b4bac4d2816ed8768f64778e9"></a>
 
@@ -754,7 +754,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:196`](../../includ
 const CObject & lo6rs::editor::CSession::inspect() const
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:197`](../../include/lo6rs/editor/detail/session_declaration.hpp#L197)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:198`](../../include/lo6rs/editor/detail/session_declaration.hpp#L198)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a9d24f2feafae5154e52bbac60b629597"></a>
 
@@ -764,7 +764,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:197`](../../includ
 bool lo6rs::editor::CSession::readOnly() const noexcept
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:198`](../../include/lo6rs/editor/detail/session_declaration.hpp#L198)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:199`](../../include/lo6rs/editor/detail/session_declaration.hpp#L199)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a6a9943d5c7d32de5aaab57164690a38b"></a>
 
@@ -774,7 +774,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:198`](../../includ
 bool lo6rs::editor::CSession::back()
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:200`](../../include/lo6rs/editor/detail/session_declaration.hpp#L200)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:201`](../../include/lo6rs/editor/detail/session_declaration.hpp#L201)
 
 Return to the most recent still-live selection, if any.
 
@@ -786,7 +786,7 @@ Return to the most recent still-live selection, if any.
 void lo6rs::editor::CSession::followPath(std::string_view n, std::span< const std::size_t > path)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:202`](../../include/lo6rs/editor/detail/session_declaration.hpp#L202)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:203`](../../include/lo6rs/editor/detail/session_declaration.hpp#L203)
 
 Follow a live native object reference, preserving all read-only restrictions.
 
@@ -798,7 +798,7 @@ Follow a live native object reference, preserving all read-only restrictions.
 void lo6rs::editor::CSession::followPath(std::string_view n, std::initializer_list< std::size_t > path)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:203`](../../include/lo6rs/editor/detail/session_declaration.hpp#L203)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:204`](../../include/lo6rs/editor/detail/session_declaration.hpp#L204)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a527621af43a039809c07cada2f03765e"></a>
 
@@ -808,7 +808,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:203`](../../includ
 void lo6rs::editor::CSession::follow(std::string_view n)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:204`](../../include/lo6rs/editor/detail/session_declaration.hpp#L204)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:205`](../../include/lo6rs/editor/detail/session_declaration.hpp#L205)
 
 <a name="classlo6rs_1_1editor_1_1_c_session_1a4e2c6733027c0823d410eff7178625e1"></a>
 
@@ -818,7 +818,7 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:204`](../../includ
 memory::any lo6rs::editor::CSession::invoke(std::string_view n, const std::vector< memory::any > &args)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:206`](../../include/lo6rs/editor/detail/session_declaration.hpp#L206)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:207`](../../include/lo6rs/editor/detail/session_declaration.hpp#L207)
 
 Invoke a reflected method outside grouped edits; arbitrary side effects are not recorded.
 
@@ -830,6 +830,6 @@ Invoke a reflected method outside grouped edits; arbitrary side effects are not 
 std::string lo6rs::editor::CSession::invokeText(std::string_view n, std::istream &input)
 ```
 
-Source: [`include/lo6rs/editor/detail/session_declaration.hpp:208`](../../include/lo6rs/editor/detail/session_declaration.hpp#L208)
+Source: [`include/lo6rs/editor/detail/session_declaration.hpp:209`](../../include/lo6rs/editor/detail/session_declaration.hpp#L209)
 
 Decode method arguments and encode the result in the readable format.

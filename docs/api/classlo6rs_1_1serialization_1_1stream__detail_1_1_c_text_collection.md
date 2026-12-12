@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/collections.hpp:121`](../../include/lo6rs/stream/collections.hpp#L121)
+Source: [`include/lo6rs/stream/collections.hpp:125`](../../include/lo6rs/stream/collections.hpp#L125)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/collections.hpp:121`](../../include/lo6rs/stream/
 lo6rs::serialization::stream_detail::CTextCollection::CTextCollection(TextCollectionLayout layout)
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:125`](../../include/lo6rs/stream/collections.hpp#L125)
+Source: [`include/lo6rs/stream/collections.hpp:129`](../../include/lo6rs/stream/collections.hpp#L129)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a276d552f56a85489e85a69d473a7ec0c"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/collections.hpp:125`](../../include/lo6rs/stream/
 StreamRepresentation lo6rs::serialization::stream_detail::CTextCollection::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:129`](../../include/lo6rs/stream/collections.hpp#L129)
+Source: [`include/lo6rs/stream/collections.hpp:133`](../../include/lo6rs/stream/collections.hpp#L133)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a24d6436d6ae130d17044c27f4eaa8345"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/collections.hpp:129`](../../include/lo6rs/stream/
 CStreamBoundary lo6rs::serialization::stream_detail::CTextCollection::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:132`](../../include/lo6rs/stream/collections.hpp#L132)
+Source: [`include/lo6rs/stream/collections.hpp:136`](../../include/lo6rs/stream/collections.hpp#L136)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a0c46814c8e6dcae098cd6305a7ad02a7"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/collections.hpp:132`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::beginWrite(std::ostream &out, std::size_t n, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:135`](../../include/lo6rs/stream/collections.hpp#L135)
+Source: [`include/lo6rs/stream/collections.hpp:139`](../../include/lo6rs/stream/collections.hpp#L139)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a1856589c61de2a912b23cfe740528381"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/stream/collections.hpp:135`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::itemBeginWrite(std::ostream &out, const CContext &c, std::size_t) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:142`](../../include/lo6rs/stream/collections.hpp#L142)
+Source: [`include/lo6rs/stream/collections.hpp:146`](../../include/lo6rs/stream/collections.hpp#L146)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1af6bf374b867c2df72b1f53bb15fef704"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/stream/collections.hpp:142`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::itemEndWrite(std::ostream &out, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:147`](../../include/lo6rs/stream/collections.hpp#L147)
+Source: [`include/lo6rs/stream/collections.hpp:151`](../../include/lo6rs/stream/collections.hpp#L151)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1ac9f3d173f78dd76bb67041220c7ead96"></a>
 
@@ -83,7 +83,7 @@ Source: [`include/lo6rs/stream/collections.hpp:147`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::endWrite(std::ostream &out, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:151`](../../include/lo6rs/stream/collections.hpp#L151)
+Source: [`include/lo6rs/stream/collections.hpp:155`](../../include/lo6rs/stream/collections.hpp#L155)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1af965378d0136d31b374b11c634e1b357"></a>
 
@@ -93,7 +93,7 @@ Source: [`include/lo6rs/stream/collections.hpp:151`](../../include/lo6rs/stream/
 std::optional< std::size_t > lo6rs::serialization::stream_detail::CTextCollection::beginRead(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:158`](../../include/lo6rs/stream/collections.hpp#L158)
+Source: [`include/lo6rs/stream/collections.hpp:162`](../../include/lo6rs/stream/collections.hpp#L162)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a430c814ddc461c50e2fad11ee06786eb"></a>
 
@@ -103,7 +103,7 @@ Source: [`include/lo6rs/stream/collections.hpp:158`](../../include/lo6rs/stream/
 bool lo6rs::serialization::stream_detail::CTextCollection::hasItem(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:162`](../../include/lo6rs/stream/collections.hpp#L162)
+Source: [`include/lo6rs/stream/collections.hpp:166`](../../include/lo6rs/stream/collections.hpp#L166)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a64cfb85434787b444bed4ba3080bf0f9"></a>
 
@@ -113,7 +113,7 @@ Source: [`include/lo6rs/stream/collections.hpp:162`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::itemBeginRead(std::istream &, const CContext &, std::size_t) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:168`](../../include/lo6rs/stream/collections.hpp#L168)
+Source: [`include/lo6rs/stream/collections.hpp:172`](../../include/lo6rs/stream/collections.hpp#L172)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1a4ac5616c54fdbf8fa86e12e903507dae"></a>
 
@@ -123,7 +123,7 @@ Source: [`include/lo6rs/stream/collections.hpp:168`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::itemEndRead(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:169`](../../include/lo6rs/stream/collections.hpp#L169)
+Source: [`include/lo6rs/stream/collections.hpp:173`](../../include/lo6rs/stream/collections.hpp#L173)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1aeddee54e198024bb7dc7c77d3d7360af"></a>
 
@@ -133,4 +133,4 @@ Source: [`include/lo6rs/stream/collections.hpp:169`](../../include/lo6rs/stream/
 void lo6rs::serialization::stream_detail::CTextCollection::endRead(std::istream &in, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:172`](../../include/lo6rs/stream/collections.hpp#L172)
+Source: [`include/lo6rs/stream/collections.hpp:176`](../../include/lo6rs/stream/collections.hpp#L176)

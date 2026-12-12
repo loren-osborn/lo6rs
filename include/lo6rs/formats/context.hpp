@@ -51,7 +51,9 @@ struct CObjectReadEdge {
 class CTextClassBodyDispatch;
 class CBinaryInlineBodyDispatch;
 class CReflectedRecordLayout;
-namespace stream_detail { class CRecordTreeWriteScope; }
+namespace stream_detail {
+class CRecordTreeWriteScope;
+}
 namespace detail {
 /// Operation-local services. Never an application options value.
 struct CContextExecution {
@@ -213,13 +215,13 @@ public:
 
     /// True only while this context participates in a live asset read.
     bool hasActiveAssetRead() const noexcept {
-        return knowledge().m_pAssetContext && m_assetReadState.m_pState && m_assetReadState.m_pActive &&
-               *m_assetReadState.m_pActive;
+        return knowledge().m_pAssetContext && m_assetReadState.m_pState &&
+               m_assetReadState.m_pActive && *m_assetReadState.m_pActive;
     }
     CompatibilityMode compatibilityMode() const noexcept {
-        return m_assetReadState.m_pState ? m_assetReadState.m_pState->m_mode
-               : knowledge().m_pAssetContext         ? knowledge().m_pAssetContext->mode()
-                                         : CompatibilityMode::STRICT;
+        return m_assetReadState.m_pState     ? m_assetReadState.m_pState->m_mode
+               : knowledge().m_pAssetContext ? knowledge().m_pAssetContext->mode()
+                                             : CompatibilityMode::STRICT;
     }
     bool allowsBinaryKnownFieldMismatch() const noexcept {
         return policy().m_bAllowBinaryKnownFieldMismatch ||
@@ -227,25 +229,29 @@ public:
     }
     bool acceptsDiscoveredFields() const noexcept {
         return knowledge().m_pAssetContext &&
-               (knowledge().m_pAssetContext->frozen() || compatibilityMode() == CompatibilityMode::PERMISSIVE);
+               (knowledge().m_pAssetContext->frozen() ||
+                compatibilityMode() == CompatibilityMode::PERMISSIVE);
     }
     UnknownFieldPolicy unknownFields() const noexcept {
-        return knowledge().m_pAssetContext ? (acceptsDiscoveredFields() ? UnknownFieldPolicy::PRESERVE
-                                                            : UnknownFieldPolicy::REJECT)
-                               : policy().m_unknownFields;
+        return knowledge().m_pAssetContext
+                   ? (acceptsDiscoveredFields() ? UnknownFieldPolicy::PRESERVE
+                                                : UnknownFieldPolicy::REJECT)
+                   : policy().m_unknownFields;
     }
     UnknownClassPolicy unknownClasses() const noexcept {
-        return knowledge().m_pAssetContext ? (acceptsDiscoveredFields() ? UnknownClassPolicy::PRESERVE
-                                                            : UnknownClassPolicy::REJECT)
-                               : policy().m_unknownClasses;
+        return knowledge().m_pAssetContext
+                   ? (acceptsDiscoveredFields() ? UnknownClassPolicy::PRESERVE
+                                                : UnknownClassPolicy::REJECT)
+                   : policy().m_unknownClasses;
     }
     void transitionCompatibility(CompatibilityMode mode) const {
         requireAssetRead();
         knowledge().m_pAssetContext->requireMutable();
-        if (mode == CompatibilityMode::PERMISSIVE && m_execution.m_pStreamValues && !m_execution.m_pBinaryDocument &&
-            !m_execution.m_pStreamValues->preservesOpaqueValues())
+        if (mode == CompatibilityMode::PERMISSIVE && m_execution.m_pStreamValues &&
+            !m_execution.m_pBinaryDocument && !m_execution.m_pStreamValues->preservesOpaqueValues())
             throw CError("configured representation cannot preserve unknown values");
-        CAssetContext::transition(*m_assetReadState.m_pState, knowledge().m_pAssetContext->ceiling(), mode);
+        CAssetContext::transition(*m_assetReadState.m_pState,
+                                  knowledge().m_pAssetContext->ceiling(), mode);
     }
     void selectCompatibility(const CClassInfo& cls, std::string profile) const {
         requireAssetRead();
@@ -286,8 +292,9 @@ public:
     propertyOverrideTypes(const CClassInfo& cls, const CProperty& property) const noexcept {
         if (!acceptsDiscoveredFields())
             return {};
-        const auto& types = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_overrideTypes
-                                                      : knowledge().m_pAssetContext->m_pState->m_overrideTypes;
+        const auto& types = m_assetReadState.m_pState
+                                ? m_assetReadState.m_pState->m_overrideTypes
+                                : knowledge().m_pAssetContext->m_pState->m_overrideTypes;
         if (auto i = types.find(&cls); i != types.end())
             if (auto j = i->second.find(&property); j != i->second.end())
                 return j->second;
@@ -303,22 +310,26 @@ public:
     }
     /// External bindings are values, not shared mutable document state.
     bool hasIdentityBindings() const noexcept {
-        return !bindings().m_objectIds.empty() || !bindings().m_objects.empty() || !bindings().m_constObjects.empty();
+        return !bindings().m_objectIds.empty() || !bindings().m_objects.empty() ||
+               !bindings().m_constObjects.empty();
     }
     /// A borrowed traversal service must not be used to start another graph/tree.
     bool hasTraversalServices() const noexcept {
-        return bindings().m_discoverObject || bindings().m_resolveObject || m_execution.m_writeObjectEdge || m_execution.m_readObjectEdge ||
-               m_execution.m_readObjectValue || m_execution.m_readGraphReference || m_execution.m_writeOpaqueGraphReference;
+        return bindings().m_discoverObject || bindings().m_resolveObject ||
+               m_execution.m_writeObjectEdge || m_execution.m_readObjectEdge ||
+               m_execution.m_readObjectValue || m_execution.m_readGraphReference ||
+               m_execution.m_writeOpaqueGraphReference;
     }
     /// Opaque read evidence can depend on these reference-resolution services.
     bool hasReadIdentityContext() const noexcept {
-        return m_execution.m_readGraphReference || !bindings().m_objects.empty() || !bindings().m_constObjects.empty() ||
-               bindings().m_resolveObject;
+        return m_execution.m_readGraphReference || !bindings().m_objects.empty() ||
+               !bindings().m_constObjects.empty() || bindings().m_resolveObject;
     }
     /// Compiled format services are borrowed for a single synchronous document.
     bool hasRepresentationServices() const noexcept {
-        return m_execution.m_pBinaryDocument || m_execution.m_pStreamValues || m_execution.m_pStreamCollections ||
-               m_execution.m_pStreamGraphEnvelope || m_execution.m_pStreamTextSyntax;
+        return m_execution.m_pBinaryDocument || m_execution.m_pStreamValues ||
+               m_execution.m_pStreamCollections || m_execution.m_pStreamGraphEnvelope ||
+               m_execution.m_pStreamTextSyntax;
     }
     /// Enter a reflected field without consuming a structural depth level.
     CContext atField(CSerializationFieldContext location) const {
@@ -360,14 +371,18 @@ public:
         if (limits().m_maxDepth < 2 || !options.limits().m_maxDepth)
             throw CError("serialization depth limit exceeded");
         if (!options.bindings().empty() ||
-            (knowledge().m_pAssetContext && knowledge().m_pAssetContext == options.knowledge().m_pAssetContext))
+            (knowledge().m_pAssetContext &&
+             knowledge().m_pAssetContext == options.knowledge().m_pAssetContext))
             throw CError("isolated nested document requires independent options");
         CContext child(options);
         child.limits().m_maxDepth = std::min(limits().m_maxDepth - 1, options.limits().m_maxDepth);
         child.limits().m_maxString = std::min(limits().m_maxString, options.limits().m_maxString);
-        child.limits().m_maxCollection = std::min(limits().m_maxCollection, options.limits().m_maxCollection);
-        child.limits().m_maxGraphBytes = std::min(limits().m_maxGraphBytes, options.limits().m_maxGraphBytes);
-        child.limits().m_maxBlobBytes = std::min(limits().m_maxBlobBytes, options.limits().m_maxBlobBytes);
+        child.limits().m_maxCollection =
+            std::min(limits().m_maxCollection, options.limits().m_maxCollection);
+        child.limits().m_maxGraphBytes =
+            std::min(limits().m_maxGraphBytes, options.limits().m_maxGraphBytes);
+        child.limits().m_maxBlobBytes =
+            std::min(limits().m_maxBlobBytes, options.limits().m_maxBlobBytes);
         return child;
     }
     /// Enter a nested sequence element, retaining the field identity and incrementing depth.
@@ -394,7 +409,6 @@ private:
         if (!hasActiveAssetRead())
             throw CError("compatibility changes require an active asset read");
     }
-
 };
 namespace detail {
 inline CContextExecution& context_execution(CContext& context) noexcept {
@@ -462,9 +476,11 @@ public:
         }
         auto& bubble = *options.knowledge().m_pAssetContext;
         bubble.requireIdle();
-        if (!options.knowledge().m_profiles.empty() || options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
+        if (!options.knowledge().m_profiles.empty() ||
+            options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
             options.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
-            options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT || options.policy().m_loadGraphClass)
+            options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
+            options.policy().m_loadGraphClass)
             throw CError("legacy global recovery/profile policy conflicts with asset context");
         m_context = options;
         m_context->m_assetReadState.m_pState =

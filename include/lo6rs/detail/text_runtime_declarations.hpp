@@ -35,7 +35,8 @@ public:
                 throw CError("schema property limit exceeded");
             properties += declaration.m_properties.size();
             for (const auto& property : declaration.m_properties) {
-                if (property.m_type.m_arguments.size() > context.limits().m_maxCollection - arguments)
+                if (property.m_type.m_arguments.size() >
+                    context.limits().m_maxCollection - arguments)
                     throw CError("schema argument limit exceeded");
                 arguments += property.m_type.m_arguments.size();
             }
@@ -43,7 +44,8 @@ public:
     }
 
     void tryInstall(std::string_view name) const {
-        if (!m_context.knowledge().m_pAssetContext || m_context.knowledge().m_pAssetContext->frozen() ||
+        if (!m_context.knowledge().m_pAssetContext ||
+            m_context.knowledge().m_pAssetContext->frozen() ||
             m_context.compatibilityMode() == CompatibilityMode::STRICT)
             return;
         auto found = m_human.find(name);

@@ -65,8 +65,9 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             f.m_pTreeParametersWrite(out, *object_ptr, child);
         detail::write_tree_body(out, *object_ptr, f, child);
     };
-    detail::context_execution(c).m_writeObjectEdge = [&](std::ostream& out, CObjectWriteEdge edge,
-                              const CContext& child) -> std::optional<std::string> {
+    detail::context_execution(c).m_writeObjectEdge =
+        [&](std::ostream& out, CObjectWriteEdge edge,
+            const CContext& child) -> std::optional<std::string> {
         if (edge.m_pObject &&
             (edge.m_kind == ObjectEdgeKind::BORROWED || edge.m_kind == ObjectEdgeKind::WEAK))
             throw CError("tree cannot represent a non-owning object reference");
@@ -77,8 +78,10 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                        edge.m_kind == ObjectEdgeKind::EMBEDDED);
         return std::nullopt;
     };
-    if (detail::context_execution(c).m_pTextClassBodies || detail::context_execution(c).m_pBinaryInlineBodies) {
-        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value, const CContext& child) {
+    if (detail::context_execution(c).m_pTextClassBodies ||
+        detail::context_execution(c).m_pBinaryInlineBodies) {
+        detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value,
+                                                                       const CContext& child) {
             const auto& cls = value.classInfo();
             if (!child.classVisible(cls) || cls.recoveryOnly() ||
                 detail::graph_class(f.m_bHumanReadable ? cls.name().m_human

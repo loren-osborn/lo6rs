@@ -19,7 +19,7 @@ Source: [`include/lo6rs/detail/merge_text_graph.hpp:83`](../../include/lo6rs/det
 lo6rs::serialization::detail::CMergeGraphScanner::CMergeGraphScanner(std::istream &in, const CContext &c, bool reading_bool)
 ```
 
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:226`](../../include/lo6rs/detail/merge_text_graph.hpp#L226)
+Source: [`include/lo6rs/detail/merge_text_graph.hpp:233`](../../include/lo6rs/detail/merge_text_graph.hpp#L233)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner_1ad6676306f51a20756bbe783657e63285"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/detail/merge_text_graph.hpp:226`](../../include/lo6rs/de
 memory::Vector< CInlineGraphRecord > lo6rs::serialization::detail::CMergeGraphScanner::document()
 ```
 
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:228`](../../include/lo6rs/detail/merge_text_graph.hpp#L228)
+Source: [`include/lo6rs/detail/merge_text_graph.hpp:235`](../../include/lo6rs/detail/merge_text_graph.hpp#L235)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner_1a39cd1facd6045da9464373bf133caaeb"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/detail/merge_text_graph.hpp:228`](../../include/lo6rs/de
 void lo6rs::serialization::detail::CMergeGraphScanner::opaque(std::ostream &out)
 ```
 
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:237`](../../include/lo6rs/detail/merge_text_graph.hpp#L237)
+Source: [`include/lo6rs/detail/merge_text_graph.hpp:244`](../../include/lo6rs/detail/merge_text_graph.hpp#L244)

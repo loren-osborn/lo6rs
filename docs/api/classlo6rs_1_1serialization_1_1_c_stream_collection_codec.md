@@ -20,6 +20,18 @@ Implementations must honor Context collection limits and probe only between item
 
 ## Members
 
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_codec_1aebc5e5ce1dc3601b3cd081b6c29ed0a6"></a>
+
+### countCodec
+
+```cpp
+virtual std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::CStreamCollectionCodec::countCodec() const noexcept
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:15`](../../include/lo6rs/stream/collections.hpp#L15)
+
+Non-null only for a plain count prefix with no additional item framing.
+
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_codec_1ad97c37f7f98194657a258780cf28f4d0"></a>
 
 ### representation
@@ -28,7 +40,7 @@ Implementations must honor Context collection limits and probe only between item
 virtual StreamRepresentation lo6rs::serialization::CStreamCollectionCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:14`](../../include/lo6rs/stream/collections.hpp#L14)
+Source: [`include/lo6rs/stream/collections.hpp:18`](../../include/lo6rs/stream/collections.hpp#L18)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_codec_1af1df47955eb02b687f83399a4e5f85c5"></a>
 
@@ -38,4 +50,4 @@ Source: [`include/lo6rs/stream/collections.hpp:14`](../../include/lo6rs/stream/c
 virtual CStreamBoundary lo6rs::serialization::CStreamCollectionCodec::boundaryContract() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:15`](../../include/lo6rs/stream/collections.hpp#L15)
+Source: [`include/lo6rs/stream/collections.hpp:19`](../../include/lo6rs/stream/collections.hpp#L19)

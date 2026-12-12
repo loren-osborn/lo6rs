@@ -18,6 +18,7 @@ Source: [`include/lo6rs/detail/bounded_stream.hpp:9`](../../include/lo6rs/detail
 - Class: [`lo6rs::serialization::detail::CBoundField`](structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field.md)
 - Class: [`lo6rs::serialization::detail::CCatalogBindings`](classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings.md)
 - Class: [`lo6rs::serialization::detail::CCatalogScope`](classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_scope.md)
+- Class: [`lo6rs::serialization::detail::CContextExecution`](structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution.md)
 - Class: [`lo6rs::serialization::detail::CDecimalEvidence`](structlo6rs_1_1serialization_1_1detail_1_1_c_decimal_evidence.md)
 - Class: [`lo6rs::serialization::detail::CEvidenceOutput`](classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output.md)
 - Class: [`lo6rs::serialization::detail::CGenericParser`](classlo6rs_1_1serialization_1_1detail_1_1_c_generic_parser.md)
@@ -32,6 +33,7 @@ Source: [`include/lo6rs/detail/bounded_stream.hpp:9`](../../include/lo6rs/detail
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::basic_string< char, std::char_traits< char >, A > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1basic__string_3_01char_0024e360e27ed0c848155f41f0840c69ed.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::optional< T > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1optional_3_01_t_01_4_01_4.md)
+- Class: [`lo6rs::serialization::detail::CRecordBinding< std::variant< T... > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1variant_3_01_t_8_8_8_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordBinding< std::vector< T, A > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1vector_3_01_t_00_01_a_01_4_01_4.md)
 - Class: [`lo6rs::serialization::detail::CRecordInitial`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial.md)
 - Class: [`lo6rs::serialization::detail::CRecordInitial< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
@@ -264,7 +266,7 @@ Source: [`include/lo6rs/formats/associative.hpp:26`](../../include/lo6rs/formats
 const CCatalogBindings* lo6rs::serialization::detail::g_pConstructionCatalogs = nullptr
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:33`](../../include/lo6rs/formats/catalog_bindings.hpp#L33)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:58`](../../include/lo6rs/formats/catalog_bindings.hpp#L58)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a5eac1e0b16afd70781812522fa515567"></a>
 
@@ -405,7 +407,7 @@ Reject nested or externally bound traversal state before starting a new document
 CContext lo6rs::serialization::detail::document_read_context(const CContext &options)
 ```
 
-Source: [`include/lo6rs/detail/reconstruction_context.hpp:16`](../../include/lo6rs/detail/reconstruction_context.hpp#L16)
+Source: [`include/lo6rs/detail/reconstruction_context.hpp:17`](../../include/lo6rs/detail/reconstruction_context.hpp#L17)
 
 The outer read owns population finalization.
 
@@ -551,7 +553,7 @@ template <class KeyReader, class ValueReader, class Insert>
 void lo6rs::serialization::detail::read_associative(std::istream &in, const CFormat &f, const CContext &c, KeyReader key, ValueReader value, Insert insert)
 ```
 
-Source: [`include/lo6rs/formats/associative.hpp:64`](../../include/lo6rs/formats/associative.hpp#L64)
+Source: [`include/lo6rs/formats/associative.hpp:65`](../../include/lo6rs/formats/associative.hpp#L65)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1adaa71a1061d2ea8241345edb43db0629"></a>
 
@@ -644,7 +646,7 @@ template <class List>
 std::shared_ptr< List > lo6rs::serialization::detail::construction_catalog()
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:46`](../../include/lo6rs/formats/catalog_bindings.hpp#L46)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:71`](../../include/lo6rs/formats/catalog_bindings.hpp#L71)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ae9e48bb11dafd6f8fda15610ee22215f"></a>
 
@@ -656,6 +658,26 @@ decltype(auto) lo6rs::serialization::detail::visit_variant_index(std::size_t ind
 ```
 
 Source: [`include/lo6rs/formats/collection_codecs.hpp:116`](../../include/lo6rs/formats/collection_codecs.hpp#L116)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a6944225cd6d0fd4e685ea87df5a8fce9"></a>
+
+### context\_execution
+
+```cpp
+CContextExecution & lo6rs::serialization::detail::context_execution(CContext &) noexcept
+```
+
+Source: [`include/lo6rs/formats/context.hpp:414`](../../include/lo6rs/formats/context.hpp#L414)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a218c61b7e69d874c27e8d89bf58bc10e"></a>
+
+### context\_execution
+
+```cpp
+const CContextExecution & lo6rs::serialization::detail::context_execution(const CContext &) noexcept
+```
+
+Source: [`include/lo6rs/formats/context.hpp:417`](../../include/lo6rs/formats/context.hpp#L417)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ad3643f7b32424b8638ad46dd3c42a4eb"></a>
 
@@ -797,7 +819,7 @@ Source: [`include/lo6rs/formats/graph_table.hpp:39`](../../include/lo6rs/formats
 memory::Vector< CInlineGraphRecord > lo6rs::serialization::detail::read_graph_table(std::istream &in, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/graph_table.hpp:75`](../../include/lo6rs/formats/graph_table.hpp#L75)
+Source: [`include/lo6rs/formats/graph_table.hpp:76`](../../include/lo6rs/formats/graph_table.hpp#L76)
 
 Read record headers only, leaving the stream at the first reflected body.
 
@@ -811,7 +833,7 @@ The caller consumes every body and its item delimiter, then finishes the table.
 void lo6rs::serialization::detail::finish_graph_table(std::istream &in, const CFormat &f)
 ```
 
-Source: [`include/lo6rs/formats/graph_table.hpp:109`](../../include/lo6rs/formats/graph_table.hpp#L109)
+Source: [`include/lo6rs/formats/graph_table.hpp:111`](../../include/lo6rs/formats/graph_table.hpp#L111)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a608ccc4b0b33a335eeec45a87ded7977"></a>
 
@@ -949,7 +971,7 @@ template <class F>
 void lo6rs::serialization::detail::sequence_begin(std::ostream &out, std::size_t count, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:83`](../../include/lo6rs/formats/sequence.hpp#L83)
+Source: [`include/lo6rs/formats/sequence.hpp:84`](../../include/lo6rs/formats/sequence.hpp#L84)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ad97ef84e9ffeb3827bebc04aa93ff869"></a>
 
@@ -960,7 +982,7 @@ template <class F>
 std::size_t lo6rs::serialization::detail::sequence_count(std::istream &in, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:98`](../../include/lo6rs/formats/sequence.hpp#L98)
+Source: [`include/lo6rs/formats/sequence.hpp:99`](../../include/lo6rs/formats/sequence.hpp#L99)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1acd99e4c212bbe1d84bd144c4da08c02d"></a>
 
@@ -971,7 +993,7 @@ template <class F>
 CSequenceReader lo6rs::serialization::detail::sequence_reader(std::istream &in, std::size_t limit, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:108`](../../include/lo6rs/formats/sequence.hpp#L108)
+Source: [`include/lo6rs/formats/sequence.hpp:109`](../../include/lo6rs/formats/sequence.hpp#L109)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ac1320e96a51c201f049320d710bbd4b8"></a>
 
@@ -982,7 +1004,7 @@ template <class F>
 void lo6rs::serialization::detail::sequence_item_begin(std::ostream &out, const CContext &c, std::size_t index)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:131`](../../include/lo6rs/formats/sequence.hpp#L131)
+Source: [`include/lo6rs/formats/sequence.hpp:132`](../../include/lo6rs/formats/sequence.hpp#L132)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ac23e1c6d402b9717093dd01e0d06d0f0"></a>
 
@@ -993,7 +1015,7 @@ template <class F>
 void lo6rs::serialization::detail::sequence_item_end(std::ostream &out, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:141`](../../include/lo6rs/formats/sequence.hpp#L141)
+Source: [`include/lo6rs/formats/sequence.hpp:142`](../../include/lo6rs/formats/sequence.hpp#L142)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a7663832ddef25399b396f0622fbdc587"></a>
 
@@ -1004,7 +1026,7 @@ template <class F>
 void lo6rs::serialization::detail::sequence_end(std::ostream &out, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:147`](../../include/lo6rs/formats/sequence.hpp#L147)
+Source: [`include/lo6rs/formats/sequence.hpp:148`](../../include/lo6rs/formats/sequence.hpp#L148)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa85575cda7cdf8b992967f456d5c40ec"></a>
 
@@ -1014,7 +1036,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:147`](../../include/lo6rs/formats/s
 CSequenceReader lo6rs::serialization::detail::sequence_reader(std::istream &in, const CFormat &f, std::size_t limit, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:155`](../../include/lo6rs/formats/sequence.hpp#L155)
+Source: [`include/lo6rs/formats/sequence.hpp:156`](../../include/lo6rs/formats/sequence.hpp#L156)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aee08b86a743d0d6937cd34988aeb5282"></a>
 
@@ -1024,7 +1046,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:155`](../../include/lo6rs/formats/s
 void lo6rs::serialization::detail::sequence_begin(std::ostream &out, const CFormat &f, std::size_t count, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:170`](../../include/lo6rs/formats/sequence.hpp#L170)
+Source: [`include/lo6rs/formats/sequence.hpp:172`](../../include/lo6rs/formats/sequence.hpp#L172)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa0028dd015593185d80141e5a1b8e59b"></a>
 
@@ -1034,7 +1056,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:170`](../../include/lo6rs/formats/s
 void lo6rs::serialization::detail::sequence_item_begin(std::ostream &out, const CFormat &f, const CContext &c, std::size_t index)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:181`](../../include/lo6rs/formats/sequence.hpp#L181)
+Source: [`include/lo6rs/formats/sequence.hpp:184`](../../include/lo6rs/formats/sequence.hpp#L184)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ab202b3e42eafeda962b763f96a0ac45f"></a>
 
@@ -1044,7 +1066,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:181`](../../include/lo6rs/formats/s
 void lo6rs::serialization::detail::sequence_item_end(std::ostream &out, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:192`](../../include/lo6rs/formats/sequence.hpp#L192)
+Source: [`include/lo6rs/formats/sequence.hpp:195`](../../include/lo6rs/formats/sequence.hpp#L195)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ab4be7bc48f5de5af2c14c351ced6deb7"></a>
 
@@ -1054,7 +1076,7 @@ Source: [`include/lo6rs/formats/sequence.hpp:192`](../../include/lo6rs/formats/s
 void lo6rs::serialization::detail::sequence_end(std::ostream &out, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:198`](../../include/lo6rs/formats/sequence.hpp#L198)
+Source: [`include/lo6rs/formats/sequence.hpp:201`](../../include/lo6rs/formats/sequence.hpp#L201)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a96d78af94497a558e00054a39d2d19a6"></a>
 
@@ -1074,7 +1096,7 @@ Source: [`include/lo6rs/formats/text.hpp:126`](../../include/lo6rs/formats/text.
 void lo6rs::serialization::detail::text_line(std::ostream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:130`](../../include/lo6rs/formats/text.hpp#L130)
+Source: [`include/lo6rs/formats/text.hpp:132`](../../include/lo6rs/formats/text.hpp#L132)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a9e18a46cef48ae91143324f41d58174c"></a>
 
@@ -1084,7 +1106,7 @@ Source: [`include/lo6rs/formats/text.hpp:130`](../../include/lo6rs/formats/text.
 void lo6rs::serialization::detail::text_object_begin(std::ostream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:136`](../../include/lo6rs/formats/text.hpp#L136)
+Source: [`include/lo6rs/formats/text.hpp:138`](../../include/lo6rs/formats/text.hpp#L138)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a64f91dd16f3651eb133d661b82674b11"></a>
 
@@ -1094,7 +1116,7 @@ Source: [`include/lo6rs/formats/text.hpp:136`](../../include/lo6rs/formats/text.
 void lo6rs::serialization::detail::text_object_end(std::ostream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:140`](../../include/lo6rs/formats/text.hpp#L140)
+Source: [`include/lo6rs/formats/text.hpp:142`](../../include/lo6rs/formats/text.hpp#L142)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ae1aabbc0e24e0e20e4e4d86f7c0090cd"></a>
 
@@ -1104,7 +1126,7 @@ Source: [`include/lo6rs/formats/text.hpp:140`](../../include/lo6rs/formats/text.
 void lo6rs::serialization::detail::text_object_field(std::ostream &s, std::string_view name, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:145`](../../include/lo6rs/formats/text.hpp#L145)
+Source: [`include/lo6rs/formats/text.hpp:147`](../../include/lo6rs/formats/text.hpp#L147)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a0d353412c9b27969b240fc0d69eb6dd7"></a>
 
@@ -1114,7 +1136,7 @@ Source: [`include/lo6rs/formats/text.hpp:145`](../../include/lo6rs/formats/text.
 std::optional< CFieldHeader > lo6rs::serialization::detail::text_object_header(std::istream &in, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:152`](../../include/lo6rs/formats/text.hpp#L152)
+Source: [`include/lo6rs/formats/text.hpp:154`](../../include/lo6rs/formats/text.hpp#L154)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a633fc0ffaabea640bfc0d9cf77dbedab"></a>
 
@@ -1350,7 +1372,7 @@ template <class T>
 T * lo6rs::serialization::detail::resolve_reference(const std::string &id, const CContext &c, const CClassInfo &(*expected_ptr)())
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:43`](../../include/lo6rs/reflection/reference_codecs.hpp#L43)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:44`](../../include/lo6rs/reflection/reference_codecs.hpp#L44)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a59d61798271f587930663bd8e018e8a7"></a>
 
@@ -1361,7 +1383,7 @@ template <class T, class F>
 T * lo6rs::serialization::detail::read_bound_reference(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:63`](../../include/lo6rs/reflection/reference_codecs.hpp#L63)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:64`](../../include/lo6rs/reflection/reference_codecs.hpp#L64)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a059b94f917502b91c4ce65b5f4bf5d04"></a>
 
@@ -1372,7 +1394,7 @@ template <class T>
 std::shared_ptr< T > lo6rs::serialization::detail::reference_owner(T *target_ptr)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:68`](../../include/lo6rs/reflection/reference_codecs.hpp#L68)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:71`](../../include/lo6rs/reflection/reference_codecs.hpp#L71)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a7cd96f7e784787bdb68f66f1e7ebf864"></a>
 
@@ -1383,7 +1405,7 @@ template <class T, class F>
 std::shared_ptr< T > lo6rs::serialization::detail::read_reference_owner(std::istream &s, ObjectEdgeKind kind, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:80`](../../include/lo6rs/reflection/reference_codecs.hpp#L80)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:83`](../../include/lo6rs/reflection/reference_codecs.hpp#L83)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a1b5f4c165bd74ea9f66d33084ada4e10"></a>
 
@@ -1496,7 +1518,7 @@ Source: [`include/lo6rs/serialization/asset_values.hpp:12`](../../include/lo6rs/
 bool lo6rs::serialization::detail::asset_scalar_type(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/asset_values.hpp:20`](../../include/lo6rs/serialization/asset_values.hpp#L20)
+Source: [`include/lo6rs/serialization/asset_values.hpp:22`](../../include/lo6rs/serialization/asset_values.hpp#L22)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1acac4b9137d3a771cc6ee178105013759"></a>
 
@@ -1506,7 +1528,7 @@ Source: [`include/lo6rs/serialization/asset_values.hpp:20`](../../include/lo6rs/
 bool lo6rs::serialization::detail::asset_override_field(const CBoundField &field, const CFormat &f, const CContext &c, const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/asset_values.hpp:27`](../../include/lo6rs/serialization/asset_values.hpp#L27)
+Source: [`include/lo6rs/serialization/asset_values.hpp:30`](../../include/lo6rs/serialization/asset_values.hpp#L30)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a9f3a58a0c0d415decaf0725abab055b2"></a>
 
@@ -1516,7 +1538,7 @@ Source: [`include/lo6rs/serialization/asset_values.hpp:27`](../../include/lo6rs/
 std::shared_ptr< const CFallbackValue > lo6rs::serialization::detail::asset_scalar_alternative(const CGenericValue &value, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/asset_values.hpp:40`](../../include/lo6rs/serialization/asset_values.hpp#L40)
+Source: [`include/lo6rs/serialization/asset_values.hpp:43`](../../include/lo6rs/serialization/asset_values.hpp#L43)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ab49dac6a5a28337d8a01d99a5f44a800"></a>
 
@@ -1526,7 +1548,7 @@ Source: [`include/lo6rs/serialization/asset_values.hpp:40`](../../include/lo6rs/
 std::shared_ptr< const CFallbackValue > lo6rs::serialization::detail::asset_property_alternative(const CClassInfo &cls, const CProperty &property, const CGenericValue &value, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/asset_values.hpp:74`](../../include/lo6rs/serialization/asset_values.hpp#L74)
+Source: [`include/lo6rs/serialization/asset_values.hpp:77`](../../include/lo6rs/serialization/asset_values.hpp#L77)
 
 Try explicitly registered alternatives before automatic scalar inference.
 
@@ -1548,7 +1570,7 @@ Source: [`include/lo6rs/serialization/binary_inline_dispatch.hpp:21`](../../incl
 void lo6rs::serialization::detail::require_binary_inline_fresh(const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/binary_inline_dispatch.hpp:35`](../../include/lo6rs/serialization/binary_inline_dispatch.hpp#L35)
+Source: [`include/lo6rs/serialization/binary_inline_dispatch.hpp:38`](../../include/lo6rs/serialization/binary_inline_dispatch.hpp#L38)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a836f749bc248351cd26840ab03ce13c5"></a>
 
@@ -1558,7 +1580,18 @@ Source: [`include/lo6rs/serialization/binary_inline_dispatch.hpp:35`](../../incl
 void lo6rs::serialization::detail::require_binary_inline_format(const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/binary_inline_dispatch.hpp:40`](../../include/lo6rs/serialization/binary_inline_dispatch.hpp#L40)
+Source: [`include/lo6rs/serialization/binary_inline_dispatch.hpp:44`](../../include/lo6rs/serialization/binary_inline_dispatch.hpp#L44)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a2405ac1be7b88193e57b9b3380520e3c"></a>
+
+### record\_binary\_object\_value
+
+```cpp
+template <class Pointer, class Prepare>
+CStreamRecordValue< Pointer > lo6rs::serialization::detail::record_binary_object_value(std::shared_ptr< const CStreamStringCodec > name_ptr, const CClassInfo &base, std::vector< CBinaryObjectAlternative > alternatives, bool nullable, Prepare prepare)
+```
+
+Source: [`include/lo6rs/serialization/binary_object_values.hpp:16`](../../include/lo6rs/serialization/binary_object_values.hpp#L16)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a920a3eb6d474089f6fba0ae894083840"></a>
 
@@ -1579,7 +1612,7 @@ template <class Visit>
 void lo6rs::serialization::detail::read_dynamic_entries(std::istream &in, const CFormat &f, const CContext &c, Visit visit)
 ```
 
-Source: [`include/lo6rs/serialization/dynamic_fields.hpp:42`](../../include/lo6rs/serialization/dynamic_fields.hpp#L42)
+Source: [`include/lo6rs/serialization/dynamic_fields.hpp:43`](../../include/lo6rs/serialization/dynamic_fields.hpp#L43)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a59c8d63f506a2b2298e1ecfe61735a0e"></a>
 
@@ -1589,7 +1622,7 @@ Source: [`include/lo6rs/serialization/dynamic_fields.hpp:42`](../../include/lo6r
 CDynamicPropertyBag lo6rs::serialization::detail::read_dynamic_section(std::istream &in, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/dynamic_fields.hpp:81`](../../include/lo6rs/serialization/dynamic_fields.hpp#L81)
+Source: [`include/lo6rs/serialization/dynamic_fields.hpp:82`](../../include/lo6rs/serialization/dynamic_fields.hpp#L82)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a5b7493a32d41dd205cfb97a6cf1527c1"></a>
 
@@ -1599,7 +1632,7 @@ Source: [`include/lo6rs/serialization/dynamic_fields.hpp:81`](../../include/lo6r
 void lo6rs::serialization::detail::check_dynamic_schema(const CClassInfo &cls, const memory::Vector< CBoundField > &fields)
 ```
 
-Source: [`include/lo6rs/serialization/dynamic_fields.hpp:90`](../../include/lo6rs/serialization/dynamic_fields.hpp#L90)
+Source: [`include/lo6rs/serialization/dynamic_fields.hpp:91`](../../include/lo6rs/serialization/dynamic_fields.hpp#L91)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ab7afd970d2d65001bc6fe0e83bef89ae"></a>
 
@@ -1610,7 +1643,7 @@ template <class Hook, class Reflected>
 void lo6rs::serialization::detail::reflected_body(Hook &&hook, Reflected &&reflected)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:128`](../../include/lo6rs/serialization/field_selection.hpp#L128)
+Source: [`include/lo6rs/serialization/field_selection.hpp:134`](../../include/lo6rs/serialization/field_selection.hpp#L134)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a11340098caf988f16c1b4c0b061dd55d"></a>
 
@@ -1620,7 +1653,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:128`](../../include/lo
 bool lo6rs::serialization::detail::has_selected_profile(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:134`](../../include/lo6rs/serialization/field_selection.hpp#L134)
+Source: [`include/lo6rs/serialization/field_selection.hpp:140`](../../include/lo6rs/serialization/field_selection.hpp#L140)
 
 The effective description is composed base-to-derived.
 
@@ -1634,7 +1667,7 @@ A selected shim is authoritative; permissive recovery must not substitute a nati
 memory::Vector< CBoundField > lo6rs::serialization::detail::fields(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:153`](../../include/lo6rs/serialization/field_selection.hpp#L153)
+Source: [`include/lo6rs/serialization/field_selection.hpp:159`](../../include/lo6rs/serialization/field_selection.hpp#L159)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a81be184a028f953bd8e3ad3536d69857"></a>
 
@@ -1644,7 +1677,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:153`](../../include/lo
 memory::Vector< memory::String > lo6rs::serialization::detail::field_schema(const memory::Vector< CBoundField > &fields)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:215`](../../include/lo6rs/serialization/field_selection.hpp#L215)
+Source: [`include/lo6rs/serialization/field_selection.hpp:221`](../../include/lo6rs/serialization/field_selection.hpp#L221)
 
 Field names in profile order, including inherited fields.
 
@@ -1656,7 +1689,7 @@ Field names in profile order, including inherited fields.
 bool lo6rs::serialization::detail::declared_property_name(const CClassInfo &cls, std::string_view name)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:222`](../../include/lo6rs/serialization/field_selection.hpp#L222)
+Source: [`include/lo6rs/serialization/field_selection.hpp:228`](../../include/lo6rs/serialization/field_selection.hpp#L228)
 
 Native names are reserved even when a migration profile omits a property.
 
@@ -1668,7 +1701,7 @@ Native names are reserved even when a migration profile omits a property.
 std::optional< CContext > lo6rs::serialization::detail::field_context(const CFormat &f, const CContext &c, const CClassInfo &owner, const CBoundField &field)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:229`](../../include/lo6rs/serialization/field_selection.hpp#L229)
+Source: [`include/lo6rs/serialization/field_selection.hpp:235`](../../include/lo6rs/serialization/field_selection.hpp#L235)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa585fccb22f7b8636eff09b2891d0a5a"></a>
 
@@ -1741,7 +1774,7 @@ template <class... Bases>
 CContext lo6rs::serialization::detail::permissive_read_options(const CContext &options)
 ```
 
-Source: [`include/lo6rs/serialization/read_options.hpp:19`](../../include/lo6rs/serialization/read_options.hpp#L19)
+Source: [`include/lo6rs/serialization/read_options.hpp:21`](../../include/lo6rs/serialization/read_options.hpp#L21)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ae37c7f3ed9e90f2a9f3c27fe411e88a5"></a>
 
@@ -1751,7 +1784,7 @@ Source: [`include/lo6rs/serialization/read_options.hpp:19`](../../include/lo6rs/
 bool lo6rs::serialization::detail::record_unowned_type(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:16`](../../include/lo6rs/serialization/record_binding.hpp#L16)
+Source: [`include/lo6rs/serialization/record_binding.hpp:17`](../../include/lo6rs/serialization/record_binding.hpp#L17)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa352cbb0910526ebda8f11477c4ca9e1"></a>
 
@@ -1761,7 +1794,39 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:16`](../../include/lo6r
 std::shared_ptr< const CClassInfo > lo6rs::serialization::detail::retain_serialization_class(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:20`](../../include/lo6rs/serialization/record_layout.hpp#L20)
+Source: [`include/lo6rs/serialization/record_layout.hpp:34`](../../include/lo6rs/serialization/record_layout.hpp#L34)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a7e4c3ecdaf467d32193a146cb8f68d0c"></a>
+
+### pack\_named\_shared\_slots
+
+```cpp
+template <class T>
+CNamedRecordSlots< std::shared_ptr< T > > lo6rs::serialization::detail::pack_named_shared_slots(const std::vector< std::string > &names, const std::vector< std::shared_ptr< T > > &objects, const CContext &c)
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:65`](../../include/lo6rs/serialization/record_layout.hpp#L65)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a6bbd8a54a46fa65e303af8db16bbc0bb"></a>
+
+### unpack\_named\_shared\_slots
+
+```cpp
+template <class T>
+void lo6rs::serialization::detail::unpack_named_shared_slots(CNamedRecordSlots< std::shared_ptr< T > > &slots, std::vector< std::string > &names, std::vector< std::shared_ptr< T > > &objects, const CContext &c)
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:84`](../../include/lo6rs/serialization/record_layout.hpp#L84)
+
+<a name="namespacelo6rs_1_1serialization_1_1detail_1a4ce9ef7e52d6bfd7e47ffef79c692b9d"></a>
+
+### require\_replaceable\_record\_value
+
+```cpp
+void lo6rs::serialization::detail::require_replaceable_record_value(const CType &type, const void *storage_ptr, const CContext &c, memory::UnorderedSet< const CObject * > &seen)
+```
+
+Source: [`include/lo6rs/serialization/record_ownership.hpp:11`](../../include/lo6rs/serialization/record_ownership.hpp#L11)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1abe064c59d79260c4664a9bc9afa20fc0"></a>
 
@@ -1821,7 +1886,7 @@ Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:21`](../../include/
 void lo6rs::serialization::detail::require_text_body_format(const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:33`](../../include/lo6rs/serialization/text_body_dispatch.hpp#L33)
+Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:37`](../../include/lo6rs/serialization/text_body_dispatch.hpp#L37)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1acddb4ad2aee7da5f5986c533484e3963"></a>
 
@@ -1831,7 +1896,7 @@ Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:33`](../../include/
 void lo6rs::serialization::detail::read_known_text_class_name(std::istream &in, std::string_view programmatic, std::string_view human, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:42`](../../include/lo6rs/serialization/text_body_dispatch.hpp#L42)
+Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:46`](../../include/lo6rs/serialization/text_body_dispatch.hpp#L46)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a76e815be5fc41c694e3fa38bbc19b8e1"></a>
 
@@ -1841,7 +1906,7 @@ Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:42`](../../include/
 void lo6rs::serialization::detail::require_text_extension_boundary(std::istream &in, std::size_t remaining)
 ```
 
-Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:51`](../../include/lo6rs/serialization/text_body_dispatch.hpp#L51)
+Source: [`include/lo6rs/serialization/text_body_dispatch.hpp:55`](../../include/lo6rs/serialization/text_body_dispatch.hpp#L55)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a7bcdc04a39578785181b57d166d4abce"></a>
 
@@ -1871,7 +1936,7 @@ Source: [`include/lo6rs/serialization/text_object.hpp:47`](../../include/lo6rs/s
 const CClassInfo * lo6rs::serialization::detail::structural_text_class(std::string_view name, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/text_object.hpp:55`](../../include/lo6rs/serialization/text_object.hpp#L55)
+Source: [`include/lo6rs/serialization/text_object.hpp:57`](../../include/lo6rs/serialization/text_object.hpp#L57)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a29efafa524d22b364f61d05181381a4f"></a>
 
@@ -1941,4 +2006,4 @@ Source: [`include/lo6rs/tree/read_session.hpp:15`](../../include/lo6rs/tree/read
 void lo6rs::serialization::detail::check_tree_read(const std::istream &s, const CFormat &f, const CContext &options)
 ```
 
-Source: [`include/lo6rs/tree/read_session.hpp:159`](../../include/lo6rs/tree/read_session.hpp#L159)
+Source: [`include/lo6rs/tree/read_session.hpp:165`](../../include/lo6rs/tree/read_session.hpp#L165)

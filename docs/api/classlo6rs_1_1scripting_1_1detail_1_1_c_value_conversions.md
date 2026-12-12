@@ -25,7 +25,7 @@ void lo6rs::scripting::detail::CValueConversions::registerValueConversion(std::f
 requires std::copy_constructible<T>
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:30`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L30)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:34`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L34)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1a6222551a4d7737c7edd7bb5886062ee4"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:30`](../../include
 memory::any lo6rs::scripting::detail::CValueConversions::native(const CType &t, const CValue &value, const CObjectBindings &bindings) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:49`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L49)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:54`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L54)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1ab020a0965a011f67c5c328b129b559bd"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:49`](../../include
 bool lo6rs::scripting::detail::CValueConversions::hasCustomConversion(const CType &type) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:142`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L142)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:148`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L148)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1ac8a87aa2b717e9a3ee16dc6cac73147c"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:142`](../../includ
 memory::any lo6rs::scripting::detail::CValueConversions::nativeCall(const CType &type, const CValue &value, const CObjectBindings &bindings, ilcpl::CConversionPolicy policy) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:145`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L145)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:152`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L152)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1a7bb018b23a91f51fd99e7817266d2a6d"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:145`](../../includ
 bool lo6rs::scripting::detail::CValueConversions::hasNativeConversion(ilcpl::CTypeId id) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:159`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L159)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:166`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L166)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1ac5090b3d2d42ce7b225441b760b1fc70"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:159`](../../includ
 memory::any lo6rs::scripting::detail::CValueConversions::nativeOnly(const CNativeCallValue &type, Passing passing, const CValue &value, const CObjectBindings &bindings, ilcpl::CConversionPolicy policy) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:163`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L163)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:169`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L169)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1a532f9e64f79135914d3c0f56e02fd441"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:163`](../../includ
 CValue lo6rs::scripting::detail::CValueConversions::scriptNativeOnly(const CNativeCallValue &type, Passing passing, const memory::any &boxed, const CObjectBindings &bindings) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:205`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L205)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:211`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L211)
 
 <a name="classlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1afa3da41f089797c620d009cac18e11dd"></a>
 
@@ -95,4 +95,4 @@ Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:205`](../../includ
 CValue lo6rs::scripting::detail::CValueConversions::script(const CType &t, const memory::any &a, const CObjectBindings &bindings) const
 ```
 
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:244`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L244)
+Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:250`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L250)

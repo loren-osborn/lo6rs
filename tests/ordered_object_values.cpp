@@ -82,7 +82,8 @@ void exercise(bool asset) {
     const COrderedLineGrammar grammar(options);
     CContext context;
     if (asset)
-        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        context.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     context.select(CBase::staticClassInfo(), "short");
     const auto count = record_ordered_line(grammar, "Count", record_scalar<int, CText>());
     auto first_ptr =

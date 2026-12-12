@@ -23,7 +23,8 @@ template <class T, class F>
 struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
         if constexpr (stream_value_format<F> && std::same_as<T, bool>) {
-            if (detail::context_execution(c).m_pStreamValues && detail::context_execution(c).m_pStreamValues->writeBoolean(s, v))
+            if (detail::context_execution(c).m_pStreamValues &&
+                detail::context_execution(c).m_pStreamValues->writeBoolean(s, v))
                 return;
         }
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
@@ -40,12 +41,14 @@ struct CCodec<T, F> {
             static_assert(std::numeric_limits<T>::is_iec559);
             using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
             if (detail::context_execution(c).m_pStreamValues &&
-                detail::context_execution(c).m_pStreamValues->writeFloatingBits(s, std::bit_cast<U>(v), sizeof(T)))
+                detail::context_execution(c).m_pStreamValues->writeFloatingBits(
+                    s, std::bit_cast<U>(v), sizeof(T)))
                 return;
         }
         if constexpr (std::same_as<F, CBinary>)
             if (detail::context_execution(c).m_pBinaryDocument &&
-                detail::context_execution(c).m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
+                detail::context_execution(c).m_pBinaryDocument->integerEncoding() ==
+                    BinaryIntegerEncoding::ZIGZAG_VARUINT) {
                 CWire::template scalarWrite<T>(s, v);
                 return;
             }
@@ -74,7 +77,8 @@ struct CCodec<T, F> {
             static_assert(std::numeric_limits<T>::is_iec559);
             using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
             if (detail::context_execution(c).m_pStreamValues) {
-                const auto bits = detail::context_execution(c).m_pStreamValues->readFloatingBits(s, sizeof(T));
+                const auto bits =
+                    detail::context_execution(c).m_pStreamValues->readFloatingBits(s, sizeof(T));
                 if (bits) {
                     if (*bits > std::numeric_limits<U>::max())
                         throw CError("stream floating bit width exceeded");
@@ -84,7 +88,8 @@ struct CCodec<T, F> {
         }
         if constexpr (std::same_as<F, CBinary>)
             if (detail::context_execution(c).m_pBinaryDocument &&
-                detail::context_execution(c).m_pBinaryDocument->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
+                detail::context_execution(c).m_pBinaryDocument->integerEncoding() ==
+                    BinaryIntegerEncoding::ZIGZAG_VARUINT)
                 return CWire::template scalarRead<T>(s);
         return F::template scalarRead<T>(s);
     }

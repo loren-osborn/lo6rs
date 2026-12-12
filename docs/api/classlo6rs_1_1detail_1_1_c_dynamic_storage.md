@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/object_base.hpp:23`](../../include/lo6rs/reflection/object_base.hpp#L23)
+Source: [`include/lo6rs/reflection/object_base.hpp:47`](../../include/lo6rs/reflection/object_base.hpp#L47)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:23`](../../include/lo6rs/refl
 virtual lo6rs::detail::CDynamicStorage::~CDynamicStorage()=default
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:25`](../../include/lo6rs/reflection/object_base.hpp#L25)
+Source: [`include/lo6rs/reflection/object_base.hpp:49`](../../include/lo6rs/reflection/object_base.hpp#L49)
 
 <a name="classlo6rs_1_1detail_1_1_c_dynamic_storage_1ace05ebe31b911b06d9bd082fad899702"></a>
 
@@ -33,4 +33,4 @@ Source: [`include/lo6rs/reflection/object_base.hpp:25`](../../include/lo6rs/refl
 virtual std::unique_ptr< CDynamicStorage > lo6rs::detail::CDynamicStorage::clone() const =0
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:26`](../../include/lo6rs/reflection/object_base.hpp#L26)
+Source: [`include/lo6rs/reflection/object_base.hpp:50`](../../include/lo6rs/reflection/object_base.hpp#L50)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:58`](../../include/lo6rs/serialization/record_binding.hpp#L58)
+Source: [`include/lo6rs/serialization/record_binding.hpp:61`](../../include/lo6rs/serialization/record_binding.hpp#L61)
 
 ```cpp
 template <class T, std::size_t N>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >
 using lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >::Storage = std::array<T, N>
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:59`](../../include/lo6rs/serialization/record_binding.hpp#L59)
+Source: [`include/lo6rs/serialization/record_binding.hpp:62`](../../include/lo6rs/serialization/record_binding.hpp#L62)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4_1ac89953678f2d9da8ab2d422a5cab6592"></a>
 
@@ -35,7 +35,7 @@ bool lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >::SUPPORT
 CRecordBinding<T>::SUPPORTED && std::default_initializable<T> && std::copy_constructible<T>
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:60`](../../include/lo6rs/serialization/record_binding.hpp#L60)
+Source: [`include/lo6rs/serialization/record_binding.hpp:63`](../../include/lo6rs/serialization/record_binding.hpp#L63)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4_1ac85f1d8e8d53677dc08d433c7f6a68cc"></a>
 
@@ -45,4 +45,4 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:60`](../../include/lo6r
 static bool lo6rs::serialization::detail::CRecordBinding< std::array< T, N > >::matches(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:62`](../../include/lo6rs/serialization/record_binding.hpp#L62)
+Source: [`include/lo6rs/serialization/record_binding.hpp:65`](../../include/lo6rs/serialization/record_binding.hpp#L65)

@@ -28,16 +28,20 @@ struct CNode : CObject {
     std::uint8_t m_value = 0;
     std::shared_ptr<CNode> m_pChild;
     std::vector<std::shared_ptr<CNode>> m_children;
-    CNode() { ++g_live; }
-    ~CNode() override { --g_live; }
+    CNode() {
+        ++g_live;
+    }
+    ~CNode() override {
+        --g_live;
+    }
     LO6RS_DECLARE_CLASS(CNode, CObject);
 };
 LO6RS_BEGIN_CLASS(CNode, "Owned node")
 LO6RS_PROPERTY(m_value, "Value", integer_type<std::uint8_t>(0, 100));
 LO6RS_PROPERTY(m_pChild, "Child", shared_object_type<CNode>());
 LO6RS_PROPERTY(m_children, "Children", sequence_type(shared_object_type<CNode>()));
-LO6RS_PROFILE("renamed", "Renamed", {{"m_value", "Number"}, {"m_pChild", "Child"},
-                                     {"m_children", "Children"}});
+LO6RS_PROFILE("renamed", "Renamed",
+              {{"m_value", "Number"}, {"m_pChild", "Child"}, {"m_children", "Children"}});
 LO6RS_END_CLASS()
 struct CBranch : CNode {
     std::uint8_t m_extra = 1, m_hidden = 99;
@@ -56,21 +60,23 @@ LO6RS_BEGIN_CLASS(CMarker, "Marker")
 LO6RS_PROPERTY(m_value, "Value", integer_type<std::uint8_t>());
 LO6RS_PROFILE("renamed", "Renamed", {{"m_value", "Number"}});
 LO6RS_END_CLASS()
-struct CDocument { std::shared_ptr<CNode> m_pRoot; };
+struct CDocument {
+    std::shared_ptr<CNode> m_pRoot;
+};
 auto byte_codec() {
     return record_integer<std::uint8_t>(little_endian_integer());
 }
 auto nullable_child(CStreamRecordValue<std::shared_ptr<CNode>> body) {
-    return record_nullable_shared(std::move(body),
-        record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1)));
+    return record_nullable_shared(
+        std::move(body), record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1)));
 }
 void bind_node(CReflectedRecordLayout& node, CStreamRecordValue<std::shared_ptr<CNode>> child,
                bool contextual = false) {
     node.value(contextual ? "Number" : "m_value", byte_codec())
         .sharedObject(contextual ? "Child" : "m_pChild", child)
         .sharedObjects(contextual ? "Children" : "m_children",
-            record_sequence<std::vector<std::shared_ptr<CNode>>>(
-                counted_collection(little_endian_index32()), child));
+                       record_sequence<std::vector<std::shared_ptr<CNode>>>(
+                           counted_collection(little_endian_index32()), child));
 }
 CStreamRecordValue<std::shared_ptr<CNode>> recursive_body() {
     CRecursiveRecordValues definitions;
@@ -94,11 +100,13 @@ void test() {
     auto leaf = std::make_shared<CNode>();
     leaf->m_value = 9;
     source.m_pRoot->m_children = {nullptr, leaf};
-    const std::string golden("\x03\x01\x07\x00\x00\x00\x00\x00\x02\x00\x00\x00\x00\x01\x09\x00\x00\x00\x00\x00", 20);
+    const std::string golden(
+        "\x03\x01\x07\x00\x00\x00\x00\x00\x02\x00\x00\x00\x00\x01\x09\x00\x00\x00\x00\x00", 20);
     check(plan.encode(source) == golden);
     auto restored = plan.decode(golden);
     check(restored.m_pRoot->m_pChild->m_value == 7 && restored.m_pRoot->m_children.size() == 2);
-    check(!restored.m_pRoot->m_children.front() && restored.m_pRoot->m_children.back()->m_value == 9);
+    check(!restored.m_pRoot->m_children.front() &&
+          restored.m_pRoot->m_children.back()->m_value == 9);
     check(restored.m_pRoot->m_children.back() != leaf && plan.encode(restored) == golden);
     auto previous = g_live;
     for (std::size_t n = 0; n < golden.size(); ++n) {
@@ -176,7 +184,8 @@ void test() {
     direct_cycle->m_pChild.reset();
     std::istringstream input(golden + "!");
     direct.readObject(input, golden.size(), target);
-    check(input.get() == '!' && target.m_value == 3 && target.m_pChild != old && old->m_value == 81);
+    check(input.get() == '!' && target.m_value == 3 && target.m_pChild != old &&
+          old->m_value == 81);
     target.m_pChild->replaceGenericData(std::make_unique<CGenericData>());
     std::istringstream retained(golden);
     rejects([&] { direct.readObject(retained, golden.size(), target); });
@@ -194,12 +203,12 @@ void test() {
     rejects([&] { direct.readObject(decorated, golden.size(), target); });
     check(decorated.tellg() == 0 && target.m_children.back()->dynamicProperties().size() == 1);
     rejects([&] { (void)direct.encodeObject(target); });
-
 }
 void polymorphic(bool asset) {
     CContext context;
     if (asset)
-        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        context.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     context.select(CNode::staticClassInfo(), "renamed");
     context.select(CBranch::staticClassInfo(), "short");
     CRecursiveRecordValues definitions;
@@ -210,7 +219,8 @@ void polymorphic(bool asset) {
     bind_node(branch, child, true);
     branch.value("ExtraValue", byte_codec());
     auto names = length_prefixed_terminated_string(little_endian_index32());
-    std::vector<CBinaryObjectAlternative> alternatives{{"N", base.prepare()}, {"B", branch.prepare()}};
+    std::vector<CBinaryObjectAlternative> alternatives{{"N", base.prepare()},
+                                                       {"B", branch.prepare()}};
     auto codec = record_binary_shared_object<CNode>(names, alternatives, true);
     rejects([&] { (void)record_binary_shared_object<CBranch>(names, alternatives, true); });
     rejects([&] { (void)base.asSharedValue<CBranch>(); });
@@ -225,9 +235,8 @@ void polymorphic(bool asset) {
     branch_ptr->m_hidden = 42;
     source.m_pRoot->m_children = {nullptr, branch_ptr};
     // Each object alias is a uint32 byte count, the name and a mandatory NUL.
-    const unsigned char raw[] = {1,0,0,0,'N',0,1, 0,0,0,0,0, 2,0,0,0,
-                                 0,0,0,0,0, 1,0,0,0,'B',0,2, 0,0,0,0,0,
-                                 0,0,0,0,7};
+    const unsigned char raw[] = {1, 0, 0, 0, 'N', 0, 1,   0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
+                                 0, 0, 1, 0, 0,   0, 'B', 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7};
     const std::string expected(reinterpret_cast<const char*>(raw), sizeof(raw));
     check(plan.encode(source, context) == expected);
     auto decode = [&](const std::string& data, const CContext& c) {
@@ -311,7 +320,9 @@ void mutual() {
         .sharedObject("m_pLeft", record_nullable_shared(left, presence));
     definitions.define("left", left_layout.asSharedValue<CLeft>());
     definitions.define("right", right_layout.asSharedValue<CRight>());
-    struct CRoot { std::shared_ptr<CLeft> m_pRoot; };
+    struct CRoot {
+        std::shared_ptr<CLeft> m_pRoot;
+    };
     CStreamRecordLayout<CRoot> plan;
     plan.value("root", &CRoot::m_pRoot, definitions.prepare<std::shared_ptr<CLeft>>("left"));
     CRoot root{std::make_shared<CLeft>()};
@@ -337,6 +348,8 @@ int main() {
         polymorphic(true);
         test();
         check(g_live == 0);
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
     }
-    catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:39`](../../include/lo6rs/serialization/record_layout.hpp#L39)
+Source: [`include/lo6rs/serialization/record_layout.hpp:53`](../../include/lo6rs/serialization/record_layout.hpp#L53)
 
 ```cpp
 template <class T, std::size_t N>
@@ -25,7 +25,7 @@ template <std::size_t... I>
 static std::array< T, N > lo6rs::serialization::detail::CRecordInitial< std::array< T, N > >::makeElements(std::index_sequence< I... >)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:40`](../../include/lo6rs/serialization/record_layout.hpp#L40)
+Source: [`include/lo6rs/serialization/record_layout.hpp:54`](../../include/lo6rs/serialization/record_layout.hpp#L54)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4_1ae4672a9bd5951d77996805a3da8959e7"></a>
 
@@ -35,4 +35,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:40`](../../include/lo6rs
 static std::array< T, N > lo6rs::serialization::detail::CRecordInitial< std::array< T, N > >::make()
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:43`](../../include/lo6rs/serialization/record_layout.hpp#L43)
+Source: [`include/lo6rs/serialization/record_layout.hpp:57`](../../include/lo6rs/serialization/record_layout.hpp#L57)

@@ -92,7 +92,8 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                     });
                 if (it == alternatives_ptr->end())
                     throw CError("unapproved ordered object class");
-                child.limits().m_maxGraphBytes = std::min(c.limits().m_maxGraphBytes, out.remaining());
+                child.limits().m_maxGraphBytes =
+                    std::min(c.limits().m_maxGraphBytes, out.remaining());
                 const auto body = it->m_pLayout->encodeObject(*value, child);
                 detail::literal(out.m_stream,
                                 grammar.encodeBlock(name, it->m_tag, body, out.remaining(), c));

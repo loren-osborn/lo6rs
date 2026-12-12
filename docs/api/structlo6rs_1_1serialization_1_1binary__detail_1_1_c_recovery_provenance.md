@@ -23,7 +23,7 @@ Source: [`include/lo6rs/binary/recovery.hpp:13`](../../include/lo6rs/binary/reco
 RecoveryDocumentKind lo6rs::serialization::binary_detail::CRecoveryProvenance::m_kind = RecoveryDocumentKind::TREE
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:14`](../../include/lo6rs/binary/recovery.hpp#L14)
+Source: [`include/lo6rs/binary/recovery.hpp:17`](../../include/lo6rs/binary/recovery.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_recovery_provenance_1a7cf22b7e11d5f269498926eff8f0d8ac"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/binary/recovery.hpp:14`](../../include/lo6rs/binary/reco
 memory::Vector<std::string> lo6rs::serialization::binary_detail::CRecoveryProvenance::m_strings
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:15`](../../include/lo6rs/binary/recovery.hpp#L15)
+Source: [`include/lo6rs/binary/recovery.hpp:18`](../../include/lo6rs/binary/recovery.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_recovery_provenance_1a65e3adb61f25f856b4237aa064f32c32"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/binary/recovery.hpp:15`](../../include/lo6rs/binary/reco
 memory::Vector<CBinaryClassLayout> lo6rs::serialization::binary_detail::CRecoveryProvenance::m_classes
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:16`](../../include/lo6rs/binary/recovery.hpp#L16)
+Source: [`include/lo6rs/binary/recovery.hpp:19`](../../include/lo6rs/binary/recovery.hpp#L19)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_recovery_provenance_1a9b63186ce9c36726808beb8380b00f87"></a>
 
@@ -53,4 +53,14 @@ Source: [`include/lo6rs/binary/recovery.hpp:16`](../../include/lo6rs/binary/reco
 bool lo6rs::serialization::binary_detail::CRecoveryProvenance::m_bLegacyResourceNames {}
 ```
 
-Source: [`include/lo6rs/binary/recovery.hpp:17`](../../include/lo6rs/binary/recovery.hpp#L17)
+Source: [`include/lo6rs/binary/recovery.hpp:20`](../../include/lo6rs/binary/recovery.hpp#L20)
+
+<a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_recovery_provenance_1a89b408fc3e0005e43aa4020776535f2b"></a>
+
+### binaryRecovery
+
+```cpp
+const CRecoveryProvenance * lo6rs::serialization::binary_detail::CRecoveryProvenance::binaryRecovery() const noexcept override
+```
+
+Source: [`include/lo6rs/binary/recovery.hpp:14`](../../include/lo6rs/binary/recovery.hpp#L14)

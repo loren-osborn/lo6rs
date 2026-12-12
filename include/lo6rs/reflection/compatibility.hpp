@@ -70,7 +70,8 @@ struct CClassTranslation {
             [] { return std::make_unique<Source>(); },
             [project](const CObject& native) {
                 auto source_ptr = std::make_unique<Source>();
-                std::invoke(project, lo6rs::detail::require_object_cast<const Native>(native), *source_ptr);
+                std::invoke(project, lo6rs::detail::require_object_cast<const Native>(native),
+                            *source_ptr);
                 return source_ptr;
             },
             [apply](CObject& native, const CObject& source) {

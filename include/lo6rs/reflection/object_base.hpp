@@ -207,15 +207,18 @@ public:
     }
     virtual const CClassInfo& classInfo() const = 0;
     static const CClassInfo& getClassInfo();
-    static const CClassInfo& staticClassInfo() { return getClassInfo(); }
+    static const CClassInfo& staticClassInfo() {
+        return getClassInfo();
+    }
     static std::unique_ptr<CObject> lo6rsMakeUnknown();
 };
 namespace detail {
 struct CObjectCastAccess {
     template <class T> static const T* get(const CObject* ptr) noexcept {
         static_assert(std::derived_from<std::remove_const_t<T>, CObject>);
-        auto* result_ptr = ptr ? static_cast<const T*>(ptr->nativeAddress(
-                                     native_class_id<std::remove_const_t<T>>())) : nullptr;
+        auto* result_ptr = ptr ? static_cast<const T*>(
+                                     ptr->nativeAddress(native_class_id<std::remove_const_t<T>>()))
+                               : nullptr;
 #if LO6RS_VERIFY_NATIVE_CASTS && !defined(NDEBUG)
         // A null query can be intentional (undeclared subclass or unlisted
         // native branch); every successful declared query must agree with RTTI.
@@ -267,7 +270,8 @@ auto shared_object_cast(const std::shared_ptr<S>& owner_ptr) noexcept
 }
 namespace detail {
 // An inherited declaration covers only its named base, not the subclass.
-template <class T> concept DeclaredNativeCast = requires {
+template <class T>
+concept DeclaredNativeCast = requires {
     typename T::Lo6rsNativeCastSelf;
     requires std::same_as<typename T::Lo6rsNativeCastSelf, T>;
 };
@@ -287,12 +291,12 @@ template <class T, class S> decltype(auto) require_object_cast(S& object) {
 /// Opt in to native casting for a manually defined class. Ordinary
 /// LO6RS_DECLARE_CLASS variants already emit this override. PARENT must be
 /// the actual accessible native reflected base, not a compatibility descriptor.
-#define LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT)                                                    \
-    const void* nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override {       \
-        static_assert(::std::same_as<::std::remove_cvref_t<decltype(*this)>, CLASS>);                  \
-        static_assert(::std::derived_from<CLASS, PARENT> && !::std::same_as<CLASS, PARENT>);          \
-        if (type == ::lo6rs::detail::native_class_id<CLASS>())                                      \
+#define LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT)                                                   \
+    const void* nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override {      \
+        static_assert(::std::same_as<::std::remove_cvref_t<decltype(*this)>, CLASS>);              \
+        static_assert(::std::derived_from<CLASS, PARENT> && !::std::same_as<CLASS, PARENT>);       \
+        if (type == ::lo6rs::detail::native_class_id<CLASS>())                                     \
             return this;                                                                           \
-        return PARENT::nativeAddress(type);                                                         \
+        return PARENT::nativeAddress(type);                                                        \
     }                                                                                              \
     using Lo6rsNativeCastSelf = CLASS

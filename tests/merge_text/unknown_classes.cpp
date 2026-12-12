@@ -33,7 +33,8 @@ void unknown_classes() {
     CContext reject_unknown = preserve;
     reject_unknown.policy().m_allowGraphClass = [](const CClassInfo&) { return true; };
     LO6RS_TEST_THROWS(read(missing, reject_unknown));
-    reject_unknown.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+    reject_unknown.policy().m_allowUnknownGraphClass = [](std::string_view name,
+                                                          const CClassInfo& base) {
         return name == "Missing" && &base == &CLeaf::staticClassInfo();
     };
     LO6RS_TEST_CHECK(read(missing, reject_unknown));
@@ -72,7 +73,8 @@ void narrowing() {
     };
 })";
     CContext narrowing = preserve;
-    narrowing.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
+    narrowing.policy().m_allowUnknownGraphClass = [](std::string_view name,
+                                                     const CClassInfo& base) {
         return (name == "Future Leaf" && &base == &CLeaf::staticClassInfo()) ||
                (name == "Future Branch" && &base == &CBranch::staticClassInfo());
     };

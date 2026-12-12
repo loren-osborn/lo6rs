@@ -30,13 +30,3 @@ std::function<memory::any(const CType*, const CValue&)> lo6rs::scripting::detail
 ```
 
 Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:20`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L20)
-
-<a name="structlo6rs_1_1scripting_1_1detail_1_1_c_value_conversions_1_1_c_conversion_1a1358e08b9e5245058350e11634fad94b"></a>
-
-### m\_nativeId
-
-```cpp
-ilcpl::CTypeId lo6rs::scripting::detail::CValueConversions::CConversion::m_nativeId
-```
-
-Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:21`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L21)

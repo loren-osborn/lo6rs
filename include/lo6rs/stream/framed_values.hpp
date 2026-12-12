@@ -26,8 +26,8 @@ public:
     void write(std::ostream& out, std::string_view v, const CContext& c,
                const CStreamStringServices&) const override {
         auto limit = c;
-        limit.limits().m_maxGraphBytes =
-            std::min(c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
+        limit.limits().m_maxGraphBytes = std::min(
+            c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
         if (v.size() > std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString))
             throw CError("stream string limit exceeded");
         write_framed_value(*m_pFrame, out, limit,
@@ -36,8 +36,8 @@ public:
     std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         auto limit = c;
-        limit.limits().m_maxGraphBytes =
-            std::min(c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
+        limit.limits().m_maxGraphBytes = std::min(
+            c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
         const auto decoded_limit = std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString);
         std::string v;
         read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {

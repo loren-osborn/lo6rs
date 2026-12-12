@@ -541,7 +541,7 @@ public:
                 continue;
             if (!constraint || property.isRuntime() || property.readOnly() || property.m_setter ||
                 property.hasConstraint() ||
-                    property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
+                property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
                 throw std::invalid_argument("invalid native property constraint");
             property.m_constraint = [constraint = std::move(constraint)](const void* ptr) {
                 constraint(*static_cast<const T*>(ptr));

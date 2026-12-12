@@ -221,8 +221,8 @@ static int run() {
         CContext c;
         c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.policy().m_bPromoteUnknownProperties = true;
-        c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
-                                            const CFormat&) {
+        c.policy().m_unknownPropertyCandidates = [&](const CUnknownPropertySet&,
+                                                     const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{candidate_ptr};
         };
         const std::string bytes = R"({"Classes" = [2;"Missing";"Missing";];

@@ -23,8 +23,9 @@ inline CContext graphPayloadLimits(const CContext& options) {
     if (options.limits().m_maxGraphBytes < GRAPH_HEADER_BYTES)
         throw CError("Wire graph frame limit exceeded");
     auto result = options;
-    result.limits().m_maxGraphBytes = std::min(options.limits().m_maxGraphBytes - GRAPH_HEADER_BYTES,
-                                      static_cast<std::size_t>(UINT32_MAX));
+    result.limits().m_maxGraphBytes =
+        std::min(options.limits().m_maxGraphBytes - GRAPH_HEADER_BYTES,
+                 static_cast<std::size_t>(UINT32_MAX));
     return result;
 }
 } // namespace wire_detail

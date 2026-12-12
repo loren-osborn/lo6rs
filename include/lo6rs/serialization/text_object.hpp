@@ -45,9 +45,11 @@ inline void read_text_object(const CReflectedRecordLayout& layout, std::istream&
 }
 namespace detail {
 inline void require_text_definition_context(const CContext& c) {
-    if (detail::context_execution(c).m_pBinaryInlineBodies || detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
-        c.hasIdentityBindings() || c.hasRepresentationServices() || detail::context_execution(c).m_observeObjectLayout ||
-        !c.limits().m_maxDepth || !c.limits().m_maxCollection)
+    if (detail::context_execution(c).m_pBinaryInlineBodies ||
+        detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
+        c.hasIdentityBindings() || c.hasRepresentationServices() ||
+        detail::context_execution(c).m_observeObjectLayout || !c.limits().m_maxDepth ||
+        !c.limits().m_maxCollection)
         throw CError("Text definition requires a standalone direct operation");
 }
 // Exact canonical names only. Contextual definitions shadow native definitions

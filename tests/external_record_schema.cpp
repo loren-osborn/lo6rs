@@ -58,8 +58,10 @@ void exercise(bool asset) {
     const auto& cls = CAsset::staticClassInfo();
     CContext first, second;
     if (asset) {
-        first.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-        second.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        first.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        second.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     }
     first.select(CBase::staticClassInfo(), "shared");
     first.select(cls, "first");

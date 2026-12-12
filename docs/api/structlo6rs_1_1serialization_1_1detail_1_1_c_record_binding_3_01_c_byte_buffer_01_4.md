@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:39`](../../include/lo6rs/serialization/record_binding.hpp#L39)
+Source: [`include/lo6rs/serialization/record_binding.hpp:41`](../../include/lo6rs/serialization/record_binding.hpp#L41)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:39`](../../include/lo6r
 bool lo6rs::serialization::detail::CRecordBinding< CByteBuffer >::SUPPORTED = true
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:40`](../../include/lo6rs/serialization/record_binding.hpp#L40)
+Source: [`include/lo6rs/serialization/record_binding.hpp:42`](../../include/lo6rs/serialization/record_binding.hpp#L42)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_record_binding_3_01_c_byte_buffer_01_4_1a7cd4666eae85c053c0c5fbe268d7b4f4"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/serialization/record_binding.hpp:40`](../../include/lo6r
 static bool lo6rs::serialization::detail::CRecordBinding< CByteBuffer >::matches(const CType &type)
 ```
 
-Source: [`include/lo6rs/serialization/record_binding.hpp:41`](../../include/lo6rs/serialization/record_binding.hpp#L41)
+Source: [`include/lo6rs/serialization/record_binding.hpp:43`](../../include/lo6rs/serialization/record_binding.hpp#L43)

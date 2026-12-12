@@ -146,7 +146,8 @@ public:
         throw std::invalid_argument("type has no JavaScript conversion");
     }
     bool hasCustomConversion(const CType& type) const {
-        return allows_custom_conversion(type.kind()) && position(type.nativeType()) != m_conversions.end();
+        return allows_custom_conversion(type.kind()) &&
+               position(type.nativeType()) != m_conversions.end();
     }
     memory::any nativeCall(const CType& type, const CValue& value, const CObjectBindings& bindings,
                            ilcpl::CConversionPolicy policy) const {

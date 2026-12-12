@@ -50,7 +50,7 @@ Source: [`include/lo6rs/binary/document.hpp:39`](../../include/lo6rs/binary/docu
 lo6rs::serialization::CCompiledBinaryFormat::COperation::COperation(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:53`](../../include/lo6rs/binary/document.hpp#L53)
+Source: [`include/lo6rs/binary/document.hpp:55`](../../include/lo6rs/binary/document.hpp#L55)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_binary_format_1_1_c_operation_1a76acb7ea78a30350762b92b343d699bb"></a>
 
@@ -60,4 +60,4 @@ Source: [`include/lo6rs/binary/document.hpp:53`](../../include/lo6rs/binary/docu
 COperation & lo6rs::serialization::CCompiledBinaryFormat::COperation::operator=(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:54`](../../include/lo6rs/binary/document.hpp#L54)
+Source: [`include/lo6rs/binary/document.hpp:56`](../../include/lo6rs/binary/document.hpp#L56)

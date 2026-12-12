@@ -95,11 +95,13 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     }
     case TypeKind::OBJECT:
         if (auto class_ptr = t.referencedClass()) {
-            if (detail::context_execution(c).m_pBinaryInlineBodies && detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions()) {
+            if (detail::context_execution(c).m_pBinaryInlineBodies &&
+                detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions()) {
                 if (!detail::context_execution(c).m_pBinaryDocument)
                     throw CError("dictionary embedded schema requires a document session");
                 const auto& description =
-                    detail::context_execution(c).m_pBinaryDocument->inlineClassDescription(*class_ptr, c);
+                    detail::context_execution(c).m_pBinaryDocument->inlineClassDescription(
+                        *class_ptr, c);
                 if (description)
                     return {"bounded-record",
                             {class_name(*class_ptr, c), "uint32-le-byte-count"},
@@ -124,8 +126,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     }
     if (n == ilcpl::type_id<localization::CLocalizedString>())
         return {"localized-string", {}, {}};
-    if (n == ilcpl::type_id<std::string>() ||
-        n == ilcpl::type_id<memory::String>() || n == ilcpl::type_id<std::pmr::string>())
+    if (n == ilcpl::type_id<std::string>() || n == ilcpl::type_id<memory::String>() ||
+        n == ilcpl::type_id<std::pmr::string>())
         return {"string", {}, {}};
     if (n == ilcpl::type_id<CString>())
         return {"cstring", {t.nullable() ? "nullable" : "nonnull"}, {}};

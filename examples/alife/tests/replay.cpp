@@ -130,7 +130,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         "normal level load accepted an unknown terrain class");
                 auto recovery = context();
                 recovery.policy().m_allowUnknownGraphClass = [](std::string_view name,
-                                                       const CClassInfo& base) {
+                                                                const CClassInfo& base) {
                     return name == "Future wall" && &base == &CTerrain::staticClassInfo();
                 };
                 recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;

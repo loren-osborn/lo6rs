@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:159`](../../include/lo6rs/serialization/record_layout.hpp#L159)
+Source: [`include/lo6rs/serialization/record_layout.hpp:464`](../../include/lo6rs/serialization/record_layout.hpp#L464)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:159`](../../include/lo6r
 lo6rs::serialization::CReflectedRecordLayout::CSupplementaryScope::CSupplementaryScope(const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:163`](../../include/lo6rs/serialization/record_layout.hpp#L163)
+Source: [`include/lo6rs/serialization/record_layout.hpp:468`](../../include/lo6rs/serialization/record_layout.hpp#L468)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_scope_1a51ac9988eba5b8824c6ffa544aa586f0"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:163`](../../include/lo6r
 lo6rs::serialization::CReflectedRecordLayout::CSupplementaryScope::~CSupplementaryScope()
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:166`](../../include/lo6rs/serialization/record_layout.hpp#L166)
+Source: [`include/lo6rs/serialization/record_layout.hpp:471`](../../include/lo6rs/serialization/record_layout.hpp#L471)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_scope_1a54ba73aff0f72d09b9dfaf2521792d88"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:166`](../../include/lo6r
 lo6rs::serialization::CReflectedRecordLayout::CSupplementaryScope::CSupplementaryScope(const CSupplementaryScope &)=delete
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:169`](../../include/lo6rs/serialization/record_layout.hpp#L169)
+Source: [`include/lo6rs/serialization/record_layout.hpp:474`](../../include/lo6rs/serialization/record_layout.hpp#L474)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_scope_1a6cba32cc70c4419e566e9ea048c663ba"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:169`](../../include/lo6r
 CSupplementaryScope & lo6rs::serialization::CReflectedRecordLayout::CSupplementaryScope::operator=(const CSupplementaryScope &)=delete
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:170`](../../include/lo6rs/serialization/record_layout.hpp#L170)
+Source: [`include/lo6rs/serialization/record_layout.hpp:475`](../../include/lo6rs/serialization/record_layout.hpp#L475)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_scope_1a2487a83e67457b3764b3ae796c4c295a"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:170`](../../include/lo6r
 const CContext & lo6rs::serialization::CReflectedRecordLayout::CSupplementaryScope::options() const noexcept
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:171`](../../include/lo6rs/serialization/record_layout.hpp#L171)
+Source: [`include/lo6rs/serialization/record_layout.hpp:476`](../../include/lo6rs/serialization/record_layout.hpp#L476)

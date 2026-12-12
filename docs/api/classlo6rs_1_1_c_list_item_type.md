@@ -159,4 +159,4 @@ Source: [`include/lo6rs/lists/item_type.hpp:97`](../../include/lo6rs/lists/item_
 void lo6rs::CListItemType< T, Tag, Index >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:116`](../../include/lo6rs/lists/item_type.hpp#L116)
+Source: [`include/lo6rs/lists/item_type.hpp:117`](../../include/lo6rs/lists/item_type.hpp#L117)

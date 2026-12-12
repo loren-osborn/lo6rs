@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:106`](../../include/lo6rs/stream/wire_dictionary.hpp#L106)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:108`](../../include/lo6rs/stream/wire_dictionary.hpp#L108)
 
 Fixed contract for an ordered string dictionary.
 

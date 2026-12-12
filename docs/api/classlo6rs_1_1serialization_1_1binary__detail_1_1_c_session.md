@@ -24,7 +24,7 @@ Coordinates one read or write; owns dictionaries and borrows immutable codecs.
 lo6rs::serialization::binary_detail::CSession::CSession(const CBinaryConfiguration &f, const CCompiledStreamValues &plan, const CSectionLayout &layout, const CStreamIndexCodec &index, const CStreamIndexCodec &collection, const CStreamFieldCodec &framing, StreamDirection direction, const CContext &limits)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:99`](../../include/lo6rs/binary/session.hpp#L99)
+Source: [`include/lo6rs/binary/session.hpp:100`](../../include/lo6rs/binary/session.hpp#L100)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1aafe4858393b518ec588b74cb7980ee67"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/binary/session.hpp:99`](../../include/lo6rs/binary/sessi
 std::string lo6rs::serialization::binary_detail::CSession::encodeExtra(std::string_view name, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:122`](../../include/lo6rs/binary/session.hpp#L122)
+Source: [`include/lo6rs/binary/session.hpp:123`](../../include/lo6rs/binary/session.hpp#L123)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1afaf77663be4fa8e7551041a4a645838e"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/binary/session.hpp:122`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::decodeExtra(std::string_view name, const std::string &bytes, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:132`](../../include/lo6rs/binary/session.hpp#L132)
+Source: [`include/lo6rs/binary/session.hpp:133`](../../include/lo6rs/binary/session.hpp#L133)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a803d88774a7d9f887bfbe8895267f0c6"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/binary/session.hpp:132`](../../include/lo6rs/binary/sess
 const CStreamValueSession & lo6rs::serialization::binary_detail::CSession::values() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:137`](../../include/lo6rs/binary/session.hpp#L137)
+Source: [`include/lo6rs/binary/session.hpp:138`](../../include/lo6rs/binary/session.hpp#L138)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a765809266ed7052730735f31f887c062"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/lo6rs/binary/session.hpp:137`](../../include/lo6rs/binary/sess
 BinaryIntegerEncoding lo6rs::serialization::binary_detail::CSession::integerEncoding() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:140`](../../include/lo6rs/binary/session.hpp#L140)
+Source: [`include/lo6rs/binary/session.hpp:141`](../../include/lo6rs/binary/session.hpp#L141)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ae7c2032876440ffd81a609636cd0553e"></a>
 
@@ -74,7 +74,7 @@ Source: [`include/lo6rs/binary/session.hpp:140`](../../include/lo6rs/binary/sess
 bool lo6rs::serialization::binary_detail::CSession::requiresDocumentEnd() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:143`](../../include/lo6rs/binary/session.hpp#L143)
+Source: [`include/lo6rs/binary/session.hpp:144`](../../include/lo6rs/binary/session.hpp#L144)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a60ed9a483cd9136dac2a8a7ede8cc9bf"></a>
 
@@ -84,7 +84,7 @@ Source: [`include/lo6rs/binary/session.hpp:143`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::writeCount(std::ostream &out, std::size_t n) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:146`](../../include/lo6rs/binary/session.hpp#L146)
+Source: [`include/lo6rs/binary/session.hpp:147`](../../include/lo6rs/binary/session.hpp#L147)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ad0509199092ae6ca506e23b332c757dc"></a>
 
@@ -94,7 +94,7 @@ Source: [`include/lo6rs/binary/session.hpp:146`](../../include/lo6rs/binary/sess
 std::size_t lo6rs::serialization::binary_detail::CSession::readCount(std::istream &in) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:149`](../../include/lo6rs/binary/session.hpp#L149)
+Source: [`include/lo6rs/binary/session.hpp:150`](../../include/lo6rs/binary/session.hpp#L150)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a86e27feeb4e4287435b04cf30ed6bff7"></a>
 
@@ -104,7 +104,7 @@ Source: [`include/lo6rs/binary/session.hpp:149`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::writeReference(std::ostream &out, std::string_view id, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:152`](../../include/lo6rs/binary/session.hpp#L152)
+Source: [`include/lo6rs/binary/session.hpp:153`](../../include/lo6rs/binary/session.hpp#L153)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a91aeb5197a10d84a6c0e30bf24bf2cce"></a>
 
@@ -114,27 +114,27 @@ Source: [`include/lo6rs/binary/session.hpp:152`](../../include/lo6rs/binary/sess
 std::string lo6rs::serialization::binary_detail::CSession::readReference(std::istream &in, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:160`](../../include/lo6rs/binary/session.hpp#L160)
+Source: [`include/lo6rs/binary/session.hpp:161`](../../include/lo6rs/binary/session.hpp#L161)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a3509383d21d263e6dcda41c5a3a56853"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ab961f681649f31c5b7111d582c65d9c1"></a>
 
 ### writeString
 
 ```cpp
-void lo6rs::serialization::binary_detail::CSession::writeString(std::ostream &out, std::string_view value, const CContext &c, BinaryStringRole role=BinaryStringRole::VALUE) override
+void lo6rs::serialization::binary_detail::CSession::writeString(std::ostream &out, std::string_view value, const CContext &c, StreamStringRole role=StreamStringRole::VALUE) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:170`](../../include/lo6rs/binary/session.hpp#L170)
+Source: [`include/lo6rs/binary/session.hpp:171`](../../include/lo6rs/binary/session.hpp#L171)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a4d1f3710cec7e3cb1d87e45097d7b74d"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a42ff97ce55ff81183e928a8bd29096fd"></a>
 
 ### readString
 
 ```cpp
-std::string lo6rs::serialization::binary_detail::CSession::readString(std::istream &in, const CContext &c, BinaryStringRole role=BinaryStringRole::VALUE) override
+std::string lo6rs::serialization::binary_detail::CSession::readString(std::istream &in, const CContext &c, StreamStringRole role=StreamStringRole::VALUE) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:174`](../../include/lo6rs/binary/session.hpp#L174)
+Source: [`include/lo6rs/binary/session.hpp:175`](../../include/lo6rs/binary/session.hpp#L175)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1aa5a2e385f5269051a8272c24f3538cc3"></a>
 
@@ -144,7 +144,7 @@ Source: [`include/lo6rs/binary/session.hpp:174`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::writeResourceName(std::ostream &out, std::string_view catalog, std::string_view name, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:178`](../../include/lo6rs/binary/session.hpp#L178)
+Source: [`include/lo6rs/binary/session.hpp:179`](../../include/lo6rs/binary/session.hpp#L179)
 
 Catalog-aware resource references retain the named representation by default.
 
@@ -156,7 +156,7 @@ Catalog-aware resource references retain the named representation by default.
 std::string lo6rs::serialization::binary_detail::CSession::readResourceName(std::istream &in, std::string_view catalog, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:191`](../../include/lo6rs/binary/session.hpp#L191)
+Source: [`include/lo6rs/binary/session.hpp:192`](../../include/lo6rs/binary/session.hpp#L192)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1af4c73660796398c2068dc3e137a41037"></a>
 
@@ -166,7 +166,7 @@ Source: [`include/lo6rs/binary/session.hpp:191`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::writeClass(std::ostream &out, std::string_view name, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:204`](../../include/lo6rs/binary/session.hpp#L204)
+Source: [`include/lo6rs/binary/session.hpp:205`](../../include/lo6rs/binary/session.hpp#L205)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a3403f6eed34eb7e5ecc05f18eb31ee47"></a>
 
@@ -176,7 +176,7 @@ Source: [`include/lo6rs/binary/session.hpp:204`](../../include/lo6rs/binary/sess
 std::string lo6rs::serialization::binary_detail::CSession::readClass(std::istream &in, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:207`](../../include/lo6rs/binary/session.hpp#L207)
+Source: [`include/lo6rs/binary/session.hpp:208`](../../include/lo6rs/binary/session.hpp#L208)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1aeaafea055d888276485e0f14277f6c7c"></a>
 
@@ -186,7 +186,7 @@ Source: [`include/lo6rs/binary/session.hpp:207`](../../include/lo6rs/binary/sess
 const std::optional< CBinaryTypeLayout > & lo6rs::serialization::binary_detail::CSession::inlineClassDescription(const CClassInfo &cls, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:210`](../../include/lo6rs/binary/session.hpp#L210)
+Source: [`include/lo6rs/binary/session.hpp:211`](../../include/lo6rs/binary/session.hpp#L211)
 
 One stable description (or ordinary reflection) per class and operation.
 
@@ -198,7 +198,7 @@ One stable description (or ordinary reflection) per class and operation.
 void lo6rs::serialization::binary_detail::CSession::registerObject(const CClassInfo &cls, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:228`](../../include/lo6rs/binary/session.hpp#L228)
+Source: [`include/lo6rs/binary/session.hpp:230`](../../include/lo6rs/binary/session.hpp#L230)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1adcc41941da61f564cee860c4d5a3df85"></a>
 
@@ -208,7 +208,7 @@ Source: [`include/lo6rs/binary/session.hpp:228`](../../include/lo6rs/binary/sess
 const memory::Vector< std::string > * lo6rs::serialization::binary_detail::CSession::readOrder(const CClassInfo &cls, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:231`](../../include/lo6rs/binary/session.hpp#L231)
+Source: [`include/lo6rs/binary/session.hpp:233`](../../include/lo6rs/binary/session.hpp#L233)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1abd18426147cb42a36fd6a97bb594da5f"></a>
 
@@ -218,7 +218,7 @@ Source: [`include/lo6rs/binary/session.hpp:231`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::prepareRecovery(const CContext &c, RecoveryDocumentKind kind)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:235`](../../include/lo6rs/binary/session.hpp#L235)
+Source: [`include/lo6rs/binary/session.hpp:237`](../../include/lo6rs/binary/session.hpp#L237)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a6edc9d892174d2b2f442af43c84cec20"></a>
 
@@ -228,7 +228,7 @@ Source: [`include/lo6rs/binary/session.hpp:235`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::seedRecovery(std::shared_ptr< const COpaqueStreamProvenance > state_ptr, const CContext &c, RecoveryDocumentKind kind)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:246`](../../include/lo6rs/binary/session.hpp#L246)
+Source: [`include/lo6rs/binary/session.hpp:248`](../../include/lo6rs/binary/session.hpp#L248)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a81c6e4422942dfc693a0a56b38f0ac1e"></a>
 
@@ -238,7 +238,7 @@ Source: [`include/lo6rs/binary/session.hpp:246`](../../include/lo6rs/binary/sess
 std::shared_ptr< const COpaqueStreamProvenance > lo6rs::serialization::binary_detail::CSession::opaqueProvenance() const override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:258`](../../include/lo6rs/binary/session.hpp#L258)
+Source: [`include/lo6rs/binary/session.hpp:263`](../../include/lo6rs/binary/session.hpp#L263)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a55e686d4917822db49165f84fb18ae14"></a>
 
@@ -248,7 +248,7 @@ Source: [`include/lo6rs/binary/session.hpp:258`](../../include/lo6rs/binary/sess
 std::string_view lo6rs::serialization::binary_detail::CSession::opaqueFormatId() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:261`](../../include/lo6rs/binary/session.hpp#L261)
+Source: [`include/lo6rs/binary/session.hpp:266`](../../include/lo6rs/binary/session.hpp#L266)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a3e1ec89adbed86ad94329d81d4615955"></a>
 
@@ -258,7 +258,7 @@ Source: [`include/lo6rs/binary/session.hpp:261`](../../include/lo6rs/binary/sess
 std::shared_ptr< const COpaqueStreamProvenance > lo6rs::serialization::binary_detail::CSession::capturedProvenance() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:264`](../../include/lo6rs/binary/session.hpp#L264)
+Source: [`include/lo6rs/binary/session.hpp:269`](../../include/lo6rs/binary/session.hpp#L269)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a46791378f99e4be547deddf153e64c71"></a>
 
@@ -268,7 +268,7 @@ Source: [`include/lo6rs/binary/session.hpp:264`](../../include/lo6rs/binary/sess
 bool lo6rs::serialization::binary_detail::CSession::acceptsOpaque(const CGenericData &data) const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:267`](../../include/lo6rs/binary/session.hpp#L267)
+Source: [`include/lo6rs/binary/session.hpp:272`](../../include/lo6rs/binary/session.hpp#L272)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a367adf16789d6fba5d0de7eaa265cdc5"></a>
 
@@ -278,7 +278,7 @@ Source: [`include/lo6rs/binary/session.hpp:267`](../../include/lo6rs/binary/sess
 const CBinaryRecoveredField * lo6rs::serialization::binary_detail::CSession::recoveredField(const CClassInfo &cls, std::string_view name) const override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:272`](../../include/lo6rs/binary/session.hpp#L272)
+Source: [`include/lo6rs/binary/session.hpp:277`](../../include/lo6rs/binary/session.hpp#L277)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ac1a11ea5cbced16fca5cf863be8e84a9"></a>
 
@@ -288,7 +288,7 @@ Source: [`include/lo6rs/binary/session.hpp:272`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::noteTypedRecovery() override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:276`](../../include/lo6rs/binary/session.hpp#L276)
+Source: [`include/lo6rs/binary/session.hpp:281`](../../include/lo6rs/binary/session.hpp#L281)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1aed55572072de20faf5bf412f9fb714da"></a>
 
@@ -298,7 +298,7 @@ Source: [`include/lo6rs/binary/session.hpp:276`](../../include/lo6rs/binary/sess
 CGenericValue lo6rs::serialization::binary_detail::CSession::captureOpaque(std::istream &in, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:281`](../../include/lo6rs/binary/session.hpp#L281)
+Source: [`include/lo6rs/binary/session.hpp:286`](../../include/lo6rs/binary/session.hpp#L286)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ac099ff51f12ec82eadf7bd64afaa6765"></a>
 
@@ -308,7 +308,7 @@ Source: [`include/lo6rs/binary/session.hpp:281`](../../include/lo6rs/binary/sess
 const memory::Vector< std::string > * lo6rs::serialization::binary_detail::CSession::writeOrder(const CObject &object, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:296`](../../include/lo6rs/binary/session.hpp#L296)
+Source: [`include/lo6rs/binary/session.hpp:301`](../../include/lo6rs/binary/session.hpp#L301)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ad2e5d3178a8323497fea744d10051e40"></a>
 
@@ -318,7 +318,7 @@ Source: [`include/lo6rs/binary/session.hpp:296`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::attachRootProvenance(CObject &root) const
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:304`](../../include/lo6rs/binary/session.hpp#L304)
+Source: [`include/lo6rs/binary/session.hpp:309`](../../include/lo6rs/binary/session.hpp#L309)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1aa0217b019cac679fa06589edd4e1ef4b"></a>
 
@@ -328,7 +328,7 @@ Source: [`include/lo6rs/binary/session.hpp:304`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::writePayload(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:312`](../../include/lo6rs/binary/session.hpp#L312)
+Source: [`include/lo6rs/binary/session.hpp:317`](../../include/lo6rs/binary/session.hpp#L317)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a866b3b694162cb056d5815a79fe28d3d"></a>
 
@@ -338,7 +338,7 @@ Source: [`include/lo6rs/binary/session.hpp:312`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::readPayload(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:316`](../../include/lo6rs/binary/session.hpp#L316)
+Source: [`include/lo6rs/binary/session.hpp:321`](../../include/lo6rs/binary/session.hpp#L321)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1ad6a86e85a8e4c8bc11027a1880eddca4"></a>
 
@@ -348,7 +348,7 @@ Source: [`include/lo6rs/binary/session.hpp:316`](../../include/lo6rs/binary/sess
 void lo6rs::serialization::binary_detail::CSession::skipPayload(std::istream &in, const CContext &c) override
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:320`](../../include/lo6rs/binary/session.hpp#L320)
+Source: [`include/lo6rs/binary/session.hpp:325`](../../include/lo6rs/binary/session.hpp#L325)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_session_1a90de64795e0c68b0da9c3edbcb1d9c53"></a>
 
@@ -358,7 +358,7 @@ Source: [`include/lo6rs/binary/session.hpp:320`](../../include/lo6rs/binary/sess
 memory::Vector< std::string > lo6rs::serialization::binary_detail::CSession::encodeSections(std::string objects, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:328`](../../include/lo6rs/binary/session.hpp#L328)
+Source: [`include/lo6rs/binary/session.hpp:333`](../../include/lo6rs/binary/session.hpp#L333)
 
 Finalize producers before their dependencies; never revisit native objects.
 
@@ -370,7 +370,7 @@ Finalize producers before their dependencies; never revisit native objects.
 void lo6rs::serialization::binary_detail::CSession::decodeSections(const memory::Vector< std::string > &sections, const CContext &c, bool dynamic_enabled_bool, SchemaReadMode mode)
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:352`](../../include/lo6rs/binary/session.hpp#L352)
+Source: [`include/lo6rs/binary/session.hpp:357`](../../include/lo6rs/binary/session.hpp#L357)
 
 Populate section services in dependency order before object reconstruction.
 
@@ -382,4 +382,4 @@ Populate section services in dependency order before object reconstruction.
 CBinaryDocumentInfo lo6rs::serialization::binary_detail::CSession::info() const
 ```
 
-Source: [`include/lo6rs/binary/session.hpp:374`](../../include/lo6rs/binary/session.hpp#L374)
+Source: [`include/lo6rs/binary/session.hpp:379`](../../include/lo6rs/binary/session.hpp#L379)

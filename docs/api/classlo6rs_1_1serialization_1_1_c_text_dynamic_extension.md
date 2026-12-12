@@ -41,7 +41,7 @@ Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:87`](../../incl
 CDynamicPropertyBag lo6rs::serialization::CTextDynamicExtension::read(std::istream &in, const CClassInfo &cls, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:125`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L125)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:126`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L126)
 
 <a name="classlo6rs_1_1serialization_1_1_c_text_dynamic_extension_1ada645ff60623abe7df957b26920a23be"></a>
 

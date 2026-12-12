@@ -65,7 +65,8 @@ auto small() {
 CContext context(bool second, bool asset) {
     CContext c;
     if (asset)
-        c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        c.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CBase::staticClassInfo(), "shared");
     c.select(CAsset::staticClassInfo(), second ? "second" : "first");
     return c;
@@ -144,7 +145,8 @@ void exercise(bool asset) {
 }
 void mixedStringProfile() {
     CContext c;
-    c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    c.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CNamedAsset::staticClassInfo(), "named");
     CReflectedRecordLayout layout(CNamedAsset::staticClassInfo(), c);
     layout.value("Label", record_string(length_prefixed_terminated_string(varuint_index())))
@@ -180,7 +182,8 @@ void mixedStringProfile() {
 }
 void stagedProfileMismatch() {
     CContext c;
-    c.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    c.knowledge().m_pAssetContext =
+        memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     c.select(CAsset::staticClassInfo(), "first");
     CReflectedRecordLayout layout(CAsset::staticClassInfo(), c);
     layout.value("X", small()).value("Hidden", small()).value("Vertical", small());

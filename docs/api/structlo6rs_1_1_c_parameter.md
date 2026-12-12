@@ -76,6 +76,16 @@ lo6rs::CParameter::CParameter(TypePtr type_ptr={}, Passing passing=Passing::VALU
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:32`](../../include/lo6rs/reflection/method_parameters.hpp#L32)
 
+<a name="structlo6rs_1_1_c_parameter_1a388e01f3f9311ddab369b0f08657b329"></a>
+
+### LO6RS\_DECLARE\_NATIVE\_CAST
+
+```cpp
+lo6rs::CParameter::LO6RS_DECLARE_NATIVE_CAST(CParameter, CObject)
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6rs/reflection/method_parameters.hpp#L41)
+
 <a name="structlo6rs_1_1_c_parameter_1a54b6952a2f7f4dd2ecc3402eb3a4dfa2"></a>
 
 ### classInfo
@@ -84,7 +94,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:32`](../../include/lo6r
 const CClassInfo & lo6rs::CParameter::classInfo() const override
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6rs/reflection/method_parameters.hpp#L41)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:42`](../../include/lo6rs/reflection/method_parameters.hpp#L42)
 
 <a name="structlo6rs_1_1_c_parameter_1a8d5eafc54f52ff481894372e2ac40216"></a>
 
@@ -94,7 +104,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6r
 bool lo6rs::CParameter::hasDefault() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:44`](../../include/lo6rs/reflection/method_parameters.hpp#L44)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:45`](../../include/lo6rs/reflection/method_parameters.hpp#L45)
 
 <a name="structlo6rs_1_1_c_parameter_1a9fab493ea21ee17acde9f71d06898211"></a>
 
@@ -104,7 +114,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:44`](../../include/lo6r
 std::optional< memory::any > lo6rs::CParameter::defaultArgument() const
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:48`](../../include/lo6rs/reflection/method_parameters.hpp#L48)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:49`](../../include/lo6rs/reflection/method_parameters.hpp#L49)
 
 Owned snapshot, preserving the method's established copy contract.
 

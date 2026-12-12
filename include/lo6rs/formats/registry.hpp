@@ -48,7 +48,9 @@ T read_dispatch(std::tuple<F...>*, const CFormat& f, std::istream& s, const CCon
     // Direct return via a temporary optional avoids requiring a default constructor.
     std::optional<T> result;
     bool matched_bool =
-        ((f.m_type == ilcpl::type_id<F>() ? (result.emplace(CCodec<T, F>::read(s, c)), true) : false) || ...);
+        ((f.m_type == ilcpl::type_id<F>() ? (result.emplace(CCodec<T, F>::read(s, c)), true)
+                                          : false) ||
+         ...);
     if (!matched_bool)
         throw CError("format not configured");
     return std::move(*result);

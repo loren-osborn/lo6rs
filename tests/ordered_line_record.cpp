@@ -68,7 +68,8 @@ void exercise(bool asset) {
     auto syntax = grammar();
     CContext context;
     if (asset)
-        context.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        context.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     context.select(CAsset::staticClassInfo(), "first");
     CReflectedRecordLayout layout(CAsset::staticClassInfo(), context);
     auto integer = record_ordered_line(syntax, "Point", record_scalar<int, CText>());
@@ -134,7 +135,8 @@ void exercise(bool asset) {
     source.m_note.reset();
     CContext other;
     if (asset)
-        other.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+        other.knowledge().m_pAssetContext =
+            memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     other.select(CAsset::staticClassInfo(), "second");
     reject_read(bytes, other);
     reject_read(bytes, CContext{});

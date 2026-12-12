@@ -95,15 +95,18 @@ inline const CClassInfo& detail::CAssetClassBatch::addClass(
 inline bool CContext::classVisible(const CClassInfo& cls) const {
     if (!knowledge().m_pAssetContext)
         return true;
-    return CAssetContext::visible(
-        m_assetReadState.m_pState ? *m_assetReadState.m_pState : *knowledge().m_pAssetContext->m_pState, cls);
+    return CAssetContext::visible(m_assetReadState.m_pState
+                                      ? *m_assetReadState.m_pState
+                                      : *knowledge().m_pAssetContext->m_pState,
+                                  cls);
 }
 inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
     if (knowledge().m_pAssetContext) {
         if (compatibilityMode() == CompatibilityMode::STRICT)
             return nullptr;
-        const auto& profiles = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_profiles
-                                                         : knowledge().m_pAssetContext->m_pState->m_profiles;
+        const auto& profiles = m_assetReadState.m_pState
+                                   ? m_assetReadState.m_pState->m_profiles
+                                   : knowledge().m_pAssetContext->m_pState->m_profiles;
         if (auto i = profiles.find(&cls); i != profiles.end())
             return i->second.get();
         return nullptr;

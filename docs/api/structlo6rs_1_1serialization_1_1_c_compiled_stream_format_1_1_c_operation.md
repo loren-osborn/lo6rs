@@ -59,7 +59,7 @@ Source: [`include/lo6rs/stream/document.hpp:79`](../../include/lo6rs/stream/docu
 lo6rs::serialization::CCompiledStreamFormat::COperation::COperation(const CCompiledStreamFormat &format, const CContext &options)
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:95`](../../include/lo6rs/stream/document.hpp#L95)
+Source: [`include/lo6rs/stream/document.hpp:97`](../../include/lo6rs/stream/document.hpp#L97)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1ae534dfb30d81b67475161f6cd713c71d"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/stream/document.hpp:95`](../../include/lo6rs/stream/docu
 lo6rs::serialization::CCompiledStreamFormat::COperation::COperation(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:100`](../../include/lo6rs/stream/document.hpp#L100)
+Source: [`include/lo6rs/stream/document.hpp:102`](../../include/lo6rs/stream/document.hpp#L102)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a99f15c061ec2668feb01a60f5a19d24e"></a>
 
@@ -79,4 +79,4 @@ Source: [`include/lo6rs/stream/document.hpp:100`](../../include/lo6rs/stream/doc
 COperation & lo6rs::serialization::CCompiledStreamFormat::COperation::operator=(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:101`](../../include/lo6rs/stream/document.hpp#L101)
+Source: [`include/lo6rs/stream/document.hpp:103`](../../include/lo6rs/stream/document.hpp#L103)

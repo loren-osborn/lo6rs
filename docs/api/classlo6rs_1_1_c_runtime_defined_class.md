@@ -16,6 +16,16 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:10`](../../include/lo6rs/d
 
 ## Members
 
+<a name="classlo6rs_1_1_c_runtime_defined_class_1adeeb703b53c043c3c90bc2580522884a"></a>
+
+### LO6RS\_DECLARE\_NATIVE\_CAST
+
+```cpp
+lo6rs::CRuntimeDefinedClass::LO6RS_DECLARE_NATIVE_CAST(CRuntimeDefinedClass, CClassInfo)
+```
+
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:55`](../../include/lo6rs/detail/runtime_class_impl.hpp#L55)
+
 <a name="classlo6rs_1_1_c_runtime_defined_class_1a139e1c8ae3522c9b8542e485d8b2ee1c"></a>
 
 ### CRuntimeDefinedClass
@@ -24,7 +34,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:10`](../../include/lo6rs/d
 lo6rs::CRuntimeDefinedClass::CRuntimeDefinedClass(const CRuntimeDefinedClass &)=delete
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:57`](../../include/lo6rs/detail/runtime_class_impl.hpp#L57)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:58`](../../include/lo6rs/detail/runtime_class_impl.hpp#L58)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1a845c551e35e7738ced5abd548d108cdc"></a>
 
@@ -34,7 +44,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:57`](../../include/lo6rs/d
 CRuntimeDefinedClass & lo6rs::CRuntimeDefinedClass::operator=(const CRuntimeDefinedClass &)=delete
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:58`](../../include/lo6rs/detail/runtime_class_impl.hpp#L58)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:59`](../../include/lo6rs/detail/runtime_class_impl.hpp#L59)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1af52acc5bddaac2fc0f209f957ed916c0"></a>
 
@@ -44,7 +54,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:58`](../../include/lo6rs/d
 bool lo6rs::CRuntimeDefinedClass::hasRuntimeImplementation(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:62`](../../include/lo6rs/detail/runtime_class_impl.hpp#L62)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:63`](../../include/lo6rs/detail/runtime_class_impl.hpp#L63)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1a9ca99340baebc7f4a23c67d54a02b4b1"></a>
 
@@ -54,7 +64,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:62`](../../include/lo6rs/d
 void lo6rs::CRuntimeDefinedClass::implementMethod(std::string_view name, RuntimeMethod implementation)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:68`](../../include/lo6rs/detail/runtime_class_impl.hpp#L68)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:69`](../../include/lo6rs/detail/runtime_class_impl.hpp#L69)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1a4999501aa2aefc7507e73892fdbde307"></a>
 
@@ -65,7 +75,7 @@ template <class T>
 void lo6rs::CClassInfo::addRuntimeProperty(CName name, TypedType< T > type, PropertyPresentation presentation=PropertyPresentation::NORMAL)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:55`](../../include/lo6rs/detail/runtime_class_impl.hpp#L55)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:56`](../../include/lo6rs/detail/runtime_class_impl.hpp#L56)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1a69b9427788bbccdc13b9c343e3ea0c1a"></a>
 
@@ -75,7 +85,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:55`](../../include/lo6rs/d
 lo6rs::CClassInfo::CClassInfo(CName name, const CClassInfo *parent_ptr)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:56`](../../include/lo6rs/detail/runtime_class_impl.hpp#L56)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:57`](../../include/lo6rs/detail/runtime_class_impl.hpp#L57)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1ac397fb3bad94fddad9d0cece785a9dd4"></a>
 
@@ -85,7 +95,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:56`](../../include/lo6rs/d
 lo6rs::CClassInfo::CClassInfo(const CClassInfo &)=delete
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:56`](../../include/lo6rs/detail/runtime_class_impl.hpp#L56)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:57`](../../include/lo6rs/detail/runtime_class_impl.hpp#L57)
 
 <a name="classlo6rs_1_1_c_runtime_defined_class_1a02b47726e5c0184e2ea28048b3734167"></a>
 
@@ -95,4 +105,4 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:56`](../../include/lo6rs/d
 lo6rs::CClassInfo::CClassInfo(CClassInfo &&)=delete
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:56`](../../include/lo6rs/detail/runtime_class_impl.hpp#L56)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:57`](../../include/lo6rs/detail/runtime_class_impl.hpp#L57)
