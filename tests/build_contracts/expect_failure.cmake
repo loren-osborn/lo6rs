@@ -5,6 +5,11 @@ set(ENV{CCACHE_DISABLE} "1")
 # A compiler/linker failure alone is not enough: the classifier below must
 # confirm the intended diagnostic and reject compiler crashes.
 set(command "${CMAKE_COMMAND}" --build "${BUILD_DIR}" --target "${TARGET}")
+# When CTest permits another test to run alongside this single-source target,
+# reserve exactly one native build slot, irrespective of the parent's job limit.
+if(SINGLE_COMPILE_JOB)
+  list(APPEND command --parallel 1)
+endif()
 if(DEFINED CONFIG AND NOT CONFIG STREQUAL "")
   list(APPEND command --config "${CONFIG}")
 endif()

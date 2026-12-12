@@ -217,8 +217,9 @@ jobs:
             ilcpl_args+=(--node)
           fi
           python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json "${ilcpl_args[@]}"
-          # Independent runtime tests may overlap; compile/link and nested build
-          # contracts remain RUN_SERIAL. Keep the memory-heavy sanitizer lane serial.
+          # Independent runtime tests and one locked single-source Ninja rejection
+          # may overlap. Link and nested build contracts remain RUN_SERIAL.
+          # Keep the memory-heavy sanitizer lane serial.
           test_jobs=2
           if [[ "$PROFILE" == sanitized ]]; then
             test_jobs=1

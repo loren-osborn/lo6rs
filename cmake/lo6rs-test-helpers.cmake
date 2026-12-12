@@ -189,3 +189,22 @@ function(lo6rs_test_sources_use_umbrella_first target output)
   endforeach()
   set(${output} ${found_source} PARENT_SCOPE)
 endfunction()
+
+# Compile rejection targets have no native link step and only one source.
+# Keep all other negative builds exclusive, including embedded host builds.
+function(lo6rs_negative_compile_can_overlap kind source_count generator standalone enabled output)
+  set(overlap OFF)
+  if(enabled AND standalone AND kind STREQUAL "compile"
+      AND source_count EQUAL 1 AND generator STREQUAL "Ninja")
+    set(overlap ON)
+  endif()
+  set(${output} ${overlap} PARENT_SCOPE)
+endfunction()
+
+function(lo6rs_schedule_negative_test name overlap)
+  if(overlap)
+    set_tests_properties(${name} PROPERTIES RESOURCE_LOCK lo6rs_main_native_build PROCESSORS 1)
+  else()
+    set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE)
+  endif()
+endfunction()

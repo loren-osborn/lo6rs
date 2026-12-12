@@ -132,8 +132,10 @@ if(lo6rs_testing)
   add_test(NAME lo6rs_split_unknown COMMAND lo6rs_split_unknown)
 
   # A negative test passes only if the target fails for the expected reason.
-  # RUN_SERIAL prevents simultaneous CTest invocations from building in the
-  # same native build directory. The harness rejects compiler crashes as well.
+  # A single-source compile-only Ninja target may overlap an independent
+  # runtime test, but never another build of this native tree. Link contracts
+  # and other generators retain their exclusive scheduling.
+  option(LO6RS_OVERLAP_NEGATIVE_COMPILES "Overlap one negative Ninja compilation with independent tests" ON)
   function(lo6rs_negative_target kind name regex)
     if(kind STREQUAL "compile")
       # Compile-only contracts must fail before linking. Do not compile or
@@ -144,8 +146,11 @@ if(lo6rs_testing)
     endif()
     target_link_libraries(${name} PRIVATE lo6rs)
     target_include_directories(${name} PRIVATE ${contract_dir})
-    add_test(NAME ${name} COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${CMAKE_BINARY_DIR} -DTARGET=${name} -DCONFIG=$<CONFIG> "-DEXPECTED=${regex}" "-DSTRICT_WARNINGS=${LO6RS_WARNINGS_AS_ERRORS}" -P ${contract_dir}/expect_failure.cmake)
-    set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE)
+    list(LENGTH ARGN source_count)
+    lo6rs_negative_compile_can_overlap("${kind}" "${source_count}" "${CMAKE_GENERATOR}"
+      "${lo6rs_standalone}" "${LO6RS_OVERLAP_NEGATIVE_COMPILES}" overlap)
+    add_test(NAME ${name} COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${CMAKE_BINARY_DIR} -DTARGET=${name} -DCONFIG=$<CONFIG> "-DEXPECTED=${regex}" "-DSTRICT_WARNINGS=${LO6RS_WARNINGS_AS_ERRORS}" "-DSINGLE_COMPILE_JOB=${overlap}" -P ${contract_dir}/expect_failure.cmake)
+    lo6rs_schedule_negative_test(${name} ${overlap})
   endfunction()
   function(lo6rs_negative name regex)
     lo6rs_negative_target(link ${name} "${regex}" ${ARGN})
