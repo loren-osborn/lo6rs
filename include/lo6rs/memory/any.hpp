@@ -2,13 +2,16 @@
  * @brief Standard-compatible type-erased value storage.
  */
 #pragma once
+#include <lo6rs/config.hpp>
 #include <any>
 
 #if defined(LO6RS_USE_BOOST_ANY) && LO6RS_USE_BOOST_ANY
 #include <boost/any.hpp>
 #include <initializer_list>
 #include <type_traits>
+#if LO6RS_HAS_RTTI
 #include <typeinfo>
+#endif
 #include <utility>
 
 namespace lo6rs::memory {
@@ -97,9 +100,11 @@ public:
     bool has_value() const noexcept {
         return !m_value.empty();
     }
+#if LO6RS_HAS_RTTI
     const std::type_info& type() const noexcept {
         return m_value.type();
     }
+#endif
 };
 
 inline void swap(any& left, any& right) noexcept {

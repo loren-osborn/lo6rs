@@ -16,6 +16,9 @@ static_assert(!std::same_as<mem::any, std::any>);
 #else
 static_assert(std::same_as<mem::any, std::any>);
 #endif
+#ifdef LO6RS_TEST_ANY_NO_RTTI
+static_assert(!LO6RS_HAS_RTTI);
+#endif
 static_assert(std::same_as<mem::bad_any_cast, std::bad_any_cast>);
 static_assert(std::is_nothrow_move_constructible_v<mem::any>);
 static_assert(std::is_nothrow_move_assignable_v<mem::any>);
@@ -73,8 +76,10 @@ int main() try {
     moved.reset();
     check(!moved.has_value());
     check(mem::any_cast<int>(static_cast<mem::any*>(nullptr)) == nullptr);
+#if LO6RS_HAS_RTTI
     check(moved.type() == typeid(void));
     check(copy.type() == typeid(int));
+#endif
     check(mem::any_cast<const int>(&copy) != nullptr);
     check(mem::any_cast<int>(static_cast<const mem::any*>(nullptr)) == nullptr);
     mem::any in_place(std::in_place_type<std::vector<int>>, {1, 2, 3});

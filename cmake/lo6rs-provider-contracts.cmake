@@ -21,8 +21,7 @@ lo6rs_enable_warnings(lo6rs_memory_default_provider)
 
 # These tests intentionally select their own provider or require no metadata.
 if(lo6rs_testing)
-  # The first portability gate is narrow: the current Boost.Any compatibility
-  # backend and full reflected core still require RTTI.
+  # The native cast gate remains narrow: the full reflected core still requires RTTI.
   lo6rs_test(lo6rs_native_object_cast_tests tests/native_object_cast.cpp)
   target_sources(lo6rs_native_object_cast_tests PRIVATE tests/native_cast_peer.cpp)
   lo6rs_test(lo6rs_native_cast_rtti_verification_tests tests/native_object_cast.cpp)
@@ -64,12 +63,10 @@ if(lo6rs_testing)
       endforeach()
     endforeach()
   endif()
-  if(NOT lo6rs_use_boost_any)
-    if(MSVC)
-      target_compile_options(lo6rs_native_object_cast_tests PRIVATE /GR-)
-    else()
-      target_compile_options(lo6rs_native_object_cast_tests PRIVATE -fno-rtti)
-    endif()
+  if(MSVC)
+    target_compile_options(lo6rs_native_object_cast_tests PRIVATE /GR-)
+  else()
+    target_compile_options(lo6rs_native_object_cast_tests PRIVATE -fno-rtti)
   endif()
   # Backend identity is independent of reflected core and type-erased storage.
   lo6rs_test(lo6rs_editor_backend_identity_tests tests/editor_backend_identity.cpp)
@@ -80,6 +77,14 @@ if(lo6rs_testing)
     target_compile_options(lo6rs_editor_backend_identity_tests PRIVATE -fno-rtti -fno-exceptions)
   endif()
   lo6rs_test(lo6rs_memory_any_tests tests/memory/any.cpp)
+  # Exercise the same storage and checked cast contracts without compiler RTTI.
+  lo6rs_test(lo6rs_memory_any_no_rtti_tests tests/memory/any.cpp)
+  target_compile_definitions(lo6rs_memory_any_no_rtti_tests PRIVATE LO6RS_TEST_ANY_NO_RTTI=1)
+  if(MSVC)
+    target_compile_options(lo6rs_memory_any_no_rtti_tests PRIVATE /GR-)
+  else()
+    target_compile_options(lo6rs_memory_any_no_rtti_tests PRIVATE -fno-rtti)
+  endif()
   # Pure value descriptors intentionally do not need a metadata provider.
   lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)
   target_sources(lo6rs_reflection_value_only_tests PRIVATE tests/memory/default.cpp)
