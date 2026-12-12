@@ -199,10 +199,34 @@ jobs:
           cmake --version
           ctest --version
           cmake "${args[@]}"
+      # A bounded experiment for the repeatedly timed-out lane. This does
+      # not increase CTest concurrency or the nested consumer build limit.
+      - name: Select MSVC Release build parallelism
+        if: matrix.compiler == 'msvc' && matrix.config == 'Release' && vars.LO6RS_DISABLE_ADAPTIVE_MSVC_JOBS != '1'
+        shell: pwsh
+        run: |
+          $jobs = '2'
+          try {
+            $processors = [Environment]::ProcessorCount
+            $available = (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).FreePhysicalMemory
+            $selected = [string](python -B -S tools/scripts/select-build-jobs.py --processors $processors --available-kib $available)
+            if ($LASTEXITCODE -ne 0 -or $selected -notin @('2', '3')) {
+              throw 'Invalid build job selection'
+            }
+            $jobs = $selected
+            Write-Host "Runner snapshot: $processors logical processors, $available KiB available"
+          } catch {
+            $jobs = '2'
+            Write-Warning "Resource detection/selection unavailable; retaining two build jobs: $_"
+            # The pwsh runner otherwise propagates the failed native exit code.
+            $global:LASTEXITCODE = 0
+          }
+          Write-Host "Main MSVC Release build job limit: $jobs"
+          "LO6RS_MAIN_BUILD_JOBS=$jobs" >> $env:GITHUB_ENV
       - name: Build all targets
         run: |
           set -o pipefail
-          cmake --build build/ci --config "$CONFIG" --parallel 2 2>&1 | tee build/ci/build.log
+          cmake --build build/ci --config "$CONFIG" --parallel "${LO6RS_MAIN_BUILD_JOBS:-$CMAKE_BUILD_PARALLEL_LEVEL}" 2>&1 | tee build/ci/build.log
           cmake -DLOG=build/ci/build.log -P tools/scripts/check-compiler-warnings.cmake
       - name: Run entire CTest inventory
         id: ctest
@@ -443,6 +467,7 @@ jobs:
           python -B -S tests/ci/test_public_type_names.py -v
           python -B -S tools/scripts/check-public-type-names.py
           python -B -S tests/ci/test_ilcpl_tests.py -v
+          python -B -S tests/ci/test_build_jobs.py -v
       - name: Check formatting without rewriting sources
         run: make format-check CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"
 

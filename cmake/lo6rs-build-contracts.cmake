@@ -114,6 +114,8 @@ if(lo6rs_testing)
   if(Python3_Interpreter_FOUND)
     add_test(NAME lo6rs_msvc_runtime_diagnostics_tools
       COMMAND "${Python3_EXECUTABLE}" -B -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/ci/test_msvc_runtime_diagnostics.py")
+    add_test(NAME lo6rs_build_jobs_tools
+      COMMAND "${Python3_EXECUTABLE}" -B -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/ci/test_build_jobs.py")
   endif()
   # Deliberately split definitions across a static archive and a consumer.
   # This is a test fixture, not a compiled LO6RS distribution.
