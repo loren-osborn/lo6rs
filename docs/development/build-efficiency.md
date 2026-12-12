@@ -7,7 +7,7 @@ implementation change. Build/test efficiency has current priority, not a
 fixed full-CI wall-clock deadline. The earlier `23b8a911` experiment was
 reapplied to this baseline and remeasured rather than assumed to be qualified.
 
-## Changes and safety boundaries
+## Changes and safety boundaries (first checkpoint)
 
 - Reuse a test-owned default allocator object only for matching compile
   contexts; incompatible custom format, SDK, sanitizer, language, ABI,
@@ -197,3 +197,85 @@ The final consumer repeat using the production forwarding/check helper passed
 both full fresh consumer projects, the GNU Make launcher and launcher contract
 (4/4). It used one nested compiler job while other verification ran; those
 elapsed times are not comparable with the earlier two-job sample.
+
+
+## Third build-efficiency checkpoint: Clang Release PCH and rejection tests
+
+Starting from `4eee698c`, enable the tested PCH approach in the existing Linux
+Clang Release/core and Apple Clang ARM64 Release/core CI lanes. The local CMake
+option still defaults OFF. `LO6RS_DISABLE_TEST_PCH=1` is a CI repository-variable
+opt-out; GCC keeps strict compiler caching, and Linux Clang can return to its
+cache rollout with the PCH opt-out. Do not combine the initial PCH rollout with
+ccache: its documented PCH support requires `pch_defines,time_macros` sloppiness
+(see https://ccache.dev/manual/4.7.5.html#_precompiled_headers). No such relaxation
+is authorized. Other compilers, SDK, sanitizer and coverage configurations are
+unchanged; no new CI jobs.
+
+- Mark generated independent header probes in their common registration helper
+  and apply source-local `SKIP_PRECOMPILE_HEADERS`. A mixed target can use a
+  matching PCH for its explicitly selected umbrella-first behavioral sources
+  only if all registered probes are protected. Arbitrary skipped sources,
+  unprotected probes, and probe-only targets remain ineligible. Keep the
+  ordinary and frozen-format PCH anchors separate. Extend the configure-only
+  eligibility contract to test these boundaries. Clang 17 Release core-only
+  configuration has 32 ordinary and 10 frozen-format targets (42 total), versus
+  38 at the second checkpoint. Audit all 221 independent header-probe compile
+  commands: none receives `-include-pch`. No negative target receives it.
+- Eight behavioral executables compiled, linked and passed with strict Clang 17
+  Release `-O3 -DNDEBUG` (including the four newly eligible targets and their
+  probes). The selected 54-command build took 159.11 elapsed seconds, including
+  both PCH anchors and all those probes. No comparable Release PCH-off full
+  build was measured. Do not treat this as an estimated CI speedup.
+- In standalone single-config Ninja builds only, allow a single-source
+  compile-only rejection target to overlap independent tests. One common
+  CTest resource lock prevents simultaneous native-tree builds, and the
+  invocation has `--parallel 1`. Other negative targets, link and nested-build
+  contracts remain RUN_SERIAL. Sanitizer and coverage CTest still use one slot.
+  `LO6RS_OVERLAP_NEGATIVE_COMPILES=OFF` restores previous exclusive scheduling.
+  The configure-only contract verifies kind, source count, generator, standalone
+  and opt-out conditions and actual CTest properties. No diagnostic relaxation.
+  The opt-out and enabled configurations have identical 371-entry CTest
+  inventories; 25 single-source rejection tests share the resource lock when
+  enabled. A warm Debug tree, two CTest slots and the same 20 selected native,
+  tooling and negative tests passed with exclusive scheduling in 42.29 seconds
+  and with the lock in 34.69 seconds (18.0% less elapsed time). Historical CTest
+  timing data was cleared before both runs. This is a subset measurement, not
+  an estimate of full-CI speedup.
+- Narrow the negative bridge factory fixture's includes from the complete
+  library to reflection, plus tree reading only in the variants that read a
+  tree. The factory/property/reader expressions and expected diagnostics are
+  unchanged. Three direct Clang 17 Debug `-O0 -g0` strict compiler runs measured
+  combined user+system CPU seconds as follows (single samples; Release PCH
+  verification overlapped some samples; not whole-CTest elapsed time):
+
+  | Variant | Umbrella | Narrow |
+  |---|---:|---:|
+  | Missing generated factory | 11.14 | 3.16 |
+  | Nonrecoverable target | 11.90 | 5.49 |
+  | Missing custom factory | 13.62 | 7.67 |
+  | Total | 36.66 | 16.32 |
+
+  All produced the intended diagnostic; the direct link experiment omitted
+  providers, so verify the actual CMake negative link target as well. The
+  reduction is 55.5% CPU time for this fixture, not for the test suite.
+
+The remaining cold-build opportunity includes the independent header probes and
+expensive template instantiations. Preserve their compilation in separate
+translation units. The selected Release build spent about 81.66 summed Ninja
+command-seconds on probes out of 316.56 total command-seconds; this is not a
+wall-clock critical-path decomposition. Profile the expensive reflection and
+schema TUs before restructuring public dependencies. Maintain current priority
+on build/test efficiency and keep the compiler-feature restoration requirement.
+
+Final local qualification: the actual three narrowed factory CTest contracts
+and the eligibility/scheduling fixture passed on both strict Clang 17 and GCC
+14.2 Debug core-only Ninja builds (4/4 each), including the actual missing
+factory link target with its real provider objects. The PCH-on and PCH-off
+core-only inventories both contain the same 371 names. A separate Clang 17
+Release configuration with the CI examples/benchmarks and strict SDK-option
+settings also identifies 42 eligible targets, with all 221 generated header
+probe commands remaining PCH-free. This verifies configuration, not a complete
+CI build. Full CI, Apple Clang, MSVC, SDK configurations, pinned clang-format
+and Doxygen regeneration remain unqualified. Actual compiler-cache hit rates
+remain unmeasured in this environment. The native runtime feature migration
+is unchanged.

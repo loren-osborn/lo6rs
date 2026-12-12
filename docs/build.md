@@ -224,7 +224,8 @@ and embedded configurations, including explicit unavailable-SDK cases. See
 | `LO6RS_ENABLE_COVERAGE` (OFF) | Instrument a standalone GCC build for gcov. |
 | `LO6RS_REUSE_TEST_ALLOCATOR` (ON) | Reuse a compiled default allocator in development targets with matching compile settings; OFF restores per-target compilation. Does not affect application allocator requirements. |
 | `LO6RS_REUSE_BINARY_TEST_FIXTURE` (ON) | Reuse the identical configured-binary reflection fixture among three test executables when their compile settings match. OFF restores separate fixture compilation. |
-| `LO6RS_TEST_PCH` (OFF) | Experimental shared Clang/AppleClang test-only umbrella precompiled header; requires test builds without gcov instrumentation. |
+| `LO6RS_TEST_PCH` (OFF) | Shared Clang/AppleClang test-only umbrella precompiled headers; requires test builds without gcov instrumentation. Enabled in two CI Release lanes. |
+| `LO6RS_OVERLAP_NEGATIVE_COMPILES` (ON) | Allow single-source compile-only rejection tests to overlap independent tests in a standalone, single-config Ninja build. All such builds share one lock; link and nested-build contracts remain exclusive. OFF restores exclusive scheduling. |
 | `LO6RS_ISOLATED_CONTRACTS` (OFF) | Register individual behavioral contract cases rather than batched suites. |
 | `LO6RS_COLLECT_LOCALIZATION` (OFF) | Enable source-string extraction in consumers of `lo6rs::core`. |
 | `LO6RS_WITH_DUKTAPE` (AUTO standalone, OFF embedded) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
@@ -264,12 +265,20 @@ ctest --test-dir build -R '^lo6rs_asset_catalogs_tests$' --output-on-failure
 
 For a local compiler with sufficient memory, `ctest --test-dir build --parallel 2`
 (or `make test TEST_JOBS=2`) permits independent runtime tests to overlap. Nested
-consumer builds, intentional negative native builds and ILCPL's independent
-native build contracts remain exclusive, as do optional SDK configuration
+consumer builds, negative link tests and ILCPL's independent native build
+contracts remain exclusive, as do optional SDK configuration
 contracts and time-sensitive GUI/terminal tests. Ordinary CI jobs use two CTest
 slots; sanitizer and coverage jobs remain serial. `make test JOBS=N` also
 bounds the compiler work performed by nested test builds. When calling CTest
-directly, set `CMAKE_BUILD_PARALLEL_LEVEL=N` for that same bound.
+directly, set `CMAKE_BUILD_PARALLEL_LEVEL=N` for that same bound. In standalone
+single-config Ninja builds, a compile-only rejection test with exactly one
+source may run alongside an independent runtime or tooling test. It reserves
+one CTest slot, limits its native build to one job, and shares the same
+exclusive native-tree resource lock with every other eligible rejection test.
+Link rejection tests, nested native builds and other generators retain
+exclusive scheduling. Set `-DLO6RS_OVERLAP_NEGATIVE_COMPILES=OFF` to restore
+exclusive scheduling for all negative tests. Do not edit/reconfigure a build
+tree or run an external build concurrently with its CTest invocation.
 
 An optional installed compiler cache can be selected with
 `-DCMAKE_CXX_COMPILER_LAUNCHER=ccache` for Ninja/Make builds. The independent
@@ -289,8 +298,8 @@ fresh build directory is not necessarily a cold compiler cache. Use
 `CCACHE_DISABLE=1` for a cold compiler comparison without discarding the
 cache. Do not relax compiler, header, path or warning checks to force hits.
 Compile/link rejection tests bypass ccache. CI initially uses a bounded
-persistent compiler cache only on ordinary Linux GCC and Clang lanes; set the
-repository Actions variable `LO6RS_DISABLE_COMPILER_CACHE` to `1` to turn it
+persistent compiler cache on ordinary Linux GCC lanes, and on Linux Clang
+Release only if its PCH rollout is disabled; set the repository Actions variable `LO6RS_DISABLE_COMPILER_CACHE` to `1` to turn it
 off. No installed package, CMake build tree or CTest result is restored from
 that cache. Cache setup and service failures are nonblocking; compilation and
 all tests are still required. Compare cache restore/save overhead and measured
@@ -301,13 +310,19 @@ For an experimental Clang or AppleClang test build, configure with
 matching compilation context and an existing first include of
 `<lo6rs/lo6rs.hpp>` are eligible. Header probes, negative contracts, application
 consumers, and incompatible format/SDK configurations do not use the PCH.
+Explicitly registered generated header probes are always compiled without PCH,
+even in an executable whose ordinary behavioral sources are eligible.
 Separate anchors serve the ordinary core and frozen merge-text format; no PCH
 crosses that boundary. The corresponding test allocator objects may also be
 shared only within an identical compile context. Source edits to the selected
 tests trigger reconfiguration to recheck their first-include contract. This
-can offset incremental gains for small edits. The option remains off by default
-and has only targeted Linux Clang validation. Measure the compiler cache and
-PCH experiments separately; do not enable ccache PCH sloppiness to increase
+can offset incremental gains for small edits. The local option remains off by
+default. CI enables it in Linux Clang Release/core and Apple Clang ARM64
+Release/core, with no compiler-cache launcher in those lanes. The repository
+Actions variable `LO6RS_DISABLE_TEST_PCH=1` restores their non-PCH builds
+(and the ordinary Linux Clang cache rollout if not separately disabled).
+Retain non-PCH Debug/sanitizer/coverage builds and measure the compiler cache
+and PCH experiments separately; do not enable ccache PCH sloppiness to increase
 hits. See [build efficiency](development/build-efficiency.md) for measurements.
 
 ### Optional PhysicsFS archive support
