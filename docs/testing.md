@@ -463,7 +463,28 @@ a Boolean classification are retained, and the JSON separately reports throw
 and unclassified counts so the reduction can be audited. Non-throw records
 can still include compiler-generated control flow and repeated template
 instantiations, including records for redundant inline definitions discarded
-by the linker. The owner suspended numerical coverage milestones and further
+by the linker.
+
+For these libraries, the aggregate GCC branch-record percentage is effectively
+meaningless as a test-quality metric: false indications of untested behavior
+are sufficiently numerous to overwhelm the useful signal. A record may be
+irrelevant to a source-level decision, or impossible to exercise because its
+redundant definition is discarded or its path is infeasible for valid inputs.
+These are false negatives with respect to meaningful source-level test
+coverage, not necessarily errors in gcov's record counting. Even exhaustive
+testing of a source-level decision need not produce full branch-record
+coverage. In the controlled inline-function experiment documented in the
+[roadmap](roadmap.md#coverage-measurement-and-safeguards), a fully exercised
+two-outcome decision scored 50% with two translation units and 12.5% with
+eight, while Clang source coverage reported 100%. Filtering explicitly tagged
+throw records does not resolve this denominator problem.
+
+Neither a low aggregate branch-record percentage nor an increase in that
+percentage reliably establishes test quality. Inspect individual records when
+they help identify meaningful missing tests; do not pursue unreachable or
+irrelevant records merely to improve a number. Line coverage is a more useful
+headline metric here, but does not establish exhaustive decision coverage or
+correctness. The owner suspended numerical coverage milestones and further
 coverage-tool work on December 8. README badges display line coverage only;
 the existing branch-record diagnostics remain unchanged. Do not use this metric
 as a substitute for source-level decision coverage or as a minimum coverage

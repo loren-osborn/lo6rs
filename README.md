@@ -8,7 +8,7 @@
 
 [![LO6RS line coverage][badge-lo6rs-coverage]][link-lo6rs-coverage] [![ILCPL line coverage][badge-ilcpl-coverage]][link-ilcpl-coverage]
 
-The badges display line coverage only. Click either for the detailed report, including GCC branch-record diagnostics and the highlighted source download.
+The badges display line coverage only. Aggregate GCC branch-record percentages are overwhelmed by false indications of untested behavior, making them effectively meaningless as test-quality metrics for these libraries. Click either badge for the detailed diagnostics and highlighted source download. See the [coverage measurement explanation](https://github.com/loren-osborn/lo6rs/blob/main/docs/testing.md#coverage-and-serialization-fuzzing).
 
 [badge-lo6rs-coverage]: https://raw.githubusercontent.com/loren-osborn/lo6rs/coverage-publication/lo6rs.svg
 [link-lo6rs-coverage]: https://github.com/loren-osborn/lo6rs/blob/coverage-publication/lo6rs.md

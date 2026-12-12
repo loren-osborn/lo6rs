@@ -537,7 +537,12 @@ controlled inline-function experiment, a two-outcome decision tested through
 every translation unit scored 50% with two units and 12.5% with eight; Clang
 source coverage reported 100%. Duplicate discarded definitions can therefore
 lower the GCC metric without introducing an untested decision. This does not
-imply that every uncovered record is spurious.
+imply that every uncovered record is spurious. Rather, false indications of
+untested source behavior overwhelm the useful signal, making the aggregate
+GCC branch-record percentage effectively meaningless as a test-quality metric
+for LO6RS and ILCPL. Some records are irrelevant to source-level decisions;
+others cannot be exercised by any valid test. Retain individual diagnostics
+for investigation, not the aggregate percentage as a quality target.
 
 The existing [coverage workload](testing.md#coverage-and-serialization-fuzzing)
 and publication job remain unchanged apart from the badge presentation. README

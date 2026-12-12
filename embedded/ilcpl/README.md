@@ -24,8 +24,10 @@ precise qualification boundary.
 The badge displays line coverage from ILCPL's own source in the parent
 Debug job. Click it for the highlighted source ZIP, measured revision and
 GCC branch-record diagnostics. Branch percentages remain in the report,
-not the badge: repeated compiler-generated records do not measure independent
-source outcomes. See [coverage reporting](https://github.com/loren-osborn/lo6rs/blob/main/docs/testing.md#coverage-and-serialization-fuzzing)
+not the badge: false indications of untested behavior from repeated and
+unreachable compiler-generated records overwhelm the useful signal, making
+the aggregate branch-record percentage effectively meaningless as a
+test-quality metric. See [coverage reporting](https://github.com/loren-osborn/lo6rs/blob/main/docs/testing.md#coverage-and-serialization-fuzzing)
 for measurement and artifact lifetime details.
 
 ## Build and test
