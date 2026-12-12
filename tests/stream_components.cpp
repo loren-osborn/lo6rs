@@ -1,4 +1,6 @@
-#include "stream_components/fixture.hpp"
+#include "stream_components/cases.hpp"
+#include <exception>
+#include <iostream>
 
 int main() {
     try {

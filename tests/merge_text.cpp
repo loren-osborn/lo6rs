@@ -1,4 +1,6 @@
-#include "merge_text/fixture.hpp"
+#include "merge_text/cases.hpp"
+#include <exception>
+#include <iostream>
 
 int main() {
     try {

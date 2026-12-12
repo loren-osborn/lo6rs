@@ -1,4 +1,6 @@
-#include "sectioned_graph/fixture.hpp"
+#include "sectioned_graph/cases.hpp"
+#include <exception>
+#include <iostream>
 
 int main() try {
     parameterized_test();

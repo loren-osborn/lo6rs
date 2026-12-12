@@ -1,7 +1,13 @@
 #include "cases.hpp"
-#include <lo6rs/lo6rs.hpp>
 #include <cmath>
 #include <limits>
+// Primitive codecs must not require the native reflection system.
+namespace lo6rs {
+class CObject;
+} // namespace lo6rs
+template <class T>
+concept Complete = requires { sizeof(T); };
+static_assert(!Complete<lo6rs::CObject>);
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 template <class F, class T> std::string encode(const T& v, const CContext& c = {}) {

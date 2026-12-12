@@ -1,4 +1,5 @@
-#include <lo6rs/serialization.hpp>
+#include <lo6rs/reflection/macros.hpp>
+#include <lo6rs/reflection/object_references.hpp>
 using namespace lo6rs;
 struct CBase : CObject {
     LO6RS_DECLARE_CLASS(CBase, CObject);

@@ -1,4 +1,5 @@
 #pragma once
+#include "cases.hpp"
 // Hand-authored common documents and native type declarations.
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
@@ -109,12 +110,5 @@ inline CContext preserve_classes() {
     c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     return c;
 }
-void roundtrip();
-void opaque_layout();
-void independent_edits();
-void unknown_classes();
-void narrowing();
-void population();
 void embedded_population(const std::string& known_forest, const CContext& known_recovery,
                          const TypePtr& floating);
-void rejection_cases();

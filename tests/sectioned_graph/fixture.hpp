@@ -1,4 +1,5 @@
 #pragma once
+#include "cases.hpp"
 // Custom graph-format declarations are selected by the target-wide format inventory.
 #include <lo6rs/lo6rs.hpp>
 #include <span>
@@ -34,7 +35,3 @@ struct CSectionNode : CObject {
     }
     LO6RS_DECLARE_CLASS(CSectionNode, CObject);
 };
-
-void parameterized_test();
-void dictionary_test();
-void sectioned_test();

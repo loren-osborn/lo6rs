@@ -1,4 +1,5 @@
 #pragma once
+#include "cases.hpp"
 // Shared schema declarations and exact-byte helpers; reflection definitions are in fixture.cpp.
 #include <lo6rs/configured_stream.hpp>
 #include <iostream>
@@ -78,13 +79,3 @@ inline void check_graph(CObjectGraph& g, const CEntry& a, const CEntry& b) {
     LO6RS_TEST_CHECK(root.m_name == a.m_name && root.m_words == a.m_words &&
                      root.m_number == a.m_number);
 }
-
-void graph_and_schema();
-void independent_field_boundaries();
-void composition();
-void tree_and_errors();
-void independent_header();
-void recover_known_tree_fields();
-void recover_known_graph_fields();
-void recover_bounded_objects_and_forests();
-void dynamic_properties();

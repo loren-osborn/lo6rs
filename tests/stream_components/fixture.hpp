@@ -1,4 +1,5 @@
 #pragma once
+#include "cases.hpp"
 // Shared record declaration and semantic round-trip assertion.
 #include <lo6rs/configured_stream.hpp>
 #include <iostream>
@@ -35,11 +36,3 @@ inline void check(CRecord& r) {
     LO6RS_TEST_CHECK(r.m_samples == (std::vector<int>{12, -34, 56, INT32_MIN, INT32_MAX}));
     LO6RS_TEST_CHECK(r.m_pNext && r.m_pNext->m_pNext == &r);
 }
-
-void sections();
-void primitive_validation();
-void boundaries();
-void format_cases();
-void collection_boundaries();
-void empty_auxiliary_sections();
-void external_sections();

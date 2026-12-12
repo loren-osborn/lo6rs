@@ -1,4 +1,6 @@
-#include "configured_binary/fixture.hpp"
+#include "configured_binary/cases.hpp"
+#include <exception>
+#include <iostream>
 
 int main() {
     try {
