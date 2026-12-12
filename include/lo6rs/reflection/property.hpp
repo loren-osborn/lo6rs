@@ -221,13 +221,6 @@ public:
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);
     }
-    // Relative to the complete live object, including inherited properties.
-    std::size_t offset(const CObject& obj) const {
-        if (m_bRuntime)
-            throw std::logic_error("runtime property has no native member offset");
-        return reinterpret_cast<std::uintptr_t>(address(obj)) -
-               reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj));
-    }
     void reset(CObject& obj) const {
         assign(obj, m_pType->defaultValue());
     }

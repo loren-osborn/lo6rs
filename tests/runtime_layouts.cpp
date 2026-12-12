@@ -127,8 +127,8 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     LO6RS_TEST_CHECK(grazer.property("food").get<int>(y) == 3);
     LO6RS_TEST_CHECK(!hunter.property("rank").isRuntime());
     LO6RS_TEST_CHECK(hunter.property("aggression").isRuntime());
-    LO6RS_TEST_CHECK(hunter.property("rank").offset(x) < sizeof(CBridge));
-    rejects([&] { hunter.property("aggression").offset(x); });
+    LO6RS_TEST_CHECK(hunter.property("rank").address(x) == &x.m_rank);
+    LO6RS_TEST_CHECK(hunter.property("aggression").address(x) != nullptr);
     rejects([&] { hunter.property("enabled").get<bool>(y); });
     rejects([&] { grazer.property("food").get<double>(y); });
     rejects([&] { hunter.property("aggression").set(x, 10); });

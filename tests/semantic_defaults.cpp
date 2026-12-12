@@ -185,9 +185,7 @@ int main() {
         LO6RS_TEST_CHECK(explicit_runtime.get<CCountedValue>().m_number == 81 &&
                          CCountedValue::sm_copies == 1);
         auto& p = obj.classInfo().property("energy");
-        LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj)) +
-                             p.offset(obj) ==
-                         reinterpret_cast<std::uintptr_t>(p.address(obj)));
+        LO6RS_TEST_CHECK(p.address(obj) == &obj.m_energy);
         p.set(obj, 42);
         LO6RS_TEST_THROWS(p.set(obj, 101));
         LO6RS_TEST_CHECK(obj.m_energy == 42);

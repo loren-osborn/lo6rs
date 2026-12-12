@@ -308,3 +308,10 @@ key instead of two parallel identities. This changes a pre-alpha public API,
 not persistent wire identifiers. Concrete descriptor dynamic-type checks are
 intentionally retained until the native class-info bootstrap is resolved.
 The native reflection target builds and passes; full qualification is pending.
+
+### Native property offset removal
+
+Removed the unused complete-object offset API rather than substituting an
+incorrect base-relative offset. Regression tests now verify actual member
+addresses and runtime storage access. The optional compiler RTTI cast verifier
+remains; no unconditional dynamic_cast remains in core headers.

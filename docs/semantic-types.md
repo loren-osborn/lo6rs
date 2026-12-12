@@ -91,10 +91,8 @@ schema/compatibility profile.
 ## Properties and function parameters
 
 Properties expose an internal name, human-readable name, descriptor and typed
-member access. `property.offset(object)` reports a byte offset relative to the
-complete live native object; it is a diagnostic, not a persistent offset or ABI
-contract. It is calculated from the actual addresses, including inherited
-members, rather than assuming C++ `offsetof` is valid on polymorphic classes.
+member access. Native complete-object offsets are not part of the property API;
+use the adjusted live member address instead. Physical stream offsets are separate.
 
 Each `CParameter` has `m_pType`, `m_passing`, `m_internalName` and an optional boxed
 `m_defaultValue`; it has no human-readable name or storage offset. Register

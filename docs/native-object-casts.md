@@ -117,8 +117,5 @@ query into their established error contract; this is not yet the intended
 structured-result implementation. Do not enable a full no-RTTI build on the
 strength of the narrow test alone.
 
-`CProperty::offset()` still uses compiler RTTI for the **complete** native
-object address, including undeclared derived classes. A declared base address
-is not necessarily that address. Do not change this behavior to a base-relative
-offset during the migration. A checked explicit complete-address contract is
-still required before full RTTI-independent reflection is qualified.
+The unused `CProperty::offset()` diagnostic was removed rather than silently
+changing its complete-object semantics. Typed member address access remains.

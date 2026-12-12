@@ -51,8 +51,7 @@ int main() {
     check(object_cast<CDerived>(&object) == &derived);
     const auto& property = CBase::staticClassInfo().property("m_value");
     check(property.get<int>(object) == 4);
-    check(property.offset(object) == reinterpret_cast<std::uintptr_t>(&derived.m_value) -
-                                         reinterpret_cast<std::uintptr_t>(&derived));
+    check(property.address(object) == &derived.m_value);
     property.assign(object, 7);
     check(derived.m_value == 7 && derived.m_pad == 9);
     CImpostor impostor;
