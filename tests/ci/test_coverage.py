@@ -237,17 +237,46 @@ class PublicationTests(unittest.TestCase):
         self.render()
         self.assertEqual({p.name for p in self.output.iterdir()},
                          {'lo6rs.svg', 'ilcpl.svg', 'lo6rs.md', 'ilcpl.md', 'README.md'})
-        for project, line, branches in (('lo6rs', '75.00%', '50.00%'), ('ilcpl', '66.67%', 'n/a')):
+        for project, line, raw, branches in (('lo6rs', '75.00%', '25.00%', '50.00%'),
+                                             ('ilcpl', '66.67%', 'n/a', 'n/a')):
             svg = ET.parse(self.output / f'{project}.svg').getroot()
-            self.assertIn(f'lines {line}', svg.attrib['aria-label'])
-            self.assertIn(f'non-throw branches {branches}', svg.attrib['aria-label'])
+            label = f'{project.upper()} coverage'
+            value = f'lines {line}'
+            ns = {'svg': 'http://www.w3.org/2000/svg'}
+            self.assertEqual(svg.attrib['aria-label'], f'{label} | {value}')
+            self.assertEqual(svg.find('svg:title', ns).text, f'{label} | {value}')
+            self.assertEqual([node.text for node in svg.findall('.//svg:text', ns)],
+                             [label, value])
+            self.assertEqual(svg.attrib['width'], '215')
             page = (self.output / f'{project}.md').read_text()
             self.assertIn(self.links[project], page)
             other = 'ilcpl' if project == 'lo6rs' else 'lo6rs'
             self.assertNotIn(self.links[other], page)
             self.assertIn('index.html', page)
             self.assertIn('a' * 40, page)
-        self.assertIn('25.00%', (self.output / 'lo6rs.md').read_text())
+            self.assertIn(f'| Source lines | {line} |', page)
+            self.assertIn(f'| Raw branch records | {raw} |', page)
+            self.assertIn(f'| Non-throw branch records | {branches} |', page)
+
+    def test_line_badge_boundaries(self):
+        for hit, total, expected in ((0, 0, 'n/a'), (0, 4, '0.00%'), (4, 4, '100.00%')):
+            with self.subTest(hit=hit, total=total):
+                svg = ET.fromstring(publication.badge('lo6rs', {'lines': {'hit': hit, 'total': total}}))
+                self.assertEqual(svg.attrib['aria-label'], f'LO6RS coverage | lines {expected}')
+
+    def test_readme_badges_link_to_project_reports(self):
+        root = SCRIPT.parents[2]
+        for path, projects in ((root / 'README.md', ('lo6rs', 'ilcpl')),
+                               (root / 'embedded/ilcpl/README.md', ('ilcpl',))):
+            readme = path.read_text(encoding='utf-8')
+            for project in projects:
+                with self.subTest(path=path, project=project):
+                    self.assertIn(f'[![{project.upper()} line coverage][badge-{project}-coverage]]'
+                                  f'[link-{project}-coverage]', readme)
+                    self.assertIn(f'[badge-{project}-coverage]: https://raw.githubusercontent.com/'
+                                  f'loren-osborn/lo6rs/coverage-publication/{project}.svg', readme)
+                    self.assertIn(f'[link-{project}-coverage]: https://github.com/'
+                                  f'loren-osborn/lo6rs/blob/coverage-publication/{project}.md', readme)
 
     def test_missing_report_is_rejected_before_writing(self):
         del self.reports['ilcpl']
@@ -271,12 +300,15 @@ class PublicationTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_bad_counts_rejected_before_writing(self):
-        for hit, total in ((-1, 1), (2, 1), (1, 0), (True, 1)):
-            with self.subTest(hit=hit, total=total):
-                self.reports['ilcpl']['lines'] = {'hit': hit, 'total': total}
-                with self.assertRaisesRegex(ValueError, 'invalid coverage counts'):
-                    self.render()
-        self.assertFalse(self.output.exists())
+        for metric in ('lines', 'branch_records', 'non_throw_branch_records'):
+            original = self.reports['ilcpl'][metric]
+            for hit, total in ((-1, 1), (2, 1), (1, 0), (True, 1)):
+                with self.subTest(metric=metric, hit=hit, total=total):
+                    self.reports['ilcpl'][metric] = {'hit': hit, 'total': total}
+                    with self.assertRaisesRegex(ValueError, 'invalid coverage counts'):
+                        self.render()
+                    self.assertFalse(self.output.exists())
+            self.reports['ilcpl'][metric] = original
 
 
 @unittest.skipUnless(shutil.which('git') and shutil.which('bash'), 'Git and Bash required')

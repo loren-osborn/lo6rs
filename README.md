@@ -6,9 +6,13 @@
 | :---: | :---: | :---: |
 | [![CI][badge-ci]][link-ci] [![clang-format][badge-format]][link-ci] [![Doxygen][badge-doxygen]][link-doxygen] | [![C++][badge-cpp]][link-cpp] [![CMake][badge-cmake]][link-cmake] | [![Qt][badge-qt]][link-qt] [![Dear ImGui][badge-imgui]][link-imgui] [![ncurses][badge-ncurses]][link-ncurses] [![PhysicsFS][badge-physfs]][link-physfs] [![Duktape][badge-duktape]][link-duktape] [![Node][badge-node]][link-node] [![Lua][badge-lua]][link-lua] |
 
-Coverage diagnostics: [LO6RS report][link-lo6rs-coverage] · [ILCPL report][link-ilcpl-coverage]. The GCC branch-record percentages are not source-level decision coverage; the combined badges are intentionally not displayed.
+[![LO6RS line coverage][badge-lo6rs-coverage]][link-lo6rs-coverage] [![ILCPL line coverage][badge-ilcpl-coverage]][link-ilcpl-coverage]
 
+The badges display line coverage only. Click either for the detailed report, including GCC branch-record diagnostics and the highlighted source download.
+
+[badge-lo6rs-coverage]: https://raw.githubusercontent.com/loren-osborn/lo6rs/coverage-publication/lo6rs.svg
 [link-lo6rs-coverage]: https://github.com/loren-osborn/lo6rs/blob/coverage-publication/lo6rs.md
+[badge-ilcpl-coverage]: https://raw.githubusercontent.com/loren-osborn/lo6rs/coverage-publication/ilcpl.svg
 [link-ilcpl-coverage]: https://github.com/loren-osborn/lo6rs/blob/coverage-publication/ilcpl.md
 
 [badge-ci]: https://img.shields.io/github/actions/workflow/status/loren-osborn/lo6rs/ci.yml?branch=main&label=CI

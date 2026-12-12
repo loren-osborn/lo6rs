@@ -25,11 +25,10 @@ def percent(counts):
 
 
 def badge(project, report):
-    """One SVG per project, with separate readable line/branch percentages."""
+    """One SVG per project, displaying only measured line coverage."""
     label = f'{project.upper()} coverage'
     lines = f'lines {percent(report["lines"])}'
-    branches = f'non-throw branches {percent(report["non_throw_branch_records"])}'
-    segments = ((label, '#555', 115), (lines, '#176b9c', 100), (branches, '#176b9c', 195))
+    segments = ((label, '#555', 115), (lines, '#176b9c', 100))
     width = sum(segment[2] for segment in segments)
     title = escape(' | '.join(segment[0] for segment in segments))
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" role="img" aria-label="{title}">',
@@ -77,7 +76,7 @@ def write_publication(output, reports, repository, revision, run_id, artifact_ur
         pages[f'{project}.svg'] = badge(project, report)
         pages[f'{project}.md'] = f'''# {project.upper()} code coverage
 
-![{project.upper()} coverage]({project}.svg)
+![{project.upper()} line coverage]({project}.svg)
 
 **[Download the highlighted {project.upper()} source browser]({artifact_urls[project]})**
 
@@ -92,9 +91,9 @@ and neutral lines were not measured. No local server is needed.
 | Non-throw branch records | {percent(report['non_throw_branch_records'])} |
 
 Source: [`{revision[:12]}`]({source_url}); [successful coverage run]({run_url}).
-This badge represents the latest published successful main-branch coverage
-workload, not necessarily the current main revision. Artifacts expire after
-14 days; if the download has expired, rerun the coverage workflow on main.
+This line-only badge represents the latest published successful main-branch
+coverage workload, not necessarily the current main revision. Artifacts expire
+after 14 days; if the download has expired, rerun the coverage workflow on main.
 
 Lines are merged across translation units. Non-throw branch records exclude
 only explicit gcov throw edges, retaining unclassified records; neither branch

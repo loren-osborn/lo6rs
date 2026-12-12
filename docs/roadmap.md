@@ -540,10 +540,10 @@ lower the GCC metric without introducing an untested decision. This does not
 imply that every uncovered record is spurious.
 
 The existing [coverage workload](testing.md#coverage-and-serialization-fuzzing)
-and publication job remain unchanged. README links point to the diagnostic
-reports without displaying the combined coverage badge. Prioritize meaningful
-normal/error cases, boundary behavior, rollback, lifetime and cross-component
-interaction. Keep normal test runtime near 45 seconds. Never suppress warnings,
+and publication job remain unchanged apart from the badge presentation. README
+badges display line coverage only and link to the detailed diagnostic reports.
+Prioritize meaningful normal/error cases, boundary behavior, rollback,
+lifetime and cross-component interaction. Keep normal test runtime near 45 seconds. Never suppress warnings,
 disable tests or manipulate a denominator to improve a score. A future decision
 to adopt different instrumentation requires separate validation and owner review.
 
