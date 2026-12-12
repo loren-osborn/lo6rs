@@ -81,10 +81,10 @@ class CFallbackValue {
         if (direct_bool && type.nativeType() == ilcpl::type_id<std::pmr::string>())
             return localization::CLocalizedString::literal(native.get<std::pmr::string>());
         if (type.nativeType() == ilcpl::type_id<localization::CLocalizedString>() &&
-            (direct_bool || typeid(type) == typeid(localization::CLocalizedStringType)))
+            (direct_bool || object_cast<const localization::CLocalizedStringType>(&type)))
             return native.get<localization::CLocalizedString>();
         if (type.nativeType() == ilcpl::type_id<CString>() &&
-            (direct_bool || typeid(type) == typeid(CStringType))) {
+            (direct_bool || object_cast<const CStringType>(&type))) {
             const auto& text = native.get<CString>().value();
             return text ? CFallbackStorage(localization::CLocalizedString::literal(*text))
                         : CFallbackStorage(std::shared_ptr<CObject>{});

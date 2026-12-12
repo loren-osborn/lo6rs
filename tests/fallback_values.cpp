@@ -126,20 +126,35 @@ void strings_and_objects() {
               !null.get<std::shared_ptr<CSubject>>(),
           "null required an extra alternative");
 }
-class CManagedInteger final : public CNativeType<int> {
+template <class T> class CManagedNative final : public CNativeType<T> {
 public:
     mutable int m_live = 0;
     void constructOwnedValue(void* storage_ptr, const memory::any& value) const override {
-        CNativeType<int>::constructOwnedValue(storage_ptr, value);
+        CNativeType<T>::constructOwnedValue(storage_ptr, value);
         ++m_live;
     }
     void destroyOwnedValue(void* storage_ptr) const noexcept override {
         --m_live;
-        CNativeType<int>::destroyOwnedValue(storage_ptr);
+        CNativeType<T>::destroyOwnedValue(storage_ptr);
     }
 };
+// A custom descriptor using the same native string storage must not be
+// mistaken for one of the library's final string descriptors.
+template <class T> void managed_string(const T& original) {
+    auto type_ptr = memory::make_shared<CManagedNative<T>>();
+    {
+        CFallbackValue value(type_ptr, memory::any(original));
+        check(value.compoundStorage() && type_ptr->m_live == 1,
+              "custom string lifetime was discarded");
+        check(value.get<T>() == original, "custom string value lost");
+    }
+    check(type_ptr->m_live == 0, "custom string lifetime leaked");
+}
 void managed_lifetime() {
-    auto type_ptr = memory::make_shared<CManagedInteger>();
+    managed_string(CString("custom"));
+    managed_string(CString{});
+    managed_string(CLocalizedString("Custom key", "context"));
+    auto type_ptr = memory::make_shared<CManagedNative<int>>();
     {
         CFallbackValue value(type_ptr, memory::any(42));
         check(value.compoundStorage() && type_ptr->m_live == 1,
