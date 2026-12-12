@@ -3,7 +3,9 @@
  */
 #pragma once
 #include <lo6rs/serialization.hpp>
-#include <lo6rs/self_reflection.hpp>
+#include <lo6rs/reflection/descriptor_cast.hpp>
+#include <lo6rs/reflection/enumeration.hpp>
+#include <lo6rs/reflection/variant.hpp>
 #include <lo6rs/localization.hpp>
 
 namespace lo6rs::schema {
@@ -199,7 +201,8 @@ class CSchemaRegistry {
     }
 
 public:
-    /// Call initialize_self_reflection() before constructing the registry.
+    /// Include lo6rs/self_reflection.hpp and call initialize_self_reflection()
+    /// in the application bootstrap before constructing the registry.
     CSchemaRegistry() {
         (void)CType::staticClassInfo();
         addInteger<std::int8_t>("i8");

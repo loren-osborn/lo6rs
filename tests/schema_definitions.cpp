@@ -1,4 +1,5 @@
 #include <lo6rs/lo6rs.hpp>
+#include <lo6rs/self_reflection.hpp>
 #include <lo6rs/schema_definitions.hpp>
 #include <lo6rs/configured_stream.hpp>
 #include <lo6rs/text_runtime_schema.hpp>

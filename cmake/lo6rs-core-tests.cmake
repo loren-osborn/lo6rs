@@ -422,16 +422,23 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_text_schema_configuration_tests tests/text_schema_configuration.cpp)
   lo6rs_header_probe(lo6rs_text_schema_configuration_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/text_schema_configuration.cpp"
-    "lo6rs/text_schema_configuration.hpp" "" "")
+    "lo6rs/text_schema_configuration.hpp" ""
+    "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::detail::CSelfReflectionBuilder>);\n")
+  lo6rs_header_probe(lo6rs_self_reflection_tests
+    "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/descriptor_cast.cpp"
+    "lo6rs/reflection/descriptor_cast.hpp" ""
+    "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::detail::CSelfReflectionBuilder>);\n")
   lo6rs_header_probe(lo6rs_self_reflection_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/self_reflection.cpp"
     "lo6rs/self_reflection.hpp" "" "")
   lo6rs_header_probe(lo6rs_schema_definitions_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/schema_definitions.cpp"
-    "lo6rs/schema_definitions.hpp" "" "")
+    "lo6rs/schema_definitions.hpp" ""
+    "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::detail::CSelfReflectionBuilder>);\n")
   lo6rs_header_probe(lo6rs_schema_definitions_tests
     "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/text_runtime_schema.cpp"
-    "lo6rs/text_runtime_schema.hpp" "" "")
+    "lo6rs/text_runtime_schema.hpp" ""
+    "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::detail::CSelfReflectionBuilder>);\n")
   # Engine-neutral value vocabulary and numeric conversion do not need the
   # configured format inventory; other scripting components are standalone too.
   foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion detail/method_resolution session native_boundary)

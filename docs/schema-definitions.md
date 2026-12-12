@@ -27,13 +27,17 @@ instance. This example defines a local class with an integer property, exports
 its declaration, loads it into a second environment and then loads a separate
 object using the restored class. A known Text representation is used for both
 streams; the native bridge factory is provided by the application. The two
-contexts deliberately have independent class identities.
+contexts deliberately have independent class identities. The application
+explicitly includes `self_reflection.hpp` in its bootstrap translation unit;
+portable schema headers do not need to instantiate metaclass initialization
+in every translation unit.
 
 <!-- lo6rs-example: portable_runtime_schema -->
 
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/schema_definitions.hpp>
+#include <lo6rs/self_reflection.hpp>
 #include <cassert>
 #include <sstream>
 

@@ -103,6 +103,10 @@ remain supported); it is no longer a C++ aggregate.
 Use [native object casts](native-object-casts.md) when only a physical native
 subobject query is needed. `descriptor_cast` additionally requires a published
 concrete metaclass and now uses that native query to verify the C++ subobject.
+Include `lo6rs/reflection/descriptor_cast.hpp` in consumers that only need
+this checked cast; include `lo6rs/self_reflection.hpp` in the application
+bootstrap that initializes or registers descriptor metaclasses. The narrow
+header does not initialize them implicitly.
 
 The existing `CCapabilityType<Derived, Base>` compile-time bridge now supports
 one explicitly registered metaclass accessor per concrete descriptor class.
