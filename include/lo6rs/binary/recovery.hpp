@@ -11,6 +11,9 @@ namespace lo6rs::serialization::binary_detail {
 // own explicit capture/replay contract before it can participate.
 enum class RecoveryDocumentKind { TREE, GRAPH, DIRECT_OBJECT };
 struct CRecoveryProvenance final : COpaqueStreamProvenance {
+    const CRecoveryProvenance* binaryRecovery() const noexcept override {
+        return this;
+    }
     RecoveryDocumentKind m_kind = RecoveryDocumentKind::TREE;
     memory::Vector<std::string> m_strings;
     memory::Vector<CBinaryClassLayout> m_classes;

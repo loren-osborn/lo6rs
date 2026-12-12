@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/stream/record_values.hpp>
-#include <typeindex>
+#include <ilcpl/type_identity.hpp>
 
 namespace lo6rs::serialization {
 /** Declare each typed grammar once, then define its value codec using the
@@ -23,7 +23,7 @@ namespace lo6rs::serialization {
 class CRecursiveRecordValues {
     struct CEntry {
         std::string m_name;
-        std::type_index m_type;
+        ilcpl::CTypeId m_type;
         std::shared_ptr<const void> m_pCodec;
     };
     struct CDefinitions {
@@ -40,7 +40,7 @@ class CRecursiveRecordValues {
         const auto& entries = m_pDefinitions->m_entries;
         for (std::size_t i = 0; i < entries.size(); ++i) {
             if (entries[i].m_name == name) {
-                if (entries[i].m_type != typeid(CStreamRecordValue<T>))
+                if (entries[i].m_type != ilcpl::type_id<CStreamRecordValue<T>>())
                     throw CError("recursive record declaration type mismatch");
                 return i;
             }
@@ -54,7 +54,7 @@ class CRecursiveRecordValues {
         // Only the typed declaration creates references to this index, and
         // define/prepare check the exact codec type before accepting a name.
         const auto& entry = definitions.m_entries.at(i);
-        if (entry.m_type != typeid(CStreamRecordValue<T>) || !entry.m_pCodec)
+        if (entry.m_type != ilcpl::type_id<CStreamRecordValue<T>>() || !entry.m_pCodec)
             throw CError("invalid prepared recursive record definition");
         return *static_cast<const CStreamRecordValue<T>*>(entry.m_pCodec.get());
     }
@@ -87,7 +87,7 @@ public:
             }))
             throw CError("empty or duplicate recursive record declaration");
         auto result = reference<T>(entries.size());
-        entries.push_back({std::move(name), typeid(CStreamRecordValue<T>), {}});
+        entries.push_back({std::move(name), ilcpl::type_id<CStreamRecordValue<T>>(), {}});
         return result;
     }
     /// Supply a declaration's codec exactly once. The codec may contain references

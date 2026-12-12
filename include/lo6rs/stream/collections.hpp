@@ -11,6 +11,10 @@ namespace lo6rs::serialization {
 /// Implementations must honor Context collection limits and probe only between items.
 class CStreamCollectionCodec : public CStreamCollectionAccess {
 public:
+    /// Non-null only for a plain count prefix with no additional item framing.
+    virtual std::shared_ptr<const CStreamIndexCodec> countCodec() const noexcept {
+        return {};
+    }
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual CStreamBoundary boundaryContract() const noexcept = 0;
 };
@@ -25,7 +29,7 @@ public:
             throw CError("missing collection count codec");
         require_stream_index_boundary(m_pCount->boundaryContract());
     }
-    const std::shared_ptr<const CStreamIndexCodec>& countCodec() const noexcept {
+    std::shared_ptr<const CStreamIndexCodec> countCodec() const noexcept override {
         return m_pCount;
     }
     StreamRepresentation representation() const noexcept override {

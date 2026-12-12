@@ -13,11 +13,11 @@ class CListItemType final
     List& (*m_pAccessor)();
     bool m_bNullable;
     static constexpr bool CONTEXTUAL = std::same_as<Index, CContextListIndex<Tag>>;
-    const List& listFor(const Index& index) const {
+    const CListBase& listFor(const Index& index) const {
         if constexpr (CONTEXTUAL) {
             if (index.owner()) {
-                auto* list_ptr = dynamic_cast<const List*>(index.owner().get());
-                if (!list_ptr)
+                const auto* list_ptr = index.owner().get();
+                if (!list_ptr->matchesNamedList(ilcpl::type_id<T>(), ilcpl::type_id<Tag>()))
                     throw std::invalid_argument("incompatible contextual named list");
                 return *list_ptr;
             }

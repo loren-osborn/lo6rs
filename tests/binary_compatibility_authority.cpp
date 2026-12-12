@@ -277,6 +277,17 @@ void typed_recovery_authority() {
               malformed.knowledge().m_pAssetContext->observations().empty(),
           "failed read published an application-requested transition");
 }
+void incompatible_provenance() {
+    CAuthorityRecord source;
+    auto generic_ptr = std::make_unique<CGenericData>();
+    generic_ptr->m_pStreamProvenance = std::make_shared<COpaqueStreamProvenance>();
+    source.replaceGenericData(std::move(generic_ptr));
+    std::ostringstream output;
+    rejects([&] { default_binary_format().writeTree(output, source); });
+    check(output.str().empty(), "unrecognized provenance published bytes");
+    check(source.genericData()->m_pStreamProvenance != nullptr,
+          "failed recovery changed source provenance");
+}
 void version_authority() {
     CAuthorityRecord source;
     source.m_first = 71;
@@ -312,6 +323,7 @@ int main() {
         schema_authority();
         mode_authority();
         typed_recovery_authority();
+        incompatible_provenance();
         version_authority();
         std::cout << "Binary compatibility authority: PASS\n";
     } catch (const std::exception& error) {

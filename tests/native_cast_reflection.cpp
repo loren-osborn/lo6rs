@@ -47,11 +47,14 @@ int main() {
     check(object_cast<CDerived>(&object) == &derived);
     const auto& property = CBase::staticClassInfo().property("m_value");
     check(property.get<int>(object) == 4);
+    check(property.offset(object) == reinterpret_cast<std::uintptr_t>(&derived.m_value) -
+                                         reinterpret_cast<std::uintptr_t>(&derived));
     property.assign(object, 7);
     check(derived.m_value == 7 && derived.m_pad == 9);
     CImpostor impostor;
     check(impostor.classInfo().isA(CBase::staticClassInfo()));
     check(!object_cast<CBase>(&impostor));
+    check(!detail::CObjectCastAccess::runtimeProperties(impostor));
     try {
         (void)property.get<int>(impostor);
         std::abort();
@@ -64,10 +67,17 @@ int main() {
     const auto& definition = register_runtime_class(std::move(definition_ptr));
     auto instance_ptr = definition.create();
     check(object_cast<CBase>(instance_ptr.get()) != nullptr);
+    check(detail::CObjectCastAccess::runtimeProperties(*instance_ptr) != nullptr);
+    const CObject& const_instance = *instance_ptr;
+    check(detail::CObjectCastAccess::runtimeProperties(const_instance) != nullptr);
     check(object_cast<CDerived>(instance_ptr.get()) == nullptr);
     check(object_cast<const CRuntimeDefinedClass>(&instance_ptr->classInfo()) != nullptr);
     definition.property("extra").assign(*instance_ptr, 11);
-    check(definition.property("extra").get<int>(*instance_ptr) == 11);
+    check(definition.property("extra").get<int>(const_instance) == 11);
+    try {
+        (void)definition.property("extra").address(impostor);
+        std::abort();
+    } catch (const std::invalid_argument&) {}
     // A hand-built native bridge can expose a member on its own subobject.
     CClassInfo manual_info({"ManualCast", "Manual Cast"}, &CBase::staticClassInfo());
     manual_info.addProperty({"extra", "Extra"}, &CManual::m_extra, integer_type<int>());

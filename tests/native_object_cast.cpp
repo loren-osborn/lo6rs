@@ -5,6 +5,9 @@
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 
 using namespace lo6rs;
+detail::CNativeClassId peer_object_identity() noexcept;
+const CObject* peer_object_cast(const CObject*) noexcept;
+
 namespace {
 void check(bool ok) {
     if (!ok)
@@ -40,6 +43,9 @@ static_assert(noexcept(object_cast<CDerived>(nullptr)));
 int main() {
     CDerived object;
     CObject* ptr = &object;
+    check(peer_object_identity() == detail::native_class_id<CObject>());
+    check(peer_object_identity() != detail::native_class_id<CBase>());
+    check(peer_object_cast(ptr) == ptr);
     check(object_cast<CDerived>(ptr) == &object);
     check(object_cast<CBase>(ptr) == static_cast<CBase*>(&object));
     check(object_cast<CObject>(ptr) == ptr);
@@ -50,6 +56,12 @@ int main() {
     CUndeclared undeclared;
     check(object_cast<CDerived>(&undeclared) == &undeclared);
     check(object_cast<CUndeclared>(&undeclared) == nullptr);
+#if LO6RS_HAS_RTTI
+    // The declared chain is not a promise to expose undeclared subclasses.
+    check(dynamic_cast<CUndeclared*>(static_cast<CObject*>(&undeclared)) == &undeclared);
+    check(dynamic_cast<CDerived*>(ptr) == object_cast<CDerived>(ptr));
+    check(dynamic_cast<COther*>(ptr) == object_cast<COther>(ptr));
+#endif
     CVirtual virtual_base;
     check(object_cast<CVirtual>(&virtual_base) == &virtual_base);
     auto owner_ptr = std::make_shared<CDerived>();

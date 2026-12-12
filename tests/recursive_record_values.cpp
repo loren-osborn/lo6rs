@@ -68,6 +68,21 @@ std::string bytes(std::initializer_list<unsigned char> data) {
         result.push_back(static_cast<char>(byte));
     return result;
 }
+void collection_description() {
+    const auto element = record_scalar<std::uint8_t, CBinary>();
+    auto count_ptr = counted_collection(little_endian_index32());
+    check(count_ptr->countCodec() == little_endian_index32());
+    auto counted = record_sequence<std::vector<std::uint8_t>>(count_ptr, element);
+    check(counted.binaryDescription() &&
+          counted.binaryDescription()->m_tag == "record-counted-sequence");
+    auto marker_ptr = marked_collection('[', '+', ']');
+    check(!marker_ptr->countCodec());
+    auto marked = record_sequence<std::vector<std::uint8_t>>(marker_ptr, element);
+    check(!marked.binaryDescription());
+    auto undescribed = record_sequence<std::vector<std::uint8_t>>(
+        count_ptr, record_integer<std::uint8_t>(little_endian_integer()));
+    check(!undescribed.binaryDescription());
+}
 CStreamRecordValue<CNode> recursive_node(const CContext& c) {
     const auto byte = record_integer<std::uint8_t>(little_endian_integer());
     CReflectedRecordLayout leaf(CLeaf::staticClassInfo(), c);
@@ -298,6 +313,7 @@ void exercise_lifetime() {
 } // namespace
 int main() {
     try {
+        collection_description();
         exercise_tree(false);
         check(g_live == 0);
         exercise_tree(true);

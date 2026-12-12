@@ -328,7 +328,7 @@ public:
             for (auto id : list_ptr->ids()) {
                 auto& item = make(list_ptr->itemName(id), "list entry", n);
                 item.m_details.push_back("index: " + std::to_string(id));
-                if (auto catalog_ptr = dynamic_cast<const resources::CResourceList*>(list_ptr)) {
+                if (auto catalog_ptr = list_ptr->resourceCatalog()) {
                     item.m_details.push_back("retain count: " +
                                              std::to_string(catalog_ptr->count(id)));
                     item.m_details.push_back(catalog_ptr->resident(id) ? "resident"

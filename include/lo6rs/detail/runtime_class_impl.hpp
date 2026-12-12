@@ -44,7 +44,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
                                             std::string(method_ptr->name().m_programmatic));
     }
     void validateRuntimeInstance(CObject& object) const override {
-        if (!detail::CObjectCastAccess::get<detail::CRuntimePropertyAccess>(&object))
+        if (!detail::CObjectCastAccess::runtimeProperties(object))
             throw std::logic_error("runtime class factory requires a runtime-defined bridge");
         for (auto property_ptr : properties())
             if (property_ptr->isRuntime())
@@ -166,12 +166,13 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     }
 
 protected:
-    const void* nativeAddress(ilcpl::CTypeId type) const noexcept override {
-        if (type == ilcpl::type_id<CRuntimeDefined>())
+    const void* nativeAddress(detail::CNativeClassId type) const noexcept override {
+        if (type == detail::native_class_id<CRuntimeDefined>())
             return this;
-        if (type == ilcpl::type_id<detail::CRuntimePropertyAccess>())
-            return static_cast<const detail::CRuntimePropertyAccess*>(this);
         return Base::nativeAddress(type);
+    }
+    const detail::CRuntimePropertyAccess* runtimePropertyAccess() const noexcept override {
+        return this;
     }
 
 public:

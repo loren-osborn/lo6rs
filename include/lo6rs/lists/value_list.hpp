@@ -33,6 +33,9 @@ public:
         if (!m_pElement)
             throw std::invalid_argument("null list element descriptor");
     }
+    bool matchesNamedList(ilcpl::CTypeId value_type, ilcpl::CTypeId tag_type) const noexcept override {
+        return value_type == ilcpl::type_id<T>() && tag_type == ilcpl::type_id<Tag>();
+    }
     std::size_t size() const noexcept override {
         return m_count;
     }

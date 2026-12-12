@@ -459,9 +459,7 @@ record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
     stream_detail::require_record_codec(codec_ptr);
     static_assert(std::same_as<typename Container::value_type, T>);
     std::optional<CBinaryTypeLayout> description;
-    if (const auto* counted_ptr =
-            dynamic_cast<const stream_detail::CCountedCollection*>(codec_ptr.get())) {
-        const auto& count = counted_ptr->countCodec();
+    if (const auto count = codec_ptr->countCodec()) {
         const char* encoding = count == little_endian_index32() ? "uint32-le"
                                : count == varuint_index()       ? "uint32-varuint"
                                : count == network_index32()     ? "uint32-be"

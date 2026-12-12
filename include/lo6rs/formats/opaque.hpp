@@ -88,8 +88,14 @@ struct CObjectLayout {
 };
 // Owned, immutable document evidence for opaque values whose byte representation
 // depends on file-local mappings. Format-specific code validates and replays it.
+namespace binary_detail {
+struct CRecoveryProvenance;
+}
 struct COpaqueStreamProvenance {
     virtual ~COpaqueStreamProvenance() = default;
+    virtual const binary_detail::CRecoveryProvenance* binaryRecovery() const noexcept {
+        return nullptr;
+    }
 };
 /// Retained recovery evidence for one native object; not a replacement native schema.
 /// Document-local provenance may constrain which profile or identity context can re-export it.

@@ -247,7 +247,10 @@ public:
                       RecoveryDocumentKind kind) {
         if (!state_ptr)
             return;
-        m_pRecovery = std::dynamic_pointer_cast<const CRecoveryProvenance>(std::move(state_ptr));
+        const auto* recovery_ptr = state_ptr->binaryRecovery();
+        m_pRecovery = recovery_ptr
+                          ? std::shared_ptr<const CRecoveryProvenance>(state_ptr, recovery_ptr)
+                          : nullptr;
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->m_kind != kind ||
             m_pRecovery->m_bLegacyResourceNames != c.policy().m_bLegacyResourceNameDomain)
             throw CError("incompatible binary recovery provenance");

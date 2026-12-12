@@ -19,8 +19,8 @@ The consolidated request asks for default no exceptions/RTTI. Current LO6RS
 core explicitly requires both, as documented in the build guide. The narrow
 bounded codec does not; test it with both disabled independently. Do not
 claim the reflected path meets that conflicting build requirement. Retain it
-as a separate unresolved architecture/build acceptance item rather than
-introducing a parallel reflection system. No R26 allocated.
+as the active owner-prioritized [portability restoration](portability-restoration.md)
+acceptance item rather than introducing a parallel reflection system. No R26 allocated.
 
 The native semantic variant is a CType; physical tag numbers are a separate
 frozen table. A compact range's extent is min/max bits, not a byte-level

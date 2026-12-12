@@ -93,6 +93,21 @@ void check_named_lists() {
     // Bare native serialization must not discard contextual catalog identity.
     auto bare_ptr = value_type<NameRef>();
     auto& type = x.classInfo().property("m_name").type();
+    // Exact value and tag both matter, even when names and indices match.
+    auto wrong_value_ptr = std::make_shared<CList<int, CNameTag>>(
+        CName{"names", "Names"}, value_type<int>(), true, ListRegistration::CONTEXT_LOCAL);
+    auto wrong_tag_ptr = std::make_shared<CList<std::string, CTag>>(
+        CName{"names", "Names"}, value_type<std::string>(), true,
+        ListRegistration::CONTEXT_LOCAL);
+    wrong_value_ptr->insert({"same", "Same"}, 1);
+    wrong_tag_ptr->insert({"same", "Same"}, "wrong");
+    for (const std::shared_ptr<CListBase>& wrong_ptr :
+         {std::shared_ptr<CListBase>(wrong_value_ptr), std::shared_ptr<CListBase>(wrong_tag_ptr)}) {
+        NameRef wrong(0, wrong_ptr);
+        rejects([&] { type.validate(&wrong); });
+        rejects([&] { (void)type.dereference(&wrong); });
+    }
+    check(!a_ptr->resourceCatalog() && native_catalog().resourceCatalog() == &native_catalog());
     auto original = y.m_name;
     for (auto* format_ptr : formats()) {
         std::istringstream raw("unconsumed");

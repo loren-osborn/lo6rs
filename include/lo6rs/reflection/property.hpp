@@ -208,7 +208,7 @@ public:
             throw std::invalid_argument("read-only reflected property");
         if (!m_bRuntime)
             return m_mutable(obj);
-        auto* storage_ptr = detail::CObjectCastAccess::get<detail::CRuntimePropertyAccess>(&obj);
+        auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
         if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);
@@ -216,7 +216,7 @@ public:
     const void* address(const CObject& obj) const {
         if (!m_bRuntime)
             return m_constAddress(obj);
-        auto* storage_ptr = detail::CObjectCastAccess::get<const detail::CRuntimePropertyAccess>(&obj);
+        auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
         if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);

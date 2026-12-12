@@ -363,8 +363,8 @@ public:
     }
 
 protected:
-    const void* nativeAddress(ilcpl::CTypeId type) const noexcept override {
-        if (type == ilcpl::type_id<Derived>())
+    const void* nativeAddress(detail::CNativeClassId type) const noexcept override {
+        if (type == detail::native_class_id<Derived>())
             return static_cast<const Derived*>(this);
         return Base::nativeAddress(type);
     }

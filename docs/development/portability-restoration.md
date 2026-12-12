@@ -19,11 +19,12 @@ R01–R25 and all earlier architectural goals, readable interfaces, the pre-alph
 policy, existing qualification fixtures where useful, and no red commits.
 A focused local run is not full CI; report actual configurations and gaps.
 
-## First increment: native subobject casting
+## First increment: native subobject casting (historical)
 
 Starting HEAD: `1677e5d955d784630bb835aa256973248a068155`.
 
-- Use `ilcpl::CTypeId` for the native subobject query, independent of reflected
+- Originally used `ilcpl::CTypeId` for the native subobject query (superseded
+  below), independent of reflected
   metadata, registration order or the effective contextual class description.
 - `object_cast<T>()` and `shared_object_cast<T>()` are nonthrowing pointer
   APIs. The normal class declaration macros implement the query. Explicit
@@ -87,13 +88,108 @@ rebuilds, all SDK configurations, pinned formatting and Doxygen generation
 remain outstanding. The current checkout is a focused local checkpoint, not
 an externally green baseline.
 
+## Second increment: restore LO6RS ownership of native casting
+
+Authoritative starting HEAD: `32fd39e054f5582256e5aff034c0861cd371fca8`.
+Owner clarification: LO6RS owns native CObject reflection and casting;
+ILCPL owns native value/callable type identity, invocation and conversion.
+Do not build general compiler RTTI. The effective contextual class describes
+serialization/editing, not proof of native inheritance. No redundant class
+hierarchy registration is permitted.
+
+Investigated `staticClassInfo()`, first-use class registration, and the
+self-reflecting descriptor CRTP. Class metadata itself is built from CObjects
+and can be unregistered or contextual; a direct descriptor-address token
+would introduce construction/registration dependencies. Instead, existing
+native declarations emit the address of a LO6RS-owned inline class token
+(`detail::CNativeClassId`), distinct from ILCPL's native value token. It is
+restricted to CObject-derived classes and has no persistent meaning.
+`CObjectCastAccess` is now restricted to CObject targets; runtime slots have
+a dedicated typed query on CObject. Neither ordinary native class macros nor
+application calls to `object_cast` / `shared_object_cast` change. No ILCPL
+implementation change is needed.
+
+Five non-CObject RTTI queries replaced:
+
+| Previous query | Explicit contract |
+|---|---|
+| Catalog validation and residency metadata | `CListBase::resourceCatalog()` returns the retaining interface or null. |
+| Contextual ordinary named list | `matchesNamedList` checks exact native value and tag IDs; all operations use the base list interface, no downcast. ILCPL's native value identity is appropriate here. |
+| Plain counted collection | `countCodec()` explicitly promises plain count framing or returns empty; portable descriptions still recognize only approved count encodings. |
+| Binary recovery provenance | Typed `binaryRecovery()` capability returns the owned evidence or null; shared pointer aliasing retains the source control block. Implementations must return a pointer whose lifetime is owned by the source provenance. |
+
+The two resource call sites count separately. `CProperty::offset()` remains
+the sole unconditional compiler `dynamic_cast` in core headers: keep its
+complete-object semantics, including undeclared descendants, until a safe
+explicit contract is designed. Merely inheriting a native declaration does
+not prove the declared class is the complete most-derived object.
+
+Compiler capability detection lives in `lo6rs/config.hpp`. Compiler support
+and optional wrappers are distinct. The new wrapper macro defaults to 0 and
+rejects unsupported enablement; legacy throwing paths remain pending.
+Debug native cast cross-checking is a program-wide opt-in, with no checks
+in NDEBUG or RTTI-disabled builds. It checks successful unambiguous declared
+casts; false negatives may be intentional (undeclared classes). No production
+algorithm uses the debug cast to decide success. All TUs must agree on the
+verification and assertion settings; disabled verification does not depend
+on the compiler RTTI macro in the inline cast body.
+
+The recursive structural-record registry now uses ILCPL's existing exact
+native value type ID for its typed codec declaration/definition checks; no
+native CObject identity is involved. Four RTTI-dependent source lines were
+removed from that registry. 117 source lines matching `typeid(`,
+`std::type_index` or `std::type_info` remain in core headers; this is a line
+inventory, not a count of expressions or completed portability.
+
+See [the programming guide](../native-object-casts.md) and [build guide](../build.md)
+for the new configuration and migration notes. No format or fixture changes.
+
+### Second-increment local verification
+
+- Clang 17 Debug, `-O0 -g0`, standard-any, strict fatal warnings, optional
+  scripting/PhysicsFS disabled, examples disabled: rebuilt and ran 16 selected
+  CTest invocations (16 passed, 0.77 s). These comprise native casting (two
+  TUs, RTTI disabled), native casting with independent RTTI verification,
+  reflected casting, runtime classes, runtime layouts, asset catalogs,
+  metadata coverage, recursive/owned record values, binary compatibility
+  authority, and the six config-header-only feature combinations.
+- The first test run had one failure: the new collection-description check
+  used `record_integer`, which does not promise a portable description. The
+  final test checks a described `record_scalar` as well as the undescribed
+  integer and marker cases. The corrected complete selected rerun passes;
+  no implementation semantics or historical goldens were changed for this.
+- Independently built and ran the two-TU standalone cast test with GCC 14.2
+  and Clang 17, strict warnings, in each of RTTI off, RTTI on with verification,
+  and RTTI on with verification plus NDEBUG. Six valid config-header-only
+  combinations passed for each compiler, and both invalid combinations
+  (wrappers on without exceptions, verification on without RTTI) produced
+  the required compiler diagnostics. Clang ASan/UBSan with RTTI disabled
+  passed the two-TU standalone cast test. A separate strict Clang full
+  reflected casting integration executable with verification enabled uniformly
+  across its three TUs passed.
+- All 65 independent historical fixture hashes match. Public type-name audit
+  and 21 formatting/reference-tool unit tests pass. These unit tests are not
+  a run of the pinned clang-format formatter or Doxygen generation.
+- Not qualified: full compiler matrix, full test inventory, full-core RTTI
+  or exception disablement, MSVC/Apple Clang, Boost.Any, ALife, installed and
+  source consumers, optional SDKs, full-core sanitizers, pinned clang-format
+  and Doxygen. The MSVC config-only test matrix is not wired up yet; it needs
+  a directory-local inherited runtime flag policy to avoid driver diagnostics.
+  No external CI success is claimed. The config-only matrix is not a wrapper
+  behavior test or a full-core runtime-feature gate.
+
 ## Ordered remaining work
 
-1. Consolidate exact native semantic/format/resource/editor IDs using ILCPL
-   tokens, including any needed in-process hash/ordering operations. Preserve
-   the existing distinctions between native C++ identity, semantic descriptor
-   equality and persistent application names. Replace six remaining compiler
-   casts with specific interface contracts and resolve offset semantics.
+1. Resolve complete native object address/offset semantics without silently
+   accepting base-relative offsets for undeclared derived objects. Inventory and
+   migrate the remaining `typeid`, `std::type_index`, `std::type_info` usages by
+   responsibility, not by blindly introducing a shared generalized RTTI.
+   Use existing ILCPL native value identity where appropriate (typed recursive
+   records, resource tags, native CType value identity); use explicit physical
+   format and editor contracts for those distinct responsibilities. Exact
+   descriptor copy/assignment and inline-object storage checks require explicit
+   safe contracts, not a native ancestry check. Add custom-descriptor
+   regression tests before changing them.
 2. Review type-erased value storage (including the temporary MSVC Boost.Any
    workaround); ensure checked access without RTTI and without exceptions.
    Migrate tests, ALife, docs and optional SDK boundaries. Gate the **whole**
@@ -130,3 +226,20 @@ const. There is intentionally no general public reference-throwing cast or
 arbitrary cross-cast to unrelated polymorphic interfaces. Add the explicit
 native declaration to manually bound native targets. Logical `isA()` remains
 available for reflected ancestry and must not substitute for native casting.
+
+## Structured-result migration constraints (owner clarification)
+
+Make structured-result operations primary, with a shared diagnostic vocabulary
+and location/context; reuse applicable ILCPL conventions. Do not catch legacy
+throwing operations as the final implementation of a result API. Optional
+throwing wrappers translate the *same* diagnostic. Preserve rollback with
+RAII guards, private staging and explicit commit, not exception-only unwinding.
+Cover semantic validation, malformed input, property/class lookup, checked
+factories, resource retention, callbacks/recovery, editor and scripting
+operations. Allocation exhaustion, internal invariants and external SDK or
+application exceptions need distinct explicit policies. Do not promise
+recoverable standard-container allocation failure without qualification.
+Recoverable failures must not become assertions, process termination or
+silent loss. The eventual default disables RTTI, compiler exceptions and
+wrappers. The present core cannot yet use that default; do not make a red
+whole-core build gate the normal build. Add progressively broader real gates.

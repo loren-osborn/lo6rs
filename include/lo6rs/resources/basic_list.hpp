@@ -84,7 +84,7 @@ private:
         requires std::derived_from<T, CObject>
     {
         visit_owned_resource_references(payload, [this](const CListBase& list, std::int32_t index) {
-            auto* resource_ptr = dynamic_cast<const CResourceList*>(&list);
+            auto* resource_ptr = list.resourceCatalog();
             if (!resource_ptr)
                 throw std::logic_error("resource reference visitor reported a non-resource list");
             catalog_detail::check_dependency_between(*this, *resource_ptr);

@@ -4,10 +4,14 @@
 #pragma once
 #include <lo6rs/lists/virtual_list.hpp>
 #include <algorithm>
+#include <ilcpl/type_identity.hpp>
 #include <cstdint>
 
 namespace lo6rs {
 class CListBase;
+namespace resources {
+class CResourceList;
+}
 namespace detail {
 inline auto& lists() {
     static memory::Vector<const CListBase*> v;
@@ -49,6 +53,14 @@ public:
     }
     ListIndexSemantics indexSemantics() const noexcept override {
         return ListIndexSemantics::STABLE_SLOTS;
+    }
+    /// Non-null only for retaining resource catalogs.
+    virtual const resources::CResourceList* resourceCatalog() const noexcept {
+        return nullptr;
+    }
+    /// Exact ordinary named-list value/tag contract, not a native cast.
+    virtual bool matchesNamedList(ilcpl::CTypeId, ilcpl::CTypeId) const noexcept {
+        return false;
     }
     virtual const CName& itemName(std::int32_t) const = 0;
     virtual std::int32_t findId(std::string_view, bool human_bool = false) const = 0;

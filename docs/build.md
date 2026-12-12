@@ -25,6 +25,25 @@ configuration, allocation and metadata contracts.
 
 The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. The full core still uses RTTI and exceptions; full builds disabling either are not yet supported. Restoring both independent configurations (with optional throwing wrappers off by default) is a mandatory release gate, not an optional feature; see [portability restoration](development/portability-restoration.md). The narrow [native cast test](native-object-casts.md) already builds without RTTI using the standard any backend. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
 
+### Compiler capabilities during portability restoration
+
+`<lo6rs/config.hpp>` reports `LO6RS_HAS_RTTI` and `LO6RS_HAS_EXCEPTIONS`
+independently of the opt-in `LO6RS_ENABLE_EXCEPTIONS` (default 0). Enabling the
+latter without compiler exception support is diagnosed at compile time. This
+is the configuration contract for the forthcoming convenience wrappers, not
+an assertion that the legacy throwing core APIs have been removed. The core
+continues to require compiler exceptions today.
+
+The narrow CTest `lo6rs_compiler_features_*` targets (GCC/Clang-style
+compilers) compile the configuration header with all six valid combinations
+of these settings; their suffix is RTTI / compiler exceptions / wrappers.
+The native cast tests separately compile with RTTI disabled (standard any)
+and with opt-in RTTI verification. The settings are private to test targets;
+no compiler-feature switches are exported to application code. For an
+RTTI-enabled debug program, define `LO6RS_VERIFY_NATIVE_CASTS=1` consistently
+across translation units; see [native object casts](native-object-casts.md).
+The full compiler matrix including MSVC remains a release gate.
+
 ### Embedded ILCPL checks in CI
 
 The parent compiler matrix builds and runs ILCPL's tests, including its

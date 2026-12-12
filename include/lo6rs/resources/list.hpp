@@ -13,6 +13,9 @@ public:
     explicit CResourceList(CName n, ListRegistration registration = ListRegistration::GLOBAL)
         : CListBase(std::move(n), registration) {}
     virtual ~CResourceList() = default;
+    const CResourceList* resourceCatalog() const noexcept final {
+        return this;
+    }
     CResourceList(const CResourceList&) = delete;
     CResourceList& operator=(const CResourceList&) = delete;
     virtual std::type_index tagType() const noexcept = 0;

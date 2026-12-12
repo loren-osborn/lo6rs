@@ -2,7 +2,8 @@
  * @brief Native object identity, lifetime, and retained dynamic/opaque state.
  */
 #pragma once
-#include <ilcpl/type_identity.hpp>
+#include <lo6rs/config.hpp>
+#include <cassert>
 #include <concepts>
 #include <iosfwd>
 #include <type_traits>
@@ -18,11 +19,29 @@ struct CContext;
 class CPreparedSerializationPlan;
 class CSerializationRegistry;
 } // namespace serialization
+class CObject;
 class CDynamicPropertyBag;
 struct CDynamicProperty;
 namespace detail {
 struct CSelfReflectionBuilder;
 struct CObjectCastAccess;
+class CRuntimePropertyAccess;
+// Only native reflected classes have this identity. No registration, allocation,
+// descriptor construction, names or ILCPL callable identity is involved.
+template <class T> inline constinit unsigned char g_nativeClassToken{};
+class CNativeClassId {
+    const unsigned char* m_pToken;
+    explicit constexpr CNativeClassId(const unsigned char* token_ptr) noexcept
+        : m_pToken(token_ptr) {}
+    template <class T> friend constexpr CNativeClassId native_class_id() noexcept;
+
+public:
+    constexpr bool operator==(const CNativeClassId&) const noexcept = default;
+};
+template <class T> constexpr CNativeClassId native_class_id() noexcept {
+    static_assert(std::derived_from<T, CObject>);
+    return CNativeClassId(&g_nativeClassToken<T>);
+}
 // The optional property bag has a type-directed lifetime, but CObject itself
 // must be complete before CType. Only the allocated bag needs this vtable.
 class CDynamicStorage {
@@ -66,8 +85,11 @@ class CObject : public std::enable_shared_from_this<CObject>,
 protected:
     /// Native subobject query, independent of the effective reflected class.
     /// Implementations may expose only actual, accessible C++ subobjects.
-    virtual const void* nativeAddress(ilcpl::CTypeId type) const noexcept {
-        return type == ilcpl::type_id<CObject>() ? this : nullptr;
+    virtual const void* nativeAddress(detail::CNativeClassId type) const noexcept {
+        return type == detail::native_class_id<CObject>() ? this : nullptr;
+    }
+    virtual const detail::CRuntimePropertyAccess* runtimePropertyAccess() const noexcept {
+        return nullptr;
     }
     enum class ReflectionAccess { DEFINITION };
     explicit CObject(ReflectionAccess) noexcept : m_bDefinitionObject(true) {}
@@ -190,8 +212,21 @@ public:
 namespace detail {
 struct CObjectCastAccess {
     template <class T> static const T* get(const CObject* ptr) noexcept {
-        return ptr ? static_cast<const T*>(ptr->nativeAddress(
-                         ilcpl::type_id<std::remove_const_t<T>>())) : nullptr;
+        static_assert(std::derived_from<std::remove_const_t<T>, CObject>);
+        auto* result_ptr = ptr ? static_cast<const T*>(ptr->nativeAddress(
+                                     native_class_id<std::remove_const_t<T>>())) : nullptr;
+#if LO6RS_VERIFY_NATIVE_CASTS && !defined(NDEBUG)
+        // A null query can be intentional (undeclared subclass or unlisted
+        // native branch); every successful declared query must agree with RTTI.
+        assert(!result_ptr || result_ptr == dynamic_cast<const T*>(ptr));
+#endif
+        return result_ptr;
+    }
+    static const CRuntimePropertyAccess* runtimeProperties(const CObject& object) noexcept {
+        return object.runtimePropertyAccess();
+    }
+    static CRuntimePropertyAccess* runtimeProperties(CObject& object) noexcept {
+        return const_cast<CRuntimePropertyAccess*>(std::as_const(object).runtimePropertyAccess());
     }
     template <class T> static T* get(CObject* ptr) noexcept {
         return const_cast<T*>(get<T>(static_cast<const CObject*>(ptr)));
@@ -252,10 +287,10 @@ template <class T, class S> decltype(auto) require_object_cast(S& object) {
 /// LO6RS_DECLARE_CLASS variants already emit this override. PARENT must be
 /// the actual accessible native reflected base, not a compatibility descriptor.
 #define LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT)                                                    \
-    const void* nativeAddress(::ilcpl::CTypeId type) const noexcept override {                      \
+    const void* nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override {       \
         static_assert(::std::same_as<::std::remove_cvref_t<decltype(*this)>, CLASS>);                  \
         static_assert(::std::derived_from<CLASS, PARENT> && !::std::same_as<CLASS, PARENT>);          \
-        if (type == ::ilcpl::type_id<CLASS>())                                                      \
+        if (type == ::lo6rs::detail::native_class_id<CLASS>())                                      \
             return this;                                                                           \
         return PARENT::nativeAddress(type);                                                         \
     }                                                                                              \
