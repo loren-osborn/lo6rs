@@ -123,12 +123,22 @@ function(lo6rs_same_test_compile_context target provider output)
   set(${output} ON PARENT_SCOPE)
 endfunction()
 
-function(lo6rs_can_reuse_test_allocator target output)
-  set(reuse OFF)
-  if(LO6RS_REUSE_TEST_ALLOCATOR)
-    lo6rs_same_test_compile_context(${target} lo6rs_memory_default_provider reuse)
+# Select an explicitly configured object provider, or retain per-target
+# compilation. Each group has its own complete target compile context.
+function(lo6rs_select_test_allocator target output)
+  set(${output} "" PARENT_SCOPE)
+  if(NOT LO6RS_REUSE_TEST_ALLOCATOR)
+    return()
   endif()
-  set(${output} ${reuse} PARENT_SCOPE)
+  foreach(provider lo6rs_memory_default_provider lo6rs_memory_merge_text_provider)
+    if(TARGET ${provider})
+      lo6rs_same_test_compile_context(${target} ${provider} matching)
+      if(matching)
+        set(${output} ${provider} PARENT_SCOPE)
+        return()
+      endif()
+    endif()
+  endforeach()
 endfunction()
 
 # PCH is safe only for explicitly selected test TUs that already include the

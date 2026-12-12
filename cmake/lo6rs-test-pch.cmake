@@ -1,5 +1,25 @@
 # Optional, test-only Clang experiment. Never export a precompiled header or
 # require it for normal consumers, narrow-header probes or rejection tests.
+# The anchor has the complete target-local compile context before comparison.
+function(lo6rs_attach_test_pch anchor)
+  set(eligible)
+  foreach(target IN LISTS ARGN)
+    lo6rs_same_test_compile_context(${target} ${anchor} matching)
+    lo6rs_test_sources_use_umbrella_first(${target} first_include)
+    if(matching AND first_include)
+      list(APPEND eligible ${target})
+    endif()
+  endforeach()
+  if(eligible)
+    target_precompile_headers(${anchor} PRIVATE <lo6rs/lo6rs.hpp>)
+    foreach(target IN LISTS eligible)
+      target_precompile_headers(${target} REUSE_FROM ${anchor})
+    endforeach()
+  endif()
+  list(LENGTH eligible count)
+  message(STATUS "LO6RS test PCH ${anchor}: ${count} eligible targets")
+endfunction()
+
 option(LO6RS_TEST_PCH "Experimentally reuse a Clang umbrella PCH in selected tests" OFF)
 if(LO6RS_TEST_PCH)
   if(NOT lo6rs_testing OR MSVC OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|AppleClang)$"
@@ -25,21 +45,22 @@ if(LO6RS_TEST_PCH)
     lo6rs_editor_collections_tests lo6rs_graph_mutations_tests
     lo6rs_resource_identity_tests lo6rs_name_validation_tests lo6rs_tree_sections_tests
     lo6rs_object_traversal_tests lo6rs_class_publication_tests
-    lo6rs_reconstruction_factories_tests)
-  set(eligible)
-  foreach(target IN LISTS pch_targets)
-    lo6rs_same_test_compile_context(${target} lo6rs_test_umbrella_pch matching)
-    lo6rs_test_sources_use_umbrella_first(${target} first_include)
-    if(matching AND first_include)
-      list(APPEND eligible ${target})
-    endif()
-  endforeach()
-  if(eligible)
-    target_precompile_headers(lo6rs_test_umbrella_pch PRIVATE <lo6rs/lo6rs.hpp>)
-    foreach(target IN LISTS eligible)
-      target_precompile_headers(${target} REUSE_FROM lo6rs_test_umbrella_pch)
-    endforeach()
-  endif()
-  list(LENGTH eligible count)
-  message(STATUS "LO6RS test umbrella PCH: ${count} eligible targets")
+    lo6rs_reconstruction_factories_tests lo6rs_property_constraints_tests
+    lo6rs_unity_registration_tests)
+  lo6rs_attach_test_pch(lo6rs_test_umbrella_pch ${pch_targets})
+
+  # A second, intentionally isolated PCH for the frozen merge-text format.
+  # Never reuse the default header in this compile context.
+  set(anchor "${CMAKE_CURRENT_BINARY_DIR}/test-merge-text-pch-anchor.cpp")
+  file(CONFIGURE OUTPUT "${anchor}" CONTENT "// Frozen format test-only PCH anchor.\n" @ONLY)
+  add_library(lo6rs_test_merge_text_pch OBJECT EXCLUDE_FROM_ALL "${anchor}")
+  target_link_libraries(lo6rs_test_merge_text_pch PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_test_merge_text_pch)
+  target_include_directories(lo6rs_test_merge_text_pch PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts)
+  target_compile_definitions(lo6rs_test_merge_text_pch PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
+  lo6rs_attach_test_pch(lo6rs_test_merge_text_pch
+    lo6rs_graph_tests lo6rs_unknown_tests lo6rs_unknown_classes_tests
+    lo6rs_unknown_inference_tests lo6rs_unknown_definitions_tests
+    lo6rs_address_identity_tests lo6rs_graph_rollback_tests
+    lo6rs_runtime_classes_tests lo6rs_merge_graph_tests)
 endif()

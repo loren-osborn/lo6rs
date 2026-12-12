@@ -210,15 +210,26 @@ endif()
 # Select the allocator after all target-local configuration (including the
 # frozen format fixtures above) is known.
 
+# The frozen counted-format suite has a second identical compile context.
+# Keep a separate provider: the application's format definition must not
+# be mixed with the ordinary core, even for a small allocation-only TU.
+if(lo6rs_testing AND LO6RS_REUSE_TEST_ALLOCATOR)
+  add_library(lo6rs_memory_merge_text_provider OBJECT EXCLUDE_FROM_ALL tests/memory/default.cpp)
+  target_link_libraries(lo6rs_memory_merge_text_provider PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_memory_merge_text_provider)
+  target_include_directories(lo6rs_memory_merge_text_provider PRIVATE ${contract_dir})
+  target_compile_definitions(lo6rs_memory_merge_text_provider PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
+endif()
+
 foreach(target IN LISTS lo6rs_local_targets)
   get_target_property(kind ${target} TYPE)
   if(kind STREQUAL "EXECUTABLE")
     if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua"
         AND NOT target STREQUAL "lo6rs_alife_model_contract"
         AND NOT target STREQUAL "lo6rs_alife_simulation_contract")
-      lo6rs_can_reuse_test_allocator(${target} reuse_allocator)
-      if(reuse_allocator)
-        target_sources(${target} PRIVATE $<TARGET_OBJECTS:lo6rs_memory_default_provider>)
+      lo6rs_select_test_allocator(${target} allocator_provider)
+      if(allocator_provider)
+        target_sources(${target} PRIVATE $<TARGET_OBJECTS:${allocator_provider}>)
       else()
         target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp")
       endif()
