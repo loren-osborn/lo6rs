@@ -47,12 +47,22 @@ std::vector<std::shared_ptr<CPhysicalComponentDefinition> > lo6rs::serialization
 
 Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
 
-<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1adec8c6d768c0f5f5a7e7639098dd2444"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1ab7bf576cecf790eab650e793c88ed7e6"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CParameterizedPhysicalProfile::LO6RS_DECLARE_CLASS_NO_BRIDGES(CParameterizedPhysicalProfile, CObject)
+const CClassInfo & lo6rs::serialization::CParameterizedPhysicalProfile::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:216`](../../include/lo6rs/physical/declarations.hpp#L216)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1afa895e101c573d2f10039a29ffd86bcd"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CParameterizedPhysicalProfile::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:216`](../../include/lo6rs/physical/declarations.hpp#L216)

@@ -56,12 +56,22 @@ std::vector<CPhysicalEscapeMapping> lo6rs::serialization::CPhysicalDelimitedFiel
 
 Source: [`include/lo6rs/physical/declarations.hpp:116`](../../include/lo6rs/physical/declarations.hpp#L116)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a8a37f6e2c0f8686bb0899f5cd7af5f0a"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a8d847e14a79b5d670e42a7cb43c0d7b8"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalDelimitedFieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalDelimitedFieldDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalDelimitedFieldDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:117`](../../include/lo6rs/physical/declarations.hpp#L117)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1ae23538b7716ec48e1e7b7663e7c24aca"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalDelimitedFieldDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:117`](../../include/lo6rs/physical/declarations.hpp#L117)

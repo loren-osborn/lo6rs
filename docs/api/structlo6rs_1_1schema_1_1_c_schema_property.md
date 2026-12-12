@@ -55,12 +55,22 @@ CSchemaType lo6rs::schema::CSchemaProperty::m_type
 
 Source: [`include/lo6rs/schema_definitions.hpp:22`](../../include/lo6rs/schema_definitions.hpp#L22)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a2963076b60ca37ba95a4b850cd34d709"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1ac7169c5888f23dc8c4573b9618238a72"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::schema::CSchemaProperty::LO6RS_DECLARE_CLASS_NO_BRIDGES(CSchemaProperty, CObject)
+const CClassInfo & lo6rs::schema::CSchemaProperty::getClassInfo()
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:23`](../../include/lo6rs/schema_definitions.hpp#L23)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1adce205f31e610707a121b3e378fb5fbd"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaProperty::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:23`](../../include/lo6rs/schema_definitions.hpp#L23)

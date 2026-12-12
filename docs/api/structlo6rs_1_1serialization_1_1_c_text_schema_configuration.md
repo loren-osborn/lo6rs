@@ -67,12 +67,22 @@ TextClassLayoutMismatchPolicy lo6rs::serialization::CTextSchemaConfiguration::m_
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:20`](../../include/lo6rs/text_schema_configuration.hpp#L20)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a5f7430150d68c7fe9f19cd190bfaa795"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1ad079d291fa4d8c3d3fc5aceaa4892377"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CTextSchemaConfiguration::LO6RS_DECLARE_CLASS_NO_BRIDGES(CTextSchemaConfiguration, CObject)
+const CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::getClassInfo()
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1afc08e65ba29355cb9464e0f97d24d94f"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)

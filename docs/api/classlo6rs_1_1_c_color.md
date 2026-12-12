@@ -97,6 +97,16 @@ serialization::CSerializationRegistry::Plan lo6rs::CColor::selectSerialization(u
 
 Source: [`include/lo6rs/color.hpp:24`](../../include/lo6rs/color.hpp#L24)
 
+<a name="classlo6rs_1_1_c_color_1ae0a84db3dcabb489d703f3b1dc1d1ab5"></a>
+
+### getClassInfo
+
+```cpp
+const CClassInfo & lo6rs::CColor::getClassInfo()
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
 <a name="classlo6rs_1_1_c_color_1a834f58ac308df50cf5990b400a0b7d15"></a>
 
 ### staticClassInfo

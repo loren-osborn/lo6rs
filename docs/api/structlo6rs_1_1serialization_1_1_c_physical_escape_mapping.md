@@ -56,12 +56,22 @@ lo6rs::serialization::CPhysicalEscapeMapping::CPhysicalEscapeMapping(std::uint32
 
 Source: [`include/lo6rs/physical/declarations.hpp:108`](../../include/lo6rs/physical/declarations.hpp#L108)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ac457450c380e68ac1945b422d51345b6"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ac4b0edb37038031518558fcff3de07fe"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalEscapeMapping::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalEscapeMapping, CObject)
+const CClassInfo & lo6rs::serialization::CPhysicalEscapeMapping::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:110`](../../include/lo6rs/physical/declarations.hpp#L110)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1abdb0dadac7a4ade8e6e30cb2ae1117bc"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalEscapeMapping::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:110`](../../include/lo6rs/physical/declarations.hpp#L110)

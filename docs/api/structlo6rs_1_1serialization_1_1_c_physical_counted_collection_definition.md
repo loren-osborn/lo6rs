@@ -26,12 +26,22 @@ std::string lo6rs::serialization::CPhysicalCountedCollectionDefinition::m_count
 
 Source: [`include/lo6rs/physical/declarations.hpp:136`](../../include/lo6rs/physical/declarations.hpp#L136)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a14640cf30e9da78a3959b3ad1e5ff017"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1abe9f650479a053784853c9b89d212a9a"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalCountedCollectionDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalCountedCollectionDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::getClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:137`](../../include/lo6rs/physical/declarations.hpp#L137)
+Source: [`include/lo6rs/physical/declarations.hpp:138`](../../include/lo6rs/physical/declarations.hpp#L138)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1affd555680afcff0ceeb0019ef81b4751"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::staticClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:138`](../../include/lo6rs/physical/declarations.hpp#L138)

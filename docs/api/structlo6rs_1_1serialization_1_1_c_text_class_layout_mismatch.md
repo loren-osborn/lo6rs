@@ -67,12 +67,22 @@ std::span<const CBinaryPropertyLayout> lo6rs::serialization::CTextClassLayoutMis
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:29`](../../include/lo6rs/detail/text_class_layouts.hpp#L29)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a2b4e9c7502797f693afd838975a05e5a"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a93894ba0179a5329f5f691ba132cfc5b"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CTextClassLayoutMismatch::LO6RS_DECLARE_CLASS_NO_BRIDGES(CTextClassLayoutMismatch, CEvent)
+const CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::getClassInfo()
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1ab6c97e2446f1f21ed3df9c1d9145795e"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)

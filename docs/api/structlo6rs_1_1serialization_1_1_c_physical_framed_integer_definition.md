@@ -36,12 +36,22 @@ std::string lo6rs::serialization::CPhysicalFramedIntegerDefinition::m_frame
 
 Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a2f6ad8e6f824a6110e28ca97a1f3d97f"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1aab8ec6ce9c71f60ec3fdd553c715f078"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalFramedIntegerDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFramedIntegerDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalFramedIntegerDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:97`](../../include/lo6rs/physical/declarations.hpp#L97)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1afe759ab65d3f4672989d5bdb68bf6882"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedIntegerDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:97`](../../include/lo6rs/physical/declarations.hpp#L97)

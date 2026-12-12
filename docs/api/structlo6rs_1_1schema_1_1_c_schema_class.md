@@ -65,12 +65,22 @@ std::vector<CSchemaProperty> lo6rs::schema::CSchemaClass::m_properties
 
 Source: [`include/lo6rs/schema_definitions.hpp:28`](../../include/lo6rs/schema_definitions.hpp#L28)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_class_1a1b3620b056944a7c5185ad0e590ebb92"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_class_1a08633e839c4cf15131f54fcf35de9f80"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::schema::CSchemaClass::LO6RS_DECLARE_CLASS_NO_BRIDGES(CSchemaClass, CObject)
+const CClassInfo & lo6rs::schema::CSchemaClass::getClassInfo()
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:29`](../../include/lo6rs/schema_definitions.hpp#L29)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_class_1a08c21a0ee0a57e7100092eca04a0113d"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaClass::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:29`](../../include/lo6rs/schema_definitions.hpp#L29)

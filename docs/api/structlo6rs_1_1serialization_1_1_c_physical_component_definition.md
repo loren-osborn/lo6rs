@@ -46,12 +46,22 @@ std::string lo6rs::serialization::CPhysicalComponentDefinition::m_id
 
 Source: [`include/lo6rs/physical/declarations.hpp:73`](../../include/lo6rs/physical/declarations.hpp#L73)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a33dd0181bec48d62761258dfb398d2dd"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1ac8a64c9af2378d549e1dcbcae35e51bd"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalComponentDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalComponentDefinition, CObject)
+const CClassInfo & lo6rs::serialization::CPhysicalComponentDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:74`](../../include/lo6rs/physical/declarations.hpp#L74)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a2ca25dfdc7cf131c7ddf6cc6c744d25f"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalComponentDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:74`](../../include/lo6rs/physical/declarations.hpp#L74)

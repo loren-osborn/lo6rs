@@ -56,12 +56,22 @@ std::uint64_t lo6rs::serialization::CPhysicalBooleanDefinition::m_trueBits = 1
 
 Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physical/declarations.hpp#L86)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a8019828582d86b1630534dbf17cbacfd"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a9e9e747205dd6adff78203635063ce73"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalBooleanDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBooleanDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalBooleanDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:87`](../../include/lo6rs/physical/declarations.hpp#L87)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1adcad7af6f34aab22c33eac044e95aa8a"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBooleanDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:87`](../../include/lo6rs/physical/declarations.hpp#L87)

@@ -26,12 +26,22 @@ StreamCharacterEncoding lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinit
 
 Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a4b817f755447c16e6cf7181122ea6d7e"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a8b8eb897c7d37ce04c3af690096c6f86"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeScalarIndexDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::getClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:153`](../../include/lo6rs/physical/declarations.hpp#L153)
+Source: [`include/lo6rs/physical/declarations.hpp:154`](../../include/lo6rs/physical/declarations.hpp#L154)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1aa7caaadc35fb3b8a3da0884c74fec4a8"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::staticClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:154`](../../include/lo6rs/physical/declarations.hpp#L154)

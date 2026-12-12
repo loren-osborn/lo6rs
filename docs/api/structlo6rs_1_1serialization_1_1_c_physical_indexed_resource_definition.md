@@ -56,12 +56,22 @@ std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_source
 
 Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/physical/declarations.hpp#L204)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1af4e0cc6ed0f8b276181267cdd4628432"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a47318da8c03af0e6ad96ac16fc37b29d"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalIndexedResourceDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndexedResourceDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalIndexedResourceDefinition::getClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:205`](../../include/lo6rs/physical/declarations.hpp#L205)
+Source: [`include/lo6rs/physical/declarations.hpp:206`](../../include/lo6rs/physical/declarations.hpp#L206)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a3ee92b52cfd90b3ffbbd4aebe1fcb08b"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndexedResourceDefinition::staticClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:206`](../../include/lo6rs/physical/declarations.hpp#L206)

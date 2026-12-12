@@ -56,12 +56,22 @@ lo6rs::serialization::CPhysicalClassVersion::CPhysicalClassVersion(std::string n
 
 Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/physical/declarations.hpp#L184)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1abff51ca70760ff9c4e53fcdb539a568b"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1aaaefa5cb1177eed312b6fea9d63c5095"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalClassVersion::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalClassVersion, CObject)
+const CClassInfo & lo6rs::serialization::CPhysicalClassVersion::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a92d4abdf83f377fcf7aaa80d963260b3"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalClassVersion::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)

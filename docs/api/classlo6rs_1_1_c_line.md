@@ -81,6 +81,16 @@ serialization::CSerializationRegistry::Plan lo6rs::CLine< T >::selectSerializati
 
 Source: [`include/lo6rs/reflected_geometry.hpp:19`](../../include/lo6rs/reflected_geometry.hpp#L19)
 
+<a name="classlo6rs_1_1_c_line_1a07cdc53a36628fc342ac2083030de9fc"></a>
+
+### getClassInfo
+
+```cpp
+const CClassInfo & lo6rs::CLine< T >::getClassInfo()
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
 <a name="classlo6rs_1_1_c_line_1a77d273ddf170e5590be46355db857927"></a>
 
 ### staticClassInfo

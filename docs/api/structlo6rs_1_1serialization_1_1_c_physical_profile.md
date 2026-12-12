@@ -77,12 +77,22 @@ std::vector<std::string> lo6rs::serialization::CPhysicalProfile::m_sectionOrder
 
 Source: [`include/lo6rs/physical/declarations.hpp:27`](../../include/lo6rs/physical/declarations.hpp#L27)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1a2aef984d9613dd8a43b9aa291c6de4f0"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1aa5dc80dcd76f0a093d43c54dd9971c05"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalProfile::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalProfile, CObject)
+const CClassInfo & lo6rs::serialization::CPhysicalProfile::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:28`](../../include/lo6rs/physical/declarations.hpp#L28)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_profile_1a1e79d5edb5274bcdc16f7d3ce2baae6b"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalProfile::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:28`](../../include/lo6rs/physical/declarations.hpp#L28)

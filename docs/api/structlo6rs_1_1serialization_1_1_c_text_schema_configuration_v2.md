@@ -47,12 +47,22 @@ TextSchemaEmission lo6rs::serialization::CTextSchemaConfigurationV2::m_emission 
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:110`](../../include/lo6rs/text_schema_configuration.hpp#L110)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2_1a6519bb6a0d7b99157a53aa65019e327b"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2_1af12de60e8669bb4f1bf0a20c1e77c16f"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CTextSchemaConfigurationV2::LO6RS_DECLARE_CLASS_NO_BRIDGES(CTextSchemaConfigurationV2, CObject)
+const CClassInfo & lo6rs::serialization::CTextSchemaConfigurationV2::getClassInfo()
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:111`](../../include/lo6rs/text_schema_configuration.hpp#L111)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_v2_1a569f0d557de963665073841cf0260f5e"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextSchemaConfigurationV2::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:111`](../../include/lo6rs/text_schema_configuration.hpp#L111)

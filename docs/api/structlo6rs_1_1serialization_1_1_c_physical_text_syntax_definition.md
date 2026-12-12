@@ -56,12 +56,22 @@ std::string lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_indentation =
 
 Source: [`include/lo6rs/physical/declarations.hpp:176`](../../include/lo6rs/physical/declarations.hpp#L176)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a1043b772bc9b4591017e2115e93bad3d"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a218d23a34c9939642c6ef30635fbd163"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalTextSyntaxDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalTextSyntaxDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalTextSyntaxDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:177`](../../include/lo6rs/physical/declarations.hpp#L177)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a495e9f38ea8f8dbaf1782f9c94744aeb"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalTextSyntaxDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:177`](../../include/lo6rs/physical/declarations.hpp#L177)

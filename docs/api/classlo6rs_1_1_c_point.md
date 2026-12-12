@@ -82,6 +82,16 @@ serialization::CSerializationRegistry::Plan lo6rs::CPoint< T >::selectSerializat
 
 Source: [`include/lo6rs/point.hpp:62`](../../include/lo6rs/point.hpp#L62)
 
+<a name="classlo6rs_1_1_c_point_1aa8c81e11af39a23111d7c1e3e0465408"></a>
+
+### getClassInfo
+
+```cpp
+const CClassInfo & lo6rs::CPoint< T >::getClassInfo()
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
 <a name="classlo6rs_1_1_c_point_1a7e51d4939abef236ef2c7fb19533b672"></a>
 
 ### staticClassInfo

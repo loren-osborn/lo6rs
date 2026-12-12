@@ -26,12 +26,22 @@ std::string lo6rs::serialization::CPhysicalBase64FieldDefinition::m_outer
 
 Source: [`include/lo6rs/physical/declarations.hpp:91`](../../include/lo6rs/physical/declarations.hpp#L91)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ada03f14ad634b66209ba6751e8b32ed5"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a7a97c28daeafcaf79b46d20d8eee240e"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalBase64FieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase64FieldDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalBase64FieldDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:92`](../../include/lo6rs/physical/declarations.hpp#L92)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a8ed495359d0a96f6a551298d24865fe9"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase64FieldDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:92`](../../include/lo6rs/physical/declarations.hpp#L92)

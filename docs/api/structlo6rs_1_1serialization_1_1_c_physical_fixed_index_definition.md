@@ -26,12 +26,22 @@ StreamByteOrder lo6rs::serialization::CPhysicalFixedIndexDefinition::m_order = S
 
 Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition_1ae8621632764502556e458434123c14bc"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition_1a71646a38da94836da6fc978e97f54186"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalFixedIndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalFixedIndexDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalFixedIndexDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:102`](../../include/lo6rs/physical/declarations.hpp#L102)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_index_definition_1a60c143459e0a4c9829fb9b83442d093b"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFixedIndexDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:102`](../../include/lo6rs/physical/declarations.hpp#L102)

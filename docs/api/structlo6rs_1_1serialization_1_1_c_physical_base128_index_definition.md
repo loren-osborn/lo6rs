@@ -26,12 +26,22 @@ StreamByteOrder lo6rs::serialization::CPhysicalBase128IndexDefinition::m_order =
 
 Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition_1aa33a5effd03ff04082f3dee192253959"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition_1a98a29664dd455956157496ffeb472876"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalBase128IndexDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase128IndexDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalBase128IndexDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:148`](../../include/lo6rs/physical/declarations.hpp#L148)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_index_definition_1ab59b431cc94f2420e64e70c0279e8486"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase128IndexDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:148`](../../include/lo6rs/physical/declarations.hpp#L148)

@@ -35,12 +35,22 @@ SchemaArguments lo6rs::schema::CSchemaType::m_arguments
 
 Source: [`include/lo6rs/schema_definitions.hpp:16`](../../include/lo6rs/schema_definitions.hpp#L16)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_type_1a4bb2f90718702b4751ca33e569e7407a"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_type_1a9ff9d60279dd23e6e79c375395f4b38d"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::schema::CSchemaType::LO6RS_DECLARE_CLASS_NO_BRIDGES(CSchemaType, CObject)
+const CClassInfo & lo6rs::schema::CSchemaType::getClassInfo()
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:17`](../../include/lo6rs/schema_definitions.hpp#L17)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_type_1a43f6036881ca74df9366b003644a1d49"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaType::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:17`](../../include/lo6rs/schema_definitions.hpp#L17)

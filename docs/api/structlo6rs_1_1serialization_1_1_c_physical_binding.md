@@ -56,12 +56,22 @@ lo6rs::serialization::CPhysicalBinding::CPhysicalBinding(std::string slot, std::
 
 Source: [`include/lo6rs/physical/declarations.hpp:16`](../../include/lo6rs/physical/declarations.hpp#L16)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a209b00401f26c440bce9f1c2e1c8523a"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1acb5d525c45735be314e3efabb4d9912b"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalBinding::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBinding, CObject)
+const CClassInfo & lo6rs::serialization::CPhysicalBinding::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a6e45fc16a29ef2909655053d815a5937"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinding::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)

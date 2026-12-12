@@ -26,12 +26,22 @@ std::string lo6rs::serialization::CPhysicalLengthStringDefinition::m_length
 
 Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_length_string_definition_1a39d9234e6e37a1401e4ea03a998e9f40"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_string_definition_1aa9c90df48795f17a47c9730ba1edf3a5"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalLengthStringDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalLengthStringDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalLengthStringDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:127`](../../include/lo6rs/physical/declarations.hpp#L127)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_string_definition_1acd58c33435ecb233fbb412c01e7cd88e"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalLengthStringDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:127`](../../include/lo6rs/physical/declarations.hpp#L127)

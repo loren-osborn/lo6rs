@@ -107,12 +107,22 @@ std::vector<CPhysicalClassVersion> lo6rs::serialization::CPhysicalBinaryLayoutDe
 
 Source: [`include/lo6rs/physical/declarations.hpp:199`](../../include/lo6rs/physical/declarations.hpp#L199)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a572e25261c2aee335add17a43426d01d"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a82dc5c858eaa5528827b56cf946448ac"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalBinaryLayoutDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBinaryLayoutDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1aaaaab1cbbd91809d350d1fa4274a09ed"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)

@@ -26,12 +26,22 @@ StreamByteOrder lo6rs::serialization::CPhysicalBase128IntegerDefinition::m_order
 
 Source: [`include/lo6rs/physical/declarations.hpp:142`](../../include/lo6rs/physical/declarations.hpp#L142)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1ac9eae6821d1627ce2077ff725f1cd1a2"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a0b0ed88261a930535d9751d9da7a0ad9"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalBase128IntegerDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalBase128IntegerDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalBase128IntegerDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:143`](../../include/lo6rs/physical/declarations.hpp#L143)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1ab5b4a761956b9f0463c2ad87ea875bf2"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase128IntegerDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:143`](../../include/lo6rs/physical/declarations.hpp#L143)

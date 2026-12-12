@@ -26,12 +26,22 @@ std::string lo6rs::serialization::CPhysicalIndentedFieldDefinition::m_indent = "
 
 Source: [`include/lo6rs/physical/declarations.hpp:165`](../../include/lo6rs/physical/declarations.hpp#L165)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a8e7934825514176138d9ee3ba952a08b"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a4c64055f7e46fa27460b8f7c73101fd6"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalIndentedFieldDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalIndentedFieldDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a692d3a9c1cb1f7822778818f480f5b2a"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)

@@ -46,12 +46,22 @@ StreamCharacterLengthUnit lo6rs::serialization::CPhysicalUnicodeStringDefinition
 
 Source: [`include/lo6rs/physical/declarations.hpp:160`](../../include/lo6rs/physical/declarations.hpp#L160)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition_1a0e0e3c873380099e7a4b384e00b7e159"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition_1a0eb15095ca4b3a0cb252219c1ebb7efc"></a>
 
-### LO6RS\_DECLARE\_CLASS\_NO\_BRIDGES
+### getClassInfo
 
 ```cpp
-lo6rs::serialization::CPhysicalUnicodeStringDefinition::LO6RS_DECLARE_CLASS_NO_BRIDGES(CPhysicalUnicodeStringDefinition, CPhysicalComponentDefinition)
+const CClassInfo & lo6rs::serialization::CPhysicalUnicodeStringDefinition::getClassInfo()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:161`](../../include/lo6rs/physical/declarations.hpp#L161)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_string_definition_1aaa093cb5833b79360cbc0004c366f893"></a>
+
+### staticClassInfo
+
+```cpp
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalUnicodeStringDefinition::staticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:161`](../../include/lo6rs/physical/declarations.hpp#L161)
