@@ -54,8 +54,8 @@ inline void check_dependency(const CResourceList& target) {
     if (g_pActiveLoader)
         check_dependency_between(*g_pActiveLoader, target);
 }
-template <class... D> bool permits_tag(std::type_index t, CDependencies<D...>) noexcept {
+template <class... D> bool permits_tag(ilcpl::CTypeId t, CDependencies<D...>) noexcept {
     (void)t;
-    return ((t == typeid(D)) || ...);
+    return ((t == ilcpl::type_id<D>()) || ...);
 }
 } // namespace lo6rs::resources::catalog_detail

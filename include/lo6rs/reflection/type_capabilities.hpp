@@ -28,7 +28,11 @@ class CProperty;
 class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
-using ResourceReferenceVisitor = std::function<void(const CListBase&, std::int32_t)>;
+namespace resources {
+class CResourceList;
+}
+using ResourceReferenceVisitor =
+    std::function<void(const resources::CResourceList&, std::int32_t)>;
 enum class ObjectReferenceKind { NONE, BORROWED, SHARED, WEAK };
 enum class TypeKind {
     VALUE,

@@ -328,10 +328,10 @@ public:
             for (auto id : list_ptr->ids()) {
                 auto& item = make(list_ptr->itemName(id), "list entry", n);
                 item.m_details.push_back("index: " + std::to_string(id));
-                if (auto catalog_ptr = list_ptr->resourceCatalog()) {
+                if (auto retention = list_ptr->retentionInfo(id)) {
                     item.m_details.push_back("retain count: " +
-                                             std::to_string(catalog_ptr->count(id)));
-                    item.m_details.push_back(catalog_ptr->resident(id) ? "resident"
+                                             std::to_string(retention->m_count));
+                    item.m_details.push_back(retention->m_bResident ? "resident"
                                                                        : "not resident");
                 }
             }

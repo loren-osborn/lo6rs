@@ -74,7 +74,7 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base);
 inline const memory::Vector<const CClassInfo*>& class_registry() {
     return detail::registry();
 }
-inline const CClassInfo& CObject::staticClassInfo() {
+inline const CClassInfo& CObject::getClassInfo() {
     static const auto info_ptr = [] {
         auto class_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
         class_ptr->setNativeObjectType<CObject>();

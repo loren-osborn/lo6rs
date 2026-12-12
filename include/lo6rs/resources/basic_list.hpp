@@ -83,12 +83,9 @@ private:
     void validatePayloadDependencies(const T& payload) const
         requires std::derived_from<T, CObject>
     {
-        visit_owned_resource_references(payload, [this](const CListBase& list, std::int32_t index) {
-            auto* resource_ptr = list.resourceCatalog();
-            if (!resource_ptr)
-                throw std::logic_error("resource reference visitor reported a non-resource list");
-            catalog_detail::check_dependency_between(*this, *resource_ptr);
-            if (!resource_ptr->validId(index) || !resource_ptr->count(index))
+        visit_owned_resource_references(payload, [this](const CResourceList& list, std::int32_t index) {
+            catalog_detail::check_dependency_between(*this, list);
+            if (!list.validId(index) || !list.count(index))
                 throw std::logic_error("invalid retained resource dependency");
         });
     }
@@ -184,7 +181,7 @@ public:
                 if constexpr (std::derived_from<T, CObject>)
                     m_edges = [this](const T& obj, const Visit& visit) {
                         visit_owned_resource_references(
-                            obj, [&](const CListBase& list, std::int32_t index) {
+                            obj, [&](const CResourceList& list, std::int32_t index) {
                                 if (&list == this)
                                     visit(index);
                             });
@@ -203,11 +200,11 @@ public:
         for (auto& e : m_entries)
             e->m_pObject.reset();
     }
-    std::type_index tagType() const noexcept override {
-        return typeid(Tag);
+    ilcpl::CTypeId tagType() const noexcept override {
+        return ilcpl::type_id<Tag>();
     }
-    bool permits(std::type_index t) const noexcept override {
-        return t == typeid(Tag) ? same_list_policy<Tag> != SameList::PROHIBITED
+    bool permits(ilcpl::CTypeId t) const noexcept override {
+        return t == ilcpl::type_id<Tag>() ? same_list_policy<Tag> != SameList::PROHIBITED
                                 : catalog_detail::permits_tag(t, typename Tag::Dependencies{});
     }
     void seal() {

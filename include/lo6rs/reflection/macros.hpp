@@ -5,6 +5,23 @@
 #include <lo6rs/reflection/unknown_object.hpp>
 #include <lo6rs/reflection/object_view.hpp>
 #include <lo6rs/detail/runtime_class_impl.hpp>
+#include <mutex>
+
+namespace lo6rs::detail {
+// Serialize native builders across classes, including recursive requests.
+inline std::recursive_mutex& native_class_build_mutex() {
+    static std::recursive_mutex mutex;
+    return mutex;
+}
+struct CNativeClassBuildGuard {
+    CClassInfo*& m_pSlot;
+    bool m_bComplete = false;
+    ~CNativeClassBuildGuard() {
+        if (!m_bComplete)
+            m_pSlot = nullptr;
+    }
+};
+} // namespace lo6rs::detail
 
 #define LO6RS_DETAIL_JOIN2(a, b) a##b
 #define LO6RS_DETAIL_JOIN(a, b) LO6RS_DETAIL_JOIN2(a, b)
@@ -23,7 +40,8 @@ public:                                                                         
     using Lo6rsSelf = CLASS;                                                                       \
     using Lo6rsParent = PARENT;                                                                    \
     static constexpr auto LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::CONTRACT; \
-    static const ::lo6rs::CClassInfo& staticClassInfo();                                           \
+    static const ::lo6rs::CClassInfo& staticClassInfo() { return getClassInfo(); }                  \
+    static const ::lo6rs::CClassInfo& getClassInfo();                                           \
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeCustomUnknown();                             \
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeUnknown() {                                  \
         return ::lo6rs::detail::make_unknown(staticClassInfo());                                   \
@@ -39,11 +57,18 @@ public:                                                                         
 #define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN)                                        \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_registrar_,                         \
-                                                         __COUNTER__) = &CLASS::staticClassInfo(); \
+                                                         __COUNTER__) = &CLASS::getClassInfo(); \
     }                                                                                              \
-    const ::lo6rs::CClassInfo& CLASS::staticClassInfo() {                                          \
-        static const auto info_ptr = [] { \
-            auto builder_ptr=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::CName{PROGRAMMATIC,HUMAN}, &Lo6rsParent::staticClassInfo());
+    const ::lo6rs::CClassInfo& CLASS::getClassInfo() {                                          \
+        std::lock_guard lock(::lo6rs::detail::native_class_build_mutex());                          \
+        static std::unique_ptr<::lo6rs::CClassInfo> owner_ptr;                                      \
+        static ::lo6rs::CClassInfo* info_ptr = nullptr;                                             \
+        if (info_ptr)                                                                             \
+            return *info_ptr;                                                                     \
+        auto builder_ptr = std::make_unique<::lo6rs::CClassInfo>(                                   \
+            ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::staticClassInfo());                   \
+        ::lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};                                    \
+        info_ptr = builder_ptr.get();
 /// Register a property with independent native and persistent names.
 #define LO6RS_PRESENTED_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION, ...)             \
     builder_ptr->addProperty(::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER,              \
@@ -211,9 +236,8 @@ public:                                                                         
 #define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                           \
     builder_ptr->setFactory<Lo6rsSelf>();                                                          \
     ::lo6rs::detail::register_native_class(*builder_ptr, INTERNAL);                                \
-    return builder_ptr;                                                                            \
-    }                                                                                              \
-    ();                                                                                            \
+    owner_ptr = std::move(builder_ptr);                                                            \
+    guard.m_bComplete = true;                                                                      \
     return *info_ptr;                                                                              \
     }
 /// Explicit archive anchor when a class's translation unit would otherwise be
@@ -221,7 +245,7 @@ public:                                                                         
 #define LO6RS_LINK_CLASS(CLASS)                                                                    \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,                            \
-                                                         __COUNTER__) = &CLASS::staticClassInfo(); \
+                                                         __COUNTER__) = &CLASS::getClassInfo(); \
     }
 
 /// Exceptional factories provide an out-of-line symbol. The native class's

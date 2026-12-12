@@ -243,3 +243,32 @@ Recoverable failures must not become assertions, process termination or
 silent loss. The eventual default disables RTTI, compiler exceptions and
 wrappers. The present core cannot yet use that default; do not make a red
 whole-core build gate the normal build. Add progressively broader real gates.
+
+## Third increment (WIP): owner-directed bootstrap and interface simplification
+
+Owner requests `getClassInfo()` as the static native accessor, with the
+function-local descriptor pointer established before population. The generated
+class builder now uses a recursive mutex and an early pointer; the old accessor
+is a transitional forwarding alias. A recursive property declaration tests
+identity availability. This is not yet a universal bootstrap: parent resolution
+precedes pointer establishment, self-reflection still uses accessor globals,
+and manual native declarations still use separate tokens. In particular, do not
+assume incomplete metadata is safe to enumerate or publish, or that resetting a
+failed slot is sufficient if another descriptor retained its address. Resolve
+failure/lifetime and cross-class publication semantics before removing tokens.
+
+Resource traversal now carries `CResourceList` directly. Metadata inspection
+requests optional retention information rather than a concrete resource
+interface. Resource dependency tags use existing ILCPL native type identity
+rather than compiler RTTI; these tags are not CObject classes. No new general
+RTTI system is intended.
+
+Next: unify bootstrap for descriptor metaclasses, test mutual recursion and
+concurrent first use, then remove redundant native identity. Audit contextual
+list ownership, codec descriptions, provenance and runtime property operations;
+review removal of unused native property offsets. Continue remaining typeid
+migration, then structured nonthrowing core results and optional throwing
+adapters. Preserve all existing serialization goals and historical fixtures.
+Memory exhaustion policy remains open. This WIP is explicitly authorized by
+the owner when a green checkpoint cannot be established; it is not a green
+baseline or a claim of full RTTI/exception independence.

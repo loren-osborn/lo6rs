@@ -4,7 +4,7 @@
 #pragma once
 #include <lo6rs/lists/base.hpp>
 #include <lo6rs/resources/policies.hpp>
-#include <typeindex>
+#include <ilcpl/type_identity.hpp>
 
 namespace lo6rs::resources {
 /// Retaining list contract. Identity, reference count, and payload residency are distinct.
@@ -13,13 +13,13 @@ public:
     explicit CResourceList(CName n, ListRegistration registration = ListRegistration::GLOBAL)
         : CListBase(std::move(n), registration) {}
     virtual ~CResourceList() = default;
-    const CResourceList* resourceCatalog() const noexcept final {
-        return this;
+    std::optional<CRetentionInfo> retentionInfo(std::int32_t index) const final {
+        return CRetentionInfo{count(index), resident(index)};
     }
     CResourceList(const CResourceList&) = delete;
     CResourceList& operator=(const CResourceList&) = delete;
-    virtual std::type_index tagType() const noexcept = 0;
-    virtual bool permits(std::type_index) const noexcept = 0;
+    virtual ilcpl::CTypeId tagType() const noexcept = 0;
+    virtual bool permits(ilcpl::CTypeId) const noexcept = 0;
     std::size_t size() const noexcept override = 0;
     virtual std::size_t extent() const noexcept = 0;
     bool validId(std::int32_t) const noexcept override = 0;

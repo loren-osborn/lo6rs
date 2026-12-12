@@ -107,7 +107,12 @@ void check_named_lists() {
         rejects([&] { type.validate(&wrong); });
         rejects([&] { (void)type.dereference(&wrong); });
     }
-    check(!a_ptr->resourceCatalog() && native_catalog().resourceCatalog() == &native_catalog());
+    check(!a_ptr->retentionInfo(0));
+    for (auto id : native_catalog().ids()) {
+        auto retention = native_catalog().retentionInfo(id);
+        check(retention && retention->m_count == native_catalog().count(id) &&
+              retention->m_bResident == native_catalog().resident(id));
+    }
     auto original = y.m_name;
     for (auto* format_ptr : formats()) {
         std::istringstream raw("unconsumed");

@@ -6,12 +6,14 @@
 #include <algorithm>
 #include <ilcpl/type_identity.hpp>
 #include <cstdint>
+#include <optional>
 
 namespace lo6rs {
 class CListBase;
-namespace resources {
-class CResourceList;
-}
+struct CRetentionInfo {
+    std::uint32_t m_count;
+    bool m_bResident;
+};
 namespace detail {
 inline auto& lists() {
     static memory::Vector<const CListBase*> v;
@@ -54,9 +56,9 @@ public:
     ListIndexSemantics indexSemantics() const noexcept override {
         return ListIndexSemantics::STABLE_SLOTS;
     }
-    /// Non-null only for retaining resource catalogs.
-    virtual const resources::CResourceList* resourceCatalog() const noexcept {
-        return nullptr;
+    /// Retention information, when supported by this list.
+    virtual std::optional<CRetentionInfo> retentionInfo(std::int32_t) const {
+        return std::nullopt;
     }
     /// Exact ordinary named-list value/tag contract, not a native cast.
     virtual bool matchesNamedList(ilcpl::CTypeId, ilcpl::CTypeId) const noexcept {

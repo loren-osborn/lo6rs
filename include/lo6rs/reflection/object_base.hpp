@@ -206,7 +206,8 @@ public:
         m_pLife.reset();
     }
     virtual const CClassInfo& classInfo() const = 0;
-    static const CClassInfo& staticClassInfo();
+    static const CClassInfo& getClassInfo();
+    static const CClassInfo& staticClassInfo() { return getClassInfo(); }
     static std::unique_ptr<CObject> lo6rsMakeUnknown();
 };
 namespace detail {

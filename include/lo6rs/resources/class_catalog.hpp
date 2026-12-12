@@ -48,11 +48,11 @@ public:
     using TagType = CClassListTag;
     using PayloadType = const CClassInfo;
     CClassResourceList() : CResourceList({"lo6rs.classes", "Classes"}) {}
-    std::type_index tagType() const noexcept override {
-        return typeid(TagType);
+    ilcpl::CTypeId tagType() const noexcept override {
+        return ilcpl::type_id<TagType>();
     }
-    bool permits(std::type_index t) const noexcept override {
-        return t == typeid(TagType);
+    bool permits(ilcpl::CTypeId t) const noexcept override {
+        return t == ilcpl::type_id<TagType>();
     }
     std::size_t size() const noexcept override {
         return class_registry().size();

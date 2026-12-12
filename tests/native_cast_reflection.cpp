@@ -13,7 +13,11 @@ struct CBase : CObject {
     LO6RS_DECLARE_CLASS(CBase, CObject);
 };
 LO6RS_BEGIN_CLASS(CBase, "Cast Base")
-LO6RS_PROPERTY(m_value, "Value", integer_type<int>());
+LO6RS_PROPERTY(m_value, "Value", ([] {
+    const auto& info = CBase::getClassInfo();
+    check(info.name().m_programmatic == "CBase");
+    return integer_type<int>();
+})());
 LO6RS_METHOD(value, "Value Method", integer_type<int>());
 LO6RS_END_CLASS()
 struct CLeading {

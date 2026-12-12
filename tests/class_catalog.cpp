@@ -39,7 +39,7 @@ int main() {
         LO6RS_TEST_CHECK(list.ids().size() == list.extent());
         LO6RS_TEST_CHECK(&list.get(child) == &CChild::staticClassInfo());
         LO6RS_TEST_CHECK(list.findId("Child") == child);
-        LO6RS_TEST_CHECK(list.permits(typeid(CClassListTag)));
+        LO6RS_TEST_CHECK(list.permits(ilcpl::type_id<CClassListTag>()));
         {
             CResourceIndex<class_list> ref(child);
             LO6RS_TEST_CHECK(list.count(child) == 1 && &*ref == &CChild::staticClassInfo());
