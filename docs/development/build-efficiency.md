@@ -422,3 +422,76 @@ made. Keep profiling public-header/template costs and the fresh independent
 consumer builds, which dominate much of CTest's wall time in the existing
 CI logs. Foundational RTTI and exception restoration requirements remain
 unchanged.
+
+## Sixth build-efficiency checkpoint: MSVC Release preparation
+
+Base: `5879aa5f`, the previously delivered optimization bundle, which
+is a descendant of the `5a8408ac` revision in the owner's timed-out MSVC
+Release log. The prior job completed the main build and warning check but
+exhausted the 120-minute job limit during the fresh source-consumer test.
+No new full CI jobs or changes to the job timeout are introduced here.
+
+### Narrow reflection test dependencies
+
+`tests/name_validation.cpp`, `tests/type_capabilities.cpp`,
+`tests/unity_registration.cpp`, and `tests/class_publication.cpp` now import
+only the relevant native descriptor, registration, list, and catalog
+headers instead of `lo6rs/lo6rs.hpp`. Their actual test code is unchanged.
+These four test sources intentionally cease to be umbrella-PCH candidates:
+parsing less code helps non-PCH compilers and keeps their narrow dependencies
+independent. The ordinary and frozen-format PCH anchors and private fixture
+PCHs remain otherwise unchanged. No public header or library behavior changes.
+
+Clang 17/Ninja strict Release (`-O3 -DNDEBUG`), two jobs, core only,
+standard any, PCH and cache off: build the four complete executables,
+including the shared providers and linking. The first exploratory pair
+partially overlapped. The clean sequential repeat below is a stronger
+comparison, but is still just one paired sample. The CPU column is the sum
+of user and system time reported by GNU time, not the wall time.
+
+| Measurement | Before (s) | After (s) | Reduction |
+|---|---:|---:|---:|
+| First sample wall | 35.66 | 10.61 | 70.2% |
+| First sample CPU | 70.47 | 20.37 | 71.1% |
+| Sequential repeat wall | 36.14 | 10.77 | 70.2% |
+| Sequential repeat CPU | 71.78 | 20.95 | 70.8% |
+
+All four tests passed in both samples, before and after. GCC 14.2 strict
+Debug also built and passed all four revised tests. Clang 17 strict Release
+with Boost.Any 1.83 built and passed the same four tests and the new tooling
+test. This is a backend compatibility check, not MSVC or Boost 1.92
+qualification. The smaller headers should help non-PCH compilers as well;
+actual MSVC Release savings are not measured. PCH-enabled configurations
+retain all 222 independent header probes, explicitly without PCH, and these
+four narrow tests also have PCH-free compile commands. All 371 original
+core CTest entries remain; the new build-job policy test brings the count
+to 372. PCH on/off inventories match. No full PCH-enabled build is claimed.
+
+### Bounded MSVC Release parallelism experiment
+
+The existing main-build limit is two. Only the MSVC Release CI lane may
+now select three, if the runner reports at least four logical processors
+and at least 12 GiB of available physical memory immediately before the
+main build. Cap the selection at three, even on larger runners. The choice
+is logged, and detection/selection failure falls back to the existing
+limit of two. Set the GitHub repository variable
+`LO6RS_DISABLE_ADAPTIVE_MSVC_JOBS=1` to retain the original behavior without
+editing the workflow. The ordinary and nested CTest build limits, coverage,
+sanitizers, other lanes, flags, test gates, and job timeout remain unchanged.
+The 12 GiB threshold is a deliberately conservative initial heuristic, not
+a measured MSVC memory bound or a guarantee against resource exhaustion.
+There is no PowerShell or MSVC execution environment here; the actual Windows
+resource query and build speed/peak memory need CI verification. The Python
+policy tests pass, including boundary, invalid-input and CLI cases. The
+workflow YAML parses, retains all nine ordinary compiler lanes, and keeps the
+120-minute job timeout. If the runner selects two, this experiment provides
+no extra parallelism on that run. A timeout increase remains a separate
+possible qualification aid, not a speed optimization.
+
+### Handoff
+
+Reproducible command scripts, build logs, test logs, measurements, and
+inventories accompany this report. Full CI, actual MSVC and Apple Clang,
+SDK-enabled builds, pinned formatter and Doxygen regeneration remain
+unverified. Do not claim a whole-matrix improvement from the selected local
+measurements. Preserve disabled RTTI/exception requirements and all tests.
