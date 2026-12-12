@@ -328,3 +328,42 @@ without explicit throws. Existing `bind` is a transitional result-to-exception
 adapter, not yet feature-gated because public callers still use it. Allocation
 failure policy remains undecided. This is a narrow migration, not the general
 structured diagnostic contract or an exception-disabled core build.
+
+### Editor identity, final string descriptors and type-erased storage
+
+After the build-efficiency checkpoint `a36911eb`, remove the editor registry's
+compiler type-index dependency using existing ILCPL exact type identity.
+`CTypedBackend<Derived, Base>` opts a final backend into typed property and
+value editor overrides. Generic backends do not require an identity. The final
+leaf requirement prevents a subclass from silently inheriting a different
+concrete backend's key; shared behavior remains extensible through an untyped
+base. `CStreamBackendBase` preserves the reusable stream implementation.
+This is a pre-alpha source API change for previously implicit typed backend
+registrations. All four built-in backends and the scene example opt in.
+No persistent identity is introduced. Backend identity alone is tested across
+translation units with RTTI and (on GCC/Clang) compiler exceptions disabled.
+The full editor still depends on the reflected core and throwing operations.
+
+The Boost.Any compatibility wrapper exposes the legacy `type()` query only
+when compiler RTTI is present, while its checked casts retain the existing
+storage and error behavior. The memory-any test now also runs with RTTI off,
+and the existing disabled-RTTI native object cast gate runs with either
+configured Any backend. Compiler exceptions are still required for the Any
+contract. MSVC's disabled-exception flag policy remains outstanding.
+
+The compact fallback string carriers recognize the library's two final string
+semantic descriptors via the existing native cast hook, independent of
+metaclass registration. Same-native-storage custom descriptors keep their
+owned-value lifecycle rather than being treated as the built-in descriptors.
+
+Seven source lines still require compiler RTTI unconditionally: four in
+`reflection/native_type.hpp`, two in `serialization/inline_objects.hpp`, and
+one in `detail/text_class_layouts.hpp`. The optional native cast verifier and
+the now-conditional Boost.Any type query remain intentionally RTTI-dependent.
+Do not equate a successful ancestry cast with an exact type query. The plain
+native descriptor optimizations need an explicit plain-storage contract, or
+an equivalent exact-identity design preserving custom descriptor lifetimes,
+equality and defaults. Inline-object validation needs an explicit contract
+for undeclared native subclasses: the existing ancestry hook cannot identify
+an undeclared most-derived type. Universal class-info bootstrap and whole-core
+RTTI/exception-disabled qualification remain outstanding.
