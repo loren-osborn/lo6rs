@@ -1,4 +1,9 @@
-#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/bitfield.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
+#include <lo6rs/reflection/array.hpp>
+#include <lo6rs/reflection/sequence.hpp>
+#include <lo6rs/reflection/associative.hpp>
+#include <lo6rs/reflection/enumeration.hpp>
 #include <iostream>
 
 using namespace lo6rs;

@@ -1,4 +1,8 @@
-#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
+#include <lo6rs/reflection/enumeration.hpp>
+#include <lo6rs/reflection/class_info.hpp>
+#include <lo6rs/lists/value_list.hpp>
+#include <lo6rs/resources/basic_list.hpp>
 #include <iostream>
 
 using namespace lo6rs;
