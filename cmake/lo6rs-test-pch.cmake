@@ -64,4 +64,18 @@ if(LO6RS_TEST_PCH)
     lo6rs_unknown_inference_tests lo6rs_unknown_definitions_tests
     lo6rs_address_identity_tests lo6rs_graph_rollback_tests
     lo6rs_runtime_classes_tests lo6rs_merge_graph_tests lo6rs_generated_bridges_tests)
+  # Large behavioral suites repeat the same fixture include across many
+  # independently compiled sources. Their PCH is target-private, including
+  # the exact configured format; no fixture types leak into other targets.
+  foreach(suite configured_binary stream_components sectioned_graph merge_text)
+    set(target lo6rs_${suite}_tests)
+    set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/tests/${suite}/fixture.hpp")
+    lo6rs_fixture_pch_sources(${target} "${fixture}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/${suite}.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp" eligible)
+    if(eligible)
+      target_precompile_headers(${target} PRIVATE "${fixture}")
+      message(STATUS "LO6RS test fixture PCH: ${target}")
+    endif()
+  endforeach()
 endif()
