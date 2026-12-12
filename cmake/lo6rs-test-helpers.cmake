@@ -68,6 +68,10 @@ endfunction()
 function(lo6rs_header_probe target probe header guard check)
   file(GENERATE OUTPUT "${probe}" CONTENT
     "${guard}#include <${header}>\n#include <${header}>\n${check}")
+  # These deliberately isolated translation units must never inherit a PCH,
+  # even if the behavioral sources in the same executable are eligible.
+  set_source_files_properties("${probe}" PROPERTIES
+    LO6RS_INDEPENDENT_HEADER_PROBE ON SKIP_PRECOMPILE_HEADERS ON)
   target_sources(${target} PRIVATE "${probe}")
 endfunction()
 
@@ -157,6 +161,14 @@ function(lo6rs_test_sources_use_umbrella_first target output)
     endif()
     get_filename_component(path "${source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
     get_source_file_property(generated "${path}" GENERATED)
+    get_source_file_property(probe "${path}" LO6RS_INDEPENDENT_HEADER_PROBE)
+    get_source_file_property(skip "${path}" SKIP_PRECOMPILE_HEADERS)
+    if(probe)
+      if(NOT skip)
+        return() # Only the explicit registration helper may mark a probe.
+      endif()
+      continue()
+    endif()
     if(generated OR NOT EXISTS "${path}" OR NOT path MATCHES "\\.cpp$")
       return()
     endif()

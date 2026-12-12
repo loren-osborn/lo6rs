@@ -46,7 +46,8 @@ if(LO6RS_TEST_PCH)
     lo6rs_resource_identity_tests lo6rs_name_validation_tests lo6rs_tree_sections_tests
     lo6rs_object_traversal_tests lo6rs_class_publication_tests
     lo6rs_reconstruction_factories_tests lo6rs_property_constraints_tests
-    lo6rs_unity_registration_tests)
+    lo6rs_unity_registration_tests lo6rs_self_reflection_tests
+    lo6rs_schema_definitions_tests lo6rs_context_contract_tests)
   lo6rs_attach_test_pch(lo6rs_test_umbrella_pch ${pch_targets})
 
   # A second, intentionally isolated PCH for the frozen merge-text format.
@@ -62,5 +63,5 @@ if(LO6RS_TEST_PCH)
     lo6rs_graph_tests lo6rs_unknown_tests lo6rs_unknown_classes_tests
     lo6rs_unknown_inference_tests lo6rs_unknown_definitions_tests
     lo6rs_address_identity_tests lo6rs_graph_rollback_tests
-    lo6rs_runtime_classes_tests lo6rs_merge_graph_tests)
+    lo6rs_runtime_classes_tests lo6rs_merge_graph_tests lo6rs_generated_bridges_tests)
 endif()

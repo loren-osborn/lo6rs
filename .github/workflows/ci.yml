@@ -52,6 +52,7 @@ jobs:
             compiler: clang++-18
             config: Release
             profile: core
+            test_pch: true
           - name: Apple Clang ARM64 / Debug / scripting+PhysicsFS
             os: macos-26
             compiler: /usr/bin/clang++
@@ -62,6 +63,7 @@ jobs:
             compiler: /usr/bin/clang++
             config: Release
             profile: core
+            test_pch: true
           - name: Apple Clang Intel / Debug / core
             os: macos-26-intel
             compiler: /usr/bin/clang++
@@ -113,11 +115,12 @@ jobs:
                        libncurses-dev qt6-base-dev libimgui-dev pkg-config)
           fi
           sudo apt-get install -y "${packages[@]}"
-      # Initial rollout: ordinary Linux lanes only. Coverage, sanitizers,
-      # Apple Clang and MSVC remain cold builds until separately qualified.
+      # Keep strict compiler caching and PCH separate: ccache's PCH support
+      # requires relaxed macro/time validation. The Clang Release lane uses
+      # PCH instead, or the ordinary cache if PCH is explicitly disabled.
       - name: Set up optional Linux compiler cache
         id: compiler_cache_setup
-        if: runner.os == 'Linux' && matrix.profile != 'sanitized' && vars.LO6RS_DISABLE_COMPILER_CACHE != '1'
+        if: runner.os == 'Linux' && matrix.profile != 'sanitized' && vars.LO6RS_DISABLE_COMPILER_CACHE != '1' && (matrix.test_pch != true || vars.LO6RS_DISABLE_TEST_PCH == '1')
         continue-on-error: true
         run: |
           set -e
@@ -189,6 +192,9 @@ jobs:
           if [[ "$PROFILE" == sanitized ]]; then
             args+=('-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer'
                    -DLO6RS_BUILD_FUZZER=ON)
+          fi
+          if [[ "${{ matrix.test_pch }}" == true && "${{ vars.LO6RS_DISABLE_TEST_PCH }}" != 1 ]]; then
+            args+=(-DLO6RS_TEST_PCH=ON)
           fi
           cmake --version
           ctest --version
