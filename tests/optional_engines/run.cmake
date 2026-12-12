@@ -1,5 +1,24 @@
 # Configure an isolated copy of the build inventory with deliberately unavailable
 # SDKs. No compilation or system dependency installation is necessary.
+include("${CMAKE_CURRENT_LIST_DIR}/skip_output.cmake")
+# Exercise prefix collisions, absent markers and misleading command text
+# independently of the host's actual CTest numbering.
+set(sample [=[
+1: Test command: cmake -E echo "-DLO6RS_WITH_LUA=ON"
+1: LO6RS_SKIP: first requires unavailable scripting adapters.
+1:   -DLO6RS_WITH_NODE=ON
+11: LO6RS_SKIP: second requires unavailable scripting adapters.
+11:   -DLO6RS_WITH_DUKTAPE=ON
+Test command: cmake -E echo "LO6RS_SKIP: missing requires unavailable scripting adapters."
+]=])
+lo6rs_skip_output("${sample}" first first_output)
+lo6rs_skip_output("${sample}" second second_output)
+lo6rs_skip_output("${sample}" missing missing_output)
+if(NOT first_output MATCHES "-DLO6RS_WITH_NODE=ON" OR first_output MATCHES "-DLO6RS_WITH_DUKTAPE=ON|-DLO6RS_WITH_LUA=ON" OR
+    NOT second_output MATCHES "-DLO6RS_WITH_DUKTAPE=ON" OR second_output MATCHES "-DLO6RS_WITH_NODE=ON" OR
+    missing_output)
+  message(FATAL_ERROR "Skip output extraction must isolate exact test numbers and require an executed marker")
+endif()
 set(base "${BUILD_DIR}/optional-engine-contract")
 file(REMOVE_RECURSE "${base}")
 
@@ -64,11 +83,14 @@ function(check_hints output)
   endforeach()
 endfunction()
 check_hints("${out}")
+# The verbose batch already executed every skip test. Extract only lines
+# belonging to the exact test number, so one adapter's hint cannot satisfy
+# another adapter's assertion. Avoid reloading the whole CTest inventory once
+# per name (particularly costly with large inventories on slower runners).
 foreach(name IN LISTS skips)
-  execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${base}/relaxed" ${config_arg}
-    -R "^${name}$" -V RESULT_VARIABLE status OUTPUT_VARIABLE test_output ERROR_VARIABLE err)
-  if(NOT status EQUAL 0 OR NOT test_output MATCHES "LO6RS_SKIP:")
-    message(FATAL_ERROR "Missing skip output for ${name}:\n${test_output}\n${err}")
+  lo6rs_skip_output("${out}" "${name}" test_output)
+  if(NOT test_output)
+    message(FATAL_ERROR "Missing skip output for ${name}:\n${out}")
   endif()
   if(name MATCHES "duktape|javascript|^lo6rs_alife_species|cross_")
     if(NOT test_output MATCHES "-DLO6RS_WITH_DUKTAPE=ON")
