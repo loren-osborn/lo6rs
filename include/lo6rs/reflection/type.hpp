@@ -9,7 +9,8 @@
 #include <iosfwd>
 #include <optional>
 #include <span>
-#include <typeindex>
+#include <ilcpl/type_identity.hpp>
+#include <type_traits>
 #include <vector>
 
 namespace ilcpl {
@@ -342,7 +343,8 @@ public:
             return ops_ptr->m_pAlternativeAddress(*this, storage_ptr);
         throw std::logic_error("not a variant type");
     }
-    virtual std::type_index nativeType() const noexcept = 0;
+    /// Native storage identity, ignoring top-level cv/ref qualifiers.
+    virtual ilcpl::CTypeId nativeType() const noexcept = 0;
     /// Optional native identity for custom descriptors. Standard native storage
     /// descriptors override this; semantic equality and validation are separate.
     virtual const ilcpl::CNativeType* nativeDescriptor() const noexcept {

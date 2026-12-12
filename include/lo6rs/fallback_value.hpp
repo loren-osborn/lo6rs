@@ -74,22 +74,22 @@ class CFallbackValue {
         // Only ordinary native storage and the library's localized/C-string
         // descriptors use the text carrier. A custom owned-value lifecycle
         // retains its actual initialized native storage in the object box.
-        if (direct_bool && type.nativeType() == typeid(std::string))
+        if (direct_bool && type.nativeType() == ilcpl::type_id<std::string>())
             return localization::CLocalizedString::literal(native.get<std::string>());
-        if (direct_bool && type.nativeType() == typeid(memory::String))
+        if (direct_bool && type.nativeType() == ilcpl::type_id<memory::String>())
             return localization::CLocalizedString::literal(native.get<memory::String>());
-        if (direct_bool && type.nativeType() == typeid(std::pmr::string))
+        if (direct_bool && type.nativeType() == ilcpl::type_id<std::pmr::string>())
             return localization::CLocalizedString::literal(native.get<std::pmr::string>());
-        if (type.nativeType() == typeid(localization::CLocalizedString) &&
+        if (type.nativeType() == ilcpl::type_id<localization::CLocalizedString>() &&
             (direct_bool || typeid(type) == typeid(localization::CLocalizedStringType)))
             return native.get<localization::CLocalizedString>();
-        if (type.nativeType() == typeid(CString) &&
+        if (type.nativeType() == ilcpl::type_id<CString>() &&
             (direct_bool || typeid(type) == typeid(CStringType))) {
             const auto& text = native.get<CString>().value();
             return text ? CFallbackStorage(localization::CLocalizedString::literal(*text))
                         : CFallbackStorage(std::shared_ptr<CObject>{});
         }
-        if (direct_bool && type.nativeType() == typeid(std::shared_ptr<CObject>))
+        if (direct_bool && type.nativeType() == ilcpl::type_id<std::shared_ptr<CObject>>())
             return native.get<std::shared_ptr<CObject>>();
         m_bCompound = true;
         return std::shared_ptr<CObject>(memory::make_shared<CFallbackObject>(std::move(native)));
@@ -140,18 +140,18 @@ public:
         if (const auto* object_ptr = std::get_if<std::shared_ptr<CObject>>(&m_storage)) {
             if (ops_ptr && ops_ptr->m_pFromObject)
                 return ops_ptr->m_pFromObject(descriptor, *object_ptr);
-            if (descriptor.nativeType() == typeid(CString))
+            if (descriptor.nativeType() == ilcpl::type_id<CString>())
                 return CString{};
             return *object_ptr;
         }
         const auto& text = std::get<localization::CLocalizedString>(m_storage);
-        if (type().nativeType() == typeid(std::string))
+        if (type().nativeType() == ilcpl::type_id<std::string>())
             return std::string(text.source());
-        if (descriptor.nativeType() == typeid(memory::String))
+        if (descriptor.nativeType() == ilcpl::type_id<memory::String>())
             return memory::String(text.source());
-        if (descriptor.nativeType() == typeid(std::pmr::string))
+        if (descriptor.nativeType() == ilcpl::type_id<std::pmr::string>())
             return std::pmr::string(std::string_view(text.source()), memory::resource());
-        if (descriptor.nativeType() == typeid(CString))
+        if (descriptor.nativeType() == ilcpl::type_id<CString>())
             return CString(text.source());
         return text;
     }
@@ -175,7 +175,7 @@ public:
         return m_pNativeView->address();
     }
     template <class T> const T& get() const {
-        if (type().nativeType() != typeid(T))
+        if (type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
             throw std::invalid_argument("fallback value native type mismatch");
         return *static_cast<const T*>(address());
     }

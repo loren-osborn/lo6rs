@@ -11,7 +11,7 @@ namespace lo6rs::serialization::detail {
 // conversion of a native integer is not a sufficient proof of its range.
 template <class T> TypePtr observed_scalar(const CFallbackValue& value) {
     if constexpr (FullySerializable<T>) {
-        if (value.type().nativeType() == typeid(T)) {
+        if (value.type().nativeType() == ilcpl::type_id<std::remove_cvref_t<T>>()) {
             auto number = memory::any_cast<T>(value.boxed());
             if constexpr (std::integral<T>)
                 return integer_type<T>(number, number, number);

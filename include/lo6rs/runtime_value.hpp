@@ -92,7 +92,7 @@ public:
         return type().copyValue(address());
     }
     template <class T> const T& get() const {
-        if (type().nativeType() != typeid(T))
+        if (type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
             throw std::invalid_argument("runtime value native type mismatch");
         return *static_cast<const T*>(address());
     }

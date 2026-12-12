@@ -16,7 +16,7 @@ namespace lo6rs::scripting::detail {
 // The shared numeric algebra uses double; integral values must round-trip exactly.
 inline constexpr double MAX_EXACT_INTEGER = 9007199254740991.0;
 template <class T> std::optional<memory::any> number_in(const CType& type, const CValue& value) {
-    if (type.nativeType() != typeid(T))
+    if (type.nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
         return std::nullopt;
     auto ptr = std::get_if<double>(&value);
     if (!ptr || !std::isfinite(*ptr))
@@ -87,7 +87,7 @@ template <class T> CValue number_out(const memory::any& a) {
     return CValue(d);
 }
 template <class T> std::optional<CValue> number_out(const CType& type, const memory::any& a) {
-    if (type.nativeType() != typeid(T))
+    if (type.nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
         return {};
     return number_out<T>(a);
 }

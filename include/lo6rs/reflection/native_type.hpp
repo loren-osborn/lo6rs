@@ -135,8 +135,8 @@ public:
         return native;
     }
 
-    std::type_index nativeType() const noexcept override {
-        return typeid(T);
+    ilcpl::CTypeId nativeType() const noexcept override {
+        return ilcpl::type_id<std::remove_cvref_t<T>>();
     }
     const ilcpl::CNativeType* nativeDescriptor() const noexcept override {
         return &ilcpl::native_type<T>();
@@ -329,8 +329,8 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::VOID_TYPE;
     }
-    std::type_index nativeType() const noexcept override {
-        return typeid(void);
+    ilcpl::CTypeId nativeType() const noexcept override {
+        return ilcpl::type_id<void>();
     }
     const ilcpl::CNativeType* nativeDescriptor() const noexcept override {
         return &ilcpl::native_type<void>();

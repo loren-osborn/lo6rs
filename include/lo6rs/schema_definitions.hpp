@@ -230,7 +230,7 @@ public:
             [](const CType& type) -> std::optional<SchemaArguments> {
                 if (type.equals(*string_type()))
                     return SchemaArguments{};
-                if (type.nativeType() == typeid(std::string) &&
+                if (type.nativeType() == ilcpl::type_id<std::string>() &&
                     object_cast<const CDefaultValueType<std::string>>(&type))
                     return SchemaArguments{memory::any_cast<std::string>(type.defaultValue())};
                 return std::nullopt;
@@ -266,7 +266,7 @@ public:
         auto checked = [rebuild = std::move(rebuild)](const SchemaArguments& args) -> TypedType<T> {
             auto type_ptr = std::invoke(rebuild, args);
             if (!lo6rs::detail::valid_owned_value_layout(type_ptr) ||
-                type_ptr->nativeType() != typeid(T))
+                type_ptr->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
                 throw serialization::CError("invalid reconstructed schema type");
             // A schema-defined property must have a usable initial value.
             // Exercise the actual owned-storage contract, not a raw byte copy.

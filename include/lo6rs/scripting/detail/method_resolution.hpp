@@ -76,10 +76,11 @@ inline ilcpl::CArgumentScore assess_call(const CValueConversions& conversions, c
             score.m_rank = LOSSLESS;
         return score;
     }
-    if (type.nativeType() == typeid(bool))
+    if (type.nativeType() == ilcpl::type_id<bool>())
         return {std::holds_alternative<bool>(value) ? PREFERRED : INCOMPATIBLE};
-    if (type.nativeType() == typeid(std::string) || type.nativeType() == typeid(memory::String) ||
-        type.nativeType() == typeid(std::pmr::string))
+    if (type.nativeType() == ilcpl::type_id<std::string>() ||
+        type.nativeType() == ilcpl::type_id<memory::String>() ||
+        type.nativeType() == ilcpl::type_id<std::pmr::string>())
         return {std::holds_alternative<std::string>(value) ? PREFERRED : INCOMPATIBLE};
     if (conversions.hasCustomConversion(type))
         return {CUSTOM};

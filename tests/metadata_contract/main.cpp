@@ -135,7 +135,7 @@ int main() {
             if (node_ptr->m_programmatic == "tag" && node_ptr->m_attribute) {
                 LO6RS_TEST_CHECK(memory::any_cast<CTag>(node_ptr->m_attribute->m_value).m_code ==
                                  42);
-                LO6RS_TEST_CHECK(node_ptr->m_attribute->m_pType->nativeType() == typeid(CTag));
+                LO6RS_TEST_CHECK(node_ptr->m_attribute->m_pType->nativeType() == ilcpl::type_id<CTag>());
                 found = true;
             }
         LO6RS_TEST_CHECK(found);

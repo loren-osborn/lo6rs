@@ -68,6 +68,9 @@ void reflection_tests() {
     LO6RS_TEST_CHECK(p.get<int>(o) == 25);
     auto x_ptr = integer_type<int>(0, 100), y_ptr = integer_type<int>(0, 200);
     LO6RS_TEST_CHECK(x_ptr->nativeType() == y_ptr->nativeType());
+    LO6RS_TEST_CHECK(x_ptr->nativeType() == ilcpl::type_id<int>());
+    LO6RS_TEST_CHECK(x_ptr->nativeType() != ilcpl::type_id<unsigned int>());
+    LO6RS_TEST_CHECK(x_ptr->nativeType() != ilcpl::type_id<const int>());
     LO6RS_TEST_CHECK(!y_ptr->equals(*x_ptr));
     LO6RS_TEST_CHECK(x_ptr->equals(*integer_type<int>(0, 100)));
 }

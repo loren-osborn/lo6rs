@@ -10,7 +10,8 @@ namespace lo6rs::serialization::detail {
 // speculatively. Only the native self-delimiting Text grammar has this
 // initial contract. A custom physical representation needs its own proof.
 inline bool asset_text_recovery(const CFormat& f, const CContext& c) {
-    return c.acceptsDiscoveredFields() && f.m_type == ilcpl::type_id<CText>() && !f.m_pFieldPayloadRead &&
+    return c.acceptsDiscoveredFields() &&
+        f.m_type == ilcpl::type_id<CText>() && !f.m_pFieldPayloadRead &&
            !f.m_pFieldPayloadWrite &&
            (!detail::context_execution(c).m_pStreamTextSyntax || detail::context_execution(c).m_pStreamTextSyntax->nativeGrammar()) &&
            (!detail::context_execution(c).m_pStreamValues || detail::context_execution(c).m_pStreamValues->preservesOpaqueValues()) &&
@@ -19,7 +20,8 @@ inline bool asset_text_recovery(const CFormat& f, const CContext& c) {
 }
 inline bool asset_scalar_type(const CType& type) {
     return type.kind() == TypeKind::INTEGER || type.kind() == TypeKind::FLOATING ||
-           type.nativeType() == typeid(bool) || type.nativeType() == typeid(std::string);
+           type.nativeType() == ilcpl::type_id<bool>() ||
+               type.nativeType() == ilcpl::type_id<std::string>();
 }
 
 // A compound native field is probed only with explicit consumer opt-in.

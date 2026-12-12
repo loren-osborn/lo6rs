@@ -116,27 +116,28 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                     {}};
         break;
     case TypeKind::BLOB:
-        if (n == typeid(CByteBuffer))
+        if (n == ilcpl::type_id<CByteBuffer>())
             return {"bytes", {}, {}};
         break;
     default:
         break;
     }
-    if (n == typeid(localization::CLocalizedString))
+    if (n == ilcpl::type_id<localization::CLocalizedString>())
         return {"localized-string", {}, {}};
-    if (n == typeid(std::string) || n == typeid(memory::String) || n == typeid(std::pmr::string))
+    if (n == ilcpl::type_id<std::string>() ||
+        n == ilcpl::type_id<memory::String>() || n == ilcpl::type_id<std::pmr::string>())
         return {"string", {}, {}};
-    if (n == typeid(CString))
+    if (n == ilcpl::type_id<CString>())
         return {"cstring", {t.nullable() ? "nullable" : "nonnull"}, {}};
-    if (n == typeid(bool))
+    if (n == ilcpl::type_id<bool>())
         return {"bool", {}, {}};
-    if (n == typeid(float))
+    if (n == ilcpl::type_id<float>())
         return {"float", {"ieee754", "32"}, {}};
-    if (n == typeid(double))
+    if (n == ilcpl::type_id<double>())
         return {"float", {"ieee754", "64"}, {}};
     // Identify physical signedness and width without writing native RTTI names.
     auto integer = [&]<class T>() -> std::optional<CBinaryTypeLayout> {
-        if (n != typeid(T))
+        if (n != ilcpl::type_id<std::remove_cvref_t<T>>())
             return std::nullopt;
         return CBinaryTypeLayout{
             "integer",

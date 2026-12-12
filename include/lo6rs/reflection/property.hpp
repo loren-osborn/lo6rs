@@ -232,12 +232,12 @@ public:
         assign(obj, m_pType->defaultValue());
     }
     template <class T> const T& get(const CObject& obj) const {
-        if (m_pType->nativeType() != typeid(T))
+        if (m_pType->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
             throw std::invalid_argument("property native type mismatch");
         return *static_cast<const T*>(address(obj));
     }
     template <class T> void set(CObject& obj, const T& value) const {
-        if (m_pType->nativeType() != typeid(T))
+        if (m_pType->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
             throw std::invalid_argument("property native type mismatch");
         if constexpr (std::is_same_v<T, std::decay_t<T>> && !std::is_same_v<T, memory::any>) {
             if (!m_setter && m_pType->supportsDirectNativeAssignment()) {

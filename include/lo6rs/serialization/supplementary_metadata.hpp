@@ -41,7 +41,8 @@ class CSupplementaryInventory {
             !(type.kind() == TypeKind::INTEGER || type.kind() == TypeKind::FLOATING ||
               type.kind() == TypeKind::ENUMERATION ||
               (type.kind() == TypeKind::VALUE &&
-               (type.nativeType() == typeid(std::string) || type.nativeType() == typeid(bool)))))
+               (type.nativeType() == ilcpl::type_id<std::string>() ||
+                   type.nativeType() == ilcpl::type_id<bool>()))))
             throw CError("supplementary metadata requires a scalar or native string value");
     }
     static void requireString(std::string_view value, const CContext& c) {
@@ -57,7 +58,7 @@ class CSupplementaryInventory {
             requireType(entry.m_value.type());
             requireString(entry.m_key, c);
             requireString(entry.m_tag, c);
-            if (entry.m_value.type().nativeType() == typeid(std::string))
+            if (entry.m_value.type().nativeType() == ilcpl::type_id<std::string>())
                 requireString(entry.m_value.get<std::string>(), c);
             entry.m_value.type().validate(entry.m_value.address());
         }

@@ -148,7 +148,7 @@ public:
     public:
         template <class T> const T& get(std::string_view name) const {
             const auto& property = resolveProperty(m_class, m_pSelection, name);
-            if (property.type().nativeType() != typeid(T))
+            if (property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
                 throw CError("reflected record value type mismatch");
             if (m_record.m_pSource)
                 return property.get<T>(*m_record.m_pSource);
@@ -619,7 +619,8 @@ private:
         return std::string(name) + "[" + std::to_string(index) + "]";
     }
     template <class T> static bool inlineTypeMatches(const CType& type) {
-        return type.nativeType() == typeid(T) && type.kind() == TypeKind::OBJECT &&
+        return type.nativeType() == ilcpl::type_id<std::remove_cvref_t<T>>() &&
+            type.kind() == TypeKind::OBJECT &&
                type.objectReferenceKind() == ObjectReferenceKind::NONE &&
                !type.hasCapability<CListCapability>() &&
                type.referencedClass() == &T::staticClassInfo();
@@ -679,7 +680,8 @@ private:
             name, child,
             [](const CType& type) {
                 const auto* element_ptr = type.elementType();
-                return type.nativeType() == typeid(Storage) && type.kind() == TypeKind::SEQUENCE &&
+                return type.nativeType() == ilcpl::type_id<std::remove_cvref_t<Storage>>() &&
+                    type.kind() == TypeKind::SEQUENCE &&
                        detail::record_unowned_type(type) && element_ptr &&
                        inlineTypeMatches<T>(*element_ptr);
             },

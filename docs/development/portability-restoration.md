@@ -297,3 +297,14 @@ lookup for linear lookup in the small context-local catalog set. No new RTTI
 mechanism or persistent identity is introduced. The existing throwing binding
 interface still requires migration to explicit results. Universal class-info
 bootstrap and complete portability qualification remain outstanding.
+
+### Native storage identity WIP
+
+CType::nativeType() now returns ilcpl::CTypeId rather than std::type_index.
+Storage comparisons normalize top-level cv/ref qualifiers, preserving the
+previous typeid contract; ILCPL's exact callable identity remains unchanged.
+Custom scripting conversion registration uses one equality-searched identity
+key instead of two parallel identities. This changes a pre-alpha public API,
+not persistent wire identifiers. Concrete descriptor dynamic-type checks are
+intentionally retained until the native class-info bootstrap is resolved.
+The native reflection target builds and passes; full qualification is pending.

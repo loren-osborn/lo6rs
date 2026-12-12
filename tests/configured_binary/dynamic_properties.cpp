@@ -14,7 +14,7 @@ void dynamic_properties() {
     LO6RS_TEST_CHECK(g.root().dynamicProperty("Label").m_value.get<std::string>() == "repeat");
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_describeType = [](const CType& t) -> std::optional<CBinaryTypeLayout> {
-        if (t.nativeType() == typeid(int))
+        if (t.nativeType() == ilcpl::type_id<int>())
             return CBinaryTypeLayout{"incompatible-custom-int", {}, {}};
         return std::nullopt;
     };

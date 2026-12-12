@@ -6,7 +6,7 @@
 #include <lo6rs/reflection/native_call_value.hpp>
 #include <lo6rs/scripting/detail/numeric_conversion.hpp>
 #include <functional>
-#include <typeindex>
+#include <algorithm>
 
 namespace lo6rs::scripting::detail {
 /// Only value families without built-in conversions may use custom converters.
@@ -18,9 +18,13 @@ class CValueConversions {
     struct CConversion {
         std::function<CValue(const memory::any&)> m_toScript;
         std::function<memory::any(const CType*, const CValue&)> m_fromScript;
-        ilcpl::CTypeId m_nativeId;
     };
-    memory::UnorderedMap<std::type_index, CConversion> m_conversions;
+    memory::Vector<std::pair<ilcpl::CTypeId, CConversion>> m_conversions;
+
+    auto position(ilcpl::CTypeId id) const {
+        return std::find_if(m_conversions.begin(), m_conversions.end(),
+                            [id](const auto& entry) { return entry.first == id; });
+    }
 
 public:
     // Converters are session-local, apply only to otherwise unsupported value
@@ -40,10 +44,11 @@ public:
                 if (type_ptr)
                     type_ptr->validate(&result);
                 return memory::any(std::move(result));
-            },
-            ilcpl::type_id<T>()};
-        if (!m_conversions.emplace(typeid(T), std::move(conversion)).second)
+            }};
+        const auto id = ilcpl::type_id<std::remove_cvref_t<T>>();
+        if (position(id) != m_conversions.end())
             throw std::invalid_argument("duplicate native value converter");
+        m_conversions.emplace_back(id, std::move(conversion));
     }
 
     memory::any native(const CType& t, const CValue& value, const CObjectBindings& bindings) const {
@@ -113,20 +118,21 @@ public:
                 throw std::invalid_argument("incompatible list reference");
             return t.listValue(token_ptr->m_index);
         }
-        if (t.nativeType() == typeid(bool)) {
+        if (t.nativeType() == ilcpl::type_id<bool>()) {
             auto boolean_ptr = std::get_if<bool>(&value);
             if (!boolean_ptr)
                 throw std::invalid_argument("expected boolean");
             return *boolean_ptr;
         }
-        if (t.nativeType() == typeid(std::string) || t.nativeType() == typeid(memory::String) ||
-            t.nativeType() == typeid(std::pmr::string)) {
+        if (t.nativeType() == ilcpl::type_id<std::string>() ||
+            t.nativeType() == ilcpl::type_id<memory::String>() ||
+            t.nativeType() == ilcpl::type_id<std::pmr::string>()) {
             auto text_ptr = std::get_if<std::string>(&value);
             if (!text_ptr)
                 throw std::invalid_argument("expected string");
-            if (t.nativeType() == typeid(memory::String))
+            if (t.nativeType() == ilcpl::type_id<memory::String>())
                 return memory::String(*text_ptr);
-            if (t.nativeType() == typeid(std::pmr::string))
+            if (t.nativeType() == ilcpl::type_id<std::pmr::string>())
                 return std::pmr::string(*text_ptr, memory::resource());
             return *text_ptr;
         }
@@ -135,12 +141,12 @@ public:
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
-            if (auto i = m_conversions.find(t.nativeType()); i != m_conversions.end())
+            if (auto i = position(t.nativeType()); i != m_conversions.end())
                 return i->second.m_fromScript(&t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
     bool hasCustomConversion(const CType& type) const {
-        return allows_custom_conversion(type.kind()) && m_conversions.contains(type.nativeType());
+        return allows_custom_conversion(type.kind()) && position(type.nativeType()) != m_conversions.end();
     }
     memory::any nativeCall(const CType& type, const CValue& value, const CObjectBindings& bindings,
                            ilcpl::CConversionPolicy policy) const {
@@ -157,8 +163,7 @@ public:
         return native(type, value, bindings);
     }
     bool hasNativeConversion(ilcpl::CTypeId id) const {
-        return std::any_of(m_conversions.begin(), m_conversions.end(),
-                           [&](const auto& entry) { return entry.second.m_nativeId == id; });
+        return position(id) != m_conversions.end();
     }
     memory::any nativeOnly(const CNativeCallValue& type, Passing passing, const CValue& value,
                            const CObjectBindings& bindings, ilcpl::CConversionPolicy policy) const {
@@ -198,7 +203,7 @@ public:
         if (result)
             return std::move(*result);
         for (const auto& [key, conversion] : m_conversions)
-            if (conversion.m_nativeId == id)
+            if (key == id)
                 return conversion.m_fromScript(nullptr, value);
         throw std::invalid_argument("native-only type has no script conversion");
     }
@@ -237,7 +242,7 @@ public:
         if (result)
             return std::move(*result);
         for (const auto& [key, conversion] : m_conversions)
-            if (conversion.m_nativeId == id)
+            if (key == id)
                 return conversion.m_toScript(boxed);
         throw std::invalid_argument("native-only result has no script conversion");
     }
@@ -283,20 +288,20 @@ public:
             auto id = t.listIndex(a);
             return id < 0 ? CValue(std::monostate{}) : CValue(CListToken{t.targetListFor(a), id});
         }
-        if (t.nativeType() == typeid(bool))
+        if (t.nativeType() == ilcpl::type_id<bool>())
             return memory::any_cast<bool>(a);
-        if (t.nativeType() == typeid(std::string))
+        if (t.nativeType() == ilcpl::type_id<std::string>())
             return memory::any_cast<std::string>(a);
-        if (t.nativeType() == typeid(memory::String))
+        if (t.nativeType() == ilcpl::type_id<memory::String>())
             return std::string(memory::any_cast<const memory::String&>(a));
-        if (t.nativeType() == typeid(std::pmr::string))
+        if (t.nativeType() == ilcpl::type_id<std::pmr::string>())
             return std::string(memory::any_cast<const std::pmr::string&>(a));
         auto v = convert_number<CValue>([&]<class T> { return number_out<T>(t, a); },
                                         static_cast<ScriptNumbers*>(nullptr));
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
-            if (auto i = m_conversions.find(t.nativeType()); i != m_conversions.end())
+            if (auto i = position(t.nativeType()); i != m_conversions.end())
                 return i->second.m_toScript(a);
         throw std::invalid_argument("type has no JavaScript conversion");
     }

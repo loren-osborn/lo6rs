@@ -57,8 +57,8 @@ int main() {
         auto type_ptr = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
         LO6RS_TEST_CHECK(type_ptr->kind() == TypeKind::ASSOCIATIVE);
         LO6RS_TEST_CHECK(type_ptr->orderedKeys() &&
-                         type_ptr->keyType()->nativeType() == typeid(std::string));
-        LO6RS_TEST_CHECK(type_ptr->mappedType()->nativeType() == typeid(int));
+                         type_ptr->keyType()->nativeType() == ilcpl::type_id<std::string>());
+        LO6RS_TEST_CHECK(type_ptr->mappedType()->nativeType() == ilcpl::type_id<int>());
         auto entries = type_ptr->entries(h.m_ordered);
         LO6RS_TEST_CHECK(entries.size() == 2 &&
                          memory::any_cast<std::string>(entries[0].first) == "a");

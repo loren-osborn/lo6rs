@@ -382,7 +382,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto* rating_ptr = baseline_ptr->m_pUnknownDefinitions->find("Future rating");
                 require(rating_ptr && rating_ptr->m_observedInstances == 2 &&
                             rating_ptr->m_pSuggestedType &&
-                            rating_ptr->m_pSuggestedType->nativeType() == typeid(double),
+                            rating_ptr->m_pSuggestedType->nativeType() == ilcpl::type_id<double>(),
                         "whole-level population rating inference failed");
                 require(baseline_ptr->m_properties.front().m_pPromoted->get<double>() == 12 &&
                             running_ptr->m_properties.front().m_pPromoted->get<double>() == 2.5,

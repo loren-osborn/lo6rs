@@ -96,9 +96,9 @@ void overrides() {
     auto view = reflected_property(CObjectView(object), "health");
     check(view.overridden(), "missing override");
     check(!view.nativeProperty() && view.declaredProperty(), "override declaration identity lost");
-    check(view.declaredProperty()->type().nativeType() == typeid(std::uint8_t),
+    check(view.declaredProperty()->type().nativeType() == ilcpl::type_id<std::uint8_t>(),
           "original storage descriptor changed");
-    check(view.type().nativeType() == typeid(std::int32_t), "effective descriptor lost");
+    check(view.type().nativeType() == ilcpl::type_id<std::int32_t>(), "effective descriptor lost");
     auto earlier_view = reflected_property(CObjectView(earlier), "health");
     check(earlier_view.declaredProperty() == earlier_view.nativeProperty() &&
               earlier_view.declaredProperty() == view.declaredProperty(),
