@@ -123,9 +123,10 @@ present, otherwise executes the explicit fallback body (which can invoke a
 native implementation or reject the operation). Qualify native calls with
 `Lo6rsSelf::` to avoid recursively calling the generated override. Raw
 Boolean arguments, unknown policy tokens and qualified enum expressions are
-not accepted in the macro list. The registration expansion supplies the
-`::lo6rs::RuntimeOverride::` prefix itself. The runtime expansion selects
-policy-specific macros by token pasting (with an expansion layer for aliases):
+not accepted in the macro list. The registration expansion maps valid tokens
+to the scoped enum and diagnoses unrecognized bare tokens with a static
+assertion naming the invalid policy. The runtime expansion selects
+policy-specific macros before emitting C++ (with an expansion layer for aliases):
 required methods dispatch directly; fallback-allowed methods test for a binding
 before executing their explicit fallback. The underlying C++ policy type remains
 a scoped enum. Direct descriptor builders may now call

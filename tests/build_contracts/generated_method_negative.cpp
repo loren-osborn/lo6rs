@@ -14,19 +14,25 @@ struct CNative : lo6rs::CObject {
 #endif
     LO6RS_DECLARE_CLASS(CNative, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(CNative, "Native", "Native")
 #if defined(REJECT_BOOLEAN_POLICY)
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
     X(true, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #elif defined(REJECT_INVALID_POLICY)
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
     X(unknown_policy, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #elif defined(REJECT_REFERENCE_METHOD)
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
     X(required, int&, run, "run", (), , (), "Run", { throw 1; }, lo6rs::integer_type<int>())
 #else
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
+#define LO6RS_TEST_NEGATIVE_METHODS(X)                                                            \
     X(required, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #endif
+#if defined(REJECT_INHERITABLE_POLICY)
+LO6RS_DECLARE_INHERITABLE_METHODS(CNative, LO6RS_TEST_NEGATIVE_METHODS)
+#else
+LO6RS_BEGIN_CLASS_NAMED(CNative, "Native", "Native")
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) LO6RS_TEST_NEGATIVE_METHODS(X)
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
+#endif
+#undef LO6RS_TEST_NEGATIVE_METHODS

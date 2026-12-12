@@ -11,8 +11,7 @@ namespace lo6rs {
 /// separately by the method row's explicit fallback body.
 enum class RuntimeOverride { REQUIRED, FALLBACK_ALLOWED };
 namespace detail {
-// Token-pasted identifiers give a useful diagnostic for invalid policy tokens,
-// including C++ keywords such as true/false on compilers with short macro traces.
+// Named constants for the generated registration policy selector.
 inline constexpr auto RuntimeOverride_required = RuntimeOverride::REQUIRED;
 inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::FALLBACK_ALLOWED;
 } // namespace detail

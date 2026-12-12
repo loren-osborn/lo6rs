@@ -36,6 +36,16 @@ struct CBehavior : CPlain {
 // Policy aliases must expand before the runtime-specific token-paste pass.
 #define LO6RS_TEST_FALLBACK_POLICY fallback_allowed
 #define LO6RS_TEST_REQUIRED_POLICY required
+// The selector must recognize only the two policy tokens, not Boolean or
+// numeric spellings that could collide with its internal implementation IDs.
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(LO6RS_TEST_REQUIRED_POLICY) == 1);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(LO6RS_TEST_FALLBACK_POLICY) == 2);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(true) == 0);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(false) == 0);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(unknown_policy) == 0);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(0) == 0);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(1) == 0);
+static_assert(LO6RS_DETAIL_RUNTIME_POLICY(2) == 0);
 #define LO6RS_TEST_BEHAVIOR_METHODS(X)                                                             \
     X(                                                                                             \
         LO6RS_TEST_REQUIRED_POLICY, int, score, "score_n", ([[maybe_unused]] int n), const, (n),   \

@@ -1,6 +1,5 @@
-# Different compiler macro traces name either the invalid policy constant or
-# its token-pasted runtime override macro. Match the offending token itself.
-
-# Share these patterns between the registered negative build and its unit test.
-set(lo6rs_boolean_policy_diagnostic "RuntimeOverride_true|LO6RS_DETAIL_RUNTIME_METHOD_true")
-set(lo6rs_invalid_policy_diagnostic "RuntimeOverride_unknown_policy|LO6RS_DETAIL_RUNTIME_METHOD_unknown_policy")
+# Share the explicit policy validation diagnostics between compile contracts
+# and the failure-classifier unit test. No compiler-specific recovery errors
+# or warnings are needed to identify the rejected policy.
+set(lo6rs_boolean_policy_diagnostic "invalid generated runtime override policy: true")
+set(lo6rs_invalid_policy_diagnostic "invalid generated runtime override policy: unknown_policy")

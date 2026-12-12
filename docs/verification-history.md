@@ -4,6 +4,24 @@
 
 > **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
 
+## Generated override policy diagnostics (2026-12-12)
+
+Starting at `982fd355`, the MSVC Debug core job compiled successfully but
+failed `reject_generated_boolean_policy` and `reject_generated_invalid_policy`:
+invalid tokens produced malformed generated C++ and parser-recovery warning
+C4183. Resolve the policy token before emitting the override and reject
+unrecognized tokens with a named static assertion. Required overrides still
+omit the unknown fallback body. Add equivalent inheritable-list negative
+contracts and selector checks for aliases, Boolean and numeric tokens. The
+strict warning classifier remains unchanged and explicitly rejects C4183.
+
+Local strict Clang 17 Debug: 12 selected CTest passes, including generated
+bridges, runtime dispatch, split inherited bridges and negative contracts;
+GCC 14.2 Debug: nine selected negative/classifier CTest passes and strict
+syntax compilation of the positive generated bridge fixture. Public naming
+check and `git diff --check` pass. The actual MSVC rerun, full matrix, pinned
+formatter and generated-reference refresh remain outstanding.
+
 ## Packed heterogeneous streams, initial R20–R25 (2026-12-11)
 
 Starting at `877d1ad1`, add bounded fixed/compact low-prefix integers,

@@ -125,32 +125,45 @@ public:                                                                         
 #define LO6RS_DETAIL_HAS_METHODS                                                                   \
     LO6RS_DETAIL_METHOD_PRESENT(DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_PROBE))
 #define LO6RS_DETAIL_UNPAREN(...) __VA_ARGS__
+// Resolve the two valid tokens before emitting C++. An unrecognized token
+// selects 0, which is diagnosed by registration rather than emitted as an
+// undefined function-like macro in the generated runtime class.
+#define LO6RS_DETAIL_RUNTIME_METHOD_required , 1
+#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed , 2
+#define LO6RS_DETAIL_RUNTIME_POLICY(POLICY)                                                        \
+    LO6RS_DETAIL_METHOD_PRESENT(LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY))
 #define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
                                      FALLBACK, ...)                                                \
+    static_assert(LO6RS_DETAIL_RUNTIME_POLICY(POLICY) != 0,                                        \
+                  "invalid generated runtime override policy: " #POLICY                            \
+                  " (expected required or fallback_allowed)");                                     \
     static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(Lo6rsSelf::*) PARAMS QUAL>::value,   \
                   "generated methods require non-noexcept const or nonconst value signatures");    \
     builder_ptr->addGeneratedMethod(                                                               \
         ::lo6rs::CName{KEY, HUMAN},                                                                \
         static_cast<RESULT(Lo6rsSelf::*) PARAMS QUAL>(&Lo6rsSelf::METHOD), __VA_ARGS__);           \
     builder_ptr->markRuntimeExtensible(                                                            \
-        KEY, ::lo6rs::detail::LO6RS_DETAIL_JOIN(RuntimeOverride_, POLICY));
+        KEY, LO6RS_DETAIL_RUNTIME_POLICY(POLICY) == 2                                              \
+                 ? ::lo6rs::detail::RuntimeOverride_fallback_allowed                               \
+                 : ::lo6rs::detail::RuntimeOverride_required);
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,        \
                                     FALLBACK, ...)                                                 \
     RESULT METHOD PARAMS QUAL override FALLBACK
-// Select the runtime implementation at preprocessing time. The outer JOIN
-// expands aliases before pasting the policy token onto the implementation.
+// Select the runtime implementation at preprocessing time. The policy
+// selector expands aliases before choosing the implementation.
 #define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                   \
-    LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
+    LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_,                                                \
+                      LO6RS_DETAIL_RUNTIME_POLICY(POLICY))(__VA_ARGS__)
 #define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                               \
     return ::lo6rs::detail::invoke_generated<RESULT, RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(       \
         ::lo6rs::CObjectView(*this), KEY, {LO6RS_DETAIL_UNPAREN ARGS});
-#define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
-                                             FALLBACK, ...)                                        \
+#define LO6RS_DETAIL_RUNTIME_METHOD_1(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK,    \
+                                      ...)                                                         \
     RESULT METHOD PARAMS QUAL override {                                                           \
         LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, PARAMS, QUAL, ARGS)                               \
     }
-#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS,      \
-                                                     HUMAN, FALLBACK, ...)                         \
+#define LO6RS_DETAIL_RUNTIME_METHOD_2(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK,    \
+                                      ...)                                                         \
     RESULT METHOD PARAMS QUAL override {                                                           \
         if (::lo6rs::detail::has_generated_implementation<RESULT(Lo6rsDeclaring::*) PARAMS QUAL>(  \
                 *this, KEY)) {                                                                     \
@@ -158,6 +171,9 @@ public:                                                                         
         }                                                                                          \
         FALLBACK                                                                                   \
     }
+// Keep rejected rows syntactically well-formed. Registration's static_assert
+// makes selector 0 ill-formed; it can never register a required override.
+#define LO6RS_DETAIL_RUNTIME_METHOD_0(...) LO6RS_DETAIL_RUNTIME_METHOD_1(__VA_ARGS__)
 /// Publish a header-visible virtual signature list for generated descendant bridges.
 /// Place at global namespace scope after CLASS is declared. LIST is expanded
 /// here, so it can be undefined immediately afterward. Each row specifies
