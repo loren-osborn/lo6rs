@@ -55,7 +55,7 @@ application; use the application's existing providers instead when integrating.
 - `type()` and `descriptor()` expose the descriptor, `boxed()` copies via the
   `CType` snapshot API, and `get<T>()` checks the exact native type. `address()`
   exposes a borrowed const pointer; it is not a C++ member address or a
-  a native member offset. No mutable raw address is exposed.
+  native member offset. No mutable raw address is exposed.
 - Copy construction and copy assignment create independent native storage
   using the descriptor's copy semantics. Plain `CNativeType<T>` descriptors copy
   directly from the existing value without a temporary `memory::any`. Native

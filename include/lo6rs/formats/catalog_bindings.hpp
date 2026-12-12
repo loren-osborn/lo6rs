@@ -23,12 +23,29 @@ class CCatalogBindings {
     }
 
 public:
-    template <class List> void bind(std::shared_ptr<List> list_ptr) {
+    enum class BindResult { SUCCESS, NULL_CATALOG, DUPLICATE_TYPE };
+
+    /// Report recoverable binding failures without throwing or changing state.
+    /// Allocation failure follows the container's allocation policy.
+    template <class List> [[nodiscard]] BindResult tryBind(std::shared_ptr<List> list_ptr) {
         if (!list_ptr)
-            throw std::invalid_argument("null asset catalog");
+            return BindResult::NULL_CATALOG;
         if (position<List>() != m_catalogs.end())
-            throw std::invalid_argument("asset catalog type already bound");
+            return BindResult::DUPLICATE_TYPE;
         m_catalogs.emplace_back(ilcpl::type_id<List>(), std::move(list_ptr));
+        return BindResult::SUCCESS;
+    }
+
+    // Transitional throwing adapter for existing callers.
+    template <class List> void bind(std::shared_ptr<List> list_ptr) {
+        switch (tryBind(std::move(list_ptr))) {
+        case BindResult::SUCCESS:
+            return;
+        case BindResult::NULL_CATALOG:
+            throw std::invalid_argument("null asset catalog");
+        case BindResult::DUPLICATE_TYPE:
+            throw std::invalid_argument("asset catalog type already bound");
+        }
     }
     template <class List> std::shared_ptr<List> find() const {
         auto i = position<List>();

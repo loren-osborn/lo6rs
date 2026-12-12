@@ -315,3 +315,11 @@ Removed the unused complete-object offset API rather than substituting an
 incorrect base-relative offset. Regression tests now verify actual member
 addresses and runtime storage access. The optional compiler RTTI cast verifier
 remains; no unconditional dynamic_cast remains in core headers.
+
+### Initial result-first catalog binding
+
+`CCatalogBindings::tryBind` reports success, null input or duplicate type
+without explicit throws. Existing `bind` is a transitional result-to-exception
+adapter, not yet feature-gated because public callers still use it. Allocation
+failure policy remains undecided. This is a narrow migration, not the general
+structured diagnostic contract or an exception-disabled core build.

@@ -78,10 +78,14 @@ void check_catalog_binding_types() {
                                                 value_type<std::string>(), true,
                                                 ListRegistration::CONTEXT_LOCAL);
     check(!bindings.find<Catalog>() && !bindings.find<NamedList>());
+    using Result = serialization::detail::CCatalogBindings::BindResult;
+    check(bindings.tryBind(std::shared_ptr<Catalog>{}) == Result::NULL_CATALOG);
+    check(!bindings.find<Catalog>());
     rejects([&] { bindings.bind(std::shared_ptr<Catalog>{}); });
-    bindings.bind(catalog_ptr);
+    check(bindings.tryBind(catalog_ptr) == Result::SUCCESS);
     check(bindings.find<Catalog>() == catalog_ptr && !bindings.find<NamedList>());
     bindings.bind(names_ptr);
+    check(bindings.tryBind(catalog_ptr) == Result::DUPLICATE_TYPE);
     rejects([&] { bindings.bind(catalog_ptr); });
     check(bindings.find<Catalog>() == catalog_ptr && bindings.find<NamedList>() == names_ptr);
 }
