@@ -115,3 +115,85 @@ when measured. Profile cold/warm and incremental cases separately. Preserve
 warning and sanitizer policies, full test inventory, coverage diagnostics,
 and compiler/SDK breadth. Retain the original comparable 45-second test
 execution aspiration; no full CI wall-clock target is set.
+
+
+## Second build-efficiency checkpoint
+
+Starting from `b0bd4eee`, extend rather than replace the first optimization:
+
+- The frozen merge-text format has its own shared default allocator provider.
+  Select it only when the full test compile context matches; other formats,
+  adapters and customized settings retain separate providers. The existing
+  allocator opt-out still applies to both groups. Extend its configure-only
+  regression to test correct selection and rejection of other formats and
+  include paths.
+- Extend the opt-in Clang PCH experiment with a separate frozen-format
+  anchor. The ordinary and merge-text PCH are never interchangeable. Generated
+  probes, negative tests, application providers and incompatible target or
+  source settings remain excluded. PCH still defaults off.
+- Introduce bounded persistent ccache reuse on the three ordinary Linux
+  CI lanes, with separate cache keys for OS, architecture, compiler, build
+  configuration and SDK profile. Cache only compiler outputs, with content
+  checking and preprocessor mode, without sloppiness. Do not cache coverage,
+  sanitizer, MSVC or AppleClang lanes in this initial rollout. The workflow
+  can proceed uncached if optional installation/restore fails, and the owner
+  can set `LO6RS_DISABLE_COMPILER_CACHE=1` to disable the CI experiment.
+- Both independent consumer projects preserve their fresh directories,
+  package/install checks and compile contexts; forward the parent launcher
+  into them and check its configured value. Test argument lists with spaces,
+  actual compilation and rejection, explicit empty launcher, and mismatch.
+  Compile/link rejection tests bypass ccache. `make test JOBS=N` applies the
+  same build parallelism to nested CTest builds.
+- Preserve Ninja timing records for the main, installed-consumer and
+  source-consumer builds in the ordinary build-job diagnostic artifacts,
+  together with ccache statistics. Compare critical-path time, total work,
+  cache restore/save time, hit rates and memory before expanding the rollout.
+
+Local Clang 17/Ninja core-only Debug `-O0 -g0`, strict warnings, two build
+jobs: PCH-off compilation entries decreased from 605 to 595 (allocator
+source entries 35 to 25). Compared with the first checkpoint's baseline of
+747 entries, the cumulative reduction is 20.3%; this is a compilation count,
+not a whole-build timing estimate. One CTest launcher regression is added;
+all previous test names remain. The PCH-enabled configure identifies 29
+ordinary and 9 frozen-format behavioral targets, versus 28 ordinary targets
+before. Clean builds of `lo6rs_unknown_tests`, `lo6rs_unknown_classes_tests`
+and `lo6rs_graph_rollback_tests`, using the new shared provider in both builds,
+took 27.86 seconds without PCH and 21.68 seconds with PCH (22.2% less elapsed
+wall time). This includes PCH creation and linking, and all three tests passed
+both ways. These are single local samples, not controlled full-CI benchmarks.
+
+The environment has no installed ccache; package repository DNS resolution
+failed. Do not claim real cache hit rates or warm-build speedup from this
+checkpoint. The launcher integration is tested with a real pass-through
+compiler invocation, not a cache simulation; the initial Linux cache rollout
+requires actual CI validation. The installed and source consumers both passed
+with that multi-argument launcher. The small launcher contract passed with
+Clang/Ninja and GCC/Unix Makefiles. Full CI, optional SDK and Doxygen
+qualification remain outstanding. Do not confuse reduced work counts or the
+PCH experiment with a change to the core's RTTI/exception requirements.
+
+Additional local verification: all nine frozen-format PCH behavioral targets
+and the newly eligible unity-registration target passed, as did both allocator
+and launcher contracts (12/12). Four strict negative diagnostic contracts
+passed. The PCH-off inventory and final PCH-on inventory both have 371 entries,
+one more than before. Disabling allocator reuse restores per-target
+compilation in both contexts, with no frozen-format provider target. The
+five selected documentation/eligibility/launcher CTest entries passed.
+The timing records and all build/test logs accompany the development handoff.
+GCC 14.2 coverage-instrumented builds of the two frozen-format unknown-object
+test executables passed (4/4 including the two CMake contracts); gcov-dump
+reports two runs accumulated in the new shared allocator's `.gcda` file.
+This does not qualify complete coverage report generation.
+
+The timing TSV files preserve Ninja command durations, not a globally ordered
+wall-clock timeline: nested and later build invocations may restart their
+relative timestamps. Use separate workflow step elapsed times for CI wall
+clock. The consumer runners still inherit the global compiler flags and the
+selected configuration as before; local custom configuration-specific flag
+forwarding is a separate parity improvement to investigate. No new full build
+job, disabled-feature migration, test execution deadline or CI time target
+is introduced in this checkpoint.
+The final consumer repeat using the production forwarding/check helper passed
+both full fresh consumer projects, the GNU Make launcher and launcher contract
+(4/4). It used one nested compiler job while other verification ran; those
+elapsed times are not comparable with the earlier two-job sample.

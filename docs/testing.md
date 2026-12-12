@@ -258,7 +258,8 @@ complements, not interchangeable with the named cases.
 
 `make test` builds the requested configuration, then runs the complete configured
 CTest suite serially by default. `TEST_JOBS=N` enables additional parallelism,
-not a smaller suite. Ordinary CI lanes use two CTest slots; sanitizer and
+not a smaller suite. `JOBS=N` also bounds nested compiler builds in CTest.
+Ordinary CI lanes use two CTest slots; sanitizer and
 coverage lanes remain serial. Compile/link rejection tests use the parent build
 tree and remain serialized to avoid generator races. Nested compiler and SDK
 configuration contracts and time-sensitive terminal/GUI tests remain exclusive. Each individual negative source
@@ -277,8 +278,13 @@ ordinary umbrella-header behavioral tests does not change this rejection
 policy or the independent header-probe contracts.
 
 Installed-package and source-embedding consumers intentionally configure and
-compile in fresh directories; successful negative compilation/linking is never
-cached as a substitute for rerunning the rejection. These checks involve real
+compile in fresh directories. If the parent explicitly selected a compiler
+launcher, those fresh consumers inherit it; configuration, installation,
+linking and runtime checks are still performed. A lightweight regression
+contract verifies multi-argument launcher forwarding, disabling, diagnostic
+propagation and configuration mismatch rejection. The ordinary Linux CI
+lanes initially use a compiler object cache, not a cache of test outcomes.
+Negative compile/link contracts explicitly bypass ccache. These checks involve
 compiler work even after the main build has completed. A universal 45-second
 wall-clock limit is therefore not appropriate across compilers, machines,
 sanitizer configurations and SDK selections. Measure the CTest phase separately

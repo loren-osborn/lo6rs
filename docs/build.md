@@ -138,7 +138,8 @@ make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
 |---|---|
 | `BUILD_DIR` | `build`; choose `build/<profile>` for separate caches |
 | `CONFIG` | `Debug`; CMake build type and multi-config selection |
-| `JOBS` | `2`; CMake build parallelism |
+| `JOBS` | `2`; CMake build parallelism, including nested builds launched by CTest |
+| `TEST_JOBS` | `1`; CTest parallelism for independent tests |
 | `CMAKE_ARGS` | Additional configure flags such as `-D` or `-G` |
 | `CTEST_ARGS` | Additional test filters or parallelism (empty means full suite) |
 | `CMAKE`, `CTEST` | `cmake`, `ctest`; overridable command paths |
@@ -186,7 +187,7 @@ ILCPL configuration starts with `cmake -S embedded/ilcpl -B build/ilcpl`.
 | `lo6rs-build-contracts.cmake` | Installed consumer, configured-format and expected-failure contracts |
 | `lo6rs-editors.cmake` | ncurses, Qt, Dear ImGui targets and tests |
 | `lo6rs-examples.cmake` | ALife, demonstrations, acceptance tests and benchmarks |
-| `lo6rs-consumer-contracts.cmake` | Independent source-consumer and GNU Make checks |
+| `lo6rs-consumer-contracts.cmake`, `lo6rs-consumer-launcher.cmake` | Independent source-consumer, compiler-launcher and GNU Make checks |
 | `lo6rs-provider-contracts.cmake` | Attach default providers, then register explicit allocation/metadata tests |
 | `lo6rs-formatting.cmake`, `lo6rs-doxygen.cmake` | Explicit developer maintenance targets |
 | `lo6rs-config.cmake.in` | Relocatable installed package entry point |
@@ -266,18 +267,48 @@ For a local compiler with sufficient memory, `ctest --test-dir build --parallel 
 consumer builds, intentional negative native builds and ILCPL's independent
 native build contracts remain exclusive, as do optional SDK configuration
 contracts and time-sensitive GUI/terminal tests. Ordinary CI jobs use two CTest
-slots; sanitizer and coverage jobs remain serial. An optional installed compiler cache can be selected
-with `-DCMAKE_CXX_COMPILER_LAUNCHER=ccache` for Ninja/Make builds; this is not
-required, and cache benefits depend on unchanged compilation inputs.
+slots; sanitizer and coverage jobs remain serial. `make test JOBS=N` also
+bounds the compiler work performed by nested test builds. When calling CTest
+directly, set `CMAKE_BUILD_PARALLEL_LEVEL=N` for that same bound.
+
+An optional installed compiler cache can be selected with
+`-DCMAKE_CXX_COMPILER_LAUNCHER=ccache` for Ninja/Make builds. The independent
+source and installed consumers forward that launcher (including argument lists)
+into their fresh configurations. This is not a dependency of the library or
+of ordinary builds. For example, with ccache already installed:
+
+```sh
+CCACHE_NODIRECT=1 CCACHE_COMPILERCHECK=content make test \
+  BUILD_DIR=build/cached JOBS=2 TEST_JOBS=2 \
+  CMAKE_ARGS='-G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_COMPILER_LAUNCHER=ccache'
+```
+
+Set `-DCMAKE_CXX_COMPILER_LAUNCHER=` to remove the launcher from an existing
+build profile. Use `ccache --show-stats` to distinguish hits from misses; a
+fresh build directory is not necessarily a cold compiler cache. Use
+`CCACHE_DISABLE=1` for a cold compiler comparison without discarding the
+cache. Do not relax compiler, header, path or warning checks to force hits.
+Compile/link rejection tests bypass ccache. CI initially uses a bounded
+persistent compiler cache only on ordinary Linux GCC and Clang lanes; set the
+repository Actions variable `LO6RS_DISABLE_COMPILER_CACHE` to `1` to turn it
+off. No installed package, CMake build tree or CTest result is restored from
+that cache. Cache setup and service failures are nonblocking; compilation and
+all tests are still required. Compare cache restore/save overhead and measured
+hit rates before extending this experiment to other compilers or instrumentation.
 
 For an experimental Clang or AppleClang test build, configure with
 `-DLO6RS_TEST_PCH=ON`. Only explicitly selected behavioral test targets with
 matching compilation context and an existing first include of
 `<lo6rs/lo6rs.hpp>` are eligible. Header probes, negative contracts, application
-consumers, and incompatible format/SDK configurations do not use this PCH.
-Source edits to the selected tests trigger reconfiguration to recheck their
-first-include contract. This can offset incremental gains for small edits.
-The option remains off by default and has only targeted Linux Clang validation.
+consumers, and incompatible format/SDK configurations do not use the PCH.
+Separate anchors serve the ordinary core and frozen merge-text format; no PCH
+crosses that boundary. The corresponding test allocator objects may also be
+shared only within an identical compile context. Source edits to the selected
+tests trigger reconfiguration to recheck their first-include contract. This
+can offset incremental gains for small edits. The option remains off by default
+and has only targeted Linux Clang validation. Measure the compiler cache and
+PCH experiments separately; do not enable ccache PCH sloppiness to increase
+hits. See [build efficiency](development/build-efficiency.md) for measurements.
 
 ### Optional PhysicsFS archive support
 
