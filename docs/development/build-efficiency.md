@@ -344,3 +344,81 @@ provider. The other three driver executables were not fully rebuilt in this
 pass; their individual driver objects and scenario references were verified.
 Full CI, SDK-enabled builds, MSVC, AppleClang, pinned formatting and Doxygen
 regeneration remain unverified.
+
+## Fifth build-efficiency checkpoint: fixture-local PCH and schema dependencies
+
+Start from `5da9c9fb`. The existing Clang-only `LO6RS_TEST_PCH` switch now
+also selects four large multi-translation-unit behavioral fixtures. Each
+precompiles its own fixture header in its actual target compile context.
+There is no cross-format or cross-target reuse of these fixture PCHs.
+Only sources beginning with the exact local fixture include are eligible.
+Source-local compile overrides, another directory's same-named fixture,
+preceding macros, unprotected independent probes, missing drivers and small
+suites all reject eligibility. The lightweight drivers, independent header
+probes, and allocator compilation remain PCH-free. The existing CI Clang
+Release rollout and local opt-in policy remain unchanged.
+
+Paired fresh builds, Clang 17/Ninja strict Debug `-O0 -g0`, two build jobs,
+core-only, including precompilation, independent probes and linking:
+
+| Suite | PCH sources | Before (s) | After (s) |
+|---|---:|---:|---:|
+| Merge Text | 7 | 53.49 | 28.90 |
+| Sectioned graph | 3 | 27.45 | 21.88 |
+| Stream components | 7 | 58.47 | 37.45 |
+| Configured Binary | 7 | 96.39 | 76.47 |
+| Total | 24 | 235.80 | 164.70 |
+
+All four complete executables passed CTest before and after. The combined
+wall time decreased 30.2%. The samples are single runs, with some concurrent
+header-profiling work; they do not establish an end-to-end CI speedup. All
+371 core CTest names are retained. An audit of the compilation database
+confirms all 221 original header probe commands remain PCH-free and exactly
+24 behavioral sources use the new fixture PCHs. The expanded eligibility
+contract passed.
+
+Header profiling: replacing the general record-plan dispatcher used by the
+Text runtime schema envelope with a narrower compiled-format path did not
+reduce measured compiler CPU time (14.43 s versus 14.48 s). That experiment
+was discarded. Clang's time trace attributes much of the cost to frontend
+work, including template instantiations. Prefer demonstrable dependency
+reductions to speculative header rearrangement.
+
+The accepted dependency change extracts the existing checked descriptor cast
+and its concept, unchanged, into `reflection/descriptor_cast.hpp`. Portable
+schema headers import this narrow interface rather than all self-reflection
+registration definitions. `self_reflection.hpp` still exports the cast, so
+its existing direct consumers are unaffected. Schema clients that relied on
+the transitive bootstrap include must now explicitly include
+`self_reflection.hpp` where they initialize/register descriptor metaclasses.
+All in-repository bootstrap callers and the example are updated. This does
+not change native identity, descriptor registration or casting semantics.
+
+| Independent Text runtime schema probe | Before | After |
+|---|---:|---:|
+| Compiler CPU (s) | 14.43 | 12.93 |
+| Wall (s) | 14.46 | 12.97 |
+| Peak RSS (KiB) | 829828 | 669312 |
+
+Single exploratory Clang 17 samples with time tracing enabled and other
+build activity present: 10.4% lower CPU and 19.3% lower peak RSS, not a
+whole-program result. Clients that explicitly include the bootstrap in the
+same TU may see no gain. Four complete strict Debug Clang executables
+(self reflection, schema definitions, asset catalogs, and Text schema
+configuration) passed. GCC 14 independently compiled all four narrow
+header probes with strict diagnostics in syntax-only mode. The probes
+require the registration builder to remain incomplete, preventing silent
+reintroduction of the expensive include. The one new standalone descriptor
+cast probe increases the core-only compile inventory from 595 to 596 entries
+and the independent probe count from 221 to 222; CTest retains 371 entries.
+
+This checkpoint reduces build time, including compilation performed during
+qualification, not the already-built behavioral tests' execution time.
+No CI lanes, coverage or warning policies were removed or changed. Full CI,
+new fixture PCHs in Release and on AppleClang, full GCC runtime qualification,
+MSVC, optional SDKs, pinned formatting and Doxygen regeneration remain
+unverified. No claims about actual cache hit rates or total CI duration are
+made. Keep profiling public-header/template costs and the fresh independent
+consumer builds, which dominate much of CTest's wall time in the existing
+CI logs. Foundational RTTI and exception restoration requirements remain
+unchanged.
