@@ -1,6 +1,6 @@
 # Continuation prompt — LO6RS
 
-**Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, complete RTTI/exception independence, and reduce full CI turnaround toward 45 minutes while retaining the 45-second test-execution aspiration. Repurpose existing CI jobs rather than add full builds for feature combinations.
+**Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable test-execution aspiration; 45 minutes for full CI is an illustration of current poor turnaround, not a target. Repurpose existing CI jobs rather than add full builds for feature combinations.
 
 **Previous owner instruction (December 11):** restore the agreed no-RTTI,
 structured-result architecture before further feature development. Start from

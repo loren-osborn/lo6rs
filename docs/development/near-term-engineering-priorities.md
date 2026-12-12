@@ -44,10 +44,14 @@ behavior before declaring the migration complete.
 
 ## 3. Reduce build and CI turnaround
 
-The immediate aspirational target is at most 45 minutes for full CI build and
-test turnaround; retain the original 45-second comparable test-execution goal
-for already-built tests separately. Neither is a reason to omit tests or relax
-quality gates. Measure clean and incremental builds, configuration, compilation,
+Build and test efficiency is the current development emphasis, ahead of the
+remaining portability implementation for now. Continue both priorities; do not
+abandon the original compiler-feature requirements. The owner's observation
+that even a 45-minute full CI run would be an improvement describes the poor
+current turnaround, not an execution target, deadline or acceptance threshold.
+Retain the original 45-second comparable test-execution aspiration separately.
+No full-CI wall-clock target has been established. Never omit tests or relax
+quality gates to improve timings. Measure clean and incremental builds, configuration, compilation,
 linking, test execution and CI critical-path wall time independently. Compare
 like-for-like configurations and record runner resources and cache state.
 

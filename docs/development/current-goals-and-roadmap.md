@@ -11,7 +11,7 @@ qualification and limitations. The next [binary object checkpoint](binary-object
 starts from owner bundle `d3378057`, including the formatting/reference and
 logo commits. Determine the actual `main` HEAD using Git.
 
-**Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, complete RTTI/exception independence, and reduce full CI turnaround toward 45 minutes while retaining the 45-second test-execution aspiration. Repurpose existing CI jobs rather than add full builds for feature combinations.
+**Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable test-execution aspiration; 45 minutes for full CI is an illustration of current poor turnaround, not a target. Repurpose existing CI jobs rather than add full builds for feature combinations.
 
 **Previous owner priority (December 11):** restore the original RTTI-independent,
 exception-independent architecture with optional throwing convenience wrappers.
