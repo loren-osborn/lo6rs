@@ -18,7 +18,7 @@ struct CNode final : CObject {
     std::optional<CSerializedMetadata> m_rawMetadata;
     LO6RS_DECLARE_CLASS(CNode, CObject);
 };
-inline const CClassInfo& CNode::staticClassInfo() {
+inline const CClassInfo& CNode::getClassInfo() {
     static const auto info_ptr = []() {
         auto class_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::staticClassInfo());

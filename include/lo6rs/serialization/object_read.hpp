@@ -51,7 +51,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         detail::context_execution(c).m_observeObjectLayout(o, c);
     const bool shim_bool = detail::has_selected_profile(o.classInfo(), c);
     auto fields = detail::fields(o.classInfo(), c);
-    auto* binary_ptr = f.m_type == typeid(CBinary) ? detail::context_execution(c).m_pBinaryDocument : nullptr;
+    auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>() ? detail::context_execution(c).m_pBinaryDocument : nullptr;
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
@@ -105,7 +105,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         throw CError("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic_ptr;
     memory::Vector<CGenericProperty> unknown;
-    const bool configured_text_bool = f.m_type == typeid(CText) && detail::context_execution(c).m_pStreamTextSyntax;
+    const bool configured_text_bool = f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax;
     if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectOpen);
     else

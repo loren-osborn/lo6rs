@@ -272,3 +272,16 @@ adapters. Preserve all existing serialization goals and historical fixtures.
 Memory exhaustion policy remains open. This WIP is explicitly authorized by
 the owner when a green checkpoint cannot be established; it is not a green
 baseline or a claim of full RTTI/exception independence.
+
+### Follow-up WIP: format policy identity and accessor migration
+
+The generated `getClassInfo()` declaration introduced in 69414aa7 conflicted
+with handwritten `staticClassInfo()` definitions. Rename those definitions to
+match the new declaration, retaining the forwarding alias. This does not yet
+convert their initialization bodies to the two-phase protocol.
+
+Physical format policy dispatch now compares exact ILCPL native type identities
+rather than compiler RTTI. These are non-CObject policy types; the persistent
+format identifiers and wire encodings are unchanged. This is not a replacement
+for CObject class identity. Self-reflection bootstrap, remaining native value
+RTTI, structured error propagation and full compiler-feature builds remain open.

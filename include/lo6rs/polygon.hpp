@@ -26,7 +26,7 @@ public:
                         serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
-template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::staticClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::getClassInfo() {
     static const auto info_ptr = [] {
         const std::string suffix(detail::point_coordinate_name<T>());
         auto builder_ptr = std::make_unique<CClassInfo>(

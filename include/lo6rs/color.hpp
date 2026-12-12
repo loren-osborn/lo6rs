@@ -25,7 +25,7 @@ public:
                         serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
-inline const CClassInfo& CColor::staticClassInfo() {
+inline const CClassInfo& CColor::getClassInfo() {
     static const auto info_ptr = [] {
         auto builder_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CColor", "Color"},
                                                         &CObject::staticClassInfo());

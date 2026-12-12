@@ -87,12 +87,12 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
 }
 } // namespace detail
 
-template <ReflectedCoordinate T> const CClassInfo& CLine<T>::staticClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CLine<T>::getClassInfo() {
     static const auto info_ptr = detail::point_pair_class<CLine<T>, T>(
         "CLine", "Line", {"m_start", "Start"}, &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
     return *info_ptr;
 }
-template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::staticClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::getClassInfo() {
     static const auto info_ptr = detail::point_pair_class<CRectangle<T>, T>(
         "CRectangle", "Rectangle", {"m_first", "First"}, &CRectangle::m_first,
         {"m_second", "Second"}, &CRectangle::m_second);

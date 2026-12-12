@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sessions.hpp>
-#include <typeindex>
+#include <ilcpl/type_identity.hpp>
 
 namespace lo6rs::serialization {
 /// Type-erased physical grammar contract for reflected traversal and native dispatch.
@@ -11,7 +11,7 @@ namespace lo6rs::serialization {
 /// callbacks mean the format does not expose the corresponding capability.
 /// Prefer format<F>() to construct and validate the descriptor.
 struct CFormat {
-    std::type_index m_type;
+    ilcpl::CTypeId m_type;
     std::string_view m_id, m_label;
     bool m_bHumanReadable;
     void (*m_pBeginWrite)(std::ostream&);

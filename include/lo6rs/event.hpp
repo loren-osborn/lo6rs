@@ -14,7 +14,7 @@ class CEvent : public CObject {
     LO6RS_DECLARE_CLASS(CEvent, CObject);
 };
 
-inline const CClassInfo& CEvent::staticClassInfo() {
+inline const CClassInfo& CEvent::getClassInfo() {
     static const auto info_ptr = [] {
         auto builder_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CEvent", "Event"},
                                                         &CObject::staticClassInfo());

@@ -68,7 +68,7 @@ struct CTextSchemaConfiguration final : CObject {
     }
 };
 
-inline const CClassInfo& CTextSchemaConfiguration::staticClassInfo() {
+inline const CClassInfo& CTextSchemaConfiguration::getClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CTextSchemaConfiguration", "Text Schema Configuration"},
@@ -123,7 +123,7 @@ struct CTextSchemaConfigurationV2 final : CObject {
     }
 };
 
-inline const CClassInfo& CTextSchemaConfigurationV2::staticClassInfo() {
+inline const CClassInfo& CTextSchemaConfigurationV2::getClassInfo() {
     static const auto info_ptr = [] {
         auto cls_ptr =
             std::make_unique<CClassInfo>(CName{"lo6rs::serialization::CTextSchemaConfigurationV2",

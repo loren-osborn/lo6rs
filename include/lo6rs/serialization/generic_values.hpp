@@ -110,7 +110,7 @@ inline memory::String encode_value_evidence(const CRuntimeValue& value, const CF
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::EXACT_NUMERIC &&
-        (f.m_type == typeid(CText) || f.m_type == typeid(CLegacyText)))
+        (f.m_type == ilcpl::type_id<CText>() || f.m_type == ilcpl::type_id<CLegacyText>()))
         out.iword(exact_numeric_evidence_slot()) = 1;
     value.type().write(out, value.address(), f, probe);
     if (!out)

@@ -42,7 +42,7 @@ inline bool tree_headers(const CFormat& f) {
 }
 inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_view name,
                               const CClassInfo* declared_ptr, const CContext& c) {
-    if (f.m_type == typeid(CBinary) && detail::context_execution(c).m_pBinaryDocument)
+    if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
         detail::context_execution(c).m_pBinaryDocument->writeClass(out, name, c);
     else if (f.m_pTreeClassContextWrite)
         f.m_pTreeClassContextWrite(out, name, declared_ptr, c);
@@ -51,7 +51,7 @@ inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_v
 }
 inline std::string tree_header_read(std::istream& in, const CFormat& f,
                                     const CClassInfo* declared_ptr, const CContext& c) {
-    if (f.m_type == typeid(CBinary) && detail::context_execution(c).m_pBinaryDocument)
+    if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
         return detail::context_execution(c).m_pBinaryDocument->readClass(in, c);
     if (f.m_pTreeClassContextRead)
         return f.m_pTreeClassContextRead(in, declared_ptr, c);
@@ -59,13 +59,13 @@ inline std::string tree_header_read(std::istream& in, const CFormat& f,
 }
 inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t count,
                               const CContext& c) {
-    if (f.m_type == typeid(CBinary) && detail::context_execution(c).m_pBinaryDocument)
+    if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
         detail::context_execution(c).m_pBinaryDocument->writeCount(out, count);
     else
         f.m_pSequenceBeginWrite(out, count);
 }
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
-    return f.m_type == typeid(CBinary) && detail::context_execution(c).m_pBinaryDocument ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
+    return f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
                                                               : f.m_pSequenceBeginRead(in);
 }
 } // namespace detail

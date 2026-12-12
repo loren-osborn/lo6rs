@@ -12,7 +12,7 @@ namespace lo6rs::serialization {
 /// @tparam F Static native format policy with the required framing operations.
 template <class F> const CFormat& format() {
     static const CFormat descriptor = [] {
-        CFormat result{typeid(F),
+        CFormat result{ilcpl::type_id<F>(),
                        F::ID,
                        F::LABEL,
                        F::HUMAN_READABLE,

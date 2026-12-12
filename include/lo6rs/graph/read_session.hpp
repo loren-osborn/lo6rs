@@ -291,7 +291,7 @@ class CGraphReadSession {
             throw CError("graph read failed or byte budget exceeded");
         // A framed configured document owns exactly this object section.
         // Check inside the graph transaction so rejection rolls back owning cycles.
-        if (m_format.m_type == typeid(CBinary) && detail::context_execution(m_context).m_pBinaryDocument &&
+        if (m_format.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(m_context).m_pBinaryDocument &&
             detail::context_execution(m_context).m_pBinaryDocument->requiresDocumentEnd() && source.rdbuf()->sgetc() != EOF)
             throw CError("trailing configured binary object data");
         m_result.finalizeUnknownDefinitions(m_format, m_context);

@@ -84,7 +84,7 @@ public:
                const serialization::CContext& c) const override {
         if (f.m_bHumanReadable || f.m_bNamedEnumerations) {
             auto& n = nameOf(*static_cast<const T*>(ptr));
-            if (f.m_type == typeid(serialization::CBinary) && lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument)
+            if (f.m_type == ilcpl::type_id<serialization::CBinary>() && lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument)
                 lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument->writeString(s, n.m_programmatic, c,
                                                  serialization::StreamStringRole::ENUM_NAME);
             else
@@ -101,7 +101,7 @@ public:
             return;
         }
         auto n =
-            f.m_type == typeid(serialization::CBinary) && lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument
+            f.m_type == ilcpl::type_id<serialization::CBinary>() && lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument
                 ? lo6rs::serialization::detail::context_execution(c).m_pBinaryDocument->readString(s, c, serialization::StreamStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);

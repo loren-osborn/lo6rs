@@ -10,7 +10,7 @@ namespace lo6rs::serialization::detail {
 // speculatively. Only the native self-delimiting Text grammar has this
 // initial contract. A custom physical representation needs its own proof.
 inline bool asset_text_recovery(const CFormat& f, const CContext& c) {
-    return c.acceptsDiscoveredFields() && f.m_type == typeid(CText) && !f.m_pFieldPayloadRead &&
+    return c.acceptsDiscoveredFields() && f.m_type == ilcpl::type_id<CText>() && !f.m_pFieldPayloadRead &&
            !f.m_pFieldPayloadWrite &&
            (!detail::context_execution(c).m_pStreamTextSyntax || detail::context_execution(c).m_pStreamTextSyntax->nativeGrammar()) &&
            (!detail::context_execution(c).m_pStreamValues || detail::context_execution(c).m_pStreamValues->preservesOpaqueValues()) &&

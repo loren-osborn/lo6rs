@@ -52,7 +52,7 @@ inline auto presentation_type() {
          {PropertyPresentation::HIDDEN, {"HIDDEN", "Hidden"}}});
 }
 } // namespace detail
-inline const CClassInfo& CSchemaType::staticClassInfo() {
+inline const CClassInfo& CSchemaType::getClassInfo() {
     return detail::record_class<CSchemaType>(
         {"lo6rs::schema::CSchemaType", "Schema Type"}, [](CClassInfo& cls) {
             cls.addProperty({"kind", "Kind"}, &CSchemaType::m_kind, string_type());
@@ -61,7 +61,7 @@ inline const CClassInfo& CSchemaType::staticClassInfo() {
                                                        float_type<double>(), string_type())));
         });
 }
-inline const CClassInfo& CSchemaProperty::staticClassInfo() {
+inline const CClassInfo& CSchemaProperty::getClassInfo() {
     (void)CSchemaType::staticClassInfo();
     return detail::record_class<CSchemaProperty>(
         {"lo6rs::schema::CSchemaProperty", "Schema Property"}, [](CClassInfo& cls) {
@@ -73,7 +73,7 @@ inline const CClassInfo& CSchemaProperty::staticClassInfo() {
             cls.addProperty({"type", "Type"}, &CSchemaProperty::m_type, object_type<CSchemaType>());
         });
 }
-inline const CClassInfo& CSchemaClass::staticClassInfo() {
+inline const CClassInfo& CSchemaClass::getClassInfo() {
     (void)CSchemaProperty::staticClassInfo();
     return detail::record_class<CSchemaClass>(
         {"lo6rs::schema::CSchemaClass", "Schema Class"}, [](CClassInfo& cls) {
@@ -87,7 +87,7 @@ inline const CClassInfo& CSchemaClass::staticClassInfo() {
                             sequence_type(object_type<CSchemaProperty>()));
         });
 }
-inline const CClassInfo& CSchemaDocument::staticClassInfo() {
+inline const CClassInfo& CSchemaDocument::getClassInfo() {
     (void)CSchemaClass::staticClassInfo();
     return detail::record_class<CSchemaDocument>(
         {"lo6rs::schema::CSchemaDocument", "Schema Document"}, [](CClassInfo& cls) {

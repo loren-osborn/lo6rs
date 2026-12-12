@@ -34,7 +34,7 @@ struct CTextClassLayoutMismatch : CEvent {
         : m_class(cls), m_stored(stored), m_storedParent(stored_parent),
           m_selectedParent(selected_parent), m_selectedProperties(selected_properties) {}
 };
-inline const CClassInfo& CTextClassLayoutMismatch::staticClassInfo() {
+inline const CClassInfo& CTextClassLayoutMismatch::getClassInfo() {
     static const auto info_ptr = [] {
         auto builder_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
