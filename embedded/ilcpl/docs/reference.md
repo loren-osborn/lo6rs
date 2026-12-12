@@ -20,6 +20,13 @@ From the ILCPL directory, configure with `cmake -S . -B build`, then run
   fails, the previous Markdown reference is retained. Commit all generated
   changes, additions and deletions along with source changes.
 
+Doxygen reads the project README and C/C++ headers, not the handwritten
+guide tree or generated `docs/api` Markdown. README links to Markdown guides
+use explicit repository URLs so Doxygen does not treat those destinations as
+unregistered internal pages. These URLs point to the published `main` branch;
+the local guide files remain available in the checkout. Doxygen warnings fail
+the extraction before the Markdown converter runs.
+
 Both targets clean stale HTML, XML and auxiliary files on every invocation.
 Handwritten guides and other build artifacts are not removed. Direct
 `doxygen Doxyfile` invocation does not perform the CMake cleanup step.

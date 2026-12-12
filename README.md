@@ -44,15 +44,15 @@ An independent C++20 library for native-object reflection, semantic types, seria
 
 LO6RS draws inspiration from Reflexive Entertainment’s Velocity Engine.
 
-**Development status:** pre-alpha development toward the initial 0.1.0 release, with provisional APIs and file formats. See the [pre-alpha evolution policy](docs/development/pre-alpha-policy.md) and [source migration note](docs/pre-alpha-migration.md). The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](docs/status.md) for verified functionality and limitations.
+**Development status:** pre-alpha development toward the initial 0.1.0 release, with provisional APIs and file formats. See the [pre-alpha evolution policy](https://github.com/loren-osborn/lo6rs/blob/main/docs/development/pre-alpha-policy.md) and [source migration note](https://github.com/loren-osborn/lo6rs/blob/main/docs/pre-alpha-migration.md). The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](https://github.com/loren-osborn/lo6rs/blob/main/docs/status.md) for verified functionality and limitations.
 
 ## Build and try it
 
 Requires a C++20 compiler with RTTI and exceptions enabled; CMake 3.20+
 for the repository/package build. GNU Make is an optional launcher. If you
 want to use LO6RS in your own program rather than build all repository tests,
-start with the [small Door example](docs/quickstart.md#start-with-a-native-object)
-and the [core-only CMake integration](docs/build.md#consume-the-library).
+start with the [small Door example](https://github.com/loren-osborn/lo6rs/blob/main/docs/quickstart.md#start-with-a-native-object)
+and the [core-only CMake integration](https://github.com/loren-osborn/lo6rs/blob/main/docs/build.md#consume-the-library).
 MSVC currently defaults to the Boost.Any workaround described below.
 
 ```sh
@@ -65,7 +65,7 @@ make test
 On a fresh standalone build, CMake automatically discovers optional scripting
 SDKs. Missing SDKs skip their tests with enabling instructions; explicit `OFF`
 selects an engine-free build. Build artifacts stay under `build/`. See
-[build and consumption](docs/build.md) for setup, CMake embedding, and installed
+[build and consumption](https://github.com/loren-osborn/lo6rs/blob/main/docs/build.md) for setup, CMake embedding, and installed
 headers.
 
 ## Dependencies
@@ -76,7 +76,7 @@ above are separate from library dependencies.
 
 ### Bundled component: ILCPL
 
-[ILCPL (Interlanguage Call Portability Layer)](embedded/ilcpl/README.md) is a bundled,
+[ILCPL (Interlanguage Call Portability Layer)](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/README.md) is a bundled,
 independently buildable library for native type resolution and bidirectional
 function calls. It is developed in this repository under
 [the same MIT license](embedded/ilcpl/LICENSE) and does not depend on LO6RS. It needs
@@ -88,7 +88,7 @@ callable identities, and exact native signatures are integrated with ILCPL.
 LO6RS retains semantic validation, persistence and engine-specific transport
 as application adapters. The initial integration passed the full compiler/SDK
 matrix at `57383e4`; the subsequent strict-warning gate is a maintenance
-requirement. See the [ILCPL roadmap](embedded/ilcpl/docs/roadmap.md).
+requirement. See the [ILCPL roadmap](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/roadmap.md).
 
 ### Temporary MSVC exception
 
@@ -104,7 +104,7 @@ and Release CI and is not intended to become a permanent dependency. Retain
 it until a fixed compiler is released, available in the GitHub Actions runner
 environment used by CI, and verified by the native diagnostic and regression
 suite with the standard backend. See the
-[type-erased value backend](docs/build.md#type-erased-value-backend) for
+[type-erased value backend](https://github.com/loren-osborn/lo6rs/blob/main/docs/build.md#type-erased-value-backend) for
 installation and backend selection.
 
 ### Optional library dependencies
@@ -120,18 +120,18 @@ in-house libraries instead of adopting the supplied dependencies.
 | Native object editing | ncurses (terminal), Qt 5/6 Widgets, Dear ImGui |
 | Scripting | Duktape 2.x and Node/V8 (JavaScript), Lua 5.4; the Node adapter currently supports Linux and macOS |
 | Virtual filesystem and archive access | PhysicsFS 3 or later |
-| Reversible DEFLATE byte transformations | zlib (explicit optional header and consumer linkage; [guide](docs/byte-transforms.md)) |
+| Reversible DEFLATE byte transformations | zlib (explicit optional header and consumer linkage; [guide](https://github.com/loren-osborn/lo6rs/blob/main/docs/byte-transforms.md)) |
 
 Editing and scripting remain toolkit- and engine-independent in the core.
 The built-in stream editor does not require an external UI library. Some
-adapters are experimental; see the [current status](docs/status.md) for
+adapters are experimental; see the [current status](https://github.com/loren-osborn/lo6rs/blob/main/docs/status.md) for
 qualification and limitations.
 
 For SDK installation, CMake options, platform restrictions and optional
-adapter discovery, see [build and consumption](docs/build.md#options-and-optional-adapters).
+adapter discovery, see [build and consumption](https://github.com/loren-osborn/lo6rs/blob/main/docs/build.md#options-and-optional-adapters).
 Contributor tools such as clang-format, Doxygen and Python are described in
-[testing and contributing](docs/testing.md), the [CI guide](docs/ci.md) and
-[API reference generation](docs/reference.md); they are not core library
+[testing and contributing](https://github.com/loren-osborn/lo6rs/blob/main/docs/testing.md), the [CI guide](https://github.com/loren-osborn/lo6rs/blob/main/docs/ci.md) and
+[API reference generation](https://github.com/loren-osborn/lo6rs/blob/main/docs/reference.md); they are not core library
 dependencies.
 
 ## Use LO6RS in your own code
@@ -141,30 +141,30 @@ Those descriptions drive serialization, validated edits and scripting without
 requiring native values to live in a special container. The core is header-only;
 optional adapters are separately compiled. An application defines an allocation
 provider and, if registering classes, a metadata provider in exactly one source
-file. The [first Quick Start program](docs/quickstart.md#start-with-a-native-object)
+file. The [first Quick Start program](https://github.com/loren-osborn/lo6rs/blob/main/docs/quickstart.md#start-with-a-native-object)
 shows all of this in one small example.
 
 ## Start here
 
-- [Quick start](docs/quickstart.md): three complete programs, beginning with ordinary native reflection, then virtual extension and lazy resource retention.
-- [Documentation index](docs/index.md): choose a reading path based on what you are trying to build.
-- [Architecture](docs/architecture.md): how reflection, retention, persistence and editing fit together.
-- [Choose a persistence strategy](docs/persistence-guide.md): direct objects, trees, graphs, application modes, custom bodies and compatibility contexts.
+- [Quick start](https://github.com/loren-osborn/lo6rs/blob/main/docs/quickstart.md): three complete programs, beginning with ordinary native reflection, then virtual extension and lazy resource retention.
+- [Documentation index](https://github.com/loren-osborn/lo6rs/blob/main/docs/index.md): choose a reading path based on what you are trying to build.
+- [Architecture](https://github.com/loren-osborn/lo6rs/blob/main/docs/architecture.md): how reflection, retention, persistence and editing fit together.
+- [Choose a persistence strategy](https://github.com/loren-osborn/lo6rs/blob/main/docs/persistence-guide.md): direct objects, trees, graphs, application modes, custom bodies and compatibility contexts.
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.
 - [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and retaining resource indices.
-- [ALife](examples/alife/README.md): seeded artificial-life environments, inline baselines, self-contained graph saves, named prototypes and paused object editing (`make alife`).
+- [ALife](https://github.com/loren-osborn/lo6rs/blob/main/examples/alife/README.md): seeded artificial-life environments, inline baselines, self-contained graph saves, named prototypes and paused object editing (`make alife`).
 
 ## Development
 
-[Agreed design decisions](docs/design-decisions-2026-11-25.md) specify the intended library, including not-yet-implemented requirements. [Current status](docs/status.md) and the [roadmap](docs/roadmap.md) distinguish implemented capabilities, partial features, external blockers, deferred work and unresolved decisions. [Testing and contributing](docs/testing.md) explains the TDD workflow and durable test conventions; [verification history](docs/verification-history.md) retains earlier checkpoint evidence.
+[Agreed design decisions](https://github.com/loren-osborn/lo6rs/blob/main/docs/design-decisions-2026-11-25.md) specify the intended library, including not-yet-implemented requirements. [Current status](https://github.com/loren-osborn/lo6rs/blob/main/docs/status.md) and the [roadmap](https://github.com/loren-osborn/lo6rs/blob/main/docs/roadmap.md) distinguish implemented capabilities, partial features, external blockers, deferred work and unresolved decisions. [Testing and contributing](https://github.com/loren-osborn/lo6rs/blob/main/docs/testing.md) explains the TDD workflow and durable test conventions; [verification history](https://github.com/loren-osborn/lo6rs/blob/main/docs/verification-history.md) retains earlier checkpoint evidence.
 
 The core remains toolkit-independent; optional adapters are injected at startup. New behavior is driven by a failing regression test, followed by a green implementation and refactoring. Characterization tests of existing behavior are welcome without artificial failures.
 
-For contributor orientation, read the [source layout guide](docs/development/source-layout.md).
-The [continuous integration guide](docs/ci.md) describes the GitHub Actions compiler matrix, formatting and generated-reference gates.
-The [generated API reference](docs/api/README.md) is browsable on GitHub; the
-[reference guide](docs/reference.md) links directly to authoritative source contracts. Optional generation uses `make doxygen`
+For contributor orientation, read the [source layout guide](https://github.com/loren-osborn/lo6rs/blob/main/docs/development/source-layout.md).
+The [continuous integration guide](https://github.com/loren-osborn/lo6rs/blob/main/docs/ci.md) describes the GitHub Actions compiler matrix, formatting and generated-reference gates.
+The [generated API reference](https://github.com/loren-osborn/lo6rs/blob/main/docs/api/README.md) is browsable on GitHub; the
+[reference guide](https://github.com/loren-osborn/lo6rs/blob/main/docs/reference.md) links directly to authoritative source contracts. Optional generation uses `make doxygen`
 for local HTML/XML and `make doxygen-markdown` for GitHub-readable Markdown
 when Doxygen and Python are installed.
 

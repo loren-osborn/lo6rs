@@ -8,46 +8,9 @@ PROJECT_BRIEF          = List-oriented reflection, retention and reconstruction 
 OUTPUT_DIRECTORY       = build/doxygen
 CREATE_SUBDIRS         = NO
 OUTPUT_LANGUAGE        = English
-INPUT                  = README.md \
-                         include \
-                         docs/development/pre-alpha-policy.md \
-                         docs/pre-alpha-migration.md \
-                         docs/status.md \
-                         docs/quickstart.md \
-                         docs/build.md \
-                         embedded/ilcpl/README.md \
-                         embedded/ilcpl/docs/roadmap.md \
-                         docs/byte-transforms.md \
-                         docs/testing.md \
-                         docs/ci.md \
-                         docs/reference.md \
-                         docs/index.md \
-                         docs/architecture.md \
-                         docs/persistence-guide.md \
-                         examples/alife/README.md \
-                         docs/design-decisions-2026-11-25.md \
-                         docs/roadmap.md \
-                         docs/verification-history.md \
-                         docs/development/source-layout.md \
-                         docs/api/README.md \
-                         embedded/ilcpl/docs/reference.md \
-                         embedded/ilcpl/docs/naming-conventions.md \
-                         embedded/ilcpl/docs/type-identity.md \
-                         embedded/ilcpl/docs/type-catalog.md \
-                         embedded/ilcpl/docs/type-names.md \
-                         embedded/ilcpl/docs/boundary-values.md \
-                         embedded/ilcpl/docs/conversions.md \
-                         embedded/ilcpl/docs/native-functions.md \
-                         embedded/ilcpl/docs/overloads.md \
-                         embedded/ilcpl/docs/object-handles.md \
-                         embedded/ilcpl/docs/native-objects.md \
-                         embedded/ilcpl/docs/native-classes.md \
-                         embedded/ilcpl/docs/callables.md \
-                         embedded/ilcpl/docs/shared-state.md \
-                         embedded/ilcpl/docs/node-binding.md \
-                         embedded/ilcpl/docs/design-contract.md \
-                         embedded/ilcpl/docs/design-decisions.md \
-                         embedded/ilcpl/docs/coding-style.md
+# Keep generated API Markdown and handwritten guides out of the API input.
+# README guide links use repository URLs rather than Doxygen page references.
+INPUT                  = README.md include
 FILE_PATTERNS          = *.hpp *.h *.md
 RECURSIVE              = YES
 EXCLUDE                = docs/research docs/images docs/notes-local
@@ -68,7 +31,7 @@ REFERENCES_LINK_SOURCE = YES
 WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
 WARN_NO_PARAMDOC       = NO
-WARN_AS_ERROR          = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
 QUIET                  = NO
 JAVADOC_AUTOBRIEF      = YES
 MARKDOWN_SUPPORT       = YES

@@ -24,7 +24,7 @@ The coverage report includes line and GCC branch-record counts from ILCPL's
 own source in the parent Debug job. The combined badge is not displayed:
 repeated compiler-generated records do not measure independent source
 outcomes. The report link still provides the highlighted source ZIP and
-revision. See [coverage reporting](../../docs/testing.md#coverage-and-serialization-fuzzing)
+revision. See [coverage reporting](https://github.com/loren-osborn/lo6rs/blob/main/docs/testing.md#coverage-and-serialization-fuzzing)
 for measurement and artifact lifetime details.
 
 ## Build and test
@@ -112,10 +112,10 @@ cmake --build build --target doxygen-markdown
 ```
 
 The parent LO6RS targets also invoke these targets, including in builds
-with tests disabled. See [reference generation](docs/reference.md) for
+with tests disabled. See [reference generation](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/reference.md) for
 version settings, output locations and the independent build contract.
 
-See the [C++ naming conventions](docs/naming-conventions.md) for the shared rules, compatibility mappings and qualification evidence.
+See the [C++ naming conventions](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/naming-conventions.md) for the shared rules, compatibility mappings and qualification evidence.
 
 ## Native type identity
 
@@ -128,14 +128,14 @@ static_assert(ilcpl::type_id<int>() != ilcpl::type_id<int&>());
 ```
 
 `CTypeId` identifies an exact C++ type without RTTI, allocation or value
-construction. See the [type identity contract](docs/type-identity.md) for
+construction. See the [type identity contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/type-identity.md) for
 semantics and limitations.
 
 ## Structural type registration
 
 `CTypeCatalog` recursively registers pointer, reference and qualified types.
-See the [structural type catalog contract](docs/type-catalog.md) and
-[canonical name lookup](docs/type-names.md).
+See the [structural type catalog contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/type-catalog.md) and
+[canonical name lookup](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/type-names.md).
 
 LO6RS also builds and runs the independent ILCPL tests when its own tests
 are enabled; this does not link ILCPL into the LO6RS production target.
@@ -144,17 +144,17 @@ are enabled; this does not link ILCPL into the LO6RS production target.
 
 `BoundaryValue` and `CNumericCapabilities` let bindings retain the source value
 and describe type preferences independently of the numeric transport type.
-See the [boundary values contract](docs/boundary-values.md).
+See the [boundary values contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/boundary-values.md).
 
 ## Primitive conversions
 
 `convert<T>()` and `CEnumDescriptor<E>` provide checked conversion results
-with ranks and structured errors. See the [conversion contract](docs/conversions.md).
+with ranks and structured errors. See the [conversion contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/conversions.md).
 
 ## Native functions
 
 `CFunction::bind` registers an ordinary free/static function and exposes its
-checked neutral invocation interface. The [native function guide](docs/native-functions.md)
+checked neutral invocation interface. The [native function guide](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/native-functions.md)
 explains registration, overload selection, ownership and the lightweight
 prepared-call interface for application adapters.
 
@@ -163,45 +163,45 @@ prepared-call interface for application adapters.
 `resolve_overload` and `invoke_overload` compare viable functions without
 executing rejected candidates. `cast_native` allows checked explicit native
 typing, including a type found by normalized name. See the
-[overload resolution contract](docs/overloads.md).
+[overload resolution contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/overloads.md).
 
 ## Native object handles
 
 `CObjectRegistry` and `CObjectHandle` support retained native objects, read-only
-views and deferred destruction. See the [object handle contract](docs/object-handles.md).
+views and deferred destruction. See the [object handle contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/object-handles.md).
 
 ## Native methods and constructors
 
 `CMethod` and `CConstructor` expose checked member calls and native object
-construction. See the [native objects contract](docs/native-objects.md).
+construction. See the [native objects contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/native-objects.md).
 
 ## Native class interfaces
 
 `CClass` groups named member overloads, property accessors and constructors
-behind an introspectable native interface. See the [class contract](docs/native-classes.md).
+behind an introspectable native interface. See the [class contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/native-classes.md).
 
 ## Reverse calls and callbacks
 
 `CCallableHandle`, `CCallableDirectory` and `CScriptFunction` provide retained
 callables, named lookup and checked native-to-script calls. See the
-[callable and error contract](docs/callables.md).
+[callable and error contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/callables.md).
 
 ## Shared application state
 
 `CSharedState` lets cooperating bindings exchange retained native objects,
-callables and primitive values. See the [shared state contract](docs/shared-state.md).
+callables and primitive values. See the [shared state contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/shared-state.md).
 
 ## Optional Node/V8 binding
 
 Build with `-DILCPL_WITH_NODE=ON` to enable the first real SDK reference
-binding and its Node-API tests. See the [Node binding contract](docs/node-binding.md)
+binding and its Node-API tests. See the [Node binding contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/node-binding.md)
 for installation, scope and limitations. The core remains SDK-independent.
 
 ## Design and development
 
-- [Design contract](docs/design-contract.md): agreed requirements and boundaries.
-- [Development roadmap](docs/roadmap.md): small, independently testable milestones.
-- [Open design decisions](docs/design-decisions.md): provisional policies and deferred questions.
+- [Design contract](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/design-contract.md): agreed requirements and boundaries.
+- [Development roadmap](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/roadmap.md): small, independently testable milestones.
+- [Open design decisions](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/design-decisions.md): provisional policies and deferred questions.
 
 ILCPL's generic language bindings are intended to be optional reference
 implementations. Applications should be able to supply their own bindings
@@ -210,5 +210,5 @@ engine-independent tests, followed by real SDK integration tests.
 
 ILCPL is licensed under the [MIT License](LICENSE), copied from LO6RS.
 
-Development follows the [shared C++ coding standard](docs/coding-style.md),
+Development follows the [shared C++ coding standard](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/coding-style.md),
 identical to the LO6RS policy.

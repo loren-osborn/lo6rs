@@ -8,27 +8,9 @@ PROJECT_BRIEF          = Interlanguage Call Portability Layer for C++20
 OUTPUT_DIRECTORY       = build/doxygen
 CREATE_SUBDIRS         = NO
 OUTPUT_LANGUAGE        = English
-INPUT                  = README.md \
-                         include \
-                         docs/reference.md \
-                         docs/naming-conventions.md \
-                         docs/type-identity.md \
-                         docs/type-catalog.md \
-                         docs/type-names.md \
-                         docs/boundary-values.md \
-                         docs/conversions.md \
-                         docs/native-functions.md \
-                         docs/overloads.md \
-                         docs/object-handles.md \
-                         docs/native-objects.md \
-                         docs/native-classes.md \
-                         docs/callables.md \
-                         docs/shared-state.md \
-                         docs/node-binding.md \
-                         docs/design-contract.md \
-                         docs/roadmap.md \
-                         docs/design-decisions.md \
-                         docs/coding-style.md
+# Keep generated API Markdown and handwritten guides out of the API input.
+# README guide links use repository URLs rather than Doxygen page references.
+INPUT                  = README.md include
 FILE_PATTERNS          = *.hpp *.h *.md
 RECURSIVE              = YES
 EXCLUDE                = docs/research docs/images
@@ -49,7 +31,7 @@ REFERENCES_LINK_SOURCE = YES
 WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
 WARN_NO_PARAMDOC       = NO
-WARN_AS_ERROR          = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
 QUIET                  = NO
 JAVADOC_AUTOBRIEF      = YES
 MARKDOWN_SUPPORT       = YES

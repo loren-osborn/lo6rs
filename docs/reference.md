@@ -157,6 +157,13 @@ make doxygen
 # Open build/doxygen/html/index.html in a local browser.
 ```
 
+Doxygen reads the project README and C/C++ headers, not the handwritten
+guide tree or generated `docs/api` Markdown. README links to Markdown guides
+use explicit repository URLs so Doxygen does not treat those destinations as
+unregistered internal pages. These URLs point to the published `main` branch;
+the local guide files remain available in the checkout. Doxygen warnings fail
+the extraction before the Markdown converter runs.
+
 Both documentation targets are optional and never participate in the normal
 compile, install or engine-detection paths. Missing tools cause actionable
 errors only when their corresponding generation target is requested. The
