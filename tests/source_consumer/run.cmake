@@ -1,6 +1,8 @@
 # Configure a real add_subdirectory() host in a disposable build directory.
 # Preserve the parent toolchain while selecting independent host settings.
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/lo6rs-compiler-diagnostics.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/lo6rs-consumer-launcher.cmake")
+lo6rs_forward_consumer_launcher()
 function(run)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
   if(NOT "${status}" STREQUAL "0")
@@ -39,6 +41,7 @@ run("${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_LIST_DIR}" -B "${base}" ${generator_a
     "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DCMAKE_CXX_FLAGS=${FLAGS}" "-DSTRICT_WARNINGS=${STRICT_WARNINGS}"
     "-DWITH_DUKTAPE=${WITH_DUKTAPE}" "-DDUKTAPE_ABI=${DUKTAPE_ABI}"
     "-DWITH_NCURSES=${WITH_NCURSES}" "-DNCURSES_ABI=${NCURSES_ABI}")
+lo6rs_check_consumer_launcher("${base}")
 run("${CMAKE_COMMAND}" --build "${base}" ${config_args})
 run("${CMAKE_CTEST_COMMAND}" --test-dir "${base}" ${ctest_config} --output-on-failure)
 # No embedded install rules should be added unless the parent asks for them.

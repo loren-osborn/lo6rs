@@ -1,3 +1,6 @@
+# Diagnostic contracts must observe the current compiler/linker, not cached output.
+set(ENV{CCACHE_DISABLE} "1")
+
 # Build one intentionally invalid target using the active configuration.
 # A compiler/linker failure alone is not enough: the classifier below must
 # confirm the intended diagnostic and reject compiler crashes.

@@ -39,9 +39,15 @@ if(FAIL_TEST)
   add_test(NAME deliberate_failure COMMAND "${CMAKE_COMMAND}" -E false)
 endif()
 add_test(NAME marker_exists COMMAND marker)
+add_test(NAME nested_build_budget COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/nested_budget.cmake")
 install(TARGETS marker RUNTIME DESTINATION .)
 ]=])
 file(WRITE "${base}/marker.cpp" "int main() { return 0; }\n")
+file(WRITE "${base}/nested_budget.cmake" [=[
+if(NOT "$ENV{CMAKE_BUILD_PARALLEL_LEVEL}" STREQUAL "1")
+  message(FATAL_ERROR "Make JOBS was not forwarded to nested CTest builds")
+endif()
+]=])
 # Exercise unquoted executable overrides even on systems where the installed
 # tools have no spaces in their paths. Windows runners already provide these
 # through Program Files; POSIX symlinks retain CMake's module discovery.

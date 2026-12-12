@@ -2,6 +2,8 @@
 
 # Preserve the real generator/compiler configuration and surface failures verbatim.
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/lo6rs-compiler-diagnostics.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/lo6rs-consumer-launcher.cmake")
+lo6rs_forward_consumer_launcher()
 function(run)
   execute_process(COMMAND ${ARGV} RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
   if(NOT "${status}" STREQUAL "0")
@@ -35,6 +37,7 @@ if(ANY_BACKEND STREQUAL "BOOST" AND BOOST_DIR)
 endif()
 run("${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_LIST_DIR}" -B "${base}/build" ${generator_args}
   "-DEXPECT_ANY_BACKEND=${ANY_BACKEND}" "-DCMAKE_PREFIX_PATH=${base}/prefix" "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DCMAKE_CXX_FLAGS=${FLAGS}" "-DSTRICT_WARNINGS=${STRICT_WARNINGS}")
+lo6rs_check_consumer_launcher("${base}/build")
 run("${CMAKE_COMMAND}" --build "${base}/build" ${config_args})
 set(ctest_config)
 if(CONFIG)

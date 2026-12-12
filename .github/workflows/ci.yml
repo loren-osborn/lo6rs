@@ -86,6 +86,11 @@ jobs:
       PROFILE: ${{ matrix.profile }}
       # Also limits nested consumer builds launched by CTest.
       CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      # Compiler output only: never restore build trees, test results or installed packages.
+      CCACHE_COMPILERCHECK: content
+      # Always preprocess: newly available headers must not evade include checks.
+      CCACHE_NODIRECT: '1'
+      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v6
         with:
@@ -108,6 +113,36 @@ jobs:
                        libncurses-dev qt6-base-dev libimgui-dev pkg-config)
           fi
           sudo apt-get install -y "${packages[@]}"
+      # Initial rollout: ordinary Linux lanes only. Coverage, sanitizers,
+      # Apple Clang and MSVC remain cold builds until separately qualified.
+      - name: Set up optional Linux compiler cache
+        id: compiler_cache_setup
+        if: runner.os == 'Linux' && matrix.profile != 'sanitized' && vars.LO6RS_DISABLE_COMPILER_CACHE != '1'
+        continue-on-error: true
+        run: |
+          set -e
+          sudo apt-get install -y ccache
+          ccache --version
+          # Keep configuration outside the restored archive; use strict defaults.
+          : > "$RUNNER_TEMP/lo6rs-ccache.conf"
+          {
+            echo "CCACHE_DIR=$RUNNER_TEMP/lo6rs-ccache"
+            echo "CCACHE_CONFIGPATH=$RUNNER_TEMP/lo6rs-ccache.conf"
+            echo 'CMAKE_CXX_COMPILER_LAUNCHER=ccache'
+          } >> "$GITHUB_ENV"
+      - name: Restore compiler cache
+        if: steps.compiler_cache_setup.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: lo6rs-ccache-v1-${{ matrix.os }}-${{ runner.arch }}-${{ matrix.compiler }}-${{ matrix.config }}-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            lo6rs-ccache-v1-${{ matrix.os }}-${{ runner.arch }}-${{ matrix.compiler }}-${{ matrix.config }}-${{ matrix.profile }}-
+      - name: Reset compiler cache statistics
+        if: steps.compiler_cache_setup.outcome == 'success'
+        continue-on-error: true
+        run: ccache --zero-stats
       - name: Install macOS SDKs
         if: matrix.profile == 'mac-sdk'
         env:
@@ -201,6 +236,21 @@ jobs:
         if: failure() && matrix.compiler == 'msvc' && steps.ctest.outcome == 'failure'
         shell: pwsh
         run: python -B -S tools/scripts/diagnose-msvc-runtime.py --build-dir build/ci --config "$env:CONFIG"
+      - name: Preserve Ninja compilation timing records
+        if: always() && runner.os != 'Windows'
+        run: |
+          for record in .ninja_log consumer-smoke/build/.ninja_log source-consumer-smoke/.ninja_log; do
+            if [[ -f "build/ci/$record" ]]; then
+              name="${record//\//-}"
+              cp "build/ci/$record" "build/ci/timing-${name//./}.tsv"
+            fi
+          done
+      - name: Record compiler cache statistics
+        if: always() && steps.compiler_cache_setup.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p build/ci
+          ccache --show-stats | tee build/ci/compiler-cache.log
       - name: Preserve build and test diagnostics
         if: always()
         uses: actions/upload-artifact@v6
@@ -208,6 +258,8 @@ jobs:
           name: tests-${{ matrix.os }}-${{ matrix.compiler == '/usr/bin/clang++' && 'apple-clang' || matrix.compiler }}-${{ matrix.config }}
           path: |
             build/ci/build.log
+            build/ci/compiler-cache.log
+            build/ci/timing-*.tsv
             build/ci/msvc-runtime-diagnostics.log
             build/ci/ctest.xml
             build/ci/ctest-inventory.json

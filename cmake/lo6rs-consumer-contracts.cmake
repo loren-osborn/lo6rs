@@ -8,6 +8,7 @@ if(lo6rs_testing)
     "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
     "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DFLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+    "-DCOMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}"
     "-DSTRICT_WARNINGS=${LO6RS_WARNINGS_AS_ERRORS}"
     "-DWITH_DUKTAPE=${lo6rs_has_duktape}" "-DDUKTAPE_ABI=${LO6RS_DUKTAPE_DEBIAN_ABI}"
     "-DWITH_NCURSES=${LO6RS_WITH_NCURSES}" "-DNCURSES_ABI=${LO6RS_NCURSES_DEBIAN_ABI}"
@@ -15,6 +16,13 @@ if(lo6rs_testing)
     "-DTOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_consumer/run.cmake)
   set_tests_properties(lo6rs_source_consumer PROPERTIES RUN_SERIAL TRUE)
+  if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+    add_test(NAME lo6rs_consumer_launcher_contract COMMAND ${CMAKE_COMMAND}
+      "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DGENERATOR=${CMAKE_GENERATOR}"
+      "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DCONFIG=$<CONFIG>"
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts/consumer_launcher.cmake)
+    set_tests_properties(lo6rs_consumer_launcher_contract PROPERTIES RUN_SERIAL TRUE)
+  endif()
 endif()
 
 if(lo6rs_testing)

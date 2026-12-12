@@ -42,7 +42,7 @@ build: configure
 # CTest owns the test inventory. Print the configured SDK hints only after a
 # successful run; an actual test failure must retain its nonzero exit status.
 test: build
-	"$(CTEST)" --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
+	CMAKE_BUILD_PARALLEL_LEVEL="$(JOBS)" "$(CTEST)" --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
 	@for status in lo6rs-scripting-status.txt lo6rs-physfs-status.txt; do \
 	  if test -s "$(BUILD_DIR)/$$status"; then \
 	    "$(CMAKE)" -E cat "$(BUILD_DIR)/$$status" || exit $$?; \
@@ -107,7 +107,7 @@ help:
 	  'Useful variables:' \
 	  '  BUILD_DIR=build[/name]   Build directory (must stay under build/).' \
 	  '  CONFIG=Debug|Release     CMake build type. Default: Debug.' \
-	  '  JOBS=N                   Parallel build jobs. Default: 2.' \
+	  '  JOBS=N                   Parallel build jobs, including nested CTest builds. Default: 2.' \
 	  '  TEST_JOBS=N              Parallel CTest jobs. Default: 1 (serial).' \
 	  '  PREFIX=/path             Install prefix. Default: $$HOME/.local.' \
 	  '  CMAKE_ARGS="..."         Extra arguments forwarded to CMake configure.' \
