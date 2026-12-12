@@ -74,7 +74,8 @@ int main() {
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
         CName{"NativeCastRuntime", "Native Cast Runtime"}, &CBase::staticClassInfo());
     definition_ptr->addRuntimeProperty({"extra", "Extra"}, integer_type<int>());
-    const auto& definition = register_runtime_class(std::move(definition_ptr));
+    const auto* registered_ptr = &register_runtime_class(std::move(definition_ptr));
+    const auto& definition = *registered_ptr;
     auto instance_ptr = definition.create();
     check(object_cast<CBase>(instance_ptr.get()) != nullptr);
     check(detail::CObjectCastAccess::runtimeProperties(*instance_ptr) != nullptr);

@@ -21,6 +21,7 @@ struct CTag {
     using Dependencies = CDependencies<>;
 };
 struct CTestObject : CObject {
+    LO6RS_DECLARE_NATIVE_CAST(CTestObject, CObject);
     int m_number = 0;
     int method() const {
         return m_number;

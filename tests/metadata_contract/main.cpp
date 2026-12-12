@@ -44,6 +44,7 @@ LO6RS_PROPERTY_METADATA_NAMED("value", "enabled", true);
 LO6RS_END_CLASS()
 LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(CNative, CUnknownNative, "UnknownNative", "Unknown Native")
 struct CBridge : CNative {
+    LO6RS_DECLARE_NATIVE_CAST(CBridge, CNative);
     int m_extra{};
     const CClassInfo* m_pDescriptor;
     explicit CBridge(const CClassInfo& d) : m_pDescriptor(&d) {}

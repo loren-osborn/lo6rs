@@ -8,7 +8,46 @@ PROJECT_BRIEF          = List-oriented reflection, retention and reconstruction 
 OUTPUT_DIRECTORY       = build/doxygen
 CREATE_SUBDIRS         = NO
 OUTPUT_LANGUAGE        = English
-INPUT                  = README.md include
+INPUT                  = README.md \
+                         include \
+                         docs/development/pre-alpha-policy.md \
+                         docs/pre-alpha-migration.md \
+                         docs/status.md \
+                         docs/quickstart.md \
+                         docs/build.md \
+                         embedded/ilcpl/README.md \
+                         embedded/ilcpl/docs/roadmap.md \
+                         docs/byte-transforms.md \
+                         docs/testing.md \
+                         docs/ci.md \
+                         docs/reference.md \
+                         docs/index.md \
+                         docs/architecture.md \
+                         docs/persistence-guide.md \
+                         examples/alife/README.md \
+                         docs/design-decisions-2026-11-25.md \
+                         docs/roadmap.md \
+                         docs/verification-history.md \
+                         docs/development/source-layout.md \
+                         docs/api/README.md \
+                         embedded/ilcpl/docs/reference.md \
+                         embedded/ilcpl/docs/naming-conventions.md \
+                         embedded/ilcpl/docs/type-identity.md \
+                         embedded/ilcpl/docs/type-catalog.md \
+                         embedded/ilcpl/docs/type-names.md \
+                         embedded/ilcpl/docs/boundary-values.md \
+                         embedded/ilcpl/docs/conversions.md \
+                         embedded/ilcpl/docs/native-functions.md \
+                         embedded/ilcpl/docs/overloads.md \
+                         embedded/ilcpl/docs/object-handles.md \
+                         embedded/ilcpl/docs/native-objects.md \
+                         embedded/ilcpl/docs/native-classes.md \
+                         embedded/ilcpl/docs/callables.md \
+                         embedded/ilcpl/docs/shared-state.md \
+                         embedded/ilcpl/docs/node-binding.md \
+                         embedded/ilcpl/docs/design-contract.md \
+                         embedded/ilcpl/docs/design-decisions.md \
+                         embedded/ilcpl/docs/coding-style.md
 FILE_PATTERNS          = *.hpp *.h *.md
 RECURSIVE              = YES
 EXCLUDE                = docs/research docs/images docs/notes-local
@@ -42,7 +81,9 @@ MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = NO
 # Keep the declaration that matches metadata.hpp's out-of-line definition.
 # LO6RS_DECLARE_CLASS takes the native class and its parent, not one argument.
-PREDEFINED             = "LO6RS_DECLARE_CLASS(x,y)=static const ::lo6rs::CClassInfo& staticClassInfo();" \
+PREDEFINED             = "LO6RS_DECLARE_CLASS(x,y)=static const ::lo6rs::CClassInfo& getClassInfo(); static const ::lo6rs::CClassInfo& staticClassInfo();" \
+                         "LO6RS_DECLARE_CLASS_NO_BRIDGES(x,y)=static const ::lo6rs::CClassInfo& getClassInfo(); static const ::lo6rs::CClassInfo& staticClassInfo();" \
+                         "LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(x,y)=static const ::lo6rs::CClassInfo& getClassInfo(); static const ::lo6rs::CClassInfo& staticClassInfo();" \
                          LO6RS_PROPERTY(x,...)= \
                          LO6RS_METHOD(x,...)=
 GENERATE_TREEVIEW      = YES
