@@ -1,5 +1,7 @@
 #pragma once
 #include "custom.hpp"
+#include <lo6rs/reflection/macros.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
 namespace sample {
 struct CParent : lo6rs::CObject {
     CCustom m_value{17};

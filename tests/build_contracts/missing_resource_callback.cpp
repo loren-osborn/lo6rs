@@ -1,4 +1,5 @@
-#include <lo6rs/catalogs.hpp>
+#include <lo6rs/resources/basic_list.hpp>
+#include <lo6rs/resources/macros.hpp>
 using namespace lo6rs::resources;
 struct CTag {
     using Dependencies = CDependencies<>;

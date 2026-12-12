@@ -1,5 +1,5 @@
 #pragma once
-#include <lo6rs/serialization.hpp>
+#include <lo6rs/formats.hpp>
 struct CCustom {
     int m_value{};
 };

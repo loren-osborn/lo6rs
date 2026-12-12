@@ -1,4 +1,5 @@
-#include <lo6rs/catalogs.hpp>
+#include <lo6rs/resources/basic_list.hpp>
+#include <lo6rs/resources/master.hpp>
 using namespace lo6rs::resources;
 struct CB;
 struct CA {

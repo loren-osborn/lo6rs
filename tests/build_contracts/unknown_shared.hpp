@@ -1,5 +1,7 @@
 #pragma once
-#include <lo6rs/graph.hpp>
+#include <lo6rs/reflection/macros.hpp>
+#include <lo6rs/reflection/object_references.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
 namespace split {
 struct CBase : lo6rs::CObject {
     virtual int action() = 0;

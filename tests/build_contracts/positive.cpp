@@ -1,4 +1,6 @@
 #include "registered.hpp"
+#include <lo6rs/serialization/object_read.hpp>
+#include <lo6rs/serialization/object_write.hpp>
 #include <sstream>
 #include <iostream>
 // The only reference to this otherwise-unused archive member is a link anchor.
