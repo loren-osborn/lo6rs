@@ -45,9 +45,13 @@ Every build includes tests, examples, installation support and benchmark smoke
 tests. CTest runs its entire registered inventory, including negative compile
 and link contracts, ALife and source/installed consumer tests. No test-name
 filter is used. `--no-tests=error` prevents a missing test inventory from passing.
-Build parallelism is limited to two jobs (including nested consumer builds),
-and CTest runs serially to avoid overcommitting template-heavy builds. This is
-not an assertion that the test-runtime target has been met. CI uses a
+Build parallelism is limited to two jobs (including nested consumer builds).
+Ordinary CI lanes allow two independent CTest processes; compile/link rejection
+and nested native/configuration contracts and time-sensitive terminal/GUI tests
+remain exclusive. Sanitized and gcov-instrumented lanes retain serial CTest
+execution. No tests are filtered or relaxed by scheduling; full-matrix
+qualification of the new scheduling remains outstanding. This is not an
+assertion that the test-runtime aspiration has been met. CI uses a
 300-second default per-test timeout for nested builds and a 60-second limit
 for the runtime dispatch, runtime values, native probe and primary memory
 contracts. Test-specific timeouts take precedence. MSVC test executables in

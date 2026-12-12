@@ -1,7 +1,11 @@
 # Optional API/source reference generation. Doxygen and Python never participate
 # in ordinary compilation, installation, or engine discovery.
+# Also support isolated developer-module integration fixtures.
+if(NOT lo6rs_python_discovery_done)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  set(lo6rs_python_discovery_done ON)
+endif()
 find_package(Doxygen QUIET)
-find_package(Python3 QUIET COMPONENTS Interpreter)
 
 # Read the checked-in configuration at configure time and generate a private
 # Doxyfile with build-local output. Changes to the original force reconfigure.

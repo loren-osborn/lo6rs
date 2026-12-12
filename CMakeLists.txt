@@ -31,6 +31,13 @@ if(lo6rs_testing AND NOT LO6RS_INSTALL)
   message(FATAL_ERROR "LO6RS tests include the installed-package contract; enable LO6RS_INSTALL")
 endif()
 
+# Discover the optional interpreter once for developer targets and tests.
+# Repeated FindPython3 calls can launch several interpreter processes each.
+if(lo6rs_standalone OR lo6rs_testing)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  set(lo6rs_python_discovery_done ON)
+endif()
+
 # Maintenance targets are opt-in invocations, not dependencies of ALL.
 if(lo6rs_standalone)
   include(cmake/lo6rs-formatting.cmake)
@@ -60,6 +67,7 @@ include(cmake/lo6rs-consumer-contracts.cmake)
 
 # Provider assignment deliberately follows all ordinary executable definitions.
 include(cmake/lo6rs-provider-contracts.cmake)
+include(cmake/lo6rs-test-pch.cmake)
 
 # Apply the strict policy after all local targets exist, including object
 # providers, modules and intentional negative-compilation fixtures. Do not

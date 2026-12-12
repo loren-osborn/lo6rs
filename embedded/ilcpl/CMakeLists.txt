@@ -12,6 +12,11 @@ option(ILCPL_WARNINGS_AS_ERRORS "Treat warnings as errors in ILCPL-owned develop
 option(ILCPL_BUILD_CONTRACT_TESTS "Test independent CMake build contracts" ${ilcpl_standalone})
 
 option(ILCPL_DEVELOPER_TARGETS "Expose optional ILCPL maintenance targets" ${ilcpl_standalone})
+if(NOT ilcpl_python_discovery_done AND (ILCPL_DEVELOPER_TARGETS OR
+    (ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))))
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  set(ilcpl_python_discovery_done ON)
+endif()
 if(ILCPL_DEVELOPER_TARGETS)
   include(cmake/developer.cmake)
 endif()

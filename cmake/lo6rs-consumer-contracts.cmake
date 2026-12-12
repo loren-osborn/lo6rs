@@ -28,6 +28,7 @@ if(lo6rs_testing)
         "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
         "-DGNU_MAKE=${LO6RS_GNU_MAKE}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/make_launcher/run.cmake)
+      set_tests_properties(lo6rs_make_launcher PROPERTIES RUN_SERIAL TRUE)
     endif()
   endif()
 endif()

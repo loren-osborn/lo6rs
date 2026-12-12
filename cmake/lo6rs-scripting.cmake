@@ -114,6 +114,10 @@ endif()
 # Function scope confines the child-specific normal variable overrides; the
 # child remains an independent project and never depends on LO6RS.
 function(lo6rs_add_ilcpl)
+  # The child inherits the unconstrained Interpreter-only discovery result,
+  # including an unavailable interpreter. Independent ILCPL builds discover
+  # Python themselves.
+  set(ilcpl_python_discovery_done ${lo6rs_python_discovery_done})
   set(ILCPL_BUILD_TESTS ${lo6rs_testing})
   if(LO6RS_WARNINGS_AS_ERRORS)
     set(ILCPL_WARNINGS_AS_ERRORS ON)
@@ -200,4 +204,5 @@ if(lo6rs_testing)
     "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/optional_engines/run.cmake)
+  set_tests_properties(lo6rs_optional_engine_contract PROPERTIES RUN_SERIAL TRUE)
 endif()

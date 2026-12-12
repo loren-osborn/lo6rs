@@ -27,7 +27,6 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
     endif()
   endfunction()
 
-  find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME ilcpl.doxygen_markdown_tools
       COMMAND "${Python3_EXECUTABLE}" -B -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/documentation/test_doxygen_markdown.py")
@@ -63,7 +62,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
         "-DCXX_COMPILER=${CMAKE_CXX_COMPILER}"
         "-DCONFIG=$<CONFIG>"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/compiler_policy_test.cmake")
-      set_tests_properties(ilcpl.compiler_policy PROPERTIES TIMEOUT 60)
+      set_tests_properties(ilcpl.compiler_policy PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
     endif()
     foreach(contract build install)
       add_test(NAME ilcpl.${contract}_contract
@@ -78,7 +77,7 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
           "-DCONFIG=$<CONFIG>"
           "-DSTRICT_WARNINGS=${ILCPL_WARNINGS_AS_ERRORS}"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/${contract}_contract.cmake")
-      set_tests_properties(ilcpl.${contract}_contract PROPERTIES TIMEOUT 120)
+      set_tests_properties(ilcpl.${contract}_contract PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
     endforeach()
   endif()
 endif()

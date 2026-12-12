@@ -85,3 +85,85 @@ function(lo6rs_enable_fatal_warnings target)
     message(FATAL_ERROR "LO6RS_WARNINGS_AS_ERRORS: unsupported compiler ${CMAKE_CXX_COMPILER_ID}")
   endif()
 endfunction()
+
+# Compare targets after all target-local configuration is known. Be deliberately conservative: an
+# adapter, a custom format, sanitizer flags, or a different ABI may change
+# inline definitions or code generation. The final directory-wide strict
+# warning pass applies equally to the provider and its consumers.
+function(lo6rs_same_test_compile_context target provider output)
+  set(${output} OFF PARENT_SCOPE)
+  foreach(prop LINK_LIBRARIES COMPILE_DEFINITIONS COMPILE_OPTIONS
+      COMPILE_FEATURES COMPILE_FLAGS INCLUDE_DIRECTORIES SYSTEM_INCLUDE_DIRECTORIES
+      CXX_STANDARD CXX_STANDARD_REQUIRED CXX_EXTENSIONS MSVC_RUNTIME_LIBRARY
+      MSVC_DEBUG_INFORMATION_FORMAT INTERPROCEDURAL_OPTIMIZATION
+      PRECOMPILE_HEADERS PRECOMPILE_HEADERS_REUSE_FROM DISABLE_PRECOMPILE_HEADERS
+      CXX_COMPILER_LAUNCHER CXX_VISIBILITY_PRESET VISIBILITY_INLINES_HIDDEN
+      CXX_CLANG_TIDY CXX_CPPCHECK CXX_INCLUDE_WHAT_YOU_USE)
+    get_property(actual TARGET ${target} PROPERTY ${prop})
+    get_property(expected TARGET ${provider} PROPERTY ${prop})
+    if(NOT "${actual}" STREQUAL "${expected}")
+      return()
+    endif()
+  endforeach()
+  # Configuration-specific IPO can override the generic property.
+  foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES CMAKE_BUILD_TYPE)
+    string(TOUPPER "${config}" config_upper)
+    get_property(actual TARGET ${target} PROPERTY INTERPROCEDURAL_OPTIMIZATION_${config_upper})
+    get_property(expected TARGET ${provider} PROPERTY INTERPROCEDURAL_OPTIMIZATION_${config_upper})
+    if(NOT "${actual}" STREQUAL "${expected}")
+      return()
+    endif()
+  endforeach()
+  # Executables and object libraries can use different PIE/PIC flags.
+  get_property(pic TARGET ${target} PROPERTY POSITION_INDEPENDENT_CODE)
+  get_property(provider_pic TARGET ${provider} PROPERTY POSITION_INDEPENDENT_CODE)
+  if(pic OR provider_pic)
+    return()
+  endif()
+  set(${output} ON PARENT_SCOPE)
+endfunction()
+
+function(lo6rs_can_reuse_test_allocator target output)
+  set(reuse OFF)
+  if(LO6RS_REUSE_TEST_ALLOCATOR)
+    lo6rs_same_test_compile_context(${target} lo6rs_memory_default_provider reuse)
+  endif()
+  set(${output} ${reuse} PARENT_SCOPE)
+endfunction()
+
+# PCH is safe only for explicitly selected test TUs that already include the
+# exact same umbrella first. Do not force it into a narrow header probe or a
+# source that establishes its own macros before including the library.
+function(lo6rs_test_sources_use_umbrella_first target output)
+  set(${output} OFF PARENT_SCOPE)
+  get_target_property(sources ${target} SOURCES)
+  set(found_source OFF)
+  foreach(source IN LISTS sources)
+    if(source MATCHES "^\\$<TARGET_OBJECTS:[^>]+>$")
+      continue() # These objects have their own independent compilation.
+    endif()
+    if(source MATCHES "\\$<")
+      return()
+    endif()
+    get_filename_component(path "${source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+    get_source_file_property(generated "${path}" GENERATED)
+    if(generated OR NOT EXISTS "${path}" OR NOT path MATCHES "\\.cpp$")
+      return()
+    endif()
+    # Recheck when a source edit changes its first include or macro ordering.
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${path}")
+    file(READ "${path}" prefix LIMIT 128)
+    if(NOT prefix MATCHES "^#include <lo6rs/lo6rs\\.hpp>[\r\n]")
+      return()
+    endif()
+    foreach(prop COMPILE_DEFINITIONS COMPILE_OPTIONS COMPILE_FLAGS INCLUDE_DIRECTORIES
+        SKIP_PRECOMPILE_HEADERS)
+      get_source_file_property(value "${path}" ${prop})
+      if(NOT value STREQUAL "NOTFOUND" AND NOT "${value}" STREQUAL "")
+        return()
+      endif()
+    endforeach()
+    set(found_source ON)
+  endforeach()
+  set(${output} ${found_source} PARENT_SCOPE)
+endfunction()

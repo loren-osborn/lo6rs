@@ -1,6 +1,10 @@
 # Developer-only targets: do not require Python or clang-format to build LO6RS.
 # Use the same script and version policy for CMake, GNU Make and Git hooks.
-find_package(Python3 QUIET COMPONENTS Interpreter)
+# Also support isolated developer-module integration fixtures.
+if(NOT lo6rs_python_discovery_done)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  set(lo6rs_python_discovery_done ON)
+endif()
 if(Python3_Interpreter_FOUND)
   set(lo6rs_format_python "${Python3_EXECUTABLE}")
 else()

@@ -16,14 +16,12 @@ if(lo6rs_testing)
     tests/configured_binary/composition.cpp
     tests/configured_binary/dynamic_properties.cpp
     tests/configured_binary/field_recovery.cpp
-    tests/configured_binary/fixture.cpp
     tests/configured_binary/headers.cpp
     tests/configured_binary/schema.cpp
     tests/configured_binary/validation.cpp)
   lo6rs_test(lo6rs_binary_compatibility_authority_tests tests/binary_compatibility_authority.cpp)
   lo6rs_test(lo6rs_contextual_editor_tests tests/contextual_editor.cpp)
   lo6rs_test(lo6rs_binary_schema_validation_tests tests/binary_schema_validation.cpp)
-  target_sources(lo6rs_binary_schema_validation_tests PRIVATE tests/configured_binary/fixture.cpp)
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/digest_io.cpp" "lo6rs/binary/digest_io.hpp" "" "")
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests
@@ -41,7 +39,6 @@ if(lo6rs_testing)
     "lo6rs/binary/reader_knowledge.hpp" ""
     "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
   lo6rs_test(lo6rs_resource_mapping_validation_tests tests/resource_mapping_validation.cpp)
-  target_sources(lo6rs_resource_mapping_validation_tests PRIVATE tests/configured_binary/fixture.cpp)
   lo6rs_header_probe(lo6rs_resource_mapping_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/resource_mapping_validation.cpp"
     "lo6rs/binary/resource_mapping_validation.hpp" "" "")

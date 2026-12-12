@@ -11,17 +11,13 @@
 get_property(lo6rs_local_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
 add_library(lo6rs_empty_metadata_provider OBJECT EXCLUDE_FROM_ALL tests/metadata_contract/empty.cpp)
 target_link_libraries(lo6rs_empty_metadata_provider PRIVATE lo6rs)
-foreach(target IN LISTS lo6rs_local_targets)
-  get_target_property(kind ${target} TYPE)
-  if(kind STREQUAL "EXECUTABLE")
-    if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua"
-        AND NOT target STREQUAL "lo6rs_alife_model_contract"
-        AND NOT target STREQUAL "lo6rs_alife_simulation_contract")
-      target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp"
-        $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
-    endif()
-  endif()
-endforeach()
+# Reuse the allocator object only for targets with the same compile context.
+# The opt-out is useful for diagnosing build-system/ODR issues and measuring
+# clean builds. This never changes application-provided allocator contracts.
+option(LO6RS_REUSE_TEST_ALLOCATOR "Reuse the default allocator in matching development targets" ON)
+add_library(lo6rs_memory_default_provider OBJECT EXCLUDE_FROM_ALL tests/memory/default.cpp)
+target_link_libraries(lo6rs_memory_default_provider PRIVATE lo6rs)
+lo6rs_enable_warnings(lo6rs_memory_default_provider)
 
 # These tests intentionally select their own provider or require no metadata.
 if(lo6rs_testing)
@@ -142,8 +138,6 @@ if(lo6rs_testing)
   # Link the exact same caller object against two different providers.
   add_library(lo6rs_memory_caller OBJECT tests/memory/link.cpp)
   target_link_libraries(lo6rs_memory_caller PRIVATE lo6rs)
-  add_library(lo6rs_memory_default_provider OBJECT tests/memory/default.cpp)
-  target_link_libraries(lo6rs_memory_default_provider PRIVATE lo6rs)
   add_executable(lo6rs_memory_default $<TARGET_OBJECTS:lo6rs_memory_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider>)
   target_link_libraries(lo6rs_memory_default PRIVATE lo6rs)
   add_test(NAME memory.default_provider COMMAND lo6rs_memory_default)
@@ -210,5 +204,44 @@ if(lo6rs_testing)
       lo6rs_pmr_contracts lo6rs_metadata_contract_tests lo6rs_generated_bridges_tests lo6rs_owned_value_failure)
     target_include_directories(${target} PRIVATE ${contract_dir})
     target_compile_definitions(${target} PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
+  endforeach()
+endif()
+
+# Select the allocator after all target-local configuration (including the
+# frozen format fixtures above) is known.
+
+foreach(target IN LISTS lo6rs_local_targets)
+  get_target_property(kind ${target} TYPE)
+  if(kind STREQUAL "EXECUTABLE")
+    if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua"
+        AND NOT target STREQUAL "lo6rs_alife_model_contract"
+        AND NOT target STREQUAL "lo6rs_alife_simulation_contract")
+      lo6rs_can_reuse_test_allocator(${target} reuse_allocator)
+      if(reuse_allocator)
+        target_sources(${target} PRIVATE $<TARGET_OBJECTS:lo6rs_memory_default_provider>)
+      else()
+        target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp")
+      endif()
+      target_sources(${target} PRIVATE $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
+    endif()
+  endif()
+endforeach()
+
+# The configured-binary fixture defines the same reflection schema for three
+# independent test executables. Preserve separate processes and all header
+# probes, but avoid compiling the identical fixture once per executable.
+if(lo6rs_testing)
+  option(LO6RS_REUSE_BINARY_TEST_FIXTURE "Reuse the configured-binary test fixture" ON)
+  add_library(lo6rs_binary_test_fixture OBJECT EXCLUDE_FROM_ALL tests/configured_binary/fixture.cpp)
+  target_link_libraries(lo6rs_binary_test_fixture PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_binary_test_fixture)
+  foreach(target lo6rs_configured_binary_tests lo6rs_binary_schema_validation_tests
+      lo6rs_resource_mapping_validation_tests)
+    lo6rs_same_test_compile_context(${target} lo6rs_binary_test_fixture matching_context)
+    if(LO6RS_REUSE_BINARY_TEST_FIXTURE AND matching_context)
+      target_sources(${target} PRIVATE $<TARGET_OBJECTS:lo6rs_binary_test_fixture>)
+    else()
+      target_sources(${target} PRIVATE tests/configured_binary/fixture.cpp)
+    endif()
   endforeach()
 endif()

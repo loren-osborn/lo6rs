@@ -176,7 +176,13 @@ jobs:
             ilcpl_args+=(--node)
           fi
           python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json "${ilcpl_args[@]}"
-          ctest -C "$CONFIG" --no-tests=error --output-on-failure --parallel 1 --timeout 300 --interactive-debug-mode 0 --output-junit ctest.xml
+          # Independent runtime tests may overlap; compile/link and nested build
+          # contracts remain RUN_SERIAL. Keep the memory-heavy sanitizer lane serial.
+          test_jobs=2
+          if [[ "$PROFILE" == sanitized ]]; then
+            test_jobs=1
+          fi
+          ctest -C "$CONFIG" --no-tests=error --output-on-failure --parallel "$test_jobs" --timeout 300 --interactive-debug-mode 0 --output-junit ctest.xml
           python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json --results ctest.xml "${ilcpl_args[@]}"
           # The strict SDK profiles must not turn missing dependencies into skips.
           if [[ "$PROFILE" == full || "$PROFILE" == mac-sdk ]]; then

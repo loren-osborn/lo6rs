@@ -21,6 +21,21 @@ if(lo6rs_testing)
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer/run.cmake)
   set_tests_properties(lo6rs_installed_consumer PROPERTIES RUN_SERIAL TRUE)
 
+  # Configure a tiny independent fixture to verify allocator reuse eligibility
+  # without compiling another copy of the core.
+  set(allocator_reuse_generator -G "${CMAKE_GENERATOR}")
+  if(CMAKE_GENERATOR_PLATFORM)
+    list(APPEND allocator_reuse_generator -A "${CMAKE_GENERATOR_PLATFORM}")
+  endif()
+  if(CMAKE_GENERATOR_TOOLSET)
+    list(APPEND allocator_reuse_generator -T "${CMAKE_GENERATOR_TOOLSET}")
+  endif()
+  add_test(NAME lo6rs_allocator_reuse_contract COMMAND ${CMAKE_COMMAND}
+    -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts/allocator_reuse"
+    -B "${CMAKE_CURRENT_BINARY_DIR}/allocator-reuse-contract"
+    ${allocator_reuse_generator} "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+    "-DLO6RS_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}")
+
   # Test multiple application-selected format inventories in separate targets.
   set(contract_dir ${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts)
   lo6rs_test(lo6rs_tree_sections_tests tests/tree_sections.cpp)

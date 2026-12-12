@@ -221,6 +221,9 @@ and embedded configurations, including explicit unavailable-SDK cases. See
 | `LO6RS_BUILD_BENCHMARKS` (OFF) | Build both resource purge benchmarks; when testing is enabled, register small correctness-only smoke runs. See [performance.md](performance.md). |
 | `LO6RS_BUILD_FUZZER` (OFF) | Build the optional Clang/libFuzzer target with ASan and fail-fast UBSan. |
 | `LO6RS_ENABLE_COVERAGE` (OFF) | Instrument a standalone GCC build for gcov. |
+| `LO6RS_REUSE_TEST_ALLOCATOR` (ON) | Reuse a compiled default allocator in development targets with matching compile settings; OFF restores per-target compilation. Does not affect application allocator requirements. |
+| `LO6RS_REUSE_BINARY_TEST_FIXTURE` (ON) | Reuse the identical configured-binary reflection fixture among three test executables when their compile settings match. OFF restores separate fixture compilation. |
+| `LO6RS_TEST_PCH` (OFF) | Experimental shared Clang/AppleClang test-only umbrella precompiled header; requires test builds without gcov instrumentation. |
 | `LO6RS_ISOLATED_CONTRACTS` (OFF) | Register individual behavioral contract cases rather than batched suites. |
 | `LO6RS_COLLECT_LOCALIZATION` (OFF) | Enable source-string extraction in consumers of `lo6rs::core`. |
 | `LO6RS_WITH_DUKTAPE` (AUTO standalone, OFF embedded) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
@@ -239,6 +242,42 @@ Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers
 For a fresh standalone build, simply run `make test` (or configure, build and
 run CTest directly). The available scripting adapters will be included.
 For an intentionally engine-free build, set all three scripting flags to OFF.
+
+### Lean local development builds
+
+The core remains header-only. Development executables with matching compile
+settings share a compiled default allocator provider; custom format/SDK/ABI
+settings retain their own compilation. Header-isolation probes, explicit
+provider/linker contracts and runtime-disabled compiler tests remain separate.
+Three configured-binary test executables also share their identically compiled
+schema fixture, without sharing process state. LO6RS and embedded ILCPL share
+one optional Python interpreter discovery.
+
+Use targeted native builds while iterating, then run the entire inventory for
+qualification. For example, after configuring a Ninja build:
+
+```sh
+cmake --build build --parallel 2 --target lo6rs_asset_catalogs_tests
+ctest --test-dir build -R '^lo6rs_asset_catalogs_tests$' --output-on-failure
+```
+
+For a local compiler with sufficient memory, `ctest --test-dir build --parallel 2`
+(or `make test TEST_JOBS=2`) permits independent runtime tests to overlap. Nested
+consumer builds, intentional negative native builds and ILCPL's independent
+native build contracts remain exclusive, as do optional SDK configuration
+contracts and time-sensitive GUI/terminal tests. Ordinary CI jobs use two CTest
+slots; sanitizer and coverage jobs remain serial. An optional installed compiler cache can be selected
+with `-DCMAKE_CXX_COMPILER_LAUNCHER=ccache` for Ninja/Make builds; this is not
+required, and cache benefits depend on unchanged compilation inputs.
+
+For an experimental Clang or AppleClang test build, configure with
+`-DLO6RS_TEST_PCH=ON`. Only explicitly selected behavioral test targets with
+matching compilation context and an existing first include of
+`<lo6rs/lo6rs.hpp>` are eligible. Header probes, negative contracts, application
+consumers, and incompatible format/SDK configurations do not use this PCH.
+Source edits to the selected tests trigger reconfiguration to recheck their
+first-include contract. This can offset incremental gains for small edits.
+The option remains off by default and has only targeted Linux Clang validation.
 
 ### Optional PhysicsFS archive support
 

@@ -66,6 +66,7 @@ if(lo6rs_testing)
     "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/optional_physfs/run.cmake)
+  set_tests_properties(lo6rs_optional_physfs_contract PROPERTIES RUN_SERIAL TRUE)
 endif()
 if(lo6rs_standalone)
   set(lo6rs_physfs_status "")

@@ -1,5 +1,9 @@
 # Developer tools are optional and never needed for compiling the library.
-find_package(Python3 QUIET COMPONENTS Interpreter)
+# Also support isolated developer-module integration fixtures.
+if(NOT ilcpl_python_discovery_done)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  set(ilcpl_python_discovery_done ON)
+endif()
 find_package(Doxygen QUIET)
 if(Python3_Interpreter_FOUND)
   set(ilcpl_python "${Python3_EXECUTABLE}")

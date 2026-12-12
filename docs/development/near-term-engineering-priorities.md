@@ -51,17 +51,19 @@ that even a 45-minute full CI run would be an improvement describes the poor
 current turnaround, not an execution target, deadline or acceptance threshold.
 Retain the original 45-second comparable test-execution aspiration separately.
 No full-CI wall-clock target has been established. Never omit tests or relax
-quality gates to improve timings. Measure clean and incremental builds, configuration, compilation,
-linking, test execution and CI critical-path wall time independently. Compare
-like-for-like configurations and record runner resources and cache state.
+quality gates to improve timings. Measure clean and incremental builds,
+configuration, compilation, linking, test execution and CI critical-path wall
+time independently. Compare like-for-like configurations and record runner resources and cache state.
 
 Prioritize redundant compilation, transitive header costs, reusable allocator
 objects, compatible test consolidation, compiler caching, precompiled headers
 where beneficial, memory-aware parallelism and redundant nested configurations.
-Qualify the existing experimental optimization checkpoint `23b8a911` against
-current main before integrating; do not assume its historical measurements
-apply unchanged. Preserve test inventory and semantics, warning strictness,
-coverage diagnostics, sanitizers and platform/SDK breadth. Optimize in parallel
+The earlier experimental optimization checkpoint `23b8a911` has been
+reapplied and locally remeasured against the current development baseline;
+full matrix qualification remains outstanding. See
+[build efficiency](build-efficiency.md) for evidence and next experiments.
+Preserve test inventory and semantics, warning strictness, coverage diagnostics,
+sanitizers and platform/SDK breadth. Optimize in parallel
 with portability work, using independent commits and reproducible measurements.
 
 ## Completion and handoff
