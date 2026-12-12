@@ -1,5 +1,9 @@
 # Restore RTTI-independent and exception-independent LO6RS
 
+The [December 12 engineering priorities](near-term-engineering-priorities.md)
+clarify CI allocation and supersede any interpretation requiring additional
+full builds for each feature combination.
+
 ## Governing owner decision (December 11, 2026)
 
 This is restoration of an existing architecture requirement, not an optional
@@ -206,7 +210,8 @@ for the new configuration and migration notes. No format or fixture changes.
    exceptions to implement the primary nonthrowing API. Resolve allocation
    exhaustion, invariants and exceptions from external SDKs/callbacks as
    separate policy decisions before making blanket recovery guarantees.
-5. Add and enforce full compiler matrix gates: RTTI off, compiler exceptions
+5. Qualify compiler-feature contracts using existing full CI jobs and targeted
+   tests, as specified in the December 12 direction. The valid combinations are: RTTI off, compiler exceptions
    off, wrappers off (default); RTTI off, compiler exceptions on, wrappers off;
    RTTI off, compiler exceptions on, wrappers on. Also test interoperability
    with applications enabling RTTI (compiler exceptions on and off), and

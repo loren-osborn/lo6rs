@@ -1,0 +1,69 @@
+# Near-term engineering priorities — December 12, 2026
+
+This owner direction governs sequencing until superseded. Preserve all existing
+functional requirements and release gates; defer discretionary feature expansion.
+
+## 1. Restore and maintain green CI
+
+The current CI run is pending owner confirmation. Do not claim green from local
+checks or earlier runs. Fix known failures first, preserve strict diagnostics,
+TDD and the no-known-red policy. Keep independent changes in separate commits;
+continue locally verified independent work while CI runs. Coordinate pushes to
+avoid cancelling expensive runs unnecessarily. Clearly identify unqualified WIP.
+
+## 2. Restore foundational compiler-feature independence
+
+LO6RS must default to compiler RTTI off, compiler exceptions off and throwing
+convenience wrappers off. This restores an original requirement, not a new
+feature. Complete native identity and exact-type semantics, then migrate to
+structured result-first operations with optional throwing wrappers over the
+same implementation. Preserve diagnostics, rollback and valid error handling.
+See [portability restoration](portability-restoration.md).
+
+### CI allocation (target, not current capability)
+
+Do not add another full build merely to qualify compiler-feature settings.
+Repurpose the existing jobs progressively as the implementation becomes ready.
+Most full builds should disable both compiler features and wrappers. Retain
+approximately one existing full build per compiler family (GCC, Linux Clang,
+Apple Clang and MSVC) with RTTI, exceptions and throwing wrappers enabled to
+exercise the optional workflow, including success and failure translation and
+RTTI interoperability. Exact job selection remains open; preserve platform,
+architecture, SDK, sanitizer, optimized and coverage qualification. Do not
+switch a full job to a known-broken configuration prematurely.
+
+The six valid combinations of compiler RTTI, compiler exceptions and wrapper
+support remain API/configuration contracts, not six full builds per compiler.
+Use lightweight configuration and targeted compilation/execution tests for
+mixed combinations and rejection of invalid combinations. Extend those tests
+as necessary to verify real operations, not merely preprocessor definitions.
+Do not claim full-library support based solely on a configuration probe.
+Keep feature flags consistent across translation units and consumers, including
+ILCPL and optional SDK boundaries. Verify actual compiler flags and wrapper
+behavior before declaring the migration complete.
+
+## 3. Reduce build and CI turnaround
+
+The immediate aspirational target is at most 45 minutes for full CI build and
+test turnaround; retain the original 45-second comparable test-execution goal
+for already-built tests separately. Neither is a reason to omit tests or relax
+quality gates. Measure clean and incremental builds, configuration, compilation,
+linking, test execution and CI critical-path wall time independently. Compare
+like-for-like configurations and record runner resources and cache state.
+
+Prioritize redundant compilation, transitive header costs, reusable allocator
+objects, compatible test consolidation, compiler caching, precompiled headers
+where beneficial, memory-aware parallelism and redundant nested configurations.
+Qualify the existing experimental optimization checkpoint `23b8a911` against
+current main before integrating; do not assume its historical measurements
+apply unchanged. Preserve test inventory and semantics, warning strictness,
+coverage diagnostics, sanitizers and platform/SDK breadth. Optimize in parallel
+with portability work, using independent commits and reproducible measurements.
+
+## Completion and handoff
+
+Track actual CI results and outstanding portability configurations, measured
+build/test timings and regressions in the existing roadmap and continuation
+records. Resume discretionary feature expansion after these foundational
+priorities are sufficiently resolved by owner agreement. No calendar deadline
+or exact enabled-job allocation is established by this decision.

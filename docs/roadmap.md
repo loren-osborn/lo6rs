@@ -31,7 +31,9 @@ and [implementation assessment](development/packed-stream-assessment.md).
 Retain the comprehensibility review, R01–R19, original requirements and release
 gates; do not claim completion from a focused local run.
 
-**Active owner priority (December 11):** restore the agreed RTTI-independent
+**Current owner direction (December 12):** follow the [near-term engineering priorities](development/near-term-engineering-priorities.md): restore green CI, complete RTTI/exception independence, and reduce full CI turnaround toward 45 minutes while retaining the 45-second test-execution aspiration. Repurpose existing CI jobs rather than add full builds for feature combinations.
+
+**Previous owner priority (December 11):** restore the agreed RTTI-independent
 and structured-result architecture before further packed-stream features.
 See [portability restoration](development/portability-restoration.md) for the
 native casting implementation and the remaining mandatory release gates.
