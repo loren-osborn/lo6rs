@@ -5,12 +5,13 @@
 #include <lo6rs/editor/command_model.hpp>
 
 namespace lo6rs::editor {
-class CStreamBackend : public CBackend {
+/// Reusable stream behavior for generic or custom typed backends.
+class CStreamBackendBase : public CBackend {
     std::istream& m_in;
     std::ostream& m_out;
 
 public:
-    CStreamBackend(std::istream& in, std::ostream& out) : m_in(in), m_out(out) {}
+    CStreamBackendBase(std::istream& in, std::ostream& out) : m_in(in), m_out(out) {}
     std::optional<std::string> prompt(const CProperty& p, std::string_view current) override {
         return promptText(p.name().m_human, current);
     }
@@ -42,5 +43,10 @@ private:
             return std::nullopt;
         return v;
     }
+};
+/// Standard stream backend, with an exact identity for specialized editors.
+class CStreamBackend final : public CTypedBackend<CStreamBackend, CStreamBackendBase> {
+public:
+    CStreamBackend(std::istream& in, std::ostream& out) : CTypedBackend(in, out) {}
 };
 } // namespace lo6rs::editor

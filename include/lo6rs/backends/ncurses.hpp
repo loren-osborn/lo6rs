@@ -1,7 +1,7 @@
 #pragma once
 #include <lo6rs/editor.hpp>
 namespace lo6rs::editor {
-class CNcursesBackend final : public CBackend {
+class CNcursesBackend final : public CTypedBackend<CNcursesBackend> {
     void* m_pActiveWindow{};
 
 public:

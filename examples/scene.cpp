@@ -108,7 +108,7 @@ int coordinate(std::string_view text) {
 }
 // Command-specific backend and property override. The edit itself goes through
 // the same session and undo machinery as a GUI editor.
-struct CMoveBackend : editor::CBackend {
+struct CMoveBackend final : editor::CTypedBackend<CMoveBackend> {
     CPoint m_destination;
     explicit CMoveBackend(CPoint p) : m_destination(p) {}
     void present(editor::CSession&) override {}

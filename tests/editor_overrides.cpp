@@ -64,7 +64,7 @@ LO6RS_PROPERTY_NAMED(m_world, "world", "World", value_type<CPoint>());
 LO6RS_PROPERTY_NAMED(m_texture, "texture", "Texture", value_type<CPoint>());
 LO6RS_PROPERTY_NAMED(m_contained, "contained", "Contained", object_type<CInline>());
 LO6RS_END_CLASS()
-struct CFirst : CBackend {
+struct CPromptBackend : CBackend {
     int m_prompts = 0;
     std::optional<std::string> m_text = "5";
     void present(CSession&) override {}
@@ -73,12 +73,28 @@ struct CFirst : CBackend {
         return m_text;
     }
 };
-struct CSecond : CFirst {};
+struct CFirst final : CTypedBackend<CFirst, CPromptBackend> {};
+struct CSecond final : CTypedBackend<CSecond, CPromptBackend> {};
+static_assert(TypedBackend<CFirst> && TypedBackend<CSecond> && !TypedBackend<CPromptBackend>);
+struct CCustomStream final : CTypedBackend<CCustomStream, CStreamBackendBase> {
+    CCustomStream(std::istream& in, std::ostream& out) : CTypedBackend(in, out) {}
+};
+static_assert(TypedBackend<CCustomStream> && TypedBackend<CStreamBackend> &&
+              !TypedBackend<CStreamBackendBase>);
+template <class UI> concept RegisterableBackend = requires(CEditorRegistry& registry,
+                                                          const CProperty& property,
+                                                          TypePtr type_ptr) {
+    registry.propertyFor<UI>(property, {});
+    registry.typeFor<UI>(type_ptr, {});
+};
+static_assert(RegisterableBackend<CFirst> && RegisterableBackend<CSecond> &&
+              !RegisterableBackend<CPromptBackend>);
 int main() {
     try {
         CEditorRegistry registry;
         CFirst a;
         CSecond b;
+        CPromptBackend generic;
         CSample x;
         CSession session(&a, &registry);
         session.select(x);
@@ -121,7 +137,12 @@ int main() {
         LO6RS_TEST_CHECK(session.editInteractively("y", b) && x.m_y == 4 &&
                          visited == std::vector<int>{4});
         LO6RS_TEST_THROWS(registry.property(p, record(2, 2, true)));
+        LO6RS_TEST_THROWS(registry.propertyFor<CFirst>(p, record(1, 1, true)));
+        LO6RS_TEST_THROWS(registry.typeFor<CFirst>(type_ptr, record(3, 3, true)));
         LO6RS_TEST_CHECK(session.undo() && x.m_y == 3);
+        visited.clear();
+        LO6RS_TEST_CHECK(session.editInteractively("x", generic) && x.m_x == 2 &&
+                         visited == std::vector<int>{2});
         CEditorRegistry empty;
         CSession fallback(&a, &empty);
         fallback.select(x);
@@ -136,6 +157,10 @@ int main() {
         std::istringstream commands("edit y\n6\nquit\n");
         std::ostringstream output;
         CStreamBackend stream(commands, output);
+        CCustomStream custom_stream(commands, output);
+        LO6RS_TEST_CHECK(stream.editorType() == ilcpl::type_id<CStreamBackend>() &&
+                         custom_stream.editorType() == ilcpl::type_id<CCustomStream>() &&
+                         stream.editorType() != custom_stream.editorType());
         fallback.select(x);
         fallback.present(stream);
         LO6RS_TEST_CHECK(x.m_y == 6 && output.str().find("Y [5]") != std::string::npos);

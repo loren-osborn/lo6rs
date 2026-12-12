@@ -5,7 +5,6 @@
 #include <lo6rs/editor/backend.hpp>
 #include <lo6rs/reflection/class_info.hpp>
 #include <array>
-#include <typeindex>
 
 namespace lo6rs::editor {
 /// Resolves overrides by property before type, backend-specific before common.
@@ -25,12 +24,12 @@ private:
     struct CEntry {
         const CProperty* m_pProperty;
         TypePtr m_pType;
-        std::optional<std::type_index> m_backend;
+        std::optional<ilcpl::CTypeId> m_backend;
         Editor m_editor;
     };
     memory::Vector<CEntry> m_entries;
     memory::Vector<CComposite> m_composites;
-    void add(const CProperty* ptr, TypePtr type_ptr, std::optional<std::type_index> ui,
+    void add(const CProperty* ptr, TypePtr type_ptr, std::optional<ilcpl::CTypeId> ui,
              Editor editor) {
         if ((!ptr && !type_ptr) || !editor)
             throw std::invalid_argument("invalid editor registration");
@@ -77,24 +76,25 @@ public:
         add(&p, {}, std::nullopt, std::move(e));
     }
     template <class UI>
-        requires std::derived_from<UI, CBackend>
+        requires TypedBackend<UI>
     void propertyFor(const CProperty& p, Editor e) {
-        add(&p, {}, typeid(UI), std::move(e));
+        add(&p, {}, ilcpl::type_id<UI>(), std::move(e));
     }
     void type(TypePtr t_ptr, Editor e) {
         add(nullptr, std::move(t_ptr), std::nullopt, std::move(e));
     }
     template <class UI>
-        requires std::derived_from<UI, CBackend>
+        requires TypedBackend<UI>
     void typeFor(TypePtr t_ptr, Editor e) {
-        add(nullptr, std::move(t_ptr), typeid(UI), std::move(e));
+        add(nullptr, std::move(t_ptr), ilcpl::type_id<UI>(), std::move(e));
     }
     bool resolve(CSession& s, CBackend& b, const CProperty& p) const {
         // Snapshot matching callbacks before dispatch. Decline must not mutate
         // the object; handled includes a deliberate cancellation.
         std::array<Editor, 4> candidates;
+        const auto backend_type = b.editorType();
         for (auto& e : m_entries) {
-            if (e.m_backend && *e.m_backend != typeid(b))
+            if (e.m_backend && e.m_backend != backend_type)
                 continue;
             if (e.m_pProperty) {
                 if (e.m_pProperty != &p)
