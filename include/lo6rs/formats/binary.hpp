@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/binary_scalar.hpp>
 #include <lo6rs/formats/integer_io.hpp>
 #include <bit>
 #include <cstdint>
@@ -26,27 +27,10 @@ struct CBinary {
     static void fieldRead(std::istream&, std::string_view) {}
     static void fieldEndRead(std::istream&) {}
     template <class T> static void scalarWrite(std::ostream& s, T v) {
-        if constexpr (std::same_as<T, bool>)
-            detail::put(s, v ? 1 : 0);
-        else if constexpr (std::integral<T>)
-            detail::fixed_write(s, std::bit_cast<std::make_unsigned_t<T>>(v));
-        else if constexpr (sizeof(T) == 4) {
-            static_assert(std::numeric_limits<T>::is_iec559);
-            detail::fixed_write(s, std::bit_cast<std::uint32_t>(v));
-        } else {
-            static_assert(sizeof(T) == 8 && std::numeric_limits<T>::is_iec559);
-            detail::fixed_write(s, std::bit_cast<std::uint64_t>(v));
-        }
+        detail::legacy_result_value(tryWriteBinaryScalar(s, v));
     }
     template <class T> static T scalarRead(std::istream& s) {
-        if constexpr (std::same_as<T, bool>) {
-            return detail::legacy_result_value(tryReadBinaryBoolean(s));
-        } else if constexpr (std::integral<T>)
-            return std::bit_cast<T>(detail::fixed_read<std::make_unsigned_t<T>>(s));
-        else if constexpr (sizeof(T) == 4)
-            return std::bit_cast<T>(detail::fixed_read<std::uint32_t>(s));
-        else
-            return std::bit_cast<T>(detail::fixed_read<std::uint64_t>(s));
+        return detail::legacy_result_value(tryReadBinaryScalar<T>(s));
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         detail::legacy_result_value(tryWriteBinaryLength(s, n));
@@ -71,26 +55,10 @@ struct CBinary {
 struct CWire : CBinary {
     static constexpr std::string_view ID = "wire", LABEL = "Network Wire";
     template <class T> static void scalarWrite(std::ostream& s, T v) {
-        if constexpr (std::integral<T> && !std::same_as<T, bool>) {
-            using U = std::make_unsigned_t<T>;
-            U u = static_cast<U>(v);
-            if constexpr (std::is_signed_v<T>)
-                u = static_cast<U>(static_cast<U>(u << 1) ^
-                                   static_cast<U>(v < 0 ? std::numeric_limits<U>::max() : 0));
-            detail::var_write(s, u);
-        } else
-            CBinary::scalarWrite(s, v);
+        detail::legacy_result_value(tryWriteWireScalar(s, v));
     }
     template <class T> static T scalarRead(std::istream& s) {
-        if constexpr (std::integral<T> && !std::same_as<T, bool>) {
-            using U = std::make_unsigned_t<T>;
-            U u = detail::var_read<U>(s);
-            if constexpr (std::is_signed_v<T>)
-                u = static_cast<U>((u >> 1) ^
-                                   static_cast<U>(u & 1 ? std::numeric_limits<U>::max() : 0));
-            return std::bit_cast<T>(u);
-        } else
-            return CBinary::scalarRead<T>(s);
+        return detail::legacy_result_value(tryReadWireScalar<T>(s));
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         detail::legacy_result_value(tryWriteWireLength(s, n));

@@ -8,6 +8,16 @@ The [agreed design decisions](design-decisions-2026-11-25.md) govern intended
 scope; the [roadmap](roadmap.md) tracks remaining requirements. They are not
 lists of already delivered functionality.
 
+**December 13 update:** last owner-confirmed external CI green is `c00835f1`.
+Later WIP increments retain focused qualification only. Native Binary/Wire
+scalar operations now use immutable structured results and can be used in a
+narrow header without compiler RTTI or exceptions; the full library cannot yet
+claim that capability. See [error handling](error-handling.md),
+[portability restoration](development/portability-restoration.md) and
+[build efficiency](development/build-efficiency.md). Coverage comparison
+checks exact source-line and branch evidence; probe de-instrumentation was not
+adopted after the local experiment showed no speedup.
+
 **December 10 update:** owner-confirmed external CI green at `684d0a2`.
 Later `f299f098` includes explicit polymorphic child tables, bounded count-free
 collections, reversible transform pipelines, optional zlib, planar rearrangement,

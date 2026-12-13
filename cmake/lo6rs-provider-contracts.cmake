@@ -87,6 +87,13 @@ if(lo6rs_testing)
   endif()
   foreach(result_target IN ITEMS lo6rs_result_read_tests lo6rs_result_read_disabled_tests)
     if(TARGET ${result_target})
+      # The narrow scalar header must stand alone, without reflection or the
+      # legacy throwing format implementations, under each compiler mode.
+      lo6rs_header_probe(${result_target}
+        "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-binary_scalar.cpp"
+        "lo6rs/formats/binary_scalar.hpp"
+        "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n"
+        "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
       add_test(NAME ${result_target}_null_error COMMAND ${result_target} --null-error)
       add_test(NAME ${result_target}_null_context_error COMMAND ${result_target} --null-context-error)
       add_test(NAME ${result_target}_typed_null_error COMMAND ${result_target} --typed-null-error)

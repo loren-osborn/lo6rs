@@ -1,10 +1,13 @@
+#include <lo6rs/formats/binary_scalar.hpp>
 #include <lo6rs/formats/string_read.hpp>
 #include <lo6rs/formats/primitive_write.hpp>
 #include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/formats/text_write.hpp>
 #include <lo6rs/formats/primitive_read.hpp>
 #include <lo6rs/binary/version_resolution.hpp>
+#include <bit>
 #include <cstdlib>
+#include <limits>
 #include <iostream>
 #include <memory>
 #include <memory_resource>
@@ -243,6 +246,95 @@ void output_results() {
     check(masked.str().empty(), "masked output wrote data");
 #else
     value(tryWriteByte(masked, 'a'), std::monostate{});
+#endif
+}
+// The default streambuf seeking operations fail; the codec must not need them.
+class CScalarInput final : public std::streambuf {
+    std::string m_data;
+
+public:
+    explicit CScalarInput(std::string data) : m_data(std::move(data)) {
+        setg(m_data.data(), m_data.data(), m_data.data() + m_data.size());
+    }
+};
+template <class T> void scalar_case(T expected, std::string_view binary, std::string_view wire) {
+    auto same_value = [](T left, T right) {
+        if constexpr (std::floating_point<T>) {
+            using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
+            return std::bit_cast<U>(left) == std::bit_cast<U>(right);
+        } else
+            return left == right;
+    };
+    std::ostringstream packed, compact;
+    value(tryWriteBinaryScalar(packed, expected), std::monostate{});
+    value(tryWriteWireScalar(compact, expected), std::monostate{});
+    check(packed.str() == binary && compact.str() == wire, "scalar wire identity changed");
+    CScalarInput binary_source(std::string(binary) + "!"), wire_source(std::string(wire) + "!");
+    std::istream binary_input(&binary_source), wire_input(&wire_source);
+    const auto packed_read = tryReadBinaryScalar<T>(binary_input);
+    const auto compact_read = tryReadWireScalar<T>(wire_input);
+    check(packed_read.hasValue() && same_value(packed_read.value(), expected),
+          "Binary scalar bits changed");
+    check(compact_read.hasValue() && same_value(compact_read.value(), expected),
+          "Wire scalar bits changed");
+    value(tryReadByte(binary_input), '!');
+    value(tryReadByte(wire_input), '!');
+}
+void binary_scalar_results() {
+    using namespace std::literals;
+    scalar_case(false, "\0"sv, "\0"sv);
+    scalar_case(true, "\x01"sv, "\x01"sv);
+    scalar_case(std::int8_t{-128}, "\x80"sv, "\xff\x01"sv);
+    scalar_case(std::int8_t{127}, "\x7f"sv, "\xfe\x01"sv);
+    scalar_case(std::int16_t{-129}, "\x7f\xff"sv, "\x81\x02"sv);
+    scalar_case(std::uint16_t{300}, "\x2c\x01"sv, "\xac\x02"sv);
+    scalar_case(std::numeric_limits<std::int32_t>::min(), "\0\0\0\x80"sv,
+                "\xff\xff\xff\xff\x0f"sv);
+    scalar_case(std::numeric_limits<std::int64_t>::max(), "\xff\xff\xff\xff\xff\xff\xff\x7f"sv,
+                "\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01"sv);
+    scalar_case(std::numeric_limits<std::int64_t>::min(), "\0\0\0\0\0\0\0\x80"sv,
+                "\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"sv);
+    scalar_case(std::bit_cast<float>(std::uint32_t{0x80000000}), "\0\0\0\x80"sv,
+                "\0\0\0\x80"sv);
+    scalar_case(std::bit_cast<float>(std::uint32_t{0x7fc12345}), "\x45\x23\xc1\x7f"sv,
+                "\x45\x23\xc1\x7f"sv);
+    scalar_case(std::bit_cast<double>(std::uint64_t{0x3ff0000000000000}),
+                "\0\0\0\0\0\0\xf0\x3f"sv, "\0\0\0\0\0\0\xf0\x3f"sv);
+    for (std::size_t n = 0; n < 4; ++n) {
+        std::istringstream truncated(std::string(n, '\0'));
+        const auto failure = tryReadBinaryScalar<float>(truncated);
+        error(failure, ErrorCode::UNEXPECTED_END_OF_INPUT);
+        frame(failure.context(), "fixed integer", n);
+        CLimitedOutput sink(n);
+        std::ostream limited(&sink);
+        error(tryWriteBinaryScalar(limited, std::int32_t{-1}), ErrorCode::OUTPUT_FAILURE);
+        check(sink.data() == std::string(n, '\xff'), "scalar output exceeded sink boundary");
+    }
+    std::istringstream malformed("\x80\0!"s);
+    const auto failure = tryReadWireScalar<std::int32_t>(malformed);
+    error(failure, ErrorCode::NONCANONICAL_VARINT);
+    frame(failure.context(), "varint", 2);
+    value(tryReadByte(malformed), '!');
+    std::istringstream overflow("\x80\x02!"s);
+    error(tryReadWireScalar<std::int8_t>(overflow), ErrorCode::VARINT_OVERFLOW);
+    value(tryReadByte(overflow), '!');
+    std::istringstream invalid_bool("\x02!"s);
+    error(tryReadWireScalar<bool>(invalid_bool), ErrorCode::INVALID_BOOLEAN);
+    value(tryReadByte(invalid_bool), '!');
+    CLimitedOutput sink(1);
+    std::ostream limited(&sink);
+    error(tryWriteWireScalar(limited, std::int16_t{-129}), ErrorCode::OUTPUT_FAILURE);
+    check(sink.data() == "\x81"sv, "signed Wire output exceeded sink boundary");
+#if !LO6RS_HAS_EXCEPTIONS
+    std::istringstream masked("\x02!"s);
+    masked.exceptions(std::ios::failbit);
+    error(tryReadWireScalar<int>(masked), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    masked.exceptions(std::ios::goodbit);
+    value(tryReadByte(masked), '\x02');
+    std::ostringstream output;
+    output.exceptions(std::ios::badbit);
+    error(tryWriteBinaryScalar(output, 1.0), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(output.str().empty(), "scalar wrote despite unsupported stream mask");
 #endif
 }
 void text_output_results() {
@@ -803,6 +895,7 @@ int main(int argc, char** argv) {
     string_results();
     text_scalar_results();
     output_results();
+    binary_scalar_results();
     text_output_results();
     quoted_results();
     context_propagation();

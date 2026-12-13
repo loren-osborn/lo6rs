@@ -326,3 +326,34 @@ establish nonthrowing restore operations or an explicit rollback result and a
 policy for rollback failure. Result-based object, graph, resource
 and editor operations and optional throwing wrappers over those operations
 remain future work; see the [portability restoration plan](development/portability-restoration.md).
+
+### Native Binary and Wire scalar results
+
+Include `<lo6rs/formats/binary_scalar.hpp>` for the complete native scalar
+operation without pulling in reflection or legacy throwing format classes.
+`tryReadBinaryScalar<T>()`, `tryReadWireScalar<T>()`,
+`tryWriteBinaryScalar()` and `tryWriteWireScalar()` support Boolean, integral
+values up to eight bytes and four- or eight-byte IEEE floating values. The
+Binary integer is little-endian; Wire uses canonical varints with zigzag for
+signed integers. Booleans and floating values use the same representation in
+both formats. Floating values preserve bits, including signed zero and NaN
+payloads. The readers accept nonseekable input and neither reader nor writer
+retries or rewinds after failure; an output prefix can already have been
+emitted. A failed read carries the original primitive diagnostic and context.
+
+```cpp
+#include <lo6rs/formats/binary_scalar.hpp>
+
+lo6rs::CResult<std::int32_t> read_delta(std::istream& input) {
+    return lo6rs::serialization::tryReadWireScalar<std::int32_t>(input);
+}
+```
+
+These narrow operations compile with both compiler features disabled. They are
+native physical operations, not contextual field codecs: an invalid Boolean
+is rejected rather than repaired, and no new compatibility authority or mode
+change is introduced. Contextual Boolean resolution remains in the existing
+codec path. The legacy `CBinary` and `CWire` scalar entry points now delegate
+to these same operations through the transitional throwing bridge; their
+full headers still require compiler exceptions. The disabled-feature stream
+configuration contract is the same as for the underlying primitives.

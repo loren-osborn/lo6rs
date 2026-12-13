@@ -581,3 +581,39 @@ from 16/16/40 to 40/40/40 bytes. No success-path runtime benchmark yet.
 Naming and style synchronization checks pass. Full CI, MSVC, Apple Clang,
 SDKs, pinned formatting and Doxygen regeneration remain unverified. No CI
 workflow or coverage setting changed in this increment.
+
+## Native Binary/Wire scalar result completion (December 13)
+
+Starting source checkpoint `661e83e5`. The independent
+`formats/binary_scalar.hpp` composes existing result-first primitives for
+native signed and unsigned integers, Boolean and IEEE floating values.
+`CBinary` and `CWire` legacy scalar functions delegate rather than maintaining
+separate representations. No change to frozen physical identities, the
+immutable result representation, contextual Boolean recovery, or application
+compatibility authority. Primitive errors propagate with their existing
+context and typed owner, without adding a redundant frame. No whole-object
+transactions or unreflected-subclass checks have been converted.
+
+Focused Clang 17 Debug: 14/14 CTest entries (both result suites and five
+invariant cases per suite, codec contract and Binary compatibility authority).
+Both new independent header probes compile in those result-target modes;
+they do not include reflection and remain independent of the configured format
+header. GCC 14 and Clang 17 standalone strict builds each pass with both
+compiler features disabled and with both enabled plus optional exception
+wrappers (four suite executions and five invariant checks per mode).
+Disabled-feature Clang ASan/UBSan passes. New tests include independent bytes
+for signed integer extrema, canonical varints, signed zero, NaN bits, nonseekable
+input, exact next-byte boundaries, invalid Boolean, overflow, noncanonical
+varint, truncated input, bounded partial output and unsupported stream masks.
+The standalone runs do not qualify the full library in those modes. Full
+configured Binary linking, other CI lanes, SDKs, pinned formatting/reference
+generation and end-to-end performance remain outstanding. Two new independent
+header probes supplement the prior inventory; no existing probe removed.
+
+Next continue compound result-first staging with explicit restore/commit or
+rollback results. Resolve the metadata bootstrap and allocation contracts
+before changing the CError base. The two exact inline-object compiler RTTI
+checks remain blocked on exact native identity without accepting undeclared
+subclasses; do not silently substitute ancestry. Measure scalar result cost
+before broader rollout. See [error handling](../error-handling.md) for the
+native scalar API and its limitations.

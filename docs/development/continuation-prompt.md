@@ -31,6 +31,16 @@ all independent probes remain instrumented. Coverage tooling passes 31 tests.
 See [build efficiency](build-efficiency.md) for the measurements and the
 remaining cache and full-report qualification. No new external CI result.
 
+**December 13 scalar follow-up:** native Binary/Wire scalar read and write
+operations now share a result-first implementation, including signed and IEEE
+floating values. Both legacy formats delegate. Clang targeted CTest 14/14;
+GCC/Clang standalone enabled and disabled compiler-feature modes plus disabled
+ASan/UBSan pass. Two new isolated header probes supplement the previous 226;
+no existing tests or coverage instrumentation removed. See
+[portability restoration](portability-restoration.md). Full-core compiler
+independence and exact-candidate external CI remain unqualified; no change to
+immutable results, recovery authority, allocator/bootstrap or rollback policy.
+
 **Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
 is an immutable typed outcome. Its private `std::variant<T, CFailure>` holds
 an inline success or shared `const Err` with immutable per-result context.
