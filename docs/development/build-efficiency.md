@@ -718,3 +718,53 @@ remains MSVC Release only; no job, timeout, library implementation, test
 assertion or diagnostic-policy change. Full CI, MSVC, Apple Clang, optional
 SDKs, full Release builds of the two probe-heavy suites, pinned formatting and
 Doxygen regeneration remain outstanding.
+
+### Sixth consolidation cohort and shared runner allocator
+
+Owner-submitted baseline `c00835f1` includes the prior fixture unity work and
+regenerated formatting/reference documentation. Add a sixth runner,
+`lo6rs_consolidated_value_tests`, for type capabilities, static enumerations,
+lists and resource identity. Their native fixture names are scoped to their
+source namespaces; serialized names and assertions are unchanged. Suites that
+inspect the complete registry inventory remain separate. At batch size four,
+four behavioral translation units and four links become one of each, plus the
+lightweight dispatcher translation unit. The existing MSVC Release opt-in and
+standalone fallback remain unchanged.
+
+The initial comparison used Clang 17 Release, strict warnings, Ninja and two
+build jobs per build, no PCH or compiler launcher. Both builds ran concurrently
+for part of the comparison; these are single samples, not controlled sequential
+measurements. CPU time includes compilation, linking and build tool overhead.
+
+| Selected workload | Separate | Consolidated |
+| --- | ---: | ---: |
+| Elapsed clean build | 72.40 s | 51.08 s |
+| User + system CPU | 118.52 s | 53.87 s |
+| Peak child RSS | 734560 KiB | 807328 KiB |
+
+All four original executables passed. The consolidated runner passed all four
+behaviors and the dispatcher contract. Revised individual sources passed
+independent strict Clang syntax checks, and the unity batch passed strict GCC
+14 syntax checking with Boost.Any. The revised independent executables have
+not been linked and run. Peak child RSS rose approximately 10%; do not assume
+that arbitrary larger batches are beneficial.
+
+The target-local dispatcher definition previously prevented allocator reuse
+between consolidated runners. Introduce a provider carrying that same
+compile definition and use the existing exact compile-context comparison.
+Do not ignore the dispatcher macro, format settings, or ABI differences.
+The allocator opt-out still compiles each target's own provider. The extended
+allocator eligibility contract checks matching, mismatching and opt-out
+cases under Clang and GCC. The new runner was relinked and retested with the
+shared provider.
+
+With consolidation enabled and PCH disabled, the complete core-only compile
+inventory decreases from 579 to 573 entries across both changes. The default
+allocator source has 30 entries before the two changes and 26 after; compared
+with the six-runner configuration before provider sharing (31 entries),
+sharing removes five. The core-only test inventory is 386 (all 380 original
+entries and six dispatcher contracts); the unconsolidated inventory is still
+380. All 222 independent header probes remain independent and PCH-free.
+Batch size one and the allocator opt-out were checked by configuration audit.
+Documentation tooling passed. Full CI, MSVC, Apple Clang, optional SDKs,
+combined PCH/unity, pinned formatting and Doxygen regeneration remain unverified.
