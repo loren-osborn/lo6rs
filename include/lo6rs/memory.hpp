@@ -136,13 +136,16 @@ template <class T> struct CDeleter {
 template <class T> using UniquePtr = std::unique_ptr<T, CDeleter<T>>;
 // For exact-type internal ownership, not polymorphic deletion through a base.
 template <class T, class... A> UniquePtr<T> make_unique(A&&... a) {
-    auto p = static_cast<T*>(memory::allocate(sizeof(T), alignof(T)));
-    try {
-        return UniquePtr<T>(std::construct_at(p, std::forward<A>(a)...));
-    } catch (...) {
-        memory::deallocate(p, sizeof(T), alignof(T));
-        throw;
-    }
+    // Own raw storage until construction succeeds. The raw-storage deleter
+    // must not destroy T: its lifetime has not started on constructor failure.
+    auto release_storage = [](T* ptr) noexcept {
+        memory::deallocate(ptr, sizeof(T), alignof(T));
+    };
+    std::unique_ptr<T, decltype(release_storage)> storage_ptr(
+        static_cast<T*>(memory::allocate(sizeof(T), alignof(T))), release_storage);
+    auto* ptr = std::construct_at(storage_ptr.get(), std::forward<A>(a)...);
+    (void)storage_ptr.release();
+    return UniquePtr<T>(ptr);
 }
 
 // For types that must retain std::unique_ptr<T>'s ordinary deletion contract.

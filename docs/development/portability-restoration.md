@@ -455,8 +455,8 @@ include. Result-returning opaque editing and its legacy adapters live in
 lookup helpers are in higher-level reflection headers. Independent object-base
 probes assert that the diagnostic and recovered definition types are incomplete.
 A Clang disabled-feature compile of the object base now diagnoses only the
-remaining allocation operations in `memory.hpp` (overflow, construction cleanup,
-and aligned allocation). Resolve that contract and class-info bootstrapping
+remaining allocation operations in `memory.hpp` (container allocation-size
+overflow and aligned-allocation overflow). Resolve that contract and class-info bootstrapping
 before changing `CError`'s base. Avoid conditional diagnostic class layouts,
 metadata-dependent error construction, and treating malformed data as fatal
 invariant violations. Resolve allocation-provider and out-of-memory policy before
@@ -517,3 +517,9 @@ remaining inline-object RTTI checks are unchanged.
 Ordinary Text numeric, Boolean and quoted-string output now uses the shared
 owned-result implementation in `formats/text_write.hpp`, tested with both
 compiler features disabled. The exact floating evidence path remains separate.
+
+`memory::make_unique()` now owns the raw allocation in an RAII guard until
+construction succeeds. This removes the explicit catch/rethrow cleanup and
+preserves exact provider size/alignment and single destruction. Allocator
+size overflow and aligned-allocation overflow still require an agreed failure
+policy; do not silently convert those failures to termination.

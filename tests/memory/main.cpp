@@ -156,6 +156,33 @@ int main(int argc, char** argv_ptr) {
                 threw_bool = true;
             }
             LO6RS_TEST_CHECK(threw_bool && probe::outstanding() == baseline);
+            struct CTrackedUnique {
+                int& m_constructed;
+                int& m_destroyed;
+                CTrackedUnique(int& constructed, int& destroyed)
+                    : m_constructed(constructed), m_destroyed(destroyed) {
+                    ++m_constructed;
+                }
+                ~CTrackedUnique() {
+                    ++m_destroyed;
+                }
+            };
+            int constructed = 0, destroyed = 0;
+            {
+                auto ptr = memory::make_unique<CTrackedUnique>(constructed, destroyed);
+                LO6RS_TEST_CHECK(ptr && constructed == 1 && destroyed == 0);
+            }
+            LO6RS_TEST_CHECK(constructed == 1 && destroyed == 1 &&
+                             probe::outstanding() == baseline);
+            probe::fail();
+            bool allocation_failed_bool = false;
+            try {
+                (void)memory::make_unique<CTrackedUnique>(constructed, destroyed);
+            } catch (const std::bad_alloc&) {
+                allocation_failed_bool = true;
+            }
+            LO6RS_TEST_CHECK(allocation_failed_bool && constructed == 1 && destroyed == 1 &&
+                             probe::outstanding() == baseline);
         } else if (test == "adoption") {
             auto baseline = probe::outstanding();
             {
