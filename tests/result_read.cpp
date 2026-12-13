@@ -3,7 +3,11 @@
 #include <lo6rs/binary/version_resolution.hpp>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <memory_resource>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <sstream>
 #include <type_traits>
 
@@ -16,6 +20,11 @@ static_assert(!LO6RS_HAS_EXCEPTIONS);
 static_assert(!LO6RS_ENABLE_EXCEPTIONS);
 #endif
 static_assert(std::is_same_v<lo6rs::CError, serialization::CError>);
+static_assert(std::is_same_v<CResult<int>, CValueOrError<int>>);
+static_assert(!std::is_copy_constructible_v<CValueOrError<int>>);
+static_assert(!std::is_copy_assignable_v<CValueOrError<int>>);
+static_assert(std::is_nothrow_move_constructible_v<CValueOrError<int>>);
+static_assert(std::is_nothrow_move_assignable_v<CValueOrError<int>>);
 
 namespace {
 void check(bool condition_bool, const char* message_ptr) {
@@ -25,11 +34,11 @@ void check(bool condition_bool, const char* message_ptr) {
     }
 }
 template <class T> void value(const CResult<T>& result, T expected) {
-    const auto* value_ptr = std::get_if<T>(&result);
-    check(value_ptr && *value_ptr == expected, "incorrect successful result");
+    check(!result.encounteredError() && result.m_value == expected,
+          "incorrect successful result");
 }
 template <class T> void error(const CResult<T>& result, ErrorCode code) {
-    const auto* error_ptr = std::get_if<CError>(&result);
+    const auto* error_ptr = result.m_pError.get();
     check(error_ptr && error_ptr->code() == code && error_ptr->what()[0],
           "incorrect structured failure");
 }
@@ -134,7 +143,7 @@ void version_resolution() {
           ErrorCode::BINARY_VERSION_MISMATCH);
     check(calls == 2, "version rejection not invoked exactly once");
     const auto result = tryAuthorizeBinaryVersion(mismatch);
-    check(std::string_view(std::get_if<CError>(&result)->what()).find("CTest") !=
+    check(std::string_view(result.m_pError->what()).find("CTest") !=
               std::string_view::npos,
           "version error lost class identity");
 }
@@ -162,27 +171,27 @@ void string_results() {
     std::istringstream prefix(std::string("\x03\0", 2));
     const auto missing_length = tryReadBinaryString(prefix, 10);
     error(missing_length, ErrorCode::UNEXPECTED_END_OF_INPUT);
-    const auto* ptr = std::get_if<CError>(&missing_length)->context();
+    const auto* ptr = missing_length.m_pError->context();
     frame(ptr, "Binary string");
     frame(ptr->m_pInner.get(), "string length");
     frame(ptr->m_pInner->m_pInner.get(), "fixed integer", 2);
     std::istringstream short_wire(std::string("\x03" "ab", 3));
     const auto missing_payload = tryReadWireString(short_wire, 3);
     error(missing_payload, ErrorCode::UNEXPECTED_END_OF_INPUT);
-    ptr = std::get_if<CError>(&missing_payload)->context();
+    ptr = missing_payload.m_pError->context();
     frame(ptr, "Wire string");
     frame(ptr->m_pInner.get(), "string payload", 2);
     std::istringstream over_limit(std::string("\x04\0\0\0abcd!", 9));
     const auto too_long = tryReadBinaryString(over_limit, 3);
     error(too_long, ErrorCode::STRING_LIMIT_EXCEEDED);
-    ptr = std::get_if<CError>(&too_long)->context();
+    ptr = too_long.m_pError->context();
     frame(ptr, "Binary string");
     frame(ptr->m_pInner.get(), "string payload", 0);
     value(tryReadByte(over_limit), 'a');
     std::istringstream noncanonical(std::string("\x80\0!", 3));
     const auto invalid_length = tryReadWireString(noncanonical, 100);
     error(invalid_length, ErrorCode::NONCANONICAL_VARINT);
-    ptr = std::get_if<CError>(&invalid_length)->context();
+    ptr = invalid_length.m_pError->context();
     frame(ptr, "Wire string");
     frame(ptr->m_pInner.get(), "string length");
     frame(ptr->m_pInner->m_pInner.get(), "varint", 2);
@@ -210,9 +219,8 @@ void string_results() {
     std::pmr::monotonic_buffer_resource resource;
     std::istringstream managed(std::string(1, '\x20') + std::string(32, 'x'));
     auto managed_result = tryReadWireString(managed, 32, std::pmr::string(&resource));
-    const auto* managed_ptr = std::get_if<std::pmr::string>(&managed_result);
-    check(managed_ptr && managed_ptr->size() == 32 &&
-              managed_ptr->get_allocator().resource() == &resource,
+    check(!managed_result.encounteredError() && managed_result.m_value.size() == 32 &&
+              managed_result.m_value.get_allocator().resource() == &resource,
           "string result lost caller allocator");
 }
 void quoted_results() {
@@ -228,7 +236,7 @@ void quoted_results() {
     std::istringstream unknown(R"("\q!)");
     const auto invalid_escape = tryReadQuotedString(unknown, 10);
     error(invalid_escape, ErrorCode::INVALID_TEXT_ESCAPE);
-    frame(std::get_if<CError>(&invalid_escape)->context(), "quoted string body", 2);
+    frame(invalid_escape.m_pError->context(), "quoted string body", 2);
     value(tryReadByte(unknown), '!');
     std::istringstream high(R"("\xG!)");
     error(tryReadQuotedString(high, 10), ErrorCode::INVALID_TEXT_ESCAPE);
@@ -254,7 +262,7 @@ void context_propagation() {
     const auto invalid = tryReadBinaryBoolean(in, {}, field_name);
     error(invalid, ErrorCode::INVALID_BOOLEAN);
     field_name.clear();
-    const auto& original = *std::get_if<CError>(&invalid);
+    const auto& original = *invalid.m_pError;
     check(frame(original.context(), "Boolean", 1).m_fieldName == "Enabled",
           "borrowed callback field name was not copied");
     const auto enriched = original.withContext({"read object", {}, {}, "CSettings"});
@@ -269,7 +277,7 @@ void context_propagation() {
 #if LO6RS_ENABLE_EXCEPTIONS
     bool caught_bool = false;
     try {
-        (void)valueOrThrow(CResult<std::monostate>{enriched});
+        (void)valueOrThrow(CResult<std::monostate>::failure(std::make_unique<CError>(enriched)));
     } catch (const CError& failure) {
         caught_bool = failure.describe() == enriched.describe();
     }
@@ -284,13 +292,14 @@ struct CSettingsValue {
 [[nodiscard]] CResult<CSettingsValue> try_read_settings(
     std::istream& input, const BooleanResolver& resolver = {}) {
     auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
-    if (const auto* error_ptr = std::get_if<CError>(&enabled))
-        return error_ptr->withContext({"read settings", {}, {}, "CSettings"});
+    if (enabled.encounteredError())
+        return CResult<CSettingsValue>::failure(std::move(enabled.m_pError),
+                                                {"read settings", {}, {}, "CSettings"});
     auto name = tryReadBinaryString(input, 256);
-    if (const auto* error_ptr = std::get_if<CError>(&name))
-        return error_ptr->withContext({"read settings", {}, "Name", "CSettings"});
-    return CSettingsValue{*std::get_if<bool>(&enabled),
-                          std::move(*std::get_if<std::string>(&name))};
+    if (name.encounteredError())
+        return CResult<CSettingsValue>::failure(std::move(name.m_pError),
+                                                {"read settings", {}, "Name", "CSettings"});
+    return CSettingsValue{enabled.m_value, std::move(name.m_value)};
 }
 void compound_propagation() {
     CSettingsValue destination{true, "original"};
@@ -303,12 +312,12 @@ void compound_propagation() {
     };
     std::istringstream short_input(std::string("\x02\x03\0\0\0ab", 7));
     auto result = try_read_settings(short_input, resolver);
-    if (auto* value_ptr = std::get_if<CSettingsValue>(&result))
-        destination = std::move(*value_ptr);
+    if (!result.encounteredError())
+        destination = std::move(result.m_value);
     error(result, ErrorCode::UNEXPECTED_END_OF_INPUT);
     check(destination.m_bEnabled && destination.m_name == "original" && calls == 1,
           "later failure published a partial compound value or repeated recovery");
-    check(std::get_if<CError>(&result)->describe() ==
+    check(result.m_pError->describe() ==
               "read settings [class: CSettings] [field: Name]: Binary string: string payload "
               "[bytes consumed: 2]: truncated string",
           "compound read lost the original cause");
@@ -318,12 +327,96 @@ void compound_propagation() {
     check(calls == 1, "missing resolver did not reject compound read");
     std::istringstream valid(std::string("\x02\x03\0\0\0abc!", 9));
     result = try_read_settings(valid, resolver);
-    auto* value_ptr = std::get_if<CSettingsValue>(&result);
-    check(value_ptr != nullptr, "compound read rejected authorized repair");
-    destination = std::move(*value_ptr);
+    check(!result.encounteredError(), "compound read rejected authorized repair");
+    destination = std::move(result.m_value);
     check(!destination.m_bEnabled && destination.m_name == "abc" && calls == 2,
           "compound read lost successful replacement");
     value(tryReadByte(valid), '!');
+}
+// A polymorphic diagnostic must retain its original address and derived state
+// when propagated through results with different payload types.
+struct CTrackedError final : CError {
+    unsigned& m_destructions;
+    explicit CTrackedError(unsigned& destructions)
+        : CError(ErrorCode::INVALID_BOOLEAN, "tracked diagnostic"),
+          m_destructions(destructions) {}
+    ~CTrackedError() override {
+        ++m_destructions;
+    }
+};
+void ownership_contract() {
+    int v = 7;
+    CValueOrError<int*> success(&v);
+    check(!success.encounteredError() && success.m_value == &v,
+          "non-null pointer value misclassified");
+    CValueOrError<int*> null_success(nullptr);
+    check(!null_success.encounteredError() && !null_success.m_value,
+          "null pointer value misclassified as failure");
+    CValueOrError<std::unique_ptr<CError>> empty_success(nullptr);
+    check(!empty_success.encounteredError() && !empty_success.m_value,
+          "successful null error-valued payload misclassified");
+    unsigned destructions = 0;
+    {
+        auto error_ptr = std::make_unique<CTrackedError>(destructions);
+        auto* original_ptr = error_ptr.get();
+        CValueOrError<std::unique_ptr<CError>> error_as_value(std::move(error_ptr));
+        check(!error_as_value.encounteredError() &&
+                  error_as_value.m_value.get() == original_ptr,
+              "success returning an error object confused with failure");
+        auto failed = CValueOrError<std::unique_ptr<CError>>::failure(
+            std::move(error_as_value.m_value), {"inner"});
+        check(failed.encounteredError() && !failed.m_value &&
+                  failed.m_pError.get() == original_ptr,
+              "error pointer was not the sole discriminator");
+        auto propagated = CValueOrError<int*>::failure(std::move(failed.m_pError), {"outer"});
+        check(propagated.encounteredError() && !propagated.m_value &&
+                  propagated.m_pError.get() == original_ptr &&
+                  propagated.m_pError->describe() == "outer: inner: tracked diagnostic" &&
+                  destructions == 0,
+              "cross-type propagation lost diagnostic identity or context");
+        auto moved = std::move(propagated);
+        check(moved.m_pError.get() == original_ptr && !propagated.m_pError &&
+                  destructions == 0,
+              "move duplicated or destroyed the diagnostic");
+        moved = CValueOrError<int*>(&v);
+        check(!moved.encounteredError() && moved.m_value == &v && destructions == 1,
+              "overwriting a failure did not release the diagnostic");
+    }
+    check(destructions == 1, "diagnostic destroyed more than once");
+    struct CNonDefault {
+        int m_number;
+        explicit CNonDefault(int number) : m_number(number) {}
+    };
+    CValueOrError<std::optional<CNonDefault>> optional_value(
+        std::optional<CNonDefault>(std::in_place, 42));
+    check(!optional_value.encounteredError() && optional_value.m_value->m_number == 42,
+          "optional non-default-initializable payload lost");
+    auto optional_failure = CValueOrError<std::optional<CNonDefault>>::failure(
+        std::make_unique<CError>("missing value"));
+    check(optional_failure.encounteredError() && !optional_failure.m_value,
+          "failed optional payload unexpectedly engaged");
+#if LO6RS_ENABLE_EXCEPTIONS
+    {
+        auto error_ptr = std::make_unique<CTrackedError>(destructions);
+        auto* original_ptr = error_ptr.get();
+        std::exception_ptr exception_ptr;
+        try {
+            (void)valueOrThrow(CValueOrError<int>::failure(std::move(error_ptr)));
+        } catch (const CErrorException& failure) {
+            check(&failure.error() == original_ptr && destructions == 1,
+                  "throwing convenience sliced the diagnostic");
+            exception_ptr = std::current_exception();
+        }
+        check(exception_ptr != nullptr, "missing owning exception carrier");
+        try {
+            std::rethrow_exception(exception_ptr);
+        } catch (const CErrorException& failure) {
+            check(&failure.error() == original_ptr && destructions == 1,
+                  "exception copy lost diagnostic ownership");
+        }
+    }
+    check(destructions == 2, "exception carrier leaked its diagnostic");
+#endif
 }
 void result_contract() {
     const CError legacy("legacy");
@@ -332,7 +425,8 @@ void result_contract() {
     check(valueOrThrow(CResult<int>{42}) == 42, "throwing wrapper lost value");
     bool caught_bool = false;
     try {
-        (void)valueOrThrow(CResult<int>{CError(ErrorCode::INVALID_BOOLEAN, "invalid boolean")});
+        (void)valueOrThrow(CResult<int>::failure(
+            std::make_unique<CError>(ErrorCode::INVALID_BOOLEAN, "invalid boolean")));
     } catch (const serialization::CError& failure) {
         caught_bool = failure.code() == ErrorCode::INVALID_BOOLEAN &&
                       std::string_view(failure.what()) == "invalid boolean";
@@ -342,7 +436,20 @@ void result_contract() {
 }
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    // A null failure owner would otherwise masquerade as success. Exercise
+    // the invariant in a separate invocation without aborting the suite.
+    if (argc == 2 && std::string_view(argv[1]) == "--null-error") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        (void)CValueOrError<int>::failure(nullptr);
+        return EXIT_FAILURE;
+    }
+    if (argc == 2 && std::string_view(argv[1]) == "--null-context-error") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        (void)CValueOrError<int>::failure(nullptr, {"invalid"});
+        return EXIT_FAILURE;
+    }
+    ownership_contract();
     byte_and_fixed();
     varints();
     boolean_resolution();

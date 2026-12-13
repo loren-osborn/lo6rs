@@ -12,7 +12,7 @@
 namespace lo6rs::serialization {
 namespace detail {
 // Shared byte operation for the result readers. Do not construct a full
-// variant for every byte of a multi-byte value; allocate diagnostics only on
+// result for every byte of a multi-byte value; allocate diagnostics only on
 // failure. The stream state is inspected before any recovery decision.
 inline bool input_configuration_supported(const std::istream& s) noexcept {
 #if LO6RS_HAS_EXCEPTIONS
@@ -25,15 +25,15 @@ inline bool input_configuration_supported(const std::istream& s) noexcept {
 inline bool read_byte(std::istream& s, char& c) {
     return input_configuration_supported(s) && static_cast<bool>(s.get(c));
 }
-inline CError byte_read_error(const std::istream& s) {
+inline std::unique_ptr<CError> byte_read_error(const std::istream& s) {
 #if !LO6RS_HAS_EXCEPTIONS
     if (s.exceptions() != std::ios_base::goodbit)
-        return CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
-                      "input stream exception mask requires compiler exceptions");
+        return std::make_unique<CError>(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                        "input stream exception mask requires compiler exceptions");
 #endif
-    return CError(s.eof() && !s.bad() ? ErrorCode::UNEXPECTED_END_OF_INPUT
-                                     : ErrorCode::INPUT_FAILURE,
-                  "unexpected end of input");
+    return std::make_unique<CError>(s.eof() && !s.bad() ? ErrorCode::UNEXPECTED_END_OF_INPUT
+                                                   : ErrorCode::INPUT_FAILURE,
+                                    "unexpected end of input");
 }
 } // namespace detail
 
@@ -45,7 +45,7 @@ inline CError byte_read_error(const std::istream& s) {
 [[nodiscard]] inline CResult<char> tryReadByte(std::istream& s) {
     char c{};
     if (!detail::read_byte(s, c))
-        return detail::byte_read_error(s);
+        return CResult<char>::failure(detail::byte_read_error(s));
     return c;
 }
 
@@ -58,7 +58,7 @@ template <std::unsigned_integral U>
     for (std::size_t i = 0; i < sizeof(U); ++i) {
         char c{};
         if (!detail::read_byte(s, c))
-            return detail::byte_read_error(s).withContext({"fixed integer", i});
+            return CResult<U>::failure(detail::byte_read_error(s), {"fixed integer", i});
         const auto b = static_cast<unsigned char>(c);
         v = static_cast<U>(v | (static_cast<U>(b) << (8 * i)));
     }
@@ -75,22 +75,25 @@ template <std::unsigned_integral U>
     for (unsigned shift = 0; shift < BITS; shift += 7) {
         char c{};
         if (!detail::read_byte(s, c))
-            return detail::byte_read_error(s).withContext({"varint", shift / 7});
+            return CResult<U>::failure(detail::byte_read_error(s), {"varint", shift / 7});
         auto b = static_cast<unsigned char>(c);
         auto chunk = static_cast<U>(b & 127);
         if (chunk > (std::numeric_limits<U>::max() >> shift))
-            return CError(ErrorCode::VARINT_OVERFLOW, "varint overflow")
-                .withContext({"varint", shift / 7 + 1});
+            return CResult<U>::failure(
+                std::make_unique<CError>(ErrorCode::VARINT_OVERFLOW, "varint overflow"),
+                {"varint", shift / 7 + 1});
         v = static_cast<U>(v | (chunk << shift));
         if (!(b & 128)) {
             if (shift && !chunk)
-                return CError(ErrorCode::NONCANONICAL_VARINT, "noncanonical varint")
-                    .withContext({"varint", shift / 7 + 1});
+                return CResult<U>::failure(
+                    std::make_unique<CError>(ErrorCode::NONCANONICAL_VARINT, "noncanonical varint"),
+                    {"varint", shift / 7 + 1});
             return v;
         }
     }
-    return CError(ErrorCode::VARINT_OVERFLOW, "varint overflow")
-        .withContext({"varint", (BITS + 6) / 7});
+    return CResult<U>::failure(
+        std::make_unique<CError>(ErrorCode::VARINT_OVERFLOW, "varint overflow"),
+        {"varint", (BITS + 6) / 7});
 }
 
 /// Read the Binary/Wire Boolean representation. Only a complete invalid byte
@@ -102,7 +105,8 @@ template <std::unsigned_integral U>
                                                         std::string_view field_name = {}) {
     char c{};
     if (!detail::read_byte(s, c))
-        return detail::byte_read_error(s).withContext({"Boolean", 0, std::string(field_name)});
+        return CResult<bool>::failure(detail::byte_read_error(s),
+                                      {"Boolean", 0, std::string(field_name)});
     auto b = static_cast<unsigned char>(c);
     if (b <= 1)
         return b != 0;
@@ -111,7 +115,8 @@ template <std::unsigned_integral U>
         if (replacement.has_value())
             return *replacement;
     }
-    return CError(ErrorCode::INVALID_BOOLEAN, "invalid boolean")
-        .withContext({"Boolean", 1, std::string(field_name)});
+    return CResult<bool>::failure(
+        std::make_unique<CError>(ErrorCode::INVALID_BOOLEAN, "invalid boolean"),
+        {"Boolean", 1, std::string(field_name)});
 }
 } // namespace lo6rs::serialization

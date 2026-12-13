@@ -60,12 +60,17 @@ public:
     const CErrorContext* context() const noexcept {
         return m_pContext.get();
     }
+    /// Enrich an owned diagnostic in place, without copying or slicing it.
+    /// Previously shared inner frames remain immutable.
+    void addContext(CErrorFrame frame) {
+        m_pContext = std::make_shared<const CErrorContext>(
+            CErrorContext{std::move(frame), m_pContext});
+    }
     /// Preserve the original category and message while adding an outer frame.
     /// Copies of the original diagnostic remain unchanged. Allocate only on failure.
     [[nodiscard]] CError withContext(CErrorFrame frame) const {
         CError result(*this);
-        result.m_pContext = std::make_shared<const CErrorContext>(
-            CErrorContext{std::move(frame), m_pContext});
+        result.addContext(std::move(frame));
         return result;
     }
     /// Render the full context for a human; what() retains the original message.

@@ -4,7 +4,11 @@
 
 **Latest owner direction (December 12):** continue exception independence via
 optional typed callbacks that resolve potential deserialization failures before
-a terminal error, plus `CResult<T>` (`std::variant<T, lo6rs::CError>`). The
+a terminal error. The owner subsequently selected `CValueOrError<T>` (an owned
+`std::unique_ptr<CError>` and `T`, not a variant; `CResult<T>` remains an alias)
+and a reflected `CError : CObject` as the intended diagnostic architecture.
+The two-member result and pointer-preserving propagation are implemented; the
+reflected error base awaits the object/diagnostic dependency split. The
 primitive, Binary version-resolution and composed native string result work,
 including owned diagnostic propagation frames, is documented in
 [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).

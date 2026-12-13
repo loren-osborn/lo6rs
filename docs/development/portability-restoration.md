@@ -375,9 +375,11 @@ Owner direction: prefer a synchronous optional application callback to decide
 how a potential serialized-data failure can be resolved before terminal
 failure. Null or rejection fails otherwise unresolved conditions. Existing
 compatibility authorizations remain sufficient; do not ask again or relax
-hard physical constraints. Use `std::variant<T, lo6rs::CError>` (`CResult<T>`)
-for success or terminal error, with `std::monostate` for successful void-like
-operations. Keep optional throwing convenience APIs on top of that same core.
+hard physical constraints. The initial implementation used
+`std::variant<T, lo6rs::CError>` (`CResult<T>`) for success or terminal error,
+with `std::monostate` for successful void-like operations. The third increment
+below supersedes that representation. Keep optional throwing convenience APIs
+on top of that same core.
 
 Starting from the owner-supplied `e6d40ced` main, the first migrated paths are
 native byte/fixed/varint/Boolean reads and external Binary version authorization.
@@ -431,3 +433,41 @@ primitive benchmark against `e54e795d` is effectively unchanged within noise
 not resolve the previously observed result-reader overhead compared with the
 pre-result implementation, nor qualify full-object performance. Full CI,
 pinned formatting and Doxygen regeneration remain outstanding.
+
+## Callback-based result migration, third increment: owned diagnostics
+
+The owner prefers the straightforward `CValueOrError<T>` pair rather than a
+variant: most payloads will be pointers, and the error-pointer nullness is the
+only outcome discriminator. A successful value can itself be a null pointer
+or an owned diagnostic. Results are move-only; a failed result has a
+non-null `std::unique_ptr<CError>` and an unused default-initialized value.
+`CResult<T>` aliases the pair. Propagate the original diagnostic by moving
+its owner, adding context in place without slicing. The optional exception
+carrier preserves that polymorphic diagnostic; existing by-value throwing
+bridges remain transitional. No callback authority or parser semantics change.
+
+The intended `CError` derives from `CObject` rather than an exception class.
+Do not prematurely pull `object_base.hpp` into the primitive readers: it
+currently includes `formats/opaque.hpp` -> `formats/contracts.hpp` ->
+`error.hpp`, and still has exception-dependent allocator, metadata,
+unknown-definition and opaque editing dependencies. A narrow disabled-feature
+compile of the current object base confirms those blockers. Break the include
+cycle and migrate the actual recoverable object/metadata failures, keeping the
+narrow result APIs usable throughout. Avoid conditional CError class layouts,
+metadata-dependent error construction, and treating ordinary malformed data as
+fatal invariant violations. Resolve allocation-provider and out-of-memory
+policy before requiring all diagnostic allocations to use CObject ownership.
+The current CError retains its legacy exception base pending that work.
+
+Local strict GCC 14/Clang 17 qualification: eight selected CTest entries per
+compiler pass, including all 94 codec scenarios and Binary compatibility
+policy tests. Four new narrow null-failure-invariant tests bring the local
+core-only CTest inventory to 380. Independent header checks and ASan/UBSan
+pass with RTTI and exceptions disabled. The two-member result and an
+experimental pointer-backed variant both occupy 16 bytes for unsigned and
+pointer payloads and 40 bytes for string payloads on the measured Linux x64
+platform; the previous by-value variant was 48 bytes in all three cases.
+A repeated primitive benchmark (ten trials each, Clang 17 -O2) reports
+140.98 ms median before and 127.78 ms after, with overlapping ranges. This
+is a local microbenchmark, not a full-object or CI speedup guarantee. Full
+CI, pinned formatting and generated-reference regeneration remain unverified.
