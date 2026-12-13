@@ -36,10 +36,10 @@ CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLengt
                                 const char* operation_ptr) {
     auto length = read_length(s);
     if (length.encounteredError()) {
-        length.m_pError->addContext({"string length"});
-        return CResult<S>::failure(std::move(length.m_pError), {operation_ptr});
+        length.getError()->addContext({"string length"});
+        return CResult<S>::failure(std::move(length).takeError(), {operation_ptr});
     }
-    const auto n = length.m_value;
+    const auto n = length.value();
     if (!std::in_range<std::size_t>(n)) {
         auto error_ptr =
             std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded");
@@ -48,7 +48,7 @@ CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLengt
     }
     auto result = tryReadSizedString(s, static_cast<std::size_t>(n), max, std::move(v));
     if (result.encounteredError())
-        result.m_pError->addContext({operation_ptr});
+        result.getError()->addContext({operation_ptr});
     return result;
 }
 } // namespace detail

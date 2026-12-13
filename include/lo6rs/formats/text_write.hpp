@@ -20,14 +20,14 @@ CResult<std::monostate> tryWriteTextNumber(std::ostream& s, T value) {
             {"Text number output"});
     auto result = tryWriteBytes(s, {buffer, static_cast<std::size_t>(converted.ptr - buffer)});
     if (result.encounteredError())
-        result.m_pError->addContext({"Text number output"});
+        result.getError()->addContext({"Text number output"});
     return result;
 }
 /// Write the native Text Boolean spelling.
 inline CResult<std::monostate> tryWriteTextBoolean(std::ostream& s, bool value_bool) {
     auto result = tryWriteBytes(s, value_bool ? "true" : "false");
     if (result.encounteredError())
-        result.m_pError->addContext({"Text Boolean output"});
+        result.getError()->addContext({"Text Boolean output"});
     return result;
 }
 /// Write the existing quoted string representation byte-for-byte. The failure

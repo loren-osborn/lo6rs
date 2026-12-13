@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/config.hpp>
 #include <lo6rs/error.hpp>
+#include <lo6rs/result_fwd.hpp>
 #include <concepts>
 #include <exception>
 #include <memory>
@@ -11,35 +12,72 @@
 #include <variant> // std::monostate for a successful operation without a payload
 
 namespace lo6rs {
-/// The error pointer is the sole outcome discriminator. A successful pointer
-/// value may itself be null, or may own an error object as ordinary data.
-/// T must be default-initializable: failure constructs an unused T{}. Use an
-/// owning pointer or optional value for payloads requiring other construction.
-/// Results are move-only. A moved-from result is not an operation outcome.
-/// Do not inspect m_value after failure or mutate m_pError to manufacture success.
-template <class T> struct [[nodiscard]] CValueOrError {
-    static_assert(std::default_initializable<T>);
-    std::unique_ptr<CError> m_pError;
-    T m_value;
+/// Move-only typed result. Failure does not construct a T. A successful
+/// pointer may be null or own an error object as ordinary data. A moved-from
+/// or valueless result is not an operation outcome; check hasValue() before
+/// accessing the success alternative. Do not mutate m_value to create invalid states.
+template <class T, class Err>
+    requires std::derived_from<Err, CError>
+struct [[nodiscard]] CValueOrError {
+    struct CFailure {
+        std::unique_ptr<Err> m_pError;
+    };
+    std::variant<T, CFailure> m_value;
 
-    // Intentionally implicit: returning a T from a result-returning function
-    // reports success. A returned error object can also be a successful T.
-    CValueOrError(T value) : m_value(std::move(value)) {}
+    // Intentionally implicit: returning T reports success.
+    CValueOrError(T value) : m_value(std::in_place_index<0>, std::move(value)) {}
 
     [[nodiscard]] bool encounteredError() const noexcept {
-        return m_pError != nullptr;
+        return getError() != nullptr;
     }
-
-    /// Transfer an existing diagnostic, preserving its identity and subtype.
-    /// Null is a programming error, not a valid failure. Reject it in all builds.
-    [[nodiscard]] static CValueOrError failure(std::unique_ptr<CError> error_ptr) {
+    [[nodiscard]] bool hasValue() const noexcept {
+        return std::holds_alternative<T>(m_value);
+    }
+    [[nodiscard]] T* getValue() noexcept {
+        return std::get_if<0>(&m_value);
+    }
+    [[nodiscard]] const T* getValue() const noexcept {
+        return std::get_if<0>(&m_value);
+    }
+    [[nodiscard]] Err* getError() noexcept {
+        if (auto* failure_ptr = std::get_if<CFailure>(&m_value))
+            return failure_ptr->m_pError.get();
+        return nullptr;
+    }
+    [[nodiscard]] const Err* getError() const noexcept {
+        if (const auto* failure_ptr = std::get_if<CFailure>(&m_value))
+            return failure_ptr->m_pError.get();
+        return nullptr;
+    }
+    /// Checked success access; misuse is a programming error in every build.
+    [[nodiscard]] T& value() & noexcept {
+        if (auto* ptr = getValue())
+            return *ptr;
+        std::terminate();
+    }
+    [[nodiscard]] const T& value() const & noexcept {
+        if (const auto* ptr = getValue())
+            return *ptr;
+        std::terminate();
+    }
+    [[nodiscard]] T&& value() && noexcept {
+        return std::move(value());
+    }
+    /// Consume a live failure, preserving its static error type and identity.
+    /// The result no longer represents an outcome after this operation.
+    [[nodiscard]] std::unique_ptr<Err> takeError() && noexcept {
+        auto* failure_ptr = std::get_if<CFailure>(&m_value);
+        if (!failure_ptr || !failure_ptr->m_pError)
+            std::terminate();
+        return std::move(failure_ptr->m_pError);
+    }
+    /// A null failure owner is an invariant violation, not a successful value.
+    [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr) {
         if (!error_ptr)
             std::terminate();
-        return CValueOrError(std::move(error_ptr), CFailureTag{});
+        return CValueOrError(CFailure{std::move(error_ptr)});
     }
-
-    /// Transfer a diagnostic while recording an additional propagation frame.
-    [[nodiscard]] static CValueOrError failure(std::unique_ptr<CError> error_ptr,
+    [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr,
                                                CErrorFrame frame) {
         if (!error_ptr)
             std::terminate();
@@ -48,23 +86,19 @@ template <class T> struct [[nodiscard]] CValueOrError {
     }
 
 private:
-    struct CFailureTag {};
-    CValueOrError(std::unique_ptr<CError> error_ptr, CFailureTag)
-        : m_pError(std::move(error_ptr)), m_value{} {}
+    explicit CValueOrError(CFailure failure)
+        : m_value(std::in_place_index<1>, std::move(failure)) {}
 };
-
-/// Transitional spelling used by the already migrated readers.
-template <class T> using CResult = CValueOrError<T>;
 
 #if LO6RS_HAS_EXCEPTIONS
 namespace serialization::detail {
 // Temporary bridge for pre-existing throwing entry points. Remove these callers
 // as they migrate to results; new throwing APIs must honor the opt-in macro.
 // This legacy by-value exception still slices a custom diagnostic subtype.
-template <class T> T legacy_result_value(CResult<T> result) {
+template <class T, class Err> T legacy_result_value(CResult<T, Err> result) {
     if (result.encounteredError())
-        throw std::move(*result.m_pError);
-    return std::move(result.m_value);
+        throw std::move(static_cast<CError&>(*result.getError()));
+    return std::move(result).value();
 }
 } // namespace serialization::detail
 #endif
@@ -89,10 +123,10 @@ public:
 };
 /// Optional convenience for translating a terminal error into an exception.
 /// The original diagnostic is retained rather than thrown by value.
-template <class T> T valueOrThrow(CResult<T> result) {
+template <class T, class Err> T valueOrThrow(CResult<T, Err> result) {
     if (result.encounteredError())
-        throw CErrorException(std::move(result.m_pError));
-    return std::move(result.m_value);
+        throw CErrorException(std::move(result).takeError());
+    return std::move(result).value();
 }
 #endif
 } // namespace lo6rs

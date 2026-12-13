@@ -82,7 +82,7 @@ template <class T>
     detail::CTextScalarToken token;
     auto status = detail::read_text_scalar_token(s, token);
     if (status.encounteredError())
-        return CResult<T>::failure(std::move(status.m_pError), {"Text number"});
+        return CResult<T>::failure(std::move(status).takeError(), {"Text number"});
     const auto text = token.view();
     T value{};
     const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -98,7 +98,7 @@ template <class T>
     detail::CTextScalarToken token;
     auto status = detail::read_text_scalar_token(s, token);
     if (status.encounteredError())
-        return CResult<bool>::failure(std::move(status.m_pError), {"Text Boolean"});
+        return CResult<bool>::failure(std::move(status).takeError(), {"Text Boolean"});
     const auto text = token.view();
     if (text == "true")
         return true;

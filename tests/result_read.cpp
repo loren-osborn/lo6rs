@@ -37,10 +37,10 @@ void check(bool condition_bool, const char* message_ptr) {
     }
 }
 template <class T> void value(const CResult<T>& result, T expected) {
-    check(!result.encounteredError() && result.m_value == expected, "incorrect successful result");
+    check(!result.encounteredError() && result.value() == expected, "incorrect successful result");
 }
 template <class T> void error(const CResult<T>& result, ErrorCode code) {
-    const auto* error_ptr = result.m_pError.get();
+    const auto* error_ptr = result.getError();
     check(error_ptr && error_ptr->code() == code && error_ptr->what()[0],
           "incorrect structured failure");
 }
@@ -147,7 +147,7 @@ void version_resolution() {
           ErrorCode::BINARY_VERSION_MISMATCH);
     check(calls == 2, "version rejection not invoked exactly once");
     const auto result = tryAuthorizeBinaryVersion(mismatch);
-    check(std::string_view(result.m_pError->what()).find("CTest") != std::string_view::npos,
+    check(std::string_view(result.getError()->what()).find("CTest") != std::string_view::npos,
           "version error lost class identity");
 }
 // Access a frame only after validating that the expected error exists.
@@ -209,8 +209,8 @@ void output_results() {
         std::ostream limited(&sink);
         auto result = tryWriteBinaryString(limited, "abc");
         error(result, ErrorCode::OUTPUT_FAILURE);
-        frame(result.m_pError->context(), "Binary string output");
-        frame(result.m_pError->context()->m_pInner.get(),
+        frame(result.getError()->context(), "Binary string output");
+        frame(result.getError()->context()->m_pInner.get(),
               limit < 4 ? "string length output" : "string payload output");
         check(sink.data() == std::string("\x03\0\0\0abc", 7).substr(0, limit),
               "failed output continued beyond the sink boundary");
@@ -219,7 +219,7 @@ void output_results() {
     std::ostream wire(&wire_sink);
     auto varint = tryWriteVarint(wire, std::uint32_t{300});
     error(varint, ErrorCode::OUTPUT_FAILURE);
-    frame(varint.m_pError->context(), "varint output");
+    frame(varint.getError()->context(), "varint output");
     check(wire_sink.data() == std::string("\xac", 1), "varint partial output changed");
     std::ostringstream bad;
     bad.setstate(std::ios::badbit);
@@ -272,7 +272,7 @@ void text_output_results() {
         std::ostream limited(&sink);
         auto result = tryWriteQuotedString(limited, input);
         error(result, ErrorCode::OUTPUT_FAILURE);
-        frame(result.m_pError->context(), limit == 0 ? "quoted string opening output" :
+        frame(result.getError()->context(), limit == 0 ? "quoted string opening output" :
                     limit + 1 == expected.size() ? "quoted string closing output" :
                     "quoted string body output");
         check(sink.data() == expected.substr(0, limit), "Text output continued after failure");
@@ -284,13 +284,13 @@ void text_output_results() {
     std::ostream limited(&sink);
     auto number = tryWriteTextNumber(limited, -42);
     error(number, ErrorCode::OUTPUT_FAILURE);
-    frame(number.m_pError->context(), "Text number output");
+    frame(number.getError()->context(), "Text number output");
     check(sink.data() == "-", "Text number output continued after failure");
     CLimitedOutput boolean_sink(2);
     std::ostream boolean_output(&boolean_sink);
     auto boolean = tryWriteTextBoolean(boolean_output, false);
     error(boolean, ErrorCode::OUTPUT_FAILURE);
-    frame(boolean.m_pError->context(), "Text Boolean output");
+    frame(boolean.getError()->context(), "Text Boolean output");
     check(boolean_sink.data() == "fa", "Text Boolean output continued after failure");
     std::ostringstream masked;
     masked.exceptions(std::ios::badbit);
@@ -315,7 +315,7 @@ void text_scalar_results() {
     std::istringstream invalid("12junk;maybe,256");
     auto number = tryReadTextNumber<int>(invalid);
     error(number, ErrorCode::INVALID_TEXT_NUMBER);
-    frame(number.m_pError->context(), "Text number", 6);
+    frame(number.getError()->context(), "Text number", 6);
     value(tryReadByte(invalid), ';');
     error(tryReadTextBoolean(invalid), ErrorCode::INVALID_BOOLEAN);
     value(tryReadByte(invalid), ',');
@@ -326,7 +326,7 @@ void text_scalar_results() {
     std::istringstream limit(std::string(129, '0') + ";");
     auto too_long = tryReadTextNumber<int>(limit);
     error(too_long, ErrorCode::TEXT_TOKEN_LIMIT_EXCEEDED);
-    frame(too_long.m_pError->context()->m_pInner.get(), "Text scalar token", 128);
+    frame(too_long.getError()->context()->m_pInner.get(), "Text scalar token", 128);
     value(tryReadByte(limit), '0');
     value(tryReadByte(limit), ';');
     std::istringstream exact(std::string(128, '0') + ";");
@@ -375,7 +375,7 @@ void string_results() {
     std::istringstream prefix(std::string("\x03\0", 2));
     const auto missing_length = tryReadBinaryString(prefix, 10);
     error(missing_length, ErrorCode::UNEXPECTED_END_OF_INPUT);
-    const auto* ptr = missing_length.m_pError->context();
+    const auto* ptr = missing_length.getError()->context();
     frame(ptr, "Binary string");
     frame(ptr->m_pInner.get(), "string length");
     frame(ptr->m_pInner->m_pInner.get(), "fixed integer", 2);
@@ -384,20 +384,20 @@ void string_results() {
                                               3));
     const auto missing_payload = tryReadWireString(short_wire, 3);
     error(missing_payload, ErrorCode::UNEXPECTED_END_OF_INPUT);
-    ptr = missing_payload.m_pError->context();
+    ptr = missing_payload.getError()->context();
     frame(ptr, "Wire string");
     frame(ptr->m_pInner.get(), "string payload", 2);
     std::istringstream over_limit(std::string("\x04\0\0\0abcd!", 9));
     const auto too_long = tryReadBinaryString(over_limit, 3);
     error(too_long, ErrorCode::STRING_LIMIT_EXCEEDED);
-    ptr = too_long.m_pError->context();
+    ptr = too_long.getError()->context();
     frame(ptr, "Binary string");
     frame(ptr->m_pInner.get(), "string payload", 0);
     value(tryReadByte(over_limit), 'a');
     std::istringstream noncanonical(std::string("\x80\0!", 3));
     const auto invalid_length = tryReadWireString(noncanonical, 100);
     error(invalid_length, ErrorCode::NONCANONICAL_VARINT);
-    ptr = invalid_length.m_pError->context();
+    ptr = invalid_length.getError()->context();
     frame(ptr, "Wire string");
     frame(ptr->m_pInner.get(), "string length");
     frame(ptr->m_pInner->m_pInner.get(), "varint", 2);
@@ -425,8 +425,8 @@ void string_results() {
     std::pmr::monotonic_buffer_resource resource;
     std::istringstream managed(std::string(1, '\x20') + std::string(32, 'x'));
     auto managed_result = tryReadWireString(managed, 32, std::pmr::string(&resource));
-    check(!managed_result.encounteredError() && managed_result.m_value.size() == 32 &&
-              managed_result.m_value.get_allocator().resource() == &resource,
+    check(!managed_result.encounteredError() && managed_result.value().size() == 32 &&
+              managed_result.value().get_allocator().resource() == &resource,
           "string result lost caller allocator");
 }
 void quoted_results() {
@@ -442,7 +442,7 @@ void quoted_results() {
     std::istringstream unknown(R"("\q!)");
     const auto invalid_escape = tryReadQuotedString(unknown, 10);
     error(invalid_escape, ErrorCode::INVALID_TEXT_ESCAPE);
-    frame(invalid_escape.m_pError->context(), "quoted string body", 2);
+    frame(invalid_escape.getError()->context(), "quoted string body", 2);
     value(tryReadByte(unknown), '!');
     std::istringstream high(R"("\xG!)");
     error(tryReadQuotedString(high, 10), ErrorCode::INVALID_TEXT_ESCAPE);
@@ -468,7 +468,7 @@ void context_propagation() {
     const auto invalid = tryReadBinaryBoolean(in, {}, field_name);
     error(invalid, ErrorCode::INVALID_BOOLEAN);
     field_name.clear();
-    const auto& original = *invalid.m_pError;
+    const auto& original = *invalid.getError();
     check(frame(original.context(), "Boolean", 1).m_fieldName == "Enabled",
           "borrowed callback field name was not copied");
     const auto enriched = original.withContext({"read object", {}, {}, "CSettings"});
@@ -499,13 +499,13 @@ struct CSettingsValue {
                                                         const BooleanResolver& resolver = {}) {
     auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
     if (enabled.encounteredError())
-        return CResult<CSettingsValue>::failure(std::move(enabled.m_pError),
+        return CResult<CSettingsValue>::failure(std::move(enabled).takeError(),
                                                 {"read settings", {}, {}, "CSettings"});
     auto name = tryReadBinaryString(input, 256);
     if (name.encounteredError())
-        return CResult<CSettingsValue>::failure(std::move(name.m_pError),
+        return CResult<CSettingsValue>::failure(std::move(name).takeError(),
                                                 {"read settings", {}, "Name", "CSettings"});
-    return CSettingsValue{enabled.m_value, std::move(name.m_value)};
+    return CSettingsValue{enabled.value(), std::move(name.value())};
 }
 void compound_propagation() {
     CSettingsValue destination{true, "original"};
@@ -519,11 +519,11 @@ void compound_propagation() {
     std::istringstream short_input(std::string("\x02\x03\0\0\0ab", 7));
     auto result = try_read_settings(short_input, resolver);
     if (!result.encounteredError())
-        destination = std::move(result.m_value);
+        destination = std::move(result.value());
     error(result, ErrorCode::UNEXPECTED_END_OF_INPUT);
     check(destination.m_bEnabled && destination.m_name == "original" && calls == 1,
           "later failure published a partial compound value or repeated recovery");
-    check(result.m_pError->describe() ==
+    check(result.getError()->describe() ==
               "read settings [class: CSettings] [field: Name]: Binary string: string payload "
               "[bytes consumed: 2]: truncated string",
           "compound read lost the original cause");
@@ -534,7 +534,7 @@ void compound_propagation() {
     std::istringstream valid(std::string("\x02\x03\0\0\0abc!", 9));
     result = try_read_settings(valid, resolver);
     check(!result.encounteredError(), "compound read rejected authorized repair");
-    destination = std::move(result.m_value);
+    destination = std::move(result.value());
     check(!destination.m_bEnabled && destination.m_name == "abc" && calls == 2,
           "compound read lost successful replacement");
     value(tryReadByte(valid), '!');
@@ -549,39 +549,119 @@ struct CTrackedError final : CError {
         ++m_destructions;
     }
 };
+template <class Err>
+concept ResultError = requires { typename CValueOrError<int, Err>; };
+static_assert(ResultError<CTrackedError>);
+static_assert(!ResultError<int>);
+static_assert(std::same_as<decltype(std::declval<CResult<int, CTrackedError>&>().getError()),
+                           CTrackedError*>);
+static_assert(std::same_as<decltype(std::declval<const CResult<int, CTrackedError>&>().getError()),
+                           const CTrackedError*>);
+static_assert(std::same_as<decltype(std::declval<CResult<int, CTrackedError>&&>().takeError()),
+                           std::unique_ptr<CTrackedError>>);
+void typed_result_contract() {
+    // A failure must not construct even an expensive or non-default payload.
+    struct CNonDefault {
+        int m_number;
+        explicit CNonDefault(int number) : m_number(number) {}
+        CNonDefault(CNonDefault&&) = default;
+        CNonDefault(const CNonDefault&) = delete;
+    };
+    static_assert(!std::default_initializable<CNonDefault>);
+    CResult<CNonDefault, CTrackedError> success(CNonDefault{42});
+    check(success.hasValue() && success.getValue()->m_number == 42 && !success.getError(),
+          "typed success lost non-default value");
+    const auto& const_success = success;
+    check(const_success.getValue() && const_success.value().m_number == 42,
+          "const value access lost payload");
+    unsigned destructions = 0;
+    {
+        auto error_ptr = std::make_unique<CTrackedError>(destructions);
+        auto* original_ptr = error_ptr.get();
+        auto failure = CResult<CNonDefault, CTrackedError>::failure(std::move(error_ptr), {"inner"});
+        check(!failure.hasValue() && !failure.getValue() && failure.encounteredError() &&
+                  failure.getError() == original_ptr && &failure.getError()->m_destructions == &destructions,
+              "typed error lost its subtype or constructed a value");
+        auto typed = CResult<int, CTrackedError>::failure(std::move(failure).takeError(), {"typed"});
+        check(!failure.hasValue() && !failure.encounteredError() && !failure.getValue(),
+              "consumed failure classified as success");
+        auto widened = CResult<std::monostate>::failure(std::move(typed).takeError(), {"outer"});
+        check(widened.getError() == original_ptr && !typed.hasValue() && !typed.encounteredError() &&
+                  widened.getError()->describe() == "outer: typed: inner: tracked diagnostic",
+              "explicit error widening lost diagnostic identity or context");
+#if LO6RS_ENABLE_EXCEPTIONS
+        try {
+            (void)valueOrThrow(CResult<int, CTrackedError>::failure(
+                std::make_unique<CTrackedError>(destructions)));
+            check(false, "typed throwing adapter returned success");
+        } catch (const CErrorException& exception) {
+            check(exception.error().code() == ErrorCode::INVALID_BOOLEAN,
+                  "typed throwing adapter lost diagnostic");
+        }
+        check(destructions == 1, "typed throwing adapter leaked its diagnostic");
+#endif
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    check(destructions == 2, "typed diagnostic lifetime incorrect");
+#else
+    check(destructions == 1, "typed diagnostic lifetime incorrect");
+#endif
+#if LO6RS_HAS_EXCEPTIONS
+    struct CThrowingMove {
+        bool m_throw_bool = false;
+        CThrowingMove() = default;
+        CThrowingMove(CThrowingMove&& rhs) : m_throw_bool(rhs.m_throw_bool) {
+            if (m_throw_bool)
+                throw std::runtime_error("move failed");
+        }
+        CThrowingMove& operator=(CThrowingMove&&) = default;
+    };
+    CResult<CThrowingMove> source(CThrowingMove{});
+    source.value().m_throw_bool = true;
+    auto destination = CResult<CThrowingMove>::failure(std::make_unique<CError>("old failure"));
+    try {
+        destination = std::move(source);
+        check(false, "expected throwing move");
+    } catch (const std::runtime_error&) {
+        check(destination.m_value.valueless_by_exception() && !destination.hasValue() &&
+                  !destination.encounteredError() && !destination.getError() && !destination.getValue(),
+              "valueless result misclassified as success");
+    }
+#endif
+}
 void ownership_contract() {
     int v = 7;
     CValueOrError<int*> success(&v);
-    check(!success.encounteredError() && success.m_value == &v,
+    check(!success.encounteredError() && success.value() == &v,
           "non-null pointer value misclassified");
     CValueOrError<int*> null_success(nullptr);
-    check(!null_success.encounteredError() && !null_success.m_value,
+    check(!null_success.encounteredError() && !null_success.value(),
           "null pointer value misclassified as failure");
     CValueOrError<std::unique_ptr<CError>> empty_success(nullptr);
-    check(!empty_success.encounteredError() && !empty_success.m_value,
+    check(!empty_success.encounteredError() && !empty_success.value(),
           "successful null error-valued payload misclassified");
     unsigned destructions = 0;
     {
         auto error_ptr = std::make_unique<CTrackedError>(destructions);
         auto* original_ptr = error_ptr.get();
         CValueOrError<std::unique_ptr<CError>> error_as_value(std::move(error_ptr));
-        check(!error_as_value.encounteredError() && error_as_value.m_value.get() == original_ptr,
+        check(!error_as_value.encounteredError() && error_as_value.value().get() == original_ptr,
               "success returning an error object confused with failure");
         auto failed = CValueOrError<std::unique_ptr<CError>>::failure(
-            std::move(error_as_value.m_value), {"inner"});
-        check(failed.encounteredError() && !failed.m_value && failed.m_pError.get() == original_ptr,
-              "error pointer was not the sole discriminator");
-        auto propagated = CValueOrError<int*>::failure(std::move(failed.m_pError), {"outer"});
-        check(propagated.encounteredError() && !propagated.m_value &&
-                  propagated.m_pError.get() == original_ptr &&
-                  propagated.m_pError->describe() == "outer: inner: tracked diagnostic" &&
+            std::move(error_as_value.value()), {"inner"});
+        check(failed.encounteredError() && !failed.hasValue() && failed.getError() == original_ptr,
+              "failure unexpectedly contained a value");
+        auto propagated = CValueOrError<int*>::failure(std::move(failed).takeError(), {"outer"});
+        check(propagated.encounteredError() && !propagated.hasValue() &&
+                  propagated.getError() == original_ptr &&
+                  propagated.getError()->describe() == "outer: inner: tracked diagnostic" &&
                   destructions == 0,
               "cross-type propagation lost diagnostic identity or context");
         auto moved = std::move(propagated);
-        check(moved.m_pError.get() == original_ptr && !propagated.m_pError && destructions == 0,
+        check(moved.getError() == original_ptr && !propagated.getError() && destructions == 0,
               "move duplicated or destroyed the diagnostic");
         moved = CValueOrError<int*>(&v);
-        check(!moved.encounteredError() && moved.m_value == &v && destructions == 1,
+        check(!moved.encounteredError() && moved.value() == &v && destructions == 1,
               "overwriting a failure did not release the diagnostic");
     }
     check(destructions == 1, "diagnostic destroyed more than once");
@@ -591,11 +671,11 @@ void ownership_contract() {
     };
     CValueOrError<std::optional<CNonDefault>> optional_value(
         std::optional<CNonDefault>(std::in_place, 42));
-    check(!optional_value.encounteredError() && optional_value.m_value->m_number == 42,
+    check(!optional_value.encounteredError() && optional_value.value()->m_number == 42,
           "optional non-default-initializable payload lost");
     auto optional_failure = CValueOrError<std::optional<CNonDefault>>::failure(
         std::make_unique<CError>("missing value"));
-    check(optional_failure.encounteredError() && !optional_failure.m_value,
+    check(optional_failure.encounteredError() && !optional_failure.hasValue(),
           "failed optional payload unexpectedly engaged");
 #if LO6RS_ENABLE_EXCEPTIONS
     {
@@ -651,6 +731,23 @@ int main(int argc, char** argv) {
         (void)CValueOrError<int>::failure(nullptr, {"invalid"});
         return EXIT_FAILURE;
     }
+    if (argc == 2 && std::string_view(argv[1]) == "--typed-null-error") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        (void)CResult<int, CTrackedError>::failure(nullptr);
+        return EXIT_FAILURE;
+    }
+    if (argc == 2 && std::string_view(argv[1]) == "--failed-value-access") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        auto result = CResult<int>::failure(std::make_unique<CError>("failure"));
+        (void)result.value();
+        return EXIT_FAILURE;
+    }
+    if (argc == 2 && std::string_view(argv[1]) == "--invalid-error-access") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        (void)std::move(CResult<int>{42}).takeError();
+        return EXIT_FAILURE;
+    }
+    typed_result_contract();
     ownership_contract();
     byte_and_fixed();
     varints();

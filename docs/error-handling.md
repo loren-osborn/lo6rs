@@ -22,29 +22,46 @@ a class and field name, and an optional number of bytes consumed relative to
 that operation. They do not claim an absolute position in a possibly
 nonseekable input stream. Complete object/graph path tracking is still future work.
 
-`<lo6rs/result.hpp>` defines the move-only `CValueOrError<T>` (with `CResult<T>`
-retained as a spelling for the already migrated APIs). The owner selected a
-simple error pointer and value pair, not a discriminated union:
+`<lo6rs/result.hpp>` defines the move-only `CValueOrError<T, Err = CError>`
+(`CResult<T, Err>` is an alias). `Err` must publicly derive from `CError`,
+or be `CError` itself. The owner revised the earlier two-member representation
+in favor of a typed variant, avoiding compulsory type erasure and unnecessary
+construction of an unused successful value:
 
 ```cpp
-std::unique_ptr<CError> m_pError;
-T m_value;
+struct CFailure {
+    std::unique_ptr<Err> m_pError;
+};
+std::variant<T, CFailure> m_value;
 ```
 
-`encounteredError()` tests only `m_pError`. A successful pointer can be null,
-or even point to a `CError` returned as ordinary data. Return a value of type
-`T` for success; use `CValueOrError<T>::failure(std::move(error_ptr))` for
-failure. The failure factory requires a non-null owner; passing null violates
-an API invariant and terminates rather than manufacturing a false success.
-Use `CResult<std::monostate>` for operations with no successful payload.
-Results are `[[nodiscard]]` and cannot be copied. Moving or extracting the error
-transfers ownership; a moved-from result is not an operation outcome. Inspect
-`m_value` only after checking `encounteredError()`, and do not reset an error
-pointer to manufacture success. Failure default-initializes the unused value
-with `T{}`. Prefer pointer or optional payloads for types without a cheap
-default constructor. The pair does not incur a variant discriminator or a
-valueless state, but it does reserve storage for both members. Assignment
-retains the normal move-assignment behavior (including any failure) of `T`.
+Return a `T` for success and use `CValueOrError<T, Err>::failure()` for a
+non-null owned diagnostic. Successful pointers, including pointers to errors,
+may themselves be null. `encounteredError()` checks for a live diagnostic;
+`hasValue()` checks the success alternative. A consumed failure or a valueless
+variant (possible with exceptions enabled) is neither success nor failure.
+Moved-from results must not be treated as operation outcomes. `getValue()`
+and `getError()` provide nonthrowing nullable typed borrows. `value()` accesses
+an existing value and `std::move(result).takeError()` consumes a live failure;
+misuse and null failure construction terminate as programming errors. Do not
+manually mutate the public variant to manufacture an invalid outcome. Normal
+operation failures return diagnostics, not termination. Failure does not
+require a default-initializable `T`. For no payload use `std::monostate`.
+
+A caller can preserve the static diagnostic type across payload changes, or
+explicitly widen the unique pointer to a base error type without slicing:
+
+```cpp
+auto propagated = CResult<OtherValue, CSpecificError>::failure(
+    std::move(failed).takeError(), {"outer operation"});
+```
+
+`CSpecificError` denotes an application-defined CError subclass. The same
+factory on `CResult<OtherValue>` widens to CError. The error object's identity
+and context are retained. The existing operations still use the default error
+type until more specialized diagnostics are designed. The narrow
+`result_fwd.hpp` keeps constrained result declarations usable by `CObject`
+without importing the error definition.
 
 The intended `CError` is a reflected `CObject`, with polymorphic ownership and
 serializable diagnostics. The current diagnostic still derives from
@@ -118,12 +135,12 @@ struct CSettingsValue {
     auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
     if (enabled.encounteredError())
         return CValueOrError<CSettingsValue>::failure(
-            std::move(enabled.m_pError), {"read settings", {}, {}, "CSettings"});
+            std::move(enabled).takeError(), {"read settings", {}, {}, "CSettings"});
     auto name = tryReadBinaryString(input, 256);
     if (name.encounteredError())
         return CValueOrError<CSettingsValue>::failure(
-            std::move(name.m_pError), {"read settings", {}, "Name", "CSettings"});
-    return CSettingsValue{enabled.m_value, std::move(name.m_value)};
+            std::move(name).takeError(), {"read settings", {}, "Name", "CSettings"});
+    return CSettingsValue{enabled.value(), std::move(name.value())};
 }
 ```
 
@@ -180,7 +197,7 @@ translate their results through the legacy exception bridge.
 std::ostringstream out;
 auto status = lo6rs::serialization::tryWriteBinaryString(out, "example");
 if (status.encounteredError()) {
-    // Move status.m_pError to the enclosing operation, or inspect describe().
+    // Move status with takeError() to the enclosing operation, or inspect describe().
 }
 ```
 
@@ -243,10 +260,10 @@ int main() {
             return std::nullopt;
         });
     if (!result.encounteredError()) {
-        std::cout << std::boolalpha << result.m_value << '\n';
+        std::cout << std::boolalpha << result.value() << '\n';
         return 0;
     }
-    std::cerr << result.m_pError->what() << '\n';
+    std::cerr << result.getError()->what() << '\n';
     return 1;
 }
 ```

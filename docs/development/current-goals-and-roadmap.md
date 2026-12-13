@@ -13,24 +13,22 @@ logo commits. Determine the actual `main` HEAD using Git.
 
 **Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable behavioral test-execution aspiration; the owner now sets 45 minutes as an interim full-CI target and 10 minutes as the longer-term target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
 
-**Latest owner direction (December 12):** continue exception independence via
-optional typed callbacks that resolve potential deserialization failures before
-a terminal error. The owner subsequently selected `CValueOrError<T>` (an owned
-`std::unique_ptr<CError>` and `T`, not a variant; `CResult<T>` remains an alias)
-and a reflected `CError : CObject` as the intended diagnostic architecture.
-The two-member result and pointer-preserving propagation are implemented; the
-reflected error base awaits the object/diagnostic dependency split. The
-first primitive and Binary version-resolution increment is documented in
-[error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
-Text numeric and Boolean result readers now join the Binary/Wire primitives and
-native string readers. The descriptor hierarchy separates final `CNativeType<T>`
-from extensible `CNativeTypeBase<T>`; five descriptor RTTI checks have been
-removed, and the independent value-only test compiles without RTTI. Two
-unconditional checks remain for exact inline-object identity; preserve the
-rejection of unreflected derived subobjects when designing their replacement.
-Continue result-first migration with explicit rollback, existing compatibility
-authority, and no implicit repair of hard physical failures. The full core
-still requires compiler exceptions and RTTI; preserve build-efficiency gains.
+**Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
+is now a move-only `std::variant<T, CFailure>` with a nested failure holding
+`std::unique_ptr<Err>`; `Err` must publicly derive from CError or be CError.
+This supersedes the earlier two-member decision. `CResult<T, Err>` remains an
+alias. Retain typed diagnostics until an explicit widening boundary; transfer
+ownership with `takeError()` and use `hasValue()`/`getValue()` for success
+access. A consumed failure or valueless variant is not a valid success.
+The direct object/diagnostic header cycle has been removed; CError still
+needs a reflected base and an allocation/bootstrap policy. Native primitive,
+Text, Binary/Wire output, strings and opaque edits already use owned results.
+See [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
+The final CNativeType versus extensible CNativeTypeBase split removes descriptor
+RTTI; two exact inline-object checks remain. Do not substitute an ancestry
+query for exact identity. Continue result-first migration, preserve application
+compatibility authority, and establish explicit nonthrowing rollback/commit
+contracts. Full compiler RTTI and exception independence remains incomplete.
 
 **Previous owner priority (December 11):** restore the original RTTI-independent,
 exception-independent architecture with optional throwing convenience wrappers.

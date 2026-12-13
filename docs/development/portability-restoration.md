@@ -436,8 +436,8 @@ pinned formatting and Doxygen regeneration remain outstanding.
 
 ## Callback-based result migration, third increment: owned diagnostics
 
-The owner prefers the straightforward `CValueOrError<T>` pair rather than a
-variant: most payloads will be pointers, and the error-pointer nullness is the
+At this historical checkpoint the owner preferred the `CValueOrError<T>` pair rather than a
+variant (superseded December 13 by the typed variant described below): most payloads will be pointers, and the error-pointer nullness is the
 only outcome discriminator. A successful value can itself be a null pointer
 or an owned diagnostic. Results are move-only; a failed result has a
 non-null `std::unique_ptr<CError>` and an unused default-initialized value.
@@ -523,3 +523,22 @@ construction succeeds. This removes the explicit catch/rethrow cleanup and
 preserves exact provider size/alignment and single destruction. Allocator
 size overflow and aligned-allocation overflow still require an agreed failure
 policy; do not silently convert those failures to termination.
+
+## December 13: typed variant result
+
+The owner supersedes the two-member design. `CValueOrError<T, Err = CError>`
+constrains Err to CError or a public subclass; its variant holds T or a nested
+CFailure with unique_ptr<Err>. The forward declaration in `result_fwd.hpp`
+retains the CObject dependency boundary. `hasValue()` is distinct from
+`encounteredError()` for consumed failures and valueless variants. `getValue()`
+and `getError()` return nullable borrows, `value()` checks success, and
+`std::move(result).takeError()` consumes a valid failure. Factories reject null;
+programmer-invariant violations terminate, recoverable errors never do. No T
+is constructed on failure. Explicit error widening moves a unique pointer and
+retains its object identity. Optional throwing wrappers accept typed results;
+legacy by-value bridges still slice and must be removed. Existing operations
+use the default error type; do not invent specialized types without semantic need.
+The direct strict GCC/Clang suite passes with both features disabled and with
+wrappers enabled, including non-default move-only values, typed propagation,
+valueless assignment, null failure and invalid access. Full CI, MSVC, and
+AppleClang remain unqualified.

@@ -51,19 +51,19 @@ inline void CObject::editGenericProperty(std::string_view key, serialization::CG
     auto result = tryEditGenericProperty(key, std::move(value));
     if (!result.encounteredError())
         return;
-    switch (result.m_pError->code()) {
+    switch (result.getError()->code()) {
     case ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT:
-        throw std::invalid_argument(result.m_pError->what());
+        throw std::invalid_argument(result.getError()->what());
     case ErrorCode::UNKNOWN_PROPERTY:
-        throw std::out_of_range(result.m_pError->what());
+        throw std::out_of_range(result.getError()->what());
     default:
-        throw std::move(*result.m_pError);
+        throw std::move(*result.getError());
     }
 }
 inline void CObject::replaceGenericProperty(serialization::CGenericProperty value) {
     auto result = tryReplaceGenericProperty(std::move(value));
     if (result.encounteredError())
-        throw std::out_of_range(result.m_pError->what());
+        throw std::out_of_range(result.getError()->what());
 }
 #endif
 } // namespace lo6rs

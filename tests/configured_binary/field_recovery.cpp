@@ -25,7 +25,7 @@ void recover_known_tree_fields() {
     auto denied = recovered_ptr->m_embedded.tryEditGenericProperty(
         "Future Value", parse_generic_value("42", format<CText>()));
     LO6RS_TEST_CHECK(denied.encounteredError() &&
-                     denied.m_pError->code() == ErrorCode::OPAQUE_CONTEXT_RESTRICTED &&
+                     denied.getError()->code() == ErrorCode::OPAQUE_CONTEXT_RESTRICTED &&
                      recovered_ptr->m_embedded.genericProperties()[0] == retained);
     LO6RS_TEST_THROWS(recovered_ptr->m_embedded.editGenericProperty(
         "Future Value", parse_generic_value("42", format<CText>())));

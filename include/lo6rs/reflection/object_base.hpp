@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/config.hpp>
+#include <lo6rs/result_fwd.hpp>
 #include <cassert>
 #include <concepts>
 #include <iosfwd>
@@ -23,7 +24,6 @@ class CUnknownPopulationBuilder;
 } // namespace detail
 } // namespace serialization
 class CObject;
-template <class T> struct CValueOrError;
 class CDynamicPropertyBag;
 struct CDynamicProperty;
 namespace detail {

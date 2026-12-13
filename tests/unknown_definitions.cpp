@@ -231,14 +231,14 @@ int main() {
         auto missing = edited_object.tryEditGenericProperty(
             "Missing", parse_generic_value("99", format<CLegacyText>()));
         LO6RS_TEST_CHECK(missing.encounteredError() &&
-                         missing.m_pError->code() == ErrorCode::UNKNOWN_PROPERTY &&
-                         missing.m_pError->context()->m_frame.m_fieldName == "Missing" &&
+                         missing.getError()->code() == ErrorCode::UNKNOWN_PROPERTY &&
+                         missing.getError()->context()->m_frame.m_fieldName == "Missing" &&
                          edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
         auto missing_snapshot = snapshot;
         missing_snapshot.m_key = "Missing";
         auto missing_replace = edited_object.tryReplaceGenericProperty(std::move(missing_snapshot));
         LO6RS_TEST_CHECK(missing_replace.encounteredError() &&
-                         missing_replace.m_pError->code() == ErrorCode::UNKNOWN_PROPERTY &&
+                         missing_replace.getError()->code() == ErrorCode::UNKNOWN_PROPERTY &&
                          edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
         auto edited = edited_object.tryEditGenericProperty(
             "Extra", parse_generic_value("99", format<CLegacyText>()));
@@ -260,7 +260,7 @@ int main() {
         auto denied = sample.tryEditGenericProperty(
             "Value", parse_generic_value("43", format<CLegacyText>()));
         LO6RS_TEST_CHECK(denied.encounteredError() &&
-                         denied.m_pError->code() == ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT &&
+                         denied.getError()->code() == ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT &&
                          sample.genericProperties()[0].m_value.render() == "42");
         bool typed_rejection_bool = false;
         try {
@@ -272,7 +272,7 @@ int main() {
         CSample empty;
         auto absent = empty.tryEditGenericProperty("Value", {});
         LO6RS_TEST_CHECK(absent.encounteredError() &&
-                         absent.m_pError->code() == ErrorCode::UNKNOWN_PROPERTY && !empty.genericData());
+                         absent.getError()->code() == ErrorCode::UNKNOWN_PROPERTY && !empty.genericData());
         bool absent_rejection_bool = false;
         try {
             empty.replaceGenericProperty(snapshot);
