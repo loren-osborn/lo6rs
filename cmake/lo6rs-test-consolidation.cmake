@@ -13,8 +13,20 @@ set(lo6rs_consolidated_reflection_areas
 set(lo6rs_consolidated_catalog_areas
   associative contextual_overrides formats catalog_candidates
   asset_catalogs catalog_loading catalog_mutations cross_catalog_loading)
+# These fixtures eagerly register serialized names (not just C++ names).
+# Node occurs in three suites, Leaf in two, and Derived in two. Keep the
+# conflicting names in different executables, even when unity is disabled.
+# The default four-source maximum leaves three independent build jobs.
+set(lo6rs_consolidated_editing_areas
+  dynamic_properties graph_mutations list_editing)
+set(lo6rs_consolidated_transaction_areas
+  editor_navigation editor_transactions serialization_limits)
+set(lo6rs_consolidated_presentation_areas
+  smart_objects editor_presentation)
 set(lo6rs_consolidated_areas
-  ${lo6rs_consolidated_reflection_areas} ${lo6rs_consolidated_catalog_areas})
+  ${lo6rs_consolidated_reflection_areas} ${lo6rs_consolidated_catalog_areas}
+  ${lo6rs_consolidated_editing_areas} ${lo6rs_consolidated_transaction_areas}
+  ${lo6rs_consolidated_presentation_areas})
 
 function(lo6rs_add_consolidated_cohort target driver_name dispatch_test)
   if(NOT LO6RS_TEST_UNITY_BATCH_SIZE MATCHES "^(1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16)$")
@@ -61,4 +73,10 @@ function(lo6rs_add_consolidated_tests)
     lo6rs_consolidated_dispatch_contract ${lo6rs_consolidated_reflection_areas})
   lo6rs_add_consolidated_cohort(lo6rs_consolidated_catalog_tests consolidated-catalog-test-driver.cpp
     lo6rs_consolidated_catalog_dispatch_contract ${lo6rs_consolidated_catalog_areas})
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_editing_tests consolidated-editing-test-driver.cpp
+    lo6rs_consolidated_editing_dispatch_contract ${lo6rs_consolidated_editing_areas})
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_transaction_tests consolidated-transaction-test-driver.cpp
+    lo6rs_consolidated_transaction_dispatch_contract ${lo6rs_consolidated_transaction_areas})
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_presentation_tests consolidated-presentation-test-driver.cpp
+    lo6rs_consolidated_presentation_dispatch_contract ${lo6rs_consolidated_presentation_areas})
 endfunction()

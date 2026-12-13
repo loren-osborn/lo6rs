@@ -612,3 +612,51 @@ built in 110.10 seconds (194.49 combined user/system CPU seconds), compared
 with 140.10 seconds (232.82 CPU seconds) for the preceding grouping. All
 nine CTest entries passed. These are single measurements from separate runs
 with some qualification activity on spare cores, not MSVC or full-CI timings.
+
+### Registry-compatible editing, transaction and presentation cohorts
+
+Extend consolidation by eight behavioral sources using three executables:
+`lo6rs_consolidated_editing_tests` (dynamic properties, graph mutations,
+list editing), `lo6rs_consolidated_transaction_tests` (editor navigation,
+editor transactions, serialization limits), and
+`lo6rs_consolidated_presentation_tests` (smart objects, editor presentation).
+The original class names and assertions are unchanged. The initial attempt
+at one eight-source runner compiled and linked but failed before `main`:
+several fixtures eagerly registered the same serialized names (`Leaf`,
+`Node`, `Derived` and associated unknown-class names). C++ namespace
+isolation and independent CTest processes cannot solve eager registrations
+within a single executable. Splitting the executable cohorts, rather than
+renaming wire identifiers or weakening registration, resolves the conflict.
+The rejected experiment is not included in any commit.
+
+Fresh local Clang 17 Release builds, standard Any, Ninja, two build jobs,
+core-only, PCH and cache off; configuration excluded, providers and links
+included. Independent qualification work ran on spare cores in both runs.
+
+| Measurement (eight additional suites) | Separate | Consolidated (3 runners) |
+|---|---:|---:|
+| Behavioral translation units | 8 | 3 |
+| Executables | 8 | 3 |
+| Elapsed build seconds | 192.32 | 118.89 |
+| Combined user and system CPU seconds | 374.85 | 181.33 |
+| Original selected CTest entries passed | 8 | 8 |
+
+Single samples show a 38.2% elapsed reduction and a 51.6% CPU reduction,
+not a prediction of full CI. All eleven split-runner CTest entries passed,
+including the three dispatcher contracts. All three final unity batches
+and both rebalanced catalog batches passed GCC 14 strict syntax checks
+with Boost.Any. All eight adapted sources passed independent strict Clang
+syntax checks. The unchanged first runner's nine entries were rerun using
+its previous executable; both documentation tooling entries passed.
+The final default-size consolidation configuration retains all 380 original
+CTest entries, adds five dispatch contracts in total and retains all 222
+independent header probes. Consolidation OFF retains precisely the original
+380 names; batch size 1 with PCH ON configures with eight separate new
+behavioral translation units and no PCH applied to these runners. Full
+standalone rebuilds of the adapted sources, GCC linking/runtime, MSVC,
+Apple Clang, optional SDKs, full CI, pinned formatting and Doxygen
+regeneration remain unqualified. The existing MSVC Release-only rollout,
+job count and timeout remain unchanged. At batch size four, 24 reviewed
+behavioral sources use seven behavioral unity translation units and five
+executables, rather than 24 independent ones. Continue selecting cohorts
+by registry compatibility as well as header overlap and compiler workload.

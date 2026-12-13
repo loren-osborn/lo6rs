@@ -1,5 +1,8 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_dynamic_properties {
+
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -45,7 +48,7 @@ LO6RS_BEGIN_CLASS_NAMED(CRoot, "Root", "Root")
 LO6RS_PROPERTY_NAMED(m_pBroad, "broad", "Broad", shared_object_type<CObject>());
 LO6RS_PROPERTY_NAMED(m_pChild, "child", "Child", shared_object_type<CLeaf>());
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         CRoot r;
         LO6RS_TEST_CHECK(!dynamic_property_schema());
@@ -275,4 +278,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_dynamic_properties
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_dynamic_properties::run();
+}
+#endif

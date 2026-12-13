@@ -1,5 +1,8 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_editor_navigation {
+
 using namespace lo6rs;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
@@ -42,7 +45,7 @@ LO6RS_PROPERTY_NAMED(m_pWeak, "weak", "Weak", weak_object_type<CLeaf>());
 LO6RS_PROPERTY_NAMED(m_pRaw, "raw", "Raw", object_pointer_type<CLeaf>());
 LO6RS_PROPERTY_NAMED(m_pConstant, "constant", "Constant", shared_object_type<const CLeaf>());
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         COwner owner;
         editor::CSession session;
@@ -91,4 +94,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_editor_navigation
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_editor_navigation::run();
+}
+#endif

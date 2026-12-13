@@ -2,6 +2,9 @@
 #include <iostream>
 #include <random>
 #include <unordered_set>
+
+namespace lo6rs_test_graph_mutations {
+
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -25,7 +28,7 @@ LO6RS_PROPERTY_NAMED(m_links, "links", "Links",
 LO6RS_PROPERTY_NAMED(m_values, "values", "Values",
                      optional_type(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         CTestNode a, b;
         a.m_links = {&b, &a, nullptr};
@@ -116,4 +119,14 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_graph_mutations
+
+#undef LO6RS_TEST_CHECK
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_graph_mutations::run();
+}
+#endif

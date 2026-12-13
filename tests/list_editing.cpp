@@ -1,5 +1,8 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_list_editing {
+
 using namespace lo6rs;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
@@ -43,7 +46,7 @@ LO6RS_PROPERTY_NAMED(m_pReadonly, "readonly", "Read Only", object_pointer_type<c
 LO6RS_PROPERTY_NAMED(m_health, "health", "Health", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CLASS() int main() {
+LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CLASS() int run() {
     try {
         auto& list = catalog();
         CListBase& generic = list;
@@ -95,4 +98,15 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_list_editing
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_list_editing::run();
+}
+#endif

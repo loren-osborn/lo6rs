@@ -1,6 +1,9 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/metadata.hpp>
 #include <iostream>
+
+namespace lo6rs_test_editor_presentation {
+
 using namespace lo6rs;
 using namespace lo6rs::editor;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -45,7 +48,7 @@ LO6RS_BEGIN_CLASS_NAMED(CChild, "Child", "Child") LO6RS_END_CLASS() struct CTest
         return m_inputs.at(m_count++);
     }
 };
-int main() try {
+int run() try {
     CSample sample;
     CEditorRegistry registry;
     auto& cls = sample.classInfo();
@@ -177,7 +180,18 @@ int main() try {
     broken[1].m_defaultValue.reset();
     LO6RS_TEST_THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     std::cout << "presentation and composites PASS\n";
+    return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;
 }
+} // namespace lo6rs_test_editor_presentation
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_editor_presentation::run();
+}
+#endif

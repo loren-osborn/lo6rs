@@ -1,5 +1,8 @@
 #include <lo6rs/editor.hpp>
 #include <iostream>
+
+namespace lo6rs_test_editor_transactions {
+
 using namespace lo6rs;
 using namespace lo6rs::editor;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -130,7 +133,7 @@ static void invalid_native_rollback() {
     LO6RS_TEST_CHECK(edit.redo() && node.m_x == 6 && blocked.m_value == 5);
 }
 
-int main() {
+int run() {
     try {
         without_history();
         invalid_native_rollback();
@@ -235,4 +238,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_editor_transactions
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_editor_transactions::run();
+}
+#endif

@@ -1,5 +1,8 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_smart_objects {
+
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -33,7 +36,7 @@ LO6RS_PROPERTY_NAMED(m_children, "children", "Children",
                      sequence_type<std::shared_ptr<CTestNode>>(shared_object_type<CTestNode>()));
 LO6RS_PROPERTY_NAMED(m_pParent, "parent", "Parent", weak_object_type<CTestNode>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived") LO6RS_END_CLASS() int main() {
+LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived") LO6RS_END_CLASS() int run() {
     try {
         auto root_ptr = std::make_shared<CTestNode>();
         auto child_ptr = std::make_shared<CDerived>();
@@ -115,4 +118,15 @@ LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived") LO6RS_END_CLASS() int ma
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_smart_objects
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_smart_objects::run();
+}
+#endif
