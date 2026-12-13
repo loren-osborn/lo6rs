@@ -768,3 +768,28 @@ entries and six dispatcher contracts); the unconsolidated inventory is still
 Batch size one and the allocator opt-out were checked by configuration audit.
 Documentation tooling passed. Full CI, MSVC, Apple Clang, optional SDKs,
 combined PCH/unity, pinned formatting and Doxygen regeneration remain unverified.
+
+### Seventh consolidated runner: virtual lists and maps
+
+The two collection suites now share an optional executable and one behavioral
+unity translation unit at batch size four. Their six independent header
+probes remain separate and are attached to the consolidated target only when
+consolidation is enabled. Preserve the distinct fixture namespaces, original
+serialized identifiers, independent CTest invocations, and the opt-out.
+
+A paired Clang 17 Release experiment (two build jobs, no PCH/cache) on the
+Text-result checkpoint measured 59.81 s separate versus 59.84 s consolidated;
+summed user+system CPU time was 102.79 s versus 79.42 s (22.7% less). The
+baseline overlapped unrelated descriptor qualification, so elapsed timings
+are not controlled and demonstrate no wall-clock improvement. Peak per-process
+RSS rose from 830876 to 904600 KiB. Both original tests and the consolidated
+runner's three checks passed. The final integrated descriptor/runner changes
+also passed the three checks in Clang Debug and a strict GCC 14 Boost.Any
+unity syntax check. The existing 380 CTest names and 222 header probes remain;
+consolidation now registers 387 tests including seven dispatcher contracts.
+The core-only consolidated compile inventory remains 573: one generated
+lightweight driver offsets the eliminated behavioral compiler invocation.
+No additional CI lanes or changes to the existing rollout. Full Windows,
+Apple Clang, optional SDK, pinned formatting and generated-reference
+qualification remain outstanding. Do not extrapolate this cohort's timings
+to full CI or infer that its wall time improved.
