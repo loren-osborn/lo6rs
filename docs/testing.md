@@ -19,16 +19,18 @@ This is the current development workflow. For historical results and commit-leve
 
 ## Optional consolidated behavioral tests
 
-Five explicitly reviewed cohorts (8, 8, 3, 3 and 2 sources) of ordinary
+Six explicitly reviewed cohorts (8, 8, 3, 3, 2 and 4 sources) of ordinary
 reflection, resource, serialization, graph mutation and editor behavioral tests
 can share an executable per cohort.
 CTest retains each original test name and invokes it in a fresh process.
 Configure with `-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4`
 and build targets `lo6rs_consolidated_tests`,
 `lo6rs_consolidated_catalog_tests`, `lo6rs_consolidated_editing_tests`,
-`lo6rs_consolidated_transaction_tests` and `lo6rs_consolidated_presentation_tests`.
+`lo6rs_consolidated_transaction_tests`, `lo6rs_consolidated_presentation_tests`
+and `lo6rs_consolidated_value_tests`.
 Pass a single area name (e.g. `semantic_expansion`, `asset_catalogs`,
-`dynamic_properties`, `editor_transactions` or `editor_presentation`, respectively)
+`dynamic_properties`, `editor_transactions`, `editor_presentation` or
+`type_capabilities`, respectively)
 to the corresponding executable, or use the original CTest selection such as
 `ctest --test-dir build -R '^lo6rs_semantic_expansion_tests$'`.
 

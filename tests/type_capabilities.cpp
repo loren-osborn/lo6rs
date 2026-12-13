@@ -6,6 +6,9 @@
 #include <lo6rs/reflection/enumeration.hpp>
 #include <iostream>
 
+namespace lo6rs_test_type_capabilities {
+
+
 using namespace lo6rs;
 
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -77,7 +80,7 @@ template <NumericDescriptor D> auto bounds(const D& descriptor) {
     return descriptor.capNumericBounds();
 }
 
-int main() {
+int run() {
     try {
         CIntegerType<int> concrete(-4, 15, 2);
         LO6RS_TEST_CHECK(bounds(concrete)->m_maximum == 15);
@@ -136,4 +139,14 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_type_capabilities
+
+#undef LO6RS_TEST_CHECK
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_type_capabilities::run();
+}
+#endif

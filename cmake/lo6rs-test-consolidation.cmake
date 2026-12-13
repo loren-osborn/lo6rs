@@ -23,10 +23,14 @@ set(lo6rs_consolidated_transaction_areas
   editor_navigation editor_transactions serialization_limits)
 set(lo6rs_consolidated_presentation_areas
   smart_objects editor_presentation)
+# Explicit serialized names Actor, Entity and Model are distinct within this
+# runner. Keep the metadata snapshot and registry-inventory suites separate.
+set(lo6rs_consolidated_value_areas
+  type_capabilities static_enum lists resource_identity)
 set(lo6rs_consolidated_areas
   ${lo6rs_consolidated_reflection_areas} ${lo6rs_consolidated_catalog_areas}
   ${lo6rs_consolidated_editing_areas} ${lo6rs_consolidated_transaction_areas}
-  ${lo6rs_consolidated_presentation_areas})
+  ${lo6rs_consolidated_presentation_areas} ${lo6rs_consolidated_value_areas})
 
 function(lo6rs_add_consolidated_cohort target driver_name dispatch_test)
   if(NOT LO6RS_TEST_UNITY_BATCH_SIZE MATCHES "^(1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16)$")
@@ -79,4 +83,6 @@ function(lo6rs_add_consolidated_tests)
     lo6rs_consolidated_transaction_dispatch_contract ${lo6rs_consolidated_transaction_areas})
   lo6rs_add_consolidated_cohort(lo6rs_consolidated_presentation_tests consolidated-presentation-test-driver.cpp
     lo6rs_consolidated_presentation_dispatch_contract ${lo6rs_consolidated_presentation_areas})
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_value_tests consolidated-value-test-driver.cpp
+    lo6rs_consolidated_value_dispatch_contract ${lo6rs_consolidated_value_areas})
 endfunction()

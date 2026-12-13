@@ -2,6 +2,9 @@
 #include <lo6rs/serialization.hpp>
 #include <iostream>
 #include <sstream>
+
+namespace lo6rs_test_lists {
+
 using namespace lo6rs;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
@@ -38,7 +41,7 @@ LO6RS_PROPERTY_NAMED(m_model, "model", "Model", list_item_type(&models, true));
 LO6RS_PROPERTY_NAMED(m_alternatives, "alternatives", "Alternatives",
                      array_type<ModelId, 2>(list_item_type(&models, true)));
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         auto& list = models();
         auto tree = list.insert({"tree", "Tree"}, "mesh-tree");
@@ -93,4 +96,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_lists
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_lists::run();
+}
+#endif

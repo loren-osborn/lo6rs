@@ -1,5 +1,8 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_resource_identity {
+
 using namespace lo6rs;
 using namespace lo6rs::resources;
 using namespace lo6rs::serialization;
@@ -57,7 +60,7 @@ template <class F> void check_canonical_codec(int index) {
     CCodec<Ref, F>::write(old_output, ref, migration);
     LO6RS_TEST_CHECK(old_output.str() == legacy.str());
 }
-int main() {
+int run() {
     try {
         std::vector<std::string> files;
         int loads = 0;
@@ -168,4 +171,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_resource_identity
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_resource_identity::run();
+}
+#endif

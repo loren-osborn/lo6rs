@@ -3,6 +3,9 @@
 #include <lo6rs/editor.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <iostream>
+
+namespace lo6rs_test_static_enum {
+
 using namespace lo6rs;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
@@ -35,7 +38,7 @@ struct CActor : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Static Enum Actor")
 LO6RS_PROPERTY_NAMED(m_mode, "mode", "Mode", enum_type(LABELS));
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         auto type_ptr = enum_type(LABELS);
         LO6RS_TEST_CHECK(type_ptr == enum_type(LABELS));
@@ -89,4 +92,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_static_enum
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_static_enum::run();
+}
+#endif
