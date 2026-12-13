@@ -1,4 +1,5 @@
 #include <lo6rs/formats/string_read.hpp>
+#include <lo6rs/formats/primitive_write.hpp>
 #include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/formats/primitive_read.hpp>
 #include <lo6rs/binary/version_resolution.hpp>
@@ -154,6 +155,94 @@ const CErrorFrame& frame(const CErrorContext* ptr, std::string_view operation,
     check(ptr && ptr->m_frame.m_operation == operation && ptr->m_frame.m_bytesConsumed == bytes,
           "incorrect error context");
     return ptr->m_frame;
+}
+// A non-seekable sink that deliberately fails after an exact byte budget.
+class CLimitedOutput final : public std::streambuf {
+    std::size_t m_limit;
+    std::string m_data;
+
+protected:
+    int_type overflow(int_type c) override {
+        if (traits_type::eq_int_type(c, traits_type::eof()))
+            return traits_type::not_eof(c);
+        if (m_data.size() == m_limit)
+            return traits_type::eof();
+        m_data += traits_type::to_char_type(c);
+        return c;
+    }
+    std::streamsize xsputn(const char* ptr, std::streamsize count) override {
+        std::streamsize written = 0;
+        while (written < count &&
+               !traits_type::eq_int_type(overflow(traits_type::to_int_type(ptr[written])),
+                                         traits_type::eof()))
+            ++written;
+        return written;
+    }
+
+public:
+    explicit CLimitedOutput(std::size_t limit) : m_limit(limit) {}
+    const std::string& data() const noexcept {
+        return m_data;
+    }
+};
+void output_results() {
+    std::ostringstream out;
+    value(tryWriteByte(out, '!'), std::monostate{});
+    value(tryWriteFixed(out, std::uint32_t{0x12345678}), std::monostate{});
+    value(tryWriteVarint(out, std::uint32_t{300}), std::monostate{});
+    value(tryWriteBinaryString(out, std::string_view("a\0b", 3)), std::monostate{});
+    value(tryWriteWireString(out, "xy"), std::monostate{});
+    value(tryWriteWireString(out, ""), std::monostate{});
+    std::istringstream in(out.str());
+    value(tryReadByte(in), '!');
+    value(tryReadFixed<std::uint32_t>(in), std::uint32_t{0x12345678});
+    value(tryReadVarint<std::uint32_t>(in), std::uint32_t{300});
+    value(tryReadBinaryString(in, 3), std::string("a\0b", 3));
+    value(tryReadWireString(in, 2), std::string("xy"));
+    value(tryReadWireString(in, 0), std::string{});
+    // Check the entire encoding rather than relying only on a round trip.
+    check(out.str() == std::string("!\x78\x56\x34\x12\xac\x02\x03\0\0\0a\0b\x02xy\0", 18),
+          "native output encoding changed");
+    for (std::size_t limit = 0; limit < 7; ++limit) {
+        CLimitedOutput sink(limit);
+        std::ostream limited(&sink);
+        auto result = tryWriteBinaryString(limited, "abc");
+        error(result, ErrorCode::OUTPUT_FAILURE);
+        frame(result.m_pError->context(), "Binary string output");
+        frame(result.m_pError->context()->m_pInner.get(),
+              limit < 4 ? "string length output" : "string payload output");
+        check(sink.data() == std::string("\x03\0\0\0abc", 7).substr(0, limit),
+              "failed output continued beyond the sink boundary");
+    }
+    CLimitedOutput wire_sink(1);
+    std::ostream wire(&wire_sink);
+    auto varint = tryWriteVarint(wire, std::uint32_t{300});
+    error(varint, ErrorCode::OUTPUT_FAILURE);
+    frame(varint.m_pError->context(), "varint output");
+    check(wire_sink.data() == std::string("\xac", 1), "varint partial output changed");
+    std::ostringstream bad;
+    bad.setstate(std::ios::badbit);
+    error(tryWriteByte(bad, 'x'), ErrorCode::OUTPUT_FAILURE);
+    error(tryWriteBytes(bad, ""), ErrorCode::OUTPUT_FAILURE);
+    check(bad.str().empty(), "failed output mutated sink");
+    std::ostringstream oversized;
+    if constexpr (sizeof(std::size_t) > sizeof(std::uint32_t)) {
+        const auto n = static_cast<std::size_t>(std::uint64_t{1} << 32);
+        error(tryWriteBinaryLength(oversized, n), ErrorCode::OUTPUT_SIZE_EXCEEDED);
+        error(tryWriteWireLength(oversized, n), ErrorCode::OUTPUT_SIZE_EXCEEDED);
+        check(oversized.str().empty(), "oversized length wrote a prefix");
+    }
+    std::ostringstream masked;
+    masked.exceptions(std::ios::badbit);
+#if !LO6RS_HAS_EXCEPTIONS
+    error(tryWriteByte(masked, 'a'), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryWriteFixed(masked, std::uint16_t{42}), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryWriteVarint(masked, std::uint32_t{42}), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryWriteWireString(masked, "a"), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked.str().empty(), "masked output wrote data");
+#else
+    value(tryWriteByte(masked, 'a'), std::monostate{});
+#endif
 }
 void text_scalar_results() {
     std::istringstream in("  -42;true,false 1.25e2");
@@ -510,6 +599,7 @@ int main(int argc, char** argv) {
     result_contract();
     string_results();
     text_scalar_results();
+    output_results();
     quoted_results();
     context_propagation();
     compound_propagation();

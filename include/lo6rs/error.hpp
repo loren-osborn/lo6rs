@@ -27,7 +27,9 @@ enum class ErrorCode {
     UNESCAPED_CONTROL_CHARACTER,
     TEXT_TOKEN_LIMIT_EXCEEDED,
     MISSING_TEXT_TOKEN,
-    INVALID_TEXT_NUMBER
+    INVALID_TEXT_NUMBER,
+    OUTPUT_FAILURE,
+    OUTPUT_SIZE_EXCEEDED
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

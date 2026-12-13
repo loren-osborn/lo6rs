@@ -13,7 +13,8 @@ primitive, Binary version-resolution and composed native string result work,
 including owned diagnostic propagation frames, is documented in
 [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
 Text numeric and Boolean result readers now join the Binary/Wire primitives and
-native string readers. The descriptor hierarchy separates final `CNativeType<T>`
+native string readers. Native Binary/Wire byte, integer, length and string output
+now also returns owned results, with explicit partial-output semantics. The descriptor hierarchy separates final `CNativeType<T>`
 from extensible `CNativeTypeBase<T>`; five descriptor RTTI checks have been
 removed, and the independent value-only test compiles without RTTI. Two
 unconditional checks remain for exact inline-object identity; preserve the

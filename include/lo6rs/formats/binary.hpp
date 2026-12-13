@@ -47,9 +47,7 @@ struct CBinary {
             return std::bit_cast<T>(detail::fixed_read<std::uint64_t>(s));
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
-        if (n > UINT32_MAX)
-            throw CError("sequence too large");
-        scalarWrite(s, static_cast<std::uint32_t>(n));
+        detail::legacy_result_value(tryWriteBinaryLength(s, n));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
         return scalarRead<std::uint32_t>(s);
@@ -59,8 +57,7 @@ struct CBinary {
     static void sequenceItemRead(std::istream&) {}
     static void sequenceEndRead(std::istream&) {}
     static void stringWrite(std::ostream& s, std::string_view v) {
-        sequenceBeginWrite(s, v.size());
-        detail::literal(s, v);
+        detail::legacy_result_value(tryWriteBinaryString(s, v));
     }
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         return detail::legacy_result_value(tryReadBinaryString(s, max, std::move(v)));
@@ -94,16 +91,13 @@ struct CWire : CBinary {
             return CBinary::scalarRead<T>(s);
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
-        if (n > UINT32_MAX)
-            throw CError("sequence too large");
-        scalarWrite(s, static_cast<std::uint32_t>(n));
+        detail::legacy_result_value(tryWriteWireLength(s, n));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
         return scalarRead<std::uint32_t>(s);
     }
     static void stringWrite(std::ostream& s, std::string_view v) {
-        sequenceBeginWrite(s, v.size());
-        detail::literal(s, v);
+        detail::legacy_result_value(tryWriteWireString(s, v));
     }
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         return detail::legacy_result_value(tryReadWireString(s, max, std::move(v)));

@@ -489,3 +489,15 @@ Two unconditional compiler RTTI checks remain in `serialization/inline_objects.h
 exact inline-object validation must not be relaxed for an undeclared derived
 class. The class-info bootstrap redesign and full exception independence,
 including reflected CError, remain outstanding.
+
+## Native output result migration
+
+The independent `formats/primitive_write.hpp` now provides checked byte, bulk
+byte, fixed integer, varint, Binary/Wire length and length-prefixed string
+output. The old built-in writers delegate to it, preserving wire bytes.
+`OUTPUT_FAILURE` and `OUTPUT_SIZE_EXCEEDED` are distinct terminal categories;
+length/payload context is preserved. Unrepresentable sizes are rejected before
+a prefix is emitted; partial I/O is not rolled back or silently retried.
+The result path is tested with compiler RTTI and exceptions both disabled.
+Higher-level property, graph and document writes still use the legacy throwing
+interfaces. See [error handling](../error-handling.md).

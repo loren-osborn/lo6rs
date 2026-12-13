@@ -149,6 +149,37 @@ entry points delegate to these functions. Like the other result-first readers,
 these can be used with both compiler RTTI and exceptions disabled, independently
 of reflection.
 
+## Result-based output
+
+`<lo6rs/formats/primitive_write.hpp>` supplies `tryWriteByte()`,
+`tryWriteBytes()`, `tryWriteFixed<U>()`, `tryWriteVarint<U>()`,
+`tryWriteBinaryLength()`, `tryWriteWireLength()`, `tryWriteBinaryString()`
+and `tryWriteWireString()`. These return `CResult<std::monostate>` and use
+neither compiler RTTI nor exceptions. The fixed and variable integer writers
+preserve the existing native little-endian and canonical Wire encodings.
+The existing byte, integer, Binary/Wire count and string writing interfaces
+translate their results through the legacy exception bridge.
+
+```cpp
+std::ostringstream out;
+auto status = lo6rs::serialization::tryWriteBinaryString(out, "example");
+if (status.encounteredError()) {
+    // Move status.m_pError to the enclosing operation, or inspect describe().
+}
+```
+
+An unsuccessful stream write reports `OUTPUT_FAILURE`. A string failure
+retains whether its length or payload failed. An external stream may already
+have received a prefix or partial payload: neither a rewind nor an automatic
+retry is promised. In particular, a short bulk output cannot portably report
+its exact accepted-byte count via `std::ostream`. Unrepresentable lengths
+report `OUTPUT_SIZE_EXCEEDED` before writing a prefix. Use streams with
+exception masks cleared; as with the input result APIs, enabled compiler
+exceptions requested by the caller's stream or external components are not
+caught, and a nonempty exception mask is rejected before I/O when compiler
+exceptions are disabled. No recovery callback is appropriate for these hard
+physical output failures. Allocation failure remains a separate open policy.
+
 ## Typed recovery decisions
 
 A callback is synchronous and trusted application code. It receives borrowed

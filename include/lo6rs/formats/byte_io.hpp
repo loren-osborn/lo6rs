@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/contracts.hpp>
 #include <lo6rs/formats/string_read.hpp>
+#include <lo6rs/formats/primitive_write.hpp>
 #include <istream>
 #include <ostream>
 #include <string>
@@ -11,17 +12,13 @@
 
 namespace lo6rs::serialization::detail {
 inline void put(std::ostream& s, char c) {
-    s.put(c);
-    if (!s)
-        throw CError("write failed");
+    legacy_result_value(tryWriteByte(s, c));
 }
 inline char get(std::istream& s) {
     return legacy_result_value(tryReadByte(s));
 }
 inline void literal(std::ostream& s, std::string_view x) {
-    s.write(x.data(), static_cast<std::streamsize>(x.size()));
-    if (!s)
-        throw CError("write failed");
+    legacy_result_value(tryWriteBytes(s, x));
 }
 inline void expect(std::istream& s, char c) {
     s >> std::ws;

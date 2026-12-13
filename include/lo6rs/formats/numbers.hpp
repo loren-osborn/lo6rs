@@ -58,21 +58,13 @@ template <class T> T number_read(std::istream& s) {
     return legacy_result_value(tryReadTextNumber<T>(s));
 }
 template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
-    for (std::size_t i = 0; i < sizeof(U); ++i) {
-        put(s, static_cast<char>(u & 0xffu));
-        if constexpr (sizeof(U) > 1)
-            u = static_cast<U>(u >> 8);
-    }
+    legacy_result_value(tryWriteFixed(s, u));
 }
 template <std::unsigned_integral U> U fixed_read(std::istream& s) {
     return legacy_result_value(tryReadFixed<U>(s));
 }
 template <std::unsigned_integral U> void var_write(std::ostream& s, U v) {
-    while (v >= 128) {
-        put(s, static_cast<char>((v & 127) | 128));
-        v = static_cast<U>(v >> 7);
-    }
-    put(s, static_cast<char>(v));
+    legacy_result_value(tryWriteVarint(s, v));
 }
 template <std::unsigned_integral U> U var_read(std::istream& s) {
     return legacy_result_value(tryReadVarint<U>(s));
