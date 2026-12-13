@@ -2,6 +2,7 @@
  * @brief Optional native Text suffix preserving typed dynamic properties.
  */
 #pragma once
+#include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/formats/text_names.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/metadata_coverage.hpp>

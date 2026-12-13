@@ -4,7 +4,7 @@
 #pragma once
 #include <lo6rs/binary/policies.hpp>
 #include <lo6rs/stream/strings.hpp>
-#include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/formats/integer_io.hpp>
 #include <lo6rs/binary/io.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/stream/dictionary.hpp>

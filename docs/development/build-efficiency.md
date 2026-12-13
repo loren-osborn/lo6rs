@@ -793,3 +793,37 @@ No additional CI lanes or changes to the existing rollout. Full Windows,
 Apple Clang, optional SDK, pinned formatting and generated-reference
 qualification remain outstanding. Do not extrapolate this cohort's timings
 to full CI or infer that its wall time improved.
+
+## Narrow native integer adapters
+
+Following the native output result migration, the transitional fixed-width
+and varint wrappers live in `formats/integer_io.hpp`. Binary format/header
+and dictionary consumers no longer explicitly include the Text numeric
+conversion implementation. Record layouts request the Text token-boundary
+contract directly. Text numeric consumers retain their old internal adapter
+spelling via `numbers.hpp`; there is no wire-format change. The added
+independent integer-header probe retains the unavailable-format guard.
+All 387 consolidated-mode CTest names remain unchanged. The independent
+header probe count increases from 222 to 223.
+
+Strict Clang Debug integrated tests passed 11 selected CTest entries,
+including Binary string dictionaries, section directories, packed records,
+the native codec contract, result ownership and documentation tooling.
+The generated independent integer-header object and seven affected standalone
+GCC header checks passed. No complete CI timing or qualification is claimed.
+
+Five alternating strict Clang 17 syntax-only samples per header and revision,
+without PCH/caching, compare the immediate result-output parent with the
+include separation. Median wall seconds / peak RSS KiB:
+
+| Independent include | Before | After |
+|---|---:|---:|
+| `binary/header.hpp` | 1.24 / 97504 | 0.98 / 84704 |
+| `formats/binary.hpp` | 1.79 / 136184 | 1.71 / 127064 |
+
+The first reduction is useful; the second is small and timing ranges overlap.
+Single-sample record-layout/dictionary probes showed mixed timing. These are
+header-level measurements, not a complete-build speedup. The full CI,
+MSVC/Apple Clang, optional SDKs, pinned formatting and Doxygen regeneration
+remain unverified. Two exact inline-object RTTI checks remain unchanged;
+complete exception independence and reflected errors are still outstanding.

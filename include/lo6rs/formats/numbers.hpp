@@ -1,8 +1,9 @@
 /** @file
- * @brief Text numbers, exact inference witnesses, little-endian and varint primitives.
+ * @brief Text numbers and exact inference witnesses; compatibility integer helpers.
  */
 #pragma once
 #include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/integer_io.hpp>
 #include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/memory.hpp>
 #include <algorithm>
@@ -56,17 +57,5 @@ template <class T> void number_write(std::ostream& s, T value) {
 }
 template <class T> T number_read(std::istream& s) {
     return legacy_result_value(tryReadTextNumber<T>(s));
-}
-template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
-    legacy_result_value(tryWriteFixed(s, u));
-}
-template <std::unsigned_integral U> U fixed_read(std::istream& s) {
-    return legacy_result_value(tryReadFixed<U>(s));
-}
-template <std::unsigned_integral U> void var_write(std::ostream& s, U v) {
-    legacy_result_value(tryWriteVarint(s, v));
-}
-template <std::unsigned_integral U> U var_read(std::istream& s) {
-    return legacy_result_value(tryReadVarint<U>(s));
 }
 } // namespace lo6rs::serialization::detail

@@ -2,7 +2,7 @@
  * @brief Fixed-extent Binary header contract and the standard LO6B encoding.
  */
 #pragma once
-#include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/formats/integer_io.hpp>
 #include <lo6rs/formats/byte_io.hpp>
 #include <lo6rs/stream/boundaries.hpp>
 #include <lo6rs/memory.hpp>

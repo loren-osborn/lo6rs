@@ -3,7 +3,8 @@
  */
 #pragma once
 #include <lo6rs/formats/sequence.hpp>
-#include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/stream/record_locals.hpp>
 #include <lo6rs/stream/record_values.hpp>
 #include <sstream>

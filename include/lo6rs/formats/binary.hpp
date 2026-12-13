@@ -3,9 +3,11 @@
  */
 #pragma once
 #include <lo6rs/formats/context.hpp>
-#include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/integer_io.hpp>
 #include <bit>
 #include <cstdint>
+#include <limits>
 #include <type_traits>
 
 namespace lo6rs::serialization {

@@ -2,6 +2,7 @@
  * @brief Opaque field parsing, independent value evidence and typed edit staging.
  */
 #pragma once
+#include <lo6rs/formats/numbers.hpp>
 #include <lo6rs/fallback_value.hpp>
 #include <lo6rs/formats/registry.hpp>
 
