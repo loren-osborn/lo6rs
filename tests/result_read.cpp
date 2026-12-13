@@ -1,6 +1,7 @@
 #include <lo6rs/formats/string_read.hpp>
 #include <lo6rs/formats/primitive_write.hpp>
 #include <lo6rs/formats/text_scalar_read.hpp>
+#include <lo6rs/formats/text_write.hpp>
 #include <lo6rs/formats/primitive_read.hpp>
 #include <lo6rs/binary/version_resolution.hpp>
 #include <cstdlib>
@@ -242,6 +243,65 @@ void output_results() {
     check(masked.str().empty(), "masked output wrote data");
 #else
     value(tryWriteByte(masked, 'a'), std::monostate{});
+#endif
+}
+void text_output_results() {
+    std::ostringstream out;
+    value(tryWriteTextNumber(out, -42), std::monostate{});
+    value(tryWriteByte(out, ';'), std::monostate{});
+    value(tryWriteTextBoolean(out, true), std::monostate{});
+    value(tryWriteByte(out, ','), std::monostate{});
+    value(tryWriteTextBoolean(out, false), std::monostate{});
+    value(tryWriteByte(out, ';'), std::monostate{});
+    value(tryWriteTextNumber(out, 1.25), std::monostate{});
+    check(out.str() == "-42;true,false;1.25", "Text scalar output changed");
+    std::string input = "a\n\r\t\\\"";
+    input.push_back('\0');
+    input.push_back('\x7f');
+    input.push_back(static_cast<char>(0xff));
+    std::string expected = R"("a\n\r\t\\\"\x00\x7f)";
+    expected.push_back(static_cast<char>(0xff));
+    expected.push_back('"');
+    std::ostringstream quoted;
+    value(tryWriteQuotedString(quoted, input), std::monostate{});
+    check(quoted.str() == expected, "Text quoted bytes changed");
+    std::istringstream roundtrip(quoted.str());
+    value(tryReadQuotedString(roundtrip, input.size()), input);
+    for (std::size_t limit = 0; limit < expected.size(); ++limit) {
+        CLimitedOutput sink(limit);
+        std::ostream limited(&sink);
+        auto result = tryWriteQuotedString(limited, input);
+        error(result, ErrorCode::OUTPUT_FAILURE);
+        frame(result.m_pError->context(), limit == 0 ? "quoted string opening output" :
+                    limit + 1 == expected.size() ? "quoted string closing output" :
+                    "quoted string body output");
+        check(sink.data() == expected.substr(0, limit), "Text output continued after failure");
+    }
+    std::ostringstream empty;
+    value(tryWriteQuotedString(empty, {}), std::monostate{});
+    check(empty.str() == "\"\"", "empty quoted value changed");
+    CLimitedOutput sink(1);
+    std::ostream limited(&sink);
+    auto number = tryWriteTextNumber(limited, -42);
+    error(number, ErrorCode::OUTPUT_FAILURE);
+    frame(number.m_pError->context(), "Text number output");
+    check(sink.data() == "-", "Text number output continued after failure");
+    CLimitedOutput boolean_sink(2);
+    std::ostream boolean_output(&boolean_sink);
+    auto boolean = tryWriteTextBoolean(boolean_output, false);
+    error(boolean, ErrorCode::OUTPUT_FAILURE);
+    frame(boolean.m_pError->context(), "Text Boolean output");
+    check(boolean_sink.data() == "fa", "Text Boolean output continued after failure");
+    std::ostringstream masked;
+    masked.exceptions(std::ios::badbit);
+#if !LO6RS_HAS_EXCEPTIONS
+    error(tryWriteQuotedString(masked, "x"), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryWriteTextNumber(masked, 42), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryWriteTextBoolean(masked, true), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked.str().empty(), "masked Text output wrote data");
+#else
+    value(tryWriteQuotedString(masked, "x"), std::monostate{});
+    check(masked.str() == "\"x\"", "masked Text output changed");
 #endif
 }
 void text_scalar_results() {
@@ -600,6 +660,7 @@ int main(int argc, char** argv) {
     string_results();
     text_scalar_results();
     output_results();
+    text_output_results();
     quoted_results();
     context_propagation();
     compound_propagation();

@@ -74,7 +74,7 @@ if(lo6rs_testing)
   endforeach()
   # Native format headers must be independently includable without selecting a
   # document's ConfiguredFormats, except for the registry and graph table.
-  foreach(component contracts opaque sessions context byte_io integer_io numbers text_evidence legacy_text text
+  foreach(component contracts opaque opaque_data sessions context byte_io integer_io numbers text_write text_evidence legacy_text text
       binary descriptor sequence value_codecs collection_codecs identity envelope factory
       associative registry graph_table)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/format-header-tests/${component}.cpp")

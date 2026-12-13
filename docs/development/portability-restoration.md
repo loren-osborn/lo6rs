@@ -505,3 +505,15 @@ a prefix is emitted; partial I/O is not rolled back or silently retried.
 The result path is tested with compiler RTTI and exceptions both disabled.
 Higher-level property, graph and document writes still use the legacy throwing
 interfaces. See [error handling](../error-handling.md).
+
+## Native object dependency and Text output increment
+
+The retained opaque storage header is independent of diagnostics and recovered
+metadata; checked opaque editing preserves historical rejection and replacement
+semantics, including nonthrowing moves into validated slots. The object base
+still cannot be compiled without exceptions because of `memory.hpp`. The two
+remaining inline-object RTTI checks are unchanged.
+
+Ordinary Text numeric, Boolean and quoted-string output now uses the shared
+owned-result implementation in `formats/text_write.hpp`, tested with both
+compiler features disabled. The exact floating evidence path remains separate.

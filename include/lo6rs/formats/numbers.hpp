@@ -49,11 +49,7 @@ template <class T> void number_write(std::ostream& s, T value) {
             return;
         }
     }
-    char b[128];
-    auto r = std::to_chars(b, b + sizeof b, value);
-    if (r.ec != std::errc{})
-        throw CError("numeric conversion failed");
-    literal(s, {b, static_cast<std::size_t>(r.ptr - b)});
+    legacy_result_value(tryWriteTextNumber(s, value));
 }
 template <class T> T number_read(std::istream& s) {
     return legacy_result_value(tryReadTextNumber<T>(s));

@@ -32,7 +32,8 @@ enum class ErrorCode {
     OUTPUT_SIZE_EXCEEDED,
     OPAQUE_CONTEXT_RESTRICTED,
     NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT,
-    UNKNOWN_PROPERTY
+    UNKNOWN_PROPERTY,
+    TEXT_NUMBER_OUTPUT_FAILED
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

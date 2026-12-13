@@ -169,7 +169,7 @@ struct CLegacyText {
     }
     template <class T> static void scalarWrite(std::ostream& s, T v) {
         if constexpr (std::same_as<T, bool>)
-            detail::literal(s, v ? "true" : "false");
+            detail::legacy_result_value(tryWriteTextBoolean(s, v));
         else
             detail::number_write(s, v);
     }

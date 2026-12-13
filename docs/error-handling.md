@@ -196,6 +196,16 @@ caught, and a nonempty exception mask is rejected before I/O when compiler
 exceptions are disabled. No recovery callback is appropriate for these hard
 physical output failures. Allocation failure remains a separate open policy.
 
+`<lo6rs/formats/text_write.hpp>` supplies `tryWriteTextNumber()`,
+`tryWriteTextBoolean()` and `tryWriteQuotedString()`. These use the native Text
+spelling (including all existing escape sequences), returning an owned error
+on failed output with the appropriate operation context. Quoted strings report
+opening, body or closing failures without inventing a stream position. No
+extra result object is constructed per character. The ordinary legacy Text
+writers delegate to these operations. The separate exact floating-point
+inference/evidence writer is still transitional. Neither result nor legacy
+interfaces can undo partial external output.
+
 ## Typed recovery decisions
 
 A callback is synchronous and trusted application code. It receives borrowed

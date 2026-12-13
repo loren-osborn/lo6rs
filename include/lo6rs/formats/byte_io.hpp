@@ -4,7 +4,7 @@
 #pragma once
 #include <lo6rs/formats/contracts.hpp>
 #include <lo6rs/formats/string_read.hpp>
-#include <lo6rs/formats/primitive_write.hpp>
+#include <lo6rs/formats/text_write.hpp>
 #include <istream>
 #include <ostream>
 #include <string>
@@ -26,37 +26,7 @@ inline void expect(std::istream& s, char c) {
         throw CError("unexpected text delimiter");
 }
 inline void quoted_write(std::ostream& s, std::string_view v) {
-    put(s, '"');
-    for (char c : v) {
-        switch (c) {
-        case '\\':
-            literal(s, "\\\\");
-            break;
-        case '"':
-            literal(s, "\\\"");
-            break;
-        case '\n':
-            literal(s, "\\n");
-            break;
-        case '\r':
-            literal(s, "\\r");
-            break;
-        case '\t':
-            literal(s, "\\t");
-            break;
-        default: {
-            auto u = static_cast<unsigned char>(c);
-            if (u < 32 || u == 127) {
-                constexpr char HEX[] = "0123456789abcdef";
-                literal(s, "\\x");
-                put(s, HEX[u >> 4]);
-                put(s, HEX[u & 15]);
-            } else
-                put(s, c);
-        }
-        }
-    }
-    put(s, '"');
+    legacy_result_value(tryWriteQuotedString(s, v));
 }
 template <class S> S quoted_read_into(std::istream& s, std::size_t max, S v) {
     return legacy_result_value(tryReadQuotedString(s, max, std::move(v)));
