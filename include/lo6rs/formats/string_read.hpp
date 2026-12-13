@@ -30,14 +30,14 @@ template <class S = std::string>
 }
 namespace detail {
 // Keep length and payload errors distinct without discarding their cause.
-// Move the same error object across layers, even for different value types.
+// Share the same immutable error across layers, even for different value types.
 template <class S, class ReadLength>
 CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLength read_length,
                                 const char* operation_ptr) {
     auto length = read_length(s);
     if (length.encounteredError()) {
-        length.getError()->addContext({"string length"});
-        return CResult<S>::failure(std::move(length).takeError(), {operation_ptr});
+        auto contextual = CResult<S>::propagateFailure(length, {"string length"});
+        return CResult<S>::propagateFailure(contextual, {operation_ptr});
     }
     const auto n = length.value();
     if (!std::in_range<std::size_t>(n)) {
@@ -48,7 +48,7 @@ CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLengt
     }
     auto result = tryReadSizedString(s, static_cast<std::size_t>(n), max, std::move(v));
     if (result.encounteredError())
-        result.getError()->addContext({operation_ptr});
+        return CResult<S>::propagateFailure(result, {operation_ptr});
     return result;
 }
 } // namespace detail

@@ -69,7 +69,11 @@ public:
     const CErrorContext* context() const noexcept {
         return m_pContext.get();
     }
-    /// Enrich an owned diagnostic in place, without copying or slicing it.
+    /// Retain the immutable context independently of this diagnostic.
+    [[nodiscard]] std::shared_ptr<const CErrorContext> sharedContext() const noexcept {
+        return m_pContext;
+    }
+    /// Enrich an unpublished, exclusively owned diagnostic in place.
     /// Previously shared inner frames remain immutable.
     void addContext(CErrorFrame frame) {
         m_pContext =
@@ -82,10 +86,20 @@ public:
         result.addContext(std::move(frame));
         return result;
     }
+    /// Base diagnostic copy for legacy exception adapters; may slice a subtype.
+    [[nodiscard]] CError withContextChain(std::shared_ptr<const CErrorContext> context_ptr) const {
+        CError result(*this);
+        result.m_pContext = std::move(context_ptr);
+        return result;
+    }
     /// Render the full context for a human; what() retains the original message.
     [[nodiscard]] std::string describe() const {
+        return describe(context());
+    }
+    /// Render a caller's immutable context chain around this original error.
+    [[nodiscard]] std::string describe(const CErrorContext* context_ptr) const {
         std::string result;
-        for (auto* ptr = context(); ptr; ptr = ptr->m_pInner.get()) {
+        for (auto* ptr = context_ptr; ptr; ptr = ptr->m_pInner.get()) {
             const auto& frame = ptr->m_frame;
             result += frame.m_operation;
             if (!frame.m_className.empty())

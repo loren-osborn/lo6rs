@@ -24,12 +24,25 @@ and exact-candidate CI remain outstanding. See [build efficiency](build-efficien
 and [continuation prompt](continuation-prompt.md).
 
 **Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
-is now a move-only `std::variant<T, CFailure>` with a nested failure holding
-`std::unique_ptr<Err>`; `Err` must publicly derive from CError or be CError.
-This supersedes the earlier two-member decision. `CResult<T, Err>` remains an
-alias. Retain typed diagnostics until an explicit widening boundary; transfer
-ownership with `takeError()` and use `hasValue()`/`getValue()` for success
-access. A consumed failure or valueless variant is not a valid success.
+is an immutable typed outcome. Its private `std::variant<T, CFailure>` holds
+an inline success or shared `const Err` with immutable per-result context.
+`Err` must publicly derive from CError or be CError. `CResult<T, Err>` remains
+an alias. Publish exclusively owned errors through `failure()`; share the
+original typed error through `propagateFailure(child, frame)` without consuming
+or modifying either outcome. `getValue()`/`getError()` return const borrows,
+`value()` returns a checked const lvalue reference, and `shareError()` copies
+an immutable diagnostic owner. Use result `context()`/`describeError()` for
+full propagated context; the original error retains its own context. No public
+variant, assignment or `takeError()`. Copy construction follows T's semantics;
+whole-result moves may move a successful payload but preserve failures. Keep
+move-only success inspectable, not extractable. Optional `valueOrThrow()` copies
+success and shares failure; internal legacy bridge may move its local temporary.
+Do not treat shallow const as deep const for pointer payloads. Local
+64-bit scalar results now occupy 40 bytes instead of 16; string results remain
+40 bytes. Reassess representation and performance without relaxing immutability.
+See portability restoration for the targeted 15/15 Clang CTest checks, four
+GCC/Clang modes, and disabled-feature sanitizers. Exact-candidate full CI
+remains unverified.
 The direct object/diagnostic header cycle has been removed; CError still
 needs a reflected base and an allocation/bootstrap policy. Native primitive,
 Text, Binary/Wire output, strings and opaque edits already use owned results.

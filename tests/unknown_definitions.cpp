@@ -232,7 +232,7 @@ int main() {
             "Missing", parse_generic_value("99", format<CLegacyText>()));
         LO6RS_TEST_CHECK(missing.encounteredError() &&
                          missing.getError()->code() == ErrorCode::UNKNOWN_PROPERTY &&
-                         missing.getError()->context()->m_frame.m_fieldName == "Missing" &&
+                         missing.context()->m_frame.m_fieldName == "Missing" &&
                          edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
         auto missing_snapshot = snapshot;
         missing_snapshot.m_key = "Missing";

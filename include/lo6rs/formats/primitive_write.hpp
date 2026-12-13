@@ -101,13 +101,13 @@ CResult<std::monostate> write_prefixed_string(std::ostream& s, std::string_view 
             {operation_ptr});
     auto length = write_native_length(s, v.size(), write_length);
     if (length.encounteredError()) {
-        length.getError()->addContext({"string length output"});
-        return CResult<std::monostate>::failure(std::move(length).takeError(), {operation_ptr});
+        auto contextual = CResult<std::monostate>::propagateFailure(length, {"string length output"});
+        return CResult<std::monostate>::propagateFailure(contextual, {operation_ptr});
     }
     auto payload = tryWriteBytes(s, v);
     if (payload.encounteredError()) {
-        payload.getError()->addContext({"string payload output"});
-        return CResult<std::monostate>::failure(std::move(payload).takeError(), {operation_ptr});
+        auto contextual = CResult<std::monostate>::propagateFailure(payload, {"string payload output"});
+        return CResult<std::monostate>::propagateFailure(contextual, {operation_ptr});
     }
     return std::monostate{};
 }

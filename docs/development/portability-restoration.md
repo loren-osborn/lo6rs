@@ -524,7 +524,7 @@ preserves exact provider size/alignment and single destruction. Allocator
 size overflow and aligned-allocation overflow still require an agreed failure
 policy; do not silently convert those failures to termination.
 
-## December 13: typed variant result
+## December 13: typed variant result (historical checkpoint)
 
 The owner supersedes the two-member design. `CValueOrError<T, Err = CError>`
 constrains Err to CError or a public subclass; its variant holds T or a nested
@@ -542,3 +542,42 @@ The direct strict GCC/Clang suite passes with both features disabled and with
 wrappers enabled, including non-default move-only values, typed propagation,
 valueless assignment, null failure and invalid access. Full CI, MSVC, and
 AppleClang remain unqualified.
+
+## December 13: immutable typed outcomes (current contract)
+
+`CValueOrError<T, Err = CError>`
+is an immutable typed outcome. Its private `std::variant<T, CFailure>` holds
+an inline success or shared `const Err` with immutable per-result context.
+`Err` must publicly derive from CError or be CError. `CResult<T, Err>` remains
+an alias. Publish exclusively owned errors through `failure()`; share the
+original typed error through `propagateFailure(child, frame)` without consuming
+or modifying either outcome. `getValue()`/`getError()` return const borrows,
+`value()` returns a checked const lvalue reference, and `shareError()` copies
+an immutable diagnostic owner. Use result `context()`/`describeError()` for
+full propagated context; the original error retains its own context. No public
+variant, assignment or `takeError()`. Copy construction follows T's semantics;
+whole-result moves may move a successful payload but preserve failures. Keep
+move-only success inspectable, not extractable. Optional `valueOrThrow()` copies
+success and shares failure; internal legacy bridge may move its local temporary.
+Do not treat shallow const as deep const for pointer payloads.
+
+No new recovery permissions or wire changes. The original diagnostic identity
+and independently enriched contexts survive explicit widening and copying.
+The standard shared ownership control block adds failure-path allocation;
+measure the larger inline result and any success-path overhead before broad
+migration. Preserve no-RTTI/no-exception standalone tests and the CObject
+forward declaration boundary. The reflected error base, allocation policy,
+exact inline-object checks and nonthrowing transactions remain outstanding.
+
+Targeted qualification of this increment (parent `61486308`): strict GCC 14
+and Clang 17 result suites passed with RTTI/exceptions disabled and with
+optional wrappers enabled, including five invariant invocations in each
+configuration. Clang Debug CTest selection passed 15/15 entries; disabled
+feature ASan/UBSan passed. Tests cover copying and moving failures, sibling
+context isolation, typed widening, move-only values, const access, null
+failure rejection, and preserved legacy exception context and string allocator.
+Local 64-bit Clang/libstdc++ sizes of unsigned/pointer/string results change
+from 16/16/40 to 40/40/40 bytes. No success-path runtime benchmark yet.
+Naming and style synchronization checks pass. Full CI, MSVC, Apple Clang,
+SDKs, pinned formatting and Doxygen regeneration remain unverified. No CI
+workflow or coverage setting changed in this increment.

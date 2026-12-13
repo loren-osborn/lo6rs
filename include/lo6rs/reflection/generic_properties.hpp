@@ -57,7 +57,7 @@ inline void CObject::editGenericProperty(std::string_view key, serialization::CG
     case ErrorCode::UNKNOWN_PROPERTY:
         throw std::out_of_range(result.getError()->what());
     default:
-        throw std::move(*result.getError());
+        throw *result.getError();
     }
 }
 inline void CObject::replaceGenericProperty(serialization::CGenericProperty value) {

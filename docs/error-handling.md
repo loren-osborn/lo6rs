@@ -22,46 +22,49 @@ a class and field name, and an optional number of bytes consumed relative to
 that operation. They do not claim an absolute position in a possibly
 nonseekable input stream. Complete object/graph path tracking is still future work.
 
-`<lo6rs/result.hpp>` defines the move-only `CValueOrError<T, Err = CError>`
-(`CResult<T, Err>` is an alias). `Err` must publicly derive from `CError`,
-or be `CError` itself. The owner revised the earlier two-member representation
-in favor of a typed variant, avoiding compulsory type erasure and unnecessary
-construction of an unused successful value:
+`<lo6rs/result.hpp>` defines the immutable typed outcome
+`CValueOrError<T, Err = CError>` (`CResult<T, Err>` is an alias). `Err` must
+publicly derive from `CError`, or be `CError` itself. The private variant holds
+an inline successful `T` or a failure with shared immutable state:
 
 ```cpp
 struct CFailure {
-    std::unique_ptr<Err> m_pError;
+    const std::shared_ptr<const Err> m_pError;
+    const std::shared_ptr<const CErrorContext> m_pContext;
 };
 std::variant<T, CFailure> m_value;
 ```
 
-Return a `T` for success and use `CValueOrError<T, Err>::failure()` for a
-non-null owned diagnostic. Successful pointers, including pointers to errors,
-may themselves be null. `encounteredError()` checks for a live diagnostic;
-`hasValue()` checks the success alternative. A consumed failure or a valueless
-variant (possible with exceptions enabled) is neither success nor failure.
-Moved-from results must not be treated as operation outcomes. `getValue()`
-and `getError()` provide nonthrowing nullable typed borrows. `value()` accesses
-an existing value and `std::move(result).takeError()` consumes a live failure;
-misuse and null failure construction terminate as programming errors. Do not
-manually mutate the public variant to manufacture an invalid outcome. Normal
-operation failures return diagnostics, not termination. Failure does not
-require a default-initializable `T`. For no payload use `std::monostate`.
+Return a `T` for success or construct a failure from a non-null
+`std::unique_ptr<Err>`. The factory publishes the diagnostic as shared const
+state; no successful `T` is constructed on failure. Successful pointers may
+be null. `hasValue()` and `encounteredError()` distinguish the alternatives.
+`getValue()` and `getError()` are nullable const borrows; `value()` returns a
+checked `const T&` from an lvalue result. `shareError()` returns a copy of the
+immutable typed error owner. There is no mutable access, public variant,
+assignment, or error extraction. Copy construction follows `T`'s normal
+copy semantics; moving a whole result may move its successful payload, so
+that source is no longer the original outcome. Moving a failure preserves
+both owners in the source. Immutability is shallow, not a promise about
+objects reached through pointer-valued payloads. Null failure construction
+and invalid checked access terminate only as programmer invariant violations.
+Ordinary operation failures return errors. For no payload use `std::monostate`.
 
 A caller can preserve the static diagnostic type across payload changes, or
-explicitly widen the unique pointer to a base error type without slicing:
+explicitly widen to a base error type without consuming or slicing it:
 
 ```cpp
-auto propagated = CResult<OtherValue, CSpecificError>::failure(
-    std::move(failed).takeError(), {"outer operation"});
+auto propagated = CResult<OtherValue, CSpecificError>::propagateFailure(
+    failed, {"outer operation"});
 ```
 
 `CSpecificError` denotes an application-defined CError subclass. The same
-factory on `CResult<OtherValue>` widens to CError. The error object's identity
-and context are retained. The existing operations still use the default error
-type until more specialized diagnostics are designed. The narrow
-`result_fwd.hpp` keeps constrained result declarations usable by `CObject`
-without importing the error definition.
+factory on `CResult<OtherValue>` widens to CError. `getError()` identifies the
+original typed diagnostic; `context()` and `describeError()` on the result
+include its own complete immutable context chain. A new outer frame does not
+modify the original diagnostic or any other result. Propagation without a
+frame shares the existing chain. The narrow `result_fwd.hpp` keeps constrained
+result declarations usable by `CObject` without importing the error definition.
 
 The intended `CError` is a reflected `CObject`, with polymorphic ownership and
 serializable diagnostics. The current diagnostic still derives from
@@ -90,30 +93,27 @@ Consumers of the narrow `object_base.hpp` that edit retained properties must
 include `generic_properties.hpp` or `object.hpp`. These result APIs do not yet
 make the whole object header usable with compiler exceptions disabled.
 
-The optional `valueOrThrow(std::move(result))` convenience is only declared
-when `LO6RS_ENABLE_EXCEPTIONS=1`. Its `CErrorException` carrier retains the
-original polymorphic diagnostic (`error()`), including when an exception is
-copied. Its transitional `CError` base preserves existing catch compatibility.
-Existing throwing read APIs still use an internal by-value legacy bridge,
-which can slice a custom diagnostic subtype; all current built-in readers
-create ordinary `CError` instances. These bridges require compiler exceptions.
-Neither bridge duplicates the parser. The final carrier should be separate
-from the reflected diagnostic class.
+The optional `valueOrThrow(result)` convenience is only declared when
+`LO6RS_ENABLE_EXCEPTIONS=1` and requires copy-constructible `T`. It copies the
+successful value, or throws a `CErrorException` sharing the original diagnostic
+(`error()`), with its base carrying the complete contextual message. Copies
+follow the normal copy semantics of `T` (including allocator selection).
+The internal by-value legacy bridge moves its own local successful payload to
+avoid additional copies and preserve the original string allocator. Legacy
+exceptions can still slice a diagnostic subtype; the final carrier should
+be separate from the reflected diagnostic class. These bridges require compiler
+exceptions and neither duplicates the parser.
 
 ## Propagating a failure across layers
 
-When a child operation returns an error, move its error owner into the caller's
-result, optionally adding surrounding context. Do not turn a structured error
-back into a generic message, slice its subtype, or invoke a recovery callback
-again merely because it reached another layer. `addContext(frame)` enriches the
-owned diagnostic in place without copying it. `failure(error_ptr, frame)`
-combines transfer and enrichment. The legacy `withContext(frame)` by-value API
-still creates a new base diagnostic sharing immutable inner frames; use the
-owned path for polymorphic propagation. Frame strings are owned, even when
-derived from borrowed names. The original `what()` string remains compatible
-with legacy handlers; use `describe()` for the surrounding context. Error and
-frame allocations occur on failure, not on a successful primitive read.
-Diagnostic allocation failures remain subject to the unresolved allocation policy.
+Use `propagateFailure(child, frame)` to construct an independent failure
+outcome. Do not consume the child result, mutate its error, slice its subtype,
+or repeat recovery. Add context to an exclusively owned diagnostic only
+before publication; once shared, attach new immutable outer frames to the
+new result. `describeError()` renders all frames and the original message.
+`CError::describe()` on the original diagnostic renders its original frames.
+The additional shared ownership control block and contextual frames allocate
+only on failure. Allocation failure policy remains unresolved.
 
 The native Binary/Wire and quoted Text string readers now compose results from
 physical reads, length validation and payload decoding, without catch or throw.
@@ -134,13 +134,13 @@ struct CSettingsValue {
     using namespace lo6rs::serialization;
     auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
     if (enabled.encounteredError())
-        return CValueOrError<CSettingsValue>::failure(
-            std::move(enabled).takeError(), {"read settings", {}, {}, "CSettings"});
+        return CValueOrError<CSettingsValue>::propagateFailure(
+            enabled, {"read settings", {}, {}, "CSettings"});
     auto name = tryReadBinaryString(input, 256);
     if (name.encounteredError())
-        return CValueOrError<CSettingsValue>::failure(
-            std::move(name).takeError(), {"read settings", {}, "Name", "CSettings"});
-    return CSettingsValue{enabled.value(), std::move(name.value())};
+        return CValueOrError<CSettingsValue>::propagateFailure(
+            name, {"read settings", {}, "Name", "CSettings"});
+    return CSettingsValue{enabled.value(), name.value()};
 }
 ```
 
@@ -197,7 +197,7 @@ translate their results through the legacy exception bridge.
 std::ostringstream out;
 auto status = lo6rs::serialization::tryWriteBinaryString(out, "example");
 if (status.encounteredError()) {
-    // Move status with takeError() to the enclosing operation, or inspect describe().
+    // Propagate status without consuming it, or inspect status.describeError().
 }
 ```
 
