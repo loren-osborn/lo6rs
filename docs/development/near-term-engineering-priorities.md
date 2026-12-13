@@ -5,7 +5,8 @@ functional requirements and release gates; defer discretionary feature expansion
 
 ## 1. Restore and maintain green CI
 
-The current CI run is pending owner confirmation. Do not claim green from local
+The owner confirmed green CI at `e6d40ced`; MSVC Release finished in
+1h 59m 41s. Subsequent changes still need qualification. Do not claim green from local
 checks or earlier runs. Fix known failures first, preserve strict diagnostics,
 TDD and the no-known-red policy. Keep independent changes in separate commits;
 continue locally verified independent work while CI runs. Coordinate pushes to
@@ -46,12 +47,11 @@ behavior before declaring the migration complete.
 
 Build and test efficiency is the current development emphasis, ahead of the
 remaining portability implementation for now. Continue both priorities; do not
-abandon the original compiler-feature requirements. The owner's observation
-that even a 45-minute full CI run would be an improvement describes the poor
-current turnaround, not an execution target, deadline or acceptance threshold.
-Retain the original 45-second comparable test-execution aspiration separately.
-No full-CI wall-clock target has been established. Never omit tests or relax
-quality gates to improve timings. Measure clean and incremental builds,
+abandon the original compiler-feature requirements. The owner has now
+established a temporary 45-minute full-CI wall-clock objective and a longer-term 10-minute objective. These are engineering goals,
+not timeouts or permission to weaken qualification. Retain the original
+45-second comparable behavioral test-execution aspiration separately. Never
+omit tests or relax quality gates to improve timings. Measure clean and incremental builds,
 configuration, compilation, linking, test execution and CI critical-path wall
 time independently. Compare like-for-like configurations and record runner resources and cache state.
 

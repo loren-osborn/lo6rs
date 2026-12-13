@@ -1,5 +1,9 @@
 # Development build efficiency checkpoint — December 12, 2026
 
+The early checkpoints below record the goals as they stood at the time. The
+current owner targets are 45 minutes for full CI, then 10 minutes, as recorded
+in [near-term engineering priorities](near-term-engineering-priorities.md).
+
 Baseline: `695550b89dbe2cde38e320ad469e9307bca8d9e7` (latest delivered
 roadmap checkpoint, descending from owner-supplied `2d7237b8`). Build/test
 infrastructure only; no class-info, RTTI, exception, SDK ABI, or serialization
