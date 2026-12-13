@@ -1,5 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_editor_collections {
 using namespace lo6rs;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
@@ -29,7 +31,7 @@ LO6RS_PROPERTY_NAMED(m_rows, "rows", "Rows",
 LO6RS_PROPERTY_NAMED(m_fixed, "fixed", "Fixed",
                      array_type<Row, 1>(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         CGrid g;
         editor::CSession s;
@@ -74,4 +76,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_editor_collections
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_editor_collections::run();
+}
+#endif

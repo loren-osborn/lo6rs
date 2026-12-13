@@ -1,0 +1,23 @@
+#include <iostream>
+#include <string_view>
+
+@declarations@
+namespace {
+struct CTestEntry {
+    std::string_view m_name;
+    int (*m_run)();
+};
+constexpr CTestEntry entries[] = {
+@entries@};
+} // namespace
+
+int main(int argc, char** argv_ptr) {
+    if (argc == 2) {
+        for (const auto& entry : entries) {
+            if (entry.m_name == argv_ptr[1])
+                return entry.m_run();
+        }
+    }
+    std::cerr << "Expected exactly one known test name\n";
+    return 2;
+}

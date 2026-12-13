@@ -2,6 +2,8 @@
 #include <lo6rs/configured_stream.hpp>
 #include <iostream>
 
+namespace lo6rs_test_semantic_expansion {
+
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using namespace lo6rs::localization;
@@ -44,7 +46,7 @@ void check_shape(const CShapeRecord& original, const CObject& object) {
     LO6RS_TEST_CHECK(restored.m_label == original.m_label);
 }
 
-int main() {
+int run() {
     try {
         auto coordinate_ptr = integer_type<int>(-10, 10, 1);
         auto point_ptr = point_type(coordinate_ptr);
@@ -89,4 +91,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_semantic_expansion
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_semantic_expansion::run();
+}
+#endif

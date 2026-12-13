@@ -3,6 +3,8 @@
 #include <iostream>
 #include <variant>
 
+namespace lo6rs_test_variant_types {
+
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 
@@ -45,7 +47,7 @@ void check_graph(const CObject& object) {
     LO6RS_TEST_CHECK(root.m_pOther && std::get<1>(root.m_pOther->m_choice) == "child");
 }
 
-int main() {
+int run() {
     try {
         auto type_ptr = variant_type(integer_type<int>(1, 10, 3), string_type(),
                                      integer_type<int>(100, 200, 150));
@@ -107,4 +109,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_variant_types
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_variant_types::run();
+}
+#endif

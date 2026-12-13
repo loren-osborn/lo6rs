@@ -1,5 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_resource_properties {
 using namespace lo6rs;
 using namespace lo6rs::resources;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -50,7 +52,7 @@ public:
 LO6RS_BEGIN_CLASS_NAMED(CCharacter, "Character", "Character")
 LO6RS_RESOURCE_PROPERTY_NAMED_WITH_CALLBACK(m_model, "model", "Model", onModelChanging);
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         int loads = 0;
         auto& m = models();
@@ -143,4 +145,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_resource_properties
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_resource_properties::run();
+}
+#endif

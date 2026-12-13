@@ -53,6 +53,7 @@ endif()
 # Public core target, package, and instrumentation before creating executables.
 include(cmake/lo6rs-core.cmake)
 include(cmake/lo6rs-test-helpers.cmake)
+include(cmake/lo6rs-test-consolidation.cmake)
 include(cmake/lo6rs-core-tests.cmake)
 
 # Resolve optional SDKs before tests/examples that consume their targets.

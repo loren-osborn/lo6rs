@@ -1,6 +1,8 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 #include <random>
+
+namespace lo6rs_test_catalog_graph {
 using namespace lo6rs;
 using namespace lo6rs::resources;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -52,7 +54,7 @@ Cycles& cycles() {
 }
 using TopLink = CResourceIndex<cycles, false, CTopTag>;
 using Top = StaticResourceList<TopLink, CTopTag>;
-int main() {
+int run() {
     try {
         auto& l = leaves();
         l.append({"zero", "Zero"}, [] { return std::make_unique<int>(0); });
@@ -177,4 +179,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_catalog_graph
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_catalog_graph::run();
+}
+#endif

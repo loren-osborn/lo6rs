@@ -196,6 +196,11 @@ jobs:
           if [[ "${{ matrix.test_pch }}" == true && "${{ vars.LO6RS_DISABLE_TEST_PCH }}" != 1 ]]; then
             args+=(-DLO6RS_TEST_PCH=ON)
           fi
+          # Initial unity cohort: qualify the slowest existing lane, retaining
+          # independent translation units and executables on the other lanes.
+          if [[ "$COMPILER" == msvc && "$CONFIG" == Release && "${{ vars.LO6RS_DISABLE_TEST_CONSOLIDATION }}" != 1 ]]; then
+            args+=(-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4)
+          fi
           cmake --version
           ctest --version
           cmake "${args[@]}"

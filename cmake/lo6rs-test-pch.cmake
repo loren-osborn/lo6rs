@@ -4,6 +4,9 @@
 function(lo6rs_attach_test_pch anchor)
   set(eligible)
   foreach(target IN LISTS ARGN)
+    if(NOT TARGET ${target})
+      continue() # A reviewed cohort may be consolidated into a different target.
+    endif()
     lo6rs_same_test_compile_context(${target} ${anchor} matching)
     lo6rs_test_sources_use_umbrella_first(${target} first_include)
     if(matching AND first_include)

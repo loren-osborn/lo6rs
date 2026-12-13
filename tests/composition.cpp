@@ -1,5 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_composition {
 using namespace lo6rs;
 #define LO6RS_TEST_CHECK(...)                                                                      \
     do {                                                                                           \
@@ -32,7 +34,7 @@ LO6RS_PROPERTY_NAMED(m_state, "state", "State",
                      enum_type<State>({{State::IDLE, {"idle", "Idle"}},
                                        {State::ACTIVE, {"active", "Active"}}}));
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         CValues v;
         editor::CSession e;
@@ -77,4 +79,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_composition
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_composition::run();
+}
+#endif

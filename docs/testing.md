@@ -4,6 +4,7 @@ This is the current development workflow. For historical results and commit-leve
 
 ## Contents
 
+- [Optional consolidated behavioral tests](#optional-consolidated-behavioral-tests)
 - [Test-driven development](#test-driven-development)
 - [Build matrix and running tests](#build-matrix-and-running-tests)
 - [Test layers and where to add cases](#test-layers-and-where-to-add-cases)
@@ -15,6 +16,26 @@ This is the current development workflow. For historical results and commit-leve
 - [C++ formatting and Git hooks](#c-formatting-and-git-hooks)
 - [Coverage and serialization fuzzing](#coverage-and-serialization-fuzzing)
 - [Executable documentation examples](#executable-documentation-examples)
+
+## Optional consolidated behavioral tests
+
+The explicit eight-source cohort of ordinary reflection, resource and editor
+behavioral tests can share a single executable, while CTest retains each
+original test name and invokes it in a fresh process. Configure with
+`-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4` and build target
+`lo6rs_consolidated_tests`. Pass a single area name (e.g. `semantic_expansion`)
+to the executable, or use the original CTest selection such as
+`ctest --test-dir build -R '^lo6rs_semantic_expansion_tests$'`.
+
+Set the batch size to `1` for ordinary separate translation units in the same
+executable. Sizes 2 through 16 combine that many explicitly eligible sources
+using CMake unity GROUP mode. The default local configuration retains the
+original separate executable targets. Consolidation and the existing PCH
+option can coexist, but the consolidated cohort itself does not use PCH yet.
+Independent header probes, provider/ABI tests, negative compilation and link
+tests, separate consumer builds and other format configurations are excluded.
+The initial CI rollout is MSVC Release only; set the repository variable
+`LO6RS_DISABLE_TEST_CONSOLIDATION=1` to restore the separate-executable lane.
 
 ## Test-driven development
 

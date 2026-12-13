@@ -1,5 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_class_catalog {
 using namespace lo6rs;
 using namespace lo6rs::resources;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -28,7 +30,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CParent, "Parent", "Parent") LO6RS_END_CLASS() struct COtherTag {
     using Dependencies = CDependencies<CClassListTag>;
 };
-int main() {
+int run() {
     try {
         auto& list = class_list();
         static_assert(std::derived_from<std::remove_reference_t<decltype(list)>, CResourceList>);
@@ -69,4 +71,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_class_catalog
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_class_catalog::run();
+}
+#endif

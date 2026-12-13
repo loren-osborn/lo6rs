@@ -1,5 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_resource_collections {
 using namespace lo6rs;
 using namespace lo6rs::resources;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -149,7 +151,7 @@ LO6RS_PROPERTY_NAMED(m_refs, "refs", "References", sequence_type<Ref>(resource_i
 LO6RS_PROPERTY_NAMED(m_pair, "pair", "Pair", array_type<Ref, 2>(resource_index_type<Ref>()));
 LO6RS_PROPERTY_NAMED(m_maybe, "maybe", "Maybe", optional_type<Ref>(resource_index_type<Ref>()));
 LO6RS_END_CLASS()
-int main() {
+int run() {
     try {
         int loads = 0;
         auto& c = catalog();
@@ -203,4 +205,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_resource_collections
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_resource_collections::run();
+}
+#endif

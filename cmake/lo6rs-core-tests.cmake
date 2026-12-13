@@ -388,8 +388,13 @@ if(lo6rs_testing)
       editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions
       static_enum address_identity resource_identity filesystem_catalog name_validation
       graph_rollback)
-    lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
+    if(NOT LO6RS_TEST_CONSOLIDATION OR NOT area IN_LIST lo6rs_consolidated_areas)
+      lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
+    endif()
   endforeach()
+  if(LO6RS_TEST_CONSOLIDATION)
+    lo6rs_add_consolidated_tests()
+  endif()
   # Historical geometry adapters are example-owned, not installed public headers.
   foreach(area geometric_values legacy_geometry metadata_coverage property_constraints)
     target_include_directories(lo6rs_${area}_tests PRIVATE examples/support)

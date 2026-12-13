@@ -71,7 +71,8 @@ function(lo6rs_header_probe target probe header guard check)
   # These deliberately isolated translation units must never inherit a PCH,
   # even if the behavioral sources in the same executable are eligible.
   set_source_files_properties("${probe}" PROPERTIES
-    LO6RS_INDEPENDENT_HEADER_PROBE ON SKIP_PRECOMPILE_HEADERS ON)
+    LO6RS_INDEPENDENT_HEADER_PROBE ON SKIP_PRECOMPILE_HEADERS ON
+    SKIP_UNITY_BUILD_INCLUSION ON)
   target_sources(${target} PRIVATE "${probe}")
 endfunction()
 
