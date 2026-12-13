@@ -599,3 +599,16 @@ Only the existing MSVC Release CI lane enables this by default, subject to
 its existing opt-out; no changes to CI scheduling, flags or timeout. MSVC,
 Apple Clang, SDK-enabled builds, full CI, revised standalone linking/runtime,
 pinned formatting and Doxygen regeneration remain unqualified.
+
+### Rebalance the catalog cohort
+
+The preceding separate-source timings showed that `asset_catalogs` was the
+longest source, while `formats` was also substantial. Move `formats` into
+batch zero and `catalog_loading` into batch one, leaving the asset fixture
+with three smaller sources. This changes only the grouping order, not the
+runner inventory, class names or test assertions. In a fresh Clang 17 Release
+build with the same two-job configuration, the rebalanced catalog runner
+built in 110.10 seconds (194.49 combined user/system CPU seconds), compared
+with 140.10 seconds (232.82 CPU seconds) for the preceding grouping. All
+nine CTest entries passed. These are single measurements from separate runs
+with some qualification activity on spare cores, not MSVC or full-CI timings.

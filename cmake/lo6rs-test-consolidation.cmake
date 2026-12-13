@@ -11,8 +11,8 @@ set(lo6rs_consolidated_reflection_areas
 # Pair expensive format/descriptor suites with smaller catalog suites so the
 # two four-source batches have a more balanced compiler workload.
 set(lo6rs_consolidated_catalog_areas
-  associative contextual_overrides catalog_loading catalog_candidates
-  formats asset_catalogs catalog_mutations cross_catalog_loading)
+  associative contextual_overrides formats catalog_candidates
+  asset_catalogs catalog_loading catalog_mutations cross_catalog_loading)
 set(lo6rs_consolidated_areas
   ${lo6rs_consolidated_reflection_areas} ${lo6rs_consolidated_catalog_areas})
 
