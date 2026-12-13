@@ -827,3 +827,60 @@ header-level measurements, not a complete-build speedup. The full CI,
 MSVC/Apple Clang, optional SDKs, pinned formatting and Doxygen regeneration
 remain unverified. Two exact inline-object RTTI checks remain unchanged;
 complete exception independence and reflected errors are still outstanding.
+
+## December 13: extend unity to GCC, including instrumented builds
+
+The owner confirmed the full `c00835f1` CI run green. Source:
+`logs_132712581781.zip`. MSVC Release main build step 60m31.05s versus
+108m17s in the previous successful `e6d40ced` run (44.1% observed reduction;
+not a controlled same-runner measurement). GCC Debug coverage is now the
+critical path: 98m59.85s main build, 7m05.99s workload, 8m07.61s report;
+114m51s displayed entire job. Instrumented compilation dominates, not gcov
+report generation. The main coverage build used two jobs and the original
+unconsolidated executable layout. Preserve the 45-minute interim and
+10-minute eventual full-CI objectives, and the 45-second separate behavioral
+runtime aspiration. Do not add full jobs or weaken the test/coverage gates.
+
+Enable the already reviewed consolidation cohorts (batch size four) on GCC
+Debug, GCC Release and the coverage job, retaining MSVC Release. Linux Clang,
+Apple Clang and MSVC Debug still qualify the independent translation units.
+The global `LO6RS_DISABLE_TEST_CONSOLIDATION=1` repository variable opts out;
+`LO6RS_DISABLE_COVERAGE_TEST_CONSOLIDATION=1` opts out only on coverage.
+No tests or independent probes removed, no compiler flags or coverage filtering
+relaxed by this rollout. A coverage-specific issue can be isolated without
+undoing ordinary GCC improvements.
+
+Paired fresh, core-only GCC 14.2 Debug coverage builds of the same four
+value/resource suites at the typed-result checkpoint, Ninja, two jobs,
+no PCH or cache. The separate build overlapped unrelated Clang qualification
+briefly; these are single samples, not controlled full-CI timing claims.
+
+| Metric | Separate | Consolidated |
+|---|---:|---:|
+| Elapsed seconds | 81.62 | 47.48 |
+| User + system CPU seconds | 131.17 | 49.68 |
+| Maximum child RSS KiB | 1752516 | 2045284 |
+| Behavioral CTest entries passed | 4 | 4 |
+| Dispatcher contract passed | n/a | 1 |
+| Measured LO6RS source lines | 6720 | 6720 |
+| Covered lines | 2389 | 2394 |
+
+The source-line denominator is identical. Exactly five lines change from
+uncovered to covered; none are lost and no measured lines disappear or are
+added. They are `reflection/native_type.hpp:85`,
+`reflection/object_base.hpp:83,84`, `reflection/type.hpp:80`, and
+`reflection/type_capability_bindings.hpp:369`, i.e. native cast dispatch
+machinery. The coverage collector reports observed executed source lines,
+not unique semantic behaviors; co-located static initialization and template
+emission may change hits. Preserve the raw report comparison. Branch record
+totals are explicitly not comparable: 40473 separate versus 16343 consolidated,
+reflecting the different TU/template inventory. Do not treat the changed
+percentage as an improvement in tested correctness. The full SDK/matrix
+coverage line comparison remains outstanding; use the coverage-only opt-out
+if a regression requires independent investigation. In the local configuration
+386 original-mode CTest entries become 393 (seven dispatcher contracts),
+605 compile commands become 577, and all 226 independent probes retain
+coverage flags and remain PCH/unity-free. The expanded inventory includes
+six new typed-result invariant tests from this increment and the previously
+added foundational probes. Full GCC SDK, MSVC, Apple Clang, full CI, pinned
+formatting and generated reference qualification remain outstanding.

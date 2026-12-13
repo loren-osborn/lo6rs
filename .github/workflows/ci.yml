@@ -196,9 +196,9 @@ jobs:
           if [[ "${{ matrix.test_pch }}" == true && "${{ vars.LO6RS_DISABLE_TEST_PCH }}" != 1 ]]; then
             args+=(-DLO6RS_TEST_PCH=ON)
           fi
-          # Initial unity cohort: qualify the slowest existing lane, retaining
-          # independent translation units and executables on the other lanes.
-          if [[ "$COMPILER" == msvc && "$CONFIG" == Release && "${{ vars.LO6RS_DISABLE_TEST_CONSOLIDATION }}" != 1 ]]; then
+          # Use reviewed unity cohorts on the GCC lanes and MSVC Release.
+          # Clang, Apple Clang, and MSVC Debug still qualify separate TUs.
+          if [[ ( "$COMPILER" == g++-14 || ( "$COMPILER" == msvc && "$CONFIG" == Release ) ) && "${{ vars.LO6RS_DISABLE_TEST_CONSOLIDATION }}" != 1 ]]; then
             args+=(-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4)
           fi
           cmake --version
@@ -328,6 +328,12 @@ jobs:
         run: python -B -S tests/ci/test_coverage.py -v
       - name: Configure dedicated instrumented build
         run: |
+          # Coverage consolidation has a separate opt-out so a coverage-only
+          # regression does not disable the ordinary GCC/MSVC optimization.
+          args=()
+          if [[ "${{ vars.LO6RS_DISABLE_TEST_CONSOLIDATION }}" != 1 && "${{ vars.LO6RS_DISABLE_COVERAGE_TEST_CONSOLIDATION }}" != 1 ]]; then
+            args+=(-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4)
+          fi
           cmake -S . -B build/coverage -G Ninja -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Debug \
             -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON -DLO6RS_ENABLE_COVERAGE=ON \
             -DLO6RS_WARNINGS_AS_ERRORS=ON -DILCPL_WARNINGS_AS_ERRORS=ON \
@@ -335,7 +341,7 @@ jobs:
             -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON \
             -DLO6RS_WITH_LUA=ON -DLO6RS_WITH_PHYSFS=ON -DLO6RS_WITH_NCURSES=ON \
             -DLO6RS_WITH_QT=ON -DLO6RS_WITH_IMGUI=ON \
-            -DLO6RS_NODE_EXECUTABLE=/usr/bin/node -DLO6RS_NODE_INCLUDE_DIR=/usr/include/node
+            -DLO6RS_NODE_EXECUTABLE=/usr/bin/node -DLO6RS_NODE_INCLUDE_DIR=/usr/include/node "${args[@]}"
       - name: Build instrumented tests
         run: |
           set -o pipefail

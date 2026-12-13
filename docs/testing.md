@@ -19,7 +19,7 @@ This is the current development workflow. For historical results and commit-leve
 
 ## Optional consolidated behavioral tests
 
-Six explicitly reviewed cohorts (8, 8, 3, 3, 2 and 4 sources) of ordinary
+Seven explicitly reviewed cohorts (8, 8, 3, 3, 2, 4 and 2 sources) of ordinary
 reflection, resource, serialization, graph mutation and editor behavioral tests
 can share an executable per cohort.
 CTest retains each original test name and invokes it in a fresh process.
@@ -27,10 +27,10 @@ Configure with `-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4`
 and build targets `lo6rs_consolidated_tests`,
 `lo6rs_consolidated_catalog_tests`, `lo6rs_consolidated_editing_tests`,
 `lo6rs_consolidated_transaction_tests`, `lo6rs_consolidated_presentation_tests`
-and `lo6rs_consolidated_value_tests`.
+`lo6rs_consolidated_value_tests` and `lo6rs_consolidated_container_tests`.
 Pass a single area name (e.g. `semantic_expansion`, `asset_catalogs`,
 `dynamic_properties`, `editor_transactions`, `editor_presentation` or
-`type_capabilities`, respectively)
+`type_capabilities` or `virtual_lists`, respectively)
 to the corresponding executable, or use the original CTest selection such as
 `ctest --test-dir build -R '^lo6rs_semantic_expansion_tests$'`.
 
@@ -58,10 +58,13 @@ source must already begin with its suite's fixture header and have no
 source-local compile overrides; a changed source that fails the eligibility
 check restores separate compilation for that suite. Batch size 1 disables
 fixture unity. Fixture-local PCH can coexist with fixture unity, but the
-CI rollout currently uses only unity for MSVC Release.
+CI rollout does not combine fixture PCH with unity.
 
-The initial CI rollout is MSVC Release only; set the repository variable
-`LO6RS_DISABLE_TEST_CONSOLIDATION=1` to restore the separate-executable lane.
+The CI rollout includes MSVC Release, ordinary GCC Debug/Release and the
+GCC coverage build. Set the repository variable
+`LO6RS_DISABLE_TEST_CONSOLIDATION=1` to restore all separate-executable lanes,
+or `LO6RS_DISABLE_COVERAGE_TEST_CONSOLIDATION=1` for coverage only. Other
+compiler lanes retain independent behavioral compilation.
 
 ## Test-driven development
 

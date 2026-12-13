@@ -1,12 +1,14 @@
-# Near-term engineering priorities — December 12, 2026
+# Near-term engineering priorities — December 13, 2026
 
 This owner direction governs sequencing until superseded. Preserve all existing
 functional requirements and release gates; defer discretionary feature expansion.
 
 ## 1. Restore and maintain green CI
 
-The owner confirmed green CI at `e6d40ced`; MSVC Release finished in
-1h 59m 41s. Subsequent changes still need qualification. Do not claim green from local
+The owner confirmed green CI at `c00835f1`. MSVC Release main build fell
+from 108m17s to 60m31s across the last two green runs; the coverage job now
+dominates at 114m51s (main build 98m59.85s). Subsequent changes still need
+qualification. Do not claim green from local
 checks or earlier runs. Fix known failures first, preserve strict diagnostics,
 TDD and the no-known-red policy. Keep independent changes in separate commits;
 continue locally verified independent work while CI runs. Coordinate pushes to
@@ -62,6 +64,9 @@ The earlier experimental optimization checkpoint `23b8a911` has been
 reapplied and locally remeasured against the current development baseline;
 full matrix qualification remains outstanding. See
 [build efficiency](build-efficiency.md) for evidence and next experiments.
+The next rollout uses reviewed unity cohorts on ordinary GCC and GCC coverage,
+with a coverage-specific opt-out. Compare covered/uncovered source-line sets
+before accepting instrumentation changes; branch record totals vary with TUs.
 Preserve test inventory and semantics, warning strictness, coverage diagnostics,
 sanitizers and platform/SDK breadth. Optimize in parallel
 with portability work, using independent commits and reproducible measurements.
