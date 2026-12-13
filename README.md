@@ -46,6 +46,8 @@ Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
 An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The core is accompanied by optional UI and scripting adapters.
 
+**Object-reflection contract:** Every class participating in LO6RS object reflection must derive directly or indirectly from `lo6rs::CObject`. Native values described by `CType`, resource payloads and explicitly encoded structural records need not inherit from `CObject`; describing or serializing such a value does not register it as a reflected object class. Independent ILCPL native bindings have no common-base requirement.
+
 LO6RS draws inspiration from Reflexive Entertainment’s Velocity Engine.
 
 **Development status:** pre-alpha development toward the initial 0.1.0 release, with provisional APIs and file formats. See the [pre-alpha evolution policy](https://github.com/loren-osborn/lo6rs/blob/main/docs/development/pre-alpha-policy.md) and [source migration note](https://github.com/loren-osborn/lo6rs/blob/main/docs/pre-alpha-migration.md). The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](https://github.com/loren-osborn/lo6rs/blob/main/docs/status.md) for verified functionality and limitations.
@@ -83,7 +85,7 @@ above are separate from library dependencies.
 [ILCPL (Interlanguage Call Portability Layer)](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/README.md) is a bundled,
 independently buildable library for native type resolution and bidirectional
 function calls. It is developed in this repository under
-[the same MIT license](embedded/ilcpl/LICENSE) and does not depend on LO6RS. It needs
+[the same MIT license](embedded/ilcpl/LICENSE) and has no dependency on LO6RS. The dependency is one-way: LO6RS uses ILCPL, not the reverse. It needs
 no separate download or installation and adds no required third-party library
 for its core. Its headers are used by the production reflection and callable
 conversion paths and are installed alongside LO6RS. Its tests run as part of

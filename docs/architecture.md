@@ -38,6 +38,24 @@ Native Door instance         Registered Door class (CClassInfo)
           serialization           editing              scripting
 ```
 
+**Mandatory class contract.** Every class participating in LO6RS object
+reflection must inherit directly or indirectly from `lo6rs::CObject`.
+`CClassInfo` describes such a class, and reflected property bindings access
+its instances through the common object interface. This is a requirement,
+not an optional registration style. `CClassInfo`, `CProperty` and `CType`
+themselves participate in that object model.
+
+A `CType` can describe an ordinary C++ value that does not inherit from
+`CObject`. Likewise, native resource payloads and explicit structural
+record layouts can encode ordinary C++ types without registering them as
+reflected object classes. These are value and encoding facilities, not
+exceptions to the class-reflection contract.
+
+LO6RS uses the independent ILCPL library for native invocation and type
+identity. ILCPL can bind native classes without a common base and does not
+depend on LO6RS. Its native bindings do not constitute LO6RS class
+registration. See [ILCPL integration](ilcpl-integration.md).
+
 The same descriptor can be used by multiple properties. The reflection
 mechanism does not create a second copy of ordinary native members. It also
 does not make arbitrary native assignments validated; the descriptor is
