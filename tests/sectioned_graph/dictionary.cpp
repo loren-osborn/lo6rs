@@ -5,10 +5,14 @@ struct CAssetTag {
 };
 using AssetCatalog = resources::DynamicResourceList<int, CAssetTag>;
 static AssetCatalog* g_pActiveCatalog = nullptr;
-static AssetCatalog& assets() {
+// A reflected class has external linkage; its resource-index template
+// argument must have matching linkage when this file is included by unity.
+namespace sectioned_graph_dictionary {
+AssetCatalog& assets() {
     return *g_pActiveCatalog;
 }
-using AssetRef = resources::CResourceIndex<assets, true>;
+} // namespace sectioned_graph_dictionary
+using AssetRef = resources::CResourceIndex<sectioned_graph_dictionary::assets, true>;
 struct CResourceNode : CObject {
     AssetRef m_resource;
     std::shared_ptr<CResourceNode> m_pNext;

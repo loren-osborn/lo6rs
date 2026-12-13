@@ -660,3 +660,61 @@ job count and timeout remain unchanged. At batch size four, 24 reviewed
 behavioral sources use seven behavioral unity translation units and five
 executables, rather than 24 independent ones. Continue selecting cohorts
 by registry compatibility as well as header overlap and compiler workload.
+
+### Unity compilation inside existing multi-TU behavioral executables
+
+Reuse the existing consolidation opt-in for four suites that already have
+isolated executable boundaries and shared fixtures. Explicitly group only
+reviewed behavioral case implementations: configured Binary (7 sources),
+stream components (6), sectioned graph (3) and merge Text (6). At batch size
+four these 22 sources become seven unity translation units. Fixture
+registration implementations (including the independently shared Binary
+fixture), lightweight drivers, allocator/metadata providers and generated
+header probes stay independent. The target-local configured format does not
+change. No executable or CTest name changes are required. The helper rejects
+non-owned, duplicated, generated, wrong-directory, macro-prefixed or
+source-flag-specific cases, leaving the suite ungrouped. The existing allocator
+reuse/configuration contract now checks this eligibility and source isolation.
+Batch size one and consolidation OFF retain separate source compilation.
+
+Paired fresh local builds of the complete Merge Text and Sectioned Graph
+targets, Clang 17 Release (`-O3 -DNDEBUG`), Ninja, two build jobs, standard
+Any, no PCH/cache. Both timings include linking and support objects. The
+unity measurement additionally includes approximately eight seconds of CMake
+reconfiguration after fixing a fixture linkage diagnostic. Independent
+qualification work ran on spare cores; these are single samples, not full-CI
+measurements.
+
+| Measurement (two complete executables) | Separate | Fixture unity |
+|---|---:|---:|
+| Behavioral translation units | 9 | 3 |
+| Elapsed build seconds | 246.15 | 115.92 |
+| Combined user/system CPU seconds | 486.78 | 210.22 |
+| Peak child RSS, KiB | 825768 | 825736 |
+| CTest entries passed | 2 | 2 |
+
+Elapsed time fell 52.9%, CPU time 56.8%; peak child RSS was essentially
+unchanged. The sectioned-graph dictionary fixture initially triggered GCC
+`-Wsubobject-linkage` in unity mode because an externally linked reflected
+class used a resource-index template argument with internal linkage. Its
+accessor now has external linkage in a dedicated namespace; the catalog,
+serialized class names, assertions and other fixture behavior are unchanged.
+The warning was not suppressed. All seven final fixture unity batches passed
+strict GCC 14 syntax checks with Boost.Any (not actual MSVC qualification).
+Configured Binary and stream components passed complete behavioral smoke
+runs, using the generated compiler commands at `-O0` and separately linked
+support/behavioral objects. Those smoke links omit the independent probe
+objects; their full Release CMake builds were not completed. The interrupted
+additional build is not a failing test or a successful qualification.
+
+All 380 original CTest names and five existing dispatcher contracts remain
+registered with consolidation ON; OFF retains exactly 380. All 222
+independent header probe compiler commands remain PCH-free and non-unity.
+Compared with the previous consolidated configuration, the core-only
+compilation database falls from 594 to 579 entries (PCH off). PCH plus
+fixture unity configures with all seven fixture batches receiving their own
+suite-local PCH, but this combined mode was not built. The original CI rollout
+remains MSVC Release only; no job, timeout, library implementation, test
+assertion or diagnostic-policy change. Full CI, MSVC, Apple Clang, optional
+SDKs, full Release builds of the two probe-heavy suites, pinned formatting and
+Doxygen regeneration remain outstanding.

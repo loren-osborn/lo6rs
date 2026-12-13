@@ -69,6 +69,7 @@ include(cmake/lo6rs-consumer-contracts.cmake)
 # Provider assignment deliberately follows all ordinary executable definitions.
 include(cmake/lo6rs-provider-contracts.cmake)
 include(cmake/lo6rs-test-pch.cmake)
+include(cmake/lo6rs-fixture-unity.cmake)
 
 # Apply the strict policy after all local targets exist, including object
 # providers, modules and intentional negative-compilation fixtures. Do not

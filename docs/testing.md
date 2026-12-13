@@ -46,6 +46,18 @@ exclusive registry inventory or conflicts with another suite's identifiers.
 Eager class registration happens before the dispatcher runs; separate C++
 namespaces or unity batches do not isolate conflicting serialized names. Keep
 such fixtures in different executable cohorts without renaming their wire IDs.
+The same consolidation switch also groups reviewed behavioral source files
+within four existing multi-translation-unit suites (`configured_binary`,
+`stream_components`, `sectioned_graph` and `merge_text`). These keep their
+original executable and CTest names, format inventories and scenario calls.
+Fixture registration implementations, shared provider objects, lightweight
+drivers and every independent header probe stay separate. Each grouped
+source must already begin with its suite's fixture header and have no
+source-local compile overrides; a changed source that fails the eligibility
+check restores separate compilation for that suite. Batch size 1 disables
+fixture unity. Fixture-local PCH can coexist with fixture unity, but the
+CI rollout currently uses only unity for MSVC Release.
+
 The initial CI rollout is MSVC Release only; set the repository variable
 `LO6RS_DISABLE_TEST_CONSOLIDATION=1` to restore the separate-executable lane.
 
