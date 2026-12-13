@@ -1,6 +1,27 @@
 # Continuation prompt — LO6RS
 
-**Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable behavioral test-execution aspiration; the owner now sets 45 minutes as an interim full-CI target and 10 minutes as the longer-term target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
+**Current owner direction (December 13):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable behavioral test-execution aspiration; the owner now sets 45 minutes as an interim full-CI target and 10 minutes as the longer-term target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
+
+**Latest CI status and next experiments (December 13):** owner-confirmed green
+`c00835f1` (`logs_132712581781.zip`). MSVC Release main build improved from
+108m17s to 60m31s; GCC Debug coverage is now the critical path, 114m51s total
+(98m59.85s build, ~7m06s tests, ~8m08s reporting). The latest development
+bundle is a descendant, not yet full-CI qualified. It includes typed variant
+results, GCC Debug/Release/coverage unity rollout (MSVC Release retained),
+bounded two-worker gcov reporting and an opt-in `-g1` coverage experiment.
+Local four-suite GCC coverage compilation fell 81.62 to 47.48 seconds;
+all 6720 measured LO6RS source lines remain, 2389 to 2394 covered, none lost.
+Serial and parallel gcov reports are byte-identical on the pilot; full SDK
+coverage equivalence remains unqualified. Reduced debug info saves memory but
+not demonstrated elapsed time; default remains `-g2`. Coverage instrumentation
+and branch reporting are retained. No new CI jobs or timeout changes.
+Review [build efficiency](build-efficiency.md) for actual measurements and
+opt-outs. First evaluate fresh CI results, then qualify coverage-aware caching,
+probe instrumentation scope, memory-aware build parallelism, and report costs.
+Do not assume ccache coverage correctness or remove probe instrumentation
+without comparing exact source-line sets. Keep independent lanes and strict
+warnings, SDKs, sanitizers, negative contracts, source/installed consumers and
+format/Doxygen gates. Keep the no-known-red policy and mark unqualified WIP.
 
 **Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
 is now a move-only `std::variant<T, CFailure>` with a nested failure holding
@@ -32,7 +53,7 @@ complete-object address/offset semantics, inventory and migrate remaining
 native/format/editor/resource identities by responsibility, and redesign
 checked type-erased storage. The recursive-record registry already uses ILCPL
 value identity. See the second-increment verification record in portability
-restoration for exact test scope; full CI has not passed. Preserve exact descriptor behavior and do not
+restoration for exact historical test scope; the latest candidate has not passed full CI. Preserve exact descriptor behavior and do not
 replace exact type checks with ancestry. Then make structured-result operations
 primary, with optional convenience wrappers over those operations, and qualify
 the full compiler matrix. Do not replace recoverable failure with termination,

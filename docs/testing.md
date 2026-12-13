@@ -458,6 +458,10 @@ Coverage processing uses two bounded gcov workers in CI, each writing to an
 isolated temporary directory, with deterministic serial merging of all line
 and branch records. Use `coverage.py --jobs 1` locally (the default), or set
 `LO6RS_DISABLE_PARALLEL_COVERAGE_REPORT=1` to restore serial reporting in CI.
+The coverage build retains full GCC debug information by default. Set
+`LO6RS_COVERAGE_DEBUG_LEVEL=1` at configuration or the CI repository variable
+`LO6RS_COVERAGE_MINIMAL_DEBUG=1` for a minimal-debug experiment; gcov
+instrumentation remains on. Level 2 restores full debug information.
 It publishes separate LO6RS and ILCPL line, raw branch-record and non-throw
 branch-record percentages in the
 GitHub Actions job summary. Download the `code-coverage-gcc-debug` artifact for

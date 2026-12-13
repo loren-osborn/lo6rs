@@ -42,12 +42,18 @@ add_library(lo6rs::core ALIAS lo6rs)
 # gcov must instrument both compilation and final linking. Set directory
 # options before defining local executable targets or entering ILCPL.
 option(LO6RS_ENABLE_COVERAGE "Instrument standalone GCC builds for gcov" OFF)
+set(LO6RS_COVERAGE_DEBUG_LEVEL 2 CACHE STRING "GCC debug information level for coverage (1 or 2)")
+set_property(CACHE LO6RS_COVERAGE_DEBUG_LEVEL PROPERTY STRINGS 1 2)
 if(LO6RS_ENABLE_COVERAGE)
   if(NOT lo6rs_standalone OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     message(FATAL_ERROR "LO6RS_ENABLE_COVERAGE requires a standalone GCC build")
   endif()
+  if(NOT LO6RS_COVERAGE_DEBUG_LEVEL MATCHES "^[12]$")
+    message(FATAL_ERROR "LO6RS_COVERAGE_DEBUG_LEVEL must be 1 or 2")
+  endif()
   # Directory-local flags do not become part of the installed public target.
-  add_compile_options(--coverage -O0 -g)
+  # Level 1 keeps minimal debug information; gcov uses separate notes/data.
+  add_compile_options(--coverage -O0 "-g${LO6RS_COVERAGE_DEBUG_LEVEL}")
   add_link_options(--coverage)
 endif()
 option(LO6RS_BUILD_FUZZER "Build optional Clang libFuzzer serialization target" OFF)

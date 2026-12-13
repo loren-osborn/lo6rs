@@ -11,7 +11,17 @@ qualification and limitations. The next [binary object checkpoint](binary-object
 starts from owner bundle `d3378057`, including the formatting/reference and
 logo commits. Determine the actual `main` HEAD using Git.
 
-**Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable behavioral test-execution aspiration; the owner now sets 45 minutes as an interim full-CI target and 10 minutes as the longer-term target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
+**Current owner direction (December 13):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable behavioral test-execution aspiration; the owner now sets 45 minutes as an interim full-CI target and 10 minutes as the longer-term target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
+
+**Current qualification:** `c00835f1` is owner-confirmed green; later development
+checkpoints have targeted local verification only. GCC Debug coverage is the
+critical path (114m51s job, 98m59.85s instrumented build). Latest rollout enables
+reviewed unity cohorts on GCC Debug/Release/coverage plus MSVC Release, with
+opt-outs. Bounded parallel gcov processing preserves all existing metrics.
+`-g1` remains opt-in. The measured pilot preserves the same 6720 source-line
+inventory; five more covered lines and none lost. The full coverage comparison
+and exact-candidate CI remain outstanding. See [build efficiency](build-efficiency.md)
+and [continuation prompt](continuation-prompt.md).
 
 **Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
 is now a move-only `std::variant<T, CFailure>` with a nested failure holding

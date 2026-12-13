@@ -334,6 +334,10 @@ jobs:
           if [[ "${{ vars.LO6RS_DISABLE_TEST_CONSOLIDATION }}" != 1 && "${{ vars.LO6RS_DISABLE_COVERAGE_TEST_CONSOLIDATION }}" != 1 ]]; then
             args+=(-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4)
           fi
+          # Minimal debug information is an opt-in experiment, not a coverage change.
+          if [[ "${{ vars.LO6RS_COVERAGE_MINIMAL_DEBUG }}" == 1 ]]; then
+            args+=(-DLO6RS_COVERAGE_DEBUG_LEVEL=1)
+          fi
           cmake -S . -B build/coverage -G Ninja -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Debug \
             -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON -DLO6RS_ENABLE_COVERAGE=ON \
             -DLO6RS_WARNINGS_AS_ERRORS=ON -DILCPL_WARNINGS_AS_ERRORS=ON \

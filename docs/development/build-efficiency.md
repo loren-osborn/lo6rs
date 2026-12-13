@@ -900,3 +900,22 @@ byte-identical; one sample took 5.14 versus 3.48 seconds (CPU 5.12 versus
 benchmark. No branch-statistics removal, caching, probe de-instrumentation
 or build parallelism increase was attempted: maintain coverage fidelity until
 separately measured. The 99-minute instrumented compile remains the priority.
+
+### Reduced debug-information experiment
+
+`LO6RS_COVERAGE_DEBUG_LEVEL` accepts 1 or 2 (default 2, equivalent to the old
+`-g`). Only the standalone GCC coverage build is affected; `--coverage -O0`
+and final coverage linking are unchanged. Invalid levels fail configuration.
+The repository variable `LO6RS_COVERAGE_MINIMAL_DEBUG=1` selects level 1 for
+CI experimentation; do not enable it by default yet.
+
+In the same fresh four-suite consolidated coverage build at level 1, all five
+CTest entries pass and the entire parsed gcov report (source-line and branch
+records, including per-file details) equals the level-2 report exactly.
+Elapsed time was 49.85s rather than 47.48s, CPU 52.39s rather than 49.68s;
+peak child RSS fell from 2045284 to 1685312 KiB (17.6%), and the executable
+from 32633640 to 22951872 bytes (29.7%). These are single samples and do
+not establish a speedup. Minimal debug information trades local variable and
+other debugging detail for smaller objects and lower memory. It may help a
+later memory-aware concurrency experiment. Keep the existing two build jobs
+and serial coverage workload until those changes are independently qualified.
