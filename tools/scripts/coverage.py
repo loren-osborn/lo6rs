@@ -6,6 +6,8 @@ translation-unit record (not deduplicated across template instances). Compiled
 but unexecuted objects contribute zero counts. Uncompiled code is not measured.
 """
 import argparse
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 from html import escape
 import json
@@ -43,58 +45,84 @@ def add_counts(target, counts):
         target[key] += counts[key]
 
 
-def collect(root, build, gcov, projects):
+def read_object_report(gcov, notes):
+    """Read one gcov notes file in its own directory (basenames may collide)."""
+    data_exists = notes.with_suffix('.gcda').is_file()
+    with tempfile.TemporaryDirectory() as temporary:
+        work = Path(temporary)
+        subprocess.run([gcov, '-j', '-b', '-c', str(notes)], cwd=work,
+                       check=True, stdout=subprocess.DEVNULL)
+        reports = sorted(work.glob('*.gcov.json.gz'))
+        if not reports:
+            raise RuntimeError(f'gcov produced no JSON for {notes}')
+        documents = []
+        for report in reports:
+            with gzip.open(report, 'rt') as stream:
+                documents.append(json.load(stream))
+        return data_exists, documents
+
+
+def object_reports(gcov, notes, jobs):
+    """Bound outstanding reports; merge in sorted input order even when concurrent."""
+    if jobs < 1:
+        raise ValueError('coverage jobs must be positive')
+    if jobs == 1:
+        for path in notes:
+            yield read_object_report(gcov, path)
+        return
+    remaining = iter(notes)
+    with ThreadPoolExecutor(max_workers=jobs) as executor:
+        pending = deque()
+        for _ in range(jobs):
+            path = next(remaining, None)
+            if path is None:
+                break
+            pending.append(executor.submit(read_object_report, gcov, path))
+        while pending:
+            yield pending.popleft().result()
+            path = next(remaining, None)
+            if path is not None:
+                pending.append(executor.submit(read_object_report, gcov, path))
+
+
+def collect(root, build, gcov, projects, jobs=1):
     root = root.resolve()
     build = build.resolve()
     stats = {project: {'files': {}, 'object_reports': 0,
                        'executed_object_reports': 0} for project in projects}
-    with tempfile.TemporaryDirectory() as temporary:
-        work = Path(temporary)
-        for notes in sorted(build.rglob('*.gcno')):
-            # Passing the notes file includes zero-count records when no data
-            # file was written (e.g. an executable never launched by CTest).
-            data_exists = notes.with_suffix('.gcda').is_file()
-            for previous in work.glob('*.gcov.json.gz'):
-                previous.unlink()
-            subprocess.run([gcov, '-j', '-b', '-c', str(notes)], cwd=work,
-                           check=True, stdout=subprocess.DEVNULL)
-            reports = list(work.glob('*.gcov.json.gz'))
-            if not reports:
-                raise RuntimeError(f'gcov produced no JSON for {notes}')
-            for report in reports:
-                with gzip.open(report, 'rt') as stream:
-                    document = json.load(stream)
-                directory = Path(document['current_working_directory'])
-                seen = set()
-                for source in document['files']:
-                    path = (directory / source['file']).resolve()
-                    if not path.is_relative_to(root):
+    for data_exists, documents in object_reports(gcov, sorted(build.rglob('*.gcno')), jobs):
+        for document in documents:
+            directory = Path(document['current_working_directory'])
+            seen = set()
+            for source in document['files']:
+                path = (directory / source['file']).resolve()
+                if not path.is_relative_to(root):
+                    continue
+                name = path.relative_to(root).as_posix()
+                project = next((p for p in projects if name.startswith(PROJECTS[p])), None)
+                if project is None or not source['lines']:
+                    continue
+                seen.add(project)
+                entry = stats[project]['files'].setdefault(name, {
+                    'lines': {}, 'line_branches': {}, 'line_non_throw_branches': {},
+                    **{key: hit_total(0, 0) for key in BRANCH_METRICS},
+                })
+                for line in source['lines']:
+                    n = line['line_number']
+                    entry['lines'][n] = entry['lines'].get(n, False) or line['count'] > 0
+                    branches = line.get('branches', [])
+                    if not branches:
                         continue
-                    name = path.relative_to(root).as_posix()
-                    project = next((p for p in projects if name.startswith(PROJECTS[p])), None)
-                    if project is None or not source['lines']:
-                        continue
-                    seen.add(project)
-                    entry = stats[project]['files'].setdefault(name, {
-                        'lines': {}, 'line_branches': {}, 'line_non_throw_branches': {},
-                        **{key: hit_total(0, 0) for key in BRANCH_METRICS},
-                    })
-                    for line in source['lines']:
-                        n = line['line_number']
-                        entry['lines'][n] = entry['lines'].get(n, False) or line['count'] > 0
-                        branches = line.get('branches', [])
-                        if not branches:
-                            continue
-                        counts = branch_counts(branches)
-                        for key, count in counts.items():
-                            add_counts(entry[key], count)
-                        for metric, key in (('branch_records', 'line_branches'),
-                                            ('non_throw_branch_records', 'line_non_throw_branches')):
-                            if counts[metric]['total']:
-                                add_counts(entry[key].setdefault(n, hit_total(0, 0)), counts[metric])
-                for project in seen:
-                    stats[project]['object_reports'] += 1
-                    stats[project]['executed_object_reports'] += int(data_exists)
+                    counts = branch_counts(branches)
+                    for key, count in counts.items():
+                        add_counts(entry[key], count)
+                    for metric, key in (('branch_records', 'line_branches'),
+                                        ('non_throw_branch_records', 'line_non_throw_branches')):
+                        if counts[metric]['total']:
+                            add_counts(entry[key].setdefault(n, hit_total(0, 0)), counts[metric])
+            for project in seen:
+                stats[project]['object_reports'] += 1
+                stats[project]['executed_object_reports'] += int(data_exists)
     result = {}
     for project, stat in stats.items():
         files = {}
@@ -275,15 +303,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', type=Path)
     parser.add_argument('--gcov', default='gcov')
+    parser.add_argument('--jobs', type=int, default=1, help='Maximum simultaneous gcov reports (default: 1)')
     parser.add_argument('--project', choices=(*PROJECTS, 'both'), default='lo6rs')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--summary', type=Path, help='Write a Markdown summary')
     parser.add_argument('--html', type=Path, help='Write a browsable HTML report directory')
     parser.add_argument('--project-html', type=Path, help='Write separate self-contained project report directories')
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error('--jobs must be positive')
     root = Path(__file__).resolve().parents[2]
     projects = tuple(PROJECTS) if args.project == 'both' else (args.project,)
-    reports = collect(root, args.build, args.gcov, projects)
+    reports = collect(root, args.build, args.gcov, projects, jobs=args.jobs)
     report = reports if args.project == 'both' else reports[args.project]
     text = json.dumps(report, indent=2) + '\n'
     if args.output:

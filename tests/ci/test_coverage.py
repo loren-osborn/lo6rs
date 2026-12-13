@@ -49,9 +49,9 @@ class CoverageTests(unittest.TestCase):
         with gzip.open(cwd / 'object.gcov.json.gz', 'wt') as stream:
             json.dump(self.documents[Path(args[-1])], stream)
 
-    def collect(self, projects=('lo6rs', 'ilcpl')):
+    def collect(self, projects=('lo6rs', 'ilcpl'), jobs=1):
         with patch.object(coverage.subprocess, 'run', side_effect=self.fake_gcov):
-            return coverage.collect(self.root, self.build, 'gcov', projects)
+            return coverage.collect(self.root, self.build, 'gcov', projects, jobs=jobs)
 
     def test_separate_totals_and_unexecuted_notes(self):
         self.add_object('one', [source('include/lo6rs/x.hpp', [(10, 1, [1, 0]), (11, 0, [])]),
@@ -76,6 +76,30 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(set(lo6rs['files']), {'include/lo6rs/x.hpp', 'src/adapter.cpp'})
         self.assertEqual(set(ilcpl['files']), {'embedded/ilcpl/include/ilcpl/x.hpp', 'embedded/ilcpl/include/ilcpl/y.hpp'})
         self.assertIn('| ILCPL | 1/2 (50.00%) | 2/2 (100.00%) | 2/2 (100.00%) |', coverage.markdown(reports))
+
+    def test_parallel_matches_serial_with_colliding_basenames(self):
+        for directory in ('a', 'b', 'c'):
+            (self.build / directory).mkdir()
+        self.add_object('a/same', [source('include/lo6rs/a.hpp', [(1, 1, [1, 0]), (2, 0, [])]),
+                                  source('embedded/ilcpl/include/ilcpl/a.hpp', [(3, 1, [1])])])
+        self.add_object('b/same', [source('include/lo6rs/a.hpp', [(1, 0, [0, 1]), (2, 1, [])])])
+        self.add_object('c/same', [source('include/lo6rs/b.hpp', [(4, 0, [])])], executed=False)
+        serial = self.collect()
+        for jobs in (2, 3, 5):
+            self.assertEqual(self.collect(jobs=jobs), serial)
+
+    def test_parallel_propagates_gcov_failure(self):
+        self.add_object('one', [source('include/lo6rs/a.hpp', [(1, 1, [])])])
+        self.add_object('two', [source('include/lo6rs/a.hpp', [(2, 0, [])])])
+        def fail_second(args, cwd, **kwargs):
+            if Path(args[-1]).stem == 'two':
+                raise subprocess.CalledProcessError(1, 'gcov')
+            self.fake_gcov(args, cwd, **kwargs)
+        with patch.object(coverage.subprocess, 'run', side_effect=fail_second):
+            with self.assertRaises(subprocess.CalledProcessError):
+                coverage.collect(self.root, self.build, 'gcov', ('lo6rs',), jobs=2)
+        with self.assertRaises(ValueError):
+            self.collect(jobs=0)
 
     def test_exception_branch_filter_preserves_raw_counts(self):
         name = 'src/fixture.cpp'

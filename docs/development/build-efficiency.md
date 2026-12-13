@@ -884,3 +884,19 @@ coverage flags and remain PCH/unity-free. The expanded inventory includes
 six new typed-result invariant tests from this increment and the previously
 added foundational probes. Full GCC SDK, MSVC, Apple Clang, full CI, pinned
 formatting and generated reference qualification remain outstanding.
+
+### Bounded parallel gcov reporting
+
+Run two independent gcov report workers with private temporary directories;
+merge in sorted notes-file order and bound outstanding parsed reports to the
+worker count. No branch or line counting changes, and failures still abort
+reporting. The CLI defaults to one worker; CI uses two, with
+`LO6RS_DISABLE_PARALLEL_COVERAGE_REPORT=1` as a serial fallback. All 25 Python
+report/publication tests pass, including same-basename object isolation,
+serial/parallel equality and worker-failure propagation. On the actual
+separate four-suite coverage data the serial and two-worker JSON files are
+byte-identical; one sample took 5.14 versus 3.48 seconds (CPU 5.12 versus
+4.70 seconds, peak RSS about 298 MiB). This is not a full coverage report
+benchmark. No branch-statistics removal, caching, probe de-instrumentation
+or build parallelism increase was attempted: maintain coverage fidelity until
+separately measured. The 99-minute instrumented compile remains the priority.

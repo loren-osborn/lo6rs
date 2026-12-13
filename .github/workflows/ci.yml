@@ -358,7 +358,11 @@ jobs:
           python -c 'import sys, xml.etree.ElementTree as E; skipped = [case.get("name") for case in E.parse("ctest.xml").findall(".//testcase") if case.find("skipped") is not None]; sys.exit("Unexpected skipped tests: " + ", ".join(skipped) if skipped else 0)'
       - name: Report LO6RS and ILCPL coverage
         run: |
-          python -B -S tools/scripts/coverage.py build/coverage --gcov gcov-14 --project both \
+          report_jobs=2
+          if [[ "${{ vars.LO6RS_DISABLE_PARALLEL_COVERAGE_REPORT }}" == 1 ]]; then
+            report_jobs=1
+          fi
+          python -B -S tools/scripts/coverage.py build/coverage --gcov gcov-14 --project both --jobs "$report_jobs" \
             --output build/coverage/report.json --summary build/coverage/summary.md --html build/coverage/html \
             --project-html build/coverage/project-html
           cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"

@@ -454,6 +454,10 @@ C++ output. The normalization commit needs real formatter and regression runs.
 
 The independent **GCC / Debug / code coverage** CI job uses the full Linux SDK
 profile and the entire parent CTest suite, including ILCPL and its Node binding.
+Coverage processing uses two bounded gcov workers in CI, each writing to an
+isolated temporary directory, with deterministic serial merging of all line
+and branch records. Use `coverage.py --jobs 1` locally (the default), or set
+`LO6RS_DISABLE_PARALLEL_COVERAGE_REPORT=1` to restore serial reporting in CI.
 It publishes separate LO6RS and ILCPL line, raw branch-record and non-throw
 branch-record percentages in the
 GitHub Actions job summary. Download the `code-coverage-gcc-debug` artifact for
