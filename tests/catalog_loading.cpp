@@ -1,5 +1,8 @@
 #include <lo6rs/catalogs.hpp>
 #include <iostream>
+
+namespace lo6rs_test_catalog_loading {
+
 using namespace lo6rs;
 using namespace lo6rs::resources;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -37,7 +40,7 @@ List& catalog() {
     });
     return list;
 }
-int main() {
+int run() {
     try {
         auto& l = catalog();
         int allocations = 0;
@@ -147,4 +150,15 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_catalog_loading
+
+#undef LO6RS_TEST_CHECK
+#undef LO6RS_TEST_THROWS
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_catalog_loading::run();
+}
+#endif

@@ -4,7 +4,7 @@ foreach(case missing unknown extra)
   if(case STREQUAL "unknown")
     set(args not_a_test)
   elseif(case STREQUAL "extra")
-    set(args semantic_expansion variant_types)
+    set(args "${FIRST_AREA}" unexpected_extra_argument)
   endif()
   execute_process(COMMAND "${PROGRAM}" ${args}
     RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)

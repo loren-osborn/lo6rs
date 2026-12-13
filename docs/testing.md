@@ -19,21 +19,27 @@ This is the current development workflow. For historical results and commit-leve
 
 ## Optional consolidated behavioral tests
 
-The explicit eight-source cohort of ordinary reflection, resource and editor
-behavioral tests can share a single executable, while CTest retains each
-original test name and invokes it in a fresh process. Configure with
-`-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4` and build target
-`lo6rs_consolidated_tests`. Pass a single area name (e.g. `semantic_expansion`)
-to the executable, or use the original CTest selection such as
+Two explicitly reviewed eight-source cohorts of ordinary reflection, resource,
+serialization and editor behavioral tests can share an executable per cohort.
+CTest retains each original test name and invokes it in a fresh process.
+Configure with `-DLO6RS_TEST_CONSOLIDATION=ON -DLO6RS_TEST_UNITY_BATCH_SIZE=4`
+and build targets `lo6rs_consolidated_tests` and
+`lo6rs_consolidated_catalog_tests`. Pass a single area name (e.g.
+`semantic_expansion` in the first runner or `asset_catalogs` in the second)
+to the corresponding executable, or use the original CTest selection such as
 `ctest --test-dir build -R '^lo6rs_semantic_expansion_tests$'`.
 
 Set the batch size to `1` for ordinary separate translation units in the same
 executable. Sizes 2 through 16 combine that many explicitly eligible sources
 using CMake unity GROUP mode. The default local configuration retains the
 original separate executable targets. Consolidation and the existing PCH
-option can coexist, but the consolidated cohort itself does not use PCH yet.
+option can coexist, but the consolidated cohorts do not use PCH yet.
 Independent header probes, provider/ABI tests, negative compilation and link
 tests, separate consumer builds and other format configurations are excluded.
+Tests requiring localization-specific compile definitions remain separate.
+The runners share each cohort's static registration state even though each
+CTest invocation has its own process; do not add a suite that requires an
+exclusive registry inventory or conflicts with another suite's identifiers.
 The initial CI rollout is MSVC Release only; set the repository variable
 `LO6RS_DISABLE_TEST_CONSOLIDATION=1` to restore the separate-executable lane.
 

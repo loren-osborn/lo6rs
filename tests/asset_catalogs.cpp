@@ -5,6 +5,9 @@
 #include <iostream>
 #include <sstream>
 #include <source_location>
+
+namespace lo6rs_test_asset_catalogs {
+
 using namespace lo6rs;
 using namespace lo6rs::resources;
 using namespace lo6rs::serialization;
@@ -304,7 +307,7 @@ void check_selected_schema_resources() {
           missing_ptr->count(0) == 2 && !missing_ptr->resident(0));
 }
 } // namespace
-int main() try {
+int run() try {
     check_catalog_binding_types();
     check_contexts();
     check_named_lists();
@@ -315,3 +318,10 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+} // namespace lo6rs_test_asset_catalogs
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_asset_catalogs::run();
+}
+#endif

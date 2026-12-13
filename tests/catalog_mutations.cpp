@@ -1,6 +1,9 @@
 #include <lo6rs/catalogs.hpp>
 #include <iostream>
 #include <random>
+
+namespace lo6rs_test_catalog_mutations {
+
 using namespace lo6rs;
 using namespace lo6rs::resources;
 #define LO6RS_TEST_CHECK(...)                                                                      \
@@ -27,7 +30,7 @@ List& catalog() {
     });
     return l;
 }
-int main() {
+int run() {
     try {
         struct CExpected {
             bool m_bResident = false, m_bDeleted = false;
@@ -173,4 +176,14 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+} // namespace lo6rs_test_catalog_mutations
+
+#undef LO6RS_TEST_CHECK
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_catalog_mutations::run();
+}
+#endif

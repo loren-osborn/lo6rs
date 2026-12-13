@@ -552,3 +552,50 @@ batch size. Preserve ordinary independent builds in other existing CI lanes.
 The full-CI targets are now 45 minutes interim and 10 minutes long term;
 behavioral test execution remains a separate goal. No timeout is changed by
 this experiment.
+
+### Second consolidation cohort
+
+Add a separate `lo6rs_consolidated_catalog_tests` runner for associative
+values, contextual overrides, formats, asset catalogs, catalog loading,
+candidate tracking, mutations and cross-catalog loading. The original runner
+remains unchanged in scope. Both runners use the same generator and dispatch
+contract, with a real cohort member followed by an extra argument for the
+extra-argument rejection case. Localized fixtures with distinct compile
+flags, header probes, format/provider contracts and separate consumer builds
+remain excluded. Namespace isolation preserves wire class names; explicit
+successful returns preserve the original `main` fallthrough behavior.
+
+Paired local Clang 17 Release (`-O3 -DNDEBUG`), Ninja, two build jobs,
+standard Any, core-only, PCH/cache off, fresh build directories, including
+providers and linking, excluding configuration:
+
+| Measurement (second cohort only) | Separate | Consolidated, batch 4 |
+|---|---:|---:|
+| Behavioral translation units | 8 | 2 |
+| Executables | 8 | 1 |
+| Elapsed build seconds | 157.34 | 140.10 |
+| Combined user and system CPU seconds | 309.35 | 232.82 |
+| Maximum child RSS, KiB | 1151488 | 1242912 |
+| Original selected CTest entries passed | 8 | 8 |
+
+Single samples with independent syntax checks/configuration on spare cores;
+not isolated full-CI timings. Elapsed time fell 11.0%, CPU time 24.7%, and
+peak child RSS increased 7.9%. The two unity commands took about 90.6 and
+139.7 seconds respectively. The asset-schema-heavy batch is a significant
+critical-path bottleneck; investigate splitting/rebalancing before increasing
+batch size. This cohort saves less wall time than the first one. Do not
+assume a uniform improvement across suites or compiler families.
+
+Both dispatcher contracts and all sixteen behavioral invocations passed;
+the original eight were rerun using the previously built first runner after
+reconfiguration. All eight newly adapted sources passed strict Clang
+standalone syntax checks, and both revised unity batches passed GCC 14 strict
+syntax checks with Boost.Any. The first Clang unity attempt exposed six missing
+explicit returns, fixed before commit and excluded from the successful-build
+measurements. Consolidated inventory contains all 380 ordinary CTest entries
+plus two dispatcher contracts, and both modes retain all 222 independent
+header probes. Batch size 1 and consolidation OFF configure successfully.
+Only the existing MSVC Release CI lane enables this by default, subject to
+its existing opt-out; no changes to CI scheduling, flags or timeout. MSVC,
+Apple Clang, SDK-enabled builds, full CI, revised standalone linking/runtime,
+pinned formatting and Doxygen regeneration remain unqualified.

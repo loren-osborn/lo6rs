@@ -3,21 +3,29 @@
 # No header probes, compile/link contracts, special providers or mixed formats.
 option(LO6RS_TEST_CONSOLIDATION "Build selected behavioral tests in a shared executable" OFF)
 set(LO6RS_TEST_UNITY_BATCH_SIZE 4 CACHE STRING "Behavioral sources per unity TU (1 disables unity)")
-set(lo6rs_consolidated_areas
+set(lo6rs_consolidated_reflection_areas
   semantic_expansion variant_types composition editor_collections
   resource_properties catalog_graph resource_collections class_catalog)
 
-function(lo6rs_add_consolidated_tests)
+# A separate executable limits registry interaction, link size and rebuild scope.
+# Pair expensive format/descriptor suites with smaller catalog suites so the
+# two four-source batches have a more balanced compiler workload.
+set(lo6rs_consolidated_catalog_areas
+  associative contextual_overrides catalog_loading catalog_candidates
+  formats asset_catalogs catalog_mutations cross_catalog_loading)
+set(lo6rs_consolidated_areas
+  ${lo6rs_consolidated_reflection_areas} ${lo6rs_consolidated_catalog_areas})
+
+function(lo6rs_add_consolidated_cohort target driver_name dispatch_test)
   if(NOT LO6RS_TEST_UNITY_BATCH_SIZE MATCHES "^(1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16)$")
     message(FATAL_ERROR "LO6RS_TEST_UNITY_BATCH_SIZE must be an integer from 1 to 16")
   endif()
-  set(target lo6rs_consolidated_tests)
-  set(driver "${CMAKE_CURRENT_BINARY_DIR}/consolidated-test-driver.cpp")
+  set(driver "${CMAKE_CURRENT_BINARY_DIR}/${driver_name}")
   set(declarations "")
   set(entries "")
   set(sources "")
   set(index 0)
-  foreach(area IN LISTS lo6rs_consolidated_areas)
+  foreach(area IN LISTS ARGN)
     set(source "${CMAKE_CURRENT_SOURCE_DIR}/tests/${area}.cpp")
     list(APPEND sources "${source}")
     string(APPEND declarations "namespace lo6rs_test_${area} { int run(); }\n")
@@ -37,12 +45,20 @@ function(lo6rs_add_consolidated_tests)
   if(LO6RS_TEST_UNITY_BATCH_SIZE GREATER 1)
     set_target_properties(${target} PROPERTIES UNITY_BUILD ON)
   endif()
-  foreach(area IN LISTS lo6rs_consolidated_areas)
+  foreach(area IN LISTS ARGN)
     add_test(NAME lo6rs_${area}_tests COMMAND ${target} ${area})
   endforeach()
-  # Test the dispatcher without changing the original eight CTest entries.
-  add_test(NAME lo6rs_consolidated_dispatch_contract COMMAND ${CMAKE_COMMAND}
-    "-DPROGRAM=$<TARGET_FILE:${target}>"
+  # Test the dispatcher without changing the original CTest entries.
+  list(GET ARGN 0 first_area)
+  add_test(NAME ${dispatch_test} COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:${target}>" "-DFIRST_AREA=${first_area}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/consolidated_dispatch.cmake")
-  message(STATUS "LO6RS consolidated tests: ${index} sources, unity batch ${LO6RS_TEST_UNITY_BATCH_SIZE}")
+  message(STATUS "LO6RS consolidated tests (${target}): ${index} sources, unity batch ${LO6RS_TEST_UNITY_BATCH_SIZE}")
+endfunction()
+
+function(lo6rs_add_consolidated_tests)
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_tests consolidated-test-driver.cpp
+    lo6rs_consolidated_dispatch_contract ${lo6rs_consolidated_reflection_areas})
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_catalog_tests consolidated-catalog-test-driver.cpp
+    lo6rs_consolidated_catalog_dispatch_contract ${lo6rs_consolidated_catalog_areas})
 endfunction()

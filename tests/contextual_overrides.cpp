@@ -3,6 +3,9 @@
 #include <iostream>
 #include <sstream>
 
+namespace lo6rs_test_contextual_overrides {
+
+
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 
@@ -258,7 +261,7 @@ void binary_overrides() {
 
 } // namespace
 
-int main() try {
+int run() try {
     compound_overrides();
     transactional_registration();
     binary_overrides();
@@ -268,3 +271,10 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+} // namespace lo6rs_test_contextual_overrides
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_contextual_overrides::run();
+}
+#endif
