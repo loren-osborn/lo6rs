@@ -38,10 +38,7 @@ struct CBinary {
     }
     template <class T> static T scalarRead(std::istream& s) {
         if constexpr (std::same_as<T, bool>) {
-            auto b = detail::get(s);
-            if (b != 0 && b != 1)
-                throw CError("invalid boolean");
-            return b != 0;
+            return detail::legacy_result_value(tryReadBinaryBoolean(s));
         } else if constexpr (std::integral<T>)
             return std::bit_cast<T>(detail::fixed_read<std::make_unsigned_t<T>>(s));
         else if constexpr (sizeof(T) == 4)

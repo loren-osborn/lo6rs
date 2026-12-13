@@ -2,6 +2,7 @@
  * @brief Semantic class/type layouts and inspected document metadata.
  */
 #pragma once
+#include <lo6rs/binary/version_resolution.hpp>
 #include <lo6rs/memory.hpp>
 #include <lo6rs/stream/checksums.hpp>
 #include <array>
@@ -38,13 +39,6 @@ struct CBinarySchemaMismatch {
     std::string_view m_className;
     std::span<const CBinaryPropertyLayout> m_stored;
     std::span<const CBinaryPropertyLayout> m_expected;
-};
-/// External version evidence. The application may attest that the stored
-/// version uses the already selected layout; LO6RS cannot infer that fact.
-struct CBinaryVersionMismatch {
-    std::string_view m_className;
-    std::uint32_t m_stored;
-    std::uint32_t m_expected;
 };
 /** Independently owned physical buffers from one sectioned Binary document.
  * Header bytes describe the ordinary concatenated representation. Named blobs

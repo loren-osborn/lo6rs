@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/contracts.hpp>
+#include <lo6rs/formats/primitive_read.hpp>
 #include <istream>
 #include <ostream>
 #include <string>
@@ -15,10 +16,7 @@ inline void put(std::ostream& s, char c) {
         throw CError("write failed");
 }
 inline char get(std::istream& s) {
-    char c;
-    if (!s.get(c))
-        throw CError("unexpected end of input");
-    return c;
+    return legacy_result_value(tryReadByte(s));
 }
 inline void literal(std::ostream& s, std::string_view x) {
     s.write(x.data(), static_cast<std::streamsize>(x.size()));

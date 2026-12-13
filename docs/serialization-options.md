@@ -22,6 +22,10 @@ allows direct use without another family of overloads. A `CContext` cannot
 be implicitly converted back into options. An active context is not reusable
 root configuration.
 
+For the first result-based primitive reads and the optional application
+Boolean repair callback, see [error handling and recovery](error-handling.md).
+Existing object-read entry points remain throwing during the migration.
+
 ## A complete example
 
 This program uses ordinary tree serialization and a real reflected color.

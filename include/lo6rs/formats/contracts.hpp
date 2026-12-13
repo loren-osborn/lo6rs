@@ -2,7 +2,7 @@
  * @brief Common serialization names, errors and policy enums.
  */
 #pragma once
-#include <stdexcept>
+#include <lo6rs/error.hpp>
 
 namespace lo6rs {
 class CClassInfo;
@@ -18,10 +18,6 @@ class CObjectGraph;
 namespace detail {
 class CUnknownPopulationBuilder;
 }
-/// Invalid representation, malformed data, or violated serialization contract.
-struct CError : std::runtime_error {
-    using std::runtime_error::runtime_error;
-};
 enum class UnknownFieldPolicy { REJECT, IGNORE, PRESERVE, DELEGATE };
 enum class UnknownClassPolicy { REJECT, PRESERVE };
 // Explicitly select the identity representation independently of resource names.

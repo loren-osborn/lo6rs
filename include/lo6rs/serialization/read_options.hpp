@@ -14,7 +14,8 @@ inline const CContext& strict_read_options(const CContext& options) {
         options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
         options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
         options.policy().m_bPromoteUnknownProperties ||
-        options.policy().m_bAllowBinaryKnownFieldMismatch)
+        options.policy().m_bAllowBinaryKnownFieldMismatch ||
+        options.policy().m_resolveInvalidBinaryBoolean)
         throw CError("strict reconstruction does not accept recovery options");
     return options;
 }

@@ -30,6 +30,16 @@ LO6RS_PROFILE(
      {"m_second", "Second"}});
 LO6RS_END_CLASS()
 
+struct CAuthorityBooleanRecord : CObject {
+    int m_value = 1;
+    bool m_bEnabled = true;
+    LO6RS_DECLARE_CLASS(CAuthorityBooleanRecord, CObject);
+};
+LO6RS_BEGIN_CLASS(CAuthorityBooleanRecord, "Authority Boolean Record")
+LO6RS_PROPERTY(m_value, "Value", integer_type<int>());
+LO6RS_PROPERTY(m_bEnabled, "Enabled", boolean_type());
+LO6RS_END_CLASS()
+
 namespace {
 void check(bool condition, const char* message) {
     if (!condition)
@@ -42,6 +52,16 @@ template <class Action> void rejects(Action action) {
         return;
     }
     throw std::runtime_error("expected application-policy rejection");
+}
+template <class Action> void rejects_version(Action action) {
+    try {
+        action();
+    } catch (const CError& error) {
+        check(error.code() == ErrorCode::BINARY_VERSION_MISMATCH,
+              "version mismatch lost structured error code");
+        return;
+    }
+    throw std::runtime_error("expected external version mismatch");
 }
 std::string tree_bytes(const CCompiledBinaryFormat& format, const CAuthorityRecord& source,
                        const CContext& context = {}) {
@@ -292,6 +312,54 @@ void incompatible_provenance() {
     check(source.genericData()->m_pStreamProvenance != nullptr,
           "failed recovery changed source provenance");
 }
+void boolean_authority() {
+    CAuthorityBooleanRecord source;
+    source.m_value = 71;
+    const CCompiledBinaryFormat format(CBinaryConfiguration::packed());
+    auto bytes = format.encodeObject(source);
+    check(!bytes.empty() && bytes.back() == '\x01', "unexpected Boolean fixture layout");
+    bytes.back() = '\x02';
+    CAuthorityBooleanRecord target;
+    target.m_value = -19;
+    unsigned calls = 0;
+    CContext c;
+    c.policy().m_resolveInvalidBinaryBoolean = [&](const CInvalidBoolean& evidence)
+        -> std::optional<bool> {
+        ++calls;
+        check(evidence.m_stored == 2 && evidence.m_fieldName == "Enabled",
+              "incorrect Boolean recovery evidence");
+        return std::nullopt;
+    };
+    std::istringstream denied(bytes);
+    rejects([&] { format.readObject(denied, bytes.size(), target, c); });
+    check(calls == 1 && target.m_value == -19 && target.m_bEnabled,
+          "denied Boolean repair did not roll back earlier fields");
+    c.policy().m_resolveInvalidBinaryBoolean = [&](const CInvalidBoolean&) -> std::optional<bool> {
+        ++calls;
+        return false;
+    };
+    std::istringstream strict(bytes);
+    rejects([&] { format.readObjectStrict(strict, bytes.size(), target, c); });
+    check(calls == 1 && target.m_value == -19 && target.m_bEnabled,
+          "strict reader accepted Boolean repair policy");
+    std::istringstream accepted(bytes);
+    format.readObject(accepted, bytes.size(), target, c);
+    check(calls == 2 && target.m_value == 71 && !target.m_bEnabled,
+          "authorized Boolean repair failed");
+    // Value-only probes must never repair input as evidence of a lossless match.
+    check(!serialization::detail::value_probe_context(c).policy().m_resolveInvalidBinaryBoolean,
+          "speculative value probe inherited repair callback");
+    // A configured physical Boolean binding is authoritative, not subject to
+    // the native one-byte recovery policy.
+    auto configuration = CBinaryConfiguration::packed();
+    configuration.m_valueComponents = CStreamValueConfiguration::packed();
+    configuration.m_valueComponents->m_pBooleans = integer_boolean(little_endian_integer(), 1, 0, 1);
+    const CCompiledBinaryFormat configured(configuration);
+    std::istringstream custom(bytes);
+    rejects([&] { configured.readObject(custom, bytes.size(), target, c); });
+    check(calls == 2 && target.m_value == 71 && !target.m_bEnabled,
+          "custom Boolean codec invoked native recovery");
+}
 void version_authority() {
     CAuthorityRecord source;
     source.m_first = 71;
@@ -302,10 +370,11 @@ void version_authority() {
     const auto bytes = tree_bytes(original, source);
     configuration.m_classVersions["CAuthorityRecord"] = 11;
     const CCompiledBinaryFormat newer(configuration);
-    rejects([&] { read_tree(newer, bytes); });
+    rejects_version([&] { read_tree(newer, bytes); });
     CContext permissive;
     permissive.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
+    // This external positional profile rejects preservation before reading the version.
     rejects([&] { read_tree(newer, bytes, permissive); });
     CContext approval;
     unsigned calls = 0;
@@ -322,7 +391,7 @@ void version_authority() {
     approval.policy().m_authorizeBinaryVersionMismatch = [](const CBinaryVersionMismatch&) {
         return false;
     };
-    rejects([&] { read_tree(newer, bytes, approval); });
+    rejects_version([&] { read_tree(newer, bytes, approval); });
 }
 } // namespace
 
@@ -333,6 +402,7 @@ int main() {
         typed_recovery_authority();
         incompatible_provenance();
         version_authority();
+        boolean_authority();
         std::cout << "Binary compatibility authority: PASS\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

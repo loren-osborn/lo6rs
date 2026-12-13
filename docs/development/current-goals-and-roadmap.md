@@ -13,6 +13,15 @@ logo commits. Determine the actual `main` HEAD using Git.
 
 **Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable test-execution aspiration; 45 minutes for full CI is an illustration of current poor turnaround, not a target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
 
+**Latest owner direction (December 12):** continue exception independence via
+optional typed callbacks that resolve potential deserialization failures before
+a terminal error, plus `CResult<T>` (`std::variant<T, lo6rs::CError>`). The
+first primitive and Binary version-resolution increment is documented in
+[error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
+Continue result-first migration with explicit rollback, existing compatibility
+authority, and no implicit repair of hard physical failures. The full core
+still requires compiler exceptions and RTTI; preserve build-efficiency gains.
+
 **Previous owner priority (December 11):** restore the original RTTI-independent,
 exception-independent architecture with optional throwing convenience wrappers.
 See [portability restoration](portability-restoration.md) for implementation

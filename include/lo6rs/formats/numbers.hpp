@@ -111,10 +111,7 @@ template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
     }
 }
 template <std::unsigned_integral U> U fixed_read(std::istream& s) {
-    U v{};
-    for (std::size_t i = 0; i < sizeof(U); ++i)
-        v = static_cast<U>(v | (static_cast<U>(static_cast<unsigned char>(get(s))) << (8 * i)));
-    return v;
+    return legacy_result_value(tryReadFixed<U>(s));
 }
 template <std::unsigned_integral U> void var_write(std::ostream& s, U v) {
     while (v >= 128) {
@@ -124,20 +121,6 @@ template <std::unsigned_integral U> void var_write(std::ostream& s, U v) {
     put(s, static_cast<char>(v));
 }
 template <std::unsigned_integral U> U var_read(std::istream& s) {
-    U v{};
-    constexpr unsigned BITS = std::numeric_limits<U>::digits;
-    for (unsigned shift = 0; shift < BITS; shift += 7) {
-        auto b = static_cast<unsigned char>(get(s));
-        auto chunk = static_cast<U>(b & 127);
-        if (chunk > (std::numeric_limits<U>::max() >> shift))
-            throw CError("varint overflow");
-        v = static_cast<U>(v | (chunk << shift));
-        if (!(b & 128)) {
-            if (shift && !chunk)
-                throw CError("noncanonical varint");
-            return v;
-        }
-    }
-    throw CError("varint overflow");
+    return legacy_result_value(tryReadVarint<U>(s));
 }
 } // namespace lo6rs::serialization::detail

@@ -19,6 +19,15 @@ template <class F, class T> T decode(const std::string& bytes, const CContext& c
     std::istringstream in(bytes);
     return CCodec<T, F>::read(in, c);
 }
+template <class F, class T> void rejects_with_code(const std::string& bytes, ErrorCode code) {
+    try {
+        (void)decode<F, T>(bytes);
+    } catch (const CError& error) {
+        LO6RS_TEST_CHECK(error.code() == code);
+        return;
+    }
+    throw std::runtime_error("expected structured codec failure");
+}
 template <class F, class T> void roundtrip(const T& v) {
     LO6RS_TEST_CHECK(decode<F, T>(encode<F>(v)) == v);
 }
@@ -68,7 +77,36 @@ LO6RS_TEST_FORMAT_CASE(boolean_invalid_representation, CBooleanInvalidRepresenta
         bytes = "TRUE";
     else
         bytes = std::string(1, '\x02');
-    LO6RS_TEST_REJECTS_AS(CError, decode<F, bool>(bytes));
+    if constexpr (std::same_as<F, CText>)
+        LO6RS_TEST_REJECTS_AS(CError, decode<F, bool>(bytes));
+    else
+        rejects_with_code<F, bool>(bytes, ErrorCode::INVALID_BOOLEAN);
+}
+LO6RS_TEST_CASE(binary_boolean_resolution, REGISTER_BINARY_BOOLEAN_RESOLUTION) {
+    CContext c;
+    unsigned calls = 0;
+    c.policy().m_resolveInvalidBinaryBoolean = [&](const CInvalidBoolean& condition)
+        -> std::optional<bool> {
+        ++calls;
+        LO6RS_TEST_CHECK(condition.m_stored == 2);
+        return false;
+    };
+    const std::string invalid(1, '\x02');
+    LO6RS_TEST_CHECK(!decode<CBinary, bool>(invalid, c));
+    LO6RS_TEST_CHECK(!decode<CWire, bool>(invalid, c));
+    LO6RS_TEST_CHECK(decode<CBinary, bool>(std::string(1, '\x01'), c));
+    LO6RS_TEST_CHECK(calls == 2);
+    LO6RS_TEST_REJECTS_AS(CError, decode<CBinary, bool>(std::string{}, c));
+    LO6RS_TEST_REJECTS_AS(CError, decode<CText, bool>("TRUE", c));
+    std::istringstream raw(invalid);
+    LO6RS_TEST_REJECTS_AS(CError, CBinary::scalarRead<bool>(raw));
+    LO6RS_TEST_CHECK(calls == 2);
+    c.policy().m_resolveInvalidBinaryBoolean = [&](const CInvalidBoolean&) -> std::optional<bool> {
+        ++calls;
+        return std::nullopt;
+    };
+    LO6RS_TEST_REJECTS_AS(CError, decode<CBinary, bool>(invalid, c));
+    LO6RS_TEST_CHECK(calls == 3);
 }
 LO6RS_TEST_FORMAT_CASE(all_byte_values_in_string, CAllByteValuesInString,
                        REGISTER_ALL_BYTE_VALUES_IN_STRING) {
@@ -211,17 +249,19 @@ LO6RS_TEST_CASE(text_rejects_unescaped_control, REGISTER_TEXT_REJECTS_UNESCAPED_
     LO6RS_TEST_REJECTS_AS(CError, decode<CText, std::string>("\"a\nb\""));
 }
 LO6RS_TEST_CASE(wire_rejects_noncanonical_varint, REGISTER_WIRE_REJECTS_NONCANONICAL_VARINT) {
-    LO6RS_TEST_REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\x80\x00", 2)));
+    rejects_with_code<CWire, std::uint32_t>(std::string("\x80\x00", 2),
+                                           ErrorCode::NONCANONICAL_VARINT);
 }
 LO6RS_TEST_CASE(wire_rejects_overflowing_varint, REGISTER_WIRE_REJECTS_OVERFLOWING_VARINT) {
-    LO6RS_TEST_REJECTS_AS(CError,
-                          decode<CWire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5)));
+    rejects_with_code<CWire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5),
+                                           ErrorCode::VARINT_OVERFLOW);
 }
 LO6RS_TEST_CASE(wire_rejects_unterminated_varint, REGISTER_WIRE_REJECTS_UNTERMINATED_VARINT) {
-    LO6RS_TEST_REJECTS_AS(CError, decode<CWire, std::uint64_t>(std::string(10, '\x80')));
+    rejects_with_code<CWire, std::uint64_t>(std::string(10, '\x80'), ErrorCode::VARINT_OVERFLOW);
 }
 LO6RS_TEST_CASE(binary_rejects_short_scalar, REGISTER_BINARY_REJECTS_SHORT_SCALAR) {
-    LO6RS_TEST_REJECTS_AS(CError, decode<CBinary, std::uint64_t>(std::string(7, '\0')));
+    rejects_with_code<CBinary, std::uint64_t>(std::string(7, '\0'),
+                                             ErrorCode::UNEXPECTED_END_OF_INPUT);
 }
 int main(int argc, char** argv_ptr) {
     return contracts::run(argc, argv_ptr);

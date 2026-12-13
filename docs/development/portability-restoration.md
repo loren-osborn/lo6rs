@@ -367,3 +367,36 @@ equality and defaults. Inline-object validation needs an explicit contract
 for undeclared native subclasses: the existing ancestry hook cannot identify
 an undeclared most-derived type. Universal class-info bootstrap and whole-core
 RTTI/exception-disabled qualification remain outstanding.
+
+
+## December 12: callback-based result migration, first increment
+
+Owner direction: prefer a synchronous optional application callback to decide
+how a potential serialized-data failure can be resolved before terminal
+failure. Null or rejection fails otherwise unresolved conditions. Existing
+compatibility authorizations remain sufficient; do not ask again or relax
+hard physical constraints. Use `std::variant<T, lo6rs::CError>` (`CResult<T>`)
+for success or terminal error, with `std::monostate` for successful void-like
+operations. Keep optional throwing convenience APIs on top of that same core.
+
+Starting from the owner-supplied `e6d40ced` main, the first migrated paths are
+native byte/fixed/varint/Boolean reads and external Binary version authorization.
+`CError` now has a structured `ErrorCode`; the existing exception base remains
+transitional to preserve the many current catch sites. No reflection or
+allocator provider is needed for the new narrow result APIs. The native
+Binary/Wire application Boolean reader allows an explicit replacement callback
+for a complete invalid byte, including the known field name. No callback or
+rejection fails. Raw framing, custom representations, speculative value probes
+and strict convenience readers do not authorize this repair. Existing
+object-level rollback is tested on denial after an earlier field was read.
+The legacy readers bridge results into exceptions; this is not full disabled
+exception or RTTI support. Existing version authorization behavior is preserved.
+See the [usage guide](../error-handling.md).
+
+Next migrate a family of higher-level readers using the same result approach,
+with structured locations/causes, transaction guards, and explicit distinctions
+between candidate mismatch and terminal errors. Do not introduce a universal
+ignore-error callback or recover non-delimitable input. Allocation-failure
+policy remains unresolved. Track compilation and runtime costs rather than
+assuming result propagation is free. Preserve the existing CI matrix and
+continue progressively broader compiler-enforced portability qualification.

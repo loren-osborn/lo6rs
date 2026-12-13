@@ -265,12 +265,12 @@ public:
         if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
             const auto stored = getIndex(in);
             if (stored > std::numeric_limits<std::uint32_t>::max())
-                throw CError("external binary class version out of range: " + name);
+                throw CError(ErrorCode::BINARY_VERSION_OUT_OF_RANGE,
+                             "external binary class version out of range: " + name);
             const auto expected = version(name, c);
-            if (stored != expected && (!c.policy().m_authorizeBinaryVersionMismatch ||
-                                       !c.policy().m_authorizeBinaryVersionMismatch(
-                                           {name, static_cast<std::uint32_t>(stored), expected})))
-                throw CError("external binary class version mismatch: " + name);
+            (void)detail::legacy_result_value(tryAuthorizeBinaryVersion(
+                {name, static_cast<std::uint32_t>(stored), expected},
+                c.policy().m_authorizeBinaryVersionMismatch));
         }
         return name;
     }

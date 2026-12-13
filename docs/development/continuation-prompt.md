@@ -2,6 +2,15 @@
 
 **Current owner direction (December 12):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable test-execution aspiration; 45 minutes for full CI is an illustration of current poor turnaround, not a target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
 
+**Latest owner direction (December 12):** continue exception independence via
+optional typed callbacks that resolve potential deserialization failures before
+a terminal error, plus `CResult<T>` (`std::variant<T, lo6rs::CError>`). The
+first primitive and Binary version-resolution increment is documented in
+[error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
+Continue result-first migration with explicit rollback, existing compatibility
+authority, and no implicit repair of hard physical failures. The full core
+still requires compiler exceptions and RTTI; preserve build-efficiency gains.
+
 **Previous owner instruction (December 11):** restore the agreed no-RTTI,
 structured-result architecture before further feature development. Start from
 current verified main and [portability restoration](portability-restoration.md).

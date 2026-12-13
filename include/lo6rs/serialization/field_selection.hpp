@@ -238,7 +238,8 @@ inline std::optional<CContext> field_context(const CFormat& f, const CContext& c
         !f.m_pSequenceBeginContextWrite && !f.m_pSequenceBeginContextRead &&
         !f.m_pTreeClassContextWrite && !f.m_pTreeClassContextRead && !f.m_pTreeParametersWrite &&
         !f.m_pTreeConstructRead && !f.m_pTreeEmbeddedParametersRead && !f.m_pTreeBodyWrite &&
-        !f.m_pTreeBodyRead && !f.m_pFieldPayloadWrite && !f.m_pFieldPayloadRead)
+        !f.m_pTreeBodyRead && !f.m_pFieldPayloadWrite && !f.m_pFieldPayloadRead &&
+        !c.policy().m_resolveInvalidBinaryBoolean)
         return std::nullopt;
     return c.atField({&owner, field.m_pProperty, &field.type(), field.m_name, 0});
 }

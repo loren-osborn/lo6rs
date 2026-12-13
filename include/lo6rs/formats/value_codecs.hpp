@@ -86,12 +86,18 @@ struct CCodec<T, F> {
                 }
             }
         }
-        if constexpr (std::same_as<F, CBinary>)
-            if (detail::context_execution(c).m_pBinaryDocument &&
-                detail::context_execution(c).m_pBinaryDocument->integerEncoding() ==
-                    BinaryIntegerEncoding::ZIGZAG_VARUINT)
-                return CWire::template scalarRead<T>(s);
-        return F::template scalarRead<T>(s);
+        if constexpr (std::same_as<T, bool> &&
+                      (std::same_as<F, CBinary> || std::same_as<F, CWire>)) {
+            return detail::legacy_result_value(tryReadBinaryBoolean(
+                s, c.policy().m_resolveInvalidBinaryBoolean, c.field().m_name));
+        } else {
+            if constexpr (std::same_as<F, CBinary>)
+                if (detail::context_execution(c).m_pBinaryDocument &&
+                    detail::context_execution(c).m_pBinaryDocument->integerEncoding() ==
+                        BinaryIntegerEncoding::ZIGZAG_VARUINT)
+                    return CWire::template scalarRead<T>(s);
+            return F::template scalarRead<T>(s);
+        }
     }
 };
 template <class F> struct CCodec<std::string, F> {

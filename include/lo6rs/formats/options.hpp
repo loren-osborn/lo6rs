@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sessions.hpp>
+#include <lo6rs/formats/read_resolution.hpp>
 #include <lo6rs/formats/asset_context.hpp>
 #include <lo6rs/memory/any.hpp>
 
@@ -60,6 +61,10 @@ struct CSerializationPolicy {
     /// Authorize an external class version alias using the already selected
     /// physical layout. This is not a decoder selection or migration callback.
     std::function<bool(const CBinaryVersionMismatch&)> m_authorizeBinaryVersionMismatch{};
+    /// Explicitly repair a complete invalid Boolean application value in the
+    /// native Binary/Wire codec. No recovery for raw framing, truncation,
+    /// custom physical Boolean codecs or value-only inference probes.
+    BooleanResolver m_resolveInvalidBinaryBoolean{};
 };
 
 /// Explicit semantic descriptions; the optional asset environment owns its own knowledge.
