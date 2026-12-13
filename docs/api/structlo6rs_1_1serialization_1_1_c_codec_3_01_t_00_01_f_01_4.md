@@ -26,7 +26,7 @@ Doxygen reused member IDs on this page. Declarations may belong to different con
 using lo6rs::serialization::CCodec< T, F >::U = std::underlying_type_t<T>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:188`](../../include/lo6rs/formats/value_codecs.hpp#L188)
+Source: [`include/lo6rs/formats/value_codecs.hpp:194`](../../include/lo6rs/formats/value_codecs.hpp#L194)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:57`](../../include/lo6rs/format
 static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:189`](../../include/lo6rs/formats/value_codecs.hpp#L189)
+Source: [`include/lo6rs/formats/value_codecs.hpp:195`](../../include/lo6rs/formats/value_codecs.hpp#L195)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a30087e6f8e27682737509ecbdc612725-2"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:189`](../../include/lo6rs/forma
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:192`](../../include/lo6rs/formats/value_codecs.hpp#L192)
+Source: [`include/lo6rs/formats/value_codecs.hpp:198`](../../include/lo6rs/formats/value_codecs.hpp#L198)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-3"></a>
 

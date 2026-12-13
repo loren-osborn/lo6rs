@@ -323,8 +323,8 @@ void boolean_authority() {
     target.m_value = -19;
     unsigned calls = 0;
     CContext c;
-    c.policy().m_resolveInvalidBinaryBoolean = [&](const CInvalidBoolean& evidence)
-        -> std::optional<bool> {
+    c.policy().m_resolveInvalidBinaryBoolean =
+        [&](const CInvalidBoolean& evidence) -> std::optional<bool> {
         ++calls;
         check(evidence.m_stored == 2 && evidence.m_fieldName == "Enabled",
               "incorrect Boolean recovery evidence");
@@ -353,7 +353,8 @@ void boolean_authority() {
     // the native one-byte recovery policy.
     auto configuration = CBinaryConfiguration::packed();
     configuration.m_valueComponents = CStreamValueConfiguration::packed();
-    configuration.m_valueComponents->m_pBooleans = integer_boolean(little_endian_integer(), 1, 0, 1);
+    configuration.m_valueComponents->m_pBooleans =
+        integer_boolean(little_endian_integer(), 1, 0, 1);
     const CCompiledBinaryFormat configured(configuration);
     std::istringstream custom(bytes);
     rejects([&] { configured.readObject(custom, bytes.size(), target, c); });

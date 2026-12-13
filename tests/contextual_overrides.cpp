@@ -5,7 +5,6 @@
 
 namespace lo6rs_test_contextual_overrides {
 
-
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 

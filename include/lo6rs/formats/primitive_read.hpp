@@ -32,7 +32,7 @@ inline std::unique_ptr<CError> byte_read_error(const std::istream& s) {
                                         "input stream exception mask requires compiler exceptions");
 #endif
     return std::make_unique<CError>(s.eof() && !s.bad() ? ErrorCode::UNEXPECTED_END_OF_INPUT
-                                                   : ErrorCode::INPUT_FAILURE,
+                                                        : ErrorCode::INPUT_FAILURE,
                                     "unexpected end of input");
 }
 } // namespace detail

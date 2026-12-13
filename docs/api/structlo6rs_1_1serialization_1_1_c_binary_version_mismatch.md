@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:44`](../../include/lo6rs/binary/layouts.hpp#L44)
+Source: [`include/lo6rs/binary/version_resolution.hpp:13`](../../include/lo6rs/binary/version_resolution.hpp#L13)
 
 External version evidence.
 The application may attest that the stored version uses the already selected layout; LO6RS cannot infer that fact.
@@ -21,7 +21,7 @@ The application may attest that the stored version uses the already selected lay
 std::string_view lo6rs::serialization::CBinaryVersionMismatch::m_className
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:45`](../../include/lo6rs/binary/layouts.hpp#L45)
+Source: [`include/lo6rs/binary/version_resolution.hpp:14`](../../include/lo6rs/binary/version_resolution.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_version_mismatch_1a393b03ef5a7f2d09ee293a128133d91d"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:45`](../../include/lo6rs/binary/layou
 std::uint32_t lo6rs::serialization::CBinaryVersionMismatch::m_stored
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:46`](../../include/lo6rs/binary/layouts.hpp#L46)
+Source: [`include/lo6rs/binary/version_resolution.hpp:15`](../../include/lo6rs/binary/version_resolution.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_version_mismatch_1a6c2d7683f94f17c63845b9d729b048ac"></a>
 
@@ -41,4 +41,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:46`](../../include/lo6rs/binary/layou
 std::uint32_t lo6rs::serialization::CBinaryVersionMismatch::m_expected
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:47`](../../include/lo6rs/binary/layouts.hpp#L47)
+Source: [`include/lo6rs/binary/version_resolution.hpp:16`](../../include/lo6rs/binary/version_resolution.hpp#L16)

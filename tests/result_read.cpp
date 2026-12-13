@@ -34,8 +34,7 @@ void check(bool condition_bool, const char* message_ptr) {
     }
 }
 template <class T> void value(const CResult<T>& result, T expected) {
-    check(!result.encounteredError() && result.m_value == expected,
-          "incorrect successful result");
+    check(!result.encounteredError() && result.m_value == expected, "incorrect successful result");
 }
 template <class T> void error(const CResult<T>& result, ErrorCode code) {
     const auto* error_ptr = result.m_pError.get();
@@ -113,10 +112,11 @@ void boolean_resolution() {
     error(tryReadBinaryBoolean(strict), ErrorCode::INVALID_BOOLEAN);
     value(tryReadByte(strict), '!');
     std::istringstream denied(std::string("\x02!", 2));
-    error(tryReadBinaryBoolean(denied, [&](const CInvalidBoolean&) -> std::optional<bool> {
-              ++calls;
-              return std::nullopt;
-          }),
+    error(tryReadBinaryBoolean(denied,
+                               [&](const CInvalidBoolean&) -> std::optional<bool> {
+                                   ++calls;
+                                   return std::nullopt;
+                               }),
           ErrorCode::INVALID_BOOLEAN);
     check(calls == 3, "denied Boolean did not invoke resolver exactly once");
     value(tryReadByte(denied), '!');
@@ -136,22 +136,21 @@ void version_resolution() {
     error(tryAuthorizeBinaryVersion(mismatch), ErrorCode::BINARY_VERSION_MISMATCH);
     value(tryAuthorizeBinaryVersion(mismatch, resolver), std::monostate{});
     check(calls == 1, "version resolver not invoked exactly once");
-    error(tryAuthorizeBinaryVersion(mismatch, [&](const CBinaryVersionMismatch&) {
-              ++calls;
-              return false;
-          }),
+    error(tryAuthorizeBinaryVersion(mismatch,
+                                    [&](const CBinaryVersionMismatch&) {
+                                        ++calls;
+                                        return false;
+                                    }),
           ErrorCode::BINARY_VERSION_MISMATCH);
     check(calls == 2, "version rejection not invoked exactly once");
     const auto result = tryAuthorizeBinaryVersion(mismatch);
-    check(std::string_view(result.m_pError->what()).find("CTest") !=
-              std::string_view::npos,
+    check(std::string_view(result.m_pError->what()).find("CTest") != std::string_view::npos,
           "version error lost class identity");
 }
 // Access a frame only after validating that the expected error exists.
 const CErrorFrame& frame(const CErrorContext* ptr, std::string_view operation,
                          std::optional<std::size_t> bytes = {}) {
-    check(ptr && ptr->m_frame.m_operation == operation &&
-              ptr->m_frame.m_bytesConsumed == bytes,
+    check(ptr && ptr->m_frame.m_operation == operation && ptr->m_frame.m_bytesConsumed == bytes,
           "incorrect error context");
     return ptr->m_frame;
 }
@@ -159,7 +158,9 @@ void string_results() {
     std::istringstream binary(std::string("\x03\0\0\0a\0b!", 8));
     value(tryReadBinaryString(binary, 3), std::string("a\0b", 3));
     value(tryReadByte(binary), '!');
-    std::istringstream wire(std::string("\x03" "abc!", 5));
+    std::istringstream wire(std::string("\x03"
+                                        "abc!",
+                                        5));
     value(tryReadWireString(wire, 3), std::string("abc"));
     value(tryReadByte(wire), '!');
     std::istringstream empty(std::string(4, '\0') + '!');
@@ -175,7 +176,9 @@ void string_results() {
     frame(ptr, "Binary string");
     frame(ptr->m_pInner.get(), "string length");
     frame(ptr->m_pInner->m_pInner.get(), "fixed integer", 2);
-    std::istringstream short_wire(std::string("\x03" "ab", 3));
+    std::istringstream short_wire(std::string("\x03"
+                                              "ab",
+                                              3));
     const auto missing_payload = tryReadWireString(short_wire, 3);
     error(missing_payload, ErrorCode::UNEXPECTED_END_OF_INPUT);
     ptr = missing_payload.m_pError->context();
@@ -289,8 +292,8 @@ struct CSettingsValue {
     bool m_bEnabled;
     std::string m_name;
 };
-[[nodiscard]] CResult<CSettingsValue> try_read_settings(
-    std::istream& input, const BooleanResolver& resolver = {}) {
+[[nodiscard]] CResult<CSettingsValue> try_read_settings(std::istream& input,
+                                                        const BooleanResolver& resolver = {}) {
     auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
     if (enabled.encounteredError())
         return CResult<CSettingsValue>::failure(std::move(enabled.m_pError),
@@ -338,8 +341,7 @@ void compound_propagation() {
 struct CTrackedError final : CError {
     unsigned& m_destructions;
     explicit CTrackedError(unsigned& destructions)
-        : CError(ErrorCode::INVALID_BOOLEAN, "tracked diagnostic"),
-          m_destructions(destructions) {}
+        : CError(ErrorCode::INVALID_BOOLEAN, "tracked diagnostic"), m_destructions(destructions) {}
     ~CTrackedError() override {
         ++m_destructions;
     }
@@ -360,13 +362,11 @@ void ownership_contract() {
         auto error_ptr = std::make_unique<CTrackedError>(destructions);
         auto* original_ptr = error_ptr.get();
         CValueOrError<std::unique_ptr<CError>> error_as_value(std::move(error_ptr));
-        check(!error_as_value.encounteredError() &&
-                  error_as_value.m_value.get() == original_ptr,
+        check(!error_as_value.encounteredError() && error_as_value.m_value.get() == original_ptr,
               "success returning an error object confused with failure");
         auto failed = CValueOrError<std::unique_ptr<CError>>::failure(
             std::move(error_as_value.m_value), {"inner"});
-        check(failed.encounteredError() && !failed.m_value &&
-                  failed.m_pError.get() == original_ptr,
+        check(failed.encounteredError() && !failed.m_value && failed.m_pError.get() == original_ptr,
               "error pointer was not the sole discriminator");
         auto propagated = CValueOrError<int*>::failure(std::move(failed.m_pError), {"outer"});
         check(propagated.encounteredError() && !propagated.m_value &&
@@ -375,8 +375,7 @@ void ownership_contract() {
                   destructions == 0,
               "cross-type propagation lost diagnostic identity or context");
         auto moved = std::move(propagated);
-        check(moved.m_pError.get() == original_ptr && !propagated.m_pError &&
-                  destructions == 0,
+        check(moved.m_pError.get() == original_ptr && !propagated.m_pError && destructions == 0,
               "move duplicated or destroyed the diagnostic");
         moved = CValueOrError<int*>(&v);
         check(!moved.encounteredError() && moved.m_value == &v && destructions == 1,

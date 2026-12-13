@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/options.hpp:111`](../../include/lo6rs/formats/options.hpp#L111)
+Source: [`include/lo6rs/formats/options.hpp:116`](../../include/lo6rs/formats/options.hpp#L116)
 
 Reusable caller inputs.
 Copying these never copies an active transaction, stream session or graph traversal callback installed by the library.
@@ -21,7 +21,7 @@ Copying these never copies an active transaction, stream session or graph traver
 lo6rs::serialization::CSerializationOptions::CSerializationOptions()=default
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:122`](../../include/lo6rs/formats/options.hpp#L122)
+Source: [`include/lo6rs/formats/options.hpp:127`](../../include/lo6rs/formats/options.hpp#L127)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1aea7b5e9aa5befea938a399130c8c6a2d"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/formats/options.hpp:122`](../../include/lo6rs/formats/op
 CSerializationLimits & lo6rs::serialization::CSerializationOptions::limits() noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:123`](../../include/lo6rs/formats/options.hpp#L123)
+Source: [`include/lo6rs/formats/options.hpp:128`](../../include/lo6rs/formats/options.hpp#L128)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a7b9e27896445902f62c9b20bb0fa76d0"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/formats/options.hpp:123`](../../include/lo6rs/formats/op
 const CSerializationLimits & lo6rs::serialization::CSerializationOptions::limits() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:126`](../../include/lo6rs/formats/options.hpp#L126)
+Source: [`include/lo6rs/formats/options.hpp:131`](../../include/lo6rs/formats/options.hpp#L131)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1ad35281964d25724e5b1f5afade193172"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/formats/options.hpp:126`](../../include/lo6rs/formats/op
 CSerializationPolicy & lo6rs::serialization::CSerializationOptions::policy() noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:129`](../../include/lo6rs/formats/options.hpp#L129)
+Source: [`include/lo6rs/formats/options.hpp:134`](../../include/lo6rs/formats/options.hpp#L134)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a7aa7b8843848d64123e75756a729d875"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/formats/options.hpp:129`](../../include/lo6rs/formats/op
 const CSerializationPolicy & lo6rs::serialization::CSerializationOptions::policy() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:132`](../../include/lo6rs/formats/options.hpp#L132)
+Source: [`include/lo6rs/formats/options.hpp:137`](../../include/lo6rs/formats/options.hpp#L137)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1af4e56891b7cce5207640d2ee30b9bd19"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/formats/options.hpp:132`](../../include/lo6rs/formats/op
 CSerializationKnowledge & lo6rs::serialization::CSerializationOptions::knowledge() noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:135`](../../include/lo6rs/formats/options.hpp#L135)
+Source: [`include/lo6rs/formats/options.hpp:140`](../../include/lo6rs/formats/options.hpp#L140)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a0971e98cf89517539abc2924e446ad5f"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/formats/options.hpp:135`](../../include/lo6rs/formats/op
 const CSerializationKnowledge & lo6rs::serialization::CSerializationOptions::knowledge() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:138`](../../include/lo6rs/formats/options.hpp#L138)
+Source: [`include/lo6rs/formats/options.hpp:143`](../../include/lo6rs/formats/options.hpp#L143)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a57a84e355a5a819aa27526aa36b50560"></a>
 
@@ -91,7 +91,7 @@ Source: [`include/lo6rs/formats/options.hpp:138`](../../include/lo6rs/formats/op
 CSerializationBindings & lo6rs::serialization::CSerializationOptions::bindings() noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:141`](../../include/lo6rs/formats/options.hpp#L141)
+Source: [`include/lo6rs/formats/options.hpp:146`](../../include/lo6rs/formats/options.hpp#L146)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a1b8c158654810f31fc6eba8b095ccda2"></a>
 
@@ -101,7 +101,7 @@ Source: [`include/lo6rs/formats/options.hpp:141`](../../include/lo6rs/formats/op
 const CSerializationBindings & lo6rs::serialization::CSerializationOptions::bindings() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:144`](../../include/lo6rs/formats/options.hpp#L144)
+Source: [`include/lo6rs/formats/options.hpp:149`](../../include/lo6rs/formats/options.hpp#L149)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a3c9478af45956c0c5814eb337f3c1a61"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/lo6rs/formats/options.hpp:144`](../../include/lo6rs/formats/op
 memory::any & lo6rs::serialization::CSerializationOptions::formatState() noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:147`](../../include/lo6rs/formats/options.hpp#L147)
+Source: [`include/lo6rs/formats/options.hpp:152`](../../include/lo6rs/formats/options.hpp#L152)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a17c5fd3de046acf8a0d167ac9e56c094"></a>
 
@@ -121,7 +121,7 @@ Source: [`include/lo6rs/formats/options.hpp:147`](../../include/lo6rs/formats/op
 const memory::any & lo6rs::serialization::CSerializationOptions::formatState() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:150`](../../include/lo6rs/formats/options.hpp#L150)
+Source: [`include/lo6rs/formats/options.hpp:155`](../../include/lo6rs/formats/options.hpp#L155)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a7c6553200e21eeb3822bb8a7fa3fbb26"></a>
 
@@ -131,7 +131,7 @@ Source: [`include/lo6rs/formats/options.hpp:150`](../../include/lo6rs/formats/op
 ObjectIdentityEncoding & lo6rs::serialization::CSerializationOptions::identityEncoding() noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:153`](../../include/lo6rs/formats/options.hpp#L153)
+Source: [`include/lo6rs/formats/options.hpp:158`](../../include/lo6rs/formats/options.hpp#L158)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1aa559c8dd1fc22c0a236783e42dfa9c62"></a>
 
@@ -141,7 +141,7 @@ Source: [`include/lo6rs/formats/options.hpp:153`](../../include/lo6rs/formats/op
 ObjectIdentityEncoding lo6rs::serialization::CSerializationOptions::identityEncoding() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:156`](../../include/lo6rs/formats/options.hpp#L156)
+Source: [`include/lo6rs/formats/options.hpp:161`](../../include/lo6rs/formats/options.hpp#L161)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a2296a94dda05784b68520025465afcc1"></a>
 
@@ -151,7 +151,7 @@ Source: [`include/lo6rs/formats/options.hpp:156`](../../include/lo6rs/formats/op
 void lo6rs::serialization::CSerializationOptions::setAssetContext(std::shared_ptr< CAssetContext > asset_ptr)
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:159`](../../include/lo6rs/formats/options.hpp#L159)
+Source: [`include/lo6rs/formats/options.hpp:164`](../../include/lo6rs/formats/options.hpp#L164)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a130930d6b168225d3d0d5a1abbf4cf70"></a>
 
@@ -161,7 +161,7 @@ Source: [`include/lo6rs/formats/options.hpp:159`](../../include/lo6rs/formats/op
 void lo6rs::serialization::CSerializationOptions::select(const CClassInfo &, std::string)
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:163`](../../include/lo6rs/formats/options.hpp#L163)
+Source: [`include/lo6rs/formats/options.hpp:168`](../../include/lo6rs/formats/options.hpp#L168)
 
 Select a published semantic profile (definition requires reflection headers).
 
@@ -173,7 +173,7 @@ Select a published semantic profile (definition requires reflection headers).
 void lo6rs::serialization::CSerializationOptions::bind(std::string id, CObject &object)
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:164`](../../include/lo6rs/formats/options.hpp#L164)
+Source: [`include/lo6rs/formats/options.hpp:169`](../../include/lo6rs/formats/options.hpp#L169)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_options_1a56de11318002259aa9b0badcb67119a3"></a>
 
@@ -183,4 +183,4 @@ Source: [`include/lo6rs/formats/options.hpp:164`](../../include/lo6rs/formats/op
 void lo6rs::serialization::CSerializationOptions::bind(std::string id, const CObject &object)
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:167`](../../include/lo6rs/formats/options.hpp#L167)
+Source: [`include/lo6rs/formats/options.hpp:172`](../../include/lo6rs/formats/options.hpp#L172)

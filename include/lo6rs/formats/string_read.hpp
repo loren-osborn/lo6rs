@@ -21,19 +21,19 @@ template <class S = std::string>
             {"string payload", 0});
     v.resize(n);
     if (n && !s.read(v.data(), static_cast<std::streamsize>(n)))
-        return CResult<S>::failure(
-            std::make_unique<CError>(s.eof() && !s.bad() ? ErrorCode::UNEXPECTED_END_OF_INPUT
-                                                       : ErrorCode::INPUT_FAILURE,
-                                     "truncated string"),
-            {"string payload", static_cast<std::size_t>(s.gcount())});
+        return CResult<S>::failure(std::make_unique<CError>(s.eof() && !s.bad()
+                                                                ? ErrorCode::UNEXPECTED_END_OF_INPUT
+                                                                : ErrorCode::INPUT_FAILURE,
+                                                            "truncated string"),
+                                   {"string payload", static_cast<std::size_t>(s.gcount())});
     return v;
 }
 namespace detail {
 // Keep length and payload errors distinct without discarding their cause.
 // Move the same error object across layers, even for different value types.
 template <class S, class ReadLength>
-CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v,
-                                 ReadLength read_length, const char* operation_ptr) {
+CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLength read_length,
+                                const char* operation_ptr) {
     auto length = read_length(s);
     if (length.encounteredError()) {
         length.m_pError->addContext({"string length"});
@@ -41,8 +41,8 @@ CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v,
     }
     const auto n = length.m_value;
     if (!std::in_range<std::size_t>(n)) {
-        auto error_ptr = std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED,
-                                                 "string limit exceeded");
+        auto error_ptr =
+            std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded");
         error_ptr->addContext({"string length"});
         return CResult<S>::failure(std::move(error_ptr), {operation_ptr});
     }
@@ -76,9 +76,9 @@ template <class S = std::string>
     if (!detail::read_byte(s, c))
         return CResult<S>::failure(detail::byte_read_error(s), {"quoted string opening"});
     if (c != '"')
-        return CResult<S>::failure(
-            std::make_unique<CError>(ErrorCode::INVALID_TEXT_DELIMITER, "unexpected text delimiter"),
-            {"quoted string opening"});
+        return CResult<S>::failure(std::make_unique<CError>(ErrorCode::INVALID_TEXT_DELIMITER,
+                                                            "unexpected text delimiter"),
+                                   {"quoted string opening"});
     std::size_t consumed = 0;
     auto read = [&] {
         if (!detail::read_byte(s, c))
@@ -143,8 +143,8 @@ template <class S = std::string>
             return body_error(std::make_unique<CError>(ErrorCode::UNESCAPED_CONTROL_CHARACTER,
                                                        "unescaped control character"));
         if (v.size() >= max || v.size() >= v.max_size())
-            return body_error(
-                std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded"));
+            return body_error(std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                                       "string limit exceeded"));
         v.push_back(c);
     }
 }

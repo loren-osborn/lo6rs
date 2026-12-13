@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/layouts.hpp:70`](../../include/lo6rs/binary/layouts.hpp#L70)
+Source: [`include/lo6rs/binary/layouts.hpp:64`](../../include/lo6rs/binary/layouts.hpp#L64)
 
 Host-owned single-publication transaction for independently stored sections.
 Stage methods must not change the published document. Commit must either publish the complete snapshot or fail without changing the prior snapshot. Rollback must discard private staging, including after a failed commit, and must not throw. Views are borrowed only for the duration of each call. Atomicity across actual files is the destination implementation's contract, not a guarantee supplied by ordinary stream writes.
@@ -21,7 +21,7 @@ Stage methods must not change the published document. Commit must either publish
 virtual lo6rs::serialization::CBinarySectionDestination::~CBinarySectionDestination()=default
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:72`](../../include/lo6rs/binary/layouts.hpp#L72)
+Source: [`include/lo6rs/binary/layouts.hpp:66`](../../include/lo6rs/binary/layouts.hpp#L66)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_section_destination_1a6454ddf2baf38c24c8d9c60344358a95"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:72`](../../include/lo6rs/binary/layou
 virtual void lo6rs::serialization::CBinarySectionDestination::stageHeader(std::string_view bytes)=0
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:73`](../../include/lo6rs/binary/layouts.hpp#L73)
+Source: [`include/lo6rs/binary/layouts.hpp:67`](../../include/lo6rs/binary/layouts.hpp#L67)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_section_destination_1a157f1c90913d7a8d4b4780f382c8feb9"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:73`](../../include/lo6rs/binary/layou
 virtual void lo6rs::serialization::CBinarySectionDestination::stageSection(std::string_view name, std::string_view bytes)=0
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:74`](../../include/lo6rs/binary/layouts.hpp#L74)
+Source: [`include/lo6rs/binary/layouts.hpp:68`](../../include/lo6rs/binary/layouts.hpp#L68)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_section_destination_1a1b23813ff5bfd19cb59409d3705fda5a"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:74`](../../include/lo6rs/binary/layou
 virtual void lo6rs::serialization::CBinarySectionDestination::commit()=0
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:75`](../../include/lo6rs/binary/layouts.hpp#L75)
+Source: [`include/lo6rs/binary/layouts.hpp:69`](../../include/lo6rs/binary/layouts.hpp#L69)
 
 <a name="classlo6rs_1_1serialization_1_1_c_binary_section_destination_1abdeab3baf2cb30b6ce3fb63a4b3244ce"></a>
 
@@ -61,4 +61,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:75`](../../include/lo6rs/binary/layou
 virtual void lo6rs::serialization::CBinarySectionDestination::rollback() noexcept=0
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:76`](../../include/lo6rs/binary/layouts.hpp#L76)
+Source: [`include/lo6rs/binary/layouts.hpp:70`](../../include/lo6rs/binary/layouts.hpp#L70)

@@ -91,6 +91,7 @@ Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/bin
 - Class: [`lo6rs::serialization::CInlineGraphFraming`](structlo6rs_1_1serialization_1_1_c_inline_graph_framing.md)
 - Class: [`lo6rs::serialization::CInlineGraphRecord`](structlo6rs_1_1serialization_1_1_c_inline_graph_record.md)
 - Class: [`lo6rs::serialization::CInlineGraphReference`](structlo6rs_1_1serialization_1_1_c_inline_graph_reference.md)
+- Class: [`lo6rs::serialization::CInvalidBoolean`](structlo6rs_1_1serialization_1_1_c_invalid_boolean.md)
 - Class: [`lo6rs::serialization::CKnowledgeFact`](structlo6rs_1_1serialization_1_1_c_knowledge_fact.md)
 - Class: [`lo6rs::serialization::CKnowledgeKey`](structlo6rs_1_1serialization_1_1_c_knowledge_key.md)
 - Class: [`lo6rs::serialization::CKnowledgePlan`](classlo6rs_1_1serialization_1_1_c_knowledge_plan.md)
@@ -539,7 +540,7 @@ Native relationship presented by an object codec, independent of topology.
 enum class UnknownFieldPolicy { REJECT, IGNORE, PRESERVE, DELEGATE }
 ```
 
-Source: [`include/lo6rs/formats/contracts.hpp:25`](../../include/lo6rs/formats/contracts.hpp#L25)
+Source: [`include/lo6rs/formats/contracts.hpp:21`](../../include/lo6rs/formats/contracts.hpp#L21)
 
 <a name="namespacelo6rs_1_1serialization_1a68d2c1b35525edb9ffe1bc31fdc02eafa59b228d9fec9b88833bfe5d812ed8ad4"></a>
 
@@ -569,7 +570,7 @@ Source: [`include/lo6rs/formats/contracts.hpp:25`](../../include/lo6rs/formats/c
 enum class UnknownClassPolicy { REJECT, PRESERVE }
 ```
 
-Source: [`include/lo6rs/formats/contracts.hpp:26`](../../include/lo6rs/formats/contracts.hpp#L26)
+Source: [`include/lo6rs/formats/contracts.hpp:22`](../../include/lo6rs/formats/contracts.hpp#L22)
 
 <a name="namespacelo6rs_1_1serialization_1a9c02786748f791395e192e034b2145d6a59b228d9fec9b88833bfe5d812ed8ad4"></a>
 
@@ -589,7 +590,7 @@ Source: [`include/lo6rs/formats/contracts.hpp:26`](../../include/lo6rs/formats/c
 enum class ObjectIdentityEncoding { SEQUENTIAL, ADDRESS32, FORMAT_DEFINED }
 ```
 
-Source: [`include/lo6rs/formats/contracts.hpp:28`](../../include/lo6rs/formats/contracts.hpp#L28)
+Source: [`include/lo6rs/formats/contracts.hpp:24`](../../include/lo6rs/formats/contracts.hpp#L24)
 
 <a name="namespacelo6rs_1_1serialization_1aa3745bda97ac69029a162aba1b303281a39403cd282d944abcd4f14996cb71bcb"></a>
 
@@ -1749,7 +1750,7 @@ using lo6rs::serialization::BinarySectionSource =
 std::function<std::optional<std::string>(std::string_view, std::size_t)>
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:60`](../../include/lo6rs/binary/layouts.hpp#L60)
+Source: [`include/lo6rs/binary/layouts.hpp:54`](../../include/lo6rs/binary/layouts.hpp#L54)
 
 Trusted host callback selecting a named physical section of the exact requested extent.
 
@@ -1779,6 +1780,16 @@ using lo6rs::serialization::ResourceMappingProvider = std::function<std::optiona
 
 Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:13`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L13)
 
+<a name="namespacelo6rs_1_1serialization_1ad07aa847efbf4e1efad4353a03f8ffee"></a>
+
+### BinaryVersionResolver
+
+```cpp
+using lo6rs::serialization::BinaryVersionResolver = std::function<bool(const CBinaryVersionMismatch&)>
+```
+
+Source: [`include/lo6rs/binary/version_resolution.hpp:18`](../../include/lo6rs/binary/version_resolution.hpp#L18)
+
 <a name="namespacelo6rs_1_1serialization_1a6c3907e6b2c35fc9abc11c5ee147a53d"></a>
 
 ### TextClassLayoutMismatchHandler
@@ -1791,6 +1802,20 @@ std::function<TextClassLayoutMismatchAction(const CTextClassLayoutMismatch&, con
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:54`](../../include/lo6rs/detail/text_class_layouts.hpp#L54)
 
 Synchronous trusted handler; use the active context to stage a shim.
+
+<a name="namespacelo6rs_1_1serialization_1ab486d5c9f78d4de3c3efed2dd7aba22d"></a>
+
+### BooleanResolver
+
+```cpp
+using lo6rs::serialization::BooleanResolver = std::function<std::optional<bool>(const CInvalidBoolean&)>
+```
+
+Source: [`include/lo6rs/formats/read_resolution.hpp:18`](../../include/lo6rs/formats/read_resolution.hpp#L18)
+
+Return a replacement Boolean, or nullopt to reject.
+
+An empty resolver rejects. The callback is synchronous; the evidence is borrowed for the duration of the call.
 
 <a name="namespacelo6rs_1_1serialization_1a21eac3c84c47ce46907c10d5d987c5b8"></a>
 
@@ -2168,6 +2193,20 @@ Canonical ordered resource-index mapping.
 
 The catalog identity and every slot are significant; absent slots are distinct from present empty names. Entries are agreed stable resource identities, not resource contents.
 
+<a name="namespacelo6rs_1_1serialization_1a51859187b91e304566a0c1bea9709b39"></a>
+
+### tryAuthorizeBinaryVersion
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryAuthorizeBinaryVersion(const CBinaryVersionMismatch &evidence, const BinaryVersionResolver &resolver={})
+```
+
+Source: [`include/lo6rs/binary/version_resolution.hpp:23`](../../include/lo6rs/binary/version_resolution.hpp#L23)
+
+Matching versions never invoke the callback.
+
+A mismatch needs affirmative application authorization; no resolver (or false) is a terminal failure. Evidence is borrowed for the synchronous call; the selected layout is not changed.
+
 <a name="namespacelo6rs_1_1serialization_1a637c5d8d5a8457232da869721ca200c5"></a>
 
 ### default\_stream\_text
@@ -2216,6 +2255,66 @@ Paired and dependent extension hooks are checked at compile time. Inherited Text
 **Templateparam documentation**
 
 `F`: Static native format policy with the required framing operations.
+
+<a name="namespacelo6rs_1_1serialization_1a5b04f14916845f97f77a84e48447eb2f"></a>
+
+### tryReadByte
+
+```cpp
+CResult< char > lo6rs::serialization::tryReadByte(std::istream &s)
+```
+
+Source: [`include/lo6rs/formats/primitive_read.hpp:45`](../../include/lo6rs/formats/primitive_read.hpp#L45)
+
+Read one byte, reporting ordinary stream failure as a value.
+
+Use streams with exceptions disabled for result-based error handling. When compiler exceptions are enabled, exceptions explicitly requested by the stream (or thrown by external components) retain their ordinary behavior. Without compiler exceptions, a nonempty exception mask is rejected before I/O.
+
+<a name="namespacelo6rs_1_1serialization_1ad42761ad2b7752081699bcf544e9293f"></a>
+
+### tryReadFixed
+
+```cpp
+template <std::unsigned_integral U>
+CResult< U > lo6rs::serialization::tryReadFixed(std::istream &s)
+requires (!std::same_as<U, bool>)
+```
+
+Source: [`include/lo6rs/formats/primitive_read.hpp:56`](../../include/lo6rs/formats/primitive_read.hpp#L56)
+
+Read the existing little-endian, fixed-width unsigned representation.
+
+Failure consumes at most sizeof(U) bytes; stream state is not rolled back.
+
+<a name="namespacelo6rs_1_1serialization_1a046bb54c83ee904a7ce22b36ed91b440"></a>
+
+### tryReadVarint
+
+```cpp
+template <std::unsigned_integral U>
+CResult< U > lo6rs::serialization::tryReadVarint(std::istream &s)
+requires (!std::same_as<U, bool>)
+```
+
+Source: [`include/lo6rs/formats/primitive_read.hpp:72`](../../include/lo6rs/formats/primitive_read.hpp#L72)
+
+Read the existing canonical unsigned Wire varint.
+
+Truncation, overflow and noncanonical encodings are hard failures, never delegated to a resolver.
+
+<a name="namespacelo6rs_1_1serialization_1a4e2bcba54502e61dd601e0012a4932f7"></a>
+
+### tryReadBinaryBoolean
+
+```cpp
+CResult< bool > lo6rs::serialization::tryReadBinaryBoolean(std::istream &s, const BooleanResolver &resolver={}, std::string_view field_name={})
+```
+
+Source: [`include/lo6rs/formats/primitive_read.hpp:103`](../../include/lo6rs/formats/primitive_read.hpp#L103)
+
+Read the Binary/Wire Boolean representation.
+
+Only a complete invalid byte may be recovered; the resolver is never called for a valid byte or failed I/O. The resolver cannot change the input extent. Recovery is explicit and local to this operation; it does not change any compatibility policy.
 
 <a name="namespacelo6rs_1_1serialization_1ab43697d142e5bae557a36d85fa5de0c1"></a>
 
@@ -2270,6 +2369,62 @@ T lo6rs::serialization::read_dispatch(std::tuple< F... > *, const CFormat &f, st
 ```
 
 Source: [`include/lo6rs/formats/registry.hpp:47`](../../include/lo6rs/formats/registry.hpp#L47)
+
+<a name="namespacelo6rs_1_1serialization_1a76840edf297eb2f2fe50b51184405676"></a>
+
+### tryReadSizedString
+
+```cpp
+template <class S = std::string>
+CResult< S > lo6rs::serialization::tryReadSizedString(std::istream &s, std::size_t n, std::size_t max, S v={})
+```
+
+Source: [`include/lo6rs/formats/string_read.hpp:14`](../../include/lo6rs/formats/string_read.hpp#L14)
+
+Read an exact payload using the supplied string's allocator.
+
+The string is owned locally, and a partial payload is never returned as a success. Neither a failure nor a successful read rewinds the input.
+
+<a name="namespacelo6rs_1_1serialization_1a4d7b16ec8d93716f20b098cc9abd427e"></a>
+
+### tryReadBinaryString
+
+```cpp
+template <class S = std::string>
+CResult< S > lo6rs::serialization::tryReadBinaryString(std::istream &s, std::size_t max, S v={})
+```
+
+Source: [`include/lo6rs/formats/string_read.hpp:57`](../../include/lo6rs/formats/string_read.hpp#L57)
+
+Standard Binary string: fixed uint32 little-endian length, then raw bytes.
+
+<a name="namespacelo6rs_1_1serialization_1a976fa5e8aa27e476b08cb285221db63b"></a>
+
+### tryReadWireString
+
+```cpp
+template <class S = std::string>
+CResult< S > lo6rs::serialization::tryReadWireString(std::istream &s, std::size_t max, S v={})
+```
+
+Source: [`include/lo6rs/formats/string_read.hpp:63`](../../include/lo6rs/formats/string_read.hpp#L63)
+
+Standard Wire string: canonical uint32 varint length, then raw bytes.
+
+<a name="namespacelo6rs_1_1serialization_1a1dff81d1e241822346e25ff57e1508e9"></a>
+
+### tryReadQuotedString
+
+```cpp
+template <class S = std::string>
+CResult< S > lo6rs::serialization::tryReadQuotedString(std::istream &s, std::size_t max, S v={})
+```
+
+Source: [`include/lo6rs/formats/string_read.hpp:71`](../../include/lo6rs/formats/string_read.hpp#L71)
+
+Standard Text quoted string, including the existing escapes.
+
+Leading whitespace is skipped; body byte counts exclude it and the opening quote. No malformed escape or length violation is silently repaired.
 
 <a name="namespacelo6rs_1_1serialization_1a814bd23addabc828c28bd236818d0a58"></a>
 

@@ -85,8 +85,8 @@ LO6RS_TEST_FORMAT_CASE(boolean_invalid_representation, CBooleanInvalidRepresenta
 LO6RS_TEST_CASE(binary_boolean_resolution, REGISTER_BINARY_BOOLEAN_RESOLUTION) {
     CContext c;
     unsigned calls = 0;
-    c.policy().m_resolveInvalidBinaryBoolean = [&](const CInvalidBoolean& condition)
-        -> std::optional<bool> {
+    c.policy().m_resolveInvalidBinaryBoolean =
+        [&](const CInvalidBoolean& condition) -> std::optional<bool> {
         ++calls;
         LO6RS_TEST_CHECK(condition.m_stored == 2);
         return false;
@@ -250,18 +250,18 @@ LO6RS_TEST_CASE(text_rejects_unescaped_control, REGISTER_TEXT_REJECTS_UNESCAPED_
 }
 LO6RS_TEST_CASE(wire_rejects_noncanonical_varint, REGISTER_WIRE_REJECTS_NONCANONICAL_VARINT) {
     rejects_with_code<CWire, std::uint32_t>(std::string("\x80\x00", 2),
-                                           ErrorCode::NONCANONICAL_VARINT);
+                                            ErrorCode::NONCANONICAL_VARINT);
 }
 LO6RS_TEST_CASE(wire_rejects_overflowing_varint, REGISTER_WIRE_REJECTS_OVERFLOWING_VARINT) {
     rejects_with_code<CWire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5),
-                                           ErrorCode::VARINT_OVERFLOW);
+                                            ErrorCode::VARINT_OVERFLOW);
 }
 LO6RS_TEST_CASE(wire_rejects_unterminated_varint, REGISTER_WIRE_REJECTS_UNTERMINATED_VARINT) {
     rejects_with_code<CWire, std::uint64_t>(std::string(10, '\x80'), ErrorCode::VARINT_OVERFLOW);
 }
 LO6RS_TEST_CASE(binary_rejects_short_scalar, REGISTER_BINARY_REJECTS_SHORT_SCALAR) {
     rejects_with_code<CBinary, std::uint64_t>(std::string(7, '\0'),
-                                             ErrorCode::UNEXPECTED_END_OF_INPUT);
+                                              ErrorCode::UNEXPECTED_END_OF_INPUT);
 }
 LO6RS_TEST_FORMAT_CASE(string_failure_propagates_context, CStringFailurePropagatesContext,
                        REGISTER_STRING_FAILURE_PROPAGATES_CONTEXT) {

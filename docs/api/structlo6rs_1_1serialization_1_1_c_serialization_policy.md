@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/options.hpp:23`](../../include/lo6rs/formats/options.hpp#L23)
+Source: [`include/lo6rs/formats/options.hpp:24`](../../include/lo6rs/formats/options.hpp#L24)
 
 Application authority and trusted synchronous reconstruction callbacks.
 
@@ -20,7 +20,7 @@ Application authority and trusted synchronous reconstruction callbacks.
 std::function<bool(const CClassInfo&)> lo6rs::serialization::CSerializationPolicy::m_allowGraphClass
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:24`](../../include/lo6rs/formats/options.hpp#L24)
+Source: [`include/lo6rs/formats/options.hpp:25`](../../include/lo6rs/formats/options.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a3325cb28b1d4634ba9711bfcd1e0595d"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/formats/options.hpp:24`](../../include/lo6rs/formats/opt
 std::function<bool(std::string_view, const CClassInfo&)> lo6rs::serialization::CSerializationPolicy::m_allowUnknownGraphClass
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:25`](../../include/lo6rs/formats/options.hpp#L25)
+Source: [`include/lo6rs/formats/options.hpp:26`](../../include/lo6rs/formats/options.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a15e52ac728f45d5ae34edf02c7119efd"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/formats/options.hpp:25`](../../include/lo6rs/formats/opt
 const CClassInfo* lo6rs::serialization::CSerializationPolicy::m_pUnknownRootBase = nullptr
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:26`](../../include/lo6rs/formats/options.hpp#L26)
+Source: [`include/lo6rs/formats/options.hpp:27`](../../include/lo6rs/formats/options.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1ab8cd68fcd94333420534c753de63ef43"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/formats/options.hpp:26`](../../include/lo6rs/formats/opt
 std::function<const CClassInfo*(std::string_view)> lo6rs::serialization::CSerializationPolicy::m_unknownBaseFor
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:27`](../../include/lo6rs/formats/options.hpp#L27)
+Source: [`include/lo6rs/formats/options.hpp:28`](../../include/lo6rs/formats/options.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1aeedc2c2ecbb6706928bbff88a2a91528"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/formats/options.hpp:27`](../../include/lo6rs/formats/opt
 UnknownFieldPolicy lo6rs::serialization::CSerializationPolicy::m_unknownFields = UnknownFieldPolicy::REJECT
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:28`](../../include/lo6rs/formats/options.hpp#L28)
+Source: [`include/lo6rs/formats/options.hpp:29`](../../include/lo6rs/formats/options.hpp#L29)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1aba8935227a0329b62ae854628a495846"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/formats/options.hpp:28`](../../include/lo6rs/formats/opt
 UnknownFieldPolicy lo6rs::serialization::CSerializationPolicy::m_unknownFallback = UnknownFieldPolicy::REJECT
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:29`](../../include/lo6rs/formats/options.hpp#L29)
+Source: [`include/lo6rs/formats/options.hpp:30`](../../include/lo6rs/formats/options.hpp#L30)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a0946fc745ba6648b85197ca709bb5a7c"></a>
 
@@ -80,7 +80,7 @@ Source: [`include/lo6rs/formats/options.hpp:29`](../../include/lo6rs/formats/opt
 UnknownClassPolicy lo6rs::serialization::CSerializationPolicy::m_unknownClasses = UnknownClassPolicy::REJECT
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:30`](../../include/lo6rs/formats/options.hpp#L30)
+Source: [`include/lo6rs/formats/options.hpp:31`](../../include/lo6rs/formats/options.hpp#L31)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a18a6d02056cb7639f540c4c1cc049c40"></a>
 
@@ -90,7 +90,7 @@ Source: [`include/lo6rs/formats/options.hpp:30`](../../include/lo6rs/formats/opt
 std::function<void(std::string_view, const CFormat&)> lo6rs::serialization::CSerializationPolicy::m_loadGraphClass
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:33`](../../include/lo6rs/formats/options.hpp#L33)
+Source: [`include/lo6rs/formats/options.hpp:34`](../../include/lo6rs/formats/options.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a9577c736a40eba5d86ac0014426b5638"></a>
 
@@ -100,7 +100,7 @@ Source: [`include/lo6rs/formats/options.hpp:33`](../../include/lo6rs/formats/opt
 std::function<memory::Vector<std::shared_ptr<const CType> >( const CUnknownPropertySet&, const CUnknownProperty&, const CFormat&)> lo6rs::serialization::CSerializationPolicy::m_unknownPropertyCandidates
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:38`](../../include/lo6rs/formats/options.hpp#L38)
+Source: [`include/lo6rs/formats/options.hpp:39`](../../include/lo6rs/formats/options.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a4dde85854ef8d4f9a71db20f11ff6f76"></a>
 
@@ -110,7 +110,7 @@ Source: [`include/lo6rs/formats/options.hpp:38`](../../include/lo6rs/formats/opt
 bool lo6rs::serialization::CSerializationPolicy::m_bPromoteUnknownProperties = false
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:39`](../../include/lo6rs/formats/options.hpp#L39)
+Source: [`include/lo6rs/formats/options.hpp:40`](../../include/lo6rs/formats/options.hpp#L40)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1a802bc88176c61939be90b78a5c662db6"></a>
 
@@ -120,7 +120,7 @@ Source: [`include/lo6rs/formats/options.hpp:39`](../../include/lo6rs/formats/opt
 std::function<memory::Vector<CSerializedMetadata>(const CUnknownPropertySet&, const CUnknownProperty*, const CFormat&)> lo6rs::serialization::CSerializationPolicy::m_captureUnknownMetadata
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:45`](../../include/lo6rs/formats/options.hpp#L45)
+Source: [`include/lo6rs/formats/options.hpp:46`](../../include/lo6rs/formats/options.hpp#L46)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1aeb51fefc3fbfed647966e5fbbc13f080"></a>
 
@@ -130,7 +130,7 @@ Source: [`include/lo6rs/formats/options.hpp:45`](../../include/lo6rs/formats/opt
 bool lo6rs::serialization::CSerializationPolicy::m_bLegacyResourceNameDomain = false
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:48`](../../include/lo6rs/formats/options.hpp#L48)
+Source: [`include/lo6rs/formats/options.hpp:49`](../../include/lo6rs/formats/options.hpp#L49)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1ad2af465c5635af14a1f76feb867d95b7"></a>
 
@@ -140,7 +140,7 @@ Source: [`include/lo6rs/formats/options.hpp:48`](../../include/lo6rs/formats/opt
 std::function<void(const CContext&)> lo6rs::serialization::CSerializationPolicy::m_prepareAssetRead
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:51`](../../include/lo6rs/formats/options.hpp#L51)
+Source: [`include/lo6rs/formats/options.hpp:52`](../../include/lo6rs/formats/options.hpp#L52)
 
 Trusted read-start callback, after the transaction begins.
 
@@ -154,7 +154,7 @@ A format can also call transitionCompatibility/selectCompatibility in its header
 bool lo6rs::serialization::CSerializationPolicy::m_bAllowBinaryKnownFieldMismatch = false
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:55`](../../include/lo6rs/formats/options.hpp#L55)
+Source: [`include/lo6rs/formats/options.hpp:56`](../../include/lo6rs/formats/options.hpp#L56)
 
 Authorize missing or reordered known Binary fields independently of unknown-field recovery.
 
@@ -168,7 +168,7 @@ Permissive mode already grants this permission. This never relaxes an exact phys
 std::function<bool(const CBinarySchemaMismatch&)> lo6rs::serialization::CSerializationPolicy::m_authorizeBinarySchemaMismatch {}
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:59`](../../include/lo6rs/formats/options.hpp#L59)
+Source: [`include/lo6rs/formats/options.hpp:60`](../../include/lo6rs/formats/options.hpp#L60)
 
 Request a decision only for mechanically reconcilable known-field discrepancies not already authorized by the active input policy.
 
@@ -182,8 +182,22 @@ Borrowed evidence is valid only during the synchronous callback.
 std::function<bool(const CBinaryVersionMismatch&)> lo6rs::serialization::CSerializationPolicy::m_authorizeBinaryVersionMismatch {}
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:62`](../../include/lo6rs/formats/options.hpp#L62)
+Source: [`include/lo6rs/formats/options.hpp:63`](../../include/lo6rs/formats/options.hpp#L63)
 
 Authorize an external class version alias using the already selected physical layout.
 
 This is not a decoder selection or migration callback.
+
+<a name="structlo6rs_1_1serialization_1_1_c_serialization_policy_1aa42b413fda4757729071dbe8d01347ff"></a>
+
+### m\_resolveInvalidBinaryBoolean
+
+```cpp
+BooleanResolver lo6rs::serialization::CSerializationPolicy::m_resolveInvalidBinaryBoolean {}
+```
+
+Source: [`include/lo6rs/formats/options.hpp:67`](../../include/lo6rs/formats/options.hpp#L67)
+
+Explicitly repair a complete invalid Boolean application value in the native Binary/Wire codec.
+
+No recovery for raw framing, truncation, custom physical Boolean codecs or value-only inference probes.

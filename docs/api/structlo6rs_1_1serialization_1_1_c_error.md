@@ -6,10 +6,95 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/contracts.hpp:22`](../../include/lo6rs/formats/contracts.hpp#L22)
+Source: [`include/lo6rs/error.hpp:45`](../../include/lo6rs/error.hpp#L45)
 
-Invalid representation, malformed data, or violated serialization contract.
+Diagnostic value.
+The runtime\_error base is transitional, preserving existing catches. Constructing and returning this value does not require compiler exception support.
 
 ## Related declarations
 
 - Base class: `std::runtime_error`
+
+## Members
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1ad1f25d71c1ec602f3b459d2645c3f1d7"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(ErrorCode code, const char *message_ptr)
+```
+
+Source: [`include/lo6rs/error.hpp:52`](../../include/lo6rs/error.hpp#L52)
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1ad5fbdfe07b0969fc225904088907d28e"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(ErrorCode code, const std::string &message)
+```
+
+Source: [`include/lo6rs/error.hpp:54`](../../include/lo6rs/error.hpp#L54)
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1a6dae81e6c6eb153ca5b8567351ad990d"></a>
+
+### code
+
+```cpp
+ErrorCode lo6rs::serialization::CError::code() const noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:56`](../../include/lo6rs/error.hpp#L56)
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1a7645d79ddf510e4c02f620c0ddc5357d"></a>
+
+### context
+
+```cpp
+const CErrorContext * lo6rs::serialization::CError::context() const noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:60`](../../include/lo6rs/error.hpp#L60)
+
+Borrow the outermost frame for this diagnostic, or null if none is known.
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1ad00af5a8d7de820d2727b259d1183058"></a>
+
+### addContext
+
+```cpp
+void lo6rs::serialization::CError::addContext(CErrorFrame frame)
+```
+
+Source: [`include/lo6rs/error.hpp:65`](../../include/lo6rs/error.hpp#L65)
+
+Enrich an owned diagnostic in place, without copying or slicing it.
+
+Previously shared inner frames remain immutable.
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1a32a003f33a5a80706a3a1c9d7a03ce79"></a>
+
+### withContext
+
+```cpp
+CError lo6rs::serialization::CError::withContext(CErrorFrame frame) const
+```
+
+Source: [`include/lo6rs/error.hpp:71`](../../include/lo6rs/error.hpp#L71)
+
+Preserve the original category and message while adding an outer frame.
+
+Copies of the original diagnostic remain unchanged. Allocate only on failure.
+
+<a name="structlo6rs_1_1serialization_1_1_c_error_1af23a988821c3a5a2fc66b93d58c7d9ee"></a>
+
+### describe
+
+```cpp
+std::string lo6rs::serialization::CError::describe() const
+```
+
+Source: [`include/lo6rs/error.hpp:77`](../../include/lo6rs/error.hpp#L77)
+
+Render the full context for a human; what() retains the original message.

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/options.hpp:13`](../../include/lo6rs/formats/options.hpp#L13)
+Source: [`include/lo6rs/formats/options.hpp:14`](../../include/lo6rs/formats/options.hpp#L14)
 
 Bounds on a single operation; nested values consume remaining depth.
 
@@ -20,7 +20,7 @@ Bounds on a single operation; nested values consume remaining depth.
 std::size_t lo6rs::serialization::CSerializationLimits::m_maxString = 1u << 20
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:14`](../../include/lo6rs/formats/options.hpp#L14)
+Source: [`include/lo6rs/formats/options.hpp:15`](../../include/lo6rs/formats/options.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_limits_1a0b3c2039e0d0b59df4d5a61e31aded73"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/formats/options.hpp:14`](../../include/lo6rs/formats/opt
 std::size_t lo6rs::serialization::CSerializationLimits::m_maxCollection = 1u << 20
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:15`](../../include/lo6rs/formats/options.hpp#L15)
+Source: [`include/lo6rs/formats/options.hpp:16`](../../include/lo6rs/formats/options.hpp#L16)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_limits_1ab089bca9e4b8893acfc2a7f8b9a5347e"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/formats/options.hpp:15`](../../include/lo6rs/formats/opt
 std::size_t lo6rs::serialization::CSerializationLimits::m_maxDepth = 128
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:16`](../../include/lo6rs/formats/options.hpp#L16)
+Source: [`include/lo6rs/formats/options.hpp:17`](../../include/lo6rs/formats/options.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_limits_1a3e7cf3e8147c335866c4083ac49d8293"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/formats/options.hpp:16`](../../include/lo6rs/formats/opt
 std::size_t lo6rs::serialization::CSerializationLimits::m_maxGraphBytes = 64u << 20
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:17`](../../include/lo6rs/formats/options.hpp#L17)
+Source: [`include/lo6rs/formats/options.hpp:18`](../../include/lo6rs/formats/options.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_limits_1af96be79af84d4c0477edbc84c2b97512"></a>
 
@@ -60,4 +60,4 @@ Source: [`include/lo6rs/formats/options.hpp:17`](../../include/lo6rs/formats/opt
 std::size_t lo6rs::serialization::CSerializationLimits::m_maxBlobBytes = 16u << 20
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:19`](../../include/lo6rs/formats/options.hpp#L19)
+Source: [`include/lo6rs/formats/options.hpp:20`](../../include/lo6rs/formats/options.hpp#L20)

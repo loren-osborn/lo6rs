@@ -63,8 +63,8 @@ public:
     /// Enrich an owned diagnostic in place, without copying or slicing it.
     /// Previously shared inner frames remain immutable.
     void addContext(CErrorFrame frame) {
-        m_pContext = std::make_shared<const CErrorContext>(
-            CErrorContext{std::move(frame), m_pContext});
+        m_pContext =
+            std::make_shared<const CErrorContext>(CErrorContext{std::move(frame), m_pContext});
     }
     /// Preserve the original category and message while adding an outer frame.
     /// Copies of the original diagnostic remain unchanged. Allocate only on failure.

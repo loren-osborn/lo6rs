@@ -37,6 +37,8 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CEnumeratedType`](classlo6rs_1_1_c_enumerated_type.md)
 - Class: [`lo6rs::CEnumerationCapability`](structlo6rs_1_1_c_enumeration_capability.md)
 - Class: [`lo6rs::CEnumLabel`](structlo6rs_1_1_c_enum_label.md)
+- Class: [`lo6rs::CErrorContext`](structlo6rs_1_1_c_error_context.md)
+- Class: [`lo6rs::CErrorFrame`](structlo6rs_1_1_c_error_frame.md)
 - Class: [`lo6rs::CEvent`](classlo6rs_1_1_c_event.md)
 - Class: [`lo6rs::CEventListener`](classlo6rs_1_1_c_event_listener.md)
 - Class: [`lo6rs::CFallbackObject`](classlo6rs_1_1_c_fallback_object.md)
@@ -107,6 +109,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CUnknownObject`](classlo6rs_1_1_c_unknown_object.md)
 - Class: [`lo6rs::CUnknownProperty`](structlo6rs_1_1_c_unknown_property.md)
 - Class: [`lo6rs::CUnknownPropertySet`](structlo6rs_1_1_c_unknown_property_set.md)
+- Class: [`lo6rs::CValueOrError`](structlo6rs_1_1_c_value_or_error.md)
 - Class: [`lo6rs::CVariantCapability`](structlo6rs_1_1_c_variant_capability.md)
 - Class: [`lo6rs::CVariantType`](classlo6rs_1_1_c_variant_type.md)
 - Class: [`lo6rs::CVirtualList`](classlo6rs_1_1_c_virtual_list.md)
@@ -122,6 +125,83 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 
 ## Members
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44e"></a>
+
+### ErrorCode
+
+```cpp
+enum class ErrorCode { UNSPECIFIED, UNEXPECTED_END_OF_INPUT, INPUT_FAILURE, INVALID_STREAM_CONFIGURATION, INVALID_BOOLEAN, VARINT_OVERFLOW, NONCANONICAL_VARINT, BINARY_VERSION_OUT_OF_RANGE, BINARY_VERSION_MISMATCH, STRING_LIMIT_EXCEEDED, INVALID_TEXT_DELIMITER, INVALID_TEXT_ESCAPE, UNESCAPED_CONTROL_CHARACTER }
+```
+
+Source: [`include/lo6rs/error.hpp:14`](../../include/lo6rs/error.hpp#L14)
+
+Stable categories for migrated operations; legacy diagnostics may be unspecified.
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea1c04cc3823d476c3017238679a0fdf52"></a>
+
+**`UNSPECIFIED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea9388762e6d95a973f6d4d358a201b3ec"></a>
+
+**`UNEXPECTED_END_OF_INPUT`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea67f044703c9fb17e3f59725a8685a966"></a>
+
+**`INPUT_FAILURE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea107cbd9a710a4e6c559ba56492d99a40"></a>
+
+**`INVALID_STREAM_CONFIGURATION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea2a6ef8da763ac25947d853f860f7f992"></a>
+
+**`INVALID_BOOLEAN`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eaf9554b1aa18bd22b684a425f2fc75009"></a>
+
+**`VARINT_OVERFLOW`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea5ce2da5c60fb47e7504795219f63f508"></a>
+
+**`NONCANONICAL_VARINT`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea804f49c7aa18f0ca1f6bd21ed20acc35"></a>
+
+**`BINARY_VERSION_OUT_OF_RANGE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea5e1bc37e73335c6887aa65696e04a4e3"></a>
+
+**`BINARY_VERSION_MISMATCH`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea85bac22ebccf4158d3f7128507dbea87"></a>
+
+**`STRING_LIMIT_EXCEEDED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eabf2f841eb672255115c3423f2893b767"></a>
+
+**`INVALID_TEXT_DELIMITER`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea627c25d7549d94e461d42c5183660486"></a>
+
+**`INVALID_TEXT_ESCAPE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea3b0db0ac5890a373a755b8a677498657"></a>
+
+**`UNESCAPED_CONTROL_CHARACTER`**
+
 
 <a name="namespacelo6rs_1ab7fb93efd614cef6832011567a27781f"></a>
 
@@ -495,6 +575,16 @@ using lo6rs::CRuntimeDefinedObject = CRuntimeDefined<CObject>
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:205`](../../include/lo6rs/detail/runtime_class_impl.hpp#L205)
 
+<a name="namespacelo6rs_1ae75a656a18dcc2c6edabbc5de5f288f7"></a>
+
+### CError
+
+```cpp
+using lo6rs::CError = serialization::CError
+```
+
+Source: [`include/lo6rs/error.hpp:95`](../../include/lo6rs/error.hpp#L95)
+
 <a name="namespacelo6rs_1a025926e6dfaa7a539e7024e7d4293d70"></a>
 
 ### CFallbackStorage
@@ -630,6 +720,19 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:167`](../../include/lo6
 Fixed tuple slots are resolved by C++ type at compile time.
 
 There is no registry, hash lookup, allocation, RTTI or linear scan in runtime queries.
+
+<a name="namespacelo6rs_1a90ffe3581d5584184ae754b4542fe36a"></a>
+
+### CResult
+
+```cpp
+template <class T>
+using lo6rs::CResult = CValueOrError<T>
+```
+
+Source: [`include/lo6rs/result.hpp:57`](../../include/lo6rs/result.hpp#L57)
+
+Transitional spelling used by the already migrated readers.
 
 <a name="namespacelo6rs_1af43d231bfb9152659afae243192affcb"></a>
 

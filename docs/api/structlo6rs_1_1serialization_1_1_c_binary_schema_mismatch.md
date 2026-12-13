@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/layouts.hpp:37`](../../include/lo6rs/binary/layouts.hpp#L37)
+Source: [`include/lo6rs/binary/layouts.hpp:38`](../../include/lo6rs/binary/layouts.hpp#L38)
 
 Borrowed, flattened ordered physical schemas for one reconcilable class.
 Both spans include inherited fields. Approval never overrides hard format, identity, framing, recovery, or validation constraints.
@@ -21,7 +21,7 @@ Both spans include inherited fields. Approval never overrides hard format, ident
 std::string_view lo6rs::serialization::CBinarySchemaMismatch::m_className
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:38`](../../include/lo6rs/binary/layouts.hpp#L38)
+Source: [`include/lo6rs/binary/layouts.hpp:39`](../../include/lo6rs/binary/layouts.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_schema_mismatch_1a427a67d6962af2888b2db06f5d426da6"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/binary/layouts.hpp:38`](../../include/lo6rs/binary/layou
 std::span<const CBinaryPropertyLayout> lo6rs::serialization::CBinarySchemaMismatch::m_stored
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:39`](../../include/lo6rs/binary/layouts.hpp#L39)
+Source: [`include/lo6rs/binary/layouts.hpp:40`](../../include/lo6rs/binary/layouts.hpp#L40)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_schema_mismatch_1adee8a93356d6ff614d1cdb44d00d5677"></a>
 
@@ -41,4 +41,4 @@ Source: [`include/lo6rs/binary/layouts.hpp:39`](../../include/lo6rs/binary/layou
 std::span<const CBinaryPropertyLayout> lo6rs::serialization::CBinarySchemaMismatch::m_expected
 ```
 
-Source: [`include/lo6rs/binary/layouts.hpp:40`](../../include/lo6rs/binary/layouts.hpp#L40)
+Source: [`include/lo6rs/binary/layouts.hpp:41`](../../include/lo6rs/binary/layouts.hpp#L41)

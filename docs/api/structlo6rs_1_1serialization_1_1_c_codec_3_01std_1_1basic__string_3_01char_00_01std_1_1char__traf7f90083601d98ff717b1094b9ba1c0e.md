@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:128`](../../include/lo6rs/formats/value_codecs.hpp#L128)
+Source: [`include/lo6rs/formats/value_codecs.hpp:134`](../../include/lo6rs/formats/value_codecs.hpp#L134)
 
 ```cpp
 template <class A, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< 
 using lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::S = std::basic_string<char, std::char_traits<char>, A>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:129`](../../include/lo6rs/formats/value_codecs.hpp#L129)
+Source: [`include/lo6rs/formats/value_codecs.hpp:135`](../../include/lo6rs/formats/value_codecs.hpp#L135)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1a294d15e1658264841d3d11f3d3636c67"></a>
 
@@ -35,7 +35,7 @@ bool lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< ch
   std::same_as<F, CBinary> || std::same_as<F, CWire>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:130`](../../include/lo6rs/formats/value_codecs.hpp#L130)
+Source: [`include/lo6rs/formats/value_codecs.hpp:136`](../../include/lo6rs/formats/value_codecs.hpp#L136)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1a2640ba690edb176c5d03e38e47d25541"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:130`](../../include/lo6rs/forma
 static void lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::write(std::ostream &s, const S &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:132`](../../include/lo6rs/formats/value_codecs.hpp#L132)
+Source: [`include/lo6rs/formats/value_codecs.hpp:138`](../../include/lo6rs/formats/value_codecs.hpp#L138)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1ad52e20759725c6cea8c3bdd2a2edbefb"></a>
 
@@ -55,4 +55,4 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:132`](../../include/lo6rs/forma
 static S lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:150`](../../include/lo6rs/formats/value_codecs.hpp#L150)
+Source: [`include/lo6rs/formats/value_codecs.hpp:156`](../../include/lo6rs/formats/value_codecs.hpp#L156)

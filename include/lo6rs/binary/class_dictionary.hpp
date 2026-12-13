@@ -268,9 +268,9 @@ public:
                 throw CError(ErrorCode::BINARY_VERSION_OUT_OF_RANGE,
                              "external binary class version out of range: " + name);
             const auto expected = version(name, c);
-            (void)detail::legacy_result_value(tryAuthorizeBinaryVersion(
-                {name, static_cast<std::uint32_t>(stored), expected},
-                c.policy().m_authorizeBinaryVersionMismatch));
+            (void)detail::legacy_result_value(
+                tryAuthorizeBinaryVersion({name, static_cast<std::uint32_t>(stored), expected},
+                                          c.policy().m_authorizeBinaryVersionMismatch));
         }
         return name;
     }

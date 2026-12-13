@@ -175,7 +175,7 @@ Source: [`include/lo6rs/formats/binary.hpp:39`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:52`](../../include/lo6rs/formats/binary.hpp#L52)
+Source: [`include/lo6rs/formats/binary.hpp:49`](../../include/lo6rs/formats/binary.hpp#L49)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1add82ba522293cf1de7a34c28eae2af68"></a>
 
@@ -185,7 +185,7 @@ Source: [`include/lo6rs/formats/binary.hpp:52`](../../include/lo6rs/formats/bina
 static std::size_t lo6rs::serialization::CBinary::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:57`](../../include/lo6rs/formats/binary.hpp#L57)
+Source: [`include/lo6rs/formats/binary.hpp:54`](../../include/lo6rs/formats/binary.hpp#L54)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a34a5cffc11b0d762374e74ee43b8f23f"></a>
 
@@ -195,7 +195,7 @@ Source: [`include/lo6rs/formats/binary.hpp:57`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceItemWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:60`](../../include/lo6rs/formats/binary.hpp#L60)
+Source: [`include/lo6rs/formats/binary.hpp:57`](../../include/lo6rs/formats/binary.hpp#L57)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1aa15990468ab6d3d5c951a49bd6d36a81"></a>
 
@@ -205,7 +205,7 @@ Source: [`include/lo6rs/formats/binary.hpp:60`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceEndWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:61`](../../include/lo6rs/formats/binary.hpp#L61)
+Source: [`include/lo6rs/formats/binary.hpp:58`](../../include/lo6rs/formats/binary.hpp#L58)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a4e77ffeb1b8b234096c0c2f278adf210"></a>
 
@@ -215,7 +215,7 @@ Source: [`include/lo6rs/formats/binary.hpp:61`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceItemRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:62`](../../include/lo6rs/formats/binary.hpp#L62)
+Source: [`include/lo6rs/formats/binary.hpp:59`](../../include/lo6rs/formats/binary.hpp#L59)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1ac665890ff19c907e9d5b4050d0bddcd9"></a>
 
@@ -225,7 +225,7 @@ Source: [`include/lo6rs/formats/binary.hpp:62`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceEndRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:63`](../../include/lo6rs/formats/binary.hpp#L63)
+Source: [`include/lo6rs/formats/binary.hpp:60`](../../include/lo6rs/formats/binary.hpp#L60)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a7eb004a9e04397c24bcc1800fcf69fc5"></a>
 
@@ -235,7 +235,7 @@ Source: [`include/lo6rs/formats/binary.hpp:63`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::stringWrite(std::ostream &s, std::string_view v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:64`](../../include/lo6rs/formats/binary.hpp#L64)
+Source: [`include/lo6rs/formats/binary.hpp:61`](../../include/lo6rs/formats/binary.hpp#L61)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a0a43cef09ef449ecb8e992443959c176"></a>
 
@@ -246,7 +246,7 @@ template <class S>
 static S lo6rs::serialization::CBinary::stringReadInto(std::istream &s, std::size_t max, S v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:68`](../../include/lo6rs/formats/binary.hpp#L68)
+Source: [`include/lo6rs/formats/binary.hpp:65`](../../include/lo6rs/formats/binary.hpp#L65)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a90f2c5690a9d3798bcc523a789e1cef7"></a>
 
@@ -256,4 +256,4 @@ Source: [`include/lo6rs/formats/binary.hpp:68`](../../include/lo6rs/formats/bina
 static std::string lo6rs::serialization::CBinary::stringRead(std::istream &s, std::size_t max)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:71`](../../include/lo6rs/formats/binary.hpp#L71)
+Source: [`include/lo6rs/formats/binary.hpp:68`](../../include/lo6rs/formats/binary.hpp#L68)

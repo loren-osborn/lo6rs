@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/binary.hpp:75`](../../include/lo6rs/formats/binary.hpp#L75)
+Source: [`include/lo6rs/formats/binary.hpp:72`](../../include/lo6rs/formats/binary.hpp#L72)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/binary.hpp:75`](../../include/lo6rs/formats/bina
 std::string_view lo6rs::serialization::CWire::ID = "wire"
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:76`](../../include/lo6rs/formats/binary.hpp#L76)
+Source: [`include/lo6rs/formats/binary.hpp:73`](../../include/lo6rs/formats/binary.hpp#L73)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a698726e2cbbc94a37c89236661ab57ec"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/formats/binary.hpp:76`](../../include/lo6rs/formats/bina
 std::string_view lo6rs::serialization::CWire::LABEL = "Network Wire"
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:76`](../../include/lo6rs/formats/binary.hpp#L76)
+Source: [`include/lo6rs/formats/binary.hpp:73`](../../include/lo6rs/formats/binary.hpp#L73)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1ad731e32c680a1b8dd12adae95de07bb7"></a>
 
@@ -44,7 +44,7 @@ template <class T>
 static void lo6rs::serialization::CWire::scalarWrite(std::ostream &s, T v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:77`](../../include/lo6rs/formats/binary.hpp#L77)
+Source: [`include/lo6rs/formats/binary.hpp:74`](../../include/lo6rs/formats/binary.hpp#L74)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a1537b4f9d184bd9a72a55e9d43e87567"></a>
 
@@ -55,7 +55,7 @@ template <class T>
 static T lo6rs::serialization::CWire::scalarRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:88`](../../include/lo6rs/formats/binary.hpp#L88)
+Source: [`include/lo6rs/formats/binary.hpp:85`](../../include/lo6rs/formats/binary.hpp#L85)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a4bbf1d559aff4cac203e401c038c0a9f"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/formats/binary.hpp:88`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CWire::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:99`](../../include/lo6rs/formats/binary.hpp#L99)
+Source: [`include/lo6rs/formats/binary.hpp:96`](../../include/lo6rs/formats/binary.hpp#L96)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1af3ba4303926021bc7b80578302b3b9e9"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/formats/binary.hpp:99`](../../include/lo6rs/formats/bina
 static std::size_t lo6rs::serialization::CWire::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:104`](../../include/lo6rs/formats/binary.hpp#L104)
+Source: [`include/lo6rs/formats/binary.hpp:101`](../../include/lo6rs/formats/binary.hpp#L101)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1ab63b0788dbd1752a70d16d410c977b96"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/formats/binary.hpp:104`](../../include/lo6rs/formats/bin
 static void lo6rs::serialization::CWire::stringWrite(std::ostream &s, std::string_view v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:107`](../../include/lo6rs/formats/binary.hpp#L107)
+Source: [`include/lo6rs/formats/binary.hpp:104`](../../include/lo6rs/formats/binary.hpp#L104)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a0d1350abf4d379505a8eb4bb42890628"></a>
 
@@ -96,7 +96,7 @@ template <class S>
 static S lo6rs::serialization::CWire::stringReadInto(std::istream &s, std::size_t max, S v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:111`](../../include/lo6rs/formats/binary.hpp#L111)
+Source: [`include/lo6rs/formats/binary.hpp:108`](../../include/lo6rs/formats/binary.hpp#L108)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a1d199054287d7c962093b9bea2c52f9e"></a>
 
@@ -106,4 +106,4 @@ Source: [`include/lo6rs/formats/binary.hpp:111`](../../include/lo6rs/formats/bin
 static std::string lo6rs::serialization::CWire::stringRead(std::istream &s, std::size_t max)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:114`](../../include/lo6rs/formats/binary.hpp#L114)
+Source: [`include/lo6rs/formats/binary.hpp:111`](../../include/lo6rs/formats/binary.hpp#L111)
