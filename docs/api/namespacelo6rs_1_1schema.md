@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/schema_definitions.hpp:9`](../../include/lo6rs/schema_definitions.hpp#L9)
+Source: [`include/lo6rs/schema_definitions.hpp:11`](../../include/lo6rs/schema_definitions.hpp#L11)
 
 
 ## Related declarations
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:9`](../../include/lo6rs/schema_de
 using lo6rs::schema::SchemaArgument = std::variant<std::uint64_t, double, std::string>
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:12`](../../include/lo6rs/schema_definitions.hpp#L12)
+Source: [`include/lo6rs/schema_definitions.hpp:14`](../../include/lo6rs/schema_definitions.hpp#L14)
 
 <a name="namespacelo6rs_1_1schema_1abe266db66705d2e5fbf9b4c542b0494a"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:12`](../../include/lo6rs/schema_d
 using lo6rs::schema::SchemaArguments = std::vector<SchemaArgument>
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:13`](../../include/lo6rs/schema_definitions.hpp#L13)
+Source: [`include/lo6rs/schema_definitions.hpp:15`](../../include/lo6rs/schema_definitions.hpp#L15)
 
 <a name="namespacelo6rs_1_1schema_1a3e6e45c1f4165eeacc102ce0f8d3d5eb"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:13`](../../include/lo6rs/schema_d
 CSchemaDocument lo6rs::schema::capture_runtime_schema(const serialization::CAssetContext &context, const CSchemaRegistry &codecs)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:375`](../../include/lo6rs/schema_definitions.hpp#L375)
+Source: [`include/lo6rs/schema_definitions.hpp:378`](../../include/lo6rs/schema_definitions.hpp#L378)
 
 Capture authoritative context-owned class declarations only.
 
@@ -63,7 +63,7 @@ Compatibility profiles, discovered overrides, catalogs and executable bindings a
 void lo6rs::schema::install_runtime_schema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:520`](../../include/lo6rs/schema_definitions.hpp#L520)
+Source: [`include/lo6rs/schema_definitions.hpp:523`](../../include/lo6rs/schema_definitions.hpp#L523)
 
 Install an entire topologically ordered schema in a class-only savepoint.
 

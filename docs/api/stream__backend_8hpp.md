@@ -12,6 +12,7 @@ Interactive input/output-stream implementation of the editor backend.
 
 ## Related declarations
 
+- Class: [`lo6rs::editor::CStreamBackendBase`](classlo6rs_1_1editor_1_1_c_stream_backend_base.md)
 - Class: [`lo6rs::editor::CStreamBackend`](classlo6rs_1_1editor_1_1_c_stream_backend.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

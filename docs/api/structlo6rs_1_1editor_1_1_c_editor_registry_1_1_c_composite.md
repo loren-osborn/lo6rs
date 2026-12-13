@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/editor/registry.hpp:17`](../../include/lo6rs/editor/registry.hpp#L17)
+Source: [`include/lo6rs/editor/registry.hpp:16`](../../include/lo6rs/editor/registry.hpp#L16)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/editor/registry.hpp:17`](../../include/lo6rs/editor/regi
 const CClassInfo* lo6rs::editor::CEditorRegistry::CComposite::m_pOwner
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:18`](../../include/lo6rs/editor/registry.hpp#L18)
+Source: [`include/lo6rs/editor/registry.hpp:17`](../../include/lo6rs/editor/registry.hpp#L17)
 
 <a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_composite_1aa34347dd73b3a72139c4ca9d284c324f"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/editor/registry.hpp:18`](../../include/lo6rs/editor/regi
 CName lo6rs::editor::CEditorRegistry::CComposite::m_name
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:19`](../../include/lo6rs/editor/registry.hpp#L19)
+Source: [`include/lo6rs/editor/registry.hpp:18`](../../include/lo6rs/editor/registry.hpp#L18)
 
 <a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_composite_1a673d8135516250b3b36224fff89ac812"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/editor/registry.hpp:19`](../../include/lo6rs/editor/regi
 std::vector<const CProperty*> lo6rs::editor::CEditorRegistry::CComposite::m_components
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:20`](../../include/lo6rs/editor/registry.hpp#L20)
+Source: [`include/lo6rs/editor/registry.hpp:19`](../../include/lo6rs/editor/registry.hpp#L19)
 
 <a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_composite_1a3bc5545a5a67dd6114e46dc6189b4f41"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/editor/registry.hpp:20`](../../include/lo6rs/editor/regi
 CompositeControl lo6rs::editor::CEditorRegistry::CComposite::m_control
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:21`](../../include/lo6rs/editor/registry.hpp#L21)
+Source: [`include/lo6rs/editor/registry.hpp:20`](../../include/lo6rs/editor/registry.hpp#L20)

@@ -11,7 +11,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:6`](../../include/lo6rs/backends/imgu
 
 ## Related declarations
 
-- Base class: [`lo6rs::editor::CBackend`](classlo6rs_1_1editor_1_1_c_backend.md)
+- Base class: [`lo6rs::editor::CTypedBackend< CImGuiBackend >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 
 ## Members
 

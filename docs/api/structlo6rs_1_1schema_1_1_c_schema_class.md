@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+Source: [`include/lo6rs/schema_definitions.hpp:27`](../../include/lo6rs/schema_definitions.hpp#L27)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_d
 std::string lo6rs::schema::CSchemaClass::m_programmatic
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:26`](../../include/lo6rs/schema_definitions.hpp#L26)
+Source: [`include/lo6rs/schema_definitions.hpp:28`](../../include/lo6rs/schema_definitions.hpp#L28)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_class_1ab4735059afee7c8e6e9b0a26e97b3aa5"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:26`](../../include/lo6rs/schema_d
 std::string lo6rs::schema::CSchemaClass::m_human
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:26`](../../include/lo6rs/schema_definitions.hpp#L26)
+Source: [`include/lo6rs/schema_definitions.hpp:28`](../../include/lo6rs/schema_definitions.hpp#L28)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_class_1a98b42704c1cbf753d684757b0ef58695"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:26`](../../include/lo6rs/schema_d
 std::string lo6rs::schema::CSchemaClass::m_parent
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:26`](../../include/lo6rs/schema_definitions.hpp#L26)
+Source: [`include/lo6rs/schema_definitions.hpp:28`](../../include/lo6rs/schema_definitions.hpp#L28)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_class_1a7dcd3e72558bf0c179e6815e689ea353"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:26`](../../include/lo6rs/schema_d
 bool lo6rs::schema::CSchemaClass::m_bParentLocal = false
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:27`](../../include/lo6rs/schema_definitions.hpp#L27)
+Source: [`include/lo6rs/schema_definitions.hpp:29`](../../include/lo6rs/schema_definitions.hpp#L29)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_class_1a7b79cd5f45485d94b8ae5f6085da68da"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:27`](../../include/lo6rs/schema_d
 std::vector<CSchemaProperty> lo6rs::schema::CSchemaClass::m_properties
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:28`](../../include/lo6rs/schema_definitions.hpp#L28)
+Source: [`include/lo6rs/schema_definitions.hpp:30`](../../include/lo6rs/schema_definitions.hpp#L30)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_class_1a08633e839c4cf15131f54fcf35de9f80"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:28`](../../include/lo6rs/schema_d
 const CClassInfo & lo6rs::schema::CSchemaClass::getClassInfo()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:29`](../../include/lo6rs/schema_definitions.hpp#L29)
+Source: [`include/lo6rs/schema_definitions.hpp:31`](../../include/lo6rs/schema_definitions.hpp#L31)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_class_1a08c21a0ee0a57e7100092eca04a0113d"></a>
 
@@ -83,4 +83,4 @@ Source: [`include/lo6rs/schema_definitions.hpp:29`](../../include/lo6rs/schema_d
 static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaClass::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:29`](../../include/lo6rs/schema_definitions.hpp#L29)
+Source: [`include/lo6rs/schema_definitions.hpp:31`](../../include/lo6rs/schema_definitions.hpp#L31)

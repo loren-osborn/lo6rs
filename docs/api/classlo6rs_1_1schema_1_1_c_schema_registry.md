@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/schema_definitions.hpp:155`](../../include/lo6rs/schema_definitions.hpp#L155)
+Source: [`include/lo6rs/schema_definitions.hpp:157`](../../include/lo6rs/schema_definitions.hpp#L157)
 
 Allowlisted descriptor factories.
 A schema may select only a registered codec key. Native callbacks never form part of the persisted document.
@@ -25,9 +25,9 @@ A schema may select only a registered codec key. Native callbacks never form par
 lo6rs::schema::CSchemaRegistry::CSchemaRegistry()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:203`](../../include/lo6rs/schema_definitions.hpp#L203)
+Source: [`include/lo6rs/schema_definitions.hpp:206`](../../include/lo6rs/schema_definitions.hpp#L206)
 
-Call [initialize\_self\_reflection()](namespacelo6rs.md#namespacelo6rs_1aee377be840e7bf3c38ba37d45d235686) before constructing the registry.
+Include [lo6rs/self\_reflection.hpp](self__reflection_8hpp.md) and call [initialize\_self\_reflection()](namespacelo6rs.md#namespacelo6rs_1aee377be840e7bf3c38ba37d45d235686) in the application bootstrap before constructing the registry.
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a9e66f666ccde2212ef78c525b6599947"></a>
 
@@ -38,7 +38,7 @@ template <class T, class Capture, class Rebuild>
 void lo6rs::schema::CSchemaRegistry::addType(std::string key, Capture capture, Rebuild rebuild)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:262`](../../include/lo6rs/schema_definitions.hpp#L262)
+Source: [`include/lo6rs/schema_definitions.hpp:265`](../../include/lo6rs/schema_definitions.hpp#L265)
 
 Capture must recognize the exact supported semantic descriptor, or return nullopt.
 
@@ -52,7 +52,7 @@ Rebuild must return a validated typed owned descriptor.
 bool lo6rs::schema::CSchemaRegistry::hasCodec(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:286`](../../include/lo6rs/schema_definitions.hpp#L286)
+Source: [`include/lo6rs/schema_definitions.hpp:289`](../../include/lo6rs/schema_definitions.hpp#L289)
 
 Whether a portable type key can be interpreted by this registry.
 
@@ -64,7 +64,7 @@ Whether a portable type key can be interpreted by this registry.
 CSchemaType lo6rs::schema::CSchemaRegistry::capture(const CType &type) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:290`](../../include/lo6rs/schema_definitions.hpp#L290)
+Source: [`include/lo6rs/schema_definitions.hpp:293`](../../include/lo6rs/schema_definitions.hpp#L293)
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a78343a0fe1fcfe0e73b68227175dbb29"></a>
 
@@ -74,7 +74,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:290`](../../include/lo6rs/schema_
 TypePtr lo6rs::schema::CSchemaRegistry::rebuild(const CSchemaType &type) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:308`](../../include/lo6rs/schema_definitions.hpp#L308)
+Source: [`include/lo6rs/schema_definitions.hpp:311`](../../include/lo6rs/schema_definitions.hpp#L311)
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a395fa2c5ef7022339fc12ce22f65d2af"></a>
 
@@ -84,4 +84,4 @@ Source: [`include/lo6rs/schema_definitions.hpp:308`](../../include/lo6rs/schema_
 void lo6rs::schema::CSchemaRegistry::addProperty(CRuntimeDefinedClass &cls, const CSchemaProperty &property) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:312`](../../include/lo6rs/schema_definitions.hpp#L312)
+Source: [`include/lo6rs/schema_definitions.hpp:315`](../../include/lo6rs/schema_definitions.hpp#L315)

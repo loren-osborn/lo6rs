@@ -1073,7 +1073,7 @@ template <class D>
 std::unique_ptr< const CClassInfo > & lo6rs::detail::concrete_descriptor_owner()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:213`](../../include/lo6rs/self_reflection.hpp#L213)
+Source: [`include/lo6rs/self_reflection.hpp:214`](../../include/lo6rs/self_reflection.hpp#L214)
 
 <a name="namespacelo6rs_1_1detail_1af6360f33615a7a4f9dc62ec90e3a1842"></a>
 
@@ -1084,7 +1084,7 @@ template <class D>
 const CClassInfo & lo6rs::detail::concrete_descriptor_class()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:217`](../../include/lo6rs/self_reflection.hpp#L217)
+Source: [`include/lo6rs/self_reflection.hpp:218`](../../include/lo6rs/self_reflection.hpp#L218)
 
 <a name="namespacelo6rs_1_1detail_1a5f878bb7c684e9b160796feae351eba0"></a>
 
@@ -1095,7 +1095,7 @@ template <class D, class T>
 void lo6rs::detail::register_numeric_descriptor(CName name, TypedType< T > type_ptr)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:260`](../../include/lo6rs/self_reflection.hpp#L260)
+Source: [`include/lo6rs/self_reflection.hpp:246`](../../include/lo6rs/self_reflection.hpp#L246)
 
 <a name="namespacelo6rs_1_1detail_1a130e813017ef7a57337bce3fe1427921"></a>
 
@@ -1106,4 +1106,4 @@ template <std::integral T>
 void lo6rs::detail::register_integer_descriptor(std::string_view programmatic, std::string_view human)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:268`](../../include/lo6rs/self_reflection.hpp#L268)
+Source: [`include/lo6rs/self_reflection.hpp:254`](../../include/lo6rs/self_reflection.hpp#L254)

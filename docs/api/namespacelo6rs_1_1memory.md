@@ -103,7 +103,7 @@ Source: [`include/lo6rs/memory.hpp:136`](../../include/lo6rs/memory.hpp#L136)
 using lo6rs::memory::any = std::any
 ```
 
-Source: [`include/lo6rs/memory/any.hpp:165`](../../include/lo6rs/memory/any.hpp#L165)
+Source: [`include/lo6rs/memory/any.hpp:170`](../../include/lo6rs/memory/any.hpp#L170)
 
 Type-erased value storage; currently identical to the standard-library type.
 

@@ -1015,6 +1015,21 @@ void lo6rs::visit_owned_resource_references(const CObject &obj, const ResourceRe
 
 Source: [`include/lo6rs/reflection/class_info.hpp:593`](../../include/lo6rs/reflection/class_info.hpp#L593)
 
+<a name="namespacelo6rs_1a82286f13ce68ba140f994aea1c76243d"></a>
+
+### descriptor\_cast
+
+```cpp
+template <SelfReflectableDescriptor D>
+const D * lo6rs::descriptor_cast(const CType *type_ptr)
+```
+
+Source: [`include/lo6rs/reflection/descriptor_cast.hpp:17`](../../include/lo6rs/reflection/descriptor_cast.hpp#L17)
+
+Checked downcast for descriptors with an explicitly registered concrete identity.
+
+Unregistered descriptors never authorize a downcast merely because they share the generic [CType](classlo6rs_1_1_c_type.md) metaclass.
+
 <a name="namespacelo6rs_1a055ab9553a0c845d63558231fb8b570c"></a>
 
 ### dynamic\_property\_schema
@@ -1359,21 +1374,6 @@ requires VariantStorage<T...>
 
 Source: [`include/lo6rs/reflection/variant.hpp:186`](../../include/lo6rs/reflection/variant.hpp#L186)
 
-<a name="namespacelo6rs_1a82286f13ce68ba140f994aea1c76243d"></a>
-
-### descriptor\_cast
-
-```cpp
-template <SelfReflectableDescriptor D>
-const D * lo6rs::descriptor_cast(const CType *type_ptr)
-```
-
-Source: [`include/lo6rs/self_reflection.hpp:232`](../../include/lo6rs/self_reflection.hpp#L232)
-
-Checked downcast for descriptors with an explicitly registered concrete identity.
-
-Unregistered descriptors never authorize a downcast merely because they share the generic [CType](classlo6rs_1_1_c_type.md) metaclass.
-
 <a name="namespacelo6rs_1a71c3ac6d887a304969d2c7af827e13c0"></a>
 
 ### register\_type\_descriptor\_class
@@ -1383,7 +1383,7 @@ template <SelfReflectableDescriptor D, class Configure>
 const CClassInfo & lo6rs::register_type_descriptor_class(CName name, Configure configure)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:242`](../../include/lo6rs/self_reflection.hpp#L242)
+Source: [`include/lo6rs/self_reflection.hpp:228`](../../include/lo6rs/self_reflection.hpp#L228)
 
 Publish one explicitly named, read-only concrete metaclass.
 
@@ -1397,7 +1397,7 @@ A repeat with the same name returns the published class without reconfiguring it
 void lo6rs::initialize_self_reflection()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:276`](../../include/lo6rs/self_reflection.hpp#L276)
+Source: [`include/lo6rs/self_reflection.hpp:262`](../../include/lo6rs/self_reflection.hpp#L262)
 
 Publish the five base metaclasses and the standard fixed-width numeric metaclasses.
 

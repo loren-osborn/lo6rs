@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/self_reflection.hpp:16`](../../include/lo6rs/self_reflection.hpp#L16)
+Source: [`include/lo6rs/self_reflection.hpp:17`](../../include/lo6rs/self_reflection.hpp#L17)
 
 
 ## Members
@@ -20,7 +20,7 @@ template <class T>
 static std::unique_ptr< CClassInfo > lo6rs::detail::CSelfReflectionBuilder::begin(CName name)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:17`](../../include/lo6rs/self_reflection.hpp#L17)
+Source: [`include/lo6rs/self_reflection.hpp:18`](../../include/lo6rs/self_reflection.hpp#L18)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1aa17e001e4261c244a88c7f0068c3f6fb"></a>
 
@@ -31,7 +31,7 @@ template <class T>
 static void lo6rs::detail::CSelfReflectionBuilder::names(CClassInfo &info)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:27`](../../include/lo6rs/self_reflection.hpp#L27)
+Source: [`include/lo6rs/self_reflection.hpp:28`](../../include/lo6rs/self_reflection.hpp#L28)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1a64faae850bef5de77945a843c4b80f4b"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/self_reflection.hpp:27`](../../include/lo6rs/self_reflec
 static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::classInfo()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:37`](../../include/lo6rs/self_reflection.hpp#L37)
+Source: [`include/lo6rs/self_reflection.hpp:38`](../../include/lo6rs/self_reflection.hpp#L38)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1aa35e3b1a74fbd5e71a423673b3f14898"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/self_reflection.hpp:37`](../../include/lo6rs/self_reflec
 static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::propertyInfo()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:60`](../../include/lo6rs/self_reflection.hpp#L60)
+Source: [`include/lo6rs/self_reflection.hpp:61`](../../include/lo6rs/self_reflection.hpp#L61)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1a6b0158ceefa81675cf9202132e3480f6"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/self_reflection.hpp:60`](../../include/lo6rs/self_reflec
 static TypedType< Passing > lo6rs::detail::CSelfReflectionBuilder::passingType()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:84`](../../include/lo6rs/self_reflection.hpp#L84)
+Source: [`include/lo6rs/self_reflection.hpp:85`](../../include/lo6rs/self_reflection.hpp#L85)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1aa5650c1385f3e5b5462d1298788a6b79"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/self_reflection.hpp:84`](../../include/lo6rs/self_reflec
 static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::methodInfo()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:90`](../../include/lo6rs/self_reflection.hpp#L90)
+Source: [`include/lo6rs/self_reflection.hpp:91`](../../include/lo6rs/self_reflection.hpp#L91)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1a4fef8f78ae2ccc5009d3e48c2b1566f9"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/self_reflection.hpp:90`](../../include/lo6rs/self_reflec
 static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::parameterInfo()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:115`](../../include/lo6rs/self_reflection.hpp#L115)
+Source: [`include/lo6rs/self_reflection.hpp:116`](../../include/lo6rs/self_reflection.hpp#L116)
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1ac21ad89c2f924d3f5698b57e77218c5a"></a>
 
@@ -91,4 +91,4 @@ Source: [`include/lo6rs/self_reflection.hpp:115`](../../include/lo6rs/self_refle
 static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::typeInfo()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:138`](../../include/lo6rs/self_reflection.hpp#L138)
+Source: [`include/lo6rs/self_reflection.hpp:139`](../../include/lo6rs/self_reflection.hpp#L139)

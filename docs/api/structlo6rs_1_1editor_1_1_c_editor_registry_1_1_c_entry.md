@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/editor/registry.hpp:25`](../../include/lo6rs/editor/registry.hpp#L25)
+Source: [`include/lo6rs/editor/registry.hpp:24`](../../include/lo6rs/editor/registry.hpp#L24)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/editor/registry.hpp:25`](../../include/lo6rs/editor/regi
 const CProperty* lo6rs::editor::CEditorRegistry::CEntry::m_pProperty
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:26`](../../include/lo6rs/editor/registry.hpp#L26)
+Source: [`include/lo6rs/editor/registry.hpp:25`](../../include/lo6rs/editor/registry.hpp#L25)
 
 <a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_entry_1a1c3d176ab5d1c0f845a10d2432c7cb8f"></a>
 
@@ -29,17 +29,17 @@ Source: [`include/lo6rs/editor/registry.hpp:26`](../../include/lo6rs/editor/regi
 TypePtr lo6rs::editor::CEditorRegistry::CEntry::m_pType
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:27`](../../include/lo6rs/editor/registry.hpp#L27)
+Source: [`include/lo6rs/editor/registry.hpp:26`](../../include/lo6rs/editor/registry.hpp#L26)
 
-<a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_entry_1a6fa6c9a7a1b3f575841901acc9623e20"></a>
+<a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_entry_1a475913a9cc7aed83cba88c74db87f50f"></a>
 
 ### m\_backend
 
 ```cpp
-std::optional<std::type_index> lo6rs::editor::CEditorRegistry::CEntry::m_backend
+std::optional<ilcpl::CTypeId> lo6rs::editor::CEditorRegistry::CEntry::m_backend
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:28`](../../include/lo6rs/editor/registry.hpp#L28)
+Source: [`include/lo6rs/editor/registry.hpp:27`](../../include/lo6rs/editor/registry.hpp#L27)
 
 <a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_entry_1a8626fb61dac5f7815daec2254eca7d4a"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/editor/registry.hpp:28`](../../include/lo6rs/editor/regi
 Editor lo6rs::editor::CEditorRegistry::CEntry::m_editor
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:29`](../../include/lo6rs/editor/registry.hpp#L29)
+Source: [`include/lo6rs/editor/registry.hpp:28`](../../include/lo6rs/editor/registry.hpp#L28)

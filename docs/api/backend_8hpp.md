@@ -13,5 +13,6 @@ Borrowed UI backend contract for reflected editing.
 ## Related declarations
 
 - Class: [`lo6rs::editor::CBackend`](classlo6rs_1_1editor_1_1_c_backend.md)
+- Class: [`lo6rs::editor::CTypedBackend`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::editor`](namespacelo6rs_1_1editor.md)

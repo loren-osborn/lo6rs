@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/editor/registry.hpp:12`](../../include/lo6rs/editor/registry.hpp#L12)
+Source: [`include/lo6rs/editor/registry.hpp:11`](../../include/lo6rs/editor/registry.hpp#L11)
 
 Resolves overrides by property before type, backend-specific before common.
 
@@ -25,7 +25,7 @@ Resolves overrides by property before type, backend-specific before common.
 using lo6rs::editor::CEditorRegistry::Editor = std::function<bool(CSession&, CBackend&, const CProperty&)>
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:14`](../../include/lo6rs/editor/registry.hpp#L14)
+Source: [`include/lo6rs/editor/registry.hpp:13`](../../include/lo6rs/editor/registry.hpp#L13)
 
 <a name="classlo6rs_1_1editor_1_1_c_editor_registry_1a31e42fe72b7d02c9d5e481ce0bb4b163"></a>
 
@@ -36,7 +36,7 @@ using lo6rs::editor::CEditorRegistry::CompositeControl =
 std::function<std::optional<std::vector<memory::any>>(const CSession&, CBackend&)>
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:15`](../../include/lo6rs/editor/registry.hpp#L15)
+Source: [`include/lo6rs/editor/registry.hpp:14`](../../include/lo6rs/editor/registry.hpp#L14)
 
 <a name="classlo6rs_1_1editor_1_1_c_editor_registry_1aaa9bc0d306370eeab58d97b1b84a4788"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/editor/registry.hpp:15`](../../include/lo6rs/editor/regi
 void lo6rs::editor::CEditorRegistry::composite(const CClassInfo &cls, CName name, std::vector< std::string > components, CompositeControl control={})
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:47`](../../include/lo6rs/editor/registry.hpp#L47)
+Source: [`include/lo6rs/editor/registry.hpp:46`](../../include/lo6rs/editor/registry.hpp#L46)
 
 <a name="classlo6rs_1_1editor_1_1_c_editor_registry_1a0861968abf51d456a1e95399e77d023e"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/editor/registry.hpp:47`](../../include/lo6rs/editor/regi
 std::vector< CComposite > lo6rs::editor::CEditorRegistry::composites(const CClassInfo &cls) const
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:69`](../../include/lo6rs/editor/registry.hpp#L69)
+Source: [`include/lo6rs/editor/registry.hpp:68`](../../include/lo6rs/editor/registry.hpp#L68)
 
 <a name="classlo6rs_1_1editor_1_1_c_editor_registry_1aecb5cc43429db8a58020731c6078174c"></a>
 
@@ -66,19 +66,19 @@ Source: [`include/lo6rs/editor/registry.hpp:69`](../../include/lo6rs/editor/regi
 void lo6rs::editor::CEditorRegistry::property(const CProperty &p, Editor e)
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:76`](../../include/lo6rs/editor/registry.hpp#L76)
+Source: [`include/lo6rs/editor/registry.hpp:75`](../../include/lo6rs/editor/registry.hpp#L75)
 
-<a name="classlo6rs_1_1editor_1_1_c_editor_registry_1a8e728e5499d898f5dc6500a1e7fa8c4d"></a>
+<a name="classlo6rs_1_1editor_1_1_c_editor_registry_1a5733fb6f93e65a69635b80cdc70f5cb5"></a>
 
 ### propertyFor
 
 ```cpp
 template <class UI>
 void lo6rs::editor::CEditorRegistry::propertyFor(const CProperty &p, Editor e)
-requires std::derived_from<UI, CBackend>
+requires TypedBackend<UI>
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:81`](../../include/lo6rs/editor/registry.hpp#L81)
+Source: [`include/lo6rs/editor/registry.hpp:80`](../../include/lo6rs/editor/registry.hpp#L80)
 
 <a name="classlo6rs_1_1editor_1_1_c_editor_registry_1a9f2dae92939d39cce86aa12de2a744c3"></a>
 
@@ -88,19 +88,19 @@ Source: [`include/lo6rs/editor/registry.hpp:81`](../../include/lo6rs/editor/regi
 void lo6rs::editor::CEditorRegistry::type(TypePtr t_ptr, Editor e)
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:84`](../../include/lo6rs/editor/registry.hpp#L84)
+Source: [`include/lo6rs/editor/registry.hpp:83`](../../include/lo6rs/editor/registry.hpp#L83)
 
-<a name="classlo6rs_1_1editor_1_1_c_editor_registry_1aa5cd33a676bc862ab544e106da2e2c55"></a>
+<a name="classlo6rs_1_1editor_1_1_c_editor_registry_1a76888b8c11603f7909161ffc14a4b0e6"></a>
 
 ### typeFor
 
 ```cpp
 template <class UI>
 void lo6rs::editor::CEditorRegistry::typeFor(TypePtr t_ptr, Editor e)
-requires std::derived_from<UI, CBackend>
+requires TypedBackend<UI>
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:89`](../../include/lo6rs/editor/registry.hpp#L89)
+Source: [`include/lo6rs/editor/registry.hpp:88`](../../include/lo6rs/editor/registry.hpp#L88)
 
 <a name="classlo6rs_1_1editor_1_1_c_editor_registry_1afa3e6534d105b691171c052ceea723d9"></a>
 
@@ -110,4 +110,4 @@ Source: [`include/lo6rs/editor/registry.hpp:89`](../../include/lo6rs/editor/regi
 bool lo6rs::editor::CEditorRegistry::resolve(CSession &s, CBackend &b, const CProperty &p) const
 ```
 
-Source: [`include/lo6rs/editor/registry.hpp:92`](../../include/lo6rs/editor/registry.hpp#L92)
+Source: [`include/lo6rs/editor/registry.hpp:91`](../../include/lo6rs/editor/registry.hpp#L91)

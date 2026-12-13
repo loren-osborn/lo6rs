@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/schema_definitions.hpp:36`](../../include/lo6rs/schema_definitions.hpp#L36)
+Source: [`include/lo6rs/schema_definitions.hpp:38`](../../include/lo6rs/schema_definitions.hpp#L38)
 
 
 ## Related declarations
@@ -24,7 +24,7 @@ template <class T, class Configure>
 const CClassInfo & lo6rs::schema::detail::record_class(CName name, Configure configure)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:38`](../../include/lo6rs/schema_definitions.hpp#L38)
+Source: [`include/lo6rs/schema_definitions.hpp:40`](../../include/lo6rs/schema_definitions.hpp#L40)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1ac0578946eaf546db63414490124d0f21"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:38`](../../include/lo6rs/schema_d
 auto lo6rs::schema::detail::presentation_type()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:48`](../../include/lo6rs/schema_definitions.hpp#L48)
+Source: [`include/lo6rs/schema_definitions.hpp:50`](../../include/lo6rs/schema_definitions.hpp#L50)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1acb71fbe506658355d6cfaef7c338377f"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:48`](../../include/lo6rs/schema_d
 void lo6rs::schema::detail::argument_count(const SchemaArguments &args, std::size_t count)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:103`](../../include/lo6rs/schema_definitions.hpp#L103)
+Source: [`include/lo6rs/schema_definitions.hpp:105`](../../include/lo6rs/schema_definitions.hpp#L105)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1a3ffc2b6f81337ff7b0b819b69d1e8dd9"></a>
 
@@ -55,7 +55,7 @@ template <class T>
 T lo6rs::schema::detail::numeric_argument(const SchemaArgument &arg)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:107`](../../include/lo6rs/schema_definitions.hpp#L107)
+Source: [`include/lo6rs/schema_definitions.hpp:109`](../../include/lo6rs/schema_definitions.hpp#L109)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1ad75ec53214a091341874e5e3a0c051e4"></a>
 
@@ -66,7 +66,7 @@ template <class T>
 SchemaArgument lo6rs::schema::detail::number(T value)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:132`](../../include/lo6rs/schema_definitions.hpp#L132)
+Source: [`include/lo6rs/schema_definitions.hpp:134`](../../include/lo6rs/schema_definitions.hpp#L134)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1ac5a43db0a2834bb177a93292f0bc0abc"></a>
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:132`](../../include/lo6rs/schema_
 void lo6rs::schema::detail::check_class_name(const CName &name)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:138`](../../include/lo6rs/schema_definitions.hpp#L138)
+Source: [`include/lo6rs/schema_definitions.hpp:140`](../../include/lo6rs/schema_definitions.hpp#L140)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1aa541ce0a8f7f8433f60794b4ac5193bb"></a>
 
@@ -86,7 +86,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:138`](../../include/lo6rs/schema_
 void lo6rs::schema::detail::check_clean(const CObject &object)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:147`](../../include/lo6rs/schema_definitions.hpp#L147)
+Source: [`include/lo6rs/schema_definitions.hpp:149`](../../include/lo6rs/schema_definitions.hpp#L149)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1a37d2edce45dc89b4d252c16a345fc2fd"></a>
 
@@ -97,7 +97,7 @@ template <class Select>
 CSchemaDocument lo6rs::schema::detail::capture_runtime_schema_if(const serialization::CAssetContext &context, const CSchemaRegistry &codecs, Select select)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:325`](../../include/lo6rs/schema_definitions.hpp#L325)
+Source: [`include/lo6rs/schema_definitions.hpp:328`](../../include/lo6rs/schema_definitions.hpp#L328)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1ab172dd2d2f863554ea409f1949eb4405"></a>
 
@@ -107,7 +107,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:325`](../../include/lo6rs/schema_
 bool lo6rs::schema::detail::same_runtime_declaration(const CClassInfo &existing, const CClassInfo &candidate)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:391`](../../include/lo6rs/schema_definitions.hpp#L391)
+Source: [`include/lo6rs/schema_definitions.hpp:394`](../../include/lo6rs/schema_definitions.hpp#L394)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1a48cde87b1bf68c750af02f3de33df792"></a>
 
@@ -117,4 +117,4 @@ Source: [`include/lo6rs/schema_definitions.hpp:391`](../../include/lo6rs/schema_
 void lo6rs::schema::detail::install_runtime_schema_impl(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases, bool reuse_existing_bool)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:409`](../../include/lo6rs/schema_definitions.hpp#L409)
+Source: [`include/lo6rs/schema_definitions.hpp:412`](../../include/lo6rs/schema_definitions.hpp#L412)

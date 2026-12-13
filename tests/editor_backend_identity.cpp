@@ -18,8 +18,8 @@ int main() {
     CFirst copy = first;
     CFirst peer = peer_first(7);
     copy = peer;
-    if (first.m_value != 3 || second.m_value != 4 || generic.m_value != 5 ||
-        common.m_value != 6 || copy.m_value != 7 || peer.m_value != 7)
+    if (first.m_value != 3 || second.m_value != 4 || generic.m_value != 5 || common.m_value != 6 ||
+        copy.m_value != 7 || peer.m_value != 7)
         return 1;
     if (first.editorType() != ilcpl::type_id<CFirst>() ||
         second.editorType() != ilcpl::type_id<CSecond>() ||

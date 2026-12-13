@@ -21,6 +21,8 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::editor::CQtBackend`](classlo6rs_1_1editor_1_1_c_qt_backend.md)
 - Class: [`lo6rs::editor::CSession`](classlo6rs_1_1editor_1_1_c_session.md)
 - Class: [`lo6rs::editor::CStreamBackend`](classlo6rs_1_1editor_1_1_c_stream_backend.md)
+- Class: [`lo6rs::editor::CStreamBackendBase`](classlo6rs_1_1editor_1_1_c_stream_backend_base.md)
+- Class: [`lo6rs::editor::CTypedBackend`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 - Namespace: [`lo6rs::editor::internal`](namespacelo6rs_1_1editor_1_1internal.md)
 
 ## Members

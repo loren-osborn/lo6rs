@@ -6,12 +6,13 @@
 
 Kind: class
 
-Source: [`include/lo6rs/editor/stream_backend.hpp:8`](../../include/lo6rs/editor/stream_backend.hpp#L8)
+Source: [`include/lo6rs/editor/stream_backend.hpp:48`](../../include/lo6rs/editor/stream_backend.hpp#L48)
 
+Standard stream backend, with an exact identity for specialized editors.
 
 ## Related declarations
 
-- Base class: [`lo6rs::editor::CBackend`](classlo6rs_1_1editor_1_1_c_backend.md)
+- Base class: [`lo6rs::editor::CTypedBackend< CStreamBackend, CStreamBackendBase >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 
 ## Members
 
@@ -23,34 +24,4 @@ Source: [`include/lo6rs/editor/stream_backend.hpp:8`](../../include/lo6rs/editor
 lo6rs::editor::CStreamBackend::CStreamBackend(std::istream &in, std::ostream &out)
 ```
 
-Source: [`include/lo6rs/editor/stream_backend.hpp:13`](../../include/lo6rs/editor/stream_backend.hpp#L13)
-
-<a name="classlo6rs_1_1editor_1_1_c_stream_backend_1a1d1f90b2a6bec31b9d4782e7c5a19111"></a>
-
-### prompt
-
-```cpp
-std::optional< std::string > lo6rs::editor::CStreamBackend::prompt(const CProperty &p, std::string_view current) override
-```
-
-Source: [`include/lo6rs/editor/stream_backend.hpp:14`](../../include/lo6rs/editor/stream_backend.hpp#L14)
-
-<a name="classlo6rs_1_1editor_1_1_c_stream_backend_1a871aafa26fbb7992c8c75c7c4ce9e71f"></a>
-
-### promptInferred
-
-```cpp
-std::optional< std::string > lo6rs::editor::CStreamBackend::promptInferred(const CReflectedPropertyView &p, std::string_view current) override
-```
-
-Source: [`include/lo6rs/editor/stream_backend.hpp:17`](../../include/lo6rs/editor/stream_backend.hpp#L17)
-
-<a name="classlo6rs_1_1editor_1_1_c_stream_backend_1a529b85f6af71b605919de3a84d6c6a66"></a>
-
-### present
-
-```cpp
-void lo6rs::editor::CStreamBackend::present(CSession &s) override
-```
-
-Source: [`include/lo6rs/editor/stream_backend.hpp:21`](../../include/lo6rs/editor/stream_backend.hpp#L21)
+Source: [`include/lo6rs/editor/stream_backend.hpp:50`](../../include/lo6rs/editor/stream_backend.hpp#L50)

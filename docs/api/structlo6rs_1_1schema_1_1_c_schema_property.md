@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/schema_definitions.hpp:19`](../../include/lo6rs/schema_definitions.hpp#L19)
+Source: [`include/lo6rs/schema_definitions.hpp:21`](../../include/lo6rs/schema_definitions.hpp#L21)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:19`](../../include/lo6rs/schema_d
 std::string lo6rs::schema::CSchemaProperty::m_programmatic
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:20`](../../include/lo6rs/schema_definitions.hpp#L20)
+Source: [`include/lo6rs/schema_definitions.hpp:22`](../../include/lo6rs/schema_definitions.hpp#L22)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_property_1a6968b86ced60bc61845575daaf6027bb"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:20`](../../include/lo6rs/schema_d
 std::string lo6rs::schema::CSchemaProperty::m_human
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:20`](../../include/lo6rs/schema_definitions.hpp#L20)
+Source: [`include/lo6rs/schema_definitions.hpp:22`](../../include/lo6rs/schema_definitions.hpp#L22)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_property_1a8a23138b2a3bc76065497af281c23c68"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:20`](../../include/lo6rs/schema_d
 PropertyPresentation lo6rs::schema::CSchemaProperty::m_presentation = PropertyPresentation::NORMAL
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:21`](../../include/lo6rs/schema_definitions.hpp#L21)
+Source: [`include/lo6rs/schema_definitions.hpp:23`](../../include/lo6rs/schema_definitions.hpp#L23)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_property_1af92af76c3df5082955670c26fc85ff87"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:21`](../../include/lo6rs/schema_d
 CSchemaType lo6rs::schema::CSchemaProperty::m_type
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:22`](../../include/lo6rs/schema_definitions.hpp#L22)
+Source: [`include/lo6rs/schema_definitions.hpp:24`](../../include/lo6rs/schema_definitions.hpp#L24)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_property_1ac7169c5888f23dc8c4573b9618238a72"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:22`](../../include/lo6rs/schema_d
 const CClassInfo & lo6rs::schema::CSchemaProperty::getClassInfo()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:23`](../../include/lo6rs/schema_definitions.hpp#L23)
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_property_1adce205f31e610707a121b3e378fb5fbd"></a>
 
@@ -73,4 +73,4 @@ Source: [`include/lo6rs/schema_definitions.hpp:23`](../../include/lo6rs/schema_d
 static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaProperty::staticClassInfo()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:23`](../../include/lo6rs/schema_definitions.hpp#L23)
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)

@@ -11,7 +11,7 @@ Source: [`include/lo6rs/backends/ncurses.hpp:4`](../../include/lo6rs/backends/nc
 
 ## Related declarations
 
-- Base class: [`lo6rs::editor::CBackend`](classlo6rs_1_1editor_1_1_c_backend.md)
+- Base class: [`lo6rs::editor::CTypedBackend< CNcursesBackend >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 
 ## Members
 

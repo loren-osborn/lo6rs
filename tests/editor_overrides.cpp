@@ -81,12 +81,12 @@ struct CCustomStream final : CTypedBackend<CCustomStream, CStreamBackendBase> {
 };
 static_assert(TypedBackend<CCustomStream> && TypedBackend<CStreamBackend> &&
               !TypedBackend<CStreamBackendBase>);
-template <class UI> concept RegisterableBackend = requires(CEditorRegistry& registry,
-                                                          const CProperty& property,
-                                                          TypePtr type_ptr) {
-    registry.propertyFor<UI>(property, {});
-    registry.typeFor<UI>(type_ptr, {});
-};
+template <class UI>
+concept RegisterableBackend =
+    requires(CEditorRegistry& registry, const CProperty& property, TypePtr type_ptr) {
+        registry.propertyFor<UI>(property, {});
+        registry.typeFor<UI>(type_ptr, {});
+    };
 static_assert(RegisterableBackend<CFirst> && RegisterableBackend<CSecond> &&
               !RegisterableBackend<CPromptBackend>);
 int main() {

@@ -6,16 +6,17 @@
 
 Kind: class
 
-Source: [`include/lo6rs/editor/backend.hpp:15`](../../include/lo6rs/editor/backend.hpp#L15)
+Source: [`include/lo6rs/editor/backend.hpp:19`](../../include/lo6rs/editor/backend.hpp#L19)
 
 UI interface; a Session never owns its backend.
 
 ## Related declarations
 
-- Derived class: [`lo6rs::editor::CImGuiBackend`](classlo6rs_1_1editor_1_1_c_im_gui_backend.md)
-- Derived class: [`lo6rs::editor::CNcursesBackend`](classlo6rs_1_1editor_1_1_c_ncurses_backend.md)
-- Derived class: [`lo6rs::editor::CQtBackend`](classlo6rs_1_1editor_1_1_c_qt_backend.md)
-- Derived class: [`lo6rs::editor::CStreamBackend`](classlo6rs_1_1editor_1_1_c_stream_backend.md)
+- Derived class: [`lo6rs::editor::CTypedBackend< CImGuiBackend >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
+- Derived class: [`lo6rs::editor::CTypedBackend< CNcursesBackend >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
+- Derived class: [`lo6rs::editor::CTypedBackend< CQtBackend >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
+- Derived class: [`lo6rs::editor::CStreamBackendBase`](classlo6rs_1_1editor_1_1_c_stream_backend_base.md)
+- Derived class: [`lo6rs::editor::CTypedBackend< Derived, Base >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 
 ## Members
 
@@ -27,7 +28,7 @@ UI interface; a Session never owns its backend.
 virtual lo6rs::editor::CBackend::~CBackend()=default
 ```
 
-Source: [`include/lo6rs/editor/backend.hpp:17`](../../include/lo6rs/editor/backend.hpp#L17)
+Source: [`include/lo6rs/editor/backend.hpp:21`](../../include/lo6rs/editor/backend.hpp#L21)
 
 <a name="classlo6rs_1_1editor_1_1_c_backend_1a030ee787d1970fc7d91673bf84b16eb3"></a>
 
@@ -37,7 +38,19 @@ Source: [`include/lo6rs/editor/backend.hpp:17`](../../include/lo6rs/editor/backe
 virtual void lo6rs::editor::CBackend::present(CSession &)=0
 ```
 
-Source: [`include/lo6rs/editor/backend.hpp:18`](../../include/lo6rs/editor/backend.hpp#L18)
+Source: [`include/lo6rs/editor/backend.hpp:22`](../../include/lo6rs/editor/backend.hpp#L22)
+
+<a name="classlo6rs_1_1editor_1_1_c_backend_1a33709bfae73b2c5dc149489bfdf61c1a"></a>
+
+### editorType
+
+```cpp
+virtual std::optional< ilcpl::CTypeId > lo6rs::editor::CBackend::editorType() const noexcept
+```
+
+Source: [`include/lo6rs/editor/backend.hpp:24`](../../include/lo6rs/editor/backend.hpp#L24)
+
+Backend-specific editor dispatch is opt-in; ordinary backends are generic.
 
 <a name="classlo6rs_1_1editor_1_1_c_backend_1aa739ca138cf37f2ad275c1b9be61b9de"></a>
 
@@ -47,7 +60,7 @@ Source: [`include/lo6rs/editor/backend.hpp:18`](../../include/lo6rs/editor/backe
 virtual std::optional< std::string > lo6rs::editor::CBackend::prompt(const CProperty &, std::string_view)
 ```
 
-Source: [`include/lo6rs/editor/backend.hpp:22`](../../include/lo6rs/editor/backend.hpp#L22)
+Source: [`include/lo6rs/editor/backend.hpp:30`](../../include/lo6rs/editor/backend.hpp#L30)
 
 <a name="classlo6rs_1_1editor_1_1_c_backend_1aec0587f87d18a7d468ec4f561ef189ee"></a>
 
@@ -57,4 +70,4 @@ Source: [`include/lo6rs/editor/backend.hpp:22`](../../include/lo6rs/editor/backe
 virtual std::optional< std::string > lo6rs::editor::CBackend::promptInferred(const CReflectedPropertyView &, std::string_view)
 ```
 
-Source: [`include/lo6rs/editor/backend.hpp:25`](../../include/lo6rs/editor/backend.hpp#L25)
+Source: [`include/lo6rs/editor/backend.hpp:33`](../../include/lo6rs/editor/backend.hpp#L33)

@@ -41,8 +41,8 @@ template <class Derived, class Base = CBackend>
     requires std::derived_from<Base, CBackend>
 class CTypedBackend : public Base {
     friend Derived;
-    template <class... Args> explicit CTypedBackend(Args&&... args)
-        : Base(std::forward<Args>(args)...) {
+    template <class... Args>
+    explicit CTypedBackend(Args&&... args) : Base(std::forward<Args>(args)...) {
         static_assert(std::is_final_v<Derived>, "typed editor backends must be final");
     }
     CTypedBackend(const CTypedBackend&) = default;

@@ -11,7 +11,7 @@ Source: [`include/lo6rs/backends/qt.hpp:5`](../../include/lo6rs/backends/qt.hpp#
 
 ## Related declarations
 
-- Base class: [`lo6rs::editor::CBackend`](classlo6rs_1_1editor_1_1_c_backend.md)
+- Base class: [`lo6rs::editor::CTypedBackend< CQtBackend >`](classlo6rs_1_1editor_1_1_c_typed_backend.md)
 
 ## Members
 
