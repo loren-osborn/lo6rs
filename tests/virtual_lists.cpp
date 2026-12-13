@@ -4,6 +4,7 @@
 #include <lo6rs/point.hpp>
 #include <sstream>
 #include <stdexcept>
+namespace lo6rs_test_virtual_lists {
 using namespace lo6rs;
 struct CListHolder : CObject {
     CFixedList<int, 2> m_fixed{integer_type<int>(1, 9), {2, 3}};
@@ -204,7 +205,7 @@ void named() {
     check(list_list().indexSemantics() == ListIndexSemantics::POSITIONAL);
 }
 } // namespace
-int main() {
+int run() {
     positional();
     named();
     reflected();
@@ -212,4 +213,13 @@ int main() {
     resource_view();
     native_codec();
     point_list();
+    return 0;
 }
+
+} // namespace lo6rs_test_virtual_lists
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_virtual_lists::run();
+}
+#endif

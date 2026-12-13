@@ -27,10 +27,14 @@ set(lo6rs_consolidated_presentation_areas
 # runner. Keep the metadata snapshot and registry-inventory suites separate.
 set(lo6rs_consolidated_value_areas
   type_capabilities static_enum lists resource_identity)
+# These two collection suites have distinct native class registries. Their
+# generated independent header probes stay separate even in the shared runner.
+set(lo6rs_consolidated_container_areas virtual_lists virtual_maps)
 set(lo6rs_consolidated_areas
   ${lo6rs_consolidated_reflection_areas} ${lo6rs_consolidated_catalog_areas}
   ${lo6rs_consolidated_editing_areas} ${lo6rs_consolidated_transaction_areas}
-  ${lo6rs_consolidated_presentation_areas} ${lo6rs_consolidated_value_areas})
+  ${lo6rs_consolidated_presentation_areas} ${lo6rs_consolidated_value_areas}
+  ${lo6rs_consolidated_container_areas})
 
 function(lo6rs_add_consolidated_cohort target driver_name dispatch_test)
   if(NOT LO6RS_TEST_UNITY_BATCH_SIZE MATCHES "^(1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16)$")
@@ -85,4 +89,6 @@ function(lo6rs_add_consolidated_tests)
     lo6rs_consolidated_presentation_dispatch_contract ${lo6rs_consolidated_presentation_areas})
   lo6rs_add_consolidated_cohort(lo6rs_consolidated_value_tests consolidated-value-test-driver.cpp
     lo6rs_consolidated_value_dispatch_contract ${lo6rs_consolidated_value_areas})
+  lo6rs_add_consolidated_cohort(lo6rs_consolidated_container_tests consolidated-container-test-driver.cpp
+    lo6rs_consolidated_container_dispatch_contract ${lo6rs_consolidated_container_areas})
 endfunction()

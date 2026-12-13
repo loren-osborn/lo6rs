@@ -2,6 +2,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <sstream>
 #include <stdexcept>
+namespace lo6rs_test_virtual_maps {
 using namespace lo6rs;
 struct CMapHolder : CObject {
     CMap<int, int> m_scores{integer_type<int>(1, 9), integer_type<int>(0, 10), {{1, 4}, {3, 5}}};
@@ -181,8 +182,17 @@ void graph_and_metadata() {
     }
 }
 } // namespace
-int main() {
+int run() {
     map_access();
     reflected_map();
     graph_and_metadata();
+    return 0;
 }
+
+} // namespace lo6rs_test_virtual_maps
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_virtual_maps::run();
+}
+#endif

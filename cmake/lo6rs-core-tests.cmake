@@ -461,6 +461,12 @@ if(lo6rs_testing)
     endif()
     lo6rs_header_probe(lo6rs_scripting_tests "${probe}" "lo6rs/scripting/${component}.hpp" "${guard}" "${check}")
   endforeach()
+  set(list_probe_target lo6rs_virtual_lists_tests)
+  set(map_probe_target lo6rs_virtual_maps_tests)
+  if(LO6RS_TEST_CONSOLIDATION)
+    set(list_probe_target lo6rs_consolidated_container_tests)
+    set(map_probe_target lo6rs_consolidated_container_tests)
+  endif()
   foreach(component virtual_list positional_list positional_type)
     set(guard "")
     set(check "")
@@ -468,12 +474,12 @@ if(lo6rs_testing)
       set(guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
       set(check "namespace lo6rs { class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
-    lo6rs_header_probe(lo6rs_virtual_lists_tests
+    lo6rs_header_probe(${list_probe_target}
       "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/lists/${component}.cpp"
       "lo6rs/lists/${component}.hpp" "${guard}" "${check}")
   endforeach()
   foreach(component virtual_map map map_type)
-    lo6rs_header_probe(lo6rs_virtual_maps_tests
+    lo6rs_header_probe(${map_probe_target}
       "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/maps/${component}.cpp"
       "lo6rs/maps/${component}.hpp" "" "")
   endforeach()
