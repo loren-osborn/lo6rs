@@ -6,7 +6,7 @@
 
 namespace lo6rs {
 template <class M>
-class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNativeType<M>> {
+class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNativeTypeBase<M>> {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     TypedType<K> m_pKey;

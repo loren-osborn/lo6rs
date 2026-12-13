@@ -8,7 +8,7 @@ namespace lo6rs {
 template <class T>
 concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::same_as<T, bool>);
 template <EnumerationStorage T>
-class CEnumeratedType final : public CCapabilityType<CEnumeratedType<T>, CNativeType<T>> {
+class CEnumeratedType final : public CCapabilityType<CEnumeratedType<T>, CNativeTypeBase<T>> {
     std::vector<std::pair<T, CName>> m_choices;
     T m_default{};
     const CName& nameOf(T v) const {
@@ -93,12 +93,12 @@ public:
                     static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
                     f.m_bHumanReadable ? n.m_human : n.m_programmatic, c);
         } else
-            CNativeType<T>::write(s, ptr, f, c);
+            CNativeTypeBase<T>::write(s, ptr, f, c);
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if (!f.m_bHumanReadable && !f.m_bNamedEnumerations) {
-            CNativeType<T>::read(s, ptr, f, c);
+            CNativeTypeBase<T>::read(s, ptr, f, c);
             return;
         }
         auto n =

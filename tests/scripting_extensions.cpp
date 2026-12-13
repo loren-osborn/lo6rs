@@ -32,7 +32,7 @@ template <class F> struct CCodec<CPoint, F> {
     }
 };
 } // namespace lo6rs::serialization
-struct CPointType : CNativeType<CPoint> {
+struct CPointType : CNativeTypeBase<CPoint> {
     void validate(const void* ptr) const override {
         const auto& v = *static_cast<const CPoint*>(ptr);
         if (v.m_x < 0 || v.m_x > 10 || v.m_y < 0 || v.m_y > 10)

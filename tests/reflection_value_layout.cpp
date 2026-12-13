@@ -38,7 +38,7 @@ void check_unboxable_assignment() {
         check(rejected_bool && value.m_value == 3, "unboxable assignment changed native value");
     }
 }
-class CInvalidLayout final : public CNativeType<int> {
+class CInvalidLayout final : public CNativeTypeBase<int> {
     std::size_t m_size, m_alignment;
     bool m_bOwned;
 

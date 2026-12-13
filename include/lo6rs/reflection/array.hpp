@@ -6,7 +6,7 @@
 
 namespace lo6rs {
 template <class T, std::size_t N>
-class CArrayType final : public CCapabilityType<CArrayType<T, N>, CNativeType<std::array<T, N>>> {
+class CArrayType final : public CCapabilityType<CArrayType<T, N>, CNativeTypeBase<std::array<T, N>>> {
     TypedType<T> m_pElement;
     using Storage = std::array<T, N>;
 

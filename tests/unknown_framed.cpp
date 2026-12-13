@@ -69,10 +69,10 @@ static std::string logical_slot(std::uint8_t n) {
 }
 // Test-only decoder with a historical alternate prefix. It also accepts a
 // deliberately lossy prefix so complete decoding cannot serve as the proof.
-class CAlternateStringCandidate final : public CNativeType<std::string> {
+class CAlternateStringCandidate final : public CNativeTypeBase<std::string> {
 public:
     memory::any readDefault(std::istream& in, const CFormat& f, const CContext& c) const override {
-        auto value = memory::any_cast<std::string>(CNativeType<std::string>::readDefault(in, f, c));
+        auto value = memory::any_cast<std::string>(CNativeTypeBase<std::string>::readDefault(in, f, c));
         if (!value.empty() && (value.front() == '~' || value.front() == '!'))
             value.erase(0, 1);
         return value;

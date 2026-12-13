@@ -48,13 +48,13 @@ std::string encoded(const TypePtr& type_ptr, const memory::any& value) {
     type_ptr->writeValue(out, value, format<CText>(), {});
     return out.str();
 }
-class CInvalidVariantDescriptor final : public CNativeType<int> {
+class CInvalidVariantDescriptor final : public CNativeTypeBase<int> {
 public:
     TypeKind kind() const noexcept override {
         return TypeKind::VARIANT;
     }
 };
-class CInvalidMapDescriptor final : public CNativeType<int> {
+class CInvalidMapDescriptor final : public CNativeTypeBase<int> {
 public:
     TypeKind kind() const noexcept override {
         return TypeKind::ASSOCIATIVE;

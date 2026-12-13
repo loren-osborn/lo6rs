@@ -7,8 +7,11 @@
 
 namespace lo6rs::resources {
 template <class Ref>
-class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeType<Ref>> {
+class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeTypeBase<Ref>> {
 public:
+    bool equals(const CType& rhs) const noexcept override {
+        return object_cast<const CResourceIndexType>(&rhs) != nullptr;
+    }
     void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         auto& r = *static_cast<const Ref*>(ptr);
         if (r)

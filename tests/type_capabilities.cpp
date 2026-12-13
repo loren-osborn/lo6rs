@@ -25,6 +25,10 @@ static_assert(!NumericDescriptor<CNativeType<std::string>>);
 static_assert(!NumericDescriptor<CType>);
 static_assert(PackedFieldDescriptor<CIntegerType<int>>);
 static_assert(PackedFieldDescriptor<CNativeType<bool>>);
+static_assert(std::constructible_from<CBitfieldField, CName, std::size_t, std::size_t,
+                                      std::shared_ptr<const CNativeType<bool>>>);
+static_assert(!std::constructible_from<CBitfieldField, CName, std::size_t, std::size_t,
+                                       std::shared_ptr<const CNativeType<int>>>);
 static_assert(PackedFieldDescriptor<CEnumeratedType<unsigned>>);
 static_assert(!PackedFieldDescriptor<CFloatType<double>>);
 static_assert(!PackedFieldDescriptor<CNativeType<int>>);
@@ -50,7 +54,7 @@ static_assert(NumericDescriptor<CStandaloneNumeric>);
 
 // A consumer can expose a capability without inheriting a numeric interface.
 // The same ordinary method is used by both the concrete and erased caller.
-class CCustomNumeric final : public CCapabilityType<CCustomNumeric, CNativeType<int>> {
+class CCustomNumeric final : public CCapabilityType<CCustomNumeric, CNativeTypeBase<int>> {
 public:
     std::optional<CNumericBounds> capNumericBounds() const noexcept {
         return CNumericBounds{1, 9};
@@ -60,13 +64,13 @@ static_assert(NumericDescriptor<CCustomNumeric>);
 
 // A throwing operation cannot populate a noexcept slot, and an exact
 // result type is required even if another result would be convertible.
-class CThrowingNumeric final : public CCapabilityType<CThrowingNumeric, CNativeType<int>> {
+class CThrowingNumeric final : public CCapabilityType<CThrowingNumeric, CNativeTypeBase<int>> {
 public:
     std::optional<CNumericBounds> capNumericBounds() const {
         return CNumericBounds{1, 9};
     }
 };
-class CWrongNumeric final : public CCapabilityType<CWrongNumeric, CNativeType<int>> {
+class CWrongNumeric final : public CCapabilityType<CWrongNumeric, CNativeTypeBase<int>> {
 public:
     CNumericBounds capNumericBounds() const noexcept {
         return {1, 9};

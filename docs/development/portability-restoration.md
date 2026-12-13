@@ -471,3 +471,21 @@ A repeated primitive benchmark (ten trials each, Clang 17 -O2) reports
 140.98 ms median before and 127.78 ms after, with overlapping ranges. This
 is a local microbenchmark, not a full-object or CI speedup guarantee. Full
 CI, pinned formatting and generated-reference regeneration remain unverified.
+
+## Descriptor identity without compiler RTTI
+
+The extensible native storage implementation is now `CNativeTypeBase<T>`;
+`CNativeType<T>` is the final ordinary descriptor. The ordinary native fast
+paths are virtual overrides on that final class, not runtime type tests.
+`TypedType<T>` retains the extensible base pointer. Custom descriptors keep
+their boxed hooks and default to identity-only equality, preventing two
+instances with different semantic settings from accidentally interning as one.
+Built-in stateless descriptors explicitly implement exact-class equality;
+stateful descriptors retain their configuration comparisons. Text schema
+metadata recognizes the final plain/default descriptors using native casts.
+This is a source-level migration for custom descriptor authors; rebuild all
+consumers. The value-only regression executable now compiles without RTTI.
+Two unconditional compiler RTTI checks remain in `serialization/inline_objects.hpp`:
+exact inline-object validation must not be relaxed for an undeclared derived
+class. The class-info bootstrap redesign and full exception independence,
+including reflected CError, remain outstanding.

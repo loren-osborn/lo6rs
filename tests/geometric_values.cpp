@@ -21,7 +21,7 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
-class CObservedComponent final : public CNativeType<int> {
+class CObservedComponent final : public CNativeTypeBase<int> {
 public:
     std::vector<const void*> m_expectedSources;
     mutable std::size_t m_copies = 0;
@@ -30,7 +30,7 @@ public:
         m_bOriginalSources = m_bOriginalSources && m_copies < m_expectedSources.size() &&
                              source_ptr == m_expectedSources[m_copies];
         ++m_copies;
-        return CNativeType<int>::copyValue(source_ptr);
+        return CNativeTypeBase<int>::copyValue(source_ptr);
     }
 };
 struct CShape : CObject {

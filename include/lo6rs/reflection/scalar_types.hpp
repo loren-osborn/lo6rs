@@ -8,7 +8,7 @@
 namespace lo6rs {
 template <std::integral T>
     requires(!std::same_as<T, bool>)
-class CIntegerType final : public CCapabilityType<CIntegerType<T>, CNativeType<T>> {
+class CIntegerType final : public CCapabilityType<CIntegerType<T>, CNativeTypeBase<T>> {
     T m_min, m_max, m_default;
 
 public:
@@ -65,7 +65,7 @@ inline TypedType<std::string> string_type() {
     return make_type<CNativeType<std::string>>();
 }
 template <std::floating_point T>
-class CFloatType final : public CCapabilityType<CFloatType<T>, CNativeType<T>> {
+class CFloatType final : public CCapabilityType<CFloatType<T>, CNativeTypeBase<T>> {
     T m_min, m_max, m_default;
 
 public:
@@ -122,7 +122,7 @@ inline TypedType<void> void_type() {
 }
 template <class T>
     requires std::copy_constructible<T> && std::equality_comparable<T>
-class CDefaultValueType final : public CNativeType<T> {
+class CDefaultValueType final : public CNativeTypeBase<T> {
     T m_default;
     static T store(T value) {
         if constexpr (memory::is_pmr_value<T>)
@@ -132,7 +132,7 @@ class CDefaultValueType final : public CNativeType<T> {
     }
 
 public:
-    LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeType<T>);
+    LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeTypeBase<T>);
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);

@@ -8,7 +8,7 @@
 namespace lo6rs {
 template <class T>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-class CObjectPointerType final : public CCapabilityType<CObjectPointerType<T>, CNativeType<T*>> {
+class CObjectPointerType final : public CCapabilityType<CObjectPointerType<T>, CNativeTypeBase<T*>> {
     using Base = std::remove_const_t<T>;
     ClassAccessor m_pAccessor = &Base::staticClassInfo;
     bool m_bNullable;
@@ -75,7 +75,7 @@ template <class T, bool Weak>
 class CSmartObjectType final
     : public CCapabilityType<
           CSmartObjectType<T, Weak>,
-          CNativeType<std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>>> {
+          CNativeTypeBase<std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>>> {
     using Base = std::remove_const_t<T>;
     using Storage = std::conditional_t<Weak, std::weak_ptr<T>, std::shared_ptr<T>>;
     bool m_bNullable;

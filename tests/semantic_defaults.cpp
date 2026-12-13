@@ -42,7 +42,7 @@ struct CCountedValue {
     CCountedValue& operator=(const CCountedValue&) = default;
     bool operator==(const CCountedValue&) const = default;
 };
-class CObservedValueType final : public CNativeType<CCountedValue> {
+class CObservedValueType final : public CNativeTypeBase<CCountedValue> {
 public:
     mutable int m_assignments = 0;
     mutable int m_constructions = 0;
@@ -50,11 +50,11 @@ public:
         return CCountedValue(73);
     }
     void assignValue(void* ptr, const memory::any& value) const override {
-        CNativeType<CCountedValue>::assignValue(ptr, value);
+        CNativeTypeBase<CCountedValue>::assignValue(ptr, value);
         ++m_assignments;
     }
     void constructOwnedValue(void* ptr, const memory::any& value) const override {
-        CNativeType<CCountedValue>::constructOwnedValue(ptr, value);
+        CNativeTypeBase<CCountedValue>::constructOwnedValue(ptr, value);
         ++m_constructions;
     }
 };

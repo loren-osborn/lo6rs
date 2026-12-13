@@ -87,9 +87,12 @@ template <class F> struct CCodec<CByteBuffer, F> {
 } // namespace lo6rs::serialization
 
 namespace lo6rs {
-class CByteBufferType final : public CNativeType<CByteBuffer> {
+class CByteBufferType final : public CNativeTypeBase<CByteBuffer> {
 public:
-    LO6RS_DECLARE_NATIVE_CAST(CByteBufferType, CNativeType<CByteBuffer>);
+    LO6RS_DECLARE_NATIVE_CAST(CByteBufferType, CNativeTypeBase<CByteBuffer>);
+    bool equals(const CType& rhs) const noexcept override {
+        return object_cast<const CByteBufferType>(&rhs) != nullptr;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::BLOB;
     }

@@ -162,7 +162,7 @@ struct CLegacyGeometryProjection<std::vector<Modern, A>, std::vector<Legacy, B>>
 // Transitional indexed editor and persistence view of reflected polygon storage.
 template <ReflectedCoordinate T>
 class CLegacyPolygonType final
-    : public CCapabilityType<CLegacyPolygonType<T>, CNativeType<CPolygon<T>>> {
+    : public CCapabilityType<CLegacyPolygonType<T>, CNativeTypeBase<CPolygon<T>>> {
     using Polygon = CPolygon<T>;
     using Point = CPoint<T>;
     using Storage = typename Polygon::Vertices::NativeStorage;
@@ -192,7 +192,7 @@ public:
         return m_pPoint.get();
     }
     bool equals(const CType& rhs) const noexcept override {
-        const auto* other_ptr = dynamic_cast<const CLegacyPolygonType*>(&rhs);
+        const auto* other_ptr = object_cast<const CLegacyPolygonType>(&rhs);
         return other_ptr && m_pPoint->equals(*other_ptr->m_pPoint);
     }
     std::size_t capElementCount(const void* ptr) const {

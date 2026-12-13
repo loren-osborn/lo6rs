@@ -22,7 +22,7 @@ using alife::PixelFormat;
         LO6RS_TEST_CHECK(caught_bool);                                                             \
     } while (false)
 // Native storage and semantic kind alone do not establish a physical codec.
-class CUndeclaredImageType final : public CNativeType<CImage> {
+class CUndeclaredImageType final : public CNativeTypeBase<CImage> {
 public:
     TypeKind kind() const noexcept override {
         return TypeKind::IMAGE;

@@ -167,8 +167,11 @@ template <class F> struct CCodec<alife::CImage, F> {
 } // namespace lo6rs::serialization
 
 namespace alife {
-class CImageType final : public lo6rs::CCapabilityType<CImageType, lo6rs::CNativeType<CImage>> {
+class CImageType final : public lo6rs::CCapabilityType<CImageType, lo6rs::CNativeTypeBase<CImage>> {
 public:
+    bool equals(const lo6rs::CType& rhs) const noexcept override {
+        return lo6rs::object_cast<const CImageType>(&rhs) != nullptr;
+    }
     std::optional<lo6rs::serialization::CBinaryTypeLayout> capBinaryTypeLayout() const {
         return lo6rs::serialization::CBinaryTypeLayout{"image-v1", {}, {}};
     }

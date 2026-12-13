@@ -100,27 +100,27 @@ struct CCopyCounted {
     }
     CCopyCounted& operator=(const CCopyCounted&) = default;
 };
-class CCustomCopyDescriptor final : public CNativeType<CCopyCounted> {
+class CCustomCopyDescriptor final : public CNativeTypeBase<CCopyCounted> {
 public:
     mutable int m_constructions = 0;
     void constructOwnedValue(void* ptr, const memory::any& value) const override {
-        CNativeType<CCopyCounted>::constructOwnedValue(ptr, value);
+        CNativeTypeBase<CCopyCounted>::constructOwnedValue(ptr, value);
         ++m_constructions;
     }
 };
 // Fail only on the second native construction, after a previous sample has
 // already been staged. This must not leak either slot on graph-read failure.
-class CFailingCandidate final : public CNativeType<int> {
+class CFailingCandidate final : public CNativeTypeBase<int> {
 public:
     mutable int m_constructed = 0, m_destroyed = 0;
     void constructOwnedValue(void* ptr, const memory::any& value) const override {
         if (m_constructed == 1)
             throw std::bad_alloc();
-        CNativeType<int>::constructOwnedValue(ptr, value);
+        CNativeTypeBase<int>::constructOwnedValue(ptr, value);
         ++m_constructed;
     }
     void destroyOwnedValue(void* ptr) const noexcept override {
-        CNativeType<int>::destroyOwnedValue(ptr);
+        CNativeTypeBase<int>::destroyOwnedValue(ptr);
         ++m_destroyed;
     }
 };

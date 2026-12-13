@@ -75,8 +75,11 @@ template <class T>
 /** Native inline object descriptor. Unlike a pointer descriptor, it requires
  * an exact native class and traverses the embedded object for retained resources.
  */
-class CObjectType final : public CCapabilityType<CObjectType<T>, CNativeType<T>> {
+class CObjectType final : public CCapabilityType<CObjectType<T>, CNativeTypeBase<T>> {
 public:
+    bool equals(const CType& rhs) const noexcept override {
+        return object_cast<const CObjectType>(&rhs) != nullptr;
+    }
     void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         visit_owned_resource_references(*static_cast<const T*>(ptr), visit);
     }

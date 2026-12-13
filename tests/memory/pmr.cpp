@@ -62,7 +62,7 @@ template <> struct CCodec<std::string, CSpecializedString> {
     }
 };
 } // namespace lo6rs::serialization
-struct CLimitedString : CNativeType<std::pmr::string> {
+struct CLimitedString : CNativeTypeBase<std::pmr::string> {
     void validate(const void* ptr) const override {
         if (static_cast<const std::pmr::string*>(ptr)->size() > 20)
             throw std::out_of_range("string too long");

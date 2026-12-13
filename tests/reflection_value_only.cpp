@@ -13,6 +13,7 @@
 namespace {
 template <class T>
 concept Complete = requires { sizeof(T); };
+static_assert(!LO6RS_HAS_RTTI);
 static_assert(Complete<lo6rs::CObject>);
 static_assert(std::derived_from<lo6rs::CType, lo6rs::CObject>);
 static_assert(!Complete<lo6rs::CClassInfo>);
@@ -67,9 +68,41 @@ void check_value_transitions() {
     check(!small && large.descriptor() == small_ptr && large.get<int>() == 3);
 }
 
+class CCustomDefault final : public CNativeTypeBase<int> {
+    int m_default;
+
+public:
+    explicit CCustomDefault(int value) : m_default(value) {}
+    memory::any defaultValue() const override {
+        return m_default;
+    }
+};
+void check_exact_descriptor_contract() {
+    static_assert(std::is_final_v<CNativeType<int>>);
+    auto plain_ptr = value_type<int>();
+    auto other_plain_ptr = value_type<int>();
+    check(plain_ptr == other_plain_ptr);
+    check(plain_ptr->supportsDirectNativeAssignment());
+    check(object_cast<const CNativeType<int>>(plain_ptr.get()) != nullptr);
+    auto first_ptr = make_type<CCustomDefault>(3);
+    auto second_ptr = make_type<CCustomDefault>(7);
+    check(first_ptr != second_ptr && !first_ptr->equals(*second_ptr));
+    check(first_ptr->equals(*first_ptr));
+    check(!plain_ptr->equals(*first_ptr) && !first_ptr->equals(*plain_ptr));
+    check(!first_ptr->supportsDirectNativeAssignment());
+    check(object_cast<const CNativeType<int>>(first_ptr.get()) == nullptr);
+    check(CRuntimeValue(first_ptr).get<int>() == 3);
+    check(CRuntimeValue(second_ptr).get<int>() == 7);
+    auto default_ptr = value_type(5);
+    check(!plain_ptr->equals(*default_ptr));
+    check(default_ptr == value_type(5));
+    check(byte_buffer_type() == byte_buffer_type());
+    check(void_type() == void_type());
+}
+
 void check_descriptor_interning() {
     rejects<std::invalid_argument>([] { (void)canonical_type<int>({}); });
-    std::weak_ptr<const CNativeType<int>> weak;
+    std::weak_ptr<const CNativeTypeBase<int>> weak;
     {
         const auto first_ptr = integer_type<int>(101, 109, 104);
         const auto equal_ptr = integer_type<int>(101, 109, 104);
@@ -107,6 +140,7 @@ void check_native_assignment() {
 int main() try {
     check_value_transitions();
     check_descriptor_interning();
+    check_exact_descriptor_contract();
     check_native_assignment();
     auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->definitionObject());

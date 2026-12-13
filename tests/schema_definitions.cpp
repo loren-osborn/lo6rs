@@ -1248,7 +1248,7 @@ void extended_layout_envelope() {
     rejects([&] { (void)envelope.readTree(old, codecs, {}); });
 }
 
-class CCustomBooleanType final : public CNativeType<bool> {
+class CCustomBooleanType final : public CNativeTypeBase<bool> {
 public:
     memory::any defaultValue() const override {
         return true;

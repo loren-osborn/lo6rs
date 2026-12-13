@@ -126,16 +126,16 @@ void strings_and_objects() {
               !null.get<std::shared_ptr<CSubject>>(),
           "null required an extra alternative");
 }
-template <class T> class CManagedNative final : public CNativeType<T> {
+template <class T> class CManagedNative final : public CNativeTypeBase<T> {
 public:
     mutable int m_live = 0;
     void constructOwnedValue(void* storage_ptr, const memory::any& value) const override {
-        CNativeType<T>::constructOwnedValue(storage_ptr, value);
+        CNativeTypeBase<T>::constructOwnedValue(storage_ptr, value);
         ++m_live;
     }
     void destroyOwnedValue(void* storage_ptr) const noexcept override {
         --m_live;
-        CNativeType<T>::destroyOwnedValue(storage_ptr);
+        CNativeTypeBase<T>::destroyOwnedValue(storage_ptr);
     }
 };
 // A custom descriptor using the same native string storage must not be

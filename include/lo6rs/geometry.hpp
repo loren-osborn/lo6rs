@@ -78,7 +78,7 @@ namespace lo6rs::detail {
 // Use real pointer-to-member access rather than assuming contiguous layout.
 template <SemanticKind Semantic, class D, class T, T D::*... Members>
 class CComponentsType final
-    : public CCapabilityType<CComponentsType<Semantic, D, T, Members...>, CNativeType<D>> {
+    : public CCapabilityType<CComponentsType<Semantic, D, T, Members...>, CNativeTypeBase<D>> {
     static constexpr std::size_t COUNT = sizeof...(Members);
     static constexpr std::array<T D::*, COUNT> MEMBERS{Members...};
     TypedType<T> m_pComponent;

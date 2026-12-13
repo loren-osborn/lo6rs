@@ -17,7 +17,7 @@ concept VariantStorage = sizeof...(T) > 0 && (std::copy_constructible<T> && ...)
 template <class... T>
     requires VariantStorage<T...>
 class CVariantType final
-    : public CCapabilityType<CVariantType<T...>, CNativeType<std::variant<T...>>> {
+    : public CCapabilityType<CVariantType<T...>, CNativeTypeBase<std::variant<T...>>> {
     using Storage = std::variant<T...>;
     std::tuple<TypedType<T>...> m_types;
     static constexpr std::size_t COUNT = sizeof...(T);

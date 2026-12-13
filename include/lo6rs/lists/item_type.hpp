@@ -8,7 +8,7 @@ namespace lo6rs {
 /// A persistent ordinary list reference, written by name rather than local index.
 template <class T, class Tag, class Index = CListIndex<Tag>>
 class CListItemType final
-    : public CCapabilityType<CListItemType<T, Tag, Index>, CNativeType<Index>> {
+    : public CCapabilityType<CListItemType<T, Tag, Index>, CNativeTypeBase<Index>> {
     using List = CList<T, Tag>;
     List& (*m_pAccessor)();
     bool m_bNullable;

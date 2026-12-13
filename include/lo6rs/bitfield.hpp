@@ -88,8 +88,8 @@ public:
     // existing TypedType overload retains runtime checks when already erased.
     template <class D>
         requires PackedFieldDescriptor<D> &&
-                 std::derived_from<std::remove_const_t<D>, CNativeType<typename D::Native>> &&
-                 (!std::same_as<std::remove_const_t<D>, CNativeType<typename D::Native>>)
+                 std::derived_from<std::remove_const_t<D>, CNativeTypeBase<typename D::Native>> &&
+                 (!std::same_as<std::remove_const_t<D>, CNativeTypeBase<typename D::Native>>)
     CBitfieldField(CName name, std::size_t offset, std::size_t width, std::shared_ptr<D> type)
         : CBitfieldField(std::move(name), offset, width, std::move(type), std::in_place) {}
     template <PackedFieldStorage T>
@@ -99,7 +99,7 @@ public:
 
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool> && sizeof(U) <= 8)
-class CBitfieldType final : public CCapabilityType<CBitfieldType<U>, CNativeType<U>> {
+class CBitfieldType final : public CCapabilityType<CBitfieldType<U>, CNativeTypeBase<U>> {
     std::vector<CBitfieldField> m_fields;
     std::vector<CBitfieldMember> m_members;
     std::uint64_t m_used{};
@@ -189,7 +189,7 @@ public:
     void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if (!semanticEncoding(f)) {
-            CNativeType<U>::write(s, ptr, f, c);
+            CNativeTypeBase<U>::write(s, ptr, f, c);
             return;
         }
         validate(ptr);
@@ -209,7 +209,7 @@ public:
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if (!semanticEncoding(f)) {
-            CNativeType<U>::read(s, ptr, f, c);
+            CNativeTypeBase<U>::read(s, ptr, f, c);
             return;
         }
         auto child = c.nested();

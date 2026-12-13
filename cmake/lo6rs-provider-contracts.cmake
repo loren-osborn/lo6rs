@@ -110,6 +110,12 @@ if(lo6rs_testing)
   endif()
   # Pure value descriptors intentionally do not need a metadata provider.
   lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)
+  # Descriptor identity and storage must not depend on compiler RTTI.
+  if(MSVC)
+    target_compile_options(lo6rs_reflection_value_only_tests PRIVATE /GR-)
+  else()
+    target_compile_options(lo6rs_reflection_value_only_tests PRIVATE -fno-rtti)
+  endif()
   target_sources(lo6rs_reflection_value_only_tests PRIVATE tests/memory/default.cpp)
   lo6rs_test(lo6rs_resource_list_narrow_tests tests/resource_list_narrow.cpp)
   target_sources(lo6rs_resource_list_narrow_tests PRIVATE tests/memory/default.cpp)

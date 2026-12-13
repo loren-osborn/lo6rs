@@ -9,7 +9,7 @@ namespace lo6rs {
 /// for a CPositionalList. The instance and property element descriptors must agree.
 template <class Storage>
 class CPositionalListType final
-    : public CCapabilityType<CPositionalListType<Storage>, CNativeType<CPositionalList<Storage>>> {
+    : public CCapabilityType<CPositionalListType<Storage>, CNativeTypeBase<CPositionalList<Storage>>> {
     using List = CPositionalList<Storage>;
     using T = typename List::Value;
     using Traits = detail::CPositionalListStorage<Storage>;

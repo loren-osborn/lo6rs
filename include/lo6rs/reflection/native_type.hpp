@@ -35,8 +35,9 @@ template <class T, std::size_t N>
 struct CIsStructuredCollection<std::array<T, N>> : std::true_type {};
 template <class T> struct CIsStructuredCollection<std::optional<T>> : std::true_type {};
 } // namespace detail
-/// Default native storage operations; descriptor subclasses supply semantic constraints.
-template <class T> class CNativeType : public CType {
+/// Extensible native storage implementation; subclasses define semantic behavior.
+/// The base deliberately retains generic lifetime hooks and identity-only equality.
+template <class T> class CNativeTypeBase : public CType {
     void restoreNative(void* ptr, const T& value) const {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(ptr);
@@ -67,13 +68,13 @@ protected:
     // this table with their generated table, including the inherited adapters.
     const CTypeCapabilities& capabilityTable() const noexcept override {
         static constexpr auto fallback = [] {
-            auto result = detail::bind_fallback_storage_table<CNativeType<T>>;
+            auto result = detail::bind_fallback_storage_table<CNativeTypeBase<T>>;
             result.m_bRequiresDirectNativeStorage = true;
             return result;
         }();
         static constexpr CTypeCapabilities table = [] {
             CTypeCapabilities result{};
-            if constexpr (detail::bind_fallback_storage_pointer<CNativeType<T>>())
+            if constexpr (detail::bind_fallback_storage_pointer<CNativeTypeBase<T>>())
                 std::get<const CFallbackStorageCapability*>(result) = &fallback;
             return result;
         }();
@@ -81,7 +82,7 @@ protected:
     }
 
 public:
-    LO6RS_DECLARE_NATIVE_CAST(CNativeType, CType);
+    LO6RS_DECLARE_NATIVE_CAST(CNativeTypeBase, CType);
     using Native = T;
     static constexpr bool FALLBACK_DOUBLE =
         std::same_as<T, float> || std::same_as<T, double> ||
@@ -148,7 +149,7 @@ public:
         return alignof(T);
     }
     bool equals(const CType& rhs) const noexcept override {
-        return typeid(*this) == typeid(rhs);
+        return this == &rhs;
     }
     void validate(const void*) const override {}
     memory::any defaultValue() const override {
@@ -227,33 +228,6 @@ public:
         } else
             throw std::logic_error("type does not support owned values");
     }
-    void constructDefaultOwnedValue(void* ptr) const override {
-        if (typeid(*this) == typeid(CNativeType<T>)) {
-            if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
-                          !std::is_same_v<T, memory::any>) {
-                if constexpr (memory::is_pmr_value<T>) {
-                    std::construct_at(static_cast<T*>(ptr), memory::resource());
-                    return;
-                } else if constexpr (std::default_initializable<T>) {
-                    std::construct_at(static_cast<T*>(ptr));
-                    return;
-                }
-            }
-        }
-        CType::constructDefaultOwnedValue(ptr);
-    }
-    void copyConstructOwnedValue(void* destination_ptr, const void* source_ptr) const override {
-        // Preserve custom descriptor overrides unless they explicitly opt in.
-        if (typeid(*this) != typeid(CNativeType<T>)) {
-            CType::copyConstructOwnedValue(destination_ptr, source_ptr);
-            return;
-        }
-        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
-            validate(source_ptr);
-            constructNativeCopy(destination_ptr, *static_cast<const T*>(source_ptr));
-        } else
-            throw std::logic_error("type does not support owned values");
-    }
     void destroyOwnedValue(void* ptr) const noexcept override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>)
             std::destroy_at(static_cast<T*>(ptr));
@@ -277,9 +251,6 @@ public:
             // compatibility cast always throws, making the continuation dead.
             throw memory::bad_any_cast();
         }
-    }
-    bool supportsDirectNativeAssignment() const noexcept override {
-        return NATIVE_ASSIGNMENT_POSSIBLE && typeid(*this) == typeid(CNativeType<T>);
     }
     void restoreNativeValue(void* ptr, const void* source_ptr) const override {
         if (supportsDirectNativeAssignment() && ptr != source_ptr)
@@ -322,9 +293,42 @@ public:
             throw serialization::CError("type has no deserialization contract");
     }
 };
-template <> class CNativeType<void> final : public CType {
+/// Ordinary unconstrained native descriptor. Finality makes its fast paths
+/// and exact identity safe without compiler RTTI. Custom descriptors derive
+/// from CNativeTypeBase<T> and opt into optimized operations explicitly.
+template <class T> class CNativeType final : public CNativeTypeBase<T> {
 public:
-    LO6RS_DECLARE_NATIVE_CAST(CNativeType, CType);
+    LO6RS_DECLARE_NATIVE_CAST(CNativeType, CNativeTypeBase<T>);
+    bool equals(const CType& rhs) const noexcept override {
+        return object_cast<const CNativeType>(&rhs) != nullptr;
+    }
+    void constructDefaultOwnedValue(void* ptr) const override {
+        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
+                      !std::is_same_v<T, memory::any>) {
+            if constexpr (memory::is_pmr_value<T>) {
+                std::construct_at(static_cast<T*>(ptr), memory::resource());
+                return;
+            } else if constexpr (std::default_initializable<T>) {
+                std::construct_at(static_cast<T*>(ptr));
+                return;
+            }
+        }
+        CType::constructDefaultOwnedValue(ptr);
+    }
+    void copyConstructOwnedValue(void* destination_ptr, const void* source_ptr) const override {
+        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
+            this->validate(source_ptr);
+            this->constructNativeCopy(destination_ptr, *static_cast<const T*>(source_ptr));
+        } else
+            throw std::logic_error("type does not support owned values");
+    }
+    bool supportsDirectNativeAssignment() const noexcept override {
+        return this->NATIVE_ASSIGNMENT_POSSIBLE;
+    }
+};
+template <> class CNativeTypeBase<void> : public CType {
+public:
+    LO6RS_DECLARE_NATIVE_CAST(CNativeTypeBase, CType);
     using Native = void;
     TypeKind kind() const noexcept override {
         return TypeKind::VOID_TYPE;
@@ -342,7 +346,7 @@ public:
         return 1;
     }
     bool equals(const CType& r) const noexcept override {
-        return r.kind() == TypeKind::VOID_TYPE;
+        return this == &r;
     }
     void validate(const void*) const override {}
     memory::any readDefault(std::istream&, const serialization::CFormat&,
@@ -373,13 +377,20 @@ public:
         throw serialization::CError("void cannot be deserialized");
     }
 };
-template <class T> using TypedType = std::shared_ptr<const CNativeType<T>>;
+template <> class CNativeType<void> final : public CNativeTypeBase<void> {
+public:
+    LO6RS_DECLARE_NATIVE_CAST(CNativeType, CNativeTypeBase<void>);
+    bool equals(const CType& rhs) const noexcept override {
+        return rhs.kind() == TypeKind::VOID_TYPE;
+    }
+};
+template <class T> using TypedType = std::shared_ptr<const CNativeTypeBase<T>>;
 // Intern immutable descriptors by semantic equality, without extending their lifetimes.
 template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
     if (!candidate)
         throw std::invalid_argument("null type descriptor");
     static std::mutex mutex;
-    static memory::Vector<std::weak_ptr<const CNativeType<T>>> pool;
+    static memory::Vector<std::weak_ptr<typename TypedType<T>::element_type>> pool;
     std::lock_guard lock(mutex);
     for (auto i = pool.begin(); i != pool.end();) {
         if (auto p = i->lock()) {

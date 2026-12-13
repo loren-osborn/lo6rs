@@ -7,7 +7,7 @@
 namespace lo6rs {
 template <class T>
 class COptionalType final
-    : public CCapabilityType<COptionalType<T>, CNativeType<std::optional<T>>> {
+    : public CCapabilityType<COptionalType<T>, CNativeTypeBase<std::optional<T>>> {
     TypedType<T> m_pElement;
     using Value = std::optional<T>;
 

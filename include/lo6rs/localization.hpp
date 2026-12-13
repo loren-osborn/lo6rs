@@ -76,8 +76,11 @@ namespace lo6rs::localization {
 /// The source key and translation context remain the persistent representation;
 /// the active language affects presentation only.
 class CLocalizedStringType final
-    : public CCapabilityType<CLocalizedStringType, CNativeType<CLocalizedString>> {
+    : public CCapabilityType<CLocalizedStringType, CNativeTypeBase<CLocalizedString>> {
 public:
+    bool equals(const CType& rhs) const noexcept override {
+        return object_cast<const CLocalizedStringType>(&rhs) != nullptr;
+    }
     SemanticKind capSemanticKind() const noexcept {
         return SemanticKind::LOCALIZED_STRING;
     }

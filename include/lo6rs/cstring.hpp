@@ -39,7 +39,7 @@ template <class F> struct CCodec<CString, F> {
 } // namespace lo6rs::serialization
 
 namespace lo6rs {
-class CStringType final : public CCapabilityType<CStringType, CNativeType<CString>> {
+class CStringType final : public CCapabilityType<CStringType, CNativeTypeBase<CString>> {
     std::size_t m_maxBytes;
     bool m_bNullable;
 
@@ -75,7 +75,7 @@ public:
               const serialization::CContext& c) const override {
         auto limited = c;
         limited.limits().m_maxString = std::min(c.limits().m_maxString, m_maxBytes);
-        CNativeType<CString>::read(s, ptr, f, limited);
+        CNativeTypeBase<CString>::read(s, ptr, f, limited);
     }
 };
 inline TypedType<CString> cstring_type(std::size_t max_bytes, bool nullable_bool = true) {

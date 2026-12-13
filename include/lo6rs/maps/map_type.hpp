@@ -7,7 +7,7 @@
 namespace lo6rs {
 /// Reuse native associative storage semantics, serialization and graph traversal.
 template <class K, class V>
-class CMapType final : public CCapabilityType<CMapType<K, V>, CNativeType<CMap<K, V>>> {
+class CMapType final : public CCapabilityType<CMapType<K, V>, CNativeTypeBase<CMap<K, V>>> {
     using Map = CMap<K, V>;
     using Storage = typename Map::NativeStorage;
     TypedType<K> m_pKey;

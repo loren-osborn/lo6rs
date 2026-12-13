@@ -9,7 +9,7 @@ template <class T, class A = std::allocator<T>, SemanticKind Semantic = Semantic
     requires(!std::same_as<T, bool>) && std::default_initializable<A> &&
             (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 class CSequenceType final
-    : public CCapabilityType<CSequenceType<T, A, Semantic>, CNativeType<std::vector<T, A>>> {
+    : public CCapabilityType<CSequenceType<T, A, Semantic>, CNativeTypeBase<std::vector<T, A>>> {
     TypedType<T> m_pElement;
 
 public:

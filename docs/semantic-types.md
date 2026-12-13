@@ -940,9 +940,17 @@ that at least one operation exists, not that every operation in the group
 exists; the facade preserves the previous empty/default/throw behavior for
 unsupported operations. The variant group requires its full contract.
 
-For custom descriptor authors: deriving from `CNativeType<T>` remains suitable
-for common value operations. For specialized operations, derive instead from
-`CCapabilityType<CMyDescriptor, CNativeType<T>>`, rename the old specialized
+For custom descriptor authors: derive from `CNativeTypeBase<T>`
+for common value operations. `CNativeType<T>` is now the final ordinary native
+descriptor; `TypedType<T>` points to the extensible base. Existing custom
+derivations and qualified base calls must migrate to `CNativeTypeBase<T>`.
+The inherited equality contract for a custom descriptor is identity-only:
+override `equals()` to intern instances by semantic configuration. A final
+stateless descriptor can compare its own exact declared native class using
+`object_cast`; stateful descriptors must additionally compare their settings.
+The base preserves boxed storage hooks by default; optimized native lifetime
+and assignment operations require explicit overrides. For specialized operations, derive instead from
+`CCapabilityType<CMyDescriptor, CNativeTypeBase<T>>`, rename the old specialized
 `override` methods to the corresponding `cap...` ordinary methods, and match
 the signatures in the capability binding header. For example, implement
 `capNumericBounds()` rather than overriding `numericBounds()`. Retain the

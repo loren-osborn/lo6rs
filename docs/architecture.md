@@ -197,7 +197,7 @@ header when implementing or extending a particular responsibility.
 |---|---|
 | `type.hpp` | `CType`, nonvirtual specialized-operation facade and common erased value/storage contract |
 | `type_capabilities.hpp`, `type_capability_bindings.hpp` | Independent C++20 concepts, fixed-slot capability tables and compile-time descriptor binding |
-| `native_type.hpp` | `CNativeType<T>`, native boxing, allocation-aware snapshots, codec dispatch and weak interning |
+| `native_type.hpp` | `CNativeTypeBase<T>`, `CNativeType<T>`, native boxing, allocation-aware snapshots, codec dispatch and weak interning |
 | `scalar_types.hpp` | Integer, floating-point, Boolean, string and explicit defaults |
 | `array.hpp`, `sequence.hpp`, `associative.hpp`, `optional.hpp`, `variant.hpp` | Collection, optional and discriminated variant descriptor families |
 | `enumeration.hpp` | Named choices over native enum or integral storage |
@@ -216,7 +216,7 @@ header when implementing or extending a particular responsibility.
 | `../runtime_value.hpp` (relative to the reflection directory) | Independently owned native value storage |
 
 Semantic `CType` and `CRuntimeValue` need neither a configured codec inventory
-nor native class registration. `CNativeType<T>` and its concrete codec-backed
+nor native class registration. `CNativeTypeBase<T>` and its concrete codec-backed
 subclasses select the application's configured formats, but independent scalar
 and collection values do not register classes. When using only these narrower
 value headers, the allocation provider is still required for provider-backed
@@ -245,7 +245,7 @@ a separate task.
 
 The existing hierarchy is deliberately described here, not the proposed future
 C++ type-expression model. `CType` is a type-erased semantic descriptor for
-native storage; `CNativeType<T>` implements common native lifetime and codec
+native storage; `CNativeTypeBase<T>` implements common native lifetime and codec
 operations. Specialized descriptors add constraints or structure. `TypePtr`
 and `TypedType<T>` are shared-pointer aliases, not additional base classes.
 The interfaces distinguish native storage, boxed values, structural inspection,

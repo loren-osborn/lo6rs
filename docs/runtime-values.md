@@ -79,18 +79,18 @@ application; use the application's existing providers instead when integrating.
 `constructOwnedValue(void*, const memory::any&)`,
 `constructDefaultOwnedValue(void*)`,
 `copyConstructOwnedValue(void*, const void*)` and `destroyOwnedValue(void*)`.
-The base opts out. `CNativeType<T>` implements the contract for copyable,
+The base opts out. `CNativeTypeBase<T>` implements the contract for copyable,
 nothrow-destructible native values, including provider-aware PMR copies.
 Default construction falls back to `defaultValue()` followed by
 `constructOwnedValue()` for custom descriptors. The copy operation defaults
 to the existing boxed snapshot and construction
-hooks, including for subclasses of `CNativeType<T>`; custom descriptors may
+hooks, including for subclasses of `CNativeTypeBase<T>`; custom descriptors may
 override it to copy directly if their semantics permit. The plain-native
-fast path currently uses the existing RTTI-based descriptor identity model.
+fast path belongs to the final `CNativeType<T>` descriptor, without RTTI.
 Explicit construction must validate the value and either establish exactly one
 native lifetime or throw without leaving a live object. Destruction must end
 that lifetime without throwing. Custom descriptors not derived from
-`CNativeType` may explicitly implement the same contract. Their ordinary copy,
+`CNativeTypeBase` may explicitly implement the same contract. Their ordinary copy,
 validation, size/alignment and codec contracts must remain consistent. An
 unusable default is not required when an explicit value is provided. The
 value holder cannot make an arbitrary noncopyable or unsafe type supported.

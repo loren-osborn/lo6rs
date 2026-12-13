@@ -86,8 +86,8 @@ static void associative_replacement() {
         LO6RS_TEST_CHECK(target.size() == 1 && target.at("new").index() == 0);
         LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
         // Exercise the instantiated base path as well as the descriptor override.
-        const auto& native = dynamic_cast<const CNativeType<NamedRefs>&>(*type_ptr);
-        native.CNativeType<NamedRefs>::restoreValue(&target, snapshot);
+        const auto& native = dynamic_cast<const CNativeTypeBase<NamedRefs>&>(*type_ptr);
+        native.CNativeTypeBase<NamedRefs>::restoreValue(&target, snapshot);
         LO6RS_TEST_CHECK(c.count(0) == 3 && c.count(1) == 0);
     }
     LO6RS_TEST_CHECK(c.count(0) == 0 && c.count(1) == 0);

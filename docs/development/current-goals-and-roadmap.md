@@ -22,6 +22,12 @@ The two-member result and pointer-preserving propagation are implemented; the
 reflected error base awaits the object/diagnostic dependency split. The
 first primitive and Binary version-resolution increment is documented in
 [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
+Text numeric and Boolean result readers now join the Binary/Wire primitives and
+native string readers. The descriptor hierarchy separates final `CNativeType<T>`
+from extensible `CNativeTypeBase<T>`; five descriptor RTTI checks have been
+removed, and the independent value-only test compiles without RTTI. Two
+unconditional checks remain for exact inline-object identity; preserve the
+rejection of unreflected derived subobjects when designing their replacement.
 Continue result-first migration with explicit rollback, existing compatibility
 authority, and no implicit repair of hard physical failures. The full core
 still requires compiler exceptions and RTTI; preserve build-efficiency gains.
