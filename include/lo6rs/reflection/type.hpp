@@ -9,6 +9,7 @@
 #include <iosfwd>
 #include <optional>
 #include <span>
+#include <stdexcept>
 #include <ilcpl/type_identity.hpp>
 #include <type_traits>
 #include <vector>
@@ -18,6 +19,17 @@ class CNativeType;
 }
 
 namespace lo6rs {
+namespace detail {
+// Header-only value consumers need not link the class registry or metadata
+// provider. The self-reflection layer installs these fixed accessors when used.
+// No metaclass is constructed during native type construction.
+template <class T> inline constinit const CClassInfo& (*g_pDescriptorClass)() = nullptr;
+template <class T> const CClassInfo& descriptor_class() {
+    if (!g_pDescriptorClass<T>)
+        throw std::logic_error("include lo6rs/self_reflection.hpp and initialize self-reflection");
+    return g_pDescriptorClass<T>();
+}
+} // namespace detail
 /** Type-erased semantic contract for actual native C++ storage.
  * Validation, boxed snapshots, owned lifetimes and stream I/O are separate
  * operations. Unsupported optional capabilities must not be inferred from

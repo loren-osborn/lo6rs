@@ -21,6 +21,12 @@ void recover_known_tree_fields() {
     auto& child = dynamic_cast<CEntry&>(*recovered_ptr->m_pChild);
     LO6RS_TEST_CHECK(child.genericProperties().size() == 1);
     LO6RS_TEST_CHECK(recovered_ptr->m_embedded.genericProperties()[0].m_key == "Future Value");
+    const auto retained = recovered_ptr->m_embedded.genericProperties()[0];
+    auto denied = recovered_ptr->m_embedded.tryEditGenericProperty(
+        "Future Value", parse_generic_value("42", format<CText>()));
+    LO6RS_TEST_CHECK(denied.encounteredError() &&
+                     denied.m_pError->code() == ErrorCode::OPAQUE_CONTEXT_RESTRICTED &&
+                     recovered_ptr->m_embedded.genericProperties()[0] == retained);
     LO6RS_TEST_THROWS(recovered_ptr->m_embedded.editGenericProperty(
         "Future Value", parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);

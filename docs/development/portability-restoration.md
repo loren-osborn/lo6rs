@@ -447,16 +447,20 @@ carrier preserves that polymorphic diagnostic; existing by-value throwing
 bridges remain transitional. No callback authority or parser semantics change.
 
 The intended `CError` derives from `CObject` rather than an exception class.
-Do not prematurely pull `object_base.hpp` into the primitive readers: it
-currently includes `formats/opaque.hpp` -> `formats/contracts.hpp` ->
-`error.hpp`, and still has exception-dependent allocator, metadata,
-unknown-definition and opaque editing dependencies. A narrow disabled-feature
-compile of the current object base confirms those blockers. Break the include
-cycle and migrate the actual recoverable object/metadata failures, keeping the
-narrow result APIs usable throughout. Avoid conditional CError class layouts,
-metadata-dependent error construction, and treating ordinary malformed data as
-fatal invariant violations. Resolve allocation-provider and out-of-memory
-policy before requiring all diagnostic allocations to use CObject ownership.
+The direct diagnostic dependency is now removed from `object_base.hpp`:
+`formats/opaque_data.hpp` holds the opaque values and shared forward-declared
+recovery evidence, while `formats/opaque.hpp` preserves the former convenience
+include. Result-returning opaque editing and its legacy adapters live in
+`reflection/generic_properties.hpp`; the legacy required cast and descriptor
+lookup helpers are in higher-level reflection headers. Independent object-base
+probes assert that the diagnostic and recovered definition types are incomplete.
+A Clang disabled-feature compile of the object base now diagnoses only the
+remaining allocation operations in `memory.hpp` (overflow, construction cleanup,
+and aligned allocation). Resolve that contract and class-info bootstrapping
+before changing `CError`'s base. Avoid conditional diagnostic class layouts,
+metadata-dependent error construction, and treating malformed data as fatal
+invariant violations. Resolve allocation-provider and out-of-memory policy before
+requiring all diagnostic allocations to use CObject ownership.
 The current CError retains its legacy exception base pending that work.
 
 Local strict GCC 14/Clang 17 qualification: eight selected CTest entries per

@@ -356,13 +356,13 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_native_cast_reflection_tests tests/native_cast_reflection.cpp)
   # Reflection descriptors can be included independently; value/storage-only
   # contracts must not instantiate native object definitions or class registration.
-  foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object_base object object_view
+  foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object_base generic_properties object object_view
       reference_codecs object_references native_pointer array sequence associative optional variant
       enumeration property method_parameters method compatibility bridge_contract class_info
       registry unknown_object macros)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/reflection-header-tests/${component}.cpp")
     set(guard "")
-    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|dynamic_properties|object_base|object|object_view|bridge_contract)$")
+    if(component MATCHES "^(type|type_capabilities|type_capability_bindings|dynamic_properties|object_base|generic_properties|object|object_view|bridge_contract)$")
       set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     set(check "")
@@ -372,6 +372,11 @@ if(lo6rs_testing)
       # CType now derives from the lightweight object base. The value-only
       # boundary is the absence of CClassInfo/registry and metadata-provider use.
       set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    if(component STREQUAL "object_base")
+      # CError must eventually derive from CObject. Keep diagnostic and recovered
+      # definition types incomplete at the object base boundary.
+      string(APPEND check "namespace lo6rs::serialization { struct CError; }\nstatic_assert(!Complete<lo6rs::serialization::CError>);\nstatic_assert(!Complete<lo6rs::CUnknownClass>);\nstatic_assert(!Complete<lo6rs::CUnknownPropertySet>);\n")
     endif()
     lo6rs_header_probe(lo6rs_generated_bridges_tests "${probe}" "lo6rs/reflection/${component}.hpp" "${guard}" "${check}")
   endforeach()

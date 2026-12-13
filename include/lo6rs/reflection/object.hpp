@@ -2,10 +2,23 @@
  * @brief Native object dynamic-property operations.
  */
 #pragma once
-#include <lo6rs/reflection/object_base.hpp>
+#include <lo6rs/reflection/generic_properties.hpp>
 #include <lo6rs/reflection/dynamic_properties.hpp>
+#include <typeinfo>
 
 namespace lo6rs {
+namespace detail {
+// Existing throwing callers preserve their bad-cast failure contract during
+// the RTTI migration. Replace with structured failures in the exception pass.
+template <class T, class S> decltype(auto) require_object_cast(S& object) {
+    static_assert(DeclaredNativeCast<std::remove_const_t<T>>,
+                  "declare the native target with LO6RS_DECLARE_NATIVE_CAST");
+    auto* ptr = object_cast<T>(std::addressof(object));
+    if (!ptr)
+        throw std::bad_cast();
+    return *ptr;
+}
+} // namespace detail
 inline std::span<const CDynamicProperty> CObject::dynamicProperties() const noexcept {
     return m_pDynamic ? std::span<const CDynamicProperty>(
                             static_cast<const CDynamicPropertyBag&>(*m_pDynamic).entries())

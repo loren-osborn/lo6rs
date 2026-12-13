@@ -226,8 +226,60 @@ int main() {
         std::ostringstream undone_export;
         write_graph(undone_export, typed, format<CLegacyText>(), promoting);
         LO6RS_TEST_CHECK(undone_export.str() == exported.str());
-        typed.at(0).editGenericProperty("Extra", parse_generic_value("99", format<CLegacyText>()));
-        LO6RS_TEST_CHECK(!typed.at(0).genericProperties()[0].m_pPromoted);
+        auto& edited_object = typed.at(0);
+        const auto snapshot = edited_object.genericProperties()[0];
+        auto missing = edited_object.tryEditGenericProperty(
+            "Missing", parse_generic_value("99", format<CLegacyText>()));
+        LO6RS_TEST_CHECK(missing.encounteredError() &&
+                         missing.m_pError->code() == ErrorCode::UNKNOWN_PROPERTY &&
+                         missing.m_pError->context()->m_frame.m_fieldName == "Missing" &&
+                         edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
+        auto missing_snapshot = snapshot;
+        missing_snapshot.m_key = "Missing";
+        auto missing_replace = edited_object.tryReplaceGenericProperty(std::move(missing_snapshot));
+        LO6RS_TEST_CHECK(missing_replace.encounteredError() &&
+                         missing_replace.m_pError->code() == ErrorCode::UNKNOWN_PROPERTY &&
+                         edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
+        auto edited = edited_object.tryEditGenericProperty(
+            "Extra", parse_generic_value("99", format<CLegacyText>()));
+        LO6RS_TEST_CHECK(!edited.encounteredError() &&
+                         !edited_object.genericProperties()[0].m_pPromoted &&
+                         edited_object.genericProperties()[0].m_value.render() == "99");
+        auto restored = edited_object.tryReplaceGenericProperty(snapshot);
+        LO6RS_TEST_CHECK(!restored.encounteredError() &&
+                         edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
+        edited_object.editGenericProperty("Extra", parse_generic_value("99", format<CLegacyText>()));
+        LO6RS_TEST_CHECK(!edited_object.genericProperties()[0].m_pPromoted);
+        // Exercise a native override without corrupting the original read's evidence.
+        CSample sample;
+        auto data_ptr = std::make_unique<CGenericData>();
+        data_ptr->m_properties.emplace_back(
+            "Value", parse_generic_value("42", format<CLegacyText>()));
+        data_ptr->m_properties[0].m_pOverrideNative = CSample::getClassInfo().properties().front();
+        sample.replaceGenericData(std::move(data_ptr));
+        auto denied = sample.tryEditGenericProperty(
+            "Value", parse_generic_value("43", format<CLegacyText>()));
+        LO6RS_TEST_CHECK(denied.encounteredError() &&
+                         denied.m_pError->code() == ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT &&
+                         sample.genericProperties()[0].m_value.render() == "42");
+        bool typed_rejection_bool = false;
+        try {
+            sample.editGenericProperty("Value", parse_generic_value("43", format<CLegacyText>()));
+        } catch (const std::invalid_argument&) {
+            typed_rejection_bool = true;
+        }
+        LO6RS_TEST_CHECK(typed_rejection_bool);
+        CSample empty;
+        auto absent = empty.tryEditGenericProperty("Value", {});
+        LO6RS_TEST_CHECK(absent.encounteredError() &&
+                         absent.m_pError->code() == ErrorCode::UNKNOWN_PROPERTY && !empty.genericData());
+        bool absent_rejection_bool = false;
+        try {
+            empty.replaceGenericProperty(snapshot);
+        } catch (const std::out_of_range&) {
+            absent_rejection_bool = true;
+        }
+        LO6RS_TEST_CHECK(absent_rejection_bool);
         auto again = read(exported.str());
         LO6RS_TEST_CHECK(again.at(0).genericData()->m_pUnknownDefinitions != definition_ptr);
         LO6RS_TEST_CHECK(again.at(0).genericProperties() == graph.at(0).genericProperties());

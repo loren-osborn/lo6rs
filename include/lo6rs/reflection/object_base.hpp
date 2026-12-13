@@ -7,19 +7,23 @@
 #include <concepts>
 #include <iosfwd>
 #include <type_traits>
-#include <typeinfo>
 #include <span>
 #include <utility>
 #include <lo6rs/event_listener.hpp>
-#include <lo6rs/formats/opaque.hpp>
+#include <lo6rs/formats/opaque_data.hpp>
+#include <variant> // std::monostate for result-returning edits
 
 namespace lo6rs {
 namespace serialization {
 struct CContext;
 class CPreparedSerializationPlan;
 class CSerializationRegistry;
+namespace detail {
+class CUnknownPopulationBuilder;
+} // namespace detail
 } // namespace serialization
 class CObject;
+template <class T> struct CValueOrError;
 class CDynamicPropertyBag;
 struct CDynamicProperty;
 namespace detail {
@@ -49,15 +53,6 @@ public:
     virtual ~CDynamicStorage() = default;
     virtual std::unique_ptr<CDynamicStorage> clone() const = 0;
 };
-// Header-only value consumers need not link the class registry or metadata
-// provider. The self-reflection layer installs these fixed accessors when used.
-// No metaclass is constructed during native type construction.
-template <class T> inline constinit const CClassInfo& (*g_pDescriptorClass)() = nullptr;
-template <class T> const CClassInfo& descriptor_class() {
-    if (!g_pDescriptorClass<T>)
-        throw std::logic_error("include lo6rs/self_reflection.hpp and initialize self-reflection");
-    return g_pDescriptorClass<T>();
-}
 } // namespace detail
 /** Native object base. Copy construction establishes a distinct identity;
  * assignment preserves the destination identity and shared ownership block.
@@ -151,33 +146,15 @@ public:
     void replaceGenericData(std::unique_ptr<serialization::CGenericData> data_ptr) noexcept {
         m_pGeneric = std::move(data_ptr);
     }
-    void editGenericProperty(std::string_view key, serialization::CGenericValue value) {
-        if (m_pGeneric && m_pGeneric->m_pStreamProvenance)
-            throw serialization::CError(
-                "opaque dictionary-backed fields cannot be edited as raw bytes");
-        if (m_pGeneric)
-            for (auto& p : m_pGeneric->m_properties)
-                if (p.m_key == key) {
-                    if (p.m_pOverrideNative)
-                        throw std::invalid_argument(
-                            "use typed editing for a native property override");
-                    p.m_value = std::move(value);
-                    p.m_pPromoted.reset();
-                    return;
-                }
-        throw std::out_of_range("unknown generic property");
-    }
-    // Restore a complete field snapshot (including a promoted interpretation).
-    // As with replace_generic_data, the caller supplies trusted consistent data.
-    void replaceGenericProperty(serialization::CGenericProperty value) {
-        if (m_pGeneric)
-            for (auto& p : m_pGeneric->m_properties)
-                if (p.m_key == value.m_key) {
-                    p = std::move(value);
-                    return;
-                }
-        throw std::out_of_range("unknown generic property");
-    }
+    /// Checked raw opaque-field edit. Include reflection/generic_properties.hpp
+    /// (or reflection/object.hpp) for the result and legacy editing definitions.
+    [[nodiscard]] CValueOrError<std::monostate> tryEditGenericProperty(
+        std::string_view key, serialization::CGenericValue value);
+    /// Restore a trusted complete field snapshot, including promoted interpretation.
+    [[nodiscard]] CValueOrError<std::monostate> tryReplaceGenericProperty(
+        serialization::CGenericProperty value);
+    void editGenericProperty(std::string_view key, serialization::CGenericValue value);
+    void replaceGenericProperty(serialization::CGenericProperty value);
     /// Select a prepared plan for a named request when no application class
     /// override applies, before any I/O. Return null
     /// to reject the mode. Inherit this policy or override it in a derived class.
@@ -275,16 +252,6 @@ concept DeclaredNativeCast = requires {
     typename T::Lo6rsNativeCastSelf;
     requires std::same_as<typename T::Lo6rsNativeCastSelf, T>;
 };
-// Existing throwing callers preserve their bad-cast failure contract during
-// the RTTI migration. Replace with structured failures in the exception pass.
-template <class T, class S> decltype(auto) require_object_cast(S& object) {
-    static_assert(DeclaredNativeCast<std::remove_const_t<T>>,
-                  "declare the native target with LO6RS_DECLARE_NATIVE_CAST");
-    auto* ptr = object_cast<T>(std::addressof(object));
-    if (!ptr)
-        throw std::bad_cast();
-    return *ptr;
-}
 } // namespace detail
 } // namespace lo6rs
 

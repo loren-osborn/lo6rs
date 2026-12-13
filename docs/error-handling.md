@@ -47,15 +47,31 @@ valueless state, but it does reserve storage for both members. Assignment
 retains the normal move-assignment behavior (including any failure) of `T`.
 
 The intended `CError` is a reflected `CObject`, with polymorphic ownership and
-serializable diagnostics. This increment establishes the ownership contract
-first. The current `CError` still derives from `std::runtime_error`: the object
-base currently depends on the diagnostic header through serialization
-contracts, and on exception-dependent allocator, metadata and opaque-state
-operations. Resolve those dependencies before changing its base. Keep error
-construction independent of successful class-info initialization, respect the
-allocator provider, and do not create different diagnostic class layouts for
-different compiler-feature configurations. The final error allocation-failure
-policy remains open; the present diagnostic uses standard allocation.
+serializable diagnostics. The current diagnostic still derives from
+`std::runtime_error`. The native object base now holds opaque data through
+`formats/opaque_data.hpp`, without including `error.hpp` or recovered metadata
+definitions. Its legacy throwing cast and descriptor lookup helpers live in
+higher-level reflection headers. This removes the direct diagnostic include
+cycle, but the allocation-provider contract and class-info initialization must
+still be resolved before changing the error base. Keep error construction
+independent of successful class-info initialization, respect the allocator
+provider, and do not create different diagnostic class layouts for different
+compiler-feature configurations. The final error allocation-failure policy
+remains open; the present diagnostic uses standard allocation.
+
+`<lo6rs/reflection/generic_properties.hpp>` (also included by
+`reflection/object.hpp`) supplies `CObject::tryEditGenericProperty()` and
+`tryReplaceGenericProperty()`. Both return `CValueOrError<std::monostate>`.
+Raw edits reject dictionary-dependent provenance and native property overrides;
+missing fields are also reported without mutation. Successful raw edits clear
+stale promoted interpretations. Snapshot replacement is a trusted operation,
+not an authorization to bypass typed editing or reinterpret opaque bytes.
+The checked commit moves an already staged value/snapshot without throwing.
+Copies of caller-supplied values and error allocations still follow the
+allocator contract. The legacy adapters preserve their exception categories.
+Consumers of the narrow `object_base.hpp` that edit retained properties must
+include `generic_properties.hpp` or `object.hpp`. These result APIs do not yet
+make the whole object header usable with compiler exceptions disabled.
 
 The optional `valueOrThrow(std::move(result))` convenience is only declared
 when `LO6RS_ENABLE_EXCEPTIONS=1`. Its `CErrorException` carrier retains the
