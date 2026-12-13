@@ -174,14 +174,9 @@ struct CLegacyText {
             detail::number_write(s, v);
     }
     template <class T> static T scalarRead(std::istream& s) {
-        if constexpr (std::same_as<T, bool>) {
-            auto v = detail::token(s);
-            if (v == "true")
-                return true;
-            if (v == "false")
-                return false;
-            throw CError("invalid boolean");
-        } else
+        if constexpr (std::same_as<T, bool>)
+            return detail::legacy_result_value(tryReadTextBoolean(s));
+        else
             return detail::number_read<T>(s);
     }
     static void stringWrite(std::ostream& s, std::string_view v) {

@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/memory.hpp>
 #include <algorithm>
 #include <charconv>
@@ -11,48 +12,6 @@
 #include <limits>
 
 namespace lo6rs::serialization::detail {
-// A prepared Text body can supply additional numeric/boolean token boundaries.
-// Signs and exponent characters are not boundaries; a hyphen separator needs
-// preceding whitespace after a scalar. Nested grammars restore the old scope.
-inline int text_token_boundary_slot() {
-    static const int slot = std::ios_base::xalloc();
-    return slot;
-}
-class CTextTokenBoundary {
-    std::ios_base& m_stream;
-    long m_previous;
-
-public:
-    CTextTokenBoundary(std::ios_base& stream, char closing, char separator = 0)
-        : m_stream(stream), m_previous(stream.iword(text_token_boundary_slot())) {
-        m_stream.iword(text_token_boundary_slot()) =
-            static_cast<unsigned char>(closing) |
-            (static_cast<long>(static_cast<unsigned char>(separator)) << 8);
-    }
-    CTextTokenBoundary(const CTextTokenBoundary&) = delete;
-    CTextTokenBoundary& operator=(const CTextTokenBoundary&) = delete;
-    ~CTextTokenBoundary() {
-        m_stream.iword(text_token_boundary_slot()) = m_previous;
-    }
-};
-inline std::string token(std::istream& s) {
-    s >> std::ws;
-    std::string v;
-    const long boundary = s.iword(text_token_boundary_slot());
-    while (true) {
-        int c = s.peek();
-        if (c == EOF || c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ';' || c == '}' ||
-            c == ']' || c == ',' ||
-            (boundary && (c == (boundary & 255) || ((boundary >> 8) && c == (boundary >> 8)))))
-            break;
-        if (v.size() == 128)
-            throw CError("numeric token too long");
-        v.push_back(get(s));
-    }
-    if (v.empty())
-        throw CError("missing numeric token");
-    return v;
-}
 // Only inference witnesses use exact binary-float expansions. Ordinary Text
 // writes retain the existing shortest round-trip spelling.
 inline int exact_numeric_evidence_slot() {
@@ -96,12 +55,7 @@ template <class T> void number_write(std::ostream& s, T value) {
     literal(s, {b, static_cast<std::size_t>(r.ptr - b)});
 }
 template <class T> T number_read(std::istream& s) {
-    auto v = token(s);
-    T t{};
-    auto r = std::from_chars(v.data(), v.data() + v.size(), t);
-    if (r.ec != std::errc{} || r.ptr != v.data() + v.size())
-        throw CError("invalid numeric value");
-    return t;
+    return legacy_result_value(tryReadTextNumber<T>(s));
 }
 template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
     for (std::size_t i = 0; i < sizeof(U); ++i) {

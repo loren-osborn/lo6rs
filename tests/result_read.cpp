@@ -1,4 +1,5 @@
 #include <lo6rs/formats/string_read.hpp>
+#include <lo6rs/formats/text_scalar_read.hpp>
 #include <lo6rs/formats/primitive_read.hpp>
 #include <lo6rs/binary/version_resolution.hpp>
 #include <cstdlib>
@@ -153,6 +154,59 @@ const CErrorFrame& frame(const CErrorContext* ptr, std::string_view operation,
     check(ptr && ptr->m_frame.m_operation == operation && ptr->m_frame.m_bytesConsumed == bytes,
           "incorrect error context");
     return ptr->m_frame;
+}
+void text_scalar_results() {
+    std::istringstream in("  -42;true,false 1.25e2");
+    value(tryReadTextNumber<int>(in), -42);
+    value(tryReadByte(in), ';');
+    value(tryReadTextBoolean(in), true);
+    value(tryReadByte(in), ',');
+    value(tryReadTextBoolean(in), false);
+    value(tryReadTextNumber<double>(in), 125.0);
+    std::istringstream invalid("12junk;maybe,256");
+    auto number = tryReadTextNumber<int>(invalid);
+    error(number, ErrorCode::INVALID_TEXT_NUMBER);
+    frame(number.m_pError->context(), "Text number", 6);
+    value(tryReadByte(invalid), ';');
+    error(tryReadTextBoolean(invalid), ErrorCode::INVALID_BOOLEAN);
+    value(tryReadByte(invalid), ',');
+    error(tryReadTextNumber<std::uint8_t>(invalid), ErrorCode::INVALID_TEXT_NUMBER);
+    std::istringstream empty(",");
+    error(tryReadTextNumber<int>(empty), ErrorCode::MISSING_TEXT_TOKEN);
+    value(tryReadByte(empty), ',');
+    std::istringstream limit(std::string(129, '0') + ";");
+    auto too_long = tryReadTextNumber<int>(limit);
+    error(too_long, ErrorCode::TEXT_TOKEN_LIMIT_EXCEEDED);
+    frame(too_long.m_pError->context()->m_pInner.get(), "Text scalar token", 128);
+    value(tryReadByte(limit), '0');
+    value(tryReadByte(limit), ';');
+    std::istringstream exact(std::string(128, '0') + ";");
+    value(tryReadTextNumber<int>(exact), 0);
+    value(tryReadByte(exact), ';');
+    std::istringstream bounded("-7)8|true]");
+    {
+        lo6rs::serialization::detail::CTextTokenBoundary outer(bounded, ']', '|');
+        {
+            lo6rs::serialization::detail::CTextTokenBoundary inner(bounded, ')');
+            value(tryReadTextNumber<int>(bounded), -7);
+        }
+        value(tryReadByte(bounded), ')');
+        value(tryReadTextNumber<int>(bounded), 8);
+        value(tryReadByte(bounded), '|');
+        value(tryReadTextBoolean(bounded), true);
+    }
+    value(tryReadByte(bounded), ']');
+    std::istringstream bad("42");
+    bad.setstate(std::ios::badbit);
+    error(tryReadTextNumber<int>(bad), ErrorCode::INPUT_FAILURE);
+    std::istringstream masked("42");
+    masked.exceptions(std::ios::failbit);
+#if !LO6RS_HAS_EXCEPTIONS
+    error(tryReadTextNumber<int>(masked), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked.rdbuf()->sgetc() == '4', "masked Text input consumed data");
+#else
+    value(tryReadTextNumber<int>(masked), 42);
+#endif
 }
 void string_results() {
     std::istringstream binary(std::string("\x03\0\0\0a\0b!", 8));
@@ -455,6 +509,7 @@ int main(int argc, char** argv) {
     version_resolution();
     result_contract();
     string_results();
+    text_scalar_results();
     quoted_results();
     context_propagation();
     compound_propagation();

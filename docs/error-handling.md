@@ -138,6 +138,17 @@ reader resizes the buffer; the quoted reader appends to it, as in the legacy
 implementation. Old built-in string readers delegate to these same operations;
 custom physical codecs retain their own interfaces and authority.
 
+`<lo6rs/formats/text_scalar_read.hpp>` provides `tryReadTextNumber<T>()` and
+`tryReadTextBoolean()`. They preserve the existing Text token boundaries and
+128-byte limit, using a fixed stack buffer instead of a temporary allocated
+string. Delimiters remain unread, including record-specific boundaries. A
+missing token, oversized token, invalid numeric representation (including
+out-of-range values), and invalid Boolean have distinct diagnostic categories.
+No Text scalar recovery is implicitly authorized. The legacy Text scalar
+entry points delegate to these functions. Like the other result-first readers,
+these can be used with both compiler RTTI and exceptions disabled, independently
+of reflection.
+
 ## Typed recovery decisions
 
 A callback is synchronous and trusted application code. It receives borrowed

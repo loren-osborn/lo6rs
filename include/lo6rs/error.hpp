@@ -24,7 +24,10 @@ enum class ErrorCode {
     STRING_LIMIT_EXCEEDED,
     INVALID_TEXT_DELIMITER,
     INVALID_TEXT_ESCAPE,
-    UNESCAPED_CONTROL_CHARACTER
+    UNESCAPED_CONTROL_CHARACTER,
+    TEXT_TOKEN_LIMIT_EXCEEDED,
+    MISSING_TEXT_TOKEN,
+    INVALID_TEXT_NUMBER
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.
