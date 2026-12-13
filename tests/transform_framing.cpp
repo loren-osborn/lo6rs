@@ -5,6 +5,7 @@
 #include <lo6rs/stream/base64.hpp>
 #include <iostream>
 
+namespace lo6rs_test_transform_framing {
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition, const char* message) {
@@ -193,7 +194,7 @@ void framing() {
     rejects([&] { (void)layout.decode(bad); });
 }
 } // namespace
-int main() try {
+int run() try {
     rearrange();
     regions();
     framing();
@@ -202,3 +203,11 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+} // namespace lo6rs_test_transform_framing
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_transform_framing::run();
+}
+#endif

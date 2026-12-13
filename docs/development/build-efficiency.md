@@ -975,3 +975,39 @@ and not an estimate of full-matrix savings. Cache qualification was not run
 because ccache is unavailable in the local environment. Next use actual CI
 logs, compare complete cold/hit cache reports including `.gcno` restoration,
 and investigate memory-aware job selection and narrower compilation inputs.
+
+
+### Eighth reviewed cohort: stream transforms and checksums (December 13)
+
+Starting from owner bundle `aa067df0` (format/reference updates after
+`6e112c73`), consolidate the four independent behavioral suites for digest,
+selected-region checksum, byte transforms and transform framing. Their fixtures
+have no reflected class registration. Each suite retains its historical CTest
+name and fresh process; the existing consolidation opt-outs still work.
+Six independently compiled, instrumented header probes are retained. A new
+dispatcher contract verifies rejection of invalid invocation arguments.
+
+A clean GCC 14.2 Debug `-g2` coverage pilot (Ninja, two jobs, optional SDKs
+requested off) compared the same four suites, with the previous seven cohorts
+and fixture unity settings enabled in both configurations. The full configured
+CTest inventory in this environment increased from 421 to 422, with no names
+removed. The new cohort passed all four behavioral tests and the dispatcher;
+strict Clang 17 Debug separate executables passed the same four tests.
+
+| Measure | Separate | Consolidated |
+|---|---:|---:|
+| Build wall seconds | 16.52 | 10.82 |
+| Build CPU seconds | 32.41 | 21.37 |
+| Peak RSS (KiB) | 486764 | 519976 |
+| Measured LO6RS lines | 1377 | 1377 |
+| Covered LO6RS lines | 1013 | 1013 |
+| Branch records hit / total | 981 / 3210 | 749 / 2214 |
+| Independent header probes | 6 | 6 |
+
+The report comparator confirms identical measured and covered line identities,
+not merely percentages. Branch records vary with translation-unit counts;
+none are suppressed in reporting. This one pilot demonstrates 34.5% less wall
+time and about 6.8% higher per-process peak RSS; do not extrapolate to full CI.
+Keep the cohort in existing consolidation-enabled configurations, with the
+ordinary separate lanes and opt-outs intact. Full coverage/matrix, actual MSVC,
+Apple Clang, SDK and pinned-format/reference qualification remain outstanding.

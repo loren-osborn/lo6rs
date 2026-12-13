@@ -1,6 +1,7 @@
 #include <lo6rs/stream/checksums.hpp>
 #include <iostream>
 
+namespace lo6rs_test_knowledge_checksum {
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition, const char* message) {
@@ -48,10 +49,18 @@ void fingerprints() {
           "custom digest must not claim identity beyond its guarantees");
 }
 } // namespace
-int main() try {
+int run() try {
     fingerprints();
     return 0;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+} // namespace lo6rs_test_knowledge_checksum
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_knowledge_checksum::run();
+}
+#endif

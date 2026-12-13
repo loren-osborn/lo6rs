@@ -261,18 +261,33 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_reader_knowledge_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/knowledge.cpp"
     "lo6rs/stream/knowledge.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
-  lo6rs_test(lo6rs_knowledge_checksum_tests tests/knowledge_checksums.cpp)
-  lo6rs_test(lo6rs_region_checksum_tests tests/region_checksums.cpp)
-  lo6rs_header_probe(lo6rs_region_checksum_tests
+  # Pure stream/checksum fixtures share no reflected class registrations or
+  # mutable provider state. Keep each historical CTest name and each probe.
+  if(LO6RS_TEST_CONSOLIDATION)
+    lo6rs_add_consolidated_cohort(lo6rs_consolidated_transform_tests consolidated-transform-test-driver.cpp
+      lo6rs_consolidated_transform_dispatch_contract knowledge_checksum:knowledge_checksums
+      region_checksum:region_checksums byte_transform:byte_transforms transform_framing)
+  else()
+    lo6rs_test(lo6rs_knowledge_checksum_tests tests/knowledge_checksums.cpp)
+    lo6rs_test(lo6rs_region_checksum_tests tests/region_checksums.cpp)
+    lo6rs_test(lo6rs_byte_transform_tests tests/byte_transforms.cpp)
+    lo6rs_test(lo6rs_transform_framing_tests tests/transform_framing.cpp)
+  endif()
+  foreach(area knowledge_checksum region_checksum byte_transform transform_framing)
+    if(LO6RS_TEST_CONSOLIDATION)
+      set(${area}_probe_target lo6rs_consolidated_transform_tests)
+    else()
+      set(${area}_probe_target lo6rs_${area}_tests)
+    endif()
+  endforeach()
+  lo6rs_header_probe(${region_checksum_probe_target}
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/region_checksums.cpp"
     "lo6rs/stream/region_checksums.hpp" "" "")
-  lo6rs_test(lo6rs_byte_transform_tests tests/byte_transforms.cpp)
-  lo6rs_header_probe(lo6rs_byte_transform_tests
+  lo6rs_header_probe(${byte_transform_probe_target}
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/byte_transforms.cpp"
     "lo6rs/stream/byte_transforms.hpp" "" "")
-  lo6rs_test(lo6rs_transform_framing_tests tests/transform_framing.cpp)
   foreach(component array_transforms checksum_fields byte_regions)
-    lo6rs_header_probe(lo6rs_transform_framing_tests
+    lo6rs_header_probe(${transform_framing_probe_target}
       "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/${component}.cpp"
       "lo6rs/stream/${component}.hpp" "" "")
   endforeach()
@@ -286,7 +301,7 @@ if(lo6rs_testing)
       "lo6rs/stream/deflate_transform.hpp" "" "")
   endif()
 
-  lo6rs_header_probe(lo6rs_knowledge_checksum_tests
+  lo6rs_header_probe(${knowledge_checksum_probe_target}
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/checksums.cpp"
     "lo6rs/stream/checksums.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "")
   lo6rs_test(lo6rs_wire_reconciliation_tests tests/wire_reconciliation.cpp)

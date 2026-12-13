@@ -2,6 +2,7 @@
 #include <lo6rs/stream/base64.hpp>
 #include <iostream>
 
+namespace lo6rs_test_byte_transform {
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition, const char* message) {
@@ -122,10 +123,18 @@ void exercise() {
     rejects([] { (void)CByteTransformPipeline(8, {{nullptr, 8}}); });
 }
 } // namespace
-int main() try {
+int run() try {
     exercise();
     return 0;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+} // namespace lo6rs_test_byte_transform
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_byte_transform::run();
+}
+#endif

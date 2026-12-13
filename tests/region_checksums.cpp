@@ -3,6 +3,7 @@
 #include <iostream>
 #include <source_location>
 
+namespace lo6rs_test_region_checksum {
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition, std::source_location where = std::source_location::current()) {
@@ -78,13 +79,22 @@ void repetitionAndEmpty() {
     rejects([&] { (void)make_region_digest_evidence(*crc_ptr, invalid, empty); });
 }
 } // namespace
-int main() {
+int run() {
     try {
         selectedCoverage();
         repetitionAndEmpty();
         std::cout << "selected region checksum tests passed\n";
+        return 0;
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
+
+} // namespace lo6rs_test_region_checksum
+
+#ifndef LO6RS_CONSOLIDATED_TESTS
+int main() {
+    return lo6rs_test_region_checksum::run();
+}
+#endif

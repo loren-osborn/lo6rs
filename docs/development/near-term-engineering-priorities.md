@@ -71,6 +71,14 @@ Preserve test inventory and semantics, warning strictness, coverage diagnostics,
 sanitizers and platform/SDK breadth. Optimize in parallel
 with portability work, using independent commits and reproducible measurements.
 
+## Deferred developer convenience
+
+The owner requests a low-priority GNU Make target for local incremental
+multi-compiler CI prequalification (GCC, Clang and MSVC using Wine on
+non-Windows hosts). See the [roadmap](../roadmap.md). Do not prioritize this
+over build efficiency or compiler exception independence; actual external CI
+remains the qualification authority.
+
 ## Completion and handoff
 
 Track actual CI results and outstanding portability configurations, measured

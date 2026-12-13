@@ -1,5 +1,13 @@
 # Continuation prompt — LO6RS
 
+**Owner follow-up (December 13):** record the low-priority GNU Make target for
+local multi-compiler CI prequalification (GCC, Clang, MSVC via Wine on
+non-Windows hosts) in the [roadmap](../roadmap.md). Continue build efficiency
+first and compiler exception independence in parallel. Optional API throwing
+conveniences remain controlled by `LO6RS_ENABLE_EXCEPTIONS` (default off).
+The owner bundle `aa067df0` preserves `6e112c73` and adds formatting/reference
+updates; do not treat it as externally green without new CI evidence.
+
 **Current owner direction (December 13):** follow the [near-term engineering priorities](near-term-engineering-priorities.md): restore green CI, prioritize build and test efficiency in current development, and continue foundational RTTI/exception independence in parallel. Retain the original 45-second comparable behavioral test-execution aspiration; the owner now sets 45 minutes as an interim full-CI target and 10 minutes as the longer-term target. Repurpose existing CI jobs rather than add full builds for feature combinations. See [build efficiency](build-efficiency.md) for the latest local measurements, compiler-cache rollout and remaining qualification.
 
 **Latest CI status and next experiments (December 13):** owner-confirmed green
@@ -30,6 +38,13 @@ time (48.22 to 50.38 seconds). The experimental flag changes were not adopted;
 all independent probes remain instrumented. Coverage tooling passes 31 tests.
 See [build efficiency](build-efficiency.md) for the measurements and the
 remaining cache and full-report qualification. No new external CI result.
+
+**December 13 stream/checksum consolidation:** a reviewed eighth cohort adds
+four independent behavioral suites to existing consolidation-enabled lanes.
+GCC coverage pilot 16.52 to 10.82 seconds; all 1377 measured and 1013 covered
+LO6RS source lines identical, six probes independent and instrumented.
+Four Clang separate tests and five GCC consolidated invocations pass.
+See [build efficiency](build-efficiency.md); no full-CI speedup claim.
 
 **December 13 scalar follow-up:** native Binary/Wire scalar read and write
 operations now share a result-first implementation, including signed and IEEE
