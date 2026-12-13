@@ -18,6 +18,14 @@ option(LO6RS_REUSE_TEST_ALLOCATOR "Reuse the default allocator in matching devel
 add_library(lo6rs_memory_default_provider OBJECT EXCLUDE_FROM_ALL tests/memory/default.cpp)
 target_link_libraries(lo6rs_memory_default_provider PRIVATE lo6rs)
 lo6rs_enable_warnings(lo6rs_memory_default_provider)
+# Consolidated runners carry their own dispatcher definition. Keep it in the
+# compile context rather than ignoring it when comparing allocator providers.
+if(lo6rs_testing AND LO6RS_TEST_CONSOLIDATION AND LO6RS_REUSE_TEST_ALLOCATOR)
+  add_library(lo6rs_memory_consolidated_provider OBJECT EXCLUDE_FROM_ALL tests/memory/default.cpp)
+  target_link_libraries(lo6rs_memory_consolidated_provider PRIVATE lo6rs)
+  lo6rs_enable_warnings(lo6rs_memory_consolidated_provider)
+  target_compile_definitions(lo6rs_memory_consolidated_provider PRIVATE LO6RS_CONSOLIDATED_TESTS=1)
+endif()
 
 # These tests intentionally select their own provider or require no metadata.
 if(lo6rs_testing)
