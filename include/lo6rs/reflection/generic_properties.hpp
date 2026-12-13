@@ -11,8 +11,8 @@ namespace lo6rs {
 // and allocating an error still follow the allocation-provider contract.
 static_assert(std::is_nothrow_move_assignable_v<serialization::CGenericValue>);
 static_assert(std::is_nothrow_move_assignable_v<serialization::CGenericProperty>);
-inline CValueOrError<std::monostate> CObject::tryEditGenericProperty(
-    std::string_view key, serialization::CGenericValue value) {
+inline CValueOrError<std::monostate>
+CObject::tryEditGenericProperty(std::string_view key, serialization::CGenericValue value) {
     auto failure = [&](ErrorCode code, const char* message_ptr) {
         return CValueOrError<std::monostate>::failure(
             std::make_unique<CError>(code, message_ptr),
@@ -33,8 +33,8 @@ inline CValueOrError<std::monostate> CObject::tryEditGenericProperty(
             }
     return failure(ErrorCode::UNKNOWN_PROPERTY, "unknown generic property");
 }
-inline CValueOrError<std::monostate> CObject::tryReplaceGenericProperty(
-    serialization::CGenericProperty value) {
+inline CValueOrError<std::monostate>
+CObject::tryReplaceGenericProperty(serialization::CGenericProperty value) {
     if (m_pGeneric)
         for (auto& p : m_pGeneric->m_properties)
             if (p.m_key == value.m_key) {

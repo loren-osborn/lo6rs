@@ -16,16 +16,16 @@ class lo6rs::CDefaultValueType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< T >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CNativeTypeBase< T >`](classlo6rs_1_1_c_native_type_base.md)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_default_value_type_1afa1a52d9b5a6dc262ecc442bbadb9671"></a>
+<a name="classlo6rs_1_1_c_default_value_type_1ae5412c7220d72ff7357b5992a47cf405"></a>
 
 ### LO6RS\_DECLARE\_NATIVE\_CAST
 
 ```cpp
-lo6rs::CDefaultValueType< T >::LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeType< T >)
+lo6rs::CDefaultValueType< T >::LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeTypeBase< T >)
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:135`](../../include/lo6rs/reflection/scalar_types.hpp#L135)

@@ -265,7 +265,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:176`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::stringWrite(std::ostream &s, std::string_view v)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:187`](../../include/lo6rs/formats/legacy_text.hpp#L187)
+Source: [`include/lo6rs/formats/legacy_text.hpp:182`](../../include/lo6rs/formats/legacy_text.hpp#L182)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a4bceaed9dedf80c4f56ba2250e913f7d"></a>
 
@@ -276,7 +276,7 @@ template <class S>
 static S lo6rs::serialization::CLegacyText::stringReadInto(std::istream &s, std::size_t max, S v)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:190`](../../include/lo6rs/formats/legacy_text.hpp#L190)
+Source: [`include/lo6rs/formats/legacy_text.hpp:185`](../../include/lo6rs/formats/legacy_text.hpp#L185)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a489c7fd511f9bb46b6b38f0389f27a17"></a>
 
@@ -286,7 +286,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:190`](../../include/lo6rs/format
 static std::string lo6rs::serialization::CLegacyText::stringRead(std::istream &s, std::size_t max)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:193`](../../include/lo6rs/formats/legacy_text.hpp#L193)
+Source: [`include/lo6rs/formats/legacy_text.hpp:188`](../../include/lo6rs/formats/legacy_text.hpp#L188)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a73f66284b28b5d9b72209daa98f97807"></a>
 
@@ -296,7 +296,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:193`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:196`](../../include/lo6rs/formats/legacy_text.hpp#L196)
+Source: [`include/lo6rs/formats/legacy_text.hpp:191`](../../include/lo6rs/formats/legacy_text.hpp#L191)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a0ab320c4620416b2c4488be0c8ba63f2"></a>
 
@@ -306,7 +306,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:196`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceItemWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:201`](../../include/lo6rs/formats/legacy_text.hpp#L201)
+Source: [`include/lo6rs/formats/legacy_text.hpp:196`](../../include/lo6rs/formats/legacy_text.hpp#L196)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aab373de50364a60000175f550c081d0d"></a>
 
@@ -316,7 +316,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:201`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceEndWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:204`](../../include/lo6rs/formats/legacy_text.hpp#L204)
+Source: [`include/lo6rs/formats/legacy_text.hpp:199`](../../include/lo6rs/formats/legacy_text.hpp#L199)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a3b17d095d00946308a10fb42adcb3141"></a>
 
@@ -326,7 +326,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:204`](../../include/lo6rs/format
 static std::size_t lo6rs::serialization::CLegacyText::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:207`](../../include/lo6rs/formats/legacy_text.hpp#L207)
+Source: [`include/lo6rs/formats/legacy_text.hpp:202`](../../include/lo6rs/formats/legacy_text.hpp#L202)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a7938aa78b6442aab40cbaba8619845a7"></a>
 
@@ -336,7 +336,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:207`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceItemRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:213`](../../include/lo6rs/formats/legacy_text.hpp#L213)
+Source: [`include/lo6rs/formats/legacy_text.hpp:208`](../../include/lo6rs/formats/legacy_text.hpp#L208)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1afe551cbc7bd484b32bf65d94e40a68b9"></a>
 
@@ -346,4 +346,4 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:213`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceEndRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:216`](../../include/lo6rs/formats/legacy_text.hpp#L216)
+Source: [`include/lo6rs/formats/legacy_text.hpp:211`](../../include/lo6rs/formats/legacy_text.hpp#L211)

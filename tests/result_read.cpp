@@ -288,18 +288,16 @@ void binary_scalar_results() {
     scalar_case(std::int8_t{127}, "\x7f"sv, "\xfe\x01"sv);
     scalar_case(std::int16_t{-129}, "\x7f\xff"sv, "\x81\x02"sv);
     scalar_case(std::uint16_t{300}, "\x2c\x01"sv, "\xac\x02"sv);
-    scalar_case(std::numeric_limits<std::int32_t>::min(), "\0\0\0\x80"sv,
-                "\xff\xff\xff\xff\x0f"sv);
+    scalar_case(std::numeric_limits<std::int32_t>::min(), "\0\0\0\x80"sv, "\xff\xff\xff\xff\x0f"sv);
     scalar_case(std::numeric_limits<std::int64_t>::max(), "\xff\xff\xff\xff\xff\xff\xff\x7f"sv,
                 "\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01"sv);
     scalar_case(std::numeric_limits<std::int64_t>::min(), "\0\0\0\0\0\0\0\x80"sv,
                 "\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01"sv);
-    scalar_case(std::bit_cast<float>(std::uint32_t{0x80000000}), "\0\0\0\x80"sv,
-                "\0\0\0\x80"sv);
+    scalar_case(std::bit_cast<float>(std::uint32_t{0x80000000}), "\0\0\0\x80"sv, "\0\0\0\x80"sv);
     scalar_case(std::bit_cast<float>(std::uint32_t{0x7fc12345}), "\x45\x23\xc1\x7f"sv,
                 "\x45\x23\xc1\x7f"sv);
-    scalar_case(std::bit_cast<double>(std::uint64_t{0x3ff0000000000000}),
-                "\0\0\0\0\0\0\xf0\x3f"sv, "\0\0\0\0\0\0\xf0\x3f"sv);
+    scalar_case(std::bit_cast<double>(std::uint64_t{0x3ff0000000000000}), "\0\0\0\0\0\0\xf0\x3f"sv,
+                "\0\0\0\0\0\0\xf0\x3f"sv);
     for (std::size_t n = 0; n < 4; ++n) {
         std::istringstream truncated(std::string(n, '\0'));
         const auto failure = tryReadBinaryScalar<float>(truncated);
@@ -364,9 +362,9 @@ void text_output_results() {
         std::ostream limited(&sink);
         auto result = tryWriteQuotedString(limited, input);
         error(result, ErrorCode::OUTPUT_FAILURE);
-        frame(result.context(), limit == 0 ? "quoted string opening output" :
-                    limit + 1 == expected.size() ? "quoted string closing output" :
-                    "quoted string body output");
+        frame(result.context(), limit == 0                     ? "quoted string opening output"
+                                : limit + 1 == expected.size() ? "quoted string closing output"
+                                                               : "quoted string body output");
         check(sink.data() == expected.substr(0, limit), "Text output continued after failure");
     }
     std::ostringstream empty;
@@ -592,11 +590,11 @@ struct CSettingsValue {
     auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
     if (enabled.encounteredError())
         return CResult<CSettingsValue>::propagateFailure(enabled,
-                                                {"read settings", {}, {}, "CSettings"});
+                                                         {"read settings", {}, {}, "CSettings"});
     auto name = tryReadBinaryString(input, 256);
     if (name.encounteredError())
-        return CResult<CSettingsValue>::propagateFailure(name,
-                                                {"read settings", {}, "Name", "CSettings"});
+        return CResult<CSettingsValue>::propagateFailure(
+            name, {"read settings", {}, "Name", "CSettings"});
     return CSettingsValue{enabled.value(), name.value()};
 }
 void compound_propagation() {
@@ -653,8 +651,10 @@ static_assert(std::same_as<decltype(std::declval<CResult<int>&>().getValue()), c
 static_assert(std::same_as<decltype(std::declval<CResult<int>&>().value()), const int&>);
 static_assert(std::same_as<decltype(std::declval<CResult<int, CTrackedError>&>().shareError()),
                            std::shared_ptr<const CTrackedError>>);
-template <class R> concept HasTakeError = requires(R r) { std::move(r).takeError(); };
-template <class R> concept HasPublicStorage = requires(R r) { r.m_value; };
+template <class R>
+concept HasTakeError = requires(R r) { std::move(r).takeError(); };
+template <class R>
+concept HasPublicStorage = requires(R r) { r.m_value; };
 static_assert(!HasTakeError<CResult<int>> && !HasPublicStorage<CResult<int>>);
 template <class Dest, class Source>
 concept CanPropagate = requires(const Source& r) { Dest::propagateFailure(r); };
@@ -679,9 +679,11 @@ void typed_result_contract() {
     {
         auto error_ptr = std::make_unique<CTrackedError>(destructions);
         auto* original_ptr = error_ptr.get();
-        auto failure = CResult<CNonDefault, CTrackedError>::failure(std::move(error_ptr), {"inner"});
+        auto failure =
+            CResult<CNonDefault, CTrackedError>::failure(std::move(error_ptr), {"inner"});
         check(!failure.hasValue() && !failure.getValue() && failure.encounteredError() &&
-                  failure.getError() == original_ptr && &failure.getError()->m_destructions == &destructions,
+                  failure.getError() == original_ptr &&
+                  &failure.getError()->m_destructions == &destructions,
               "typed error lost its subtype or constructed a value");
         const auto typed = CResult<int, CTrackedError>::propagateFailure(failure, {"typed"});
         const auto widened = CResult<std::monostate>::propagateFailure(typed, {"outer"});
@@ -700,7 +702,8 @@ void typed_result_contract() {
                   widened.context()->m_pInner.get() == typed.context() &&
                   original_ptr->describe() == "inner: tracked diagnostic",
               "immutable propagation changed an outcome or lost diagnostic identity");
-        check(!std::is_copy_constructible_v<decltype(failure)>, "move-only payload became copyable");
+        check(!std::is_copy_constructible_v<decltype(failure)>,
+              "move-only payload became copyable");
 #if LO6RS_ENABLE_EXCEPTIONS
         try {
             (void)valueOrThrow(CResult<int, CTrackedError>::failure(
@@ -723,7 +726,9 @@ void typed_result_contract() {
     struct CThrowingCopy {
         CThrowingCopy() = default;
         CThrowingCopy(CThrowingCopy&&) = default;
-        CThrowingCopy(const CThrowingCopy&) { throw std::runtime_error("copy failed"); }
+        CThrowingCopy(const CThrowingCopy&) {
+            throw std::runtime_error("copy failed");
+        }
     };
     const CResult<CThrowingCopy> source(CThrowingCopy{});
     try {
@@ -801,7 +806,8 @@ void ownership_contract() {
                 (void)valueOrThrow(outer);
             } catch (const CErrorException& failure) {
                 check(outer.encounteredError() && failed.encounteredError() &&
-                          failure.describe() == outer.describeError(), "exception changed its source or lost context");
+                          failure.describe() == outer.describeError(),
+                      "exception changed its source or lost context");
                 throw;
             }
         } catch (const CErrorException& failure) {
@@ -831,7 +837,8 @@ void result_contract() {
     check(successful.value()[0] == 'a' && copied[0] == 'b', "optional wrapper modified success");
     std::pmr::monotonic_buffer_resource resource;
     std::pmr::string managed(128, 'x', &resource);
-    auto preserved = serialization::detail::legacy_result_value(CResult<std::pmr::string>(std::move(managed)));
+    auto preserved =
+        serialization::detail::legacy_result_value(CResult<std::pmr::string>(std::move(managed)));
     check(preserved.size() == 128 && preserved.get_allocator().resource() == &resource,
           "legacy adapter lost string allocator");
     const auto inner = CResult<int>::failure(std::make_unique<CError>("failure"), {"inner"});
@@ -840,7 +847,8 @@ void result_contract() {
         (void)serialization::detail::legacy_result_value(outer);
         check(false, "legacy failure returned a value");
     } catch (const CError& failure) {
-        check(failure.describe() == outer.describeError() && inner.describeError() == "inner: failure",
+        check(failure.describe() == outer.describeError() &&
+                  inner.describeError() == "inner: failure",
               "legacy bridge changed source or lost outer frames");
     }
     bool caught_bool = false;

@@ -8,7 +8,8 @@
 namespace lo6rs {
 template <class T>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-class CObjectPointerType final : public CCapabilityType<CObjectPointerType<T>, CNativeTypeBase<T*>> {
+class CObjectPointerType final
+    : public CCapabilityType<CObjectPointerType<T>, CNativeTypeBase<T*>> {
     using Base = std::remove_const_t<T>;
     ClassAccessor m_pAccessor = &Base::staticClassInfo;
     bool m_bNullable;

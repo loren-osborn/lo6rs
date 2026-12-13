@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/localization.hpp:88`](../../include/lo6rs/localization.hpp#L88)
+Source: [`include/lo6rs/localization.hpp:91`](../../include/lo6rs/localization.hpp#L91)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/localization.hpp:88`](../../include/lo6rs/localization.h
 CLocalizedString lo6rs::localization::CTranslationEntry::m_key
 ```
 
-Source: [`include/lo6rs/localization.hpp:89`](../../include/lo6rs/localization.hpp#L89)
+Source: [`include/lo6rs/localization.hpp:92`](../../include/lo6rs/localization.hpp#L92)
 
 <a name="structlo6rs_1_1localization_1_1_c_translation_entry_1afb02b70ecd5878ec99e0caf619552276"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/localization.hpp:89`](../../include/lo6rs/localization.h
 std::string lo6rs::localization::CTranslationEntry::m_translated
 ```
 
-Source: [`include/lo6rs/localization.hpp:90`](../../include/lo6rs/localization.hpp#L90)
+Source: [`include/lo6rs/localization.hpp:93`](../../include/lo6rs/localization.hpp#L93)

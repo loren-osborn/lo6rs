@@ -17,7 +17,7 @@ Reuse native associative storage semantics, serialization and graph traversal.
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CMapType< K, V >, CNativeType< CMap< K, V > > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CMapType< K, V >, CNativeTypeBase< CMap< K, V > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

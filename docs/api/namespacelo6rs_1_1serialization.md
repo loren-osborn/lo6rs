@@ -758,7 +758,7 @@ Compatible source provenance and the existing context checks are still required.
 enum class TextDynamicValueSyntax { TAG_THEN_VALUE, TYPE_CALL }
 ```
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:14`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L14)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:15`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L15)
 
 Two explicitly selected spellings for the same tagged dynamic vocabulary.
 
@@ -2237,6 +2237,64 @@ const CPreparedSerializationPlan & lo6rs::serialization::default_stream_wire()
 
 Source: [`include/lo6rs/configured_stream.hpp:225`](../../include/lo6rs/configured_stream.hpp#L225)
 
+<a name="namespacelo6rs_1_1serialization_1a5353afa242a764b0665305c40de990b6"></a>
+
+### tryReadBinaryScalar
+
+```cpp
+template <detail::NativeBinaryScalar T>
+CResult< T > lo6rs::serialization::tryReadBinaryScalar(std::istream &s)
+```
+
+Source: [`include/lo6rs/formats/binary_scalar.hpp:32`](../../include/lo6rs/formats/binary_scalar.hpp#L32)
+
+Read a native Binary Boolean, fixed-width integer or IEEE floating value.
+
+Floating values preserve their bit representation (including signed zero and NaN payloads). No context-specific physical override is applied.
+
+<a name="namespacelo6rs_1_1serialization_1a012de1f6b89325e774c415588735f98e"></a>
+
+### tryWriteBinaryScalar
+
+```cpp
+template <detail::NativeBinaryScalar T>
+CResult< std::monostate > lo6rs::serialization::tryWriteBinaryScalar(std::ostream &s, T value)
+```
+
+Source: [`include/lo6rs/formats/binary_scalar.hpp:50`](../../include/lo6rs/formats/binary_scalar.hpp#L50)
+
+Write a native Binary scalar using the existing little-endian representation.
+
+On failure an already emitted prefix is retained; no retry or rewind occurs.
+
+<a name="namespacelo6rs_1_1serialization_1a8ca1625ced383aa83bdad54d118e9f1e"></a>
+
+### tryReadWireScalar
+
+```cpp
+template <detail::NativeBinaryScalar T>
+CResult< T > lo6rs::serialization::tryReadWireScalar(std::istream &s)
+```
+
+Source: [`include/lo6rs/formats/binary_scalar.hpp:64`](../../include/lo6rs/formats/binary_scalar.hpp#L64)
+
+Read a native Wire scalar.
+
+Integers use canonical varints, with zigzag for signed values; Boolean and floating representations match native Binary.
+
+<a name="namespacelo6rs_1_1serialization_1aa4ac419a97b83f59e17e98b9b36eb357"></a>
+
+### tryWriteWireScalar
+
+```cpp
+template <detail::NativeBinaryScalar T>
+CResult< std::monostate > lo6rs::serialization::tryWriteWireScalar(std::ostream &s, T value)
+```
+
+Source: [`include/lo6rs/formats/binary_scalar.hpp:85`](../../include/lo6rs/formats/binary_scalar.hpp#L85)
+
+Write a native Wire scalar using the same canonical representations as read.
+
 <a name="namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8"></a>
 
 ### format
@@ -2315,6 +2373,108 @@ Source: [`include/lo6rs/formats/primitive_read.hpp:103`](../../include/lo6rs/for
 Read the Binary/Wire Boolean representation.
 
 Only a complete invalid byte may be recovered; the resolver is never called for a valid byte or failed I/O. The resolver cannot change the input extent. Recovery is explicit and local to this operation; it does not change any compatibility policy.
+
+<a name="namespacelo6rs_1_1serialization_1a815618a83ce00e7d231b3417b1304dcc"></a>
+
+### tryWriteByte
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteByte(std::ostream &s, char c)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:39`](../../include/lo6rs/formats/primitive_write.hpp#L39)
+
+Write one byte.
+
+Result-oriented callers should use a stream with its exception mask cleared. As for reads, external exceptions are not caught. Without compiler exceptions, reject a nonempty mask before touching output. A failed write may leave partial output; no rewind or retry is implied.
+
+<a name="namespacelo6rs_1_1serialization_1acce2d305920d09a0056812b4ef9bc468"></a>
+
+### tryWriteBytes
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteBytes(std::ostream &s, std::string_view bytes)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:45`](../../include/lo6rs/formats/primitive_write.hpp#L45)
+
+Write an exact payload, rejecting lengths that cannot fit streamsize.
+
+<a name="namespacelo6rs_1_1serialization_1a0facd6f34bb38d689da2d9eca35c6f2c"></a>
+
+### tryWriteFixed
+
+```cpp
+template <std::unsigned_integral U>
+CResult< std::monostate > lo6rs::serialization::tryWriteFixed(std::ostream &s, U v)
+requires (!std::same_as<U, bool>)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:59`](../../include/lo6rs/formats/primitive_write.hpp#L59)
+
+Write the existing little-endian fixed-width unsigned integer encoding.
+
+<a name="namespacelo6rs_1_1serialization_1a1eae46e4b0f7b261bd68d72f5dcf3e44"></a>
+
+### tryWriteVarint
+
+```cpp
+template <std::unsigned_integral U>
+CResult< std::monostate > lo6rs::serialization::tryWriteVarint(std::ostream &s, U v)
+requires (!std::same_as<U, bool>)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:74`](../../include/lo6rs/formats/primitive_write.hpp#L74)
+
+Write the canonical unsigned Wire varint representation.
+
+<a name="namespacelo6rs_1_1serialization_1a96fbecaf824611b2f1f3c5ac036f524a"></a>
+
+### tryWriteBinaryLength
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteBinaryLength(std::ostream &s, std::size_t n)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:119`](../../include/lo6rs/formats/primitive_write.hpp#L119)
+
+Standard Binary count/length prefix; reject oversized values before output.
+
+<a name="namespacelo6rs_1_1serialization_1a55edbc8eb69e9b40f5cfca0112d34315"></a>
+
+### tryWriteWireLength
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteWireLength(std::ostream &s, std::size_t n)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:123`](../../include/lo6rs/formats/primitive_write.hpp#L123)
+
+Standard Wire count/length prefix; reject oversized values before output.
+
+<a name="namespacelo6rs_1_1serialization_1a52ddf3148932b9d2460b72523c541d14"></a>
+
+### tryWriteBinaryString
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteBinaryString(std::ostream &s, std::string_view v)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:127`](../../include/lo6rs/formats/primitive_write.hpp#L127)
+
+Standard Binary string: fixed uint32 length and raw payload.
+
+<a name="namespacelo6rs_1_1serialization_1ae6dab17ed6e7b0fd2da31d57c4ea229d"></a>
+
+### tryWriteWireString
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteWireString(std::ostream &s, std::string_view v)
+```
+
+Source: [`include/lo6rs/formats/primitive_write.hpp:132`](../../include/lo6rs/formats/primitive_write.hpp#L132)
+
+Standard Wire string: canonical uint32 varint length and raw payload.
 
 <a name="namespacelo6rs_1_1serialization_1ab43697d142e5bae557a36d85fa5de0c1"></a>
 
@@ -2425,6 +2585,76 @@ Source: [`include/lo6rs/formats/string_read.hpp:71`](../../include/lo6rs/formats
 Standard Text quoted string, including the existing escapes.
 
 Leading whitespace is skipped; body byte counts exclude it and the opening quote. No malformed escape or length violation is silently repaired.
+
+<a name="namespacelo6rs_1_1serialization_1a8d1b363b0f61396fe50310d9121350da"></a>
+
+### tryReadTextNumber
+
+```cpp
+template <class T>
+CResult< T > lo6rs::serialization::tryReadTextNumber(std::istream &s)
+requires ((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+```
+
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:81`](../../include/lo6rs/formats/text_scalar_read.hpp#L81)
+
+Read a bounded numeric token with the existing Text grammar.
+
+Delimiters remain unread. Ordinary malformed values are returned as structured errors.
+
+<a name="namespacelo6rs_1_1serialization_1a3d4ee9e8a2c54a85800794300b007761"></a>
+
+### tryReadTextBoolean
+
+```cpp
+CResult< bool > lo6rs::serialization::tryReadTextBoolean(std::istream &s)
+```
+
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:97`](../../include/lo6rs/formats/text_scalar_read.hpp#L97)
+
+Strict Text Boolean spelling. An invalid or incomplete token is not repaired.
+
+<a name="namespacelo6rs_1_1serialization_1acea46082dfd7c0b06afbd38c909643af"></a>
+
+### tryWriteTextNumber
+
+```cpp
+template <class T>
+CResult< std::monostate > lo6rs::serialization::tryWriteTextNumber(std::ostream &s, T value)
+requires ((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+```
+
+Source: [`include/lo6rs/formats/text_write.hpp:13`](../../include/lo6rs/formats/text_write.hpp#L13)
+
+Write the ordinary shortest round-trip Text number representation.
+
+The separate exact-evidence writer is not used by this API.
+
+<a name="namespacelo6rs_1_1serialization_1a96bf0fd416ecba5116d33109859926c3"></a>
+
+### tryWriteTextBoolean
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteTextBoolean(std::ostream &s, bool value_bool)
+```
+
+Source: [`include/lo6rs/formats/text_write.hpp:27`](../../include/lo6rs/formats/text_write.hpp#L27)
+
+Write the native Text Boolean spelling.
+
+<a name="namespacelo6rs_1_1serialization_1a8a90207638b133994c3db12ce44b0512"></a>
+
+### tryWriteQuotedString
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::tryWriteQuotedString(std::ostream &s, std::string_view value)
+```
+
+Source: [`include/lo6rs/formats/text_write.hpp:35`](../../include/lo6rs/formats/text_write.hpp#L35)
+
+Write the existing quoted string representation byte-for-byte.
+
+The failure stage is reported without claiming an external stream can be rewound.
 
 <a name="namespacelo6rs_1_1serialization_1a814bd23addabc828c28bd236818d0a58"></a>
 
@@ -2600,7 +2830,7 @@ Source: [`include/lo6rs/serialization/generic_edits.hpp:70`](../../include/lo6rs
 const CFormat & lo6rs::serialization::generic_format(std::string_view id)
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:11`](../../include/lo6rs/serialization/generic_values.hpp#L11)
+Source: [`include/lo6rs/serialization/generic_values.hpp:12`](../../include/lo6rs/serialization/generic_values.hpp#L12)
 
 <a name="namespacelo6rs_1_1serialization_1ab3c55eb703d5f5c778d117268f67ee5a"></a>
 
@@ -2610,7 +2840,7 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:11`](../../include/lo6r
 std::optional< memory::String > lo6rs::serialization::opaque_context_key(const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:20`](../../include/lo6rs/serialization/generic_values.hpp#L20)
+Source: [`include/lo6rs/serialization/generic_values.hpp:21`](../../include/lo6rs/serialization/generic_values.hpp#L21)
 
 <a name="namespacelo6rs_1_1serialization_1a2d4e5d054660537da95ff872a82eeeb0"></a>
 
@@ -2620,7 +2850,7 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:20`](../../include/lo6r
 void lo6rs::serialization::require_opaque_context(const CGenericData &data, const CFormat &f, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:31`](../../include/lo6rs/serialization/generic_values.hpp#L31)
+Source: [`include/lo6rs/serialization/generic_values.hpp:32`](../../include/lo6rs/serialization/generic_values.hpp#L32)
 
 <a name="namespacelo6rs_1_1serialization_1a0e47d48eaad3b648e4f80c5ec2b829ae"></a>
 
@@ -2630,7 +2860,7 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:31`](../../include/lo6r
 CGenericValue lo6rs::serialization::parse_generic_value(std::string_view value, const CFormat &f, const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:35`](../../include/lo6rs/serialization/generic_values.hpp#L35)
+Source: [`include/lo6rs/serialization/generic_values.hpp:36`](../../include/lo6rs/serialization/generic_values.hpp#L36)
 
 <a name="namespacelo6rs_1_1serialization_1a7682196a5a25451ee2b058e2e9e8370c"></a>
 
@@ -2640,7 +2870,7 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:35`](../../include/lo6r
 CGenericProperty lo6rs::serialization::edited_promoted_property(const CGenericProperty &field, const CFormat &f, const memory::any &value, const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:133`](../../include/lo6rs/serialization/generic_values.hpp#L133)
+Source: [`include/lo6rs/serialization/generic_values.hpp:134`](../../include/lo6rs/serialization/generic_values.hpp#L134)
 
 Stage a typed edit through the originating codec without changing the input.
 
@@ -2654,7 +2884,7 @@ The encoded value (excluding field framing) must fit both byte budgets. Decode t
 CGenericProperty lo6rs::serialization::edited_promoted_property(const CGenericProperty &field, const CGenericData &data, const memory::any &value, const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:152`](../../include/lo6rs/serialization/generic_values.hpp#L152)
+Source: [`include/lo6rs/serialization/generic_values.hpp:153`](../../include/lo6rs/serialization/generic_values.hpp#L153)
 
 Stage an edit to a recovered field, including typed Binary fields whose physical dictionary is owned by their document, not by the editor.
 

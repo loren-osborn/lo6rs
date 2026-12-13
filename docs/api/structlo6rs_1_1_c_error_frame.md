@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/error.hpp:31`](../../include/lo6rs/error.hpp#L31)
+Source: [`include/lo6rs/error.hpp:40`](../../include/lo6rs/error.hpp#L40)
 
 A diagnostic frame describes one operation surrounding the original failure.
 Byte counts are relative to this operation, not absolute stream positions.
@@ -21,7 +21,7 @@ Byte counts are relative to this operation, not absolute stream positions.
 std::string lo6rs::CErrorFrame::m_operation {}
 ```
 
-Source: [`include/lo6rs/error.hpp:32`](../../include/lo6rs/error.hpp#L32)
+Source: [`include/lo6rs/error.hpp:41`](../../include/lo6rs/error.hpp#L41)
 
 <a name="structlo6rs_1_1_c_error_frame_1a4e80003bdf95917f74584686b411c79a"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/error.hpp:32`](../../include/lo6rs/error.hpp#L32)
 std::optional<std::size_t> lo6rs::CErrorFrame::m_bytesConsumed {}
 ```
 
-Source: [`include/lo6rs/error.hpp:33`](../../include/lo6rs/error.hpp#L33)
+Source: [`include/lo6rs/error.hpp:42`](../../include/lo6rs/error.hpp#L42)
 
 <a name="structlo6rs_1_1_c_error_frame_1a90a44d6f6092cb29a6208afdab2120ea"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/error.hpp:33`](../../include/lo6rs/error.hpp#L33)
 std::string lo6rs::CErrorFrame::m_fieldName {}
 ```
 
-Source: [`include/lo6rs/error.hpp:34`](../../include/lo6rs/error.hpp#L34)
+Source: [`include/lo6rs/error.hpp:43`](../../include/lo6rs/error.hpp#L43)
 
 <a name="structlo6rs_1_1_c_error_frame_1a782627a30e7ca3b10768b11baf91ca46"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/error.hpp:34`](../../include/lo6rs/error.hpp#L34)
 std::string lo6rs::CErrorFrame::m_className {}
 ```
 
-Source: [`include/lo6rs/error.hpp:35`](../../include/lo6rs/error.hpp#L35)
+Source: [`include/lo6rs/error.hpp:44`](../../include/lo6rs/error.hpp#L44)

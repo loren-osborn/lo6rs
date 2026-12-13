@@ -11,19 +11,29 @@ Source: [`include/lo6rs/byte_buffer.hpp:90`](../../include/lo6rs/byte_buffer.hpp
 
 ## Related declarations
 
-- Base class: [`lo6rs::CNativeType< CByteBuffer >`](classlo6rs_1_1_c_native_type.md)
+- Base class: [`lo6rs::CNativeTypeBase< CByteBuffer >`](classlo6rs_1_1_c_native_type_base.md)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_byte_buffer_type_1ae157125e84bf452ea9ece715f4864cb1"></a>
+<a name="classlo6rs_1_1_c_byte_buffer_type_1a72a3451f6a1c3038e2a90c4a3440a897"></a>
 
 ### LO6RS\_DECLARE\_NATIVE\_CAST
 
 ```cpp
-lo6rs::CByteBufferType::LO6RS_DECLARE_NATIVE_CAST(CByteBufferType, CNativeType< CByteBuffer >)
+lo6rs::CByteBufferType::LO6RS_DECLARE_NATIVE_CAST(CByteBufferType, CNativeTypeBase< CByteBuffer >)
 ```
 
 Source: [`include/lo6rs/byte_buffer.hpp:92`](../../include/lo6rs/byte_buffer.hpp#L92)
+
+<a name="classlo6rs_1_1_c_byte_buffer_type_1aae5cdda3b2db68fc5f100f8ec868fc3c"></a>
+
+### equals
+
+```cpp
+bool lo6rs::CByteBufferType::equals(const CType &rhs) const noexcept override
+```
+
+Source: [`include/lo6rs/byte_buffer.hpp:93`](../../include/lo6rs/byte_buffer.hpp#L93)
 
 <a name="classlo6rs_1_1_c_byte_buffer_type_1a753ee51ea8523249fd988ac61a508925"></a>
 
@@ -33,7 +43,7 @@ Source: [`include/lo6rs/byte_buffer.hpp:92`](../../include/lo6rs/byte_buffer.hpp
 TypeKind lo6rs::CByteBufferType::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/byte_buffer.hpp:93`](../../include/lo6rs/byte_buffer.hpp#L93)
+Source: [`include/lo6rs/byte_buffer.hpp:96`](../../include/lo6rs/byte_buffer.hpp#L96)
 
 <a name="classlo6rs_1_1_c_byte_buffer_type_1ae2f07f7719f191c0eb5a04d628bb866a"></a>
 
@@ -43,4 +53,4 @@ Source: [`include/lo6rs/byte_buffer.hpp:93`](../../include/lo6rs/byte_buffer.hpp
 void lo6rs::CByteBufferType::restoreValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/byte_buffer.hpp:97`](../../include/lo6rs/byte_buffer.hpp#L97)
+Source: [`include/lo6rs/byte_buffer.hpp:100`](../../include/lo6rs/byte_buffer.hpp#L100)

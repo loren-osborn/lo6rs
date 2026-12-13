@@ -8,7 +8,6 @@
 
 namespace lo6rs_test_type_capabilities {
 
-
 using namespace lo6rs;
 
 #define LO6RS_TEST_CHECK(...)                                                                      \

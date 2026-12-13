@@ -16,7 +16,7 @@ class lo6rs::CFloatType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CFloatType< T >, CNativeType< T > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CFloatType< T >, CNativeTypeBase< T > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

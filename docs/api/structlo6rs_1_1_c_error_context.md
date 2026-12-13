@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/error.hpp:38`](../../include/lo6rs/error.hpp#L38)
+Source: [`include/lo6rs/error.hpp:47`](../../include/lo6rs/error.hpp#L47)
 
 Immutable, shared diagnostic context, outermost operation first.
 
@@ -20,7 +20,7 @@ Immutable, shared diagnostic context, outermost operation first.
 CErrorFrame lo6rs::CErrorContext::m_frame
 ```
 
-Source: [`include/lo6rs/error.hpp:39`](../../include/lo6rs/error.hpp#L39)
+Source: [`include/lo6rs/error.hpp:48`](../../include/lo6rs/error.hpp#L48)
 
 <a name="structlo6rs_1_1_c_error_context_1a601cb73e3f91f6c0b8f59b17fedcf7fe"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/error.hpp:39`](../../include/lo6rs/error.hpp#L39)
 std::shared_ptr<const CErrorContext> lo6rs::CErrorContext::m_pInner
 ```
 
-Source: [`include/lo6rs/error.hpp:40`](../../include/lo6rs/error.hpp#L40)
+Source: [`include/lo6rs/error.hpp:49`](../../include/lo6rs/error.hpp#L49)

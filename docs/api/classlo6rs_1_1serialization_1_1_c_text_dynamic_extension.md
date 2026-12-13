@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:20`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L20)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:21`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L21)
 
 A suffix for a complete, self-delimiting Text body.
 Uses the enclosing stream and its byte budget; callers own staging and publication. The enclosing grammar must reserve '+' at this boundary. Whitespace before the optional marker belongs to this Text boundary, not the next value.
@@ -21,7 +21,7 @@ Uses the enclosing stream and its byte budget; callers own staging and publicati
 lo6rs::serialization::CTextDynamicExtension::CTextDynamicExtension(TextDynamicValueSyntax syntax=TextDynamicValueSyntax::TAG_THEN_VALUE)
 ```
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:77`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L77)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:78`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L78)
 
 <a name="classlo6rs_1_1serialization_1_1_c_text_dynamic_extension_1aca58873060e97d1e1718eb9b9ebff711"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:77`](../../incl
 void lo6rs::serialization::CTextDynamicExtension::write(std::ostream &out, const CObject &object, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:87`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L87)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:88`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L88)
 
 <a name="classlo6rs_1_1serialization_1_1_c_text_dynamic_extension_1a9c560f10a06503dcbb43e795da4d43e3"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:87`](../../incl
 CDynamicPropertyBag lo6rs::serialization::CTextDynamicExtension::read(std::istream &in, const CClassInfo &cls, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:126`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L126)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:127`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L127)
 
 <a name="classlo6rs_1_1serialization_1_1_c_text_dynamic_extension_1ada645ff60623abe7df957b26920a23be"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:126`](../../inc
 static constexpr CObjectMetadataCoverage lo6rs::serialization::CTextDynamicExtension::metadataCoverage() noexcept
 ```
 
-Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:84`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L84)
+Source: [`include/lo6rs/serialization/text_dynamic_extension.hpp:85`](../../include/lo6rs/serialization/text_dynamic_extension.hpp#L85)

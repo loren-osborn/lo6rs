@@ -11,14 +11,14 @@ Source: [`include/lo6rs/bitfield.hpp:20`](../../include/lo6rs/bitfield.hpp#L20)
 
 ## Members
 
-<a name="classlo6rs_1_1_c_bitfield_field_1a46cf157884240d1bf93e2d6bf5d68f67"></a>
+<a name="classlo6rs_1_1_c_bitfield_field_1a37ace1c07eaa55d742a84ae80e2f3c68"></a>
 
 ### CBitfieldField
 
 ```cpp
 template <class D>
 lo6rs::CBitfieldField::CBitfieldField(CName name, std::size_t offset, std::size_t width, std::shared_ptr< D > type)
-requires PackedFieldDescriptor<D> && std::derived_from<std::remove_const_t<D>, CNativeType<typename D::Native>> && (!std::same_as<std::remove_const_t<D>, CNativeType<typename D::Native>>)
+requires PackedFieldDescriptor<D> && std::derived_from<std::remove_const_t<D>, CNativeTypeBase<typename D::Native>> && (!std::same_as<std::remove_const_t<D>, CNativeTypeBase<typename D::Native>>)
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:93`](../../include/lo6rs/bitfield.hpp#L93)

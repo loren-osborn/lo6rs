@@ -16,7 +16,7 @@ class lo6rs::CSequenceType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CSequenceType< T, std::allocator< T >, SemanticKind::NONE >, CNativeType< std::vector< T, std::allocator< T > > > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CSequenceType< T, std::allocator< T >, SemanticKind::NONE >, CNativeTypeBase< std::vector< T, std::allocator< T > > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

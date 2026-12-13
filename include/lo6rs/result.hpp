@@ -97,24 +97,23 @@ public:
         return static_cast<const CError&>(*failureState().m_pError).describe(context());
     }
     /// Checked read-only success access; misuse is a programming error.
-    [[nodiscard]] const T& value() const & noexcept {
+    [[nodiscard]] const T& value() const& noexcept {
         if (const auto* ptr = getValue())
             return *ptr;
         std::terminate();
     }
     // A reference to a temporary outcome would dangle after its full expression.
-    const T& value() const && = delete;
+    const T& value() const&& = delete;
 
     /// Publish an exclusively owned diagnostic as immutable shared state.
     [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr) {
         if (!error_ptr)
             std::terminate();
         auto context_ptr = static_cast<const CError&>(*error_ptr).sharedContext();
-        return CValueOrError(CFailure{std::shared_ptr<const Err>(std::move(error_ptr)),
-                                      std::move(context_ptr)});
+        return CValueOrError(
+            CFailure{std::shared_ptr<const Err>(std::move(error_ptr)), std::move(context_ptr)});
     }
-    [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr,
-                                               CErrorFrame frame) {
+    [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr, CErrorFrame frame) {
         if (!error_ptr)
             std::terminate();
         static_cast<CError&>(*error_ptr).addContext(std::move(frame));

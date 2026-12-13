@@ -148,11 +148,11 @@ public:
     }
     /// Checked raw opaque-field edit. Include reflection/generic_properties.hpp
     /// (or reflection/object.hpp) for the result and legacy editing definitions.
-    [[nodiscard]] CValueOrError<std::monostate> tryEditGenericProperty(
-        std::string_view key, serialization::CGenericValue value);
+    [[nodiscard]] CValueOrError<std::monostate>
+    tryEditGenericProperty(std::string_view key, serialization::CGenericValue value);
     /// Restore a trusted complete field snapshot, including promoted interpretation.
-    [[nodiscard]] CValueOrError<std::monostate> tryReplaceGenericProperty(
-        serialization::CGenericProperty value);
+    [[nodiscard]] CValueOrError<std::monostate>
+    tryReplaceGenericProperty(serialization::CGenericProperty value);
     void editGenericProperty(std::string_view key, serialization::CGenericValue value);
     void replaceGenericProperty(serialization::CGenericProperty value);
     /// Select a prepared plan for a named request when no application class

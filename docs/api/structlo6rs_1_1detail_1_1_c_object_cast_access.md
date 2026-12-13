@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/object_base.hpp:216`](../../include/lo6rs/reflection/object_base.hpp#L216)
+Source: [`include/lo6rs/reflection/object_base.hpp:193`](../../include/lo6rs/reflection/object_base.hpp#L193)
 
 
 ## Members
@@ -20,7 +20,7 @@ template <class T>
 static const T * lo6rs::detail::CObjectCastAccess::get(const CObject *ptr) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:217`](../../include/lo6rs/reflection/object_base.hpp#L217)
+Source: [`include/lo6rs/reflection/object_base.hpp:194`](../../include/lo6rs/reflection/object_base.hpp#L194)
 
 <a name="structlo6rs_1_1detail_1_1_c_object_cast_access_1a55c3d9f81a448e9d872ed156099a1050"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:217`](../../include/lo6rs/ref
 static const CRuntimePropertyAccess * lo6rs::detail::CObjectCastAccess::runtimeProperties(const CObject &object) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:229`](../../include/lo6rs/reflection/object_base.hpp#L229)
+Source: [`include/lo6rs/reflection/object_base.hpp:206`](../../include/lo6rs/reflection/object_base.hpp#L206)
 
 <a name="structlo6rs_1_1detail_1_1_c_object_cast_access_1aed5145680c578b4ebb4ded786382a040"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/reflection/object_base.hpp:229`](../../include/lo6rs/ref
 static CRuntimePropertyAccess * lo6rs::detail::CObjectCastAccess::runtimeProperties(CObject &object) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:232`](../../include/lo6rs/reflection/object_base.hpp#L232)
+Source: [`include/lo6rs/reflection/object_base.hpp:209`](../../include/lo6rs/reflection/object_base.hpp#L209)
 
 <a name="structlo6rs_1_1detail_1_1_c_object_cast_access_1ac448b45c79396e5455e71de738b5c2dc"></a>
 
@@ -51,4 +51,4 @@ template <class T>
 static T * lo6rs::detail::CObjectCastAccess::get(CObject *ptr) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:235`](../../include/lo6rs/reflection/object_base.hpp#L235)
+Source: [`include/lo6rs/reflection/object_base.hpp:212`](../../include/lo6rs/reflection/object_base.hpp#L212)

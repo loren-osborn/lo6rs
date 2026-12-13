@@ -72,7 +72,8 @@ static std::string logical_slot(std::uint8_t n) {
 class CAlternateStringCandidate final : public CNativeTypeBase<std::string> {
 public:
     memory::any readDefault(std::istream& in, const CFormat& f, const CContext& c) const override {
-        auto value = memory::any_cast<std::string>(CNativeTypeBase<std::string>::readDefault(in, f, c));
+        auto value =
+            memory::any_cast<std::string>(CNativeTypeBase<std::string>::readDefault(in, f, c));
         if (!value.empty() && (value.front() == '~' || value.front() == '!'))
             value.erase(0, 1);
         return value;

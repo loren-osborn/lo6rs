@@ -16,7 +16,7 @@ class lo6rs::CNativePointerType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CNativePointerType< T >, CNativeType< T * > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CNativePointerType< T >, CNativeTypeBase< T * > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -28,7 +28,7 @@ class lo6rs::CNativePointerType
 lo6rs::CNativePointerType< T >::CNativePointerType(TypedType< std::remove_const_t< T > > e, bool nullable_bool)
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:17`](../../include/lo6rs/reflection/native_pointer.hpp#L17)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:18`](../../include/lo6rs/reflection/native_pointer.hpp#L18)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1a9680004d5d2985534c10a070d7add6db"></a>
 
@@ -38,7 +38,7 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:17`](../../include/lo6rs/r
 TypeKind lo6rs::CNativePointerType< T >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:22`](../../include/lo6rs/reflection/native_pointer.hpp#L22)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:23`](../../include/lo6rs/reflection/native_pointer.hpp#L23)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1a449ba8a58a8277df2029dd0d6bcfc7bf"></a>
 
@@ -48,7 +48,7 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:22`](../../include/lo6rs/r
 const CType * lo6rs::CNativePointerType< T >::capElementType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:25`](../../include/lo6rs/reflection/native_pointer.hpp#L25)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:26`](../../include/lo6rs/reflection/native_pointer.hpp#L26)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1a6370d7145b80d97a612eddd4457ce046"></a>
 
@@ -58,7 +58,7 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:25`](../../include/lo6rs/r
 bool lo6rs::CNativePointerType< T >::capNullable() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:28`](../../include/lo6rs/reflection/native_pointer.hpp#L28)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:29`](../../include/lo6rs/reflection/native_pointer.hpp#L29)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1ab2c2410a98f6dd253ed93b4c8b749834"></a>
 
@@ -68,7 +68,7 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:28`](../../include/lo6rs/r
 bool lo6rs::CNativePointerType< T >::capPointeeConst() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:31`](../../include/lo6rs/reflection/native_pointer.hpp#L31)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:32`](../../include/lo6rs/reflection/native_pointer.hpp#L32)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1a146e5c1a81bb4f050cf349a6c2538000"></a>
 
@@ -78,7 +78,7 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:31`](../../include/lo6rs/r
 bool lo6rs::CNativePointerType< T >::equals(const CType &r) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:34`](../../include/lo6rs/reflection/native_pointer.hpp#L34)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:35`](../../include/lo6rs/reflection/native_pointer.hpp#L35)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1a297fbabe423544baf8b2a3b1079703a5"></a>
 
@@ -88,7 +88,7 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:34`](../../include/lo6rs/r
 void lo6rs::CNativePointerType< T >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:38`](../../include/lo6rs/reflection/native_pointer.hpp#L38)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:39`](../../include/lo6rs/reflection/native_pointer.hpp#L39)
 
 <a name="classlo6rs_1_1_c_native_pointer_type_1ad6a73d30510e78e65701d0ceaec5e4a6"></a>
 
@@ -98,4 +98,4 @@ Source: [`include/lo6rs/reflection/native_pointer.hpp:38`](../../include/lo6rs/r
 const void * lo6rs::CNativePointerType< T >::capDereference(const void *ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:42`](../../include/lo6rs/reflection/native_pointer.hpp#L42)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:43`](../../include/lo6rs/reflection/native_pointer.hpp#L43)

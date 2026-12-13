@@ -9,16 +9,3 @@ Kind: file
 Source: [`include/lo6rs/formats/opaque.hpp`](../../include/lo6rs/formats/opaque.hpp)
 
 Retained unknown values, field spelling and document provenance.
-
-## Related declarations
-
-- Class: [`lo6rs::serialization::CGenericValue`](structlo6rs_1_1serialization_1_1_c_generic_value.md)
-- Class: [`lo6rs::serialization::CFieldHeader`](structlo6rs_1_1serialization_1_1_c_field_header.md)
-- Class: [`lo6rs::serialization::CGenericProperty`](structlo6rs_1_1serialization_1_1_c_generic_property.md)
-- Class: [`lo6rs::serialization::CFieldLayout`](structlo6rs_1_1serialization_1_1_c_field_layout.md)
-- Class: [`lo6rs::serialization::CObjectLayout`](structlo6rs_1_1serialization_1_1_c_object_layout.md)
-- Class: [`lo6rs::serialization::COpaqueStreamProvenance`](structlo6rs_1_1serialization_1_1_c_opaque_stream_provenance.md)
-- Class: [`lo6rs::serialization::CGenericData`](structlo6rs_1_1serialization_1_1_c_generic_data.md)
-- Namespace: [`lo6rs`](namespacelo6rs.md)
-- Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
-- Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)

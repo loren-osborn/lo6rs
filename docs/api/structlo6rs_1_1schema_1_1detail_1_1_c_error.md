@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/error.hpp:45`](../../include/lo6rs/error.hpp#L45)
+Source: [`include/lo6rs/error.hpp:54`](../../include/lo6rs/error.hpp#L54)
 
 Diagnostic value.
 The runtime\_error base is transitional, preserving existing catches. Constructing and returning this value does not require compiler exception support.
@@ -25,7 +25,7 @@ The runtime\_error base is transitional, preserving existing catches. Constructi
 lo6rs::serialization::CError::CError(ErrorCode code, const char *message_ptr)
 ```
 
-Source: [`include/lo6rs/error.hpp:52`](../../include/lo6rs/error.hpp#L52)
+Source: [`include/lo6rs/error.hpp:61`](../../include/lo6rs/error.hpp#L61)
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ad5fbdfe07b0969fc225904088907d28e"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/error.hpp:52`](../../include/lo6rs/error.hpp#L52)
 lo6rs::serialization::CError::CError(ErrorCode code, const std::string &message)
 ```
 
-Source: [`include/lo6rs/error.hpp:54`](../../include/lo6rs/error.hpp#L54)
+Source: [`include/lo6rs/error.hpp:63`](../../include/lo6rs/error.hpp#L63)
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a6dae81e6c6eb153ca5b8567351ad990d"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/error.hpp:54`](../../include/lo6rs/error.hpp#L54)
 ErrorCode lo6rs::serialization::CError::code() const noexcept
 ```
 
-Source: [`include/lo6rs/error.hpp:56`](../../include/lo6rs/error.hpp#L56)
+Source: [`include/lo6rs/error.hpp:65`](../../include/lo6rs/error.hpp#L65)
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a7645d79ddf510e4c02f620c0ddc5357d"></a>
 
@@ -55,9 +55,21 @@ Source: [`include/lo6rs/error.hpp:56`](../../include/lo6rs/error.hpp#L56)
 const CErrorContext * lo6rs::serialization::CError::context() const noexcept
 ```
 
-Source: [`include/lo6rs/error.hpp:60`](../../include/lo6rs/error.hpp#L60)
+Source: [`include/lo6rs/error.hpp:69`](../../include/lo6rs/error.hpp#L69)
 
 Borrow the outermost frame for this diagnostic, or null if none is known.
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1aa0d23849be023f81f3211be9239b3585"></a>
+
+### sharedContext
+
+```cpp
+std::shared_ptr< const CErrorContext > lo6rs::serialization::CError::sharedContext() const noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:73`](../../include/lo6rs/error.hpp#L73)
+
+Retain the immutable context independently of this diagnostic.
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ad00af5a8d7de820d2727b259d1183058"></a>
 
@@ -67,9 +79,9 @@ Borrow the outermost frame for this diagnostic, or null if none is known.
 void lo6rs::serialization::CError::addContext(CErrorFrame frame)
 ```
 
-Source: [`include/lo6rs/error.hpp:65`](../../include/lo6rs/error.hpp#L65)
+Source: [`include/lo6rs/error.hpp:78`](../../include/lo6rs/error.hpp#L78)
 
-Enrich an owned diagnostic in place, without copying or slicing it.
+Enrich an unpublished, exclusively owned diagnostic in place.
 
 Previously shared inner frames remain immutable.
 
@@ -81,11 +93,23 @@ Previously shared inner frames remain immutable.
 CError lo6rs::serialization::CError::withContext(CErrorFrame frame) const
 ```
 
-Source: [`include/lo6rs/error.hpp:71`](../../include/lo6rs/error.hpp#L71)
+Source: [`include/lo6rs/error.hpp:84`](../../include/lo6rs/error.hpp#L84)
 
 Preserve the original category and message while adding an outer frame.
 
 Copies of the original diagnostic remain unchanged. Allocate only on failure.
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1acee25fa1d37422a6dd685f9e771bf590"></a>
+
+### withContextChain
+
+```cpp
+CError lo6rs::serialization::CError::withContextChain(std::shared_ptr< const CErrorContext > context_ptr) const
+```
+
+Source: [`include/lo6rs/error.hpp:90`](../../include/lo6rs/error.hpp#L90)
+
+Base diagnostic copy for legacy exception adapters; may slice a subtype.
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1af23a988821c3a5a2fc66b93d58c7d9ee"></a>
 
@@ -95,6 +119,18 @@ Copies of the original diagnostic remain unchanged. Allocate only on failure.
 std::string lo6rs::serialization::CError::describe() const
 ```
 
-Source: [`include/lo6rs/error.hpp:77`](../../include/lo6rs/error.hpp#L77)
+Source: [`include/lo6rs/error.hpp:96`](../../include/lo6rs/error.hpp#L96)
 
 Render the full context for a human; what() retains the original message.
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a3c9bd379637fe0a7d1068be18214d11c"></a>
+
+### describe
+
+```cpp
+std::string lo6rs::serialization::CError::describe(const CErrorContext *context_ptr) const
+```
+
+Source: [`include/lo6rs/error.hpp:100`](../../include/lo6rs/error.hpp#L100)
+
+Render a caller's immutable context chain around this original error.

@@ -18,6 +18,7 @@ Native object identity, lifetime, and retained dynamic/opaque state.
 - Class: [`lo6rs::detail::CObjectCastAccess`](structlo6rs_1_1detail_1_1_c_object_cast_access.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
 
 ## Members
@@ -37,7 +38,7 @@ Native object identity, lifetime, and retained dynamic/opaque state.
 using Lo6rsNativeCastSelf = CLASS
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:294`](../../include/lo6rs/reflection/object_base.hpp#L294)
+Source: [`include/lo6rs/reflection/object_base.hpp:261`](../../include/lo6rs/reflection/object_base.hpp#L261)
 
 Opt in to native casting for a manually defined class.
 

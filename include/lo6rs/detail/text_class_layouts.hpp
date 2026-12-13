@@ -88,7 +88,8 @@ template <class T> bool append_text_numeric_bounds(const CType& type, CBinaryTyp
 // Recognize only known descriptors; a custom subclass can impose other
 // constraints even when its native storage type is identical.
 template <class T> bool append_text_scalar_default(const CType& type, CBinaryTypeLayout& shape) {
-    if (!object_cast<const CNativeType<T>>(&type) && !object_cast<const CDefaultValueType<T>>(&type))
+    if (!object_cast<const CNativeType<T>>(&type) &&
+        !object_cast<const CDefaultValueType<T>>(&type))
         return false;
     const auto value = memory::any_cast<T>(type.defaultValue());
     shape.m_settings.emplace_back("default");

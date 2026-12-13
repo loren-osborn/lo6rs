@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/numbers.hpp:21`](../../include/lo6rs/formats/numbers.hpp#L21)
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:19`](../../include/lo6rs/formats/text_scalar_read.hpp#L19)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/numbers.hpp:21`](../../include/lo6rs/formats/num
 lo6rs::serialization::detail::CTextTokenBoundary::CTextTokenBoundary(std::ios_base &stream, char closing, char separator=0)
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:26`](../../include/lo6rs/formats/numbers.hpp#L26)
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:24`](../../include/lo6rs/formats/text_scalar_read.hpp#L24)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_token_boundary_1ad818a76e2bffd7d260544ae8cc570955"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/numbers.hpp:26`](../../include/lo6rs/formats/num
 lo6rs::serialization::detail::CTextTokenBoundary::CTextTokenBoundary(const CTextTokenBoundary &)=delete
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:32`](../../include/lo6rs/formats/numbers.hpp#L32)
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:30`](../../include/lo6rs/formats/text_scalar_read.hpp#L30)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_token_boundary_1aeddcdf0fd2bf69b5c3de164c8d2a13ca"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/numbers.hpp:32`](../../include/lo6rs/formats/num
 CTextTokenBoundary & lo6rs::serialization::detail::CTextTokenBoundary::operator=(const CTextTokenBoundary &)=delete
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:33`](../../include/lo6rs/formats/numbers.hpp#L33)
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:31`](../../include/lo6rs/formats/text_scalar_read.hpp#L31)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_token_boundary_1a246c4e9293f1aad0085dc2a35dfddacd"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/formats/numbers.hpp:33`](../../include/lo6rs/formats/num
 lo6rs::serialization::detail::CTextTokenBoundary::~CTextTokenBoundary()
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:34`](../../include/lo6rs/formats/numbers.hpp#L34)
+Source: [`include/lo6rs/formats/text_scalar_read.hpp:32`](../../include/lo6rs/formats/text_scalar_read.hpp#L32)

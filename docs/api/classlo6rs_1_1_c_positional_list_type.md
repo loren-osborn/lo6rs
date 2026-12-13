@@ -18,7 +18,7 @@ The instance and property element descriptors must agree.
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CPositionalListType< Storage >, CNativeType< CPositionalList< Storage > > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CPositionalListType< Storage >, CNativeTypeBase< CPositionalList< Storage > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
@@ -30,7 +30,7 @@ The instance and property element descriptors must agree.
 lo6rs::CPositionalListType< Storage >::CPositionalListType(TypedType< T > element_ptr)
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:33`](../../include/lo6rs/lists/positional_type.hpp#L33)
+Source: [`include/lo6rs/lists/positional_type.hpp:34`](../../include/lo6rs/lists/positional_type.hpp#L34)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a3eae207f314cd8be4903f4afec4ca58b"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:33`](../../include/lo6rs/lists
 TypeKind lo6rs::CPositionalListType< Storage >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:35`](../../include/lo6rs/lists/positional_type.hpp#L35)
+Source: [`include/lo6rs/lists/positional_type.hpp:36`](../../include/lo6rs/lists/positional_type.hpp#L36)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1af855dbea24e597f7174b8a9b58897d24"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:35`](../../include/lo6rs/lists
 bool lo6rs::CPositionalListType< Storage >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:38`](../../include/lo6rs/lists/positional_type.hpp#L38)
+Source: [`include/lo6rs/lists/positional_type.hpp:39`](../../include/lo6rs/lists/positional_type.hpp#L39)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1aaae4f03480fa2741557272e913580903"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:38`](../../include/lo6rs/lists
 const CType * lo6rs::CPositionalListType< Storage >::capElementType() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:42`](../../include/lo6rs/lists/positional_type.hpp#L42)
+Source: [`include/lo6rs/lists/positional_type.hpp:43`](../../include/lo6rs/lists/positional_type.hpp#L43)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1ad7878307b00fcc82ffd323370f845d3f"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:42`](../../include/lo6rs/lists
 std::optional< std::size_t > lo6rs::CPositionalListType< Storage >::capFixedExtent() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:45`](../../include/lo6rs/lists/positional_type.hpp#L45)
+Source: [`include/lo6rs/lists/positional_type.hpp:46`](../../include/lo6rs/lists/positional_type.hpp#L46)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1acc4c927af9f2d4ddcf7e37b314bff99b"></a>
 
@@ -80,7 +80,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:45`](../../include/lo6rs/lists
 std::size_t lo6rs::CPositionalListType< Storage >::capElementCount(const void *ptr) const
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:48`](../../include/lo6rs/lists/positional_type.hpp#L48)
+Source: [`include/lo6rs/lists/positional_type.hpp:49`](../../include/lo6rs/lists/positional_type.hpp#L49)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a993ffda1ea1aa0dc188706ffc7e27842"></a>
 
@@ -90,7 +90,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:48`](../../include/lo6rs/lists
 const void * lo6rs::CPositionalListType< Storage >::capElementAddress(const void *ptr, std::size_t index) const
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:51`](../../include/lo6rs/lists/positional_type.hpp#L51)
+Source: [`include/lo6rs/lists/positional_type.hpp:52`](../../include/lo6rs/lists/positional_type.hpp#L52)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a8d91fb097da92004d39312906ff3ef5d"></a>
 
@@ -100,7 +100,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:51`](../../include/lo6rs/lists
 void * lo6rs::CPositionalListType< Storage >::capElementAddress(void *ptr, std::size_t index) const
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:54`](../../include/lo6rs/lists/positional_type.hpp#L54)
+Source: [`include/lo6rs/lists/positional_type.hpp:55`](../../include/lo6rs/lists/positional_type.hpp#L55)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a6f40ade4065d8cc75f8410061fbc6560"></a>
 
@@ -110,7 +110,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:54`](../../include/lo6rs/lists
 void lo6rs::CPositionalListType< Storage >::capVisitResourceReferences(const void *ptr, const ResourceReferenceVisitor &visit) const
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:57`](../../include/lo6rs/lists/positional_type.hpp#L57)
+Source: [`include/lo6rs/lists/positional_type.hpp:58`](../../include/lo6rs/lists/positional_type.hpp#L58)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1aaa3e51674ca4fb62ba727dadf17c9a83"></a>
 
@@ -120,7 +120,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:57`](../../include/lo6rs/lists
 std::vector< memory::any > lo6rs::CPositionalListType< Storage >::capElements(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:60`](../../include/lo6rs/lists/positional_type.hpp#L60)
+Source: [`include/lo6rs/lists/positional_type.hpp:61`](../../include/lo6rs/lists/positional_type.hpp#L61)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a755a853caa317a16c78008b3d0eab021"></a>
 
@@ -130,7 +130,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:60`](../../include/lo6rs/lists
 memory::any lo6rs::CPositionalListType< Storage >::capCompose(const std::vector< memory::any > &values) const
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:69`](../../include/lo6rs/lists/positional_type.hpp#L69)
+Source: [`include/lo6rs/lists/positional_type.hpp:70`](../../include/lo6rs/lists/positional_type.hpp#L70)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1aea911a2ee66982ac693365bab4e74e01"></a>
 
@@ -140,7 +140,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:69`](../../include/lo6rs/lists
 memory::any lo6rs::CPositionalListType< Storage >::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:74`](../../include/lo6rs/lists/positional_type.hpp#L74)
+Source: [`include/lo6rs/lists/positional_type.hpp:75`](../../include/lo6rs/lists/positional_type.hpp#L75)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1ab38386a045d1151652345277eecebcd9"></a>
 
@@ -150,7 +150,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:74`](../../include/lo6rs/lists
 void lo6rs::CPositionalListType< Storage >::requireReadReplacement(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:77`](../../include/lo6rs/lists/positional_type.hpp#L77)
+Source: [`include/lo6rs/lists/positional_type.hpp:78`](../../include/lo6rs/lists/positional_type.hpp#L78)
 
 Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
 
@@ -164,7 +164,7 @@ Independent of ordinary value validation: a read may correct an otherwise invali
 void lo6rs::CPositionalListType< Storage >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:80`](../../include/lo6rs/lists/positional_type.hpp#L80)
+Source: [`include/lo6rs/lists/positional_type.hpp:81`](../../include/lo6rs/lists/positional_type.hpp#L81)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a2b9f4e2e6835c612cac127debc22c4f2"></a>
 
@@ -174,7 +174,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:80`](../../include/lo6rs/lists
 void lo6rs::CPositionalListType< Storage >::assignValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:86`](../../include/lo6rs/lists/positional_type.hpp#L86)
+Source: [`include/lo6rs/lists/positional_type.hpp:87`](../../include/lo6rs/lists/positional_type.hpp#L87)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a20b865102acbf635cadfb157e76f5124"></a>
 
@@ -184,7 +184,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:86`](../../include/lo6rs/lists
 void lo6rs::CPositionalListType< Storage >::restoreValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:91`](../../include/lo6rs/lists/positional_type.hpp#L91)
+Source: [`include/lo6rs/lists/positional_type.hpp:92`](../../include/lo6rs/lists/positional_type.hpp#L92)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a9317907c5d00d3f16b3b69ce8722eba0"></a>
 
@@ -194,7 +194,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:91`](../../include/lo6rs/lists
 void lo6rs::CPositionalListType< Storage >::write(std::ostream &out, const void *ptr, const serialization::CFormat &format, const serialization::CContext &context) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:95`](../../include/lo6rs/lists/positional_type.hpp#L95)
+Source: [`include/lo6rs/lists/positional_type.hpp:96`](../../include/lo6rs/lists/positional_type.hpp#L96)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a6d207e7ec940f3330eda6e2bf4d81c59"></a>
 
@@ -204,7 +204,7 @@ Source: [`include/lo6rs/lists/positional_type.hpp:95`](../../include/lo6rs/lists
 memory::any lo6rs::CPositionalListType< Storage >::readDefault(std::istream &in, const serialization::CFormat &format, const serialization::CContext &context) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:100`](../../include/lo6rs/lists/positional_type.hpp#L100)
+Source: [`include/lo6rs/lists/positional_type.hpp:101`](../../include/lo6rs/lists/positional_type.hpp#L101)
 
 <a name="classlo6rs_1_1_c_positional_list_type_1a1f033318b742c3d6bdd541af87be5794"></a>
 
@@ -214,4 +214,4 @@ Source: [`include/lo6rs/lists/positional_type.hpp:100`](../../include/lo6rs/list
 void lo6rs::CPositionalListType< Storage >::read(std::istream &in, void *ptr, const serialization::CFormat &format, const serialization::CContext &context) const override
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:107`](../../include/lo6rs/lists/positional_type.hpp#L107)
+Source: [`include/lo6rs/lists/positional_type.hpp:108`](../../include/lo6rs/lists/positional_type.hpp#L108)

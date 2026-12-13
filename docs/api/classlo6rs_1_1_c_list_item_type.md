@@ -17,7 +17,7 @@ A persistent ordinary list reference, written by name rather than local index.
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CListItemType< T, Tag, CListIndex< Tag > >, CNativeType< CListIndex< Tag > > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CListItemType< T, Tag, CListIndex< Tag > >, CNativeTypeBase< CListIndex< Tag > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

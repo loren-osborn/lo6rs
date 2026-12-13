@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque.hpp:16`](../../include/lo6rs/formats/opaque.hpp#L16)
+Source: [`include/lo6rs/formats/opaque_data.hpp:21`](../../include/lo6rs/formats/opaque_data.hpp#L21)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:16`](../../include/lo6rs/formats/opaq
 enum class Kind { VALUE, FRAGMENT, QUOTED, OBJECT, SEQUENCE, GROUP }
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:17`](../../include/lo6rs/formats/opaque.hpp#L17)
+Source: [`include/lo6rs/formats/opaque_data.hpp:22`](../../include/lo6rs/formats/opaque_data.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_value_1a9f8207665d7b508e5581f3e8128de74baecc2e9c313faddb07e7da223c1dc5c3f"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:17`](../../include/lo6rs/formats/opaq
 Kind lo6rs::serialization::CGenericValue::m_kind = Kind::VALUE
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:18`](../../include/lo6rs/formats/opaque.hpp#L18)
+Source: [`include/lo6rs/formats/opaque_data.hpp:23`](../../include/lo6rs/formats/opaque_data.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_value_1ae51c4f29410c86e4e3666d5e30d19d9e"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:18`](../../include/lo6rs/formats/opaq
 memory::String lo6rs::serialization::CGenericValue::m_spelling
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:19`](../../include/lo6rs/formats/opaque.hpp#L19)
+Source: [`include/lo6rs/formats/opaque_data.hpp:24`](../../include/lo6rs/formats/opaque_data.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_value_1a2e4c5d76dbbca53bbcc46932f3c3b86f"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:19`](../../include/lo6rs/formats/opaq
 memory::Vector<CGenericValue> lo6rs::serialization::CGenericValue::m_children
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:20`](../../include/lo6rs/formats/opaque.hpp#L20)
+Source: [`include/lo6rs/formats/opaque_data.hpp:25`](../../include/lo6rs/formats/opaque_data.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_value_1adb9a4454624f94066592224b73db1924"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:20`](../../include/lo6rs/formats/opaq
 bool lo6rs::serialization::CGenericValue::operator==(const CGenericValue &) const =default
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:21`](../../include/lo6rs/formats/opaque.hpp#L21)
+Source: [`include/lo6rs/formats/opaque_data.hpp:26`](../../include/lo6rs/formats/opaque_data.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_value_1ac8761f4df57c4747576d96a614524807"></a>
 
@@ -99,7 +99,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:21`](../../include/lo6rs/formats/opaq
 void lo6rs::serialization::CGenericValue::renderInto(std::string &out) const
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:22`](../../include/lo6rs/formats/opaque.hpp#L22)
+Source: [`include/lo6rs/formats/opaque_data.hpp:27`](../../include/lo6rs/formats/opaque_data.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_value_1a7129945ce0def61b7c2bddb06c555af5"></a>
 
@@ -109,4 +109,4 @@ Source: [`include/lo6rs/formats/opaque.hpp:22`](../../include/lo6rs/formats/opaq
 std::string lo6rs::serialization::CGenericValue::render() const
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:48`](../../include/lo6rs/formats/opaque.hpp#L48)
+Source: [`include/lo6rs/formats/opaque_data.hpp:53`](../../include/lo6rs/formats/opaque_data.hpp#L53)

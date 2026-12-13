@@ -55,8 +55,8 @@ inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScal
         const int c = s.peek();
         if (s.bad() || (s.fail() && !s.eof()))
             return failure(byte_read_error(s));
-        if (c == EOF || c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ';' ||
-            c == '}' || c == ']' || c == ',' ||
+        if (c == EOF || c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ';' || c == '}' ||
+            c == ']' || c == ',' ||
             (boundary && (c == (boundary & 255) || ((boundary >> 8) && c == (boundary >> 8)))))
             break;
         if (token.m_size == token.m_bytes.size())
@@ -68,8 +68,8 @@ inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScal
         token.m_bytes[token.m_size++] = next;
     }
     if (!token.m_size)
-        return failure(std::make_unique<CError>(ErrorCode::MISSING_TEXT_TOKEN,
-                                                "missing numeric token"));
+        return failure(
+            std::make_unique<CError>(ErrorCode::MISSING_TEXT_TOKEN, "missing numeric token"));
     return std::monostate{};
 }
 } // namespace detail
@@ -77,7 +77,7 @@ inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScal
 /// Read a bounded numeric token with the existing Text grammar. Delimiters
 /// remain unread. Ordinary malformed values are returned as structured errors.
 template <class T>
-    requires ((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+    requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
 [[nodiscard]] CResult<T> tryReadTextNumber(std::istream& s) {
     detail::CTextScalarToken token;
     auto status = detail::read_text_scalar_token(s, token);

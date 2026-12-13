@@ -138,9 +138,7 @@ template <class T> using UniquePtr = std::unique_ptr<T, CDeleter<T>>;
 template <class T, class... A> UniquePtr<T> make_unique(A&&... a) {
     // Own raw storage until construction succeeds. The raw-storage deleter
     // must not destroy T: its lifetime has not started on constructor failure.
-    auto release_storage = [](T* ptr) noexcept {
-        memory::deallocate(ptr, sizeof(T), alignof(T));
-    };
+    auto release_storage = [](T* ptr) noexcept { memory::deallocate(ptr, sizeof(T), alignof(T)); };
     std::unique_ptr<T, decltype(release_storage)> storage_ptr(
         static_cast<T*>(memory::allocate(sizeof(T), alignof(T))), release_storage);
     auto* ptr = std::construct_at(storage_ptr.get(), std::forward<A>(a)...);

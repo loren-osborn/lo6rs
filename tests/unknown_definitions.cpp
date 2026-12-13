@@ -248,19 +248,21 @@ int main() {
         auto restored = edited_object.tryReplaceGenericProperty(snapshot);
         LO6RS_TEST_CHECK(!restored.encounteredError() &&
                          edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
-        edited_object.editGenericProperty("Extra", parse_generic_value("99", format<CLegacyText>()));
+        edited_object.editGenericProperty("Extra",
+                                          parse_generic_value("99", format<CLegacyText>()));
         LO6RS_TEST_CHECK(!edited_object.genericProperties()[0].m_pPromoted);
         // Exercise a native override without corrupting the original read's evidence.
         CSample sample;
         auto data_ptr = std::make_unique<CGenericData>();
-        data_ptr->m_properties.emplace_back(
-            "Value", parse_generic_value("42", format<CLegacyText>()));
+        data_ptr->m_properties.emplace_back("Value",
+                                            parse_generic_value("42", format<CLegacyText>()));
         data_ptr->m_properties[0].m_pOverrideNative = CSample::getClassInfo().properties().front();
         sample.replaceGenericData(std::move(data_ptr));
         auto denied = sample.tryEditGenericProperty(
             "Value", parse_generic_value("43", format<CLegacyText>()));
         LO6RS_TEST_CHECK(denied.encounteredError() &&
-                         denied.getError()->code() == ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT &&
+                         denied.getError()->code() ==
+                             ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT &&
                          sample.genericProperties()[0].m_value.render() == "42");
         bool typed_rejection_bool = false;
         try {
@@ -272,7 +274,8 @@ int main() {
         CSample empty;
         auto absent = empty.tryEditGenericProperty("Value", {});
         LO6RS_TEST_CHECK(absent.encounteredError() &&
-                         absent.getError()->code() == ErrorCode::UNKNOWN_PROPERTY && !empty.genericData());
+                         absent.getError()->code() == ErrorCode::UNKNOWN_PROPERTY &&
+                         !empty.genericData());
         bool absent_rejection_bool = false;
         try {
             empty.replaceGenericProperty(snapshot);

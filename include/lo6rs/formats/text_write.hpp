@@ -9,7 +9,7 @@ namespace lo6rs::serialization {
 /// Write the ordinary shortest round-trip Text number representation. The
 /// separate exact-evidence writer is not used by this API.
 template <class T>
-    requires ((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+    requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
 CResult<std::monostate> tryWriteTextNumber(std::ostream& s, T value) {
     char buffer[128];
     const auto converted = std::to_chars(buffer, buffer + sizeof(buffer), value);

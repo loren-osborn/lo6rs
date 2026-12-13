@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque.hpp:94`](../../include/lo6rs/formats/opaque.hpp#L94)
+Source: [`include/lo6rs/formats/opaque_data.hpp:99`](../../include/lo6rs/formats/opaque_data.hpp#L99)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:94`](../../include/lo6rs/formats/opaq
 virtual lo6rs::serialization::COpaqueStreamProvenance::~COpaqueStreamProvenance()=default
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:95`](../../include/lo6rs/formats/opaque.hpp#L95)
+Source: [`include/lo6rs/formats/opaque_data.hpp:100`](../../include/lo6rs/formats/opaque_data.hpp#L100)
 
 <a name="structlo6rs_1_1serialization_1_1_c_opaque_stream_provenance_1a7e9ff3eaf3247863d0afc2eb55542f6e"></a>
 
@@ -33,4 +33,4 @@ Source: [`include/lo6rs/formats/opaque.hpp:95`](../../include/lo6rs/formats/opaq
 virtual const binary_detail::CRecoveryProvenance * lo6rs::serialization::COpaqueStreamProvenance::binaryRecovery() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:96`](../../include/lo6rs/formats/opaque.hpp#L96)
+Source: [`include/lo6rs/formats/opaque_data.hpp:101`](../../include/lo6rs/formats/opaque_data.hpp#L101)

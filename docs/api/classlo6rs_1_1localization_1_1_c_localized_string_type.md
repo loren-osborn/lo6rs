@@ -12,9 +12,19 @@ The source key and translation context remain the persistent representation; the
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CLocalizedStringType, CNativeType< CLocalizedString > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CLocalizedStringType, CNativeTypeBase< CLocalizedString > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
+
+<a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a9474407a62c40d3b1661d0d1296d1f77"></a>
+
+### equals
+
+```cpp
+bool lo6rs::localization::CLocalizedStringType::equals(const CType &rhs) const noexcept override
+```
+
+Source: [`include/lo6rs/localization.hpp:81`](../../include/lo6rs/localization.hpp#L81)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a2e74ab72d92847c6a8cece87e3a2a73a"></a>
 
@@ -24,4 +34,4 @@ The source key and translation context remain the persistent representation; the
 SemanticKind lo6rs::localization::CLocalizedStringType::capSemanticKind() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:81`](../../include/lo6rs/localization.hpp#L81)
+Source: [`include/lo6rs/localization.hpp:84`](../../include/lo6rs/localization.hpp#L84)

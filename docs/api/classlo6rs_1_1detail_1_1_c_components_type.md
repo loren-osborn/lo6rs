@@ -16,7 +16,7 @@ class lo6rs::detail::CComponentsType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CComponentsType< Semantic, D, T, Members... >, CNativeType< D > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CComponentsType< Semantic, D, T, Members... >, CNativeTypeBase< D > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

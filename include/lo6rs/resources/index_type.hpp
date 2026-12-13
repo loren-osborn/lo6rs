@@ -7,7 +7,8 @@
 
 namespace lo6rs::resources {
 template <class Ref>
-class CResourceIndexType final : public CCapabilityType<CResourceIndexType<Ref>, CNativeTypeBase<Ref>> {
+class CResourceIndexType final
+    : public CCapabilityType<CResourceIndexType<Ref>, CNativeTypeBase<Ref>> {
 public:
     bool equals(const CType& rhs) const noexcept override {
         return object_cast<const CResourceIndexType>(&rhs) != nullptr;

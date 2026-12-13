@@ -29,7 +29,7 @@ Source: [`include/lo6rs/localization.hpp:9`](../../include/lo6rs/localization.hp
 TypedType< CLocalizedString > lo6rs::localization::localized_string_type()
 ```
 
-Source: [`include/lo6rs/localization.hpp:85`](../../include/lo6rs/localization.hpp#L85)
+Source: [`include/lo6rs/localization.hpp:88`](../../include/lo6rs/localization.hpp#L88)
 
 <a name="namespacelo6rs_1_1localization_1a2d94ccc18027bfa0faff0d684ccfd4c7"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/localization.hpp:85`](../../include/lo6rs/localization.h
 CExtractionCatalog & lo6rs::localization::extraction_catalog()
 ```
 
-Source: [`include/lo6rs/localization.hpp:202`](../../include/lo6rs/localization.hpp#L202)
+Source: [`include/lo6rs/localization.hpp:205`](../../include/lo6rs/localization.hpp#L205)
 
 <a name="namespacelo6rs_1_1localization_1ac346589824d200c1e3c1ebee09ebd43b"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/localization.hpp:202`](../../include/lo6rs/localization.
 const CLanguagePack *& lo6rs::localization::active_language()
 ```
 
-Source: [`include/lo6rs/localization.hpp:266`](../../include/lo6rs/localization.hpp#L266)
+Source: [`include/lo6rs/localization.hpp:269`](../../include/lo6rs/localization.hpp#L269)
 
 <a name="namespacelo6rs_1_1localization_1aaacbc8ef769613921ade8eaf6c9c863d"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/localization.hpp:266`](../../include/lo6rs/localization.
 void lo6rs::localization::select_language(const CLanguagePack *pack_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:270`](../../include/lo6rs/localization.hpp#L270)
+Source: [`include/lo6rs/localization.hpp:273`](../../include/lo6rs/localization.hpp#L273)
 
 <a name="namespacelo6rs_1_1localization_1aa0d9370bdc31c29eb309ded6e30d1f8c"></a>
 
@@ -69,4 +69,4 @@ Source: [`include/lo6rs/localization.hpp:270`](../../include/lo6rs/localization.
 std::string lo6rs::localization::translate(const CLocalizedString &key)
 ```
 
-Source: [`include/lo6rs/localization.hpp:273`](../../include/lo6rs/localization.hpp#L273)
+Source: [`include/lo6rs/localization.hpp:276`](../../include/lo6rs/localization.hpp#L276)

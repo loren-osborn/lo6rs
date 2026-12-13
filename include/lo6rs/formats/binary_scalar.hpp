@@ -12,9 +12,9 @@ namespace lo6rs::serialization {
 namespace detail {
 template <class T>
 concept NativeBinaryScalar = std::same_as<T, std::remove_cv_t<T>> &&
-    ((std::integral<T> && sizeof(T) <= 8) ||
-     (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8) &&
-      std::numeric_limits<T>::is_iec559));
+                             ((std::integral<T> && sizeof(T) <= 8) ||
+                              (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8) &&
+                               std::numeric_limits<T>::is_iec559));
 
 // A representation conversion cannot fail after a successful primitive read.
 // Keep the original immutable error and its context on failure.

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/memory.hpp:152`](../../include/lo6rs/memory.hpp#L152)
+Source: [`include/lo6rs/memory.hpp:153`](../../include/lo6rs/memory.hpp#L153)
 
 
 ## Related declarations
@@ -25,7 +25,7 @@ Source: [`include/lo6rs/memory.hpp:152`](../../include/lo6rs/memory.hpp#L152)
 static void * lo6rs::memory::CAllocated::operator new(std::size_t n)
 ```
 
-Source: [`include/lo6rs/memory.hpp:153`](../../include/lo6rs/memory.hpp#L153)
+Source: [`include/lo6rs/memory.hpp:154`](../../include/lo6rs/memory.hpp#L154)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1a6ca15c1f8f9ac0a6a4620d3e8c1e494a"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/memory.hpp:153`](../../include/lo6rs/memory.hpp#L153)
 static void lo6rs::memory::CAllocated::operator delete(void *p_ptr, std::size_t n) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:156`](../../include/lo6rs/memory.hpp#L156)
+Source: [`include/lo6rs/memory.hpp:157`](../../include/lo6rs/memory.hpp#L157)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1a32fa0df4475888b88be25d2a74deaf47"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/memory.hpp:156`](../../include/lo6rs/memory.hpp#L156)
 static void * lo6rs::memory::CAllocated::operator new(std::size_t n, std::align_val_t a)
 ```
 
-Source: [`include/lo6rs/memory.hpp:159`](../../include/lo6rs/memory.hpp#L159)
+Source: [`include/lo6rs/memory.hpp:160`](../../include/lo6rs/memory.hpp#L160)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1a6a18a22adc72bf700384d262f2bd0401"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/memory.hpp:159`](../../include/lo6rs/memory.hpp#L159)
 static void lo6rs::memory::CAllocated::operator delete(void *p_ptr, std::align_val_t a) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:168`](../../include/lo6rs/memory.hpp#L168)
+Source: [`include/lo6rs/memory.hpp:169`](../../include/lo6rs/memory.hpp#L169)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1ae51116bb106151ffc4e06274b9d7f704"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/memory.hpp:168`](../../include/lo6rs/memory.hpp#L168)
 static void * lo6rs::memory::CAllocated::operator new(std::size_t, void *p_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:177`](../../include/lo6rs/memory.hpp#L177)
+Source: [`include/lo6rs/memory.hpp:178`](../../include/lo6rs/memory.hpp#L178)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1a076b52fbd9b3721f9bc5fe93c58c2f20"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/memory.hpp:177`](../../include/lo6rs/memory.hpp#L177)
 static void lo6rs::memory::CAllocated::operator delete(void *, void *) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:180`](../../include/lo6rs/memory.hpp#L180)
+Source: [`include/lo6rs/memory.hpp:181`](../../include/lo6rs/memory.hpp#L181)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1ac2ce46d35c41eeb98079e22ad6f4779a"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/memory.hpp:180`](../../include/lo6rs/memory.hpp#L180)
 static void * lo6rs::memory::CAllocated::operator new(std::size_t, std::align_val_t, void *p_ptr) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:181`](../../include/lo6rs/memory.hpp#L181)
+Source: [`include/lo6rs/memory.hpp:182`](../../include/lo6rs/memory.hpp#L182)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocated_1ab623f2dc67501d4c0182a5f9644fb0bc"></a>
 
@@ -95,4 +95,4 @@ Source: [`include/lo6rs/memory.hpp:181`](../../include/lo6rs/memory.hpp#L181)
 static void lo6rs::memory::CAllocated::operator delete(void *, std::align_val_t, void *) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:184`](../../include/lo6rs/memory.hpp#L184)
+Source: [`include/lo6rs/memory.hpp:185`](../../include/lo6rs/memory.hpp#L185)

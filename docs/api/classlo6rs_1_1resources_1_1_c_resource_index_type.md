@@ -16,9 +16,19 @@ class lo6rs::resources::CResourceIndexType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CResourceIndexType< Ref >, CNativeType< Ref > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CResourceIndexType< Ref >, CNativeTypeBase< Ref > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a7c453215784391315e631c816cdcb153"></a>
+
+### equals
+
+```cpp
+bool lo6rs::resources::CResourceIndexType< Ref >::equals(const CType &rhs) const noexcept override
+```
+
+Source: [`include/lo6rs/resources/index_type.hpp:13`](../../include/lo6rs/resources/index_type.hpp#L13)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a91a07864516fb932271ffed1a09c53a9"></a>
 
@@ -28,7 +38,7 @@ class lo6rs::resources::CResourceIndexType
 void lo6rs::resources::CResourceIndexType< Ref >::capVisitResourceReferences(const void *ptr, const ResourceReferenceVisitor &visit) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:12`](../../include/lo6rs/resources/index_type.hpp#L12)
+Source: [`include/lo6rs/resources/index_type.hpp:16`](../../include/lo6rs/resources/index_type.hpp#L16)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a74da2aaf43c823ab56d98382f81e2339"></a>
 
@@ -38,7 +48,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:12`](../../include/lo6rs/resour
 TypeKind lo6rs::resources::CResourceIndexType< Ref >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:17`](../../include/lo6rs/resources/index_type.hpp#L17)
+Source: [`include/lo6rs/resources/index_type.hpp:21`](../../include/lo6rs/resources/index_type.hpp#L21)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1ad192d561b61b21645a58d9ba1408867d"></a>
 
@@ -48,7 +58,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:17`](../../include/lo6rs/resour
 bool lo6rs::resources::CResourceIndexType< Ref >::capNullable() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:20`](../../include/lo6rs/resources/index_type.hpp#L20)
+Source: [`include/lo6rs/resources/index_type.hpp:24`](../../include/lo6rs/resources/index_type.hpp#L24)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1ae320b684a03d77b2d7e99b585eb56209"></a>
 
@@ -58,7 +68,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:20`](../../include/lo6rs/resour
 const CListBase * lo6rs::resources::CResourceIndexType< Ref >::capTargetList() const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:23`](../../include/lo6rs/resources/index_type.hpp#L23)
+Source: [`include/lo6rs/resources/index_type.hpp:27`](../../include/lo6rs/resources/index_type.hpp#L27)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a5b2fe833fd9bfd9805a44c8fdf4c836f"></a>
 
@@ -68,7 +78,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:23`](../../include/lo6rs/resour
 const CListBase * lo6rs::resources::CResourceIndexType< Ref >::capTargetListFor(const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:27`](../../include/lo6rs/resources/index_type.hpp#L27)
+Source: [`include/lo6rs/resources/index_type.hpp:31`](../../include/lo6rs/resources/index_type.hpp#L31)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1aff1316868ef0c7711bb3a745ae39f21c"></a>
 
@@ -78,7 +88,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:27`](../../include/lo6rs/resour
 const CListBase * lo6rs::resources::CResourceIndexType< Ref >::capTargetList(const serialization::CContext &c) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:30`](../../include/lo6rs/resources/index_type.hpp#L30)
+Source: [`include/lo6rs/resources/index_type.hpp:34`](../../include/lo6rs/resources/index_type.hpp#L34)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1ade7233f548b3fa0ca3864523f192a47c"></a>
 
@@ -88,7 +98,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:30`](../../include/lo6rs/resour
 memory::any lo6rs::resources::CResourceIndexType< Ref >::capListValueLike(std::int32_t id, const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:34`](../../include/lo6rs/resources/index_type.hpp#L34)
+Source: [`include/lo6rs/resources/index_type.hpp:38`](../../include/lo6rs/resources/index_type.hpp#L38)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1ad036865a1fbe3d77ccbc02eef6ea7455"></a>
 
@@ -98,7 +108,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:34`](../../include/lo6rs/resour
 void lo6rs::resources::CResourceIndexType< Ref >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:37`](../../include/lo6rs/resources/index_type.hpp#L37)
+Source: [`include/lo6rs/resources/index_type.hpp:41`](../../include/lo6rs/resources/index_type.hpp#L41)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1ac693934f8a4c981348114e682de5b1fa"></a>
 
@@ -108,7 +118,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:37`](../../include/lo6rs/resour
 std::int32_t lo6rs::resources::CResourceIndexType< Ref >::capListIndex(const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:45`](../../include/lo6rs/resources/index_type.hpp#L45)
+Source: [`include/lo6rs/resources/index_type.hpp:49`](../../include/lo6rs/resources/index_type.hpp#L49)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a105a85ac3b02d10eb1a5f134ef82fcb3"></a>
 
@@ -118,7 +128,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:45`](../../include/lo6rs/resour
 memory::any lo6rs::resources::CResourceIndexType< Ref >::capListValue(std::int32_t i) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:50`](../../include/lo6rs/resources/index_type.hpp#L50)
+Source: [`include/lo6rs/resources/index_type.hpp:54`](../../include/lo6rs/resources/index_type.hpp#L54)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a3b0956a8358eb67ca59d0d1852196e07"></a>
 
@@ -128,7 +138,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:50`](../../include/lo6rs/resour
 const void * lo6rs::resources::CResourceIndexType< Ref >::capDereference(const void *ptr) const
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:53`](../../include/lo6rs/resources/index_type.hpp#L53)
+Source: [`include/lo6rs/resources/index_type.hpp:57`](../../include/lo6rs/resources/index_type.hpp#L57)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a2600af8fe0582df60bf825c68f16ed29"></a>
 
@@ -138,7 +148,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:53`](../../include/lo6rs/resour
 void lo6rs::resources::CResourceIndexType< Ref >::restoreValue(void *ptr, const memory::any &a) const override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:60`](../../include/lo6rs/resources/index_type.hpp#L60)
+Source: [`include/lo6rs/resources/index_type.hpp:64`](../../include/lo6rs/resources/index_type.hpp#L64)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a413ab25c0795b9a22911d41718fb1ec7"></a>
 
@@ -148,7 +158,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:60`](../../include/lo6rs/resour
 void lo6rs::resources::CResourceIndexType< Ref >::assignValue(void *ptr, const memory::any &a) const override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:64`](../../include/lo6rs/resources/index_type.hpp#L64)
+Source: [`include/lo6rs/resources/index_type.hpp:68`](../../include/lo6rs/resources/index_type.hpp#L68)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1ab46dfbfcde779cd7b2702695e25ab9db"></a>
 
@@ -158,7 +168,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:64`](../../include/lo6rs/resour
 void lo6rs::resources::CResourceIndexType< Ref >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:68`](../../include/lo6rs/resources/index_type.hpp#L68)
+Source: [`include/lo6rs/resources/index_type.hpp:72`](../../include/lo6rs/resources/index_type.hpp#L72)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a39cb9f42b63614355f2ab55c6447421e"></a>
 
@@ -168,7 +178,7 @@ Source: [`include/lo6rs/resources/index_type.hpp:68`](../../include/lo6rs/resour
 memory::any lo6rs::resources::CResourceIndexType< Ref >::readDefault(std::istream &s, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:72`](../../include/lo6rs/resources/index_type.hpp#L72)
+Source: [`include/lo6rs/resources/index_type.hpp:76`](../../include/lo6rs/resources/index_type.hpp#L76)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_index_type_1a6c1d14aa25bf62b83f23d0688803f4ce"></a>
 
@@ -178,4 +188,4 @@ Source: [`include/lo6rs/resources/index_type.hpp:72`](../../include/lo6rs/resour
 memory::any lo6rs::resources::CResourceIndexType< Ref >::readValue(std::istream &s, const void *, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/resources/index_type.hpp:77`](../../include/lo6rs/resources/index_type.hpp#L77)
+Source: [`include/lo6rs/resources/index_type.hpp:81`](../../include/lo6rs/resources/index_type.hpp#L81)

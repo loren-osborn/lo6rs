@@ -11,7 +11,7 @@ Source: [`include/lo6rs/cstring.hpp:42`](../../include/lo6rs/cstring.hpp#L42)
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CStringType, CNativeType< CString > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CStringType, CNativeTypeBase< CString > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

@@ -179,7 +179,7 @@ template <class T>
 unsigned char lo6rs::detail::g_nativeClassToken {}
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:31`](../../include/lo6rs/reflection/object_base.hpp#L31)
+Source: [`include/lo6rs/reflection/object_base.hpp:35`](../../include/lo6rs/reflection/object_base.hpp#L35)
 
 <a name="namespacelo6rs_1_1detail_1a2a80d1a47c206a5cc41551d13d6324e9"></a>
 
@@ -190,7 +190,7 @@ template <class T>
 const CClassInfo &(*) lo6rs::detail::g_pDescriptorClass()() = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:55`](../../include/lo6rs/reflection/object_base.hpp#L55)
+Source: [`include/lo6rs/reflection/type.hpp:26`](../../include/lo6rs/reflection/type.hpp#L26)
 
 <a name="namespacelo6rs_1_1detail_1a422c53b3b0f47110c3eb2cdee4056be6"></a>
 
@@ -624,28 +624,6 @@ const CNativeCallValue & lo6rs::detail::native_call_value()
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:90`](../../include/lo6rs/reflection/method_parameters.hpp#L90)
 
-<a name="namespacelo6rs_1_1detail_1a9b3c11bd0fb6946f6d7eb2ce861a81fc"></a>
-
-### native\_class\_id
-
-```cpp
-template <class T>
-CNativeClassId lo6rs::detail::native_class_id()
-```
-
-Source: [`include/lo6rs/reflection/object_base.hpp:41`](../../include/lo6rs/reflection/object_base.hpp#L41)
-
-<a name="namespacelo6rs_1_1detail_1a61877a976e705ac62f43797b087e6f46"></a>
-
-### descriptor\_class
-
-```cpp
-template <class T>
-const CClassInfo & lo6rs::detail::descriptor_class()
-```
-
-Source: [`include/lo6rs/reflection/object_base.hpp:56`](../../include/lo6rs/reflection/object_base.hpp#L56)
-
 <a name="namespacelo6rs_1_1detail_1a73afcd3b17be9186c450708af96b7e30"></a>
 
 ### require\_object\_cast
@@ -655,7 +633,18 @@ template <class T, class S>
 decltype(auto) lo6rs::detail::require_object_cast(S &object)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:280`](../../include/lo6rs/reflection/object_base.hpp#L280)
+Source: [`include/lo6rs/reflection/object.hpp:13`](../../include/lo6rs/reflection/object.hpp#L13)
+
+<a name="namespacelo6rs_1_1detail_1a9b3c11bd0fb6946f6d7eb2ce861a81fc"></a>
+
+### native\_class\_id
+
+```cpp
+template <class T>
+CNativeClassId lo6rs::detail::native_class_id()
+```
+
+Source: [`include/lo6rs/reflection/object_base.hpp:45`](../../include/lo6rs/reflection/object_base.hpp#L45)
 
 <a name="namespacelo6rs_1_1detail_1a6c92dc2531b83797b01013a29f453f26"></a>
 
@@ -687,6 +676,17 @@ std::unique_ptr< CObject > lo6rs::detail::make_unknown(const CClassInfo &base)
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:57`](../../include/lo6rs/reflection/unknown_object.hpp#L57)
 
+<a name="namespacelo6rs_1_1detail_1a61877a976e705ac62f43797b087e6f46"></a>
+
+### descriptor\_class
+
+```cpp
+template <class T>
+const CClassInfo & lo6rs::detail::descriptor_class()
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:27`](../../include/lo6rs/reflection/type.hpp#L27)
+
 <a name="namespacelo6rs_1_1detail_1aa0de2cc813122e991db63160fe992a6f"></a>
 
 ### valid\_owned\_value\_layout
@@ -695,7 +695,7 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:57`](../../include/lo6rs/r
 bool lo6rs::detail::valid_owned_value_layout(const TypePtr &type) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:413`](../../include/lo6rs/reflection/type.hpp#L413)
+Source: [`include/lo6rs/reflection/type.hpp:425`](../../include/lo6rs/reflection/type.hpp#L425)
 
 Validate the common layout preconditions before accepting an owned value type.
 

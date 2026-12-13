@@ -16,7 +16,7 @@ class lo6rs::CBitfieldType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CBitfieldType< U >, CNativeType< U > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CBitfieldType< U >, CNativeTypeBase< U > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 

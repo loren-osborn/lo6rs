@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque.hpp:84`](../../include/lo6rs/formats/opaque.hpp#L84)
+Source: [`include/lo6rs/formats/opaque_data.hpp:89`](../../include/lo6rs/formats/opaque_data.hpp#L89)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/opaque.hpp:84`](../../include/lo6rs/formats/opaq
 memory::UnorderedMap<memory::String, CFieldLayout, memory::CStringHash, std::equal_to<> > lo6rs::serialization::CObjectLayout::m_fields
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:86`](../../include/lo6rs/formats/opaque.hpp#L86)
+Source: [`include/lo6rs/formats/opaque_data.hpp:91`](../../include/lo6rs/formats/opaque_data.hpp#L91)
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_layout_1a6d10c2c0bceac05fdf8a6fb5c71562e7"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/formats/opaque.hpp:86`](../../include/lo6rs/formats/opaq
 memory::String lo6rs::serialization::CObjectLayout::m_closing
 ```
 
-Source: [`include/lo6rs/formats/opaque.hpp:87`](../../include/lo6rs/formats/opaque.hpp#L87)
+Source: [`include/lo6rs/formats/opaque_data.hpp:92`](../../include/lo6rs/formats/opaque_data.hpp#L92)

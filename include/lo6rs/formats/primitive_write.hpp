@@ -21,8 +21,9 @@ inline bool output_configuration_supported(const std::ostream& s) noexcept {
 }
 inline std::unique_ptr<CError> output_error(const std::ostream& s) {
     if (!output_configuration_supported(s))
-        return std::make_unique<CError>(ErrorCode::INVALID_STREAM_CONFIGURATION,
-                                        "output stream exception mask requires compiler exceptions");
+        return std::make_unique<CError>(
+            ErrorCode::INVALID_STREAM_CONFIGURATION,
+            "output stream exception mask requires compiler exceptions");
     return std::make_unique<CError>(ErrorCode::OUTPUT_FAILURE, "write failed");
 }
 // Avoid a result allocation or construction for each byte of a compound write.
@@ -60,7 +61,8 @@ CResult<std::monostate> tryWriteFixed(std::ostream& s, U v) {
         return CResult<std::monostate>::failure(detail::output_error(s), {"fixed integer output"});
     for (std::size_t i = 0; i < sizeof(U); ++i) {
         if (!detail::write_byte(s, static_cast<char>(v & 0xffu)))
-            return CResult<std::monostate>::failure(detail::output_error(s), {"fixed integer output"});
+            return CResult<std::monostate>::failure(detail::output_error(s),
+                                                    {"fixed integer output"});
         if constexpr (sizeof(U) > 1)
             v = static_cast<U>(v >> 8);
     }
@@ -84,7 +86,7 @@ CResult<std::monostate> tryWriteVarint(std::ostream& s, U v) {
 namespace detail {
 template <class WriteLength>
 CResult<std::monostate> write_native_length(std::ostream& s, std::size_t n,
-                                           WriteLength write_length) {
+                                            WriteLength write_length) {
     if (!std::in_range<std::uint32_t>(n))
         return CResult<std::monostate>::failure(
             std::make_unique<CError>(ErrorCode::OUTPUT_SIZE_EXCEEDED, "sequence too large"));
@@ -92,8 +94,7 @@ CResult<std::monostate> write_native_length(std::ostream& s, std::size_t n,
 }
 template <class WriteLength>
 CResult<std::monostate> write_prefixed_string(std::ostream& s, std::string_view v,
-                                             WriteLength write_length,
-                                             const char* operation_ptr) {
+                                              WriteLength write_length, const char* operation_ptr) {
     // Validate both representational limits before writing a prefix.
     if (!std::in_range<std::streamsize>(v.size()))
         return CResult<std::monostate>::failure(
@@ -101,12 +102,14 @@ CResult<std::monostate> write_prefixed_string(std::ostream& s, std::string_view 
             {operation_ptr});
     auto length = write_native_length(s, v.size(), write_length);
     if (length.encounteredError()) {
-        auto contextual = CResult<std::monostate>::propagateFailure(length, {"string length output"});
+        auto contextual =
+            CResult<std::monostate>::propagateFailure(length, {"string length output"});
         return CResult<std::monostate>::propagateFailure(contextual, {operation_ptr});
     }
     auto payload = tryWriteBytes(s, v);
     if (payload.encounteredError()) {
-        auto contextual = CResult<std::monostate>::propagateFailure(payload, {"string payload output"});
+        auto contextual =
+            CResult<std::monostate>::propagateFailure(payload, {"string payload output"});
         return CResult<std::monostate>::propagateFailure(contextual, {operation_ptr});
     }
     return std::monostate{};
@@ -122,7 +125,8 @@ inline CResult<std::monostate> tryWriteWireLength(std::ostream& s, std::size_t n
 }
 /// Standard Binary string: fixed uint32 length and raw payload.
 inline CResult<std::monostate> tryWriteBinaryString(std::ostream& s, std::string_view v) {
-    return detail::write_prefixed_string(s, v, tryWriteFixed<std::uint32_t>, "Binary string output");
+    return detail::write_prefixed_string(s, v, tryWriteFixed<std::uint32_t>,
+                                         "Binary string output");
 }
 /// Standard Wire string: canonical uint32 varint length and raw payload.
 inline CResult<std::monostate> tryWriteWireString(std::ostream& s, std::string_view v) {

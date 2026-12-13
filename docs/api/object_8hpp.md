@@ -13,3 +13,4 @@ Native object dynamic-property operations.
 ## Related declarations
 
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

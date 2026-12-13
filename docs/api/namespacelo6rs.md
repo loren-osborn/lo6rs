@@ -67,6 +67,8 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CNativePointerType`](classlo6rs_1_1_c_native_pointer_type.md)
 - Class: [`lo6rs::CNativeType`](classlo6rs_1_1_c_native_type.md)
 - Class: [`lo6rs::CNativeType< void >`](classlo6rs_1_1_c_native_type_3_01void_01_4.md)
+- Class: [`lo6rs::CNativeTypeBase`](classlo6rs_1_1_c_native_type_base.md)
+- Class: [`lo6rs::CNativeTypeBase< void >`](classlo6rs_1_1_c_native_type_base_3_01void_01_4.md)
 - Class: [`lo6rs::CNullableCapability`](structlo6rs_1_1_c_nullable_capability.md)
 - Class: [`lo6rs::CNumericBounds`](structlo6rs_1_1_c_numeric_bounds.md)
 - Class: [`lo6rs::CNumericCapability`](structlo6rs_1_1_c_numeric_capability.md)
@@ -131,7 +133,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 ### ErrorCode
 
 ```cpp
-enum class ErrorCode { UNSPECIFIED, UNEXPECTED_END_OF_INPUT, INPUT_FAILURE, INVALID_STREAM_CONFIGURATION, INVALID_BOOLEAN, VARINT_OVERFLOW, NONCANONICAL_VARINT, BINARY_VERSION_OUT_OF_RANGE, BINARY_VERSION_MISMATCH, STRING_LIMIT_EXCEEDED, INVALID_TEXT_DELIMITER, INVALID_TEXT_ESCAPE, UNESCAPED_CONTROL_CHARACTER }
+enum class ErrorCode { UNSPECIFIED, UNEXPECTED_END_OF_INPUT, INPUT_FAILURE, INVALID_STREAM_CONFIGURATION, INVALID_BOOLEAN, VARINT_OVERFLOW, NONCANONICAL_VARINT, BINARY_VERSION_OUT_OF_RANGE, BINARY_VERSION_MISMATCH, STRING_LIMIT_EXCEEDED, INVALID_TEXT_DELIMITER, INVALID_TEXT_ESCAPE, UNESCAPED_CONTROL_CHARACTER, TEXT_TOKEN_LIMIT_EXCEEDED, MISSING_TEXT_TOKEN, INVALID_TEXT_NUMBER, OUTPUT_FAILURE, OUTPUT_SIZE_EXCEEDED, OPAQUE_CONTEXT_RESTRICTED, NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT, UNKNOWN_PROPERTY, TEXT_NUMBER_OUTPUT_FAILED }
 ```
 
 Source: [`include/lo6rs/error.hpp:14`](../../include/lo6rs/error.hpp#L14)
@@ -201,6 +203,51 @@ Stable categories for migrated operations; legacy diagnostics may be unspecified
 <a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea3b0db0ac5890a373a755b8a677498657"></a>
 
 **`UNESCAPED_CONTROL_CHARACTER`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea1789c1652be49ad24ace64946756de55"></a>
+
+**`TEXT_TOKEN_LIMIT_EXCEEDED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea593ad35e5ce19a0d07af5a39fe2a6ecd"></a>
+
+**`MISSING_TEXT_TOKEN`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eaa86b3cf4f8ebdf9d9d834d7e566568a9"></a>
+
+**`INVALID_TEXT_NUMBER`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea40d908d0d6c1edc58d50791b2b07db1c"></a>
+
+**`OUTPUT_FAILURE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea68260c8d51c3e11db82a935aace0ad56"></a>
+
+**`OUTPUT_SIZE_EXCEEDED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eadc2a79f727ea46f8f593d89a6792be41"></a>
+
+**`OPAQUE_CONTEXT_RESTRICTED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea0c6a54c99ab57b44d16102f737cddcaa"></a>
+
+**`NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea78fa6a1e97dad6e7e2628270d23b84e5"></a>
+
+**`UNKNOWN_PROPERTY`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea9eb0fa818926f954734f8f2162547b5f"></a>
+
+**`TEXT_NUMBER_OUTPUT_FAILED`**
 
 
 <a name="namespacelo6rs_1ab7fb93efd614cef6832011567a27781f"></a>
@@ -583,7 +630,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:205`](../../include/lo6rs/
 using lo6rs::CError = serialization::CError
 ```
 
-Source: [`include/lo6rs/error.hpp:95`](../../include/lo6rs/error.hpp#L95)
+Source: [`include/lo6rs/error.hpp:118`](../../include/lo6rs/error.hpp#L118)
 
 <a name="namespacelo6rs_1a025926e6dfaa7a539e7024e7d4293d70"></a>
 
@@ -661,16 +708,16 @@ using lo6rs::CEnumType = CEnumeratedType<T>
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:119`](../../include/lo6rs/reflection/enumeration.hpp#L119)
 
-<a name="namespacelo6rs_1a2716cca203cbff300db135199ff1eb78"></a>
+<a name="namespacelo6rs_1a384b0bd3ca4a8405261f4efb1b29cfde"></a>
 
 ### TypedType
 
 ```cpp
 template <class T>
-using lo6rs::TypedType = std::shared_ptr<const CNativeType<T>>
+using lo6rs::TypedType = std::shared_ptr<const CNativeTypeBase<T>>
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:376`](../../include/lo6rs/reflection/native_type.hpp#L376)
+Source: [`include/lo6rs/reflection/native_type.hpp:387`](../../include/lo6rs/reflection/native_type.hpp#L387)
 
 <a name="namespacelo6rs_1a8f4c074fd23e597a6c0f9cda3905bbb5"></a>
 
@@ -721,18 +768,16 @@ Fixed tuple slots are resolved by C++ type at compile time.
 
 There is no registry, hash lookup, allocation, RTTI or linear scan in runtime queries.
 
-<a name="namespacelo6rs_1a90ffe3581d5584184ae754b4542fe36a"></a>
+<a name="namespacelo6rs_1af8b3f7ef0b7132c7e820d14deed832c4"></a>
 
 ### CResult
 
 ```cpp
-template <class T>
-using lo6rs::CResult = CValueOrError<T>
+template <class T, class Err = CError>
+using lo6rs::CResult = CValueOrError<T, Err>
 ```
 
-Source: [`include/lo6rs/result.hpp:57`](../../include/lo6rs/result.hpp#L57)
-
-Transitional spelling used by the already migrated readers.
+Source: [`include/lo6rs/result_fwd.hpp:19`](../../include/lo6rs/result_fwd.hpp#L19)
 
 <a name="namespacelo6rs_1af43d231bfb9152659afae243192affcb"></a>
 
@@ -784,7 +829,7 @@ Source: [`include/lo6rs/bitfield.hpp:250`](../../include/lo6rs/bitfield.hpp#L250
 TypedType< CByteBuffer > lo6rs::byte_buffer_type()
 ```
 
-Source: [`include/lo6rs/byte_buffer.hpp:102`](../../include/lo6rs/byte_buffer.hpp#L102)
+Source: [`include/lo6rs/byte_buffer.hpp:105`](../../include/lo6rs/byte_buffer.hpp#L105)
 
 <a name="namespacelo6rs_1a5964dd76ecfe48c169faf9b42ca60ae9"></a>
 
@@ -911,7 +956,7 @@ template <class T, std::size_t N>
 TypedType< CFixedList< T, N > > lo6rs::fixed_list_type(TypedType< T > element_ptr)
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:114`](../../include/lo6rs/lists/positional_type.hpp#L114)
+Source: [`include/lo6rs/lists/positional_type.hpp:115`](../../include/lo6rs/lists/positional_type.hpp#L115)
 
 <a name="namespacelo6rs_1aca9a98345722fcfe691f18e79a59e241"></a>
 
@@ -922,7 +967,7 @@ template <class T>
 TypedType< CVariableList< T > > lo6rs::variable_list_type(TypedType< T > element_ptr)
 ```
 
-Source: [`include/lo6rs/lists/positional_type.hpp:117`](../../include/lo6rs/lists/positional_type.hpp#L117)
+Source: [`include/lo6rs/lists/positional_type.hpp:118`](../../include/lo6rs/lists/positional_type.hpp#L118)
 
 <a name="namespacelo6rs_1a6adc91abd62f4b90e518ebf333b343e7"></a>
 
@@ -1072,7 +1117,7 @@ template <class T, std::size_t N>
 TypedType< std::array< T, N > > lo6rs::array_type(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:170`](../../include/lo6rs/reflection/array.hpp#L170)
+Source: [`include/lo6rs/reflection/array.hpp:171`](../../include/lo6rs/reflection/array.hpp#L171)
 
 <a name="namespacelo6rs_1a42fc2441a1556f5c52d0a795aa7c9709"></a>
 
@@ -1218,7 +1263,7 @@ TypedType< T * > lo6rs::native_pointer_type(TypedType< std::remove_const_t< T > 
 requires ((std::is_object_v<T> || std::is_void_v<T>) && !std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/native_pointer.hpp:49`](../../include/lo6rs/reflection/native_pointer.hpp#L49)
+Source: [`include/lo6rs/reflection/native_pointer.hpp:50`](../../include/lo6rs/reflection/native_pointer.hpp#L50)
 
 <a name="namespacelo6rs_1a1ac23ecc3c14bb4977f7de480e6b0c0d"></a>
 
@@ -1229,7 +1274,7 @@ template <class T>
 TypedType< T > lo6rs::canonical_type(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:378`](../../include/lo6rs/reflection/native_type.hpp#L378)
+Source: [`include/lo6rs/reflection/native_type.hpp:389`](../../include/lo6rs/reflection/native_type.hpp#L389)
 
 <a name="namespacelo6rs_1afe0b2f73aecd06193ac7c2416a5151ad"></a>
 
@@ -1240,7 +1285,7 @@ template <class D, class... A>
 auto lo6rs::make_type(A &&... args)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:395`](../../include/lo6rs/reflection/native_type.hpp#L395)
+Source: [`include/lo6rs/reflection/native_type.hpp:406`](../../include/lo6rs/reflection/native_type.hpp#L406)
 
 <a name="namespacelo6rs_1a55df29d46bd78bc6c01e782b60bcdd70"></a>
 
@@ -1251,7 +1296,7 @@ template <class T>
 TypedType< T > lo6rs::value_type()
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:398`](../../include/lo6rs/reflection/native_type.hpp#L398)
+Source: [`include/lo6rs/reflection/native_type.hpp:409`](../../include/lo6rs/reflection/native_type.hpp#L409)
 
 <a name="namespacelo6rs_1a1fd64ec3f6ee8cc4822f808443f52c44"></a>
 
@@ -1263,7 +1308,7 @@ const T * lo6rs::object_cast(const CObject *ptr) noexcept
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:245`](../../include/lo6rs/reflection/object_base.hpp#L245)
+Source: [`include/lo6rs/reflection/object_base.hpp:222`](../../include/lo6rs/reflection/object_base.hpp#L222)
 
 Query the declared native inheritance chain, without consulting classInfo().
 
@@ -1279,7 +1324,7 @@ T * lo6rs::object_cast(CObject *ptr) noexcept
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:250`](../../include/lo6rs/reflection/object_base.hpp#L250)
+Source: [`include/lo6rs/reflection/object_base.hpp:227`](../../include/lo6rs/reflection/object_base.hpp#L227)
 
 <a name="namespacelo6rs_1a69750a8f08f3c1fa878a9af4da289bfd"></a>
 
@@ -1291,7 +1336,7 @@ T * lo6rs::object_cast(std::nullptr_t) noexcept
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:255`](../../include/lo6rs/reflection/object_base.hpp#L255)
+Source: [`include/lo6rs/reflection/object_base.hpp:232`](../../include/lo6rs/reflection/object_base.hpp#L232)
 
 <a name="namespacelo6rs_1ac4b3ca46ab596b57933e948eceead8c6"></a>
 
@@ -1303,7 +1348,7 @@ std::shared_ptr< std::conditional_t< std::is_const_v< S >, const T, T > > lo6rs:
 requires std::derived_from<std::remove_const_t<T>, CObject> && std::derived_from<std::remove_const_t<S>, CObject> && (!std::is_volatile_v<T> && !std::is_volatile_v<S>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:264`](../../include/lo6rs/reflection/object_base.hpp#L264)
+Source: [`include/lo6rs/reflection/object_base.hpp:241`](../../include/lo6rs/reflection/object_base.hpp#L241)
 
 Alias the existing ownership block on success.
 
@@ -1319,7 +1364,7 @@ TypedType< T * > lo6rs::object_pointer_type(bool nullable_bool=true)
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:67`](../../include/lo6rs/reflection/object_references.hpp#L67)
+Source: [`include/lo6rs/reflection/object_references.hpp:68`](../../include/lo6rs/reflection/object_references.hpp#L68)
 
 <a name="namespacelo6rs_1a483a503b8003fae031f2521f4e170c44"></a>
 
@@ -1330,7 +1375,7 @@ template <class T>
 TypedType< std::shared_ptr< T > > lo6rs::shared_object_type(bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:168`](../../include/lo6rs/reflection/object_references.hpp#L168)
+Source: [`include/lo6rs/reflection/object_references.hpp:169`](../../include/lo6rs/reflection/object_references.hpp#L169)
 
 <a name="namespacelo6rs_1a344b7c32adbd199f64d2e1147a94db6f"></a>
 
@@ -1341,7 +1386,7 @@ template <class T>
 TypedType< std::weak_ptr< T > > lo6rs::weak_object_type(bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:171`](../../include/lo6rs/reflection/object_references.hpp#L171)
+Source: [`include/lo6rs/reflection/object_references.hpp:172`](../../include/lo6rs/reflection/object_references.hpp#L172)
 
 <a name="namespacelo6rs_1ad975c1f216900b41effd8677b678cdb4"></a>
 
@@ -1516,7 +1561,7 @@ TypedType< T > lo6rs::object_type()
 requires std::derived_from<T, CObject>
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:106`](../../include/lo6rs/serialization/inline_objects.hpp#L106)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:109`](../../include/lo6rs/serialization/inline_objects.hpp#L109)
 
 <a name="namespacelo6rs_1a24e044e1b102068e217b1e9604a42c87"></a>
 

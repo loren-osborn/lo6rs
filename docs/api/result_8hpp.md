@@ -8,10 +8,10 @@ Kind: file
 
 Source: [`include/lo6rs/result.hpp`](../../include/lo6rs/result.hpp)
 
-Owned operation errors and optional result-to-exception convenience.
+Immutable operation outcomes and optional result-to-exception convenience.
 
 ## Related declarations
 
 - Class: [`lo6rs::CValueOrError`](structlo6rs_1_1_c_value_or_error.md)
-- Class: [`lo6rs::CValueOrError::CFailureTag`](structlo6rs_1_1_c_value_or_error_1_1_c_failure_tag.md)
+- Class: [`lo6rs::CValueOrError::CFailure`](structlo6rs_1_1_c_value_or_error_1_1_c_failure.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

@@ -39,4 +39,4 @@ void deallocate(void* p_ptr, std::size_t bytes, std::size_t alignment) noexcept 
 }
 ```
 
-Source: [`include/lo6rs/memory.hpp:190`](../../include/lo6rs/memory.hpp#L190)
+Source: [`include/lo6rs/memory.hpp:191`](../../include/lo6rs/memory.hpp#L191)

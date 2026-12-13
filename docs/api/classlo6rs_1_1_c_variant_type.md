@@ -16,7 +16,7 @@ class lo6rs::CVariantType
 
 ## Related declarations
 
-- Base class: [`lo6rs::CCapabilityType< CVariantType< T... >, CNativeType< std::variant< T... > > >`](classlo6rs_1_1_c_capability_type.md)
+- Base class: [`lo6rs::CCapabilityType< CVariantType< T... >, CNativeTypeBase< std::variant< T... > > >`](classlo6rs_1_1_c_capability_type.md)
 
 ## Members
 
