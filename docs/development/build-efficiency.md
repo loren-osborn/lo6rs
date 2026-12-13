@@ -919,3 +919,59 @@ not establish a speedup. Minimal debug information trades local variable and
 other debugging detail for smaller objects and lower memory. It may help a
 later memory-aware concurrency experiment. Keep the existing two build jobs
 and serial coverage workload until those changes are independently qualified.
+
+## Exact coverage comparison and independent probe experiment (December 13)
+
+Starting revision: `661e83e5b4bc9328407105bb117f53292e505296`. Add
+`tools/scripts/coverage-compare.py` to qualify experiments against like-for-like
+reports. It checks individual source-line identities, coverage state, complete
+per-file and project branch counts and object-report totals. Its default policy
+requires equality of the complete parsed report. For a single-project report:
+
+```sh
+python -B -S tools/scripts/coverage-compare.py before.json after.json --project lo6rs
+```
+
+Omit `--project` for combined project reports. `--require lines` explicitly
+allows differences outside the measured and covered source-line sets;
+`--require no-line-loss` additionally allows newly covered lines, not lost or
+added measured lines. Both expose branch and object-report changes. Exit 0
+means the selected comparison succeeded, 1 means it differed, and 2 indicates
+invalid input. Neither relaxed mode is a publication gate or proof of behavioral
+equivalence. Require identical source revision, test selection, intended
+compiler settings and execution before interpreting these comparisons. Verify
+cache hits and restored `.gcno` files separately; the comparator cannot prove
+cache provenance. All 31 coverage tooling tests pass (including six new
+comparison tests); the existing reporting and badge policy is unchanged.
+
+Local GCC 14 Debug, two jobs, core-only, consolidated, `-g2`, four selected
+executables: `lo6rs_bit_cursor_tests`, `lo6rs_bit_stream_tests`,
+`lo6rs_binary_string_dictionary_tests`, `lo6rs_resource_mapping_validation_tests`.
+Each configuration compiled/linked with 15 commands and passed all four CTest
+entries. Independently compiled probes stayed in their targets. An initial
+attempt to append `-fno-profile-arcs -fno-test-coverage` to `--coverage` did not
+remove instrumentation: GCC's driver expands `--coverage` after those flags.
+The corrected experiment used explicit positive compile flags (retaining
+`--coverage` for linking) and negative flags only on probe sources, confirmed
+by the disappearance of the four probe `.gcno` files.
+
+| Measure | Instrumented probes | Uninstrumented probes |
+|---|---:|---:|
+| Build wall time (s) | 48.22 | 50.38 |
+| Build CPU time (s) | 87.67 | 94.15 |
+| Peak RSS (KiB) | 1931028 | 1930820 |
+| `.gcno` files | 11 | 7 |
+| Measured LO6RS lines | 10727 | 10727 |
+| Covered LO6RS lines | 4951 | 4951 |
+| Branch records hit / total | 4453 / 35273 | 4453 / 35273 |
+| Reporting / executed objects | 7 / 7 | 7 / 7 |
+
+The full parsed LO6RS reports are identical, including non-throw, throw and
+unclassified branch records and every per-line branch record. There was no
+observed speedup. **Do not adopt this experiment:** all probes remain
+instrumented, including in coverage CI. This is one local four-suite sample,
+not full coverage equivalence, not a measurement of the later scalar changes,
+and not an estimate of full-matrix savings. Cache qualification was not run
+because ccache is unavailable in the local environment. Next use actual CI
+logs, compare complete cold/hit cache reports including `.gcno` restoration,
+and investigate memory-aware job selection and narrower compilation inputs.

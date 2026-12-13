@@ -23,6 +23,14 @@ inventory; five more covered lines and none lost. The full coverage comparison
 and exact-candidate CI remain outstanding. See [build efficiency](build-efficiency.md)
 and [continuation prompt](continuation-prompt.md).
 
+**December 13 coverage follow-up:** exact report comparison tooling now checks
+source-line identities and branch evidence. A four-suite GCC probe experiment
+on `661e83e5` retained the complete parsed report but did not reduce compilation
+time (48.22 to 50.38 seconds). The experimental flag changes were not adopted;
+all independent probes remain instrumented. Coverage tooling passes 31 tests.
+See [build efficiency](build-efficiency.md) for the measurements and the
+remaining cache and full-report qualification. No new external CI result.
+
 **Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
 is an immutable typed outcome. Its private `std::variant<T, CFailure>` holds
 an inline success or shared `const Err` with immutable per-result context.

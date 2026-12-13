@@ -1,10 +1,12 @@
 """Regression tests for the gcov report and independent project totals."""
+import copy
 import gzip
 import importlib.util
 import json
 import shutil
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -14,6 +16,11 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'tools/scripts/coverage.py'
 spec = importlib.util.spec_from_file_location('coverage_report', SCRIPT)
 coverage = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(coverage)
+
+comparison_spec = importlib.util.spec_from_file_location(
+    'coverage_compare', SCRIPT.with_name('coverage-compare.py'))
+comparison = importlib.util.module_from_spec(comparison_spec)
+comparison_spec.loader.exec_module(comparison)
 
 publication_spec = importlib.util.spec_from_file_location(
     'coverage_publication', SCRIPT.with_name('coverage-publication.py'))
@@ -76,6 +83,104 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(set(lo6rs['files']), {'include/lo6rs/x.hpp', 'src/adapter.cpp'})
         self.assertEqual(set(ilcpl['files']), {'embedded/ilcpl/include/ilcpl/x.hpp', 'embedded/ilcpl/include/ilcpl/y.hpp'})
         self.assertIn('| ILCPL | 1/2 (50.00%) | 2/2 (100.00%) | 2/2 (100.00%) |', coverage.markdown(reports))
+
+    def test_compare_exact_and_branch_changes(self):
+        self.add_object('one', [source('include/lo6rs/a.hpp', [(1, 1, [1, 0]), (2, 0, [])]),
+                                source('embedded/ilcpl/include/ilcpl/a.hpp', [(5, 1, [1])])])
+        before = self.collect()
+        exact = comparison.compare(before, copy.deepcopy(before))
+        self.assertTrue(comparison.qualifies(exact, 'exact'))
+        self.add_object('two', [source('include/lo6rs/a.hpp', [(1, 0, [0, 0])])])
+        changed = comparison.compare(before, self.collect())
+        self.assertFalse(comparison.qualifies(changed, 'exact'))
+        self.assertTrue(comparison.qualifies(changed, 'lines'))
+        self.assertEqual(changed['projects']['lo6rs']['changed_branch_files'], ['include/lo6rs/a.hpp'])
+        self.assertEqual(changed['projects']['ilcpl']['changed_branch_files'], [])
+
+    def test_compare_equal_totals_can_hide_line_loss(self):
+        name = 'include/lo6rs/a.hpp'
+        self.add_object('one', [source(name, [(1, 1, []), (2, 0, []), (3, 1, [])])])
+        before = self.collect(('lo6rs',))
+        self.add_object('one', [source(name, [(1, 0, []), (2, 1, []), (4, 1, [])])])
+        after = self.collect(('lo6rs',))
+        self.assertEqual(before['lo6rs']['lines'], after['lo6rs']['lines'])
+        delta = comparison.compare(before, after)
+        project = delta['projects']['lo6rs']
+        self.assertEqual(project['removed_measured'], [(name, 3)])
+        self.assertEqual(project['added_measured'], [(name, 4)])
+        self.assertEqual(project['lost_covered'], [(name, 1), (name, 3)])
+        self.assertEqual(project['newly_covered'], [(name, 2), (name, 4)])
+        self.assertFalse(comparison.qualifies(delta, 'no-line-loss'))
+
+    def test_compare_new_hits_and_uncovered_inventory_loss(self):
+        name = 'include/lo6rs/a.hpp'
+        self.add_object('one', [source(name, [(1, 1, []), (2, 0, []), (3, 0, [])])])
+        before = self.collect(('lo6rs',))
+        self.add_object('one', [source(name, [(1, 1, []), (2, 1, []), (3, 0, [])])])
+        delta = comparison.compare(before, self.collect(('lo6rs',)))
+        self.assertTrue(comparison.qualifies(delta, 'no-line-loss'))
+        self.assertFalse(comparison.qualifies(delta, 'lines'))
+        self.add_object('one', [source(name, [(1, 1, []), (2, 1, [])])])
+        delta = comparison.compare(before, self.collect(('lo6rs',)))
+        self.assertEqual(delta['projects']['lo6rs']['lost_covered'], [])
+        self.assertFalse(comparison.qualifies(delta, 'no-line-loss'))
+
+    def test_compare_rejects_inconsistent_or_missing_reports(self):
+        name = 'include/lo6rs/a.hpp'
+        self.add_object('one', [source(name, [(1, 1, []), (2, 0, [])])])
+        before = self.collect(('lo6rs',))
+        for invalid in ({}, {'ilcpl': before['lo6rs']}):
+            with self.assertRaises(ValueError):
+                comparison.compare(before, invalid)
+        for key, lines in (('covered_lines', [1, 1]), ('covered_lines', [2]),
+                           ('uncovered_lines', [0]), ('uncovered_lines', [True]),
+                           ('uncovered_lines', [])):
+            invalid = copy.deepcopy(before)
+            invalid['lo6rs']['files'][name][key] = lines
+            with self.subTest(key=key, lines=lines), self.assertRaises(ValueError):
+                comparison.compare(before, invalid)
+
+    def test_compare_rejects_incomplete_branch_evidence(self):
+        name = 'include/lo6rs/a.hpp'
+        self.add_object('one', [source(name, [(1, 1, [1, 0])])])
+        before = self.collect(('lo6rs',))
+        for key, replacement in (('branch_records', {'hit': 3, 'total': 2}),
+                                 ('line_branches', {}),
+                                 ('line_branches', {2: {'hit': 1, 'total': 2}})):
+            invalid = copy.deepcopy(before)
+            invalid['lo6rs']['files'][name][key] = replacement
+            with self.subTest(key=key, replacement=replacement), self.assertRaises(ValueError):
+                comparison.compare(invalid, invalid)
+        invalid = copy.deepcopy(before)
+        del invalid['lo6rs']['files'][name]['line_branches']
+        with self.assertRaises(KeyError):
+            comparison.compare(invalid, invalid)
+
+    def test_compare_cli_default_fails_on_branch_change(self):
+        name = 'include/lo6rs/a.hpp'
+        self.add_object('one', [source(name, [(1, 1, [1, 0])])])
+        before = self.build / 'before.json'
+        after = self.build / 'after.json'
+        before.write_text(json.dumps(self.collect(('lo6rs',))))
+        self.add_object('two', [source(name, [(1, 0, [0, 0])])])
+        after.write_text(json.dumps(self.collect(('lo6rs',))))
+        command = [sys.executable, '-B', '-S', str(SCRIPT.with_name('coverage-compare.py')),
+                   str(before), str(after)]
+        strict = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(strict.returncode, 1, strict.stderr)
+        self.assertFalse(json.loads(strict.stdout)['accepted'])
+        relaxed = subprocess.run(command + ['--require', 'lines'], capture_output=True, text=True)
+        self.assertEqual(relaxed.returncode, 0, relaxed.stderr)
+        self.assertTrue(json.loads(relaxed.stdout)['accepted'])
+        before.write_text(json.dumps(json.loads(before.read_text())['lo6rs']))
+        after.write_text(json.dumps(json.loads(after.read_text())['lo6rs']))
+        flat = subprocess.run(command + ['--project', 'lo6rs', '--require', 'lines'],
+                              capture_output=True, text=True)
+        self.assertEqual(flat.returncode, 0, flat.stderr)
+        after.write_text('{}')
+        invalid = subprocess.run(command + ['--project', 'lo6rs'], capture_output=True, text=True)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, '')
 
     def test_parallel_matches_serial_with_colliding_basenames(self):
         for directory in ('a', 'b', 'c'):
