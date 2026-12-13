@@ -357,3 +357,51 @@ codec path. The legacy `CBinary` and `CWire` scalar entry points now delegate
 to these same operations through the transitional throwing bridge; their
 full headers still require compiler exceptions. The disabled-feature stream
 configuration contract is the same as for the underlying primitives.
+
+
+### Native Text names and address identities
+
+The independent `<lo6rs/formats/text_names.hpp>` header provides
+`tryReadOptionalTextName`, `tryReadRequiredTextName` and `tryWriteTextName`.
+All use the existing bare ASCII identifier and quoted-name grammar. Optional
+absence is a successful `std::nullopt`, not a failure; an empty quoted name,
+invalid escape, truncated quoted token or exceeded limit is a failure.
+Whitespace preceding the token is consumed using the stream locale; the first
+non-name delimiter and successful lookahead at EOF retain the existing stream
+behavior. A bare name exceeding its limit leaves the first excess byte unread.
+An invalid output length fails before any bytes are emitted; a sink failure
+can leave a partial spelling. External stream exceptions and allocation
+failures follow the existing result-layer limitations.
+
+```cpp
+#include <lo6rs/formats/text_names.hpp>
+#include <lo6rs/formats/identity.hpp>
+
+auto name = lo6rs::serialization::tryReadOptionalTextName(input, 99);
+if (name.encounteredError()) {
+    report(name.describeError());
+} else if (name.value()) {
+    use_name(*name.value());
+} // Otherwise the name is omitted; the next delimiter remains available.
+
+auto identity = lo6rs::serialization::tryParseAddressIdentity32("4294967295");
+if (identity.hasValue())
+    use_identity(identity.value());
+```
+
+`tryParseAddressIdentity32` accepts a canonical unsigned decimal 32-bit
+identity, including the empty spelling for the reserved null identity. It
+rejects explicit zero, leading zeros, signs, overflow and trailing bytes.
+It does not assign an address, authorize a reference or change a document's
+identity policy. The success path no longer converts the number back into
+an allocated string to check the spelling.
+
+These result-first operations require neither compiler RTTI nor exceptions.
+With compiler exception support enabled the legacy internal name and identity
+adapters delegate to them and preserve their existing error messages. New
+application-facing code can opt into `valueOrThrow` with
+`LO6RS_ENABLE_EXCEPTIONS=1`; the default remains off. Existing object/graph
+APIs that still use the transitional throwing adapters remain to be migrated.
+The required quoted-name result is returned directly; optional quoted-name
+composition currently copies the immutable string into an optional value.
+Avoid assuming this path is allocation-neutral; its cost is unmeasured.

@@ -16,7 +16,13 @@ claim that capability. See [error handling](error-handling.md),
 [portability restoration](development/portability-restoration.md) and
 [build efficiency](development/build-efficiency.md). Coverage comparison
 checks exact source-line and branch evidence; probe de-instrumentation was not
-adopted after the local experiment showed no speedup.
+adopted after the local experiment showed no speedup. An eighth reviewed
+stream/checksum consolidation cohort reduces the local four-suite coverage
+build from 16.52 to 10.82 seconds with identical measured and covered source
+line identities. Native Text-name and canonical decimal graph-identity result
+operations now also compile independently with RTTI and exceptions disabled;
+legacy object and graph APIs remain transitional. Full matrix qualification
+is outstanding.
 
 **December 10 update:** owner-confirmed external CI green at `684d0a2`.
 Later `f299f098` includes explicit polymorphic child tables, bounded count-free

@@ -617,3 +617,42 @@ checks remain blocked on exact native identity without accepting undeclared
 subclasses; do not silently substitute ancestry. Measure scalar result cost
 before broader rollout. See [error handling](../error-handling.md) for the
 native scalar API and its limitations.
+
+
+## Native Text names and decimal graph identities (December 13)
+
+Owner bundle `aa067df0` retains the preceding scalar result increment and adds
+format/reference updates. After the separate stream/checksum consolidation
+increment, migrate the Text-name lexical operations and canonical 32-bit
+address identity conversion to independent result-first headers. Optional
+absence is successful nullopt, required absence and empty quoted names are
+errors, and existing quote/bare spelling, limit, nonseekable input and delimiter
+behavior are retained. The name reader propagates the original quoted-string
+diagnostic with an outer lexical frame; no new repair decision is introduced.
+Graph identity parsing preserves the empty/null sentinel and rejects explicit
+zero, noncanonical spellings, overflow and trailing bytes. Checking for a
+leading zero avoids the old successful integer-to-string round trip.
+
+The legacy internal adapters delegate with existing messages and are declared
+only when compiler exception support exists. Public `valueOrThrow` remains
+opt-in via `LO6RS_ENABLE_EXCEPTIONS=1`, not a prerequisite for these result
+headers. This is not yet a result-based object/graph reconstruction API.
+Required quoted names return the original successful result; optional quoted
+names copy the immutable string into an optional payload, so longer quoted
+names may allocate again. This cost and wider result performance remain
+unmeasured; retain immutable outcomes and improve private staging if warranted.
+
+Qualification: test-first Clang disabled-feature compilation rejected the
+old throwing headers. Final strict Clang 17 Debug CTest 16/16, including both
+result targets and ten invariant invocations, Text structural objects, Text
+dynamic extension, Text document bodies and graph address identity. Strict
+GCC 14.2 and Clang 17 standalone suites pass in disabled and enabled/wrapper
+modes (four suites and 20 invariant invocations); disabled-feature Clang
+ASan/UBSan passes. Four new independently compiled header probes (two headers
+in each mode) verify no reflection or configured format dependency. Existing
+probes and behavior remain. Public naming, style synchronization and whitespace
+checks pass. Full configured Binary linking, SDKs, MSVC, Apple Clang, pinned
+clang-format and generated Doxygen reference for this candidate remain
+unqualified. The exact inline-object RTTI checks, reflected diagnostic base,
+allocator failure policy, early metadata publication and explicit transactional
+restore/commit are unchanged and still open.

@@ -33,7 +33,10 @@ enum class ErrorCode {
     OPAQUE_CONTEXT_RESTRICTED,
     NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT,
     UNKNOWN_PROPERTY,
-    TEXT_NUMBER_OUTPUT_FAILED
+    TEXT_NUMBER_OUTPUT_FAILED,
+    INVALID_TEXT_NAME,
+    MISSING_TEXT_NAME,
+    INVALID_OBJECT_IDENTITY
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

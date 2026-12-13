@@ -94,6 +94,13 @@ if(lo6rs_testing)
         "lo6rs/formats/binary_scalar.hpp"
         "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n"
         "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+      foreach(component text_names identity)
+        lo6rs_header_probe(${result_target}
+          "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-${component}.cpp"
+          "lo6rs/formats/${component}.hpp"
+          "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n"
+          "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+      endforeach()
       add_test(NAME ${result_target}_null_error COMMAND ${result_target} --null-error)
       add_test(NAME ${result_target}_null_context_error COMMAND ${result_target} --null-context-error)
       add_test(NAME ${result_target}_typed_null_error COMMAND ${result_target} --typed-null-error)

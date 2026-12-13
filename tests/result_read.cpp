@@ -1,4 +1,6 @@
 #include <lo6rs/formats/binary_scalar.hpp>
+#include <lo6rs/formats/identity.hpp>
+#include <lo6rs/formats/text_names.hpp>
 #include <lo6rs/formats/string_read.hpp>
 #include <lo6rs/formats/primitive_write.hpp>
 #include <lo6rs/formats/text_scalar_read.hpp>
@@ -551,6 +553,105 @@ void quoted_results() {
         error(tryReadQuotedString(truncated, 10), ErrorCode::UNEXPECTED_END_OF_INPUT);
     }
 }
+void text_name_results() {
+    using Name = std::optional<std::string>;
+    CScalarInput source("  _Actor42 \"two words\"!");
+    std::istream in(&source);
+    value(tryReadRequiredTextName(in, 8), std::string("_Actor42"));
+    value(tryReadOptionalTextName(in, 9), Name{"two words"});
+    value(tryReadOptionalTextName(in, 0), Name{});
+    error(tryReadRequiredTextName(in, 10), ErrorCode::MISSING_TEXT_NAME);
+    value(tryReadByte(in), '!');
+    for (const char* text_ptr : {"", " \t\n"}) {
+        std::istringstream absent(text_ptr);
+        value(tryReadOptionalTextName(absent, 0), Name{});
+        check(absent.good(), "absent Text name changed stream flags");
+        error(tryReadRequiredTextName(absent, 0), ErrorCode::MISSING_TEXT_NAME);
+        check(absent.good(), "missing Text name changed stream flags");
+    }
+    std::istringstream bare_eof("abc");
+    value(tryReadRequiredTextName(bare_eof, 3), std::string("abc"));
+    check(bare_eof.good(), "bare name at EOF changed stream flags");
+    std::istringstream empty("\"\"!");
+    error(tryReadOptionalTextName(empty, 0), ErrorCode::INVALID_TEXT_NAME);
+    value(tryReadByte(empty), '!');
+    std::istringstream bare_limit("abc!");
+    error(tryReadRequiredTextName(bare_limit, 2), ErrorCode::STRING_LIMIT_EXCEEDED);
+    value(tryReadByte(bare_limit), 'c');
+    std::istringstream quoted_limit("\"abc\"!");
+    error(tryReadOptionalTextName(quoted_limit, 2), ErrorCode::STRING_LIMIT_EXCEEDED);
+    value(tryReadByte(quoted_limit), '"');
+    std::istringstream malformed(R"("\q!)");
+    const auto failure = tryReadRequiredTextName(malformed, 10);
+    error(failure, ErrorCode::INVALID_TEXT_ESCAPE);
+    check(failure.context() && failure.context()->m_frame.m_operation == "Text name" &&
+              failure.context()->m_pInner &&
+              failure.context()->m_pInner->m_frame.m_operation == "quoted string body",
+          "Text name lost quoted-string diagnostic context");
+    value(tryReadByte(malformed), '!');
+    std::istringstream truncated("\"abc");
+    error(tryReadOptionalTextName(truncated, 10), ErrorCode::UNEXPECTED_END_OF_INPUT);
+    std::istringstream bad("abc");
+    bad.setstate(std::ios::badbit);
+    error(tryReadRequiredTextName(bad, 10), ErrorCode::INPUT_FAILURE);
+    std::ostringstream out;
+    value(tryWriteTextName(out, "_Actor42", 8), std::monostate{});
+    out << ' ';
+    value(tryWriteTextName(out, "a b", 3), std::monostate{});
+    check(out.str() == "_Actor42 \"a b\"", "Text name spelling changed");
+    error(tryWriteTextName(out, "", 10), ErrorCode::INVALID_TEXT_NAME);
+    error(tryWriteTextName(out, "abc", 2), ErrorCode::STRING_LIMIT_EXCEEDED);
+    check(out.str() == "_Actor42 \"a b\"", "invalid name wrote output");
+    CLimitedOutput sink(2);
+    std::ostream limited(&sink);
+    error(tryWriteTextName(limited, "abcd", 4), ErrorCode::OUTPUT_FAILURE);
+    check(sink.data() == "ab", "Text name write crossed output boundary");
+    CLimitedOutput quoted_sink(2);
+    std::ostream quoted_limited(&quoted_sink);
+    error(tryWriteTextName(quoted_limited, "a b", 3), ErrorCode::OUTPUT_FAILURE);
+    check(quoted_sink.data() == "\"a", "quoted name write crossed output boundary");
+#if !LO6RS_HAS_EXCEPTIONS
+    std::istringstream masked("  abc!");
+    masked.exceptions(std::ios::badbit);
+    error(tryReadOptionalTextName(masked, 10), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked.rdbuf()->sgetc() == ' ', "masked name reader consumed whitespace");
+    std::ostringstream masked_out;
+    masked_out.exceptions(std::ios::badbit);
+    error(tryWriteTextName(masked_out, "abc", 10), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked_out.str().empty(), "masked name writer emitted bytes");
+#else
+    std::istringstream legacy("a \"b c\"!");
+    check(lo6rs::serialization::detail::required_text_name(legacy, 10) == "a" &&
+              lo6rs::serialization::detail::optional_text_name(legacy, 10) == Name{"b c"},
+          "legacy name readers changed");
+    bool caught_bool = false;
+    try {
+        (void)lo6rs::serialization::detail::required_text_name(legacy, 10);
+    } catch (const CError& failure) {
+        caught_bool = std::string_view(failure.what()) == "missing Text name";
+    }
+    check(caught_bool, "legacy missing-name error changed");
+#endif
+}
+void address_identity_results() {
+    value(tryParseAddressIdentity32(""), std::uint32_t{0});
+    value(tryParseAddressIdentity32("1"), std::uint32_t{1});
+    value(tryParseAddressIdentity32("4294967295"), UINT32_MAX);
+    for (const auto id : {"0", "00", "01", "-1", "+1", " 1", "1 ", "1x", "4294967296"})
+        error(tryParseAddressIdentity32(id), ErrorCode::INVALID_OBJECT_IDENTITY);
+    error(tryParseAddressIdentity32(std::string_view("1\0", 2)), ErrorCode::INVALID_OBJECT_IDENTITY);
+#if LO6RS_HAS_EXCEPTIONS
+    check(lo6rs::serialization::detail::address_identity("123") == 123,
+          "legacy address identity changed");
+    bool caught_bool = false;
+    try {
+        (void)lo6rs::serialization::detail::address_identity("01");
+    } catch (const CError& failure) {
+        caught_bool = std::string_view(failure.what()) == "invalid 32-bit object identity";
+    }
+    check(caught_bool, "legacy address identity error changed");
+#endif
+}
 void context_propagation() {
     // The caller may add owned semantic context without modifying a shared error.
     std::istringstream in(std::string("\x02", 1));
@@ -906,6 +1007,8 @@ int main(int argc, char** argv) {
     binary_scalar_results();
     text_output_results();
     quoted_results();
+    text_name_results();
+    address_identity_results();
     context_propagation();
     compound_propagation();
 }

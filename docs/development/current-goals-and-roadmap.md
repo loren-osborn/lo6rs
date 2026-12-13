@@ -56,6 +56,19 @@ no existing tests or coverage instrumentation removed. See
 independence and exact-candidate external CI remain unqualified; no change to
 immutable results, recovery authority, allocator/bootstrap or rollback policy.
 
+**December 13 lexical result follow-up:** Text optional/required names, name
+output and canonical decimal graph identity now have independent result-first
+APIs, with legacy internal adapters delegating. No change to identity policy,
+physical grammar, recovery authority or immutable ownership. Clang targeted
+CTest 16/16, strict GCC/Clang enabled/disabled standalone suites and disabled
+ASan/UBSan pass. Four new mode-specific independent header probes supplement
+existing checks. See [portability restoration](portability-restoration.md) and
+[error handling](../error-handling.md). Full exception independence remains
+open; prioritize compound staging, explicit transactional restore/commit,
+allocator policy and metadata early publication. Optional API throwing wrappers
+remain governed by `LO6RS_ENABLE_EXCEPTIONS`, off by default. No new external
+CI result; do not relax exact-object checks or coverage gates.
+
 **Latest owner direction (December 13):** `CValueOrError<T, Err = CError>`
 is an immutable typed outcome. Its private `std::variant<T, CFailure>` holds
 an inline success or shared `const Err` with immutable per-result context.
