@@ -499,3 +499,56 @@ inventories accompany this report. Full CI, actual MSVC and Apple Clang,
 SDK-enabled builds, pinned formatter and Doxygen regeneration remain
 unverified. Do not claim a whole-matrix improvement from the selected local
 measurements. Preserve disabled RTTI/exception requirements and all tests.
+
+## Consolidated behavioral executables and bounded unity compilation
+
+Starting from `2487a7e1` (the latest delivered result-ownership checkpoint,
+following green owner revision `e6d40ced`), implement the first reviewed
+cohort of eight ordinary behavioral sources. Preserve the original CTest names
+and execute one named test per fresh process. Scope fixture definitions and
+undefine source-local test macros so unity translation units cannot collide.
+The linked executable contains the static initialization of the entire cohort;
+only tests compatible with that shared registry state are eligible. Do not
+combine tests requiring exclusive registration/provider state or independent
+translation units. Keep header probes explicitly excluded from unity builds.
+
+Use `LO6RS_TEST_CONSOLIDATION=ON` and `LO6RS_TEST_UNITY_BATCH_SIZE=4` (two
+behavioral translation units), or batch size `1` for consolidation without
+unity. The standalone default remains separate executables; the initial CI
+experiment is restricted to MSVC Release and can be disabled with repository
+variable `LO6RS_DISABLE_TEST_CONSOLIDATION=1`. Other lanes preserve independent
+compilation. The consolidated cohort is not precompiled, even when other
+eligible targets use the existing PCH option. See [testing](../testing.md).
+
+Paired local strict Clang 17 Release (`-O3 -DNDEBUG`), Ninja, two build jobs,
+standard Any, core-only, PCH/cache off, fresh build directories, including
+providers and linking, excluding configuration:
+
+| Measurement | Separate | Consolidated, batch 4 |
+|---|---:|---:|
+| Behavioral translation units | 8 | 2 |
+| Executables | 8 | 1 |
+| Elapsed build seconds | 160.65 | 75.25 |
+| Combined user and system CPU seconds | 320.06 | 125.60 |
+| Maximum child RSS, KiB | 799420 | 922640 |
+| Original selected CTest entries passed | 8 | 8 |
+
+These are single measurements, not full-CI predictions. GCC syntax checks
+ran on an additional core during the unity build; the elapsed result is not a
+fully isolated benchmark. The 53.2% elapsed reduction and 60.8% compiler/build
+CPU reduction justify a bounded CI experiment, not a blanket unity switch.
+Peak child memory increased. Both GCC 14 strict unity translation-unit syntax
+checks passed; the new dispatch rejection contract passed under Clang for
+missing, unknown and extra arguments. The final Clang reconfigure and rerun
+passed all nine selected tests. The core inventory retained all 380 existing
+CTest entries, added one dispatch contract and retained 222 separate header
+probes. Batch size 1 with PCH enabled configured successfully; invalid batch
+size 0 was rejected. Full standalone rebuild of the revised eight sources,
+GCC linking/runtime, MSVC, AppleClang, SDKs, PCH/Unity combination timings,
+full CI, pinned formatting and Doxygen regeneration remain unqualified.
+
+Next compare MSVC timings and memory, then extend reviewed cohorts or vary
+batch size. Preserve ordinary independent builds in other existing CI lanes.
+The full-CI targets are now 45 minutes interim and 10 minutes long term;
+behavioral test execution remains a separate goal. No timeout is changed by
+this experiment.
