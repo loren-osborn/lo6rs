@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/contracts.hpp>
-#include <lo6rs/formats/primitive_read.hpp>
+#include <lo6rs/formats/string_read.hpp>
 #include <istream>
 #include <ostream>
 #include <string>
@@ -62,59 +62,13 @@ inline void quoted_write(std::ostream& s, std::string_view v) {
     put(s, '"');
 }
 template <class S> S quoted_read_into(std::istream& s, std::size_t max, S v) {
-    expect(s, '"');
-    auto digit = [](char c) -> int {
-        if (c >= '0' && c <= '9')
-            return c - '0';
-        if (c >= 'a' && c <= 'f')
-            return c - 'a' + 10;
-        if (c >= 'A' && c <= 'F')
-            return c - 'A' + 10;
-        throw CError("bad hex escape");
-    };
-    for (;;) {
-        char c = get(s);
-        if (c == '"')
-            return v;
-        if (c == '\\') {
-            switch (c = get(s)) {
-            case 'n':
-                c = '\n';
-                break;
-            case 'r':
-                c = '\r';
-                break;
-            case 't':
-                c = '\t';
-                break;
-            case '\\':
-            case '"':
-                break;
-            case 'x': {
-                int hi = digit(get(s));
-                c = static_cast<char>(hi * 16 + digit(get(s)));
-                break;
-            }
-            default:
-                throw CError("unknown escape");
-            }
-        } else if (static_cast<unsigned char>(c) < 32)
-            throw CError("unescaped control character");
-        if (v.size() >= max)
-            throw CError("string limit exceeded");
-        v.push_back(c);
-    }
+    return legacy_result_value(tryReadQuotedString(s, max, std::move(v)));
 }
 inline std::string quoted_read(std::istream& s, std::size_t max) {
     return quoted_read_into(s, max, std::string{});
 }
 // Allocate the actual character buffer with the caller's allocator.
 template <class S> S sized_string_read(std::istream& s, std::size_t n, std::size_t max, S v) {
-    if (n > max)
-        throw CError("string limit exceeded");
-    v.resize(n);
-    if (n && !s.read(v.data(), static_cast<std::streamsize>(n)))
-        throw CError("truncated string");
-    return v;
+    return legacy_result_value(tryReadSizedString(s, n, max, std::move(v)));
 }
 } // namespace lo6rs::serialization::detail

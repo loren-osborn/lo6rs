@@ -263,6 +263,28 @@ LO6RS_TEST_CASE(binary_rejects_short_scalar, REGISTER_BINARY_REJECTS_SHORT_SCALA
     rejects_with_code<CBinary, std::uint64_t>(std::string(7, '\0'),
                                              ErrorCode::UNEXPECTED_END_OF_INPUT);
 }
+LO6RS_TEST_FORMAT_CASE(string_failure_propagates_context, CStringFailurePropagatesContext,
+                       REGISTER_STRING_FAILURE_PROPAGATES_CONTEXT) {
+    const auto bytes = encode<F>(std::string("abc"));
+    // The built-in throwing reader must preserve the result reader's error.
+    try {
+        (void)decode<F, std::string>(bytes.substr(0, bytes.size() - 1));
+    } catch (const CError& failure) {
+        LO6RS_TEST_CHECK(failure.code() == ErrorCode::UNEXPECTED_END_OF_INPUT);
+        LO6RS_TEST_CHECK(failure.context() != nullptr);
+        if constexpr (std::same_as<F, CText>) {
+            LO6RS_TEST_CHECK(failure.context()->m_frame.m_operation == "quoted string body");
+            LO6RS_TEST_CHECK(failure.context()->m_frame.m_bytesConsumed == 3);
+        } else {
+            LO6RS_TEST_CHECK(failure.context()->m_frame.m_operation ==
+                             (std::same_as<F, CBinary> ? "Binary string" : "Wire string"));
+            LO6RS_TEST_CHECK(failure.context()->m_pInner != nullptr);
+            LO6RS_TEST_CHECK(failure.context()->m_pInner->m_frame.m_bytesConsumed == 2);
+        }
+        return;
+    }
+    throw std::runtime_error("truncated string did not report an error");
+}
 int main(int argc, char** argv_ptr) {
     return contracts::run(argc, argv_ptr);
 }

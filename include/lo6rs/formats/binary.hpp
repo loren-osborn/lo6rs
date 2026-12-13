@@ -63,7 +63,7 @@ struct CBinary {
         detail::literal(s, v);
     }
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
-        return detail::sized_string_read(s, sequenceBeginRead(s), max, std::move(v));
+        return detail::legacy_result_value(tryReadBinaryString(s, max, std::move(v)));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
         return stringReadInto(s, max, std::string{});
@@ -106,7 +106,7 @@ struct CWire : CBinary {
         detail::literal(s, v);
     }
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
-        return detail::sized_string_read(s, sequenceBeginRead(s), max, std::move(v));
+        return detail::legacy_result_value(tryReadWireString(s, max, std::move(v)));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
         return stringReadInto(s, max, std::string{});

@@ -25,6 +25,7 @@ tryAuthorizeBinaryVersion(const CBinaryVersionMismatch& evidence,
     if (evidence.m_stored == evidence.m_expected || (resolver && resolver(evidence)))
         return std::monostate{};
     return CError(ErrorCode::BINARY_VERSION_MISMATCH,
-                  "external binary class version mismatch: " + std::string(evidence.m_className));
+                  "external binary class version mismatch: " + std::string(evidence.m_className))
+        .withContext({"external Binary version", {}, {}, std::string(evidence.m_className)});
 }
 } // namespace lo6rs::serialization

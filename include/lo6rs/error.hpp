@@ -2,8 +2,12 @@
  * @brief Structured operation failure diagnostics.
  */
 #pragma once
+#include <cstddef>
+#include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace lo6rs {
 /// Stable categories for migrated operations; legacy diagnostics may be unspecified.
@@ -16,7 +20,24 @@ enum class ErrorCode {
     VARINT_OVERFLOW,
     NONCANONICAL_VARINT,
     BINARY_VERSION_OUT_OF_RANGE,
-    BINARY_VERSION_MISMATCH
+    BINARY_VERSION_MISMATCH,
+    STRING_LIMIT_EXCEEDED,
+    INVALID_TEXT_DELIMITER,
+    INVALID_TEXT_ESCAPE,
+    UNESCAPED_CONTROL_CHARACTER
+};
+/// A diagnostic frame describes one operation surrounding the original failure.
+/// Byte counts are relative to this operation, not absolute stream positions.
+struct CErrorFrame {
+    std::string m_operation{};
+    std::optional<std::size_t> m_bytesConsumed{};
+    std::string m_fieldName{};
+    std::string m_className{};
+};
+/// Immutable, shared diagnostic context, outermost operation first.
+struct CErrorContext {
+    CErrorFrame m_frame;
+    std::shared_ptr<const CErrorContext> m_pInner;
 };
 namespace serialization {
 /// Diagnostic value. The runtime_error base is transitional, preserving existing catches.
@@ -24,6 +45,7 @@ namespace serialization {
 struct CError : std::runtime_error {
 private:
     ErrorCode m_code = ErrorCode::UNSPECIFIED;
+    std::shared_ptr<const CErrorContext> m_pContext;
 
 public:
     using std::runtime_error::runtime_error;
@@ -33,6 +55,35 @@ public:
         : std::runtime_error(message), m_code(code) {}
     ErrorCode code() const noexcept {
         return m_code;
+    }
+    /// Borrow the outermost frame for this diagnostic, or null if none is known.
+    const CErrorContext* context() const noexcept {
+        return m_pContext.get();
+    }
+    /// Preserve the original category and message while adding an outer frame.
+    /// Copies of the original diagnostic remain unchanged. Allocate only on failure.
+    [[nodiscard]] CError withContext(CErrorFrame frame) const {
+        CError result(*this);
+        result.m_pContext = std::make_shared<const CErrorContext>(
+            CErrorContext{std::move(frame), m_pContext});
+        return result;
+    }
+    /// Render the full context for a human; what() retains the original message.
+    [[nodiscard]] std::string describe() const {
+        std::string result;
+        for (auto* ptr = context(); ptr; ptr = ptr->m_pInner.get()) {
+            const auto& frame = ptr->m_frame;
+            result += frame.m_operation;
+            if (!frame.m_className.empty())
+                result += " [class: " + frame.m_className + "]";
+            if (!frame.m_fieldName.empty())
+                result += " [field: " + frame.m_fieldName + "]";
+            if (frame.m_bytesConsumed)
+                result += " [bytes consumed: " + std::to_string(*frame.m_bytesConsumed) + "]";
+            result += ": ";
+        }
+        result += what();
+        return result;
     }
 };
 } // namespace serialization

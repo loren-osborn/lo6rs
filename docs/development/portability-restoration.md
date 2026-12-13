@@ -400,3 +400,34 @@ ignore-error callback or recover non-delimitable input. Allocation-failure
 policy remains unresolved. Track compilation and runtime costs rather than
 assuming result propagation is free. Preserve the existing CI matrix and
 continue progressively broader compiler-enforced portability qualification.
+
+## Callback-based result migration, second increment
+
+The original error code and `what()` survive propagation through immutable,
+owned diagnostic frames (`CError::withContext`). `describe()` renders the
+context chain; individual byte counts are operation-relative, not fabricated
+absolute stream offsets. Native fixed, varint, Boolean and external version
+failures now attach available context. Native Binary, Wire and quoted Text
+string readers return results from the full read operation, including length,
+limit, escape and payload failures. Existing built-in throwing readers delegate
+to them. These narrow APIs require neither RTTI nor exceptions. The existing
+object reconstruction transaction and compatibility authority are unchanged.
+See the [error handling guide](../error-handling.md) for the propagation pattern.
+
+Next migrate multi-field readers by staging values until success and explicitly
+propagating errors. Do not move potentially throwing snapshot restoration into
+a noexcept destructor. Establish a nonthrowing restore/commit contract or an
+explicit rollback result before converting native property transactions. Full
+object and graph result APIs, allocation/dependency failure policy, and
+end-to-end diagnostic paths remain outstanding.
+
+Local strict GCC 14/Clang 17 qualification: four relevant CTest entries per
+compiler pass, including all 94 codec scenarios, both result-reader modes,
+and Binary compatibility authority. Standalone ASan/UBSan passes with both
+compiler features disabled; the core-only inventory remains 376. The repeated
+primitive benchmark against `e54e795d` is effectively unchanged within noise
+(104.43 ms versus 103.25 ms median, ten trials each); the diagnostic adds
+16 bytes to `CResult<unsigned>` on this platform (32 to 48 bytes). This does
+not resolve the previously observed result-reader overhead compared with the
+pre-result implementation, nor qualify full-object performance. Full CI,
+pinned formatting and Doxygen regeneration remain outstanding.

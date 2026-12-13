@@ -1,7 +1,9 @@
+#include <lo6rs/formats/string_read.hpp>
 #include <lo6rs/formats/primitive_read.hpp>
 #include <lo6rs/binary/version_resolution.hpp>
 #include <cstdlib>
 #include <iostream>
+#include <memory_resource>
 #include <sstream>
 #include <type_traits>
 
@@ -136,6 +138,193 @@ void version_resolution() {
               std::string_view::npos,
           "version error lost class identity");
 }
+// Access a frame only after validating that the expected error exists.
+const CErrorFrame& frame(const CErrorContext* ptr, std::string_view operation,
+                         std::optional<std::size_t> bytes = {}) {
+    check(ptr && ptr->m_frame.m_operation == operation &&
+              ptr->m_frame.m_bytesConsumed == bytes,
+          "incorrect error context");
+    return ptr->m_frame;
+}
+void string_results() {
+    std::istringstream binary(std::string("\x03\0\0\0a\0b!", 8));
+    value(tryReadBinaryString(binary, 3), std::string("a\0b", 3));
+    value(tryReadByte(binary), '!');
+    std::istringstream wire(std::string("\x03" "abc!", 5));
+    value(tryReadWireString(wire, 3), std::string("abc"));
+    value(tryReadByte(wire), '!');
+    std::istringstream empty(std::string(4, '\0') + '!');
+    value(tryReadBinaryString(empty, 0), std::string{});
+    value(tryReadByte(empty), '!');
+    std::istringstream empty_wire(std::string("\0!", 2));
+    value(tryReadWireString(empty_wire, 0), std::string{});
+    value(tryReadByte(empty_wire), '!');
+    std::istringstream prefix(std::string("\x03\0", 2));
+    const auto missing_length = tryReadBinaryString(prefix, 10);
+    error(missing_length, ErrorCode::UNEXPECTED_END_OF_INPUT);
+    const auto* ptr = std::get_if<CError>(&missing_length)->context();
+    frame(ptr, "Binary string");
+    frame(ptr->m_pInner.get(), "string length");
+    frame(ptr->m_pInner->m_pInner.get(), "fixed integer", 2);
+    std::istringstream short_wire(std::string("\x03" "ab", 3));
+    const auto missing_payload = tryReadWireString(short_wire, 3);
+    error(missing_payload, ErrorCode::UNEXPECTED_END_OF_INPUT);
+    ptr = std::get_if<CError>(&missing_payload)->context();
+    frame(ptr, "Wire string");
+    frame(ptr->m_pInner.get(), "string payload", 2);
+    std::istringstream over_limit(std::string("\x04\0\0\0abcd!", 9));
+    const auto too_long = tryReadBinaryString(over_limit, 3);
+    error(too_long, ErrorCode::STRING_LIMIT_EXCEEDED);
+    ptr = std::get_if<CError>(&too_long)->context();
+    frame(ptr, "Binary string");
+    frame(ptr->m_pInner.get(), "string payload", 0);
+    value(tryReadByte(over_limit), 'a');
+    std::istringstream noncanonical(std::string("\x80\0!", 3));
+    const auto invalid_length = tryReadWireString(noncanonical, 100);
+    error(invalid_length, ErrorCode::NONCANONICAL_VARINT);
+    ptr = std::get_if<CError>(&invalid_length)->context();
+    frame(ptr, "Wire string");
+    frame(ptr->m_pInner.get(), "string length");
+    frame(ptr->m_pInner->m_pInner.get(), "varint", 2);
+    value(tryReadByte(noncanonical), '!');
+    std::istringstream overflow(std::string(5, static_cast<char>(0x80)) + '!');
+    error(tryReadWireString(overflow, 100), ErrorCode::VARINT_OVERFLOW);
+    value(tryReadByte(overflow), '!');
+    std::istringstream impossible("!");
+    error(tryReadSizedString(impossible, SIZE_MAX, SIZE_MAX), ErrorCode::STRING_LIMIT_EXCEEDED);
+    value(tryReadByte(impossible), '!');
+    std::istringstream bad("a");
+    bad.setstate(std::ios::badbit);
+    error(tryReadSizedString(bad, 1, 1), ErrorCode::INPUT_FAILURE);
+    std::istringstream masked("\"a\"");
+    masked.exceptions(std::ios::failbit);
+#if LO6RS_HAS_EXCEPTIONS
+    value(tryReadQuotedString(masked, 1), std::string("a"));
+#else
+    error(tryReadQuotedString(masked, 1), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryReadSizedString(masked, 0, 0), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryReadWireString(masked, 0), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked.rdbuf()->sgetc() == '"', "masked string reader consumed input");
+#endif
+    // The caller's allocator survives the result and all propagation layers.
+    std::pmr::monotonic_buffer_resource resource;
+    std::istringstream managed(std::string(1, '\x20') + std::string(32, 'x'));
+    auto managed_result = tryReadWireString(managed, 32, std::pmr::string(&resource));
+    const auto* managed_ptr = std::get_if<std::pmr::string>(&managed_result);
+    check(managed_ptr && managed_ptr->size() == 32 &&
+              managed_ptr->get_allocator().resource() == &resource,
+          "string result lost caller allocator");
+}
+void quoted_results() {
+    std::istringstream valid(R"(  "a\n\r\t\\\"\x00\xAF"!)");
+    value(tryReadQuotedString(valid, 8), std::string("a\n\r\t\\\"\0\xaf", 8));
+    value(tryReadByte(valid), '!');
+    std::istringstream empty("\"\"!");
+    value(tryReadQuotedString(empty, 0), std::string{});
+    value(tryReadByte(empty), '!');
+    std::istringstream wrong("  x!");
+    error(tryReadQuotedString(wrong, 10), ErrorCode::INVALID_TEXT_DELIMITER);
+    value(tryReadByte(wrong), '!');
+    std::istringstream unknown(R"("\q!)");
+    const auto invalid_escape = tryReadQuotedString(unknown, 10);
+    error(invalid_escape, ErrorCode::INVALID_TEXT_ESCAPE);
+    frame(std::get_if<CError>(&invalid_escape)->context(), "quoted string body", 2);
+    value(tryReadByte(unknown), '!');
+    std::istringstream high(R"("\xG!)");
+    error(tryReadQuotedString(high, 10), ErrorCode::INVALID_TEXT_ESCAPE);
+    value(tryReadByte(high), '!');
+    std::istringstream low(R"("\x0G!)");
+    error(tryReadQuotedString(low, 10), ErrorCode::INVALID_TEXT_ESCAPE);
+    value(tryReadByte(low), '!');
+    std::istringstream control("\"a\n!");
+    error(tryReadQuotedString(control, 10), ErrorCode::UNESCAPED_CONTROL_CHARACTER);
+    value(tryReadByte(control), '!');
+    std::istringstream limit("\"ab!");
+    error(tryReadQuotedString(limit, 1), ErrorCode::STRING_LIMIT_EXCEEDED);
+    value(tryReadByte(limit), '!');
+    for (const char* text_ptr : {"", "  ", "\"", "\"\\", "\"\\x", "\"\\x0", "\"abc"}) {
+        std::istringstream truncated(text_ptr);
+        error(tryReadQuotedString(truncated, 10), ErrorCode::UNEXPECTED_END_OF_INPUT);
+    }
+}
+void context_propagation() {
+    // The caller may add owned semantic context without modifying a shared error.
+    std::istringstream in(std::string("\x02", 1));
+    std::string field_name = "Enabled";
+    const auto invalid = tryReadBinaryBoolean(in, {}, field_name);
+    error(invalid, ErrorCode::INVALID_BOOLEAN);
+    field_name.clear();
+    const auto& original = *std::get_if<CError>(&invalid);
+    check(frame(original.context(), "Boolean", 1).m_fieldName == "Enabled",
+          "borrowed callback field name was not copied");
+    const auto enriched = original.withContext({"read object", {}, {}, "CSettings"});
+    check(enriched.code() == original.code() &&
+              std::string_view(enriched.what()) == original.what() &&
+              enriched.context()->m_pInner.get() == original.context() &&
+              !original.context()->m_pInner,
+          "context propagation changed the original failure");
+    check(enriched.describe() == "read object [class: CSettings]: Boolean [field: Enabled] "
+                                 "[bytes consumed: 1]: invalid boolean",
+          "unexpected diagnostic rendering");
+#if LO6RS_ENABLE_EXCEPTIONS
+    bool caught_bool = false;
+    try {
+        (void)valueOrThrow(CResult<std::monostate>{enriched});
+    } catch (const CError& failure) {
+        caught_bool = failure.describe() == enriched.describe();
+    }
+    check(caught_bool, "optional wrapper lost diagnostic context");
+#endif
+}
+// An example of a compound operation: publish only the fully decoded value.
+struct CSettingsValue {
+    bool m_bEnabled;
+    std::string m_name;
+};
+[[nodiscard]] CResult<CSettingsValue> try_read_settings(
+    std::istream& input, const BooleanResolver& resolver = {}) {
+    auto enabled = tryReadBinaryBoolean(input, resolver, "Enabled");
+    if (const auto* error_ptr = std::get_if<CError>(&enabled))
+        return error_ptr->withContext({"read settings", {}, {}, "CSettings"});
+    auto name = tryReadBinaryString(input, 256);
+    if (const auto* error_ptr = std::get_if<CError>(&name))
+        return error_ptr->withContext({"read settings", {}, "Name", "CSettings"});
+    return CSettingsValue{*std::get_if<bool>(&enabled),
+                          std::move(*std::get_if<std::string>(&name))};
+}
+void compound_propagation() {
+    CSettingsValue destination{true, "original"};
+    unsigned calls = 0;
+    const BooleanResolver resolver = [&](const CInvalidBoolean& evidence) -> std::optional<bool> {
+        ++calls;
+        check(evidence.m_fieldName == "Enabled" && evidence.m_stored == 2,
+              "compound read lost recovery evidence");
+        return false;
+    };
+    std::istringstream short_input(std::string("\x02\x03\0\0\0ab", 7));
+    auto result = try_read_settings(short_input, resolver);
+    if (auto* value_ptr = std::get_if<CSettingsValue>(&result))
+        destination = std::move(*value_ptr);
+    error(result, ErrorCode::UNEXPECTED_END_OF_INPUT);
+    check(destination.m_bEnabled && destination.m_name == "original" && calls == 1,
+          "later failure published a partial compound value or repeated recovery");
+    check(std::get_if<CError>(&result)->describe() ==
+              "read settings [class: CSettings] [field: Name]: Binary string: string payload "
+              "[bytes consumed: 2]: truncated string",
+          "compound read lost the original cause");
+    std::istringstream denied(std::string("\x02\x03\0\0\0abc", 8));
+    error(try_read_settings(denied), ErrorCode::INVALID_BOOLEAN);
+    value(tryReadByte(denied), '\x03');
+    check(calls == 1, "missing resolver did not reject compound read");
+    std::istringstream valid(std::string("\x02\x03\0\0\0abc!", 9));
+    result = try_read_settings(valid, resolver);
+    auto* value_ptr = std::get_if<CSettingsValue>(&result);
+    check(value_ptr != nullptr, "compound read rejected authorized repair");
+    destination = std::move(*value_ptr);
+    check(!destination.m_bEnabled && destination.m_name == "abc" && calls == 2,
+          "compound read lost successful replacement");
+    value(tryReadByte(valid), '!');
+}
 void result_contract() {
     const CError legacy("legacy");
     check(legacy.code() == ErrorCode::UNSPECIFIED, "legacy error category changed");
@@ -159,4 +348,8 @@ int main() {
     boolean_resolution();
     version_resolution();
     result_contract();
+    string_results();
+    quoted_results();
+    context_propagation();
+    compound_propagation();
 }
