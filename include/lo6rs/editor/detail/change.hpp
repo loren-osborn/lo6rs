@@ -64,6 +64,7 @@ inline void CChange::apply(const memory::any& value, const memory::any& current,
     else if (std::holds_alternative<CDynamicStructure>(m_target))
         o.setDynamicProperties(memory::any_cast<const CDynamicPropertyBag&>(value));
     else
-        o.replaceGenericProperty(memory::any_cast<const serialization::CGenericProperty&>(value));
+        ::lo6rs::detail::legacy_replace_generic_property(
+            o, memory::any_cast<const serialization::CGenericProperty&>(value));
 }
 } // namespace lo6rs::editor::internal

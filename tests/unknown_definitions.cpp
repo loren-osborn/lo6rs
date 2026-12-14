@@ -248,7 +248,7 @@ int main() {
         auto restored = edited_object.tryReplaceGenericProperty(snapshot);
         LO6RS_TEST_CHECK(!restored.encounteredError() &&
                          edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
-        edited_object.editGenericProperty("Extra",
+        lo6rs::detail::legacy_edit_generic_property(edited_object, "Extra",
                                           parse_generic_value("99", format<CLegacyText>()));
         LO6RS_TEST_CHECK(!edited_object.genericProperties()[0].m_pPromoted);
         // Exercise a native override without corrupting the original read's evidence.
@@ -266,7 +266,7 @@ int main() {
                          sample.genericProperties()[0].m_value.render() == "42");
         bool typed_rejection_bool = false;
         try {
-            sample.editGenericProperty("Value", parse_generic_value("43", format<CLegacyText>()));
+            lo6rs::detail::legacy_edit_generic_property(sample, "Value", parse_generic_value("43", format<CLegacyText>()));
         } catch (const std::invalid_argument&) {
             typed_rejection_bool = true;
         }
@@ -278,7 +278,7 @@ int main() {
                          !empty.genericData());
         bool absent_rejection_bool = false;
         try {
-            empty.replaceGenericProperty(snapshot);
+            lo6rs::detail::legacy_replace_generic_property(empty, snapshot);
         } catch (const std::out_of_range&) {
             absent_rejection_bool = true;
         }

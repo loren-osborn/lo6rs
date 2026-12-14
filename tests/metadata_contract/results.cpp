@@ -1,5 +1,6 @@
 #include <lo6rs/metadata_contract.hpp>
 #include <lo6rs/unknown_definitions.hpp>
+#include <lo6rs/reflection/generic_properties.hpp>
 #include <array>
 #include <cstdlib>
 #include <iostream>
@@ -61,9 +62,64 @@ void unknown_definitions() {
     check(caught);
 #endif
 }
+// This probe never accesses class metadata: retained edits operate only on
+// owned recovery data. The reflected integration suite covers real objects.
+struct CEditProbe final : CObject {
+    const CClassInfo& classInfo() const override { std::abort(); }
+};
+template<class T> concept HasThrowingGenericEdit = requires(T& object) {
+    object.editGenericProperty("key", serialization::CGenericValue{});
+    object.replaceGenericProperty(serialization::CGenericProperty{});
+};
+static_assert(HasThrowingGenericEdit<CObject> == bool(LO6RS_ENABLE_EXCEPTIONS));
+void retained_edits() {
+    using namespace serialization;
+    CEditProbe object;
+    auto absent = object.tryEditGenericProperty("Missing", {});
+    error(absent, ErrorCode::UNKNOWN_PROPERTY);
+    check(absent.context()->m_frame.m_fieldName == "Missing" && !object.genericData());
+    auto data_ptr = std::make_unique<CGenericData>();
+    CGenericValue old_value;
+    old_value.m_spelling = "42";
+    data_ptr->m_properties.emplace_back("Value", old_value);
+    auto source = data_ptr->m_properties.front();
+    object.replaceGenericData(std::move(data_ptr));
+    CGenericValue next;
+    next.m_spelling = "99";
+    check(object.tryEditGenericProperty("Value", next).hasValue());
+    check(object.genericProperties().front().m_value.render() == "99");
+    check(object.tryReplaceGenericProperty(source).hasValue());
+    check(object.genericProperties().front() == source);
+    auto invalid = source;
+    invalid.m_key = "Missing";
+    error(object.tryReplaceGenericProperty(std::move(invalid)), ErrorCode::UNKNOWN_PROPERTY);
+    check(object.genericProperties().front() == source);
+    auto guarded = std::make_unique<CGenericData>(*object.genericData());
+    guarded->m_pStreamProvenance = std::make_shared<COpaqueStreamProvenance>();
+    object.replaceGenericData(std::move(guarded));
+    error(object.tryEditGenericProperty("Value", next), ErrorCode::OPAQUE_CONTEXT_RESTRICTED);
+    check(object.genericProperties().front() == source);
+    auto overridden = std::make_unique<CGenericData>(*object.genericData());
+    overridden->m_pStreamProvenance.reset();
+    overridden->m_properties.front().m_pOverrideNative = reinterpret_cast<const CProperty*>(&object);
+    object.replaceGenericData(std::move(overridden));
+    const auto denied = object.tryEditGenericProperty("Value", next);
+    error(denied, ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT);
+    check(object.genericProperties().front().m_value.render() == "42");
+#if LO6RS_ENABLE_EXCEPTIONS
+    bool caught = false;
+    try { object.editGenericProperty("Value", next); }
+    catch (const CSpecificException<CError>& e) { caught = e.describe() == denied.describeError(); }
+    check(caught);
+    object.replaceGenericProperty(source);
+    object.editGenericProperty("Value", next);
+    check(object.genericProperties().front().m_value.render() == "99");
+#endif
+}
 } // namespace
 int main() {
     unknown_definitions();
+    retained_edits();
     auto name = CName::tryCreate("someValue");
     check(name.hasValue() && name.value().m_human == "Some Value");
     auto exact = CName::tryCreate("HTTP", "HTTP");

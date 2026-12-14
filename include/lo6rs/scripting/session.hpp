@@ -258,7 +258,7 @@ public:
         auto c = formatContext();
         serialization::require_opaque_context(*o.genericData(), format, c);
         auto next = serialization::parse_generic_value(value, format, c);
-        o.editGenericProperty(key, std::move(next));
+        ::lo6rs::detail::legacy_edit_generic_property(o, key, std::move(next));
     }
     void genericAdd(CObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = m_bindings.view(t).get();

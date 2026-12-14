@@ -27,8 +27,8 @@ void recover_known_tree_fields() {
     LO6RS_TEST_CHECK(denied.encounteredError() &&
                      denied.getError()->code() == ErrorCode::OPAQUE_CONTEXT_RESTRICTED &&
                      recovered_ptr->m_embedded.genericProperties()[0] == retained);
-    LO6RS_TEST_THROWS(recovered_ptr->m_embedded.editGenericProperty(
-        "Future Value", parse_generic_value("42", format<CText>())));
+    LO6RS_TEST_THROWS(lo6rs::detail::legacy_edit_generic_property(
+        recovered_ptr->m_embedded, "Future Value", parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);
     auto facade_tree_ptr =
         default_stream_binary().readTreePermissive<CEntry, CTreeRoot>(facade_input);

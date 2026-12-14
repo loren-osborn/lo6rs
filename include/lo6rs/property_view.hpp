@@ -237,7 +237,7 @@ public:
             auto& field = inferredField();
             auto next =
                 serialization::edited_promoted_property(field, *o.genericData(), value, context);
-            o.replaceGenericProperty(std::move(next));
+            ::lo6rs::detail::legacy_replace_generic_property(o, std::move(next));
         }
     }
 };
