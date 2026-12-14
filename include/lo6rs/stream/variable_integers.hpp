@@ -23,53 +23,10 @@ public:
         return {StreamBoundaryKind::INTRINSIC};
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
-        const auto mask = integer_max(shape);
-        if (bits > mask)
-            throw CError("stream integer width exceeded");
-        if (shape.m_signedness == StreamSignedness::SIGNED_VALUE) {
-            const bool b_negative = (bits & (UINT64_C(1) << (shape.m_bytes * 8 - 1))) != 0;
-            bits = ((bits << 1) ^ (b_negative ? mask : 0)) & mask;
-        }
-        if (m_order == StreamByteOrder::LITTLE_ENDIAN_ORDER) {
-            detail::var_write(out, bits);
-        } else {
-            unsigned shift = 0;
-            for (auto remaining = bits; remaining >= 128; remaining >>= 7)
-                shift += 7;
-            for (; shift != 0; shift -= 7)
-                detail::put(out, static_cast<char>(((bits >> shift) & 127) | 128));
-            detail::put(out, static_cast<char>(bits & 127));
-        }
+        detail::legacy_result_value(tryWriteBase128Integer(out, bits, shape, m_order));
     }
     std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
-        const auto mask = integer_max(shape);
-        const auto groups = (shape.m_bytes * 8 + 6) / 7;
-        std::uint64_t bits = 0;
-        for (unsigned i = 0; i < groups; ++i) {
-            const auto byte = static_cast<unsigned char>(detail::get(in));
-            const auto chunk = static_cast<std::uint64_t>(byte & 127);
-            const bool b_more = (byte & 128) != 0;
-            if (m_order == StreamByteOrder::LITTLE_ENDIAN_ORDER) {
-                const unsigned shift = i * 7;
-                if (chunk > (mask >> shift))
-                    throw CError("base128 overflow");
-                bits |= chunk << shift;
-                if (i != 0 && !b_more && chunk == 0)
-                    throw CError("noncanonical base128 integer");
-            } else {
-                if (i == 0 && b_more && chunk == 0)
-                    throw CError("noncanonical base128 integer");
-                if (bits > ((mask - chunk) >> 7))
-                    throw CError("base128 overflow");
-                bits = (bits << 7) | chunk;
-            }
-            if (!b_more) {
-                if (shape.m_signedness == StreamSignedness::SIGNED_VALUE)
-                    bits = (bits >> 1) ^ ((bits & 1) != 0 ? mask : 0);
-                return bits;
-            }
-        }
-        throw CError("base128 overflow");
+        return detail::legacy_result_value(tryReadBase128Integer(in, shape, m_order));
     }
 };
 class CBase128Index final : public CStreamIndexCodec {

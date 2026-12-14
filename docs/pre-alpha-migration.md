@@ -106,3 +106,11 @@ format callers still use migration adapters.
 Native quoted strings and Text names now also have paired `try` and optional
 throwing entry points (see the error-handling guide). The throwing paths
 capture the diagnostic at the failure site, including nested quoted names.
+
+For configurable integer I/O without the legacy virtual stream codec,
+include `lo6rs/stream/integer_values.hpp` and use `tryReadFixedWidthInteger`,
+`tryWriteFixedWidthInteger`, `tryReadBase128Integer`, or `tryWriteBase128Integer`.
+Optional non-`try` variants share the same implementation and throw at the
+failure site. `CStreamIntegerShape`, `StreamSignedness`, and `StreamByteOrder`
+are now defined in the lightweight `lo6rs/formats/integer_shape.hpp` header;
+existing format and numeric headers continue to include those definitions.

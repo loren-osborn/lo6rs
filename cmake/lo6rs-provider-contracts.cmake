@@ -108,6 +108,11 @@ if(lo6rs_testing)
         "lo6rs/formats/binary_scalar.hpp"
         "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n"
         "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+      lo6rs_header_probe(${result_target}
+        "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-integer_values.cpp"
+        "lo6rs/stream/integer_values.hpp"
+        "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n"
+        "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
       foreach(component text_names identity)
         lo6rs_header_probe(${result_target}
           "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-${component}.cpp"

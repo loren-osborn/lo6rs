@@ -1,4 +1,5 @@
 #include <lo6rs/formats/binary_scalar.hpp>
+#include <lo6rs/stream/integer_values.hpp>
 #include <lo6rs/formats/identity.hpp>
 #include <lo6rs/formats/text_names.hpp>
 #include <lo6rs/formats/string_read.hpp>
@@ -44,6 +45,26 @@ static_assert(HasThrowingQuotedWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIO
 static_assert(HasThrowingNameRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingOptionalNameRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingNameWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+template <class S> concept HasThrowingFixedWidthRead = requires(S& stream) {
+    readFixedWidthInteger(stream, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
+                          1, StreamByteOrder::LITTLE_ENDIAN_ORDER);
+};
+template <class S> concept HasThrowingBase128Read = requires(S& stream) {
+    readBase128Integer(stream, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
+                       StreamByteOrder::LITTLE_ENDIAN_ORDER);
+};
+template <class S> concept HasThrowingFixedWidthWrite = requires(S& stream) {
+    writeFixedWidthInteger(stream, 0, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
+                           1, StreamByteOrder::LITTLE_ENDIAN_ORDER);
+};
+template <class S> concept HasThrowingBase128Write = requires(S& stream) {
+    writeBase128Integer(stream, 0, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
+                        StreamByteOrder::LITTLE_ENDIAN_ORDER);
+};
+static_assert(HasThrowingFixedWidthRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingBase128Read<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingFixedWidthWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingBase128Write<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingByteRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingStringRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingByteWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
@@ -356,6 +377,110 @@ void binary_scalar_results() {
     output.exceptions(std::ios::badbit);
     error(tryWriteBinaryScalar(output, 1.0), ErrorCode::INVALID_STREAM_CONFIGURATION);
     check(output.str().empty(), "scalar wrote despite unsupported stream mask");
+#endif
+}
+void configurable_integer_results() {
+    constexpr auto LE = StreamByteOrder::LITTLE_ENDIAN_ORDER;
+    constexpr auto BE = StreamByteOrder::BIG_ENDIAN_ORDER;
+    constexpr auto SIGNED = StreamSignedness::SIGNED_VALUE;
+    constexpr auto UNSIGNED = StreamSignedness::UNSIGNED_VALUE;
+    constexpr CStreamIntegerShape byte_shape{1, UNSIGNED};
+    for (auto order : {LE, BE}) {
+        for (unsigned width : {1u, 2u, 4u, 8u}) {
+            const auto mask = UINT64_MAX >> (64 - width * 8);
+            for (auto sign : {SIGNED, UNSIGNED}) {
+                const CStreamIntegerShape shape{width, sign};
+                for (auto bits : {UINT64_C(0), UINT64_C(1), mask >> 1, (mask >> 1) + 1, mask}) {
+                    for (unsigned physical = width; physical <= 8; ++physical) {
+                        std::ostringstream out;
+                        value(tryWriteFixedWidthInteger(out, bits, shape, physical, order), std::monostate{});
+                        check(out.str().size() == physical, "wrong fixed physical extent");
+                        std::istringstream in(out.str() + '!');
+                        value(tryReadFixedWidthInteger(in, shape, physical, order), bits);
+                        value(tryReadByte(in), '!');
+                    }
+                    std::ostringstream out;
+                    value(tryWriteBase128Integer(out, bits, shape, order), std::monostate{});
+                    std::istringstream in(out.str() + '!');
+                    value(tryReadBase128Integer(in, shape, order), bits);
+                    value(tryReadByte(in), '!');
+                }
+            }
+        }
+        std::ostringstream golden;
+        value(tryWriteFixedWidthInteger(golden, 0x123456, {4, UNSIGNED}, 3, order), std::monostate{});
+        check(golden.str() == (order == LE ? "\x56\x34\x12" : "\x12\x34\x56"), "fixed golden bytes changed");
+        golden.str({});
+        value(tryWriteBase128Integer(golden, 624485, {4, UNSIGNED}, order), std::monostate{});
+        check(golden.str() == (order == LE ? "\xe5\x8e\x26" : "\xa6\x8e\x65"), "base128 golden bytes changed");
+        std::ostringstream rejected;
+        error(tryWriteFixedWidthInteger(rejected, 256, byte_shape, 2, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        error(tryWriteFixedWidthInteger(rejected, 128, {2, SIGNED}, 1, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        error(tryWriteFixedWidthInteger(rejected, 1, byte_shape, 0, order), ErrorCode::INVALID_INTEGER_REPRESENTATION);
+        error(tryWriteFixedWidthInteger(rejected, 1, byte_shape, 9, order), ErrorCode::INVALID_INTEGER_REPRESENTATION);
+        error(tryWriteBase128Integer(rejected, 256, byte_shape, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        error(tryWriteBase128Integer(rejected, 0, {3, UNSIGNED}, order), ErrorCode::INVALID_INTEGER_SHAPE);
+        check(rejected.str().empty(), "invalid configurable integer emitted output");
+        std::istringstream invalid_shape("!");
+        error(tryReadFixedWidthInteger(invalid_shape, {0, UNSIGNED}, 1, order), ErrorCode::INVALID_INTEGER_SHAPE);
+        error(tryReadBase128Integer(invalid_shape, {1, static_cast<StreamSignedness>(-1)}, order), ErrorCode::INVALID_INTEGER_SHAPE);
+        value(tryReadByte(invalid_shape), '!');
+        std::istringstream overflow(order == LE ? std::string("\x80\x02!", 3) : std::string("\x82\x00!", 3));
+        auto bad = tryReadBase128Integer(overflow, byte_shape, order);
+        error(bad, ErrorCode::VARINT_OVERFLOW);
+        frame(bad.context(), "base128 integer", 2);
+        value(tryReadByte(overflow), '!');
+        std::istringstream noncanonical(std::string("\x80\0!", 3));
+        error(tryReadBase128Integer(noncanonical, byte_shape, order), ErrorCode::NONCANONICAL_VARINT);
+        if (order == BE)
+            value(tryReadByte(noncanonical), '\0');
+        value(tryReadByte(noncanonical), '!');
+        std::istringstream narrow(order == LE ? std::string("\0\x01!", 3) : std::string("\x01\0!", 3));
+        error(tryReadFixedWidthInteger(narrow, byte_shape, 2, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        value(tryReadByte(narrow), '!');
+        std::istringstream truncated("\x80");
+        error(tryReadBase128Integer(truncated, byte_shape, order), order == LE ? ErrorCode::UNEXPECTED_END_OF_INPUT : ErrorCode::NONCANONICAL_VARINT);
+        std::istringstream short_fixed("a");
+        const auto short_result = tryReadFixedWidthInteger(short_fixed, byte_shape, 2, order);
+        error(short_result, ErrorCode::UNEXPECTED_END_OF_INPUT);
+        frame(short_result.context(), "fixed width integer", 1);
+        CLimitedOutput fixed_sink(1), base_sink(1);
+        std::ostream fixed_out(&fixed_sink), base_out(&base_sink);
+#if LO6RS_HAS_EXCEPTIONS
+        fixed_out.exceptions(std::ios::badbit | std::ios::failbit);
+        base_out.exceptions(std::ios::badbit | std::ios::failbit);
+#endif
+        error(tryWriteFixedWidthInteger(fixed_out, 0x1234, {2, UNSIGNED}, 2, order), ErrorCode::OUTPUT_FAILURE);
+        error(tryWriteBase128Integer(base_out, 624485, {4, UNSIGNED}, order), ErrorCode::OUTPUT_FAILURE);
+        check(fixed_sink.data().size() == 1 && base_sink.data().size() == 1, "integer output exceeded sink extent");
+#if LO6RS_ENABLE_EXCEPTIONS
+        std::ostringstream throwing;
+        writeFixedWidthInteger(throwing, 0x1234, {2, UNSIGNED}, 2, order);
+        writeBase128Integer(throwing, 624485, {4, UNSIGNED}, order);
+        std::istringstream roundtrip(throwing.str());
+        check(readFixedWidthInteger(roundtrip, {2, UNSIGNED}, 2, order) == 0x1234 &&
+                  readBase128Integer(roundtrip, {4, UNSIGNED}, order) == 624485,
+              "throwing configurable integer changed value");
+        std::istringstream result_in("a"), throwing_in("a");
+        const auto failure = tryReadFixedWidthInteger(result_in, byte_shape, 2, order);
+        bool caught = false;
+        try {
+            (void)readFixedWidthInteger(throwing_in, byte_shape, 2, order);
+        } catch (const CException& ex) {
+            caught = ex.error().describe() == failure.describeError() && ex.error().code() == failure.getError()->code();
+        }
+        check(caught, "configurable integer error mode changed diagnostics");
+#endif
+    }
+    std::istringstream invalid_order("!");
+    error(tryReadBase128Integer(invalid_order, byte_shape, static_cast<StreamByteOrder>(-1)), ErrorCode::INVALID_INTEGER_REPRESENTATION);
+    value(tryReadByte(invalid_order), '!');
+#if !LO6RS_HAS_EXCEPTIONS
+    std::istringstream masked("!");
+    masked.exceptions(std::ios::badbit);
+    error(tryReadFixedWidthInteger(masked, byte_shape, 1, LE), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryReadBase128Integer(masked, byte_shape, LE), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(masked.rdbuf()->sgetc() == '!', "masked configurable integer consumed input");
 #endif
 }
 void text_output_results() {
@@ -1305,6 +1430,7 @@ int main(int argc, char** argv) {
     text_scalar_source_reporting();
     output_results();
     binary_scalar_results();
+    configurable_integer_results();
     text_output_results();
     quoted_results();
     text_name_results();

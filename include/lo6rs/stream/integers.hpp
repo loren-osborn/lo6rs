@@ -5,6 +5,7 @@
 #include <lo6rs/formats/binary.hpp>
 #include <lo6rs/formats/text.hpp>
 #include <lo6rs/stream/boundaries.hpp>
+#include <lo6rs/stream/integer_values.hpp>
 
 namespace lo6rs::serialization {
 enum class StreamTokenBoundary { SELF_DELIMITING, GRAMMAR_SEPARATOR };
@@ -32,21 +33,8 @@ public:
 };
 namespace stream_detail {
 inline std::uint64_t integer_max(CStreamIntegerShape shape) {
-    if (shape.m_signedness != StreamSignedness::SIGNED_VALUE &&
-        shape.m_signedness != StreamSignedness::UNSIGNED_VALUE)
-        throw CError("invalid stream integer signedness");
-    switch (shape.m_bytes) {
-    case 1:
-        return UINT8_MAX;
-    case 2:
-        return UINT16_MAX;
-    case 4:
-        return UINT32_MAX;
-    case 8:
-        return UINT64_MAX;
-    default:
-        throw CError("invalid stream integer width");
-    }
+    CCallStackDebugContext context;
+    return detail::legacy_result_value(integer_max_impl(shape, context));
 }
 template <class F> class CIntegerCodec final : public CStreamIntegerCodec {
     template <class U>

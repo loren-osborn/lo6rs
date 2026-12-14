@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/binary/layouts.hpp>
 #include <lo6rs/formats/opaque.hpp>
+#include <lo6rs/formats/integer_shape.hpp>
 #include <functional>
 #include <istream>
 #include <ostream>
@@ -30,12 +31,6 @@ struct CContext;
 // Binary codecs. No thread-local state or additional native codec instantiations.
 enum class BinaryIntegerEncoding { FIXED_LITTLE_ENDIAN, ZIGZAG_VARUINT };
 enum class StreamStringRole { VALUE, CLASS_NAME, SCHEMA, ENUM_NAME, RESOURCE_NAME };
-// Semantic integer storage, independent of the selected physical encoding.
-enum class StreamSignedness { UNSIGNED_VALUE, SIGNED_VALUE };
-struct CStreamIntegerShape {
-    unsigned m_bytes;
-    StreamSignedness m_signedness;
-};
 /// Borrowed synchronous value-encoding service for a document operation.
 /// The service must outlive every Context copy used by its codecs.
 class CStreamValueAccess {

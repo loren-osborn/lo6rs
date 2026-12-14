@@ -4,24 +4,11 @@
 #pragma once
 #include <lo6rs/stream/bit_components.hpp>
 #include <lo6rs/stream/integers.hpp>
+#include <lo6rs/stream/integer_values.hpp>
 #include <bit>
 #include <limits>
 
 namespace lo6rs::serialization {
-namespace stream_detail {
-// All callers validate widths in [1, 64]. Use unsigned arithmetic throughout.
-inline constexpr std::uint64_t width_mask(unsigned width) noexcept {
-    return UINT64_MAX >> (64 - width);
-}
-inline constexpr std::uint64_t extend_signed(std::uint64_t bits, unsigned width) noexcept {
-    const auto mask = width_mask(width);
-    return (bits & (UINT64_C(1) << (width - 1))) != 0 ? bits | ~mask : bits;
-}
-inline constexpr bool fits_width(std::uint64_t bits, unsigned width, bool b_signed) noexcept {
-    const auto narrowed = bits & width_mask(width);
-    return (b_signed ? extend_signed(narrowed, width) : narrowed) == bits;
-}
-} // namespace stream_detail
 
 /** Two's-complement signed integer encoding with a physical width of 1–64 bits.
  * The cursor owns physical packing order, while the codec owns significance
@@ -183,16 +170,10 @@ public:
     }
 };
 
-/// Octet significance order, independent of the host's byte order.
-enum class StreamByteOrder { LITTLE_ENDIAN_ORDER, BIG_ENDIAN_ORDER };
 namespace stream_detail {
 class CFixedWidthInteger final : public CStreamIntegerCodec {
     unsigned m_bytes;
     StreamByteOrder m_order;
-
-    unsigned shift(unsigned index) const noexcept {
-        return (m_order == StreamByteOrder::LITTLE_ENDIAN_ORDER ? index : m_bytes - 1 - index) * 8;
-    }
 
 public:
     CFixedWidthInteger(unsigned bytes, StreamByteOrder order) : m_bytes(bytes), m_order(order) {
@@ -209,28 +190,10 @@ public:
         return {StreamBoundaryKind::FIXED_BYTES, m_bytes};
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
-        if (bits > integer_max(shape))
-            throw CError("stream integer width exceeded");
-        const bool b_signed = shape.m_signedness == StreamSignedness::SIGNED_VALUE;
-        if (b_signed)
-            bits = extend_signed(bits, shape.m_bytes * 8);
-        if (!fits_width(bits, m_bytes * 8, b_signed))
-            throw CError("fixed integer physical width exceeded");
-        for (unsigned i = 0; i < m_bytes; ++i)
-            detail::put(out, static_cast<char>((bits >> shift(i)) & UINT64_C(0xff)));
+        detail::legacy_result_value(tryWriteFixedWidthInteger(out, bits, shape, m_bytes, m_order));
     }
     std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
-        const auto mask = integer_max(shape);
-        const bool b_signed = shape.m_signedness == StreamSignedness::SIGNED_VALUE;
-        std::uint64_t bits = 0;
-        for (unsigned i = 0; i < m_bytes; ++i)
-            bits |= static_cast<std::uint64_t>(static_cast<unsigned char>(detail::get(in)))
-                    << shift(i);
-        if (b_signed)
-            bits = extend_signed(bits, m_bytes * 8);
-        if (!fits_width(bits, shape.m_bytes * 8, b_signed))
-            throw CError("fixed integer exceeds semantic width");
-        return bits & mask;
+        return detail::legacy_result_value(tryReadFixedWidthInteger(in, shape, m_bytes, m_order));
     }
 };
 } // namespace stream_detail

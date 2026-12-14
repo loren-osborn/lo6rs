@@ -36,7 +36,10 @@ enum class ErrorCode {
     TEXT_NUMBER_OUTPUT_FAILED,
     INVALID_TEXT_NAME,
     MISSING_TEXT_NAME,
-    INVALID_OBJECT_IDENTITY
+    INVALID_OBJECT_IDENTITY,
+    INVALID_INTEGER_SHAPE,
+    INVALID_INTEGER_REPRESENTATION,
+    INTEGER_WIDTH_EXCEEDED
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

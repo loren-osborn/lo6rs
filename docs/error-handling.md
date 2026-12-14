@@ -464,3 +464,39 @@ output and direct stream-buffer lookahead is translated when available;
 other application exceptions retain their usual behavior. An output failure
 may leave a partial escape, and input is not rewound. Existing virtual and
 object-reader adapters remain transitional.
+
+### Configurable physical integer values
+
+`<lo6rs/stream/integer_values.hpp>` is independent of the reflected object
+system, format registry, allocator provider and the old virtual stream
+codec interface. It provides `tryReadFixedWidthInteger`,
+`tryWriteFixedWidthInteger`, `tryReadBase128Integer` and
+`tryWriteBase128Integer`, plus corresponding source-site throwing variants
+when enabled. Semantic widths are 1, 2, 4 or 8 bytes, and fixed physical
+widths can be any 1–8 bytes. Both significance orders are supported. Signed
+bit patterns use two's complement for fixed width and ZigZag for base-128.
+
+```cpp
+#include <lo6rs/stream/integer_values.hpp>
+
+using namespace lo6rs::serialization;
+const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
+auto outcome = tryReadFixedWidthInteger(input, shape, 3,
+                                        StreamByteOrder::BIG_ENDIAN_ORDER);
+if (outcome.hasValue())
+    use_value(outcome.value());
+else
+    report(outcome.describeError());
+```
+
+Invalid configuration and unrepresentable writes fail before output. A read
+can consume its full bounded physical extent before discovering semantic
+width overflow; noncanonical base-128 may be detected earlier. A transport
+failure can leave partial output or consumed input. Neither API rewinds.
+Compiler-disabled builds reject nonempty stream exception masks; anticipated
+I/O exceptions are translated if compiler handling is available.
+`fixed_width_integer()` and `base128_integer()` retain their existing virtual
+interface temporarily, but delegate physical reads/writes to the new shared
+result layer; they still require compiler exceptions pending migration of the
+virtual stream contracts. The semantic shape and byte-order enums retain
+names and namespace; their definition moved to `formats/integer_shape.hpp`.
