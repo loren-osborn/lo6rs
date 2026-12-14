@@ -431,3 +431,23 @@ APIs that still use the transitional throwing adapters remain to be migrated.
 The required quoted-name result is returned directly; optional quoted-name
 composition currently copies the immutable string into an optional value.
 Avoid assuming this path is allocation-neutral; its cost is unmeasured.
+
+### Source-site Text scalars
+
+`tryReadTextNumber<T>`, `tryReadTextBoolean`, `tryWriteTextNumber` and
+`tryWriteTextBoolean` share their implementation with `readTextNumber<T>`,
+`readTextBoolean`, `writeTextNumber` and `writeTextBoolean` (the latter four
+are declared only when `LO6RS_ENABLE_EXCEPTIONS=1`). The active context
+captures the scalar and token frames before reporting. Whitespace and
+lookahead translate anticipated `ios_base::failure`; a clean EOF ending a
+valid token remains successful, even with an EOF exception mask. A genuinely
+failed stream is not treated as an absent token. Compiler-disabled builds
+reject nonempty exception masks before I/O. The stream is not rewound.
+
+Diagnostic frames are now owned by the live context in a vector, with scope
+guards retaining indices rather than pointers to stack objects. This avoids
+an optimized GCC dangling-pointer diagnostic without disabling warnings.
+The vector may allocate on successful operations, retains capacity within an
+operation, and keeps snapshots independent. No allocation-free success-path
+or build-time improvement is claimed. Scope exit still checks LIFO ordering
+in production, and mode overrides do not allocate.

@@ -42,35 +42,63 @@ struct CTextScalarToken {
         return {m_bytes.data(), m_size};
     }
 };
-inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScalarToken& token) {
-    auto failure = [&](std::unique_ptr<CError> error_ptr) {
-        return CResult<std::monostate>::failure(std::move(error_ptr),
-                                                {"Text scalar token", token.m_size});
-    };
-    if (!input_configuration_supported(s))
-        return failure(byte_read_error(s));
-    s >> std::ws;
+inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScalarToken& token,
+                                                    CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"Text scalar token", 0});
+    if (!skip_text_whitespace(s))
+        LO6RS_FAIL(context, byte_read_error(s));
     const long boundary = s.iword(text_token_boundary_slot());
     while (true) {
-        const int c = s.peek();
-        if (s.bad() || (s.fail() && !s.eof()))
-            return failure(byte_read_error(s));
+        int c{};
+        if (!peek_text_token(s, c))
+            LO6RS_FAIL(context, byte_read_error(s));
         if (c == EOF || c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ';' || c == '}' ||
             c == ']' || c == ',' ||
             (boundary && (c == (boundary & 255) || ((boundary >> 8) && c == (boundary >> 8)))))
             break;
         if (token.m_size == token.m_bytes.size())
-            return failure(std::make_unique<CError>(ErrorCode::TEXT_TOKEN_LIMIT_EXCEEDED,
-                                                    "numeric token too long"));
+            LO6RS_FAIL(context, CError(ErrorCode::TEXT_TOKEN_LIMIT_EXCEEDED, "numeric token too long"));
         char next{};
         if (!read_byte(s, next))
-            return failure(byte_read_error(s));
+            LO6RS_FAIL(context, byte_read_error(s));
         token.m_bytes[token.m_size++] = next;
+        frame.setBytesConsumed(token.m_size);
     }
     if (!token.m_size)
-        return failure(
-            std::make_unique<CError>(ErrorCode::MISSING_TEXT_TOKEN, "missing numeric token"));
+        LO6RS_FAIL(context, CError(ErrorCode::MISSING_TEXT_TOKEN, "missing numeric token"));
     return std::monostate{};
+}
+
+template <class T>
+    requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+CResult<T> read_text_number_impl(std::istream& s, CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"Text number"});
+    CTextScalarToken token;
+    auto status = read_text_scalar_token(s, token, context);
+    if (status.encounteredError())
+        return CResult<T>::propagateFailure(status);
+    const auto text = token.view();
+    frame.setBytesConsumed(text.size());
+    T value{};
+    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value);
+    if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size())
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_NUMBER, "invalid numeric value"));
+    return value;
+}
+
+inline CResult<bool> read_text_boolean_impl(std::istream& s, CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"Text Boolean"});
+    CTextScalarToken token;
+    auto status = read_text_scalar_token(s, token, context);
+    if (status.encounteredError())
+        return CResult<bool>::propagateFailure(status);
+    const auto text = token.view();
+    if (text == "true")
+        return true;
+    if (text == "false")
+        return false;
+    frame.setBytesConsumed(text.size());
+    LO6RS_FAIL(context, CError(ErrorCode::INVALID_BOOLEAN, "invalid boolean"));
 }
 } // namespace detail
 
@@ -79,33 +107,27 @@ inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScal
 template <class T>
     requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
 [[nodiscard]] CResult<T> tryReadTextNumber(std::istream& s) {
-    detail::CTextScalarToken token;
-    auto status = detail::read_text_scalar_token(s, token);
-    if (status.encounteredError())
-        return CResult<T>::propagateFailure(status, {"Text number"});
-    const auto text = token.view();
-    T value{};
-    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value);
-    if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size())
-        return CResult<T>::failure(
-            std::make_unique<CError>(ErrorCode::INVALID_TEXT_NUMBER, "invalid numeric value"),
-            {"Text number", text.size()});
-    return value;
+    CCallStackDebugContext context;
+    return detail::read_text_number_impl<T>(s, context);
 }
-
 /// Strict Text Boolean spelling. An invalid or incomplete token is not repaired.
 [[nodiscard]] inline CResult<bool> tryReadTextBoolean(std::istream& s) {
-    detail::CTextScalarToken token;
-    auto status = detail::read_text_scalar_token(s, token);
-    if (status.encounteredError())
-        return CResult<bool>::propagateFailure(status, {"Text Boolean"});
-    const auto text = token.view();
-    if (text == "true")
-        return true;
-    if (text == "false")
-        return false;
-    return CResult<bool>::failure(
-        std::make_unique<CError>(ErrorCode::INVALID_BOOLEAN, "invalid boolean"),
-        {"Text Boolean", text.size()});
+    CCallStackDebugContext context;
+    return detail::read_text_boolean_impl(s, context);
 }
+#if LO6RS_ENABLE_EXCEPTIONS
+/// Same grammar as tryReadTextNumber; report a terminal failure at its source.
+template <class T>
+    requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+T readTextNumber(std::istream& s) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    const auto result = detail::read_text_number_impl<T>(s, context);
+    return result.value();
+}
+inline bool readTextBoolean(std::istream& s) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    const auto result = detail::read_text_boolean_impl(s, context);
+    return result.value();
+}
+#endif
 } // namespace lo6rs::serialization

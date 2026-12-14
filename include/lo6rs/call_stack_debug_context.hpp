@@ -7,6 +7,7 @@
 #include <exception>
 #include <memory>
 #include <utility>
+#include <vector>
 
 namespace lo6rs {
 /// The public entry point selects the initial reporting policy.
@@ -21,8 +22,8 @@ public:
 
 private:
     ErrorPropagation m_propagation;
-    CFrame* m_pTop{};
-    CPropagationScope* m_pModeScope{};
+    std::vector<CErrorFrame> m_frames;
+    std::size_t m_modeDepth{};
 
     static void validateMode(ErrorPropagation propagation) noexcept {
         if (propagation == ErrorPropagation::RETURN_ERROR)
@@ -43,35 +44,36 @@ public:
     CCallStackDebugContext(const CCallStackDebugContext&) = delete;
     CCallStackDebugContext& operator=(const CCallStackDebugContext&) = delete;
     ~CCallStackDebugContext() {
-        if (m_pTop || m_pModeScope)
+        if (!m_frames.empty() || m_modeDepth)
             std::terminate();
     }
     [[nodiscard]] ErrorPropagation propagation() const noexcept {
         return m_propagation;
     }
 
-    /// Add one semantic frame until scope exit. The link itself does not allocate.
+    /// Add one semantic frame until scope exit. Context-owned storage avoids
+    /// dangling borrowed links and retains capacity for subsequent scopes.
     class CFrame {
-        friend class CCallStackDebugContext;
         CCallStackDebugContext& m_context;
-        CFrame* const m_pPrevious;
-        CErrorFrame m_frame;
+        const std::size_t m_index;
 
     public:
         CFrame(CCallStackDebugContext& context, CErrorFrame frame)
-            : m_context(context), m_pPrevious(context.m_pTop), m_frame(std::move(frame)) {
-            m_context.m_pTop = this;
+            : m_context(context), m_index(context.m_frames.size()) {
+            m_context.m_frames.push_back(std::move(frame));
         }
         CFrame(const CFrame&) = delete;
         CFrame& operator=(const CFrame&) = delete;
         ~CFrame() {
-            if (m_context.m_pTop != this)
+            if (m_context.m_frames.size() != m_index + 1)
                 std::terminate();
-            m_context.m_pTop = m_pPrevious;
+            m_context.m_frames.pop_back();
         }
         /// Update evidence while this scope is active; snapshots remain unchanged.
         void setBytesConsumed(std::size_t count) noexcept {
-            m_frame.m_bytesConsumed = count;
+            if (m_index >= m_context.m_frames.size())
+                std::terminate();
+            m_context.m_frames[m_index].m_bytesConsumed = count;
         }
     };
 
@@ -79,24 +81,24 @@ public:
     /// Requesting throw mode in a disabled build is a programming violation.
     class CPropagationScope {
         CCallStackDebugContext& m_context;
-        CPropagationScope* const m_pPrevious;
+        const std::size_t m_depth;
         const ErrorPropagation m_previous;
 
     public:
         CPropagationScope(CCallStackDebugContext& context, ErrorPropagation propagation) noexcept
-            : m_context(context), m_pPrevious(context.m_pModeScope),
+            : m_context(context), m_depth(context.m_modeDepth),
               m_previous(context.m_propagation) {
             validateMode(propagation);
             m_context.m_propagation = propagation;
-            m_context.m_pModeScope = this;
+            ++m_context.m_modeDepth;
         }
         CPropagationScope(const CPropagationScope&) = delete;
         CPropagationScope& operator=(const CPropagationScope&) = delete;
         ~CPropagationScope() {
-            if (m_context.m_pModeScope != this)
+            if (m_context.m_modeDepth != m_depth + 1)
                 std::terminate();
             m_context.m_propagation = m_previous;
-            m_context.m_pModeScope = m_pPrevious;
+            --m_context.m_modeDepth;
         }
     };
 
@@ -104,9 +106,9 @@ public:
     /// surrounding existing evidence. The active reporting policy is not evidence.
     [[nodiscard]] std::shared_ptr<const CErrorContext>
     snapshot(std::shared_ptr<const CErrorContext> inner_ptr = {}) const {
-        for (auto* ptr = m_pTop; ptr; ptr = ptr->m_pPrevious)
+        for (auto it = m_frames.rbegin(); it != m_frames.rend(); ++it)
             inner_ptr = std::make_shared<const CErrorContext>(
-                CErrorContext{ptr->m_frame, std::move(inner_ptr)});
+                CErrorContext{*it, std::move(inner_ptr)});
         return inner_ptr;
     }
 };

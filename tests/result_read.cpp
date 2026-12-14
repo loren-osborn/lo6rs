@@ -26,6 +26,14 @@ namespace lo6rs::serialization {
 template <class S> concept HasThrowingByteRead = requires(S& stream) { readByte(stream); };
 template <class S> concept HasThrowingStringRead = requires(S& stream) { readWireString(stream, 5); };
 template <class S> concept HasThrowingByteWrite = requires(S& stream) { writeByte(stream, 'x'); };
+template <class S> concept HasThrowingTextNumberRead = requires(S& stream) { readTextNumber<int>(stream); };
+template <class S> concept HasThrowingTextBooleanRead = requires(S& stream) { readTextBoolean(stream); };
+template <class S> concept HasThrowingTextNumberWrite = requires(S& stream) { writeTextNumber(stream, 1); };
+template <class S> concept HasThrowingTextBooleanWrite = requires(S& stream) { writeTextBoolean(stream, true); };
+static_assert(HasThrowingTextNumberRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingTextBooleanRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingTextNumberWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingTextBooleanWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingByteRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingStringRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingByteWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
@@ -450,6 +458,55 @@ void text_scalar_results() {
     check(masked.rdbuf()->sgetc() == '4', "masked Text input consumed data");
 #else
     value(tryReadTextNumber<int>(masked), 42);
+#endif
+}
+void text_scalar_source_reporting() {
+#if LO6RS_HAS_EXCEPTIONS
+    for (const char* text_ptr : {"42", " 42"}) {
+        std::istringstream in(text_ptr);
+        in.exceptions(std::ios::eofbit | std::ios::failbit);
+        value(tryReadTextNumber<int>(in), 42);
+        check(in.eof() && !in.bad(), "numeric EOF mask changed success");
+    }
+    std::istringstream missing("  ");
+    missing.exceptions(std::ios::eofbit | std::ios::failbit);
+    error(tryReadTextBoolean(missing), ErrorCode::MISSING_TEXT_TOKEN);
+    CLimitedOutput sink(1);
+    std::ostream limited(&sink);
+    limited.exceptions(std::ios::badbit | std::ios::failbit);
+    error(tryWriteTextNumber(limited, 42), ErrorCode::OUTPUT_FAILURE);
+    check(sink.data() == "4", "masked Text numeric write changed extent");
+#endif
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream valid("42;true");
+    check(readTextNumber<int>(valid) == 42, "throwing Text number changed value");
+    check(readByte(valid) == ';' && readTextBoolean(valid), "throwing Text Boolean changed value");
+    std::ostringstream out;
+    writeTextNumber(out, 42);
+    writeTextBoolean(out, false);
+    check(out.str() == "42false", "throwing Text scalar output changed");
+    for (const std::string& text : {std::string("bad"), std::string(129, '0'), std::string(",")}) {
+        std::istringstream first(text), second(text);
+        const auto failure = tryReadTextNumber<int>(first);
+        bool caught = false;
+        try {
+            (void)readTextNumber<int>(second);
+        } catch (const CSpecificException<CError>& ex) {
+            caught = ex.error().describe() == failure.describeError() &&
+                     ex.error().code() == failure.getError()->code();
+        }
+        check(caught, "Text numeric diagnostic modes differ");
+    }
+    CLimitedOutput output_sink(2);
+    std::ostream output(&output_sink);
+    bool caught = false;
+    try {
+        writeTextBoolean(output, false);
+    } catch (const CException& ex) {
+        caught = ex.error().code() == ErrorCode::OUTPUT_FAILURE &&
+                 ex.error().describe() == "Text Boolean output: write failed";
+    }
+    check(caught && output_sink.data() == "fa", "Text Boolean throwing failure changed");
 #endif
 }
 void string_results() {
@@ -1169,6 +1226,7 @@ int main(int argc, char** argv) {
     result_contract();
     string_results();
     text_scalar_results();
+    text_scalar_source_reporting();
     output_results();
     binary_scalar_results();
     text_output_results();

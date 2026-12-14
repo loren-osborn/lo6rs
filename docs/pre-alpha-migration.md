@@ -95,3 +95,10 @@ while the compiler still supports exceptions. Other external exceptions are
 not universally translated. Without compiler exceptions, the unsupported
 stream mask is still rejected before I/O. Legacy higher-level code and old
 adapters are transitional and have not all adopted this behavior.
+
+Native Text numbers and Booleans now have paired `tryReadTextNumber<T>` /
+`readTextNumber<T>`, `tryReadTextBoolean` / `readTextBoolean`,
+`tryWriteTextNumber` / `writeTextNumber`, and `tryWriteTextBoolean` /
+`writeTextBoolean` entry points. Prefer the `try` variant for returned errors;
+throwing variants only exist in exception-enabled builds. Older contextual
+format callers still use migration adapters.

@@ -6,30 +6,51 @@
 #include <charconv>
 
 namespace lo6rs::serialization {
+namespace detail {
+template <class T>
+    requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+CResult<std::monostate> write_text_number_impl(std::ostream& s, T value,
+                                               CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"Text number output"});
+    char buffer[128];
+    const auto converted = std::to_chars(buffer, buffer + sizeof(buffer), value);
+    if (converted.ec != std::errc{})
+        LO6RS_FAIL(context, CError(ErrorCode::TEXT_NUMBER_OUTPUT_FAILED, "numeric conversion failed"));
+    return write_bytes_impl(s, {buffer, static_cast<std::size_t>(converted.ptr - buffer)}, context);
+}
+inline CResult<std::monostate> write_text_boolean_impl(std::ostream& s, bool value_bool,
+                                                       CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"Text Boolean output"});
+    return write_bytes_impl(s, value_bool ? "true" : "false", context);
+}
+} // namespace detail
 /// Write the ordinary shortest round-trip Text number representation. The
 /// separate exact-evidence writer is not used by this API.
 template <class T>
     requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
 CResult<std::monostate> tryWriteTextNumber(std::ostream& s, T value) {
-    char buffer[128];
-    const auto converted = std::to_chars(buffer, buffer + sizeof(buffer), value);
-    if (converted.ec != std::errc{})
-        return CResult<std::monostate>::failure(
-            std::make_unique<CError>(ErrorCode::TEXT_NUMBER_OUTPUT_FAILED,
-                                     "numeric conversion failed"),
-            {"Text number output"});
-    auto result = tryWriteBytes(s, {buffer, static_cast<std::size_t>(converted.ptr - buffer)});
-    if (result.encounteredError())
-        return CResult<std::monostate>::propagateFailure(result, {"Text number output"});
-    return result;
+    CCallStackDebugContext context;
+    return detail::write_text_number_impl(s, value, context);
 }
 /// Write the native Text Boolean spelling.
 inline CResult<std::monostate> tryWriteTextBoolean(std::ostream& s, bool value_bool) {
-    auto result = tryWriteBytes(s, value_bool ? "true" : "false");
-    if (result.encounteredError())
-        return CResult<std::monostate>::propagateFailure(result, {"Text Boolean output"});
-    return result;
+    CCallStackDebugContext context;
+    return detail::write_text_boolean_impl(s, value_bool, context);
 }
+#if LO6RS_ENABLE_EXCEPTIONS
+template <class T>
+    requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
+void writeTextNumber(std::ostream& s, T value) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    const auto result = detail::write_text_number_impl(s, value, context);
+    (void)result.value();
+}
+inline void writeTextBoolean(std::ostream& s, bool value_bool) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    const auto result = detail::write_text_boolean_impl(s, value_bool, context);
+    (void)result.value();
+}
+#endif
 /// Write the existing quoted string representation byte-for-byte. The failure
 /// stage is reported without claiming an external stream can be rewound.
 inline CResult<std::monostate> tryWriteQuotedString(std::ostream& s, std::string_view value) {

@@ -41,6 +41,39 @@ inline bool read_byte(std::istream& s, char& c) {
     return static_cast<bool>(s.get(c));
 #endif
 }
+// EOF alone is a valid outcome of whitespace and token lookahead. Catch only
+// the anticipated stream exception, without changing the caller's mask.
+inline bool skip_text_whitespace(std::istream& s) {
+    if (!input_configuration_supported(s))
+        return false;
+#if LO6RS_HAS_EXCEPTIONS
+    try {
+        s >> std::ws;
+    } catch (const std::ios_base::failure&) {
+        return s.eof() && !s.bad() && !s.fail();
+    }
+#else
+    s >> std::ws;
+#endif
+    return !s.bad() && !s.fail();
+}
+inline bool peek_text_token(std::istream& s, int& c) {
+    if (s.eof() && !s.bad() && !s.fail()) {
+        c = std::char_traits<char>::eof();
+        return true;
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    try {
+        c = s.peek();
+    } catch (const std::ios_base::failure&) {
+        c = std::char_traits<char>::eof();
+        return s.eof() && !s.bad() && !s.fail();
+    }
+#else
+    c = s.peek();
+#endif
+    return !s.bad() && !s.fail();
+}
 inline std::unique_ptr<CError> byte_read_error(const std::istream& s) {
 #if !LO6RS_HAS_EXCEPTIONS
     if (s.exceptions() != std::ios_base::goodbit)
