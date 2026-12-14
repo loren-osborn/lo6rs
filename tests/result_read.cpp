@@ -379,6 +379,41 @@ void binary_scalar_results() {
     check(output.str().empty(), "scalar wrote despite unsupported stream mask");
 #endif
 }
+void scalar_composition_diagnostics() {
+    CCallStackDebugContext context;
+    CCallStackDebugContext::CFrame outer(context, {"caller"});
+    std::istringstream in("\x80");
+    const auto result = lo6rs::serialization::detail::read_wire_scalar_impl<int>(in, context);
+    error(result, ErrorCode::UNEXPECTED_END_OF_INPUT);
+    frame(result.context(), "caller");
+    frame(result.context()->m_pInner.get(), "varint", 1);
+    auto rejected = lo6rs::serialization::detail::authorize_binary_version_impl({"Example", 1, 2}, {}, context);
+    frame(rejected.context(), "caller");
+    check(rejected.context()->m_pInner->m_frame.m_className == "Example", "lost version class");
+    auto identity = lo6rs::serialization::detail::parse_address_identity_impl("01", context);
+    frame(identity.context(), "caller");
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream invalid("\x02");
+    bool caught = false;
+    try { (void)readWireScalar<bool>(invalid); }
+    catch (const CSpecificException<CInvalidBooleanError>& e) {
+        caught = e.error().code() == ErrorCode::INVALID_BOOLEAN;
+    }
+    check(caught, "scalar composition lost typed exception");
+    std::ostringstream out;
+    writeBinaryScalar(out, std::uint16_t{300});
+    writeWireScalar(out, std::int16_t{-129});
+    std::istringstream roundtrip(out.str());
+    check(readBinaryScalar<std::uint16_t>(roundtrip) == 300 &&
+          readWireScalar<std::int16_t>(roundtrip) == -129, "throwing scalar roundtrip failed");
+    check(parseAddressIdentity32("123") == 123, "throwing identity failed");
+    authorizeBinaryVersion({"Example", 1, 1});
+    caught = false;
+    try { authorizeBinaryVersion({"Example", 1, 2}); }
+    catch (const CException& e) { caught = e.error().code() == ErrorCode::BINARY_VERSION_MISMATCH; }
+    check(caught, "version did not throw");
+#endif
+}
 void configurable_integer_results() {
     constexpr auto LE = StreamByteOrder::LITTLE_ENDIAN_ORDER;
     constexpr auto BE = StreamByteOrder::BIG_ENDIAN_ORDER;
@@ -1430,6 +1465,7 @@ int main(int argc, char** argv) {
     text_scalar_source_reporting();
     output_results();
     binary_scalar_results();
+    scalar_composition_diagnostics();
     configurable_integer_results();
     text_output_results();
     quoted_results();
