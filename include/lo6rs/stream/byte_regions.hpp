@@ -2,7 +2,7 @@
  * @brief Borrowed, checked byte subregions with explicit offset and extent units.
  */
 #pragma once
-#include <lo6rs/formats/contracts.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <cstddef>
 #include <string_view>
 
@@ -23,17 +23,38 @@ struct CByteRegionSpec {
  * bit offsets, negative offsets or ownership/alias policy is implied.
  * Check bounds before multiplication and addition, including empty regions.
  */
-inline std::string_view checked_byte_region(std::string_view containing, CByteRegionSpec spec) {
+namespace stream_detail {
+inline CResult<std::string_view> byte_region_impl(std::string_view containing, CByteRegionSpec spec,
+                                                CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"select byte region"});
     if (!spec.m_offsetUnitBytes || !spec.m_extentUnitBytes || !spec.m_alignmentBytes ||
         spec.m_baseBytes > containing.size())
-        throw CError("invalid byte region specification");
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "invalid byte region specification"));
     if (spec.m_offset > (containing.size() - spec.m_baseBytes) / spec.m_offsetUnitBytes)
-        throw CError("byte region offset outside containing extent");
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "byte region offset outside containing extent"));
     const auto offset = spec.m_baseBytes + spec.m_offset * spec.m_offsetUnitBytes;
     if (offset % spec.m_alignmentBytes)
-        throw CError("misaligned byte region offset");
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "misaligned byte region offset"));
     if (spec.m_extent > (containing.size() - offset) / spec.m_extentUnitBytes)
-        throw CError("byte region exceeds containing extent");
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "byte region exceeds containing extent"));
     return containing.substr(offset, spec.m_extent * spec.m_extentUnitBytes);
 }
+} // namespace stream_detail
+[[nodiscard]] inline CResult<std::string_view> trySelectByteRegion(std::string_view containing,
+                                                                  CByteRegionSpec spec) {
+    CCallStackDebugContext context;
+    return stream_detail::byte_region_impl(containing, spec, context);
+}
+#if LO6RS_ENABLE_EXCEPTIONS
+inline std::string_view selectByteRegion(std::string_view containing, CByteRegionSpec spec) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(stream_detail::byte_region_impl(containing, spec, context));
+}
+#endif
+#if LO6RS_HAS_EXCEPTIONS
+// Transitional callers retain the legacy diagnostic carrier.
+inline std::string_view checked_byte_region(std::string_view containing, CByteRegionSpec spec) {
+    return detail::legacy_result_value(trySelectByteRegion(containing, spec));
+}
+#endif
 } // namespace lo6rs::serialization
