@@ -154,3 +154,25 @@ Use the normal native class declaration macros; rebuild all consumers. With
 RTTI off, undeclared dynamic subclasses cannot always be detected through a
 base reference; do not use them as exact inline objects. See
 [native object casts](native-object-casts.md).
+
+## Exact evidence, staged definitions and retained edits
+
+Use `tryWriteExactFloat` for exact finite floating-point decimal evidence,
+`trySelectByteRegion` for checked region selection and `tryMakeDigestEvidence`,
+`tryMakeRegionDigestEvidence` or `tryVerifyRegionDigest` for checked evidence
+operations. The corresponding unprefixed functions are optional throwing
+entry points. The narrow region evidence API is in
+`lo6rs/stream/region_digest_values.hpp`; a digest mismatch is a successful
+verification outcome, not an operational failure. Invalid extents, alignment
+and budget violations are errors. Existing session-based calls are legacy
+adapters.
+
+Use `CUnknownClass::tryCreate` (or optional `create`) for untrusted class
+definitions and `tryCheckMetadataCaptureBudget` for checked metadata capture.
+Validation precedes publication and budget consumption. This does not yet
+implement the root/child mapper publication architecture.
+
+`CObject::tryEditGenericProperty` and `tryReplaceGenericProperty` remain the
+result-returning interfaces. Their unprefixed counterparts are now declared
+only with `LO6RS_ENABLE_EXCEPTIONS=1` and use the composed exception carrier.
+Do not use the internal legacy adapters in application code.

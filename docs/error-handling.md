@@ -111,8 +111,9 @@ cycle, but the allocation-provider contract and class-info initialization must
 still be resolved before changing the error base. Keep error construction
 independent of successful class-info initialization, respect the allocator
 provider, and do not create different diagnostic class layouts for different
-compiler-feature configurations. The final error allocation-failure policy
-remains open; the present diagnostic uses standard allocation.
+compiler-feature configurations. Genuine memory exhaustion is outside the recovery guarantee (Q05.01–02);
+invalid sizes and configured limits remain ordinary errors. The present
+diagnostic uses standard allocation.
 
 `<lo6rs/reflection/generic_properties.hpp>` (also included by
 `reflection/object.hpp`) supplies `CObject::tryEditGenericProperty()` and
@@ -123,7 +124,10 @@ stale promoted interpretations. Snapshot replacement is a trusted operation,
 not an authorization to bypass typed editing or reinterpret opaque bytes.
 The checked commit moves an already staged value/snapshot without throwing.
 Copies of caller-supplied values and error allocations still follow the
-allocator contract. The legacy adapters preserve their exception categories.
+allocator contract. Optional `editGenericProperty()` and `replaceGenericProperty()` share the
+source-site implementation and exist only with `LO6RS_ENABLE_EXCEPTIONS=1`.
+Temporary internal legacy adapters preserve their exception categories for
+unmigrated consumers.
 Consumers of the narrow `object_base.hpp` that edit retained properties must
 include `generic_properties.hpp` or `object.hpp`. These result APIs do not yet
 make the whole object header usable with compiler exceptions disabled.
@@ -250,7 +254,7 @@ exception masks cleared; as with the input result APIs, enabled compiler
 exceptions requested by the caller's stream or external components are not
 caught, and a nonempty exception mask is rejected before I/O when compiler
 exceptions are disabled. No recovery callback is appropriate for these hard
-physical output failures. Allocation failure remains a separate open policy.
+physical output failures. Genuine memory exhaustion is outside the recovery guarantee.
 
 `<lo6rs/formats/text_write.hpp>` supplies `tryWriteTextNumber()`,
 `tryWriteTextBoolean()` and `tryWriteQuotedString()`. These use the native Text
