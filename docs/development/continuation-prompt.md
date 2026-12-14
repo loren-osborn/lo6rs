@@ -269,3 +269,7 @@ limitations, commit only the locally green increment, and export a complete
 new main Git bundle, incremental patch and verification logs. Verify the bundle
 and independent clone, report the exact HEAD and next priorities, and distinguish
 focused local testing from exact-candidate external CI. Do not push to GitHub.
+
+## Active architecture design review
+
+See [design migration review](../design-migration/README.md) for the permanent question register and owner decision log. Review unresolved design choices before the large-scale error and class-information migration.

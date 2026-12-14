@@ -353,3 +353,7 @@ Update the relevant worklist, docs and verification history with each green
 increment. Export a complete `main` bundle and patch from the actual starting
 revision; verify independent clone, clean working tree and ancestor continuity.
 No automatic pushes, unrequested branch rewrite or new mandatory SDKs.
+
+## Active architecture design review
+
+See [design migration review](../design-migration/README.md) for the permanent question register and owner decision log. Review unresolved design choices before the large-scale error and class-information migration.
