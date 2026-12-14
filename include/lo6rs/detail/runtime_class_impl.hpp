@@ -198,6 +198,9 @@ public:
         }
         return *this;
     }
+    detail::CNativeClassId nativeExactClass() const noexcept override {
+        return detail::native_class_id<CRuntimeDefined>();
+    }
     const CClassInfo& classInfo() const final {
         return *m_pDescriptor;
     }
@@ -318,7 +321,11 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
         if constexpr (Layers::PRESENT) {
             // The completeness assertion in install_method_bridges owns
             // rejection of abstract generated classes, not a final-class warning.
-            struct CUnknownInternal : Layers::CUnknown {};
+            struct CUnknownInternal : Layers::CUnknown {
+                CNativeClassId nativeExactClass() const noexcept override {
+                    return native_class_id<CUnknownInternal>();
+                }
+            };
             using RuntimeParent = typename Layers::CRuntime;
             struct CRuntimeDefinedInternal : RuntimeParent {
                 using RuntimeParent::RuntimeParent;
@@ -329,7 +336,11 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
                           "automatic native bridge requires a compatible unknown factory; supply a "
                           "method list or declare custom bridges");
             if constexpr (!std::is_abstract_v<Native> && std::default_initializable<Native>) {
-                struct CUnknownInternal final : Native {};
+                struct CUnknownInternal final : Native {
+                    CNativeClassId nativeExactClass() const noexcept override {
+                        return native_class_id<CUnknownInternal>();
+                    }
+                };
                 install_method_bridges<CUnknownInternal, CRuntimeDefined<Native>, Native>(builder,
                                                                                           {});
             }

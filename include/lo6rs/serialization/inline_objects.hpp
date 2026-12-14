@@ -13,7 +13,7 @@ template <class T, class F>
              std::copy_constructible<T> && std::is_copy_assignable_v<T>
 struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
-        if (typeid(v) != typeid(T))
+        if (!::lo6rs::detail::has_exact_native_class<T>(v))
             throw CError("inline object type mismatch");
         if (c.limits().m_maxDepth < 2)
             throw CError("object depth limit exceeded");
@@ -98,7 +98,7 @@ public:
 
     void validate(const void* ptr) const override {
         auto& object = *static_cast<const T*>(ptr);
-        if (typeid(object) != typeid(T))
+        if (!detail::has_exact_native_class<T>(object))
             throw std::invalid_argument("inline object must have exact type");
         for (auto prop : object.classInfo().properties())
             prop->validate(object);

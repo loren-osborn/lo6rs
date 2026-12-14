@@ -29,7 +29,7 @@ endif()
 
 # These tests intentionally select their own provider or require no metadata.
 if(lo6rs_testing)
-  # The native cast gate remains narrow: the full reflected core still requires RTTI.
+  # Narrow native-cast and optional compiler verification gates.
   lo6rs_test(lo6rs_native_object_cast_tests tests/native_object_cast.cpp)
   target_sources(lo6rs_native_object_cast_tests PRIVATE tests/native_cast_peer.cpp)
   lo6rs_test(lo6rs_native_cast_rtti_verification_tests tests/native_object_cast.cpp)

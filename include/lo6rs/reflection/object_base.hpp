@@ -8,6 +8,9 @@
 #include <concepts>
 #include <iosfwd>
 #include <type_traits>
+#if LO6RS_HAS_RTTI
+#include <typeinfo>
+#endif
 #include <span>
 #include <utility>
 #include <lo6rs/event_listener.hpp>
@@ -82,6 +85,12 @@ protected:
     /// Implementations may expose only actual, accessible C++ subobjects.
     virtual const void* nativeAddress(detail::CNativeClassId type) const noexcept {
         return type == detail::native_class_id<CObject>() ? this : nullptr;
+    }
+    // Exact declared identity is distinct from a successful ancestry query.
+    // Undeclared native subclasses inherit this identity; RTTI can diagnose
+    // that contract violation when available without requiring it.
+    virtual detail::CNativeClassId nativeExactClass() const noexcept {
+        return detail::native_class_id<CObject>();
     }
     virtual const detail::CRuntimePropertyAccess* runtimePropertyAccess() const noexcept {
         return nullptr;
@@ -203,6 +212,9 @@ struct CObjectCastAccess {
 #endif
         return result_ptr;
     }
+    static CNativeClassId exactClass(const CObject& object) noexcept {
+        return object.nativeExactClass();
+    }
     static const CRuntimePropertyAccess* runtimeProperties(const CObject& object) noexcept {
         return object.runtimePropertyAccess();
     }
@@ -252,6 +264,20 @@ concept DeclaredNativeCast = requires {
     typename T::Lo6rsNativeCastSelf;
     requires std::same_as<typename T::Lo6rsNativeCastSelf, T>;
 };
+/// Exact inline values require a declared concrete native identity, not just
+/// a compatible ancestor. An undeclared derived object seen via its base
+/// reference is indistinguishable without RTTI; check it when available.
+template <class T>
+    requires DeclaredNativeCast<T> && std::derived_from<T, CObject>
+[[nodiscard]] bool has_exact_native_class(const CObject& object) noexcept {
+    if (CObjectCastAccess::exactClass(object) != native_class_id<T>())
+        return false;
+#if LO6RS_HAS_RTTI
+    if (typeid(object) != typeid(T))
+        return false;
+#endif
+    return true;
+}
 } // namespace detail
 } // namespace lo6rs
 
@@ -265,5 +291,8 @@ concept DeclaredNativeCast = requires {
         if (type == ::lo6rs::detail::native_class_id<CLASS>())                                     \
             return this;                                                                           \
         return PARENT::nativeAddress(type);                                                        \
+    }                                                                                              \
+    ::lo6rs::detail::CNativeClassId nativeExactClass() const noexcept override {                   \
+        return ::lo6rs::detail::native_class_id<CLASS>();                                         \
     }                                                                                              \
     using Lo6rsNativeCastSelf = CLASS

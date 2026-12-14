@@ -368,6 +368,9 @@ protected:
             return static_cast<const Derived*>(this);
         return Base::nativeAddress(type);
     }
+    detail::CNativeClassId nativeExactClass() const noexcept override {
+        return detail::native_class_id<Derived>();
+    }
     const CTypeCapabilities& capabilityTable() const noexcept final {
         return detail::descriptor_capabilities<Derived>;
     }

@@ -489,10 +489,14 @@ stateful descriptors retain their configuration comparisons. Text schema
 metadata recognizes the final plain/default descriptors using native casts.
 This is a source-level migration for custom descriptor authors; rebuild all
 consumers. The value-only regression executable now compiles without RTTI.
-Two unconditional compiler RTTI checks remain in `serialization/inline_objects.hpp`:
-exact inline-object validation must not be relaxed for an undeclared derived
-class. The class-info bootstrap redesign and full exception independence,
-including reflected CError, remain outstanding.
+The two previously unconditional compiler RTTI checks in
+`serialization/inline_objects.hpp` are now conditional supplementary checks.
+Exact declared native identity is checked even without RTTI; the native
+class declaration contract cannot detect an undeclared derived instance
+through a base reference without RTTI. Full reflected-core syntax and the
+native reflection integration regression have been exercised locally without
+RTTI (compiler exceptions on). The class-info bootstrap redesign and full
+exception independence, including reflected CError, remain outstanding.
 
 ## Native output result migration
 

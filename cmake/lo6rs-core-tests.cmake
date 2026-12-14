@@ -369,6 +369,11 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_javascript_bridge_tests tests/javascript_bridge.cpp)
   lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)
   lo6rs_test(lo6rs_native_cast_reflection_tests tests/native_cast_reflection.cpp)
+  # The existing full reflection regression doubles as a no-RTTI core gate
+  # for the qualified standard-any GNU/Clang configurations; no duplicate job.
+  if(NOT MSVC AND NOT lo6rs_use_boost_any)
+    target_compile_options(lo6rs_native_cast_reflection_tests PRIVATE -fno-rtti)
+  endif()
   # Reflection descriptors can be included independently; value/storage-only
   # contracts must not instantiate native object definitions or class registration.
   foreach(component type type_capabilities type_capability_bindings native_type scalar_types dynamic_properties object_base generic_properties object object_view

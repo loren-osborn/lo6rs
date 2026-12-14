@@ -219,6 +219,9 @@ public:                                                                         
             using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                        \
             using RuntimeParent = typename Layers::CRuntime;                                       \
             struct CUnknownInternal : Layers::CUnknown {                                           \
+                ::lo6rs::detail::CNativeClassId nativeExactClass() const noexcept override {       \
+                    return ::lo6rs::detail::native_class_id<CUnknownInternal>();                  \
+                }                                                                                  \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
             };                                                                                     \
             struct CRuntimeDefinedInternal : RuntimeParent {                                       \

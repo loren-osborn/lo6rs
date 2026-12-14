@@ -43,6 +43,10 @@ static_assert(std::same_as<decltype(object_cast<CDerived>(static_cast<const CObj
 static_assert(std::same_as<decltype(object_cast<const CDerived>(static_cast<CObject*>(nullptr))),
                            const CDerived*>);
 static_assert(noexcept(object_cast<CDerived>(nullptr)));
+template <class T> concept HasExactIdentity = requires(const CObject& object) {
+    detail::has_exact_native_class<T>(object);
+};
+static_assert(!HasExactIdentity<CUndeclared>);
 } // namespace
 int main() {
     CDerived object;
@@ -57,7 +61,13 @@ int main() {
     check(object_cast<CDerived>(nullptr) == nullptr);
     const CObject* const_ptr = ptr;
     check(object_cast<CDerived>(const_ptr) == &object);
+    CBase base;
+    check(detail::has_exact_native_class<CBase>(base));
+    check(detail::has_exact_native_class<CDerived>(object));
+    check(!detail::has_exact_native_class<CBase>(object));
+    check(!detail::has_exact_native_class<COther>(object));
     CUndeclared undeclared;
+    check(detail::has_exact_native_class<CDerived>(undeclared) == !bool(LO6RS_HAS_RTTI));
     check(object_cast<CDerived>(&undeclared) == &undeclared);
     check(object_cast<CUndeclared>(&undeclared) == nullptr);
 #if LO6RS_HAS_RTTI
@@ -68,6 +78,7 @@ int main() {
 #endif
     CVirtual virtual_base;
     check(object_cast<CVirtual>(&virtual_base) == &virtual_base);
+    check(detail::has_exact_native_class<CVirtual>(virtual_base));
     auto owner_ptr = std::make_shared<CDerived>();
     std::shared_ptr<CObject> base_ptr = owner_ptr;
     auto next_ptr = shared_object_cast<CDerived>(base_ptr);

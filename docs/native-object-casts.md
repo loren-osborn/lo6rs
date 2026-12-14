@@ -109,13 +109,24 @@ slots and concrete semantic descriptors. Run them using:
 ctest --test-dir build -R '^lo6rs_native_(object_cast|cast_reflection|cast_rtti_verification)_tests$' --output-on-failure
 ```
 
-The standalone target uses two translation units to check identity and currently requires compiler exceptions to parse the
-other lightweight object-base operations. The full core still requires
-compiler RTTI and exceptions while the [portability restoration](development/portability-restoration.md)
-continues. Existing throwing operations internally translate a failed pointer
-query into their established error contract; this is not yet the intended
-structured-result implementation. Do not enable a full no-RTTI build on the
-strength of the narrow test alone.
+The standalone target uses two translation units to check identity and also
+works without compiler exceptions. Exact inline-object validation now compares
+the native exact-class token, independently of class metadata or the ancestor
+cast query. Declared derived classes, generated unknown bridges and runtime
+bridges cannot masquerade as the exact declared inline class. A class passed
+as the statically requested inline type must have its own native declaration.
+With compiler RTTI available, exact checks additionally compare `typeid` to
+detect an undeclared derived instance seen through a declared base reference.
+Without RTTI such an undeclared instance cannot in general be distinguished;
+passing it as an exact inline value violates the native declaration contract.
+No vtable inspection or compiler RTTI requirement is introduced. All translation
+units must agree on the build configuration; recompile after the new virtual
+exact-identity query. Custom handwritten native declarations should use
+`LO6RS_DECLARE_NATIVE_CAST` rather than implementing only `nativeAddress`.
+The existing full reflection regression is compiled without RTTI on the
+qualified non-MSVC standard-any configuration. Compiler exceptions are still
+required by its legacy callers. Full external matrix qualification remains
+outstanding; see [portability restoration](development/portability-restoration.md).
 
 The unused `CProperty::offset()` diagnostic was removed rather than silently
 changing its complete-object semantics. Typed member address access remains.

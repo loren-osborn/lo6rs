@@ -1,6 +1,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/self_reflection.hpp>
 #include <cstdlib>
+#include <sstream>
 using namespace lo6rs;
 namespace {
 void check(bool ok) {
@@ -55,6 +56,26 @@ int main() {
     CDerived derived;
     CObject& object = derived;
     check(object_cast<CDerived>(&object) == &derived);
+    check(detail::has_exact_native_class<CDerived>(derived));
+    check(!detail::has_exact_native_class<CBase>(derived));
+    CBase native_base;
+    auto inline_type = object_type<CBase>();
+    inline_type->validate(&native_base);
+    try {
+        inline_type->validate(static_cast<CBase*>(&derived));
+        std::abort();
+    } catch (const std::invalid_argument&) {
+    }
+    std::ostringstream output;
+    try {
+        serialization::CCodec<CBase, serialization::CBinary>::write(output, derived, {});
+        std::abort();
+    } catch (const serialization::CError&) {
+        check(output.str().empty());
+    }
+    auto unknown_ptr = CBase::lo6rsMakeUnknown();
+    check(object_cast<CBase>(unknown_ptr.get()) &&
+          !detail::has_exact_native_class<CBase>(*unknown_ptr));
     const auto& property = CBase::staticClassInfo().property("m_value");
     check(property.get<int>(object) == 4);
     check(property.address(object) == &derived.m_value);
@@ -79,6 +100,7 @@ int main() {
     auto instance_ptr = definition.create();
     check(object_cast<CBase>(instance_ptr.get()) != nullptr);
     check(detail::CObjectCastAccess::runtimeProperties(*instance_ptr) != nullptr);
+    check(!detail::has_exact_native_class<CBase>(*instance_ptr));
     const CObject& const_instance = *instance_ptr;
     check(detail::CObjectCastAccess::runtimeProperties(const_instance) != nullptr);
     check(object_cast<CDerived>(instance_ptr.get()) == nullptr);
