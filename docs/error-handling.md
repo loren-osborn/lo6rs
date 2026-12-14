@@ -29,8 +29,8 @@ and payload paths are translated when compiler support is available. A
 throwing wrapper never deliberately converts a returned failure at its outer
 boundary; terminal reporting happens inside the operation. The older
 `valueOrThrow` and internal legacy adapters below remain transitional, not
-patterns for new code. CError reflection/causal data and mapper integration
-remain open. See the [checkpoint](design-migration/implementation-checkpoint.md)
+patterns for new code. Causal diagnostics are supported by composition; CError
+reflection and mapper integration remain open. See the [checkpoint](design-migration/implementation-checkpoint.md)
 for precise scope and qualification.
 
 ## Results
@@ -41,12 +41,21 @@ for precise scope and qualification.
 type. Its `std::runtime_error` base is retained during migration, so existing
 exception handlers continue to work. Legacy message-only constructors report
 `ErrorCode::UNSPECIFIED`. Diagnostics can carry an immutable chain of owned `CErrorFrame` values.
-The original category and `what()` message identify the immediate cause;
+The original category and `what()` message identify the immediate failure;
 `context()` exposes the outer-to-inner chain (borrowed from the diagnostic),
 and `describe()` renders it for people. The frames can contain an operation,
 a class and field name, and an optional number of bytes consumed relative to
 that operation. They do not claim an absolute position in a possibly
 nonseekable input stream. Complete object/graph path tracking is still future work.
+
+An independently meaningful failure may refer to its cause using the optional
+`std::shared_ptr<const CError>` constructor argument. `cause()` borrows it and
+`shareCause()` retains it. The causal owner is fixed at construction; the
+error and its cause retain their own diagnostic paths. `describe()` renders
+both, including nested causes; `what()` remains the immediate message. For
+ordinary propagation preserve the original error instead of inventing another
+cause. Construct causes from already published immutable errors; do not retain
+mutable aliases. The causal chain is not yet reflected or serializable.
 
 `<lo6rs/result.hpp>` defines the immutable typed outcome
 `CValueOrError<T, Err = CError>` (`CResult<T, Err>` is an alias). `Err` must
@@ -121,14 +130,17 @@ make the whole object header usable with compiler exceptions disabled.
 
 The optional `valueOrThrow(result)` convenience is only declared when
 `LO6RS_ENABLE_EXCEPTIONS=1` and requires copy-constructible `T`. It copies the
-successful value, or throws a `CErrorException` sharing the original diagnostic
-(`error()`), with its base carrying the complete contextual message. Copies
-follow the normal copy semantics of `T` (including allocator selection).
+successful value, or throws a `CSpecificException<Err>` sharing the original
+diagnostic (`error()`) and complete context (`context()`, `describe()`). It
+cannot recover the live source call stack of an already completed operation;
+prefer the paired throwing entry point. Copies follow the normal copy
+semantics of `T` (including allocator selection).
 The internal by-value legacy bridge moves its own local successful payload to
 avoid additional copies and preserve the original string allocator. Legacy
-exceptions can still slice a diagnostic subtype; the final carrier should
-be separate from the reflected diagnostic class. These bridges require compiler
-exceptions and neither duplicates the parser.
+exceptions can still slice a diagnostic subtype. `CException` and
+`CSpecificException<Err>` are separate from the diagnostic hierarchy; only
+the legacy internal bridge still throws a by-value diagnostic. These bridges
+require compiler exceptions and neither duplicates the parser.
 
 ## Propagating a failure across layers
 
@@ -139,7 +151,8 @@ before publication; once shared, attach new immutable outer frames to the
 new result. `describeError()` renders all frames and the original message.
 `CError::describe()` on the original diagnostic renders its original frames.
 The additional shared ownership control block and contextual frames allocate
-only on failure. Allocation failure policy remains unresolved.
+only on failure. Genuine memory exhaustion is outside the recovery guarantee;
+reject invalid input sizes and configured limits before allocating.
 
 The native Binary/Wire and quoted Text string readers now compose results from
 physical reads, length validation and payload decoding, without catch or throw.

@@ -53,9 +53,10 @@ bootstrap are outstanding. In particular, the existing narrow header probes
 require CObject to remain incomplete and the existing narrow tests have no
 application allocator provider. The reflected error change needs coordinated
 changes to those dependencies/qualification contracts, not multiple inheritance.
-Legacy `CErrorException`, `valueOrThrow`, legacy_result_value and result-local
-ascent frames remain internal-migration-era scaffolding; they are NOT the final
+At this historical checkpoint, legacy `CErrorException`, `valueOrThrow`,
+legacy_result_value and result-local ascent frames remained migration-era scaffolding; they are NOT the final
 source-site reporting architecture and must be retired as callers migrate.
+`CErrorException` has since been removed; see the current sprint record.
 The existing callback signatures remain; mapper-owned callback and root/child
 mapper implementation are not part of this increment. The block dispatcher is
 roadmap-only. No API compatibility wrappers are promised after migration.

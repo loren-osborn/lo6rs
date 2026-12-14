@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/config.hpp>
 #include <lo6rs/error.hpp>
+#include <lo6rs/exception.hpp>
 #include <lo6rs/result_fwd.hpp>
 #include <concepts>
 #include <exception>
@@ -43,9 +44,6 @@ private:
 #if LO6RS_HAS_EXCEPTIONS
     template <class U, class E>
     friend U serialization::detail::legacy_result_value(CResult<U, E> result);
-#endif
-#if LO6RS_ENABLE_EXCEPTIONS
-    friend class CErrorException;
 #endif
     struct CFailure {
         // Const owners make moving a failure copy its references instead of
@@ -110,6 +108,13 @@ public:
         if (const auto* failure_ptr = std::get_if<1>(&m_value))
             return failure_ptr->m_pContext.get();
         return nullptr;
+    }
+    /// Retain full diagnostic context independently of the result, including
+    /// any migration-era frames appended on ascent.
+    [[nodiscard]] std::shared_ptr<const CErrorContext> shareContext() const noexcept {
+        if (const auto* failure_ptr = std::get_if<1>(&m_value))
+            return failure_ptr->m_pContext;
+        return {};
     }
     /// Render the complete failure, including context added by propagation.
     [[nodiscard]] std::string describeError() const {
@@ -179,26 +184,15 @@ template <class T, class Err> T legacy_result_value(CResult<T, Err> result) {
 } // namespace serialization::detail
 #endif
 #if LO6RS_ENABLE_EXCEPTIONS
-/// Optional carrier shares the immutable typed diagnostic; its transitional
-/// base includes the full context of the result translated to an exception.
-class CErrorException final : public CError {
-    std::shared_ptr<const CError> m_pError;
-
-public:
-    template <class T, class Err>
-    explicit CErrorException(const CResult<T, Err>& result)
-        : CError(result.legacyDiagnostic()), m_pError(result.shareError()) {}
-    [[nodiscard]] const CError& error() const noexcept {
-        return *m_pError;
-    }
-};
-/// Copy the successful value or throw a carrier sharing the immutable error.
+/// Explicit adapter for an already completed result. This cannot recreate
+/// the original live failure stack; prefer the operation's throwing entry
+/// point. Share the original typed diagnostic and its full result context.
 /// Move-only successful values are inspectable but cannot be extracted here.
 template <class T, class Err>
     requires std::copy_constructible<T>
 T valueOrThrow(const CResult<T, Err>& result) {
     if (result.encounteredError())
-        throw CErrorException(result);
+        throw CSpecificException<Err>(result.shareError(), result.shareContext());
     return result.value();
 }
 #endif

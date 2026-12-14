@@ -24,6 +24,18 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 
 namespace lo6rs::serialization {
+template <class S> concept HasThrowingBinaryScalarRead = requires(S& stream) { readBinaryScalar<int>(stream); };
+template <class S> concept HasThrowingWireScalarRead = requires(S& stream) { readWireScalar<int>(stream); };
+template <class S> concept HasThrowingBinaryScalarWrite = requires(S& stream) { writeBinaryScalar(stream, 1); };
+template <class S> concept HasThrowingWireScalarWrite = requires(S& stream) { writeWireScalar(stream, 1); };
+template <class S> concept HasThrowingAddressIdentity = requires(S id) { parseAddressIdentity32(id); };
+template <class S> concept HasThrowingVersionAuthorization = requires(S evidence) { authorizeBinaryVersion(evidence); };
+static_assert(HasThrowingBinaryScalarRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingWireScalarRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingBinaryScalarWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingWireScalarWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingAddressIdentity<std::string_view> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingVersionAuthorization<CBinaryVersionMismatch> == bool(LO6RS_ENABLE_EXCEPTIONS));
 template <class S> concept HasThrowingByteRead = requires(S& stream) { readByte(stream); };
 template <class S> concept HasThrowingStringRead = requires(S& stream) { readWireString(stream, 5); };
 template <class S> concept HasThrowingByteWrite = requires(S& stream) { writeByte(stream, 'x'); };
@@ -971,7 +983,7 @@ void context_propagation() {
     bool caught_bool = false;
     try {
         (void)valueOrThrow(CResult<std::monostate>::failure(std::make_unique<CError>(enriched)));
-    } catch (const CError& failure) {
+    } catch (const CException& failure) {
         caught_bool = failure.describe() == enriched.describe();
     }
     check(caught_bool, "optional wrapper lost diagnostic context");
@@ -1106,7 +1118,7 @@ void typed_result_contract() {
             (void)valueOrThrow(CResult<int, CTrackedError>::failure(
                 std::make_unique<CTrackedError>(destructions)));
             check(false, "typed throwing adapter returned success");
-        } catch (const CErrorException& exception) {
+        } catch (const CSpecificException<CTrackedError>& exception) {
             check(exception.error().code() == ErrorCode::INVALID_BOOLEAN,
                   "typed throwing adapter lost diagnostic");
         }
@@ -1201,13 +1213,13 @@ void ownership_contract() {
             const auto outer = CResult<int>::propagateFailure(failed, {"outer"});
             try {
                 (void)valueOrThrow(outer);
-            } catch (const CErrorException& failure) {
+            } catch (const CException& failure) {
                 check(outer.encounteredError() && failed.encounteredError() &&
                           failure.describe() == outer.describeError(),
                       "exception changed its source or lost context");
                 throw;
             }
-        } catch (const CErrorException& failure) {
+        } catch (const CException& failure) {
             check(&failure.error() == original_ptr && destructions == 2,
                   "throwing convenience sliced the diagnostic");
             exception_ptr = std::current_exception();
@@ -1215,7 +1227,7 @@ void ownership_contract() {
         check(exception_ptr != nullptr, "missing owning exception carrier");
         try {
             std::rethrow_exception(exception_ptr);
-        } catch (const CErrorException& failure) {
+        } catch (const CException& failure) {
             check(&failure.error() == original_ptr && destructions == 2,
                   "exception copy lost diagnostic ownership");
         }
@@ -1385,6 +1397,50 @@ void source_site_reporting() {
     check(output_failed && throwing_sink.data() == "\x03", "partial output failure changed");
 #endif
 }
+void causal_diagnostics() {
+    CCallStackDebugContext context;
+    CCallStackDebugContext::CFrame outer(context, {"load resource"});
+    std::istringstream invalid("\x07");
+    const auto underlying = tryReadBinaryBoolean(invalid);
+    const auto cause_ptr = underlying.shareError();
+    auto report = [&](const std::shared_ptr<const CError>& cause) -> CResult<int> {
+        LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "cannot load resource", cause));
+    };
+    const auto failure = report(cause_ptr);
+    check(failure.getError()->cause() == underlying.getError() &&
+          failure.getError()->shareCause() == cause_ptr, "cause identity was lost");
+    check(failure.describeError() == "load resource: cannot load resource\nCaused by: Boolean [bytes consumed: 1]: invalid boolean",
+          "causal diagnostic rendering changed");
+    auto next = CResult<bool>::propagateFailure(failure);
+    check(next.getError() == failure.getError() && next.getError()->cause() == cause_ptr.get(),
+          "ordinary propagation invented a causal error");
+    const auto copy = failure.getError()->withContext({"outer"});
+    check(copy.shareCause() == cause_ptr && copy.describe().find("outer: load resource") == 0,
+          "copy lost cause or context");
+    std::weak_ptr<const CError> weak;
+    {
+        auto leaf = CResult<int>::failure(std::make_unique<CError>("leaf"));
+        weak = leaf.shareError();
+        CError middle(ErrorCode::INPUT_FAILURE, "middle", leaf.shareError());
+        CError top(ErrorCode::INPUT_FAILURE, "top", std::make_shared<CError>(middle));
+        check(top.describe() == "top\nCaused by: middle\nCaused by: leaf", "nested causal description failed");
+        check(!weak.expired(), "cause expired while owned");
+    }
+    check(weak.expired(), "cause owner leaked");
+#if LO6RS_ENABLE_EXCEPTIONS
+    static_assert(!std::derived_from<CException, CError>);
+    static_assert(!std::derived_from<CSpecificException<CError>, CError>);
+    bool caught = false;
+    try {
+        CCallStackDebugContext::CPropagationScope mode(context, ErrorPropagation::THROW_EXCEPTION);
+        (void)report(cause_ptr);
+    } catch (const CSpecificException<CError>& exception) {
+        caught = exception.error().cause() == cause_ptr.get() &&
+                 exception.describe() == failure.describeError();
+    }
+    check(caught, "source-site exception lost causal diagnostic");
+#endif
+}
 void result_contract() {
     const CError legacy("legacy");
     check(legacy.code() == ErrorCode::UNSPECIFIED, "legacy error category changed");
@@ -1414,8 +1470,8 @@ void result_contract() {
     try {
         (void)valueOrThrow(CResult<int>::failure(
             std::make_unique<CError>(ErrorCode::INVALID_BOOLEAN, "invalid boolean")));
-    } catch (const serialization::CError& failure) {
-        caught_bool = failure.code() == ErrorCode::INVALID_BOOLEAN &&
+    } catch (const CSpecificException<CError>& failure) {
+        caught_bool = failure.error().code() == ErrorCode::INVALID_BOOLEAN &&
                       std::string_view(failure.what()) == "invalid boolean";
     }
     check(caught_bool, "throwing wrapper lost error evidence");
@@ -1460,6 +1516,7 @@ int main(int argc, char** argv) {
     version_resolution();
     source_site_reporting();
     result_contract();
+    causal_diagnostics();
     string_results();
     text_scalar_results();
     text_scalar_source_reporting();

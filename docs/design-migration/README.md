@@ -6,7 +6,8 @@ Working owner-review record for error reporting, exception independence, polymor
 - [Decisions](decisions.md): confirmed decisions, proposals and open items.
 - [Cross-reference](question-index.md): original Q01–Q75 mapping.
 - [Implementation checkpoint](implementation-checkpoint.md): initial source-site implementation and evidence.
-- [Sprint 02](sprint-02.md): latest Text and configurable integer migration, qualification and remaining blockers.
+- [Sprint 02](sprint-02.md): Text and configurable integer migration.
+- [Sprint 03](sprint-03.md): native scalar and metadata result APIs, exact native RTTI removal, causal errors and composed exception carrier.
 
 Review one topic conversationally, summarize prior agreements, identify only remaining choices, record owner answers and their implications. Silence is not approval. Mark each question open, partial, confirmed, implied (with rationale), delegated (explicitly), or superseded (with link). Do not renumber; append new questions within a topic.
 

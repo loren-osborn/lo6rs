@@ -66,13 +66,22 @@ struct CError : std::runtime_error {
 private:
     ErrorCode m_code = ErrorCode::UNSPECIFIED;
     std::shared_ptr<const CErrorContext> m_pContext;
+    const std::shared_ptr<const CError> m_pCause;
 
 public:
     using std::runtime_error::runtime_error;
-    CError(ErrorCode code, const char* message_ptr)
-        : std::runtime_error(message_ptr), m_code(code) {}
-    CError(ErrorCode code, const std::string& message)
-        : std::runtime_error(message), m_code(code) {}
+    CError(ErrorCode code, const char* message_ptr, std::shared_ptr<const CError> cause_ptr = {})
+        : std::runtime_error(message_ptr), m_code(code), m_pCause(std::move(cause_ptr)) {}
+    CError(ErrorCode code, const std::string& message, std::shared_ptr<const CError> cause_ptr = {})
+        : std::runtime_error(message), m_code(code), m_pCause(std::move(cause_ptr)) {}
+    /// An independently meaningful failure which caused this one. Mere
+    /// propagation shares the original diagnostic rather than adding causes.
+    [[nodiscard]] const CError* cause() const noexcept {
+        return m_pCause.get();
+    }
+    [[nodiscard]] std::shared_ptr<const CError> shareCause() const noexcept {
+        return m_pCause;
+    }
     ErrorCode code() const noexcept {
         return m_code;
     }
@@ -114,18 +123,24 @@ public:
     /// Render a caller's immutable context chain around this original error.
     [[nodiscard]] std::string describe(const CErrorContext* context_ptr) const {
         std::string result;
-        for (auto* ptr = context_ptr; ptr; ptr = ptr->m_pInner.get()) {
-            const auto& frame = ptr->m_frame;
-            result += frame.m_operation;
-            if (!frame.m_className.empty())
-                result += " [class: " + frame.m_className + "]";
-            if (!frame.m_fieldName.empty())
-                result += " [field: " + frame.m_fieldName + "]";
-            if (frame.m_bytesConsumed)
-                result += " [bytes consumed: " + std::to_string(*frame.m_bytesConsumed) + "]";
-            result += ": ";
+        for (const CError* error_ptr = this; error_ptr; error_ptr = error_ptr->cause()) {
+            if (error_ptr != this) {
+                result += "\nCaused by: ";
+                context_ptr = error_ptr->context();
+            }
+            for (auto* ptr = context_ptr; ptr; ptr = ptr->m_pInner.get()) {
+                const auto& frame = ptr->m_frame;
+                result += frame.m_operation;
+                if (!frame.m_className.empty())
+                    result += " [class: " + frame.m_className + "]";
+                if (!frame.m_fieldName.empty())
+                    result += " [field: " + frame.m_fieldName + "]";
+                if (frame.m_bytesConsumed)
+                    result += " [bytes consumed: " + std::to_string(*frame.m_bytesConsumed) + "]";
+                result += ": ";
+            }
+            result += error_ptr->what();
         }
-        result += what();
         return result;
     }
 };

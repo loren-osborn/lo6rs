@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 02](../design-migration/sprint-02.md) for the
+See [exception migration sprint 03](../design-migration/sprint-03.md) for the
 latest implemented scope, verification and next blockers.
 
 **Purpose:** one current entry point for continuation, not a replacement for the
@@ -105,10 +105,19 @@ needs a reflected base and an allocation/bootstrap policy. Native primitive,
 Text, Binary/Wire output, strings and opaque edits already use owned results.
 See [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
 The final CNativeType versus extensible CNativeTypeBase split removes descriptor
-RTTI; two exact inline-object checks remain. Do not substitute an ancestry
-query for exact identity. Continue result-first migration, preserve application
+RTTI; exact inline-object checks now use declared native identity and only
+use `typeid` when compiler RTTI is already available. Core umbrella syntax
+has passed GCC and Clang with RTTI disabled and exceptions enabled; the
+existing reflected integration test is a no-RTTI gate for qualified non-MSVC
+standard-any builds. An undeclared dynamic subclass through a declared base
+reference cannot always be detected without RTTI. Causal errors and composed
+exception carriers now exist; CError still needs its reflected CObject base
+and diagnostic serialization. Metadata vocabulary construction/lookup now
+has result APIs; full CType validation and class publication still require
+migration. Continue complete result-first call chains, preserve application
 compatibility authority, and establish explicit nonthrowing rollback/commit
-contracts. Full compiler RTTI and exception independence remains incomplete.
+contracts. Full compiler-exception independence and external matrix
+qualification remain incomplete.
 
 **Previous owner priority (December 11):** restore the original RTTI-independent,
 exception-independent architecture with optional throwing convenience wrappers.
@@ -205,7 +214,7 @@ none is marked complete merely by being listed here.
 | Retention of physical representations and supplementary metadata | Primary format remains independent of opt-in carrier; preserve primary bytes, provenance, typed destination paths, graph-node identity, schema applicability and transactional publication. Retain original physical fragments separately from ordinary semantic properties, with explicit dependency invalidation and regenerate/reject/archive policies. Multi-artifact publication and external data are application controlled. Never promise exact reconstruction from lossy data without adequate evidence. See [supplementary metadata](supplementary-metadata.md), derived assessment R09–R11. |
 | Runtime classes and interlanguage invocation | Trusted authoritative runtime definitions and generated native unknown/runtime bridges, registered virtual method signatures and defaults. ILCPL remains independently usable and owns native type identity, signatures, overload matching, conversions, lifetime and invocation; CType owns semantic reflected values. Opaque checked script handles, methods/functions, optional Node/V8, Duktape and Lua adapters, no-engine core. See [runtime classes](../runtime-classes.md), [ILCPL integration](../ilcpl-integration.md), [ILCPL roadmap](../../embedded/ilcpl/docs/roadmap.md), [scripting](../scripting.md). |
 | Compound migration | Reflected point/line/rectangle/polygon/color and general list/map/byte-buffer mechanisms; preserve historical bytes, constraints, dynamic metadata, editing and invocation. Concrete image/frame codecs and pixel/color conversion/dithering semantics belong to application/example or optional adapters, not core. Keep meaningful historical profiles as application/example qualification; no obligation to retain obsolete core adapters. See [legacy geometry](../legacy-geometry.md), [image extraction](image-extraction-2026-12-09.md). |
-| Portability, allocation and dependencies | C++20, CMake >=3.20, optional GNU Make launcher, directly embeddable core, one linked allocator and consumer metadata provider, static-init/teardown and PMR boundaries. No intended permanent mandatory third-party library; temporary MSVC Boost.Any workaround remains until qualified removal; optional UI, engines, PhysicsFS, zlib. Initial single-threaded contract, no unsupported concurrency or real-time guarantee. Current full LO6RS core still uses RTTI/exceptions; ILCPL separately supports disabled variants. The owner reaffirmed RTTI and exception independence as mandatory, with optional throwing wrappers off by default. Both native-casting increments are scoped; qualify full disabled configurations before release. See [build](../build.md), [memory](../memory.md), agreed design §11 and ILCPL build/roadmap. |
+| Portability, allocation and dependencies | C++20, CMake >=3.20, optional GNU Make launcher, directly embeddable core, one linked allocator and consumer metadata provider, static-init/teardown and PMR boundaries. No intended permanent mandatory third-party library; temporary MSVC Boost.Any workaround remains until qualified removal; optional UI, engines, PhysicsFS, zlib. Initial single-threaded contract, no unsupported concurrency or real-time guarantee. Core umbrella has passed local RTTI-disabled compilation; the full core still requires compiler exceptions and external matrix qualification. ILCPL separately supports disabled variants. The owner reaffirmed RTTI and exception independence as mandatory, with optional throwing wrappers off by default. Both native-casting increments are scoped; qualify full disabled configurations before release. See [build](../build.md), [memory](../memory.md), agreed design §11 and ILCPL build/roadmap. |
 | Engineering, examples and release | Strict TDD, no known-red commits, no relaxed warnings/assertions or silently rewritten expected fixtures, meaningful success/error/boundary/rollback tests, understandable cohesive sources and accurate docs, compiled examples, independent installed consumer, actual ALife and scene acceptance, independent historical/consumer format qualification within agreed scope, clean platform/SDK/optimized/sanitizer/fuzz matrix, pinned clang-format/Doxygen, license review and provisional MIT attribution. 45-second comparable serial-test goal remains visible, not a settled hard publication gate. Numerical 20%/80% branch coverage targets are explicitly deferred by the owner; retain tests and coverage diagnostics. Initial public release target is 0.1.0, not 1.0.0 or stable ABI/API promise. See [testing](../testing.md), [CI](../ci.md), [release plan](../release-plan.md), agreed design §§11–12,15. |
 
 Research into joint recovery from JPEG/dithered representations, arbitrary 3D

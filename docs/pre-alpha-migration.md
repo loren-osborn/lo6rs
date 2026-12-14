@@ -114,3 +114,43 @@ Optional non-`try` variants share the same implementation and throw at the
 failure site. `CStreamIntegerShape`, `StreamSignedness`, and `StreamByteOrder`
 are now defined in the lightweight `lo6rs/formats/integer_shape.hpp` header;
 existing format and numeric headers continue to include those definitions.
+
+
+## Native scalar, metadata and error ownership increment
+
+Native Binary/Wire scalars now have paired `tryReadBinaryScalar<T>` /
+`readBinaryScalar<T>`, `tryReadWireScalar<T>` / `readWireScalar<T>`, and
+corresponding write operations. `tryParseAddressIdentity32` /
+`parseAddressIdentity32` and `tryAuthorizeBinaryVersion` /
+`authorizeBinaryVersion` follow the same optional-throwing contract. Their
+higher-level legacy format callers are still in migration; wire bytes and
+application authorization rules are unchanged.
+
+For untrusted names and metadata declarations, use `CName::tryCreate`,
+`CName::tryValidate`, `CMetadataSchema::tryCreate`, `tryAppendMetadata` and
+`tryRequireMetadataValue`. The last returns a result containing a borrowed
+pointer; the vector controls its lifetime. Invalid or duplicate declarations
+are reported before mutation/publication. Optional `CName::create`,
+`CMetadataSchema::create`, `appendMetadata`, and `requireMetadataValue` use
+the same source-site diagnostics. Legacy declaration constructors preserve
+their native exception categories when compiler exceptions exist; in disabled
+builds their invalid declaration preconditions terminate. They must not be
+used to validate untrusted input. The old metadata append/lookup functions
+remain only for compiler-enabled legacy callers.
+
+`CErrorException` has been removed; catch `CException` (common carrier) or
+`CSpecificException<Err>` (exact static error type), and inspect `error()`.
+Use `describe()` on the exception for the complete diagnostic context.
+`valueOrThrow` is an explicit conversion of an already completed result;
+it cannot throw at the original source site. Prefer the actual throwing
+operation. `CError` can now retain an immutable causal error via its constructor
+and exposes `cause()` / `shareCause()`. Causal ownership is set at construction
+and the base diagnostic is no longer assignable; construct a new diagnostic
+rather than replacing a previously published one. The reflected CObject base
+and serializable diagnostic snapshots/causes are still outstanding.
+
+The new exact-native-class query is part of the object virtual interface.
+Use the normal native class declaration macros; rebuild all consumers. With
+RTTI off, undeclared dynamic subclasses cannot always be detected through a
+base reference; do not use them as exact inline objects. See
+[native object casts](native-object-casts.md).

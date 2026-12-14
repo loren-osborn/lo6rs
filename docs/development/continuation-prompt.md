@@ -8,6 +8,8 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
+See [exception migration sprint 03](../design-migration/sprint-03.md) for
+the current implementation and qualification.
 
 **Owner follow-up (December 13):** record the low-priority GNU Make target for
 local multi-compiler CI prequalification (GCC, Clang, MSVC via Wine on
@@ -103,10 +105,19 @@ needs a reflected base and an allocation/bootstrap policy. Native primitive,
 Text, Binary/Wire output, strings and opaque edits already use owned results.
 See [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
 The final CNativeType versus extensible CNativeTypeBase split removes descriptor
-RTTI; two exact inline-object checks remain. Do not substitute an ancestry
-query for exact identity. Continue result-first migration, preserve application
+RTTI; exact inline-object checks now use declared native identity and only
+use `typeid` when compiler RTTI is already available. Core umbrella syntax
+has passed GCC and Clang with RTTI disabled and exceptions enabled; the
+existing reflected integration test is a no-RTTI gate for qualified non-MSVC
+standard-any builds. An undeclared dynamic subclass through a declared base
+reference cannot always be detected without RTTI. Causal errors and composed
+exception carriers now exist; CError still needs its reflected CObject base
+and diagnostic serialization. Metadata vocabulary construction/lookup now
+has result APIs; full CType validation and class publication still require
+migration. Continue complete result-first call chains, preserve application
 compatibility authority, and establish explicit nonthrowing rollback/commit
-contracts. Full compiler RTTI and exception independence remains incomplete.
+contracts. Full compiler-exception independence and external matrix
+qualification remain incomplete.
 
 **Previous owner instruction (December 11):** restore the agreed no-RTTI,
 structured-result architecture before further feature development. Start from
