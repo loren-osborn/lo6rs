@@ -51,53 +51,74 @@ inline void writeTextBoolean(std::ostream& s, bool value_bool) {
     (void)result.value();
 }
 #endif
+namespace detail {
+inline CResult<std::monostate> write_quoted_string_impl(std::ostream& s, std::string_view value,
+                                                        CCallStackDebugContext& context) {
+    {
+        CCallStackDebugContext::CFrame frame(context, {"quoted string opening output"});
+        if (!output_configuration_supported(s) || !write_byte(s, '"'))
+            LO6RS_FAIL(context, output_error(s));
+    }
+    {
+        CCallStackDebugContext::CFrame frame(context, {"quoted string body output"});
+        // Keep the historical sequence of stream operations, but avoid building a
+        // complete result object for each encoded character or escape byte.
+        for (char c : value) {
+            std::string_view escape;
+            switch (c) {
+            case '\\':
+                escape = "\\\\";
+                break;
+            case '"':
+                escape = "\\\"";
+                break;
+            case '\n':
+                escape = "\\n";
+                break;
+            case '\r':
+                escape = "\\r";
+                break;
+            case '\t':
+                escape = "\\t";
+                break;
+            default:
+                break;
+            }
+            if (!escape.empty()) {
+                auto status = write_bytes_impl(s, escape, context);
+                if (status.encounteredError())
+                    return status;
+            } else {
+                const auto u = static_cast<unsigned char>(c);
+                if (u < 32 || u == 127) {
+                    constexpr char HEX[] = "0123456789abcdef";
+                    auto status = write_bytes_impl(s, "\\x", context);
+                    if (status.encounteredError())
+                        return status;
+                    if (!write_byte(s, HEX[u >> 4]) || !write_byte(s, HEX[u & 15]))
+                        LO6RS_FAIL(context, output_error(s));
+                } else if (!write_byte(s, c))
+                    LO6RS_FAIL(context, output_error(s));
+            }
+        }
+    }
+    CCallStackDebugContext::CFrame frame(context, {"quoted string closing output"});
+    if (!write_byte(s, '"'))
+        LO6RS_FAIL(context, output_error(s));
+    return std::monostate{};
+}
+} // namespace detail
 /// Write the existing quoted string representation byte-for-byte. The failure
 /// stage is reported without claiming an external stream can be rewound.
 inline CResult<std::monostate> tryWriteQuotedString(std::ostream& s, std::string_view value) {
-    auto failure = [&](const char* operation_ptr) {
-        return CResult<std::monostate>::failure(detail::output_error(s), {operation_ptr});
-    };
-    if (!detail::output_configuration_supported(s) || !detail::write_byte(s, '"'))
-        return failure("quoted string opening output");
-    // Keep the historical sequence of stream operations, but avoid building a
-    // complete result object for each encoded character or escape byte.
-    for (char c : value) {
-        std::string_view escape;
-        switch (c) {
-        case '\\':
-            escape = "\\\\";
-            break;
-        case '"':
-            escape = "\\\"";
-            break;
-        case '\n':
-            escape = "\\n";
-            break;
-        case '\r':
-            escape = "\\r";
-            break;
-        case '\t':
-            escape = "\\t";
-            break;
-        default:
-            break;
-        }
-        if (!escape.empty()) {
-            if (!s.write(escape.data(), static_cast<std::streamsize>(escape.size())))
-                return failure("quoted string body output");
-        } else {
-            const auto u = static_cast<unsigned char>(c);
-            if (u < 32 || u == 127) {
-                constexpr char HEX[] = "0123456789abcdef";
-                if (!s.write("\\x", 2) || !detail::write_byte(s, HEX[u >> 4]) ||
-                    !detail::write_byte(s, HEX[u & 15]))
-                    return failure("quoted string body output");
-            } else if (!detail::write_byte(s, c))
-                return failure("quoted string body output");
-        }
-    }
-    if (!detail::write_byte(s, '"'))
-        return failure("quoted string closing output");
-    return std::monostate{};
+    CCallStackDebugContext context;
+    return detail::write_quoted_string_impl(s, value, context);
 }
+#if LO6RS_ENABLE_EXCEPTIONS
+inline void writeQuotedString(std::ostream& s, std::string_view value) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    const auto result = detail::write_quoted_string_impl(s, value, context);
+    (void)result.value();
+}
+#endif
 } // namespace lo6rs::serialization

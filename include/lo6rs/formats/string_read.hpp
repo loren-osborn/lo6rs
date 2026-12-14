@@ -96,30 +96,25 @@ S readWireString(std::istream& s, std::size_t max, S v = {}) {
         s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context));
 }
 #endif
-/// Standard Text quoted string, including the existing escapes. Leading
-/// whitespace is skipped; body byte counts exclude it and the opening quote.
-/// No malformed escape or length violation is silently repaired.
-template <class S = std::string>
-[[nodiscard]] CResult<S> tryReadQuotedString(std::istream& s, std::size_t max, S v = {}) {
-    if (!detail::input_configuration_supported(s))
-        return CResult<S>::failure(detail::byte_read_error(s), {"quoted string opening"});
-    s >> std::ws;
+namespace detail {
+template <class S>
+CResult<S> read_quoted_string_impl(std::istream& s, std::size_t max, S v,
+                                   CCallStackDebugContext& context) {
     char c{};
-    if (!detail::read_byte(s, c))
-        return CResult<S>::failure(detail::byte_read_error(s), {"quoted string opening"});
-    if (c != '"')
-        return CResult<S>::failure(std::make_unique<CError>(ErrorCode::INVALID_TEXT_DELIMITER,
-                                                            "unexpected text delimiter"),
-                                   {"quoted string opening"});
+    {
+        CCallStackDebugContext::CFrame frame(context, {"quoted string opening"});
+        if (!skip_text_whitespace(s) || !read_byte(s, c))
+            LO6RS_FAIL(context, byte_read_error(s));
+        if (c != '"')
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_DELIMITER, "unexpected text delimiter"));
+    }
+    CCallStackDebugContext::CFrame frame(context, {"quoted string body", 0});
     std::size_t consumed = 0;
     auto read = [&] {
-        if (!detail::read_byte(s, c))
+        if (!read_byte(s, c))
             return false;
-        ++consumed;
+        frame.setBytesConsumed(++consumed);
         return true;
-    };
-    auto body_error = [&](std::unique_ptr<CError> error_ptr) {
-        return CResult<S>::failure(std::move(error_ptr), {"quoted string body", consumed});
     };
     auto digit = [](char c) -> int {
         if (c >= '0' && c <= '9')
@@ -132,12 +127,12 @@ template <class S = std::string>
     };
     for (;;) {
         if (!read())
-            return body_error(detail::byte_read_error(s));
+            LO6RS_FAIL(context, byte_read_error(s));
         if (c == '"')
             return v;
         if (c == '\\') {
             if (!read())
-                return body_error(detail::byte_read_error(s));
+                LO6RS_FAIL(context, byte_read_error(s));
             switch (c) {
             case 'n':
                 c = '\n';
@@ -153,31 +148,43 @@ template <class S = std::string>
                 break;
             case 'x': {
                 if (!read())
-                    return body_error(detail::byte_read_error(s));
+                    LO6RS_FAIL(context, byte_read_error(s));
                 int hi = digit(c);
                 if (hi < 0)
-                    return body_error(
-                        std::make_unique<CError>(ErrorCode::INVALID_TEXT_ESCAPE, "bad hex escape"));
+                    LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_ESCAPE, "bad hex escape"));
                 if (!read())
-                    return body_error(detail::byte_read_error(s));
+                    LO6RS_FAIL(context, byte_read_error(s));
                 int lo = digit(c);
                 if (lo < 0)
-                    return body_error(
-                        std::make_unique<CError>(ErrorCode::INVALID_TEXT_ESCAPE, "bad hex escape"));
+                    LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_ESCAPE, "bad hex escape"));
                 c = static_cast<char>(hi * 16 + lo);
                 break;
             }
             default:
-                return body_error(
-                    std::make_unique<CError>(ErrorCode::INVALID_TEXT_ESCAPE, "unknown escape"));
+                LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_ESCAPE, "unknown escape"));
             }
         } else if (static_cast<unsigned char>(c) < 32)
-            return body_error(std::make_unique<CError>(ErrorCode::UNESCAPED_CONTROL_CHARACTER,
-                                                       "unescaped control character"));
+            LO6RS_FAIL(context, CError(ErrorCode::UNESCAPED_CONTROL_CHARACTER, "unescaped control character"));
         if (v.size() >= max || v.size() >= v.max_size())
-            return body_error(std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED,
-                                                       "string limit exceeded"));
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded"));
         v.push_back(c);
     }
 }
+} // namespace detail
+/// Standard Text quoted string, including the existing escapes. Leading
+/// whitespace is skipped; body byte counts exclude it and the opening quote.
+/// No malformed escape or length violation is silently repaired.
+template <class S = std::string>
+[[nodiscard]] CResult<S> tryReadQuotedString(std::istream& s, std::size_t max, S v = {}) {
+    CCallStackDebugContext context;
+    return detail::read_quoted_string_impl(s, max, std::move(v), context);
+}
+#if LO6RS_ENABLE_EXCEPTIONS
+template <class S = std::string>
+S readQuotedString(std::istream& s, std::size_t max, S v = {}) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(
+        detail::read_quoted_string_impl(s, max, std::move(v), context));
+}
+#endif
 } // namespace lo6rs::serialization

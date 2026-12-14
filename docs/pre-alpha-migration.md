@@ -102,3 +102,7 @@ Native Text numbers and Booleans now have paired `tryReadTextNumber<T>` /
 `writeTextBoolean` entry points. Prefer the `try` variant for returned errors;
 throwing variants only exist in exception-enabled builds. Older contextual
 format callers still use migration adapters.
+
+Native quoted strings and Text names now also have paired `try` and optional
+throwing entry points (see the error-handling guide). The throwing paths
+capture the diagnostic at the failure site, including nested quoted names.

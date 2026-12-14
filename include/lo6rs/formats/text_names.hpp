@@ -24,22 +24,35 @@ inline bool bare_text_name(std::string_view name) noexcept {
             return false;
     return true;
 }
-// Non-consuming lookahead at the first non-space character. Unlike istream
-// peek at a bounded EOF, this does not set flags on successful absent tokens.
-inline CResult<int> try_text_name_lookahead(std::istream& in) {
+// Direct streambuf access preserves the name grammar's non-mutating EOF
+// lookahead. Translate anticipated I/O exceptions, not arbitrary user exceptions.
+inline bool text_name_buffer_read(std::streambuf& buffer, int& ch, bool consume) {
+#if LO6RS_HAS_EXCEPTIONS
+    try {
+        ch = consume ? buffer.sbumpc() : buffer.sgetc();
+    } catch (const std::ios_base::failure&) {
+        return false;
+    }
+#else
+    ch = consume ? buffer.sbumpc() : buffer.sgetc();
+#endif
+    return true;
+}
+inline CResult<int> text_name_lookahead_impl(std::istream& in, CCallStackDebugContext& context) {
     if (!input_configuration_supported(in))
-        return CResult<int>::failure(byte_read_error(in), {"Text name"});
-    if (!in)
-        return CResult<int>::failure(
-            std::make_unique<CError>(ErrorCode::INPUT_FAILURE, "Text name source is not readable"),
-            {"Text name"});
-    auto* buffer_ptr = in.rdbuf();
+        LO6RS_FAIL(context, byte_read_error(in));
+    if (!in || !in.rdbuf())
+        LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "Text name source is not readable"));
+    auto& buffer = *in.rdbuf();
     const auto& facet = std::use_facet<std::ctype<char>>(in.getloc());
-    auto ch = buffer_ptr->sgetc();
+    int ch{};
+    if (!text_name_buffer_read(buffer, ch, false))
+        LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "Text name lookahead failed"));
     while (ch != std::char_traits<char>::eof() &&
            facet.is(std::ctype_base::space, static_cast<char>(ch))) {
-        buffer_ptr->sbumpc();
-        ch = buffer_ptr->sgetc();
+        if (!text_name_buffer_read(buffer, ch, true) || ch == std::char_traits<char>::eof() ||
+            !text_name_buffer_read(buffer, ch, false))
+            LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "Text name lookahead failed"));
     }
     return ch;
 }
@@ -48,20 +61,20 @@ inline CResult<int> try_text_name_lookahead(std::istream& in) {
 template <bool Required>
 using TextNameValue = std::conditional_t<Required, std::string, std::optional<std::string>>;
 template <bool Required>
-CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t max) {
+CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t max,
+                                               CCallStackDebugContext& context) {
     using Result = CResult<TextNameValue<Required>>;
-    const auto lookahead = try_text_name_lookahead(in);
+    CCallStackDebugContext::CFrame frame(context, {"Text name"});
+    const auto lookahead = text_name_lookahead_impl(in, context);
     if (lookahead.encounteredError())
         return Result::propagateFailure(lookahead);
     auto ch = lookahead.value();
     if (ch == '"') {
-        auto name = tryReadQuotedString(in, max);
+        auto name = read_quoted_string_impl(in, max, std::string{}, context);
         if (name.encounteredError())
-            return Result::propagateFailure(name, {"Text name"});
+            return Result::propagateFailure(name);
         if (name.value().empty())
-            return Result::failure(
-                std::make_unique<CError>(ErrorCode::INVALID_TEXT_NAME, "empty Text name"),
-                {"Text name"});
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_NAME, "empty Text name"));
         if constexpr (Required)
             return name;
         else
@@ -69,22 +82,23 @@ CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t ma
     }
     if (!text_name_start(ch)) {
         if constexpr (Required)
-            return Result::failure(
-                std::make_unique<CError>(ErrorCode::MISSING_TEXT_NAME, "missing Text name"),
-                {"Text name"});
+            LO6RS_FAIL(context, CError(ErrorCode::MISSING_TEXT_NAME, "missing Text name"));
         else
             return std::optional<std::string>{};
     }
     std::string name;
     auto* buffer_ptr = in.rdbuf();
     while (text_name_continue(ch)) {
-        if (name.size() >= max || name.size() >= name.max_size())
-            return Result::failure(
-                std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED,
-                                         "Text name exceeds string limit"),
-                {"Text name", name.size()});
-        name.push_back(static_cast<char>(buffer_ptr->sbumpc()));
-        ch = buffer_ptr->sgetc();
+        if (name.size() >= max || name.size() >= name.max_size()) {
+            frame.setBytesConsumed(name.size());
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                      "Text name exceeds string limit"));
+        }
+        if (!text_name_buffer_read(*buffer_ptr, ch, true) || ch == std::char_traits<char>::eof())
+            LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "Text name read failed"));
+        name.push_back(static_cast<char>(ch));
+        if (!text_name_buffer_read(*buffer_ptr, ch, false))
+            LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "Text name lookahead failed"));
     }
     if constexpr (Required)
         return name;
@@ -97,35 +111,57 @@ CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t ma
 /// Leading locale whitespace is consumed. Empty quoted names are errors.
 [[nodiscard]] inline CResult<std::optional<std::string>>
 tryReadOptionalTextName(std::istream& in, std::size_t max) {
-    return detail::read_text_name<false>(in, max);
+    CCallStackDebugContext context;
+    return detail::read_text_name<false>(in, max, context);
 }
 /// Read the same lexical grammar, but reject an absent token as an error.
 [[nodiscard]] inline CResult<std::string> tryReadRequiredTextName(std::istream& in, std::size_t max) {
-    return detail::read_text_name<true>(in, max);
+    CCallStackDebugContext context;
+    return detail::read_text_name<true>(in, max, context);
 }
+namespace detail {
+inline CResult<std::monostate> write_text_name_impl(std::ostream& out, std::string_view name,
+                                                   std::size_t max,
+                                                   CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"Text name output"});
+    if (name.empty() || name.size() > max)
+        LO6RS_FAIL(context, CError(name.empty() ? ErrorCode::INVALID_TEXT_NAME
+                                              : ErrorCode::STRING_LIMIT_EXCEEDED,
+                                  "invalid Text name length"));
+    return bare_text_name(name) ? write_bytes_impl(out, name, context)
+                                : write_quoted_string_impl(out, name, context);
+}
+} // namespace detail
 /// Emit the canonical bare or quoted spelling. Invalid lengths fail before
 /// writing any bytes; an external stream failure may leave a partial prefix.
 [[nodiscard]] inline CResult<std::monostate> tryWriteTextName(std::ostream& out,
                                                             std::string_view name,
                                                             std::size_t max) {
-    using Result = CResult<std::monostate>;
-    if (name.empty() || name.size() > max)
-        return Result::failure(
-            std::make_unique<CError>(name.empty() ? ErrorCode::INVALID_TEXT_NAME
-                                                 : ErrorCode::STRING_LIMIT_EXCEEDED,
-                                     "invalid Text name length"),
-            {"Text name output"});
-    auto result = detail::bare_text_name(name) ? tryWriteBytes(out, name)
-                                              : tryWriteQuotedString(out, name);
-    if (result.encounteredError())
-        return Result::propagateFailure(result, {"Text name output"});
-    return result;
+    CCallStackDebugContext context;
+    return detail::write_text_name_impl(out, name, max, context);
 }
+#if LO6RS_ENABLE_EXCEPTIONS
+inline std::optional<std::string> readOptionalTextName(std::istream& in, std::size_t max) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(detail::read_text_name<false>(in, max, context));
+}
+inline std::string readRequiredTextName(std::istream& in, std::size_t max) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(detail::read_text_name<true>(in, max, context));
+}
+inline void writeTextName(std::ostream& out, std::string_view name, std::size_t max) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    const auto result = detail::write_text_name_impl(out, name, max, context);
+    (void)result.value();
+}
+#endif
 #if LO6RS_HAS_EXCEPTIONS
 namespace detail {
 // Transitional adapters for the existing throwing object/graph readers.
 inline int text_name_lookahead(std::istream& in) {
-    return legacy_result_value(try_text_name_lookahead(in));
+    CCallStackDebugContext context;
+    CCallStackDebugContext::CFrame frame(context, {"Text name"});
+    return legacy_result_value(text_name_lookahead_impl(in, context));
 }
 inline std::optional<std::string> optional_text_name(std::istream& in, std::size_t max) {
     return legacy_result_value(tryReadOptionalTextName(in, max));

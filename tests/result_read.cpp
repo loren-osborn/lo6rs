@@ -34,6 +34,16 @@ static_assert(HasThrowingTextNumberRead<std::istream> == bool(LO6RS_ENABLE_EXCEP
 static_assert(HasThrowingTextBooleanRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingTextNumberWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingTextBooleanWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+template <class S> concept HasThrowingQuotedRead = requires(S& stream) { readQuotedString(stream, 5); };
+template <class S> concept HasThrowingQuotedWrite = requires(S& stream) { writeQuotedString(stream, "a"); };
+template <class S> concept HasThrowingNameRead = requires(S& stream) { readRequiredTextName(stream, 5); };
+template <class S> concept HasThrowingOptionalNameRead = requires(S& stream) { readOptionalTextName(stream, 5); };
+template <class S> concept HasThrowingNameWrite = requires(S& stream) { writeTextName(stream, "a", 5); };
+static_assert(HasThrowingQuotedRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingQuotedWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingNameRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingOptionalNameRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingNameWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingByteRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingStringRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingByteWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
@@ -693,6 +703,72 @@ void text_name_results() {
     check(caught_bool, "legacy missing-name error changed");
 #endif
 }
+#if LO6RS_HAS_EXCEPTIONS
+class CFailingNameBuffer final : public std::streambuf {
+    int_type underflow() override {
+        throw std::ios_base::failure("lookahead failure");
+    }
+};
+#endif
+void quoted_and_name_source_reporting() {
+#if LO6RS_HAS_EXCEPTIONS
+    for (const char* text_ptr : {" ", "\"abc", "\"\\x"}) {
+        std::istringstream in(text_ptr);
+        in.exceptions(std::ios::eofbit | std::ios::failbit | std::ios::badbit);
+        error(tryReadQuotedString(in, 10), ErrorCode::UNEXPECTED_END_OF_INPUT);
+    }
+    const std::string original("a\n\0", 3);
+    std::ostringstream encoded;
+    value(tryWriteQuotedString(encoded, original), std::monostate{});
+    for (std::size_t limit = 0; limit < encoded.str().size(); ++limit) {
+        CLimitedOutput sink(limit);
+        std::ostream limited(&sink);
+        limited.exceptions(std::ios::badbit | std::ios::failbit);
+        error(tryWriteQuotedString(limited, original), ErrorCode::OUTPUT_FAILURE);
+        check(sink.data() == encoded.str().substr(0, limit), "masked escape output extent changed");
+    }
+    CFailingNameBuffer broken_buffer;
+    std::istream broken(&broken_buffer);
+    error(tryReadOptionalTextName(broken, 10), ErrorCode::INPUT_FAILURE);
+#endif
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream valid("\"a b\" foo!");
+    check(readQuotedString(valid, 3) == "a b" && readRequiredTextName(valid, 3) == "foo" &&
+              !readOptionalTextName(valid, 3) && readByte(valid) == '!',
+          "throwing quoted or name success changed");
+    std::ostringstream written;
+    writeQuotedString(written, "a b");
+    writeTextName(written, "foo", 3);
+    check(written.str() == "\"a b\"foo", "throwing Text lexical output changed");
+    for (const char* text_ptr : {"\"\\q", "\"abc", "!", "abcdef"}) {
+        std::istringstream first(text_ptr), second(text_ptr);
+        const auto failure = tryReadRequiredTextName(first, 3);
+        bool caught = false;
+        try {
+            (void)readRequiredTextName(second, 3);
+        } catch (const CException& ex) {
+            caught = ex.error().describe() == failure.describeError() &&
+                     ex.error().code() == failure.getError()->code();
+        }
+        check(caught, "Text name error mode changed diagnostics");
+    }
+    CLimitedOutput result_sink(2), throwing_sink(2);
+    std::ostream result_output(&result_sink), throwing_output(&throwing_sink);
+    const auto failure = tryWriteTextName(result_output, "a b", 3);
+    bool caught = false;
+    try {
+        writeTextName(throwing_output, "a b", 3);
+    } catch (const CException& ex) {
+        caught = ex.error().describe() == failure.describeError();
+    }
+    check(caught && result_sink.data() == throwing_sink.data(), "Text name output modes differ");
+    std::pmr::monotonic_buffer_resource resource;
+    std::istringstream managed("\"" + std::string(80, 'x') + "\"");
+    const auto text = readQuotedString(managed, 80, std::pmr::string(&resource));
+    check(text.size() == 80 && text.get_allocator().resource() == &resource,
+          "quoted throwing success lost allocator");
+#endif
+}
 void address_identity_results() {
     value(tryParseAddressIdentity32(""), std::uint32_t{0});
     value(tryParseAddressIdentity32("1"), std::uint32_t{1});
@@ -1232,6 +1308,7 @@ int main(int argc, char** argv) {
     text_output_results();
     quoted_results();
     text_name_results();
+    quoted_and_name_source_reporting();
     address_identity_results();
     context_propagation();
     compound_propagation();

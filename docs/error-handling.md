@@ -451,3 +451,16 @@ The vector may allocate on successful operations, retains capacity within an
 operation, and keeps snapshots independent. No allocation-free success-path
 or build-time improvement is claimed. Scope exit still checks LIFO ordering
 in production, and mode overrides do not allocate.
+
+### Source-site Text strings and names
+
+The quoted-string and name operations now also share an active context with
+optional `readQuotedString`, `writeQuotedString`, `readOptionalTextName`,
+`readRequiredTextName` and `writeTextName` entry points. A malformed quoted
+name captures both the name and quoted-body frames at the failure site.
+The grammar, delimiter retention, clean optional absence, and string limits
+remain unchanged. Anticipated `ios_base::failure` from whitespace, escaped
+output and direct stream-buffer lookahead is translated when available;
+other application exceptions retain their usual behavior. An output failure
+may leave a partial escape, and input is not rewound. Existing virtual and
+object-reader adapters remain transitional.
