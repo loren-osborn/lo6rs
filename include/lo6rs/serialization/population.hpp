@@ -186,8 +186,8 @@ class CUnknownPopulationBuilder {
                 auto captured = recover_metadata(definition, nullptr, f, c, metadata_budget);
                 auto missing = required_class;
                 account_metadata(missing, captured);
-                population.m_pUnknown = memory::make_shared<CUnknownClass>(
-                    population.m_pDefinitions, std::move(missing), std::move(captured));
+                population.m_pUnknown = legacy_result_value(CUnknownClass::tryCreate(
+                    population.m_pDefinitions, std::move(missing), std::move(captured)));
                 m_unknown_classes.push_back(population.m_pUnknown);
             }
             for (auto& property : definition.m_properties) {

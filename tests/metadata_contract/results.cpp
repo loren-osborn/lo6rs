@@ -1,4 +1,6 @@
 #include <lo6rs/metadata_contract.hpp>
+#include <lo6rs/unknown_definitions.hpp>
+#include <array>
 #include <cstdlib>
 #include <iostream>
 #include <type_traits>
@@ -14,8 +16,54 @@ template <class T> void error(const CResult<T>& result, ErrorCode code) {
 }
 template <class T> concept HasThrowingCreate = requires { T::create("name"); };
 static_assert(HasThrowingCreate<CName> == bool(LO6RS_ENABLE_EXCEPTIONS));
+void unknown_definitions() {
+    error(CUnknownClass::tryCreate(nullptr), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
+    auto definition = memory::make_shared<CUnknownPropertySet>();
+    definition->m_className = "Unresolved";
+    definition->m_bUnresolvedClass = true;
+    error(CUnknownClass::tryCreate(definition), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
+    // Only identity presence is validated by the factory. A real descriptor
+    // and its lifetime are exercised by the full unknown-definition tests.
+    definition->m_pNativeClass = reinterpret_cast<const CClassInfo*>(definition.get());
+    definition->m_bUnresolvedClass = false;
+    error(CUnknownClass::tryCreate(definition), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
+    definition->m_bUnresolvedClass = true;
+    definition->m_className.clear();
+    error(CUnknownClass::tryCreate(definition), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
+    definition->m_className = "Unresolved";
+    auto result = CUnknownClass::tryCreate(definition, {memory::String("required")});
+    check(result.hasValue() && result.value()->name() == "Unresolved" &&
+          result.value()->m_pDefinitions == definition &&
+          result.value()->m_missingRequiredMetadata.size() == 1);
+    std::array<CSerializedMetadata, 2> values{{{"one", "abc", {}}, {"two", "x", {}}}};
+    serialization::CSerializationLimits limits;
+    auto budget = tryCheckMetadataCaptureBudget(values, limits, 10);
+    check(budget.hasValue() && budget.value() == 0);
+    auto rejected = tryCheckMetadataCaptureBudget(values, limits, 9);
+    error(rejected, ErrorCode::METADATA_CAPTURE_LIMIT);
+    check(rejected.context()->m_pInner->m_frame.m_fieldName == "two");
+    limits.m_maxString = 2;
+    error(tryCheckMetadataCaptureBudget(values, limits, 10), ErrorCode::METADATA_CAPTURE_LIMIT);
+    limits.m_maxString = 3;
+    limits.m_maxCollection = 1;
+    error(tryCheckMetadataCaptureBudget(values, limits, 10), ErrorCode::METADATA_CAPTURE_LIMIT);
+#if LO6RS_ENABLE_EXCEPTIONS
+    bool caught = false;
+    try { (void)CUnknownClass::create(nullptr); }
+    catch (const CSpecificException<CError>& e) {
+        caught = e.error().code() == ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION;
+    }
+    check(caught);
+    limits.m_maxCollection = 2;
+    caught = false;
+    try { (void)checkMetadataCaptureBudget(values, limits, 9); }
+    catch (const CSpecificException<CError>& e) { caught = e.describe() == rejected.describeError(); }
+    check(caught);
+#endif
+}
 } // namespace
 int main() {
+    unknown_definitions();
     auto name = CName::tryCreate("someValue");
     check(name.hasValue() && name.value().m_human == "Some Value");
     auto exact = CName::tryCreate("HTTP", "HTTP");

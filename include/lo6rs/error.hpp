@@ -48,7 +48,9 @@ enum class ErrorCode {
     INVALID_EXACT_NUMERIC_EVIDENCE,
     INVALID_BYTE_REGION,
     DIGEST_REGION_LIMIT,
-    INVALID_DIGEST_ALGORITHM
+    INVALID_DIGEST_ALGORITHM,
+    INVALID_UNKNOWN_CLASS_DEFINITION,
+    METADATA_CAPTURE_LIMIT
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

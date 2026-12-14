@@ -12,18 +12,10 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
     if (!c.policy().m_captureUnknownMetadata)
         return result;
     auto values = c.policy().m_captureUnknownMetadata(definition, property_ptr, f);
-    if (values.size() > c.limits().m_maxCollection)
-        throw CError("metadata entry limit exceeded");
+    remaining = legacy_result_value(tryCheckMetadataCaptureBudget(values, c.limits(), remaining));
     memory::UnorderedMap<std::string_view, std::size_t> counts;
-    for (auto& value : values) {
-        if (value.m_key.size() > c.limits().m_maxString || value.m_key.size() > remaining)
-            throw CError("metadata key limit exceeded");
-        remaining -= value.m_key.size();
-        if (value.m_bytes.size() > c.limits().m_maxString || value.m_bytes.size() > remaining)
-            throw CError("metadata value byte limit exceeded");
-        remaining -= value.m_bytes.size();
+    for (const auto& value : values)
         ++counts[value.m_key];
-    }
     const auto target = property_ptr ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
     auto probe = value_probe_context(c);
     result.reserve(values.size());
