@@ -311,6 +311,19 @@ void consume(const fs::path& dir) {
         },
         "duplicate class name");
     LO6RS_TEST_CHECK(class_registry().size() == size);
+    // A failed publication must destroy its exact staged descriptor and leave
+    // successful definitions alive. The factory capture observes that lifetime.
+    auto captured_owner = std::make_shared<int>(42);
+    std::weak_ptr<int> captured_weak = captured_owner;
+    auto rejected_definition = definition("futureText");
+    rejects<std::invalid_argument>([&] {
+        register_runtime_class(std::move(rejected_definition),
+            [owner_ptr = std::move(captured_owner)](const CClassInfo& cls) {
+                (void)owner_ptr;
+                return std::make_unique<CBridge>(cls);
+            });
+    }, "duplicate class name");
+    LO6RS_TEST_CHECK(captured_weak.expired() && class_registry().size() == size);
     auto parent_index = list.findId("futureText");
     const auto* parent_ptr = &list.get(parent_index);
     auto child_definition_ptr =

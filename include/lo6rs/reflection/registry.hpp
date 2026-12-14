@@ -30,6 +30,7 @@ inline void register_class(CClassInfo& info, bool internal_bool) {
     info.m_bPublished = true;
 }
 inline void register_native_class(CClassInfo& info, bool internal_bool = false) {
+#if LO6RS_HAS_EXCEPTIONS
     try {
         register_class(info, internal_bool);
     } catch (const std::exception& e) {
@@ -37,6 +38,9 @@ inline void register_native_class(CClassInfo& info, bool internal_bool = false) 
                      info.name().m_programmatic.c_str(), e.what());
         throw;
     }
+#else
+    register_class(info, internal_bool);
+#endif
 }
 } // namespace detail
 /// Transfer ownership of a fully built descriptor to the permanent class registry.
@@ -59,12 +63,20 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     // On duplicate names or allocation failure, leave the registry unchanged.
     static memory::Vector<std::unique_ptr<const CClassInfo>> owned;
     owned.push_back(std::move(info_ptr));
-    try {
-        detail::register_class(*descriptor_ptr);
-    } catch (...) {
-        owned.pop_back();
-        throw;
-    }
+    // Validation may call application metadata descriptors and re-enter the
+    // registry. Roll back this exact owner, not necessarily the last entry.
+    // Erasing a unique_ptr needs no allocation and moves remaining owners
+    // without moving the descriptors themselves.
+    auto rollback = [](CClassInfo* ptr) noexcept {
+        auto found = std::find_if(owned.begin(), owned.end(),
+                                  [ptr](const auto& owner_ptr) { return owner_ptr.get() == ptr; });
+        if (found == owned.end())
+            std::terminate();
+        owned.erase(found);
+    };
+    std::unique_ptr<CClassInfo, decltype(rollback)> guard(descriptor_ptr, rollback);
+    detail::register_class(*descriptor_ptr);
+    (void)guard.release();
     return *descriptor_ptr;
 }
 

@@ -155,7 +155,9 @@ static int run() {
         rejects<std::invalid_argument>([] { CRuntimeValue bad(void_type()); });
         std::cerr << "runtime values: explicit construction without a default\n";
         auto no_default_ptr = make_type<CNativeType<CNoDefault>>();
+        before = probe::outstanding();
         rejects<std::logic_error>([&] { CRuntimeValue bad(no_default_ptr); });
+        LO6RS_TEST_CHECK(probe::outstanding() == before);
         CRuntimeValue explicit_value(no_default_ptr, CNoDefault(18));
         LO6RS_TEST_CHECK(explicit_value.get<CNoDefault>().m_number == 18);
         auto counted_ptr = make_type<CNativeType<CCopyCounted>>();

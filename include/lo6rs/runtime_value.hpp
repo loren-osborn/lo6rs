@@ -17,14 +17,18 @@ class CRuntimeValue {
             throw std::invalid_argument("unsupported runtime value type");
     }
     template <class Construct> void initializeWith(Construct construct) {
-        m_pStorage = memory::allocate(m_pType->size(), m_pType->alignment());
-        try {
-            construct(m_pStorage);
-        } catch (...) {
-            memory::deallocate(m_pStorage, m_pType->size(), m_pType->alignment());
-            m_pStorage = nullptr;
-            throw;
-        }
+        // Retain raw storage until construction starts a native lifetime.
+        // Destruction of an unconstructed value is never permitted, regardless
+        // of whether the eventual failure is a result or a C++ exception.
+        const auto size = m_pType->size();
+        const auto alignment = m_pType->alignment();
+        auto release_storage = [size, alignment](void* ptr) noexcept {
+            memory::deallocate(ptr, size, alignment);
+        };
+        std::unique_ptr<void, decltype(release_storage)> storage_ptr(
+            memory::allocate(size, alignment), release_storage);
+        construct(storage_ptr.get());
+        m_pStorage = storage_ptr.release();
     }
     void initialize(const memory::any& value) {
         initializeWith([&](void* ptr) { m_pType->constructOwnedValue(ptr, value); });
