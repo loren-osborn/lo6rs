@@ -1,5 +1,14 @@
 # LO6RS project goals and current roadmap — December 10, 2026
 
+**Latest owner direction (December 14):** prioritize mandatory exception removal
+using the [agreed design migration](../design-migration/decisions.md); monitor
+CI performance rather than repeatedly diverting to speculative optimizations.
+Root compatibility mapper owns global state; layered child mappers stage
+changes for application-approved publication. Prefer constructing replacement
+objects/graphs. Named configurable stream block dispatch, with application
+policy for automatic versus deferred execution, is a roadmap requirement, not
+an interruption of this migration. Request fresh CI logs when owner pushes.
+
 **Purpose:** one current entry point for continuation, not a replacement for the
 agreed design or permission to narrow release scope. This document reconciles
 existing owner decisions with the completed bounded-transform increment and the

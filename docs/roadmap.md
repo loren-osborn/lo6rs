@@ -1,5 +1,11 @@
 # Development direction and requirements traceability
 
+**December 14 owner addendum:** [design migration decisions](design-migration/decisions.md)
+record root/transactional layered compatibility mappers and configurable named
+stream block dispatch (decode with automatic execution or decode then explicitly
+execute, selected by the application). Qualify protocol/framing flexibility and
+explicit handler routing; schedule after immediate exception-independence work.
+
 This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.
 
 The [owner's pre-alpha API and historical-format policy](development/pre-alpha-policy.md) supersedes earlier blanket source/format compatibility language. Current defaults are provisional; external format definitions are application-owned.

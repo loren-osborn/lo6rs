@@ -68,3 +68,108 @@ Append dated entries with question IDs, owner decision, implications, remaining 
 - **Next review:** Topic 05 (allocation and failure guarantees) or Topic 04 (recovery and speculation), followed by Topic 06. Avoid reopening settled choices merely to exhaust the questionnaire. Outstanding low-cost implementation choices can be delegated explicitly; silence is not approval.
 
 No source changes or implementation qualification are implied by this review.
+
+## Owner review — 2026-12-14
+
+These entries supersede the earlier wording where it conflicts. Owner authorizes
+implementation of the exception migration now, without waiting for every
+reflection/mapper question to be settled.
+
+### Topic 05 — Allocation and failure guarantees
+
+- **Q05.01/Q05.02 (confirmed):** Genuine memory exhaustion, including failure
+  to allocate a diagnostic, is outside recovery guarantees. No emergency
+  diagnostic allocator is required. Validate representational size overflow,
+  malformed lengths and configured resource limits before allocation; ordinary
+  invalid requests are reportable failures, not genuine exhaustion.
+- **Q05.03 (confirmed):** Prefer compile-time enforcement (constraints and
+  static assertions), then runtime assertions for programming violations.
+  Assertions disappear in release builds: retain production safeguards where
+  unchecked violations could cause corruption, undefined behavior or cascading
+  failure. Recover safely where possible; controlled termination is acceptable
+  where safe continuation is impossible. Malformed input is not a programming
+  invariant violation merely because it is inconvenient to handle.
+- **Q05.04 (confirmed):** Catch reasonably anticipated dependency exceptions
+  from calls made by LO6RS when compiler exception handling is available
+  (`LO6RS_HAS_EXCEPTIONS`), independently of optional public throwing APIs
+  (`LO6RS_ENABLE_EXCEPTIONS`). Do not universally catch arbitrary application
+  C++ exceptions. Preserve invariants through RAII where practical. Script
+  exceptions are language-native control flow; whether an unhandled script
+  failure crossing into C++ is translated to a C++ exception or an error is
+  scripting integration configuration, subject to receiving API/build
+  constraints. Preserve generator/resumption semantics. Specific adapters and
+  interfaces remain implementation work.
+
+### Topic 04 — Recovery and speculation
+
+- **Q04.01 (confirmed):** Provide `canParse`/`canOperate`-style queries where
+  meaningful; they may use the corresponding try implementation. A scope guard
+  may temporarily override propagation mode on the existing diagnostic context,
+  restoring it at scope exit. Ordinarily LO6RS overrides toward returning
+  errors; support both directions in exception-enabled builds. Query effects
+  must be isolated as appropriate; do not confuse a no-match with unrelated
+  operational failure. Exclusive shims never implicitly fall back to native.
+  This supersedes the earlier immutable-mode proposal (Q03.01).
+- **Q04.02 (confirmed direction):** Recovery callbacks belong to the mapper,
+  define behavior, and run before terminal reporting. Supply practical,
+  case-specific evidence, including the active diagnostic context and likely a
+  constructed candidate CError. Callbacks may act immediately, queue actions,
+  decline/fail or cancel where meaningful. Cancellation semantics, warnings and
+  specific signatures remain case-by-case; construction is not publication.
+- **Q04.03 (confirmed):** Unknown classes discovered during reading normally
+  enter the operation's compatibility mapper, available for serialization,
+  deserialization and editing as discovery proceeds. The application decides
+  whether to publish them farther up the mapper hierarchy, ordinarily after
+  success, but may retain discoveries even from an unsuccessful read. Never
+  automatically publish discoveries globally merely because they were read.
+- **Q02.02/Q03.05 (refinement):** Scoped propagation override makes supplying an
+  external context possible without overriding the public API's chosen mode.
+  External context API is permissible, not required immediately. Do not use
+  hidden thread-local state. Reuse active context in internal calls.
+
+### Topic 06 — Property operations and transactional integrity
+
+- **Q06.01 (confirmed direction):** Prefer deserializing into fresh objects and
+  graphs, discarding an incomplete replacement on failure. In-place editing
+  differs; rollback is generally appropriate for reversible operations.
+  Irreversible effects (file/network output) cannot generally be rolled back;
+  document partial effects. Mapper changes should be transactional by layering.
+- **Q06.02 (partial):** Prefer staging rather than modifying and undoing where
+  practical. In-place editing and identity-preserving replacement require
+  separate treatment; exact response to failed rollback remains open. Never
+  silently pretend restoration succeeded. Production safeguards remain required.
+- **Q06.03 (partial):** Proposed implementation direction is fallible
+  preparation/validation before commit, reliable commit or restore for
+  operations claiming transactional guarantees, compile-time checking where
+  possible. Specific CType capabilities/contracts still to qualify. No blanket
+  guarantee for arbitrary external effects or types has been approved.
+
+### Cross-topic — Root and layered compatibility mappers
+
+- **Q08.01/Q08.02/Q10.01/Q10.04/Q10.05/Q10.08/Q10.09 (confirmed direction):**
+  Global system state is itself a root compatibility mapper, from which other
+  mappers originate. Global class definitions and loaded script objects live
+  there. This supersedes the earlier picture of a wholly separate global
+  registry. A child mapper inherits parent state, overrides/adds locally and
+  can apply approved changes to its parent; avoid copying the entire parent
+  when partial overlays suffice. Operations that may fail use a child mapper;
+  application approval controls publication. Promotion to a parent may itself
+  be global publication when that parent is root. Keep active diagnostics
+  operation-local even when carried with the mapper. Conflict handling, deletion,
+  ownership, object lifetime, isolation and exact commit mechanics remain open.
+  Preserve exclusive effective class descriptions and explicit application
+  authority. This is a design direction, not a claim that the existing registry
+  already implements it.
+
+### New roadmap requirement — Named stream block dispatch
+
+Provide an application-configurable stream dispatcher. Related objects can
+advertise named stream handlers and receive/act on data addressed to them.
+The default protocol may differ from external protocols; identifier encoding,
+framing, payload representation and routing must be configurable. Support both
+immediate execution as blocks are decoded and deserialization of blocks followed
+by separately requested execution. The application selects automatic versus
+explicit execution as policy; automatic is expected to be common, not mandatory.
+Do not assume arbitrary reflected method names authorize execution. Keep this
+requirement separate from the immediate exception-independence work; exact API,
+security policy, lifetime, transaction boundaries and qualification remain open.

@@ -1,5 +1,14 @@
 # Continuation prompt — LO6RS
 
+**Latest owner direction (December 14):** prioritize mandatory exception removal
+using the [agreed design migration](../design-migration/decisions.md); monitor
+CI performance rather than repeatedly diverting to speculative optimizations.
+Root compatibility mapper owns global state; layered child mappers stage
+changes for application-approved publication. Prefer constructing replacement
+objects/graphs. Named configurable stream block dispatch, with application
+policy for automatic versus deferred execution, is a roadmap requirement, not
+an interruption of this migration. Request fresh CI logs when owner pushes.
+
 **Owner follow-up (December 13):** record the low-priority GNU Make target for
 local multi-compiler CI prequalification (GCC, Clang, MSVC via Wine on
 non-Windows hosts) in the [roadmap](../roadmap.md). Continue build efficiency

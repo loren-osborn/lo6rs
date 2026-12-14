@@ -1,6 +1,6 @@
 # Design migration review
 
-Working owner-review record for error reporting, exception independence, polymorphic class information and compatibility mapping. This is not implementation approval. Existing requirements remain in force.
+Working owner-review record for error reporting, exception independence, polymorphic class information and compatibility mapping. Dated owner decisions govern implementation; unapproved proposals remain open. Existing requirements remain in force.
 
 - [Questions](questions.md): permanent topic IDs, with original IDs retained.
 - [Decisions](decisions.md): confirmed decisions, proposals and open items.
@@ -11,16 +11,16 @@ Review one topic conversationally, summarize prior agreements, identify only rem
 | Topic | Subject | Questions | Review status |
 | --- | --- | ---: | --- |
 | 01 | Error and exception object model | 6 | Reviewed; ownership/freezing and trace details open |
-| 02 | Diagnostic information and lifetime | 7 | Reviewed; external context and representation details open |
-| 03 | Failure reporting and public APIs | 6 | Reviewed; implementation details and speculation open |
-| 04 | Recovery and speculative operations | 3 | Partial callback direction recorded |
-| 05 | Allocation and failure guarantees | 4 | Not yet reviewed as a topic |
-| 06 | Property operations and transactions | 3 | Not yet reviewed as a topic |
+| 02 | Diagnostic information and lifetime | 7 | Reviewed; external context optional, representation details open |
+| 03 | Failure reporting and public APIs | 6 | Reviewed; implementation details remain |
+| 04 | Recovery and speculative operations | 3 | Reviewed; callback signatures and promotion mechanics deferred |
+| 05 | Allocation and failure guarantees | 4 | Reviewed; production safeguards and dependency policy confirmed |
+| 06 | Property operations and transactions | 3 | Reviewed; in-place rollback contracts open |
 | 07 | Polymorphic class information | 8 | Not yet reviewed as a topic |
-| 08 | Class registration, identity and lifetime | 8 | Not yet reviewed as a topic |
+| 08 | Class registration, identity and lifetime | 8 | Root/child publication direction recorded; detailed review pending |
 | 09 | Remapped class definitions | 10 | Not yet reviewed as a topic |
-| 10 | Compatibility mapper | 10 | Partial callback ownership recorded |
+| 10 | Compatibility mapper | 10 | Root and layered transaction direction recorded; detailed review pending |
 | 11 | Subsystem integration | 6 | Not yet reviewed as a topic |
 | 12 | Implementation and qualification | 4 | Reviewed; detailed sequencing and acceptance open |
 
-Next discussion: Topic 05 or 04, then 06. See the dated owner review in [decisions.md](decisions.md).
+Current work: source-site exception migration, authorized by the owner. Topics 07–11 remain for focused review as dependencies arise. See the dated owner review in [decisions.md](decisions.md).
