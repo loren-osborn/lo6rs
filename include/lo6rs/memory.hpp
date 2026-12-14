@@ -5,10 +5,12 @@
  * provider is a link-time application contract; the core remains header-only.
  */
 #pragma once
+#include <lo6rs/config.hpp>
 #include <lo6rs/memory/any.hpp>
 #include <cstddef>
 #include <concepts>
 #include <cstring>
+#include <exception>
 #include <limits>
 #include <map>
 #include <memory>
@@ -24,8 +26,9 @@
 #include <vector>
 
 namespace lo6rs::memory {
-// Exactly one provider per program. Allocation must throw on failure, return
-// non-null suitably aligned storage (including for zero bytes), and remain
+// Exactly one provider per program. Allocation returns non-null suitably aligned
+// storage (including for zero bytes), or fails without returning (throws when
+// compiler exceptions are supported, otherwise terminates). It must remain
 // callable during static initialization and destruction. Deallocation is paired
 // with the original size/alignment and must not throw.
 [[nodiscard]] void* allocate(std::size_t bytes, std::size_t alignment,
@@ -77,8 +80,15 @@ template <class T> struct CAllocator {
     template <class U> constexpr CAllocator(const CAllocator<U>&) noexcept {}
     [[nodiscard]] T* allocate(std::size_t n,
                               std::source_location site = std::source_location::current()) {
-        if (n > std::numeric_limits<std::size_t>::max() / sizeof(T))
+        if (n > std::numeric_limits<std::size_t>::max() / sizeof(T)) {
+#if LO6RS_HAS_EXCEPTIONS
             throw std::bad_array_new_length();
+#else
+            // The standard Allocator contract cannot return a CResult. Callers
+            // must reject untrusted extents before requesting allocation.
+            std::terminate();
+#endif
+        }
         return static_cast<T*>(memory::allocate(n * sizeof(T), alignof(T), site));
     }
     void deallocate(T* p_ptr, std::size_t n) noexcept {
@@ -159,8 +169,13 @@ struct CAllocated {
     }
     static void* operator new(std::size_t n, std::align_val_t a) {
         auto alignment = static_cast<std::size_t>(a);
-        if (n > std::numeric_limits<std::size_t>::max() - alignment)
+        if (n > std::numeric_limits<std::size_t>::max() - alignment) {
+#if LO6RS_HAS_EXCEPTIONS
             throw std::bad_alloc();
+#else
+            std::terminate();
+#endif
+        }
         auto bytes = n + alignment;
         auto base_ptr = static_cast<std::byte*>(memory::allocate(bytes, alignment));
         std::memcpy(base_ptr, &bytes, sizeof(bytes));

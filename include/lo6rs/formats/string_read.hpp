@@ -7,63 +7,95 @@
 #include <utility>
 
 namespace lo6rs::serialization {
-/// Read an exact payload using the supplied string's allocator. The string is
-/// owned locally, and a partial payload is never returned as a success.
-/// Neither a failure nor a successful read rewinds the input.
+namespace detail {
+template <class S>
+CResult<S> read_sized_string_impl(std::istream& s, std::size_t n, std::size_t max, S v,
+                                   CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"string payload", 0});
+    if (!input_configuration_supported(s))
+        LO6RS_FAIL(context, byte_read_error(s));
+    if (n > max || n > v.max_size() || !std::in_range<std::streamsize>(n))
+        LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded"));
+    v.resize(n);
+    if (n) {
+        bool read = false;
+#if LO6RS_HAS_EXCEPTIONS
+        try {
+            read = static_cast<bool>(s.read(v.data(), static_cast<std::streamsize>(n)));
+        } catch (const std::ios_base::failure&) {
+            // Report anticipated stream failure after leaving the catch.
+        }
+#else
+        read = static_cast<bool>(s.read(v.data(), static_cast<std::streamsize>(n)));
+#endif
+        if (!read) {
+            frame.setBytesConsumed(static_cast<std::size_t>(s.gcount()));
+            LO6RS_FAIL(context, CError(s.eof() && !s.bad() ? ErrorCode::UNEXPECTED_END_OF_INPUT
+                                                          : ErrorCode::INPUT_FAILURE,
+                                        "truncated string"));
+        }
+    }
+    return v;
+}
+template <class S, class ReadLength>
+CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLength read_length,
+                                const char* operation_ptr, CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame outer(context, {operation_ptr});
+    std::size_t n{};
+    {
+        CCallStackDebugContext::CFrame frame(context, {"string length"});
+        const auto length = read_length(s, context);
+        if (length.encounteredError())
+            return CResult<S>::propagateFailure(length);
+        if (!std::in_range<std::size_t>(length.value()))
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded"));
+        n = static_cast<std::size_t>(length.value());
+    }
+    return read_sized_string_impl(s, n, max, std::move(v), context);
+}
+} // namespace detail
+/// Read an exact payload using the supplied string's allocator; no partial
+/// payload is published on failure, and neither outcome rewinds input.
 template <class S = std::string>
 [[nodiscard]] CResult<S> tryReadSizedString(std::istream& s, std::size_t n, std::size_t max,
                                             S v = {}) {
-    if (!detail::input_configuration_supported(s))
-        return CResult<S>::failure(detail::byte_read_error(s), {"string payload", 0});
-    if (n > max || n > v.max_size() || !std::in_range<std::streamsize>(n))
-        return CResult<S>::failure(
-            std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded"),
-            {"string payload", 0});
-    v.resize(n);
-    if (n && !s.read(v.data(), static_cast<std::streamsize>(n)))
-        return CResult<S>::failure(std::make_unique<CError>(s.eof() && !s.bad()
-                                                                ? ErrorCode::UNEXPECTED_END_OF_INPUT
-                                                                : ErrorCode::INPUT_FAILURE,
-                                                            "truncated string"),
-                                   {"string payload", static_cast<std::size_t>(s.gcount())});
-    return v;
+    CCallStackDebugContext context;
+    return detail::read_sized_string_impl(s, n, max, std::move(v), context);
 }
-namespace detail {
-// Keep length and payload errors distinct without discarding their cause.
-// Share the same immutable error across layers, even for different value types.
-template <class S, class ReadLength>
-CResult<S> read_prefixed_string(std::istream& s, std::size_t max, S v, ReadLength read_length,
-                                const char* operation_ptr) {
-    auto length = read_length(s);
-    if (length.encounteredError()) {
-        auto contextual = CResult<S>::propagateFailure(length, {"string length"});
-        return CResult<S>::propagateFailure(contextual, {operation_ptr});
-    }
-    const auto n = length.value();
-    if (!std::in_range<std::size_t>(n)) {
-        auto error_ptr =
-            std::make_unique<CError>(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded");
-        error_ptr->addContext({"string length"});
-        return CResult<S>::failure(std::move(error_ptr), {operation_ptr});
-    }
-    auto result = tryReadSizedString(s, static_cast<std::size_t>(n), max, std::move(v));
-    if (result.encounteredError())
-        return CResult<S>::propagateFailure(result, {operation_ptr});
-    return result;
-}
-} // namespace detail
 /// Standard Binary string: fixed uint32 little-endian length, then raw bytes.
 template <class S = std::string>
 [[nodiscard]] CResult<S> tryReadBinaryString(std::istream& s, std::size_t max, S v = {}) {
-    return detail::read_prefixed_string(s, max, std::move(v), tryReadFixed<std::uint32_t>,
-                                        "Binary string");
+    CCallStackDebugContext context;
+    return detail::read_prefixed_string(s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>,
+                                        "Binary string", context);
 }
 /// Standard Wire string: canonical uint32 varint length, then raw bytes.
 template <class S = std::string>
 [[nodiscard]] CResult<S> tryReadWireString(std::istream& s, std::size_t max, S v = {}) {
-    return detail::read_prefixed_string(s, max, std::move(v), tryReadVarint<std::uint32_t>,
-                                        "Wire string");
+    CCallStackDebugContext context;
+    return detail::read_prefixed_string(s, max, std::move(v), detail::read_varint_impl<std::uint32_t>,
+                                        "Wire string", context);
 }
+#if LO6RS_ENABLE_EXCEPTIONS
+template <class S = std::string>
+S readSizedString(std::istream& s, std::size_t n, std::size_t max, S v = {}) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(
+        detail::read_sized_string_impl(s, n, max, std::move(v), context));
+}
+template <class S = std::string>
+S readBinaryString(std::istream& s, std::size_t max, S v = {}) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(detail::read_prefixed_string(
+        s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>, "Binary string", context));
+}
+template <class S = std::string>
+S readWireString(std::istream& s, std::size_t max, S v = {}) {
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+    return ::lo6rs::detail::take_fresh_success(detail::read_prefixed_string(
+        s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context));
+}
+#endif
 /// Standard Text quoted string, including the existing escapes. Leading
 /// whitespace is skipped; body byte counts exclude it and the opening quote.
 /// No malformed escape or length violation is silently repaired.

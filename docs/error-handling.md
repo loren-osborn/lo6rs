@@ -7,6 +7,32 @@ resolution before the reader commits to a failure. This is an incremental
 migration, not a claim that the full library already compiles with exceptions
 or RTTI disabled.
 
+## Source-site reporting (migration increment)
+
+`<lo6rs/failure_reporting.hpp>` supplies `CCallStackDebugContext`,
+`ErrorPropagation::{RETURN_ERROR, THROW_EXCEPTION}`, scoped `CFrame` and
+`CPropagationScope` guards, and `LO6RS_FAIL(context, error_expression)`. Pass a
+concrete error expression or an unpublished typed `std::unique_ptr<Err>`.
+The macro captures the current semantic frames, then returns a compatible
+immutable result or throws `CSpecificException<Err>` at its expansion site.
+The exception owns the same diagnostic and can be caught as `CException`.
+Both exception classes and migrated throwing entry points are absent when
+`LO6RS_ENABLE_EXCEPTIONS=0`. The live context is noncopyable, operation-local,
+and explicitly passed; its immutable diagnostic snapshot survives scope exit.
+A scoped return-mode override supports speculative calls. Do not share an
+active context across concurrent operations.
+
+For example, `tryReadWireString(in, max)` returns a result in all builds;
+`readWireString(in, max)` exists only with optional exceptions enabled. Both
+call the same implementation. Anticipated stream failures in migrated byte
+and payload paths are translated when compiler support is available. A
+throwing wrapper never deliberately converts a returned failure at its outer
+boundary; terminal reporting happens inside the operation. The older
+`valueOrThrow` and internal legacy adapters below remain transitional, not
+patterns for new code. CError reflection/causal data and mapper integration
+remain open. See the [checkpoint](design-migration/implementation-checkpoint.md)
+for precise scope and qualification.
+
 ## Results
 
 `<lo6rs/error.hpp>` defines the diagnostic `lo6rs::CError`, including an

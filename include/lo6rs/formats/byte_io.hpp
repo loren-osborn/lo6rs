@@ -21,9 +21,7 @@ inline void literal(std::ostream& s, std::string_view x) {
     legacy_result_value(tryWriteBytes(s, x));
 }
 inline void expect(std::istream& s, char c) {
-    s >> std::ws;
-    if (get(s) != c)
-        throw CError("unexpected text delimiter");
+    legacy_result_value(tryExpectTextDelimiter(s, c));
 }
 inline void quoted_write(std::ostream& s, std::string_view v) {
     legacy_result_value(tryWriteQuotedString(s, v));

@@ -12,6 +12,12 @@
 #include <variant> // std::monostate for a successful operation without a payload
 
 namespace lo6rs {
+namespace detail {
+template <class Err>
+    requires std::derived_from<Err, CError>
+class CReportedFailure;
+template <class T, class Err> T take_fresh_success(CResult<T, Err> result);
+}
 #if LO6RS_HAS_EXCEPTIONS
 namespace serialization::detail {
 template <class T, class Err> T legacy_result_value(CResult<T, Err> result);
@@ -29,6 +35,11 @@ private:
     template <class U, class E>
         requires std::derived_from<E, CError>
     friend struct CValueOrError;
+    template <class E>
+        requires std::derived_from<E, CError>
+    friend class detail::CReportedFailure;
+    template <class U, class E>
+    friend U detail::take_fresh_success(CResult<U, E> result);
 #if LO6RS_HAS_EXCEPTIONS
     template <class U, class E>
     friend U serialization::detail::legacy_result_value(CResult<U, E> result);
@@ -55,6 +66,14 @@ private:
     [[nodiscard]] CError legacyDiagnostic() const {
         const auto& failure = failureState();
         return static_cast<const CError&>(*failure.m_pError).withContextChain(failure.m_pContext);
+    }
+
+    /// Retain a previously published immutable diagnostic.
+    [[nodiscard]] static CValueOrError fromPublishedError(std::shared_ptr<const Err> error_ptr) {
+        if (!error_ptr)
+            std::terminate();
+        auto context_ptr = static_cast<const CError&>(*error_ptr).sharedContext();
+        return CValueOrError(CFailure{std::move(error_ptr), std::move(context_ptr)});
     }
 
 public:
@@ -109,9 +128,7 @@ public:
     [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr) {
         if (!error_ptr)
             std::terminate();
-        auto context_ptr = static_cast<const CError&>(*error_ptr).sharedContext();
-        return CValueOrError(
-            CFailure{std::shared_ptr<const Err>(std::move(error_ptr)), std::move(context_ptr)});
+        return fromPublishedError(std::shared_ptr<const Err>(std::move(error_ptr)));
     }
     [[nodiscard]] static CValueOrError failure(std::unique_ptr<Err> error_ptr, CErrorFrame frame) {
         if (!error_ptr)
@@ -137,6 +154,17 @@ public:
         return CValueOrError(CFailure{failure.m_pError, std::move(context_ptr)});
     }
 };
+
+namespace detail {
+// Only for an unexposed, fresh success in a throwing entry point. Failure
+// should have thrown at its source; reaching this check is a contract violation.
+// Moving preserves the payload's allocator and supports move-only values.
+template <class T, class Err> T take_fresh_success(CResult<T, Err> result) {
+    if (!result.hasValue())
+        std::terminate();
+    return std::move(std::get<0>(result.m_value));
+}
+} // namespace detail
 
 #if LO6RS_HAS_EXCEPTIONS
 namespace serialization::detail {

@@ -81,3 +81,17 @@ capability. Custom ordinary named-list, resource or count-framing capabilities
 must state their actual interface/encoding contract, not fabricate a concrete
 class identity. See [native object casts](native-object-casts.md) and
 [build configuration](build.md#compiler-capabilities-during-portability-restoration).
+
+## December 14 source-site failure reporting increment
+
+For migrated primitive and Binary/Wire string operations use the existing
+`tryRead...`/`tryWrite...` APIs for returned diagnostics. Optional unprefixed
+`read...`/`write...` APIs use `CException` and `CSpecificException<Err>` from
+`<lo6rs/exception.hpp>`; do not catch `CError` for these new entry points.
+`tryReadByte` now translates anticipated `std::ios_base::failure` from a
+stream configured to throw rather than passing it through. The same applies
+to migrated byte/payload reads and writes, even if the optional API is off
+while the compiler still supports exceptions. Other external exceptions are
+not universally translated. Without compiler exceptions, the unsupported
+stream mask is still rejected before I/O. Legacy higher-level code and old
+adapters are transitional and have not all adopted this behavior.

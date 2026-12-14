@@ -22,6 +22,15 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 
+namespace lo6rs::serialization {
+template <class S> concept HasThrowingByteRead = requires(S& stream) { readByte(stream); };
+template <class S> concept HasThrowingStringRead = requires(S& stream) { readWireString(stream, 5); };
+template <class S> concept HasThrowingByteWrite = requires(S& stream) { writeByte(stream, 'x'); };
+static_assert(HasThrowingByteRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingStringRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+static_assert(HasThrowingByteWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
+} // namespace lo6rs::serialization
+
 #ifdef LO6RS_TEST_DISABLED_RESULT_FEATURES
 static_assert(!LO6RS_HAS_RTTI);
 static_assert(!LO6RS_HAS_EXCEPTIONS);
@@ -66,13 +75,7 @@ void byte_and_fixed() {
     masked.exceptions(std::ios::failbit);
 #if LO6RS_HAS_EXCEPTIONS
     value(tryReadByte(masked), 'A');
-    bool threw_bool = false;
-    try {
-        (void)tryReadByte(masked);
-    } catch (const std::ios_base::failure&) {
-        threw_bool = true;
-    }
-    check(threw_bool, "requested stream exception not propagated");
+    error(tryReadByte(masked), ErrorCode::UNEXPECTED_END_OF_INPUT);
 #else
     error(tryReadByte(masked), ErrorCode::INVALID_STREAM_CONFIGURATION);
     check(masked.rdbuf()->sgetc() == 'A', "masked input consumed a byte");
@@ -927,6 +930,168 @@ void ownership_contract() {
     check(destructions == 3, "exception carrier leaked its diagnostic");
 #endif
 }
+// A structured unpublished error may be prepared before the reporting macro.
+struct CPreparedError : CError {
+    int m_evidence{};
+    CPreparedError() : CError("prepared diagnostic") {}
+};
+struct COtherError : CError {
+    using CError::CError;
+};
+static_assert(std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>,
+                                    CResult<int, CPreparedError>>);
+static_assert(std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>,
+                                    CResult<double>>);
+static_assert(!std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>,
+                                     CResult<double, COtherError>>);
+static_assert(!std::is_copy_constructible_v<CCallStackDebugContext>);
+static_assert(!std::is_move_constructible_v<CCallStackDebugContext::CFrame>);
+static_assert(!std::is_copy_constructible_v<CCallStackDebugContext::CPropagationScope>);
+#if LO6RS_ENABLE_EXCEPTIONS
+static_assert(std::derived_from<CSpecificException<CPreparedError>, std::exception>);
+static_assert(!std::derived_from<CSpecificException<CPreparedError>, CError>);
+#endif
+CResult<int, CPreparedError> prepared_failure(CCallStackDebugContext& context, int& calls) {
+    CCallStackDebugContext::CFrame inner(context, {"prepared", 0, "field"});
+    auto error_ptr = std::make_unique<CPreparedError>();
+    error_ptr->m_evidence = 42;
+    inner.setBytesConsumed(3);
+    LO6RS_FAIL((++calls, context), (++calls, std::move(error_ptr)));
+}
+void source_site_reporting() {
+    CCallStackDebugContext context;
+    int calls = 0;
+    const auto outcome = [&] {
+        CCallStackDebugContext::CFrame outer(context, {"outer", {}, {}, "Object"});
+        const auto result = prepared_failure(context, calls);
+        check(context.snapshot()->m_frame.m_operation == "outer" &&
+                  !context.snapshot()->m_pInner,
+              "inner scope was not removed");
+        return result;
+    }();
+    check(calls == 2 && outcome.getError()->m_evidence == 42 &&
+              !context.snapshot() && outcome.context() == outcome.getError()->context() &&
+              outcome.describeError() ==
+                  "outer [class: Object]: prepared [field: field] [bytes consumed: 3]: prepared diagnostic",
+          "source reporting lost typed evidence, scope or snapshot");
+    const auto widened = CResult<double>::propagateFailure(outcome);
+    check(widened.getError() == outcome.getError() && widened.context() == outcome.context(),
+          "ordinary propagation changed source diagnostic");
+    {
+        CCallStackDebugContext::CFrame frame(context, {"mutable frame", 1});
+        const auto snapshot = context.snapshot();
+        frame.setBytesConsumed(2);
+        check(snapshot->m_frame.m_bytesConsumed == 1 &&
+                  context.snapshot()->m_frame.m_bytesConsumed == 2,
+              "captured frame was not immutable");
+    }
+    std::istringstream delimiters("  ;!");
+    value(tryExpectTextDelimiter(delimiters, ';'), std::monostate{});
+    error(tryExpectTextDelimiter(delimiters, ';'), ErrorCode::INVALID_TEXT_DELIMITER);
+    error(tryExpectTextDelimiter(delimiters, ';'), ErrorCode::UNEXPECTED_END_OF_INPUT);
+#if LO6RS_HAS_EXCEPTIONS
+    std::istringstream masked_payload("x");
+    masked_payload.exceptions(std::ios::failbit);
+    error(tryReadSizedString(masked_payload, 2, 2), ErrorCode::UNEXPECTED_END_OF_INPUT);
+    CLimitedOutput sink(0);
+    std::ostream masked_output(&sink);
+    masked_output.exceptions(std::ios::badbit);
+    error(tryWriteByte(masked_output, 'x'), ErrorCode::OUTPUT_FAILURE);
+#endif
+#if LO6RS_ENABLE_EXCEPTIONS
+    struct CUnwindProbe {
+        bool& m_unwound;
+        ~CUnwindProbe() {
+            m_unwound = std::uncaught_exceptions() > 0;
+        }
+    };
+    bool unwound = false;
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    auto terminal = [&]() -> CResult<int> {
+        CUnwindProbe probe{unwound};
+        LO6RS_FAIL(throwing, CError("terminal"));
+    };
+    try {
+        (void)terminal();
+        check(false, "terminal throw returned a result");
+    } catch (const CException&) {
+        check(unwound, "failure did not unwind from source scope");
+    }
+
+    {
+        CCallStackDebugContext::CFrame outer(throwing, {"outer", {}, {}, "Object"});
+        {
+            CCallStackDebugContext::CPropagationScope returned(throwing,
+                                                               ErrorPropagation::RETURN_ERROR);
+            auto result = prepared_failure(throwing, calls);
+            check(result.describeError() == outcome.describeError(), "scoped return lost context");
+            {
+                CCallStackDebugContext::CPropagationScope again(throwing,
+                                                                ErrorPropagation::THROW_EXCEPTION);
+                bool caught = false;
+                try {
+                    (void)prepared_failure(throwing, calls);
+                } catch (const CSpecificException<CPreparedError>& exception) {
+                    caught = exception.error().m_evidence == 42 &&
+                             exception.error().describe() == outcome.describeError();
+                    auto copied = exception;
+                    check(&copied.error() == &exception.error(), "exception copied diagnostic");
+                }
+                check(caught, "source-site specific exception not caught");
+            }
+            check(throwing.propagation() == ErrorPropagation::RETURN_ERROR,
+                  "nested mode was not restored");
+        }
+        check(throwing.propagation() == ErrorPropagation::THROW_EXCEPTION &&
+                  !throwing.snapshot()->m_pInner,
+              "outer mode or frame was lost");
+    }
+    check(!throwing.snapshot(), "exception leaked active frames");
+    std::istringstream encoded("xy");
+    check(readByte(encoded) == 'x' && readByte(encoded) == 'y', "throwing read consumed extra data");
+    std::istringstream invalid("\x07");
+    bool typed = false;
+    try {
+        (void)readBinaryBoolean(invalid, {}, "Enabled");
+    } catch (const CSpecificException<CInvalidBooleanError>& exception) {
+        typed = exception.error().m_stored == 7 &&
+                exception.error().context()->m_frame.m_fieldName == "Enabled";
+    }
+    check(typed, "Boolean error lost its concrete evidence");
+    std::istringstream repaired("\x07");
+    check(readBinaryBoolean(repaired, [](const CInvalidBoolean&) { return true; }),
+          "throwing entry point bypassed recovery");
+    std::istringstream invalid_length("\x80");
+    std::istringstream invalid_length_result("\x80");
+    const auto failure = tryReadWireString(invalid_length_result, 5);
+    bool same = false;
+    try {
+        (void)readWireString(invalid_length, 5);
+    } catch (const CException& exception) {
+        same = exception.error().describe() == failure.describeError() &&
+               exception.error().code() == failure.getError()->code();
+    }
+    check(same, "compound exception and result diagnostics differ");
+    std::pmr::monotonic_buffer_resource resource;
+    std::istringstream managed(std::string(1, '\x20') + std::string(32, 'x'));
+    auto text = readWireString(managed, 32, std::pmr::string(&resource));
+    check(text.size() == 32 && text.get_allocator().resource() == &resource,
+          "throwing success lost allocator");
+    std::ostringstream written;
+    writeBinaryString(written, "abc");
+    check(written.str() == std::string("\x03\0\0\0abc", 7), "throwing output changed bytes");
+    CLimitedOutput throwing_sink(1);
+    std::ostream limited(&throwing_sink);
+    bool output_failed = false;
+    try {
+        writeWireString(limited, "abc");
+    } catch (const CException& exception) {
+        output_failed = exception.error().describe() ==
+                        "Wire string output: string payload output: write failed";
+    }
+    check(output_failed && throwing_sink.data() == "\x03", "partial output failure changed");
+#endif
+}
 void result_contract() {
     const CError legacy("legacy");
     check(legacy.code() == ErrorCode::UNSPECIFIED, "legacy error category changed");
@@ -1000,6 +1165,7 @@ int main(int argc, char** argv) {
     varints();
     boolean_resolution();
     version_resolution();
+    source_site_reporting();
     result_contract();
     string_results();
     text_scalar_results();
