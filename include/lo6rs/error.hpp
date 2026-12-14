@@ -44,7 +44,8 @@ enum class ErrorCode {
     INVALID_METADATA_DEFINITION,
     DUPLICATE_METADATA_DEFINITION,
     MISSING_METADATA_VALUE,
-    INVALID_METADATA_KEY
+    INVALID_METADATA_KEY,
+    INVALID_EXACT_NUMERIC_EVIDENCE
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

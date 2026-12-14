@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 
+#if LO6RS_HAS_EXCEPTIONS
 namespace lo6rs::serialization::detail {
 inline void put(std::ostream& s, char c) {
     legacy_result_value(tryWriteByte(s, c));
@@ -37,3 +38,4 @@ template <class S> S sized_string_read(std::istream& s, std::size_t n, std::size
     return legacy_result_value(tryReadSizedString(s, n, max, std::move(v)));
 }
 } // namespace lo6rs::serialization::detail
+#endif
