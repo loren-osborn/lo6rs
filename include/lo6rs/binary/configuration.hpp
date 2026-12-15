@@ -2,7 +2,7 @@
  * @brief User-selectable composed Binary document configuration.
  */
 #pragma once
-#include <lo6rs/binary/layouts.hpp>
+#include <lo6rs/binary/dictionary_providers.hpp>
 #include <lo6rs/binary/policies.hpp>
 #include <lo6rs/binary/header.hpp>
 #include <lo6rs/stream/values.hpp>
@@ -11,12 +11,6 @@
 #include <lo6rs/stream/sections.hpp>
 
 namespace lo6rs::serialization {
-/// Trusted host callback providing an ordered string mapping for one operation.
-using CExternalStringDictionaryProvider =
-    std::function<std::optional<memory::Vector<std::string>>(const CContext&)>;
-/// Trusted host callback providing an ordered class mapping for one operation.
-using CExternalClassDictionaryProvider =
-    std::function<std::optional<memory::Vector<CBinaryClassLayout>>(const CContext&)>;
 /// Declarative configuration; compilation validates representation and section dependencies.
 struct CBinaryConfiguration {
     std::string m_magic = "LO6B";
