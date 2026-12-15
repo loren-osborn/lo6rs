@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/contracts.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <algorithm>
 #include <compare>
 #include <map>
@@ -69,16 +70,21 @@ struct CKnowledgeReport {
  */
 class CKnowledgePlan {
     std::vector<CKnowledgeStep> m_steps;
-    static void validate(const CKnowledgeKey& key) {
+    using Status = CResult<std::monostate>;
+    static Status validate(const CKnowledgeKey& key, CCallStackDebugContext& ctx) {
         if (key.m_scope.empty() || key.m_kind < KnowledgeKind::CLASS_SCHEMA ||
             key.m_kind > KnowledgeKind::DYNAMIC_VOCABULARY)
-            throw CLegacyException("invalid knowledge subject");
+            LO6RS_FAIL(ctx, CError("invalid knowledge subject"));
+        return std::monostate{};
     }
-    static void validate(const CKnowledgeFact& fact) {
-        validate(fact.m_key);
+    static Status validate(const CKnowledgeFact& fact, CCallStackDebugContext& ctx) {
+        const auto status = validate(fact.m_key, ctx);
+        if (status.encounteredError())
+            return status;
         if (fact.m_fidelity != KnowledgeFidelity::APPROXIMATE &&
             fact.m_fidelity != KnowledgeFidelity::EXACT)
-            throw CLegacyException("invalid knowledge fidelity");
+            LO6RS_FAIL(ctx, CError("invalid knowledge fidelity"));
+        return std::monostate{};
     }
     static void supply(CKnowledgeReport& result, const CKnowledgeFact& fact) {
         auto [entry, inserted] = result.m_available.emplace(fact.m_key, fact.m_fidelity);
@@ -90,29 +96,48 @@ class CKnowledgePlan {
             values.push_back(value);
     }
 
+    struct CValidated {};
+    CKnowledgePlan(CValidated, std::vector<CKnowledgeStep> steps) : m_steps(std::move(steps)) {}
 public:
-    explicit CKnowledgePlan(std::vector<CKnowledgeStep> steps) : m_steps(std::move(steps)) {
+    static CResult<CKnowledgePlan> createImpl(std::vector<CKnowledgeStep> steps, CCallStackDebugContext& ctx) {
+        using Result = CResult<CKnowledgePlan>;
         std::set<std::string> ids;
-        for (const auto& step : m_steps) {
+        for (const auto& step : steps) {
+            CCallStackDebugContext::CFrame frame(ctx, {"knowledge step " + step.m_id});
             if (step.m_id.empty() || !ids.insert(step.m_id).second)
-                throw CLegacyException("empty or duplicate knowledge step identity");
-            for (const auto& fact : step.m_requires)
-                validate(fact);
-            for (const auto& fact : step.m_provides)
-                validate(fact);
-            for (const auto& key : step.m_identifies)
-                validate(key);
-            for (const auto& key : step.m_verifies)
-                validate(key);
+                LO6RS_FAIL(ctx, CError("empty or duplicate knowledge step identity"));
+            for (const auto& facts : {&step.m_requires, &step.m_provides})
+                for (const auto& fact : *facts) {
+                    const auto status = validate(fact, ctx);
+                    if (status.encounteredError())
+                        return Result::propagateFailure(status);
+                }
+            for (const auto& keys : {&step.m_identifies, &step.m_verifies})
+                for (const auto& key : *keys) {
+                    const auto status = validate(key, ctx);
+                    if (status.encounteredError())
+                        return Result::propagateFailure(status);
+                }
         }
+        return CKnowledgePlan(CValidated{}, std::move(steps));
     }
+    static CResult<CKnowledgePlan> tryCreate(std::vector<CKnowledgeStep> steps) {
+        CCallStackDebugContext ctx;
+        return createImpl(std::move(steps), ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    explicit CKnowledgePlan(std::vector<CKnowledgeStep> steps)
+        : CKnowledgePlan(detail::legacy_result_value(tryCreate(std::move(steps)))) {}
+#endif
     const auto& steps() const noexcept {
         return m_steps;
     }
-    CKnowledgeReport analyze(const std::vector<CKnowledgeFact>& initial) const {
+    CResult<CKnowledgeReport> analyzeImpl(const std::vector<CKnowledgeFact>& initial, CCallStackDebugContext& ctx) const {
         CKnowledgeReport result;
         for (const auto& fact : initial) {
-            validate(fact);
+            const auto status = validate(fact, ctx);
+            if (status.encounteredError())
+                return CResult<CKnowledgeReport>::propagateFailure(status);
             supply(result, fact);
         }
         std::vector<bool> done(m_steps.size());
@@ -150,5 +175,14 @@ public:
         }
         return result;
     }
+    CResult<CKnowledgeReport> tryAnalyze(const std::vector<CKnowledgeFact>& initial) const {
+        CCallStackDebugContext ctx;
+        return analyzeImpl(initial, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    CKnowledgeReport analyze(const std::vector<CKnowledgeFact>& initial) const {
+        return detail::legacy_result_value(tryAnalyze(initial));
+    }
+#endif
 };
 } // namespace lo6rs::serialization

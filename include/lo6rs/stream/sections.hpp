@@ -23,40 +23,52 @@ class CStreamSectionPlan {
     memory::Vector<CStreamSectionSpec> m_sections;
     memory::Vector<std::size_t> m_read, m_finalize;
 
+    struct CUnchecked {};
+    explicit CStreamSectionPlan(CUnchecked, memory::Vector<CStreamSectionSpec> sections)
+        : m_sections(std::move(sections)) {}
 public:
-    explicit CStreamSectionPlan(memory::Vector<CStreamSectionSpec> sections)
-        : m_sections(std::move(sections)) {
+    static CResult<CStreamSectionPlan> createImpl(memory::Vector<CStreamSectionSpec> sections, CCallStackDebugContext& ctx) {
+        CStreamSectionPlan plan(CUnchecked{}, std::move(sections));
         memory::UnorderedMap<std::string, std::size_t> names;
-        for (std::size_t i = 0; i < m_sections.size(); ++i)
-            if (m_sections[i].m_name.empty() || !names.emplace(m_sections[i].m_name, i).second)
-                throw CLegacyException("empty or duplicate stream section name");
-        memory::Vector<memory::Vector<std::size_t>> dependencies(m_sections.size());
-        for (std::size_t i = 0; i < m_sections.size(); ++i) {
+        for (std::size_t i = 0; i < plan.m_sections.size(); ++i)
+            if (plan.m_sections[i].m_name.empty() || !names.emplace(plan.m_sections[i].m_name, i).second)
+                LO6RS_FAIL(ctx, CError("empty or duplicate stream section name"));
+        memory::Vector<memory::Vector<std::size_t>> dependencies(plan.m_sections.size());
+        for (std::size_t i = 0; i < plan.m_sections.size(); ++i) {
             memory::UnorderedSet<std::size_t> seen;
-            for (const auto& name : m_sections[i].m_readDependencies) {
+            for (const auto& name : plan.m_sections[i].m_readDependencies) {
                 auto found = names.find(name);
                 if (found == names.end() || !seen.insert(found->second).second)
-                    throw CLegacyException("missing or duplicate stream section dependency");
+                    LO6RS_FAIL(ctx, CError("missing or duplicate stream section dependency"));
                 dependencies[i].push_back(found->second);
             }
         }
         // Stable topological ordering, without recursive stack growth.
-        memory::Vector<bool> complete(m_sections.size());
-        while (m_read.size() < m_sections.size()) {
+        memory::Vector<bool> complete(plan.m_sections.size());
+        while (plan.m_read.size() < plan.m_sections.size()) {
             bool progress_bool = false;
-            for (std::size_t i = 0; i < m_sections.size(); ++i) {
+            for (std::size_t i = 0; i < plan.m_sections.size(); ++i) {
                 if (complete[i] || !std::all_of(dependencies[i].begin(), dependencies[i].end(),
                                                 [&](std::size_t d) { return complete[d]; }))
                     continue;
                 complete[i] = true;
-                m_read.push_back(i);
+                plan.m_read.push_back(i);
                 progress_bool = true;
             }
             if (!progress_bool)
-                throw CLegacyException("cyclic stream section dependencies");
+                LO6RS_FAIL(ctx, CError("cyclic stream section dependencies"));
         }
-        m_finalize.assign(m_read.rbegin(), m_read.rend());
+        plan.m_finalize.assign(plan.m_read.rbegin(), plan.m_read.rend());
+        return plan;
     }
+    static CResult<CStreamSectionPlan> tryCreate(memory::Vector<CStreamSectionSpec> sections) {
+        CCallStackDebugContext ctx;
+        return createImpl(std::move(sections), ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    explicit CStreamSectionPlan(memory::Vector<CStreamSectionSpec> sections)
+        : CStreamSectionPlan(detail::legacy_result_value(tryCreate(std::move(sections)))) {}
+#endif
     const auto& sections() const noexcept {
         return m_sections;
     }
@@ -76,12 +88,33 @@ public:
     virtual void write(std::ostream&, const CContext&, const CStreamStringServices&) = 0;
     virtual void read(std::istream&, const CContext&, const CStreamStringServices&) = 0;
     /// Optional indexed resource service, enabled by the section's catalog declaration.
+    virtual CResult<std::size_t> resourceCodeImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+#if LO6RS_HAS_EXCEPTIONS
+        try { return resourceCode(name); }
+        catch (const CLegacyException& error) { LO6RS_FAIL(ctx, error.diagnostic()); }
+#else
+        (void)name;
+        LO6RS_FAIL(ctx, CError("section does not provide indexed resource codes"));
+#endif
+    }
+    virtual CResult<std::string> resourceNameImpl(std::size_t index, CCallStackDebugContext& ctx) const {
+#if LO6RS_HAS_EXCEPTIONS
+        try { return resourceName(index); }
+        catch (const CLegacyException& error) { LO6RS_FAIL(ctx, error.diagnostic()); }
+#else
+        (void)index;
+        LO6RS_FAIL(ctx, CError("section does not provide indexed resource names"));
+#endif
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Legacy resource services may still override these during migration.
     virtual std::size_t resourceCode(std::string_view) const {
         throw CLegacyException("section does not provide indexed resource codes");
     }
     virtual std::string resourceName(std::size_t) const {
         throw CLegacyException("section does not provide indexed resource names");
     }
+#endif
 };
 /// Information contract of a mandatory section operation. Requirements are
 /// additional to section-order dependencies; evidence does not provide facts.
@@ -110,26 +143,53 @@ class CStreamSectionStates {
     memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> m_states;
 
 public:
-    void add(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
+    CResult<std::monostate> addImpl(std::string name, std::unique_ptr<CStreamSectionState> state_ptr,
+                                   CCallStackDebugContext& ctx) {
         if (!state_ptr || !m_states.emplace(std::move(name), std::move(state_ptr)).second)
-            throw CLegacyException("invalid stream section state");
+            LO6RS_FAIL(ctx, CError("invalid stream section state"));
+        return std::monostate{};
     }
-    CStreamSectionState& at(std::string_view name) const {
+    CResult<CStreamSectionState*> atImpl(std::string_view name, CCallStackDebugContext& ctx) const {
         auto i = m_states.find(name);
         if (i == m_states.end())
-            throw CLegacyException("missing stream section state");
-        return *i->second;
+            LO6RS_FAIL(ctx, CError("missing stream section state"));
+        return i->second.get();
     }
+    CResult<std::monostate> tryAdd(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
+        CCallStackDebugContext ctx;
+        return addImpl(std::move(name), std::move(state_ptr), ctx);
+    }
+    CResult<CStreamSectionState*> tryAt(std::string_view name) const {
+        CCallStackDebugContext ctx;
+        return atImpl(name, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    void add(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
+        (void)detail::legacy_result_value(tryAdd(std::move(name), std::move(state_ptr)));
+    }
+    CStreamSectionState& at(std::string_view name) const {
+        return *detail::legacy_result_value(tryAt(name));
+    }
+#endif
 };
 /// Borrowed services; their owners must outlive the string operations using them.
 struct CStreamStringServices {
     CStreamStringPool* m_pPool = nullptr;
     const CStreamIndexCodec* m_pIndices = nullptr;
     const CStreamSectionStates* m_pSections = nullptr;
-    CStreamSectionState& section(std::string_view name) const {
+    CResult<CStreamSectionState*> sectionImpl(std::string_view name, CCallStackDebugContext& ctx) const {
         if (!m_pSections)
-            throw CLegacyException("missing stream section services");
-        return m_pSections->at(name);
+            LO6RS_FAIL(ctx, CError("missing stream section services"));
+        return m_pSections->atImpl(name, ctx);
     }
+    CResult<CStreamSectionState*> trySection(std::string_view name) const {
+        CCallStackDebugContext ctx;
+        return sectionImpl(name, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    CStreamSectionState& section(std::string_view name) const {
+        return *detail::legacy_result_value(trySection(name));
+    }
+#endif
 };
 } // namespace lo6rs::serialization
