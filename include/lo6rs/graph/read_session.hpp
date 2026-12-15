@@ -7,7 +7,7 @@
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/detail/object_construction.hpp>
 #include <lo6rs/detail/property_snapshot.hpp>
-#include <exception>
+#include <lo6rs/detail/transaction_rollback.hpp>
 
 namespace lo6rs::serialization::detail {
 inline CResult<memory::Vector<const CClassInfo*>> authorize_graph_classes_impl(
@@ -453,65 +453,64 @@ class CGraphReadSession {
         m_bUnresolvedClasses = std::find(classes.value().begin(), classes.value().end(), nullptr) != classes.value().end();
         return constructKnownImpl(classes.value(), ctx);
     }
-    CObjectGraph read(std::istream& source) {
+    template <class CompoundFailure>
+    CResult<CObjectGraph> readImpl(std::istream& source, CCallStackDebugContext& ctx,
+                                  CompoundFailure compound_failure, bool* preparation_failure_ptr = nullptr) {
+        using Result = CResult<CObjectGraph>;
+        using Status = CResult<std::monostate>;
         if (!source)
-            throw CLegacyException("graph input stream is invalid");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "graph input stream is invalid"));
         CLimitedInput bounded(source.rdbuf(), m_context.limits().m_maxGraphBytes);
         std::istream in(&bounded);
-        CCallStackDebugContext ctx;
-        // Legacy graph entry point retains its historical factory exception categories.
         const auto prepared = preparePopulationImpl(in, source, bounded, ctx);
         if (prepared.encounteredError()) {
-            if (prepared.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
-                throw std::invalid_argument(prepared.describeError());
-            if (prepared.getError()->code() == ErrorCode::INVALID_OBJECT_FACTORY_RESULT)
-                throw std::logic_error(prepared.describeError());
-            (void)::lo6rs::detail::legacy_property_result(prepared);
+            if (preparation_failure_ptr)
+                *preparation_failure_ptr = true;
+            return Result::propagateFailure(prepared);
         }
         installRelationshipServices(ctx);
-        using Status = CResult<std::monostate>;
-        std::optional<Status> failure;
-        try {
-            const auto body = !m_bUnresolvedClasses && !m_plan.stagedBodies()
-                ? readStreamedBodiesImpl(in, ctx) : readStagedBodiesImpl(in, ctx);
-            if (body.encounteredError())
-                failure.emplace(body);
-            else {
-                const auto finished = finishDocumentImpl(in, source, ctx);
-                if (finished.encounteredError()) failure.emplace(finished);
-            }
-        } catch (...) {
-            const auto restored = rollbackImpl(ctx);
-            if (restored.encounteredError())
-                std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
-                    "graph rollback failed: " + restored.describeError(), restored.shareError()));
-            throw;
-        }
-        if (failure) {
-            // No result is adapted to an exception until the population has
-            // been rolled back. Preserve historical nested catches here only.
-            const auto restored = rollbackImpl(ctx);
-            if (restored.encounteredError()) {
-                try {
-                    throw CLegacyException(failure->shareError(), failure->shareContext());
-                } catch (...) {
-                    std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
-                        "graph rollback failed: " + restored.describeError(), restored.shareError()));
-                }
-            }
-            if (failure->getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
-                throw std::invalid_argument(failure->describeError());
-            (void)::lo6rs::detail::legacy_property_result(*failure);
-        }
+        const auto populated = ::lo6rs::detail::publish_with_rollback_impl(
+            [&]() -> Status {
+                const auto body = !m_bUnresolvedClasses && !m_plan.stagedBodies()
+                    ? readStreamedBodiesImpl(in, ctx) : readStagedBodiesImpl(in, ctx);
+                if (body.encounteredError())
+                    return body;
+                return finishDocumentImpl(in, source, ctx);
+            },
+            [&] { return rollbackImpl(ctx); }, ctx, "graph rollback failed", compound_failure);
+        if (populated.encounteredError())
+            return Result::propagateFailure(populated);
         return std::move(m_result);
     }
 
 public:
-    /// A session is single-use and cannot be retained by the caller.
+    /// Reconstruct under an already validated physical plan. Native population
+    /// failures are returned unchanged after rollback; legacy callbacks can
+    /// still throw until their own contracts migrate.
+    static CResult<CObjectGraph> reconstructImpl(std::istream& source, const CFormat& format,
+        const CContext& options, CGraphOperationPlan plan, CCallStackDebugContext& ctx) {
+        CGraphReadSession session(format, options, plan);
+        return session.readImpl(source, ctx, ::lo6rs::detail::CCompoundPublicationFailure{});
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    /// Transitional adapter: preserve historical factory and nested rollback exceptions.
     static CObjectGraph reconstruct(std::istream& source, const CFormat& format,
                                     const CContext& options, CGraphOperationPlan plan) {
         CGraphReadSession session(format, options, plan);
-        return session.read(source);
+        CCallStackDebugContext ctx;
+        bool preparation_failure = false;
+        auto result = session.readImpl(source, ctx,
+            ::lo6rs::detail::CLegacyNestedPublicationFailure{}, &preparation_failure);
+        if (result.encounteredError()) {
+            if (result.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+                throw std::invalid_argument(result.describeError());
+            if (preparation_failure && result.getError()->code() == ErrorCode::INVALID_OBJECT_FACTORY_RESULT)
+                throw std::logic_error(result.describeError());
+            (void)::lo6rs::detail::legacy_property_result(
+                CResult<std::monostate>::propagateFailure(result));
+        }
+        return ::lo6rs::detail::take_fresh_success(std::move(result));
     }
+#endif
 };
 } // namespace lo6rs::serialization::detail

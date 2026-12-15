@@ -342,10 +342,34 @@ int main() try {
     {
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>());
-        auto& a = dynamic_cast<CRollbackNode&>(graph.root());
+        auto* a_ptr = object_cast<CRollbackNode>(&graph.root());
+        LO6RS_TEST_CHECK(a_ptr);
+        auto& a = *a_ptr;
         LO6RS_TEST_CHECK(a.m_pNext->m_pNext.get() == &a && a.m_marker == 1 &&
                          a.m_pNext->m_marker == 1);
         a.m_pNext->m_pNext.reset();
+    }
+    LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
+    // Exercise native reconstruction of the actual graph transaction, without
+    // converting a reported result to an exception at the outer entry point.
+    {
+        const CContext options;
+        const auto& f = format<CLegacyText>();
+        const auto plan = serialization::detail::graph_plan(f, options);
+        CCallStackDebugContext ctx;
+        std::istringstream input(bytes);
+        auto result = serialization::detail::CGraphReadSession::reconstructImpl(
+            input, f, options, plan, ctx);
+        LO6RS_TEST_CHECK(result.hasValue() && result.value().size() == 2);
+        auto graph = lo6rs::detail::take_fresh_success(std::move(result));
+        auto& node = static_cast<CRollbackNode&>(graph.root());
+        LO6RS_TEST_CHECK(node.m_pNext->m_pNext.get() == &node);
+        node.m_pNext->m_pNext.reset();
+        std::istringstream invalid;
+        invalid.setstate(std::ios::failbit);
+        const auto failed = serialization::detail::CGraphReadSession::reconstructImpl(
+            invalid, f, options, plan, ctx);
+        LO6RS_TEST_CHECK(failed.encounteredError() && failed.getError()->code() == ErrorCode::INPUT_FAILURE);
     }
     LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
     // A result-native setter failure travels through the actual body reader
@@ -362,6 +386,18 @@ int main() try {
             error.context()->m_operation == "read graph body" && error.context()->m_fieldName == "1" &&
             error.context()->m_pInner && error.context()->m_pInner->m_operation == "read reflected object");
     }
+    {
+        const CContext options;
+        const auto& f = format<CLegacyText>();
+        CCallStackDebugContext ctx;
+        std::istringstream input(bytes);
+        const auto failed = serialization::detail::CGraphReadSession::reconstructImpl(
+            input, f, options, serialization::detail::graph_plan(f, options), ctx);
+        LO6RS_TEST_CHECK(failed.encounteredError() &&
+            failed.shareError() == CRollbackNode::sm_pReadFailure &&
+            failed.context() && failed.context()->m_operation == "read graph body");
+        LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
+    }
     CRollbackNode::sm_bRejectRead = false;
     CRollbackNode::sm_pReadFailure.reset();
     LO6RS_TEST_CHECK(rejected_body && CRollbackNode::sm_living == 0);
@@ -369,6 +405,21 @@ int main() try {
     auto end = bytes.find_last_not_of(" \t\r\n");
     LO6RS_TEST_CHECK(end != std::string::npos && bytes[end] == '}');
     bytes.erase(end);
+    {
+        const CContext options;
+        const auto& f = format<CLegacyText>();
+        CCallStackDebugContext ctx;
+        CRollbackNode::sm_bBlockResultRestore = true;
+        CRollbackNode::sm_failedResultRestores = 0;
+        std::istringstream input(bytes);
+        const auto failed = serialization::detail::CGraphReadSession::reconstructImpl(
+            input, f, options, serialization::detail::graph_plan(f, options), ctx);
+        LO6RS_TEST_CHECK(failed.encounteredError() && failed.getError()->cause() &&
+            failed.describeError().find("graph rollback failed") != std::string::npos &&
+            failed.describeError().find("injected result restoration failure") != std::string::npos);
+        LO6RS_TEST_CHECK(CRollbackNode::sm_failedResultRestores == 2 && CRollbackNode::sm_living == 0);
+        CRollbackNode::sm_bBlockResultRestore = false;
+    }
     for (int mode : {0, 1, 2, 3}) {
         const bool fail_restore_bool = (mode & 1) != 0;
         const bool fail_result_bool = (mode & 2) != 0;
@@ -395,10 +446,16 @@ int main() try {
                 LO6RS_TEST_CHECK(std::string_view(e.what()).find("graph rollback failed") !=
                                  std::string_view::npos);
                 bool nested_bool = false;
+                // Catch the nested base directly, without compiler RTTI.
+                const auto compound = std::current_exception();
                 try {
-                    std::rethrow_if_nested(e);
-                } catch (const CLegacyException&) {
-                    nested_bool = true;
+                    std::rethrow_exception(compound);
+                } catch (const std::nested_exception& nested) {
+                    try {
+                        nested.rethrow_nested();
+                    } catch (const CLegacyException&) {
+                        nested_bool = true;
+                    }
                 }
                 LO6RS_TEST_CHECK(nested_bool);
             }
