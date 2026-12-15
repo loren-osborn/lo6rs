@@ -427,3 +427,12 @@ Ordinary reflected body results now propagate into graph scheduling and populati
 rollback. Independent direct restoration continues after a setter failure.
 Q11.06 remains open; no change to narrow standalone linkage. See
 [sprint 32](sprint-32.md) and the [remaining blocker inventory](../development/exception-migration-blockers.md).
+
+## Sprint 33 implementation evidence (not a new architecture decision)
+
+Owner recommends concentration-driven prioritization. The ordered-line lexical
+algorithms and built-in Binary planning/header algorithms now use native results;
+legacy consumers and custom header overrides remain transitional. Structural
+record publication and physical class dictionaries propagate supported native
+failures. The full actual-disabled gate remains red and Q11.06 remains unresolved.
+See [sprint 33](sprint-33.md).

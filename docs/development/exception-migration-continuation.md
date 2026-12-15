@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 32
+# Continuation prompt — LO6RS exception migration after sprint 33
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,13 +8,14 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-32-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-33-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 31
+bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 32
+`9baece4770709fc96bbbc682fef07a2ca715eefd`, sprint 31
 `7bac758dffd7e4f51e72c903d4468ee823d17b65`, sprint 30
 `329dc825d0a50cdc7a6fed64a89d307b0a73a7b9`, sprint 29
 `d83226a15335b3092c7ec5a4c7d3ce43a1c44dd7` and renamed sprint 28
-`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 32 report identifies
+`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 33 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -23,7 +24,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-32.md` (earlier sprint reports remain authoritative history).
+  `sprint-33.md` (earlier sprint reports remain authoritative history).
 - `docs/development/exception-migration-blockers.md` (source-based inventory).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
@@ -176,6 +177,20 @@ at `reflection/type.hpp:30`; see the [remaining blocker inventory](exception-mig
 worklist. Q11.06 is unresolved; preserve standalone linkage unless explicitly
 approved. Prioritize foundational metadata and virtual contracts and complete
 actual transaction chains, not peripheral APIs.
+
+[Sprint 33](../design-migration/sprint-33.md) implements the owner's recommendation
+of starting with the highest concentration of active throw/try diagnostics.
+Structural record publication now uses supported native property operations and
+independent rollback. Ordered-line lexical grammar, Binary plans and the default
+header codec compile and run in actual disabled narrow suites; physical class
+dictionary section and external schema validation use native results, while
+reflected reconciliation, custom callbacks and outer document sessions remain
+transitional. The full scan shows 982 throw/49 try sites versus 1,079/49; the first
+failure is still `reflection/type.hpp:30`. Continue with the highest-density
+remaining headers, especially structural record layout, class info, record
+values, native type/type capability and object write, and complete their
+consumers. Use the inventory for triage, not a percentage or a mandate to hide
+legacy code. Preserve existing linkage pending Q11.06 approval.
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional

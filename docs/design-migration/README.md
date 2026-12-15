@@ -55,3 +55,5 @@ immediate engineering objective.
 - [Sprint 30](sprint-30.md): static storage for fixed foundation identities, result-native graph class resolution, Binary class references and positional graph header acquisition. The standalone linkage decision remains open.
 - [Sprint 31](sprint-31.md): native configured graph envelope reads, population preflight and snapshot rollback; graph reconstruction still transitional; foundational linkage decision remains open.
 - [Sprint 32](sprint-32.md): direct body transactions, exhaustive rollback, graph body/completion result propagation; [remaining blocker inventory](../development/exception-migration-blockers.md).
+
+- [Sprint 33](sprint-33.md): concentration-driven structural record publication, ordered-line grammar, Binary class dictionary and planning/header migration; [remaining blocker inventory](../development/exception-migration-blockers.md).

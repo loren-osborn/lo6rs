@@ -1,9 +1,9 @@
-# Exception migration: remaining work inventory (sprint 32)
+# Exception migration: remaining work inventory (sprint 33)
 
 This is a dependency-ordered engineering inventory, not a release scope reduction
-or completion percentage. See [sprint 32](../design-migration/sprint-32.md),
+or completion percentage. See [sprint 33](../design-migration/sprint-33.md),
 [design decisions](../design-migration/decisions.md) and the [full roadmap](../roadmap.md).
-The starting point for the inventory is implementation commit `459c132c`.
+The starting point for the inventory is implementation commit `ef323e36`.
 
 ## Compiler evidence
 
@@ -11,29 +11,40 @@ Clang 17, C++20, Linux, strict warnings, full `lo6rs/lo6rs.hpp` umbrella,
 `-fno-exceptions -fno-rtti -ferror-limit=0 -fsyntax-only`: fails. The first
 failure remains `reflection/type.hpp:30`, the descriptor class accessor.
 The same umbrella with RTTI disabled but compiler exceptions available passes.
-The final uncapped diagnostic scan reports 127 affected LO6RS headers,
-1,748 unique header/line error locations (2,402 distinct header/line/message
-combinations), including 1,079 distinct lines with explicit disabled-`throw`
-diagnostics and 49 with disabled-`try` diagnostics. Template expansion,
-macro attribution, dependency cascades and uninstantiated/conditionally
-excluded code limit this inventory: these are not counts of independent bugs,
-nor an exhaustive count of remaining work. The full transcript and per-header
-TSV are delivered in the verification archive. Re-run after each foundational
-change; do not make a passing probe by excluding operational features.
+The final uncapped scan reports 124 affected LO6RS headers,
+1,606 unique header/line error locations (2,157 distinct header/line/message
+combinations), including 982 distinct lines with explicit disabled-`throw`
+diagnostics and 49 with disabled-`try` diagnostics. The exact same parser on
+the sprint 32 transcript yields 127 headers, 1,748 locations, 2,402 combinations,
+1,079 throw lines and 49 try lines. Template expansion, macro attribution,
+dependency cascades and uninstantiated/conditionally excluded code limit this
+inventory: these are not counts of independent bugs, nor a completion percentage.
+The full transcript, parser and per-header TSV are delivered in the verification
+archive. No operational feature is excluded to make the full probe pass.
 
-Highest concentrations of direct diagnostics, selected for triage:
+| Targeted header | Sprint 32 throw / try | Sprint 33 throw / try |
+|---|---:|---:|
+| `serialization/record_layout.hpp` | 70 / 10 | 69 / 10 |
+| `binary/class_dictionary.hpp` | 41 / 0 | 27 / 0 |
+| `binary/plan.hpp` | 40 / 0 | 0 / 0 |
+| `stream/ordered_lines.hpp` | 40 / 0 | 0 / 0 |
+| `binary/header.hpp` | 2 / 0 | 0 / 0 |
+
+No diagnostic sites in the three cleared headers does not imply their legacy
+consumers or custom extension contracts have migrated. Both narrow grammar and
+plan/header suites actually run with exceptions and RTTI disabled. The user
+recommends using diagnostic concentration as a starting point for prioritization.
+The highest remaining concentrations are:
 
 | Header (relative to `include/lo6rs/`) | Throw lines | Try lines |
 |---|---:|---:|
-| `serialization/record_layout.hpp` | 70 | 10 |
-| `binary/class_dictionary.hpp` | 41 | 0 |
-| `binary/plan.hpp` | 40 | 0 |
-| `stream/ordered_lines.hpp` | 40 | 0 |
+| `serialization/record_layout.hpp` | 69 | 10 |
 | `reflection/class_info.hpp` | 37 | 0 |
 | `stream/record_values.hpp` | 32 | 0 |
 | `reflection/native_type.hpp` | 29 | 0 |
 | `reflection/type.hpp` | 29 | 0 |
 | `serialization/object_write.hpp` | 28 | 0 |
+| `binary/class_dictionary.hpp` | 27 | 0 |
 | `stream/record_layout.hpp` | 23 | 2 |
 | `binary/document.hpp` | 24 | 0 |
 | `scripting/session.hpp` | 23 | 0 |
@@ -41,6 +52,9 @@ Highest concentrations of direct diagnostics, selected for triage:
 | `binary/document_transport.hpp` | 21 | 1 |
 | `scripting/detail/value_conversion.hpp` | 22 | 0 |
 | `detail/runtime_class_impl.hpp` | 21 | 0 |
+| `serialization/supplementary_metadata.hpp` | 18 | 1 |
+| `stream/document.hpp` | 19 | 0 |
+| `resources/basic_list.hpp` | 17 | 1 |
 | `serialization/object_read.hpp` | 11 | 7 |
 
 ## Dependency-ordered work
@@ -87,7 +101,11 @@ Highest concentrations of direct diagnostics, selected for triage:
    Validate owning cycles, aliases, forward refs, unknown/shim authority,
    failed staging and publication without mutation, and cleanup under
    actual disabled compilation. Prefer replacement and atomic publication.
-4. **Erased/configured format and document chains.** Finish generic field,
+4. **Erased/configured format and document chains.** Sprint 33 migrated native
+   structural publication, ordered-line grammar, Binary planning/default header
+   and physical class-dictionary sections. Outer sessions, reflected dictionary
+   reconciliation, legacy custom header codecs, erased record and value consumers
+   remain. Finish generic field,
    record-layout, ordered-line, record-value, custom format and section
    virtual interfaces (read and write), compiled plans and dispatch,
    Binary dictionary and document transport/session, Wire and Text
@@ -123,8 +141,8 @@ Highest concentrations of direct diagnostics, selected for triage:
    game-specific data out of the public repo. Do not confuse narrow compiler
    qualification with complete application acceptance.
 
-The next sprint should prioritize the metadata/virtual contract compile
-boundary and complete connected object/graph/tree and document chains, rather
-than count additional small primitive APIs or infer progress from lexical
-exception counts. A source/linkage decision materially affects the foundation
+The next sprint should prioritize the largest remaining concentrations above,
+including the metadata/virtual contract compile boundary, structural record and
+record-value contracts, and complete their connected object/graph/tree and
+document consumers. Do not infer progress percentages from lexical counts. A source/linkage decision materially affects the foundation
 implementation; continued development alone is not approval of a new dependency.

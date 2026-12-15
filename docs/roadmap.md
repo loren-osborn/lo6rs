@@ -6,9 +6,10 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 32](design-migration/sprint-32.md)
-connects direct reflected body results and graph body/completion scheduling to
-rollback. The [remaining blocker inventory](development/exception-migration-blockers.md)
+**Latest migration checkpoint:** [sprint 33](design-migration/sprint-33.md)
+implements high-density record publication, ordered-line grammar, Binary class
+dictionary and Binary planning/header result paths. The owner recommends
+prioritizing the highest concentrations of active exception diagnostics. The [remaining blocker inventory](development/exception-migration-blockers.md)
 records full compiler-disabled diagnostics and dependency-ordered work. The
 foundation linkage decision and full disabled core remain unresolved. The
 [continuation handoff](development/exception-migration-continuation.md)

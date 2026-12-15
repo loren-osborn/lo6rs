@@ -598,3 +598,16 @@ and returns `CType::OperationResult`; graph scheduling consumes it before outer
 legacy adaptation. Existing public reader and custom callback signatures remain
 transitional. No new mandatory linkage or serialized format change. See
 [sprint 32](design-migration/sprint-32.md).
+
+## Sprint 33: structural record, ordered-line and Binary codecs
+
+Ordered-line grammar native operations (`createImpl`, `readImpl`, `readFieldImpl`,
+`readBlockImpl`, `encodeFieldImpl`, `encodeBlockImpl`, `withValueImpl`, `writeImpl`,
+`blockBodyImpl`) use the explicit diagnostic context; migrate existing consumers
+rather than add a separate grammar. Binary planning offers native `*_impl`
+operations and header codecs have virtual `extentImpl`, `readImpl`, `writeImpl`.
+Existing legacy custom header overrides still work through the transitional
+compiler-enabled virtual dispatch; migrate those overrides for actual-disabled
+use. Class-dictionary physical sections and structural publication have native
+internal paths; their outer configured sessions are not yet fully result-native.
+See [sprint 33](design-migration/sprint-33.md).

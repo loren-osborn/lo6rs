@@ -949,3 +949,14 @@ context. Graph scheduling and supported envelope completion now consume results
 before population rollback and legacy adaptation. Direct restoration continues
 after independent failures. Legacy callbacks and public graph boundaries still
 require compiler exceptions. See [sprint 32](design-migration/sprint-32.md).
+
+### Sprint 33: high-density structural and configured serialization
+
+The structural record publisher preflights supported properties, captures and
+restores native snapshots and attempts independent restoration after a failure.
+Native ordered-line parsing, editing and writing, Binary class dictionary section
+validation and codecs, and configuration plans/default headers return original
+errors through an explicit `CCallStackDebugContext`. Legacy outer consumers still
+adapt results, and legacy custom callbacks require compiler exceptions. Physical
+I/O may have partial effects on failure; unpublished candidate state is not
+published by a failing outer transaction. See [sprint 33](design-migration/sprint-33.md).

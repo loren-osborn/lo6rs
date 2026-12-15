@@ -8,7 +8,8 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 32](../design-migration/sprint-32.md) for the
+Owner now recommends starting with the highest concentration of active `throw` and `try` diagnostics.
+See [exception migration sprint 33](../design-migration/sprint-33.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -443,3 +444,16 @@ ZaxReadTest acceptance scope and request fresh CI evidence.
 ordinary reflected body results and graph scheduling/completion. See the
 [remaining blocker inventory](exception-migration-blockers.md). Keep full
 R01–R25 and private acceptance scope; Q11.06 remains open.
+
+## Sprint 33 — concentration-driven migration
+
+Owner recommends starting with the headers with the highest concentration of
+compiler-rejected `throw` and `try` operations. Four implementation commits
+address structural record publication, the complete ordered-line lexical
+algorithm, Binary class dictionary sections and Binary configuration planning /
+default headers. The actual-disabled probe still fails at `reflection/type.hpp:30`.
+The same uncapped scan now identifies 982 throw and 49 try sites (previously
+1,079 and 49); this is diagnostic evidence, not a completion percentage. See
+[sprint 33](../design-migration/sprint-33.md) and the [remaining blocker inventory](exception-migration-blockers.md).
+Prioritize complete high-density consuming contracts rather than merely hiding
+legacy APIs or eliminating keywords. Q11.06 remains open; no linkage change.
