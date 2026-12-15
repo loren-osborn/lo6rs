@@ -146,7 +146,8 @@ inline CUnknownPropertySet object_observation(const CObject& object) {
                              ? std::string_view(*data.m_unknownClassName)
                              : std::string_view(object.GetClassInfo().name().m_programmatic);
     result.m_format = data.m_format;
-    result.m_pNativeClass = data.m_unknownClassName ? data.m_unknownBase.get() : &object.GetClassInfo();
+    result.m_nativeClass = data.m_unknownClassName ? data.m_unknownBase
+                                                  : CClassReference(&object.GetClassInfo());
     result.m_bUnresolvedClass = data.m_unknownClassName.has_value();
     for (const auto& field : data.m_properties) {
         CUnknownProperty description{field.m_key, 1, {}, {}};
@@ -164,7 +165,7 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
     auto same_class = [&](const auto& known_ptr) {
         return known_ptr->m_className == observation.m_className &&
                known_ptr->m_format == observation.m_format &&
-               known_ptr->m_pNativeClass == observation.m_pNativeClass &&
+               known_ptr->m_nativeClass == observation.m_nativeClass &&
                known_ptr->m_bUnresolvedClass == observation.m_bUnresolvedClass;
     };
     const auto& known = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_observations

@@ -25,7 +25,10 @@ void unknown_definitions() {
     error(CUnknownClass::tryCreate(definition), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
     // Only identity presence is validated by the factory. A real descriptor
     // and its lifetime are exercised by the full unknown-definition tests.
-    definition->m_pNativeClass = reinterpret_cast<const CClassInfo*>(definition.get());
+    definition->m_nativeClass = CClassReference(static_cast<ClassAccessor>(nullptr));
+    error(CUnknownClass::tryCreate(definition), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
+    // Presence validation must not resolve the incomplete class identity.
+    definition->m_nativeClass = CClassReference(+[]() -> const CClassInfo& { std::abort(); });
     definition->m_bUnresolvedClass = false;
     error(CUnknownClass::tryCreate(definition), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
     definition->m_bUnresolvedClass = true;

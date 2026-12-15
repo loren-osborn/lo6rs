@@ -99,8 +99,11 @@ int main() {
         LO6RS_TEST_CHECK(!known_ptr->m_pUnknownClass && known_ptr->m_pUnknownDefinitions);
         LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions ==
                          graph.at(5).genericData()->m_pUnknownDefinitions);
-        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_pNativeClass ==
+        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_nativeClass.get() ==
                          &CSample::GetStaticClassInfo());
+        LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_nativeClass.accessor() ==
+                         &CSample::GetStaticClassInfo);
+        LO6RS_TEST_CHECK(definition_ptr->m_nativeClass.accessor() == &CObject::GetStaticClassInfo);
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
         LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->m_className ==

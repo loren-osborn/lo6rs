@@ -133,8 +133,8 @@ class CUnknownPopulationBuilder {
                     data_ptr->m_unknownClassName
                         ? std::string_view(*data_ptr->m_unknownClassName)
                         : std::string_view(native_ptr->name().m_programmatic);
-                definitions_ptr->m_pNativeClass = native_ptr;
-                definitions_ptr->m_pContextClassOwner = native_ptr->contextOwner();
+                definitions_ptr->m_nativeClass = data_ptr->m_unknownClassName
+                    ? data_ptr->m_unknownBase : CClassReference(native_ptr);
                 definitions_ptr->m_bUnresolvedClass = data_ptr->m_unknownClassName.has_value();
                 definitions_ptr->m_format = data_ptr->m_format;
                 populations.push_back({definitions_ptr, nullptr, {}, {}, {}});
@@ -142,7 +142,7 @@ class CUnknownPopulationBuilder {
             }
             auto& population = populations[index];
             auto& definitions = *population.m_pDefinitions;
-            if (definitions.m_pNativeClass != native_ptr ||
+            if (definitions.m_nativeClass.get() != native_ptr ||
                 definitions.m_format != data_ptr->m_format)
                 throw CLegacyException("inconsistent unknown class population: " +
                              std::string(definitions.m_className));

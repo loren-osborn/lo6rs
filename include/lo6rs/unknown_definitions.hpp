@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/metadata_contract.hpp>
+#include <lo6rs/reflection/class_reference.hpp>
 #include <lo6rs/formats/limits.hpp>
 #include <span>
 #include <optional>
@@ -94,8 +95,7 @@ struct CUnknownProperty {
 /// Class-qualified observations from one reconstruction population, shared by its instances.
 struct CUnknownPropertySet {
     memory::String m_className, m_format;
-    const CClassInfo* m_pNativeClass = nullptr;
-    std::shared_ptr<const CClassInfo> m_pContextClassOwner{};
+    CClassReference m_nativeClass;
     bool m_bUnresolvedClass = false;
     std::size_t m_instanceCount = 0;
     memory::Vector<CUnknownProperty> m_properties;
@@ -117,7 +117,7 @@ private:
         CValidated() = default;
     };
     static bool valid(const std::shared_ptr<const CUnknownPropertySet>& properties_ptr) noexcept {
-        return properties_ptr && properties_ptr->m_pNativeClass &&
+        return properties_ptr && properties_ptr->m_nativeClass.hasBinding() &&
                properties_ptr->m_bUnresolvedClass && !properties_ptr->m_className.empty();
     }
     static CResult<std::shared_ptr<const CUnknownClass>> createImpl(
@@ -172,7 +172,7 @@ public:
         return m_pDefinitions->m_className;
     }
     const CClassInfo& nativeBase() const noexcept {
-        return *m_pDefinitions->m_pNativeClass;
+        return *m_pDefinitions->m_nativeClass.get();
     }
 };
 } // namespace lo6rs

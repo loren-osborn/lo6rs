@@ -25,6 +25,14 @@ public:
             return *ptr;
         return nullptr;
     }
+    /// Test presence without invoking an accessor or requiring complete metadata.
+    bool hasBinding() const noexcept {
+        if (auto ptr = std::get_if<ClassAccessor>(&m_value))
+            return *ptr != nullptr;
+        if (auto ptr = std::get_if<std::shared_ptr<const CClassInfo>>(&m_value))
+            return bool(*ptr);
+        return std::get<const CClassInfo*>(m_value) != nullptr;
+    }
     const CClassInfo* get() const {
         if (auto fn_ptr = std::get_if<ClassAccessor>(&m_value))
             return *fn_ptr ? &(*fn_ptr)() : nullptr;
