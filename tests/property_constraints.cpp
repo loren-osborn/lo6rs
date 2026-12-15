@@ -212,6 +212,19 @@ void result_property_contract() {
         rejects([&] { read_object(bad, value, *format_ptr, c); });
         check(value.m_marker == 9 && value.m_limit == 10 && value.m_managed == 7,
               "result setter rejection did not roll back earlier native fields");
+        // The existing reader now has a result-bearing transaction path;
+        // the original managed-setter failure survives rollback unchanged.
+        std::stringstream native_bad;
+        write_object(native_bad, source, *format_ptr, c);
+        CCallStackDebugContext transaction_context;
+        const auto outcome = lo6rs::serialization::detail::read_object_checked_impl(
+            native_bad, value, *format_ptr, c, transaction_context);
+        check(outcome.encounteredError() && outcome.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION &&
+              std::string_view(outcome.getError()->what()) == "result setter rejected" &&
+              outcome.context() && outcome.context()->m_operation == "read reflected object",
+              "native object transaction lost diagnostic");
+        check(value.m_marker == 9 && value.m_limit == 10 && value.m_managed == 7,
+              "native object transaction published failed result");
         CResultPropertyRecord failing_restore;
         failing_restore.m_bRejectRestore = true;
         std::stringstream bad_restore;
@@ -224,7 +237,8 @@ void result_property_contract() {
             reported = std::string_view(error.what()).find("result setter restoration rejected") !=
                            std::string_view::npos && primary_ptr &&
                        std::string_view(primary_ptr->what()) == "result setter rejected" &&
-                       primary_ptr->context() && primary_ptr->context()->m_fieldName == "m_managed";
+                       primary_ptr->context() && primary_ptr->context()->m_pInner &&
+                       primary_ptr->context()->m_pInner->m_fieldName == "m_managed";
         }
         check(reported, "rollback failure lost the original result diagnostic");
         check(failing_restore.m_marker == 1 && failing_restore.m_limit == 2,

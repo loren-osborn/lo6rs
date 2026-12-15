@@ -13,15 +13,21 @@
 namespace lo6rs::serialization {
 namespace detail {
 // Optional outer extent validation runs before native values are committed.
-inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
-                                const CContext& input_options,
-                                const std::function<void()>& check_end,
+// Transitional: native failures are returned to the enclosing transaction;
+// legacy custom format/translation callbacks still use their throwing contract.
+inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject& o,
+                                const CFormat& f, const CContext& input_options,
+                                CCallStackDebugContext& framing_context,
+                                const std::function<void()>& check_end = {},
                                 const std::function<void()>& finalize = {}) {
+    using Status = CType::OperationResult;
+    CCallStackDebugContext::CFrame body_frame(framing_context, {"read reflected object"});
     if (o.definitionObject() || o.GetClassInfo().inspectionOnly())
-        throw CLegacyException("live metadata definitions are inspection-only");
+        LO6RS_FAIL(framing_context, CError("live metadata definitions are inspection-only"));
     CAssetReadScope asset_scope(input_options);
     const auto& options = asset_scope.options();
-    detail::check_format(f);
+    if (const auto checked = detail::check_format_impl(f, framing_context); checked.encounteredError())
+        return checked;
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
     // this step until their complete population is available.
@@ -34,24 +40,29 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     }
     const CContext& c = deferred ? *deferred : options;
     if (!c.limits().m_maxDepth)
-        throw CLegacyException("object depth limit exceeded");
+        LO6RS_FAIL(framing_context, CError("object depth limit exceeded"));
     if (!c.classVisible(o.GetClassInfo()) ||
         (c.knowledge().m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
          !c.acceptsDiscoveredFields()))
-        throw CLegacyException("object class is not available in this asset context");
-    require_text_body_format(f, c);
-    require_binary_inline_format(f, c);
+        LO6RS_FAIL(framing_context, CError("object class is not available in this asset context"));
+    if (const auto checked = require_text_body_format_impl(f, c, framing_context); checked.encounteredError())
+        return checked;
+    if (const auto checked = require_binary_inline_format_impl(f, c, framing_context); checked.encounteredError())
+        return checked;
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
-        throw CLegacyException("selected Text document bodies cannot preserve retained generic data");
+        LO6RS_FAIL(framing_context, CError("selected Text document bodies cannot preserve retained generic data"));
     if (detail::context_execution(c).m_pTextClassBodies &&
         detail::context_execution(c).m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
         asset_scope.commit();
-        return;
+        return std::monostate{};
     }
     if (detail::context_execution(c).m_observeObjectLayout)
         detail::context_execution(c).m_observeObjectLayout(o, c);
     const bool shim_bool = detail::has_selected_profile(o.GetClassInfo(), c);
-    auto fields = detail::fields(o.GetClassInfo(), c);
+    auto selected = detail::fieldsImpl(o.GetClassInfo(), c, framing_context);
+    if (selected.encounteredError())
+        return Status::propagateFailure(selected);
+    auto fields = ::lo6rs::detail::take_fresh_success(std::move(selected));
     auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>()
                            ? detail::context_execution(c).m_pBinaryDocument
                            : nullptr;
@@ -63,10 +74,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     for (auto& field : fields)
         if (field.m_pTranslationProfile)
             translated.prepareRead(*field.m_pTranslationProfile);
-    using Status = CType::OperationResult;
     memory::Vector<std::function<Status()>> staged;
     staged.reserve(fields.size());
-    CCallStackDebugContext framing_context;
     auto stage_native = [&](const CProperty* property_ptr, memory::any value) {
         staged.push_back([property_ptr, &o, &framing_context, value = std::move(value)]() -> Status {
             if (property_ptr->supportsResultOperations())
@@ -75,10 +84,11 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             return std::monostate{};
         });
     };
-    auto stage = [&](const detail::CBoundField& field, std::istream& source) {
+    auto stage = [&](const detail::CBoundField& field, std::istream& source) -> Status {
+        CCallStackDebugContext::CFrame field_frame(framing_context, {"stage reflected field", {}, std::string(field.m_name)});
         auto scoped = detail::field_context(f, c, o.GetClassInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
-        auto read = [&] {
+        auto read = [&]() -> Status {
             if (field.m_pAdapter) {
                 auto& target = field.m_pTranslationProfile
                                    ? translated.source(*field.m_pTranslationProfile)
@@ -91,45 +101,50 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 auto ptr = field.m_pProperty;
                 if (ptr->hasFieldType())
                     ptr->type().requireReadReplacement(ptr->address(o));
-                auto v = field.type().supportsResultIO(f, field_options)
-                    ? ::lo6rs::detail::legacy_property_result(field.type().readValueImpl(
-                          source, ptr->address(o), f, field_options, framing_context))
-                    : field.type().readValue(source, ptr->address(o), f, field_options);
-                stage_native(ptr, std::move(v));
+                if (field.type().supportsResultIO(f, field_options)) {
+                    auto value = field.type().readValueImpl(source, ptr->address(o), f, field_options, framing_context);
+                    if (value.encounteredError())
+                        return Status::propagateFailure(value);
+                    stage_native(ptr, ::lo6rs::detail::take_fresh_success(std::move(value)));
+                } else
+                    stage_native(ptr, field.type().readValue(source, ptr->address(o), f, field_options));
             }
+            return std::monostate{};
         };
         if (f.m_pFieldPayloadRead) {
             detail::reflected_body(
                 [&](const auto& next) { f.m_pFieldPayloadRead(source, field_options, next); },
-                read);
+                [&] { (void)::lo6rs::detail::legacy_property_result(read()); });
             if (source.bad() || source.fail())
-                throw CLegacyException("field payload read failed");
-        } else
-            read();
+                LO6RS_FAIL(framing_context, CError(ErrorCode::INPUT_FAILURE, "field payload read failed"));
+            return std::monostate{};
+        }
+        return read();
     };
     auto unknown_class =
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
     auto unknown_base = o.genericData() ? o.genericData()->m_unknownBase : CClassReference{};
     if (shim_bool && unknown_class)
-        throw CLegacyException("selected class profile cannot reconstruct an unknown class");
+        LO6RS_FAIL(framing_context, CError("selected class profile cannot reconstruct an unknown class"));
     if (!f.m_pNextField &&
         (fields.size() > c.limits().m_maxCollection ||
          (dynamic_property_schema() && fields.size() == c.limits().m_maxCollection)))
-        throw CLegacyException("object field limit exceeded");
+        LO6RS_FAIL(framing_context, CError("object field limit exceeded"));
     auto field_policy = [&] {
         return shim_bool       ? UnknownFieldPolicy::REJECT
                : unknown_class ? UnknownFieldPolicy::PRESERVE
                                : c.unknownFields();
     };
     if (unknown_class && !f.m_pNextField)
-        throw CLegacyException("unknown object requires a named-field format");
+        LO6RS_FAIL(framing_context, CError("unknown object requires a named-field format"));
     std::unique_ptr<CGenericData> generic_ptr;
     memory::Vector<CGenericProperty> unknown;
     const bool configured_text_bool =
         f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax;
-    if (f.m_pResultFields)
-        (void)detail::legacy_result_value(detail::object_begin_read_impl(s, f, c, framing_context));
-    else if (configured_text_bool)
+    if (f.m_pResultFields) {
+        const auto status = detail::object_begin_read_impl(s, f, c, framing_context);
+        if (status.encounteredError()) return status;
+    } else if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectOpen);
     else
         f.m_pBeginRead(s);
@@ -137,17 +152,17 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         memory::Vector<bool> seen(fields.size());
         memory::Vector<memory::String> order;
         memory::UnorderedMap<std::string, bool> keys;
-        auto next_header = [&]() -> std::optional<CFieldHeader> {
+        auto next_header = [&]() -> CResult<std::optional<CFieldHeader>> {
             if (f.m_pResultFields && f.m_pResultFields->m_pNextHeader)
-                return detail::legacy_result_value(detail::object_next_header_impl(s, f, c, framing_context));
+                return detail::object_next_header_impl(s, f, c, framing_context);
             if (configured_text_bool)
                 return detail::text_object_header(s, c);
             if (f.m_pNextFieldHeader)
                 return f.m_pNextFieldHeader(s, c);
             auto key = f.m_pNextField(s, c);
             if (!key)
-                return std::nullopt;
-            return CFieldHeader{std::move(*key), {}};
+                return std::optional<CFieldHeader>{};
+            return std::optional<CFieldHeader>{CFieldHeader{std::move(*key), {}}};
         };
         std::optional<CObjectLayout> layout;
         if (f.m_pFieldLayout && f.m_pNextFieldHeader &&
@@ -159,13 +174,17 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             std::string prefix;
             if (layout) {
                 const auto* result_layout_ptr = f.m_pResultFields ? f.m_pResultFields->m_pLayout : nullptr;
-                if (result_layout_ptr)
-                    prefix = detail::legacy_result_value(result_layout_ptr->m_pReadSpace(s, layout_budget, framing_context));
-                else
+                if (result_layout_ptr) {
+                    auto space = result_layout_ptr->m_pReadSpace(s, layout_budget, framing_context);
+                    if (space.encounteredError()) return Status::propagateFailure(space);
+                    prefix = ::lo6rs::detail::take_fresh_success(std::move(space));
+                } else
                     prefix = f.m_pFieldLayout->m_pReadSpace(s, layout_budget);
                 layout_budget -= prefix.size();
             }
-            auto header = next_header();
+            auto next = next_header();
+            if (next.encounteredError()) return Status::propagateFailure(next);
+            auto header = ::lo6rs::detail::take_fresh_success(std::move(next));
             if (!header) {
                 if (layout)
                     layout->m_closing = std::move(prefix);
@@ -173,16 +192,16 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             }
             if (layout) {
                 if (header->m_spelling.size() > layout_budget)
-                    throw CLegacyException("field layout byte limit exceeded");
+                    LO6RS_FAIL(framing_context, CError("field layout byte limit exceeded"));
                 layout_budget -= header->m_spelling.size();
                 layout->m_fields.emplace(memory::String(header->m_key),
                                          CFieldLayout{std::move(prefix), header->m_spelling});
             }
             auto* key_ptr = &header->m_key;
             if (order.size() >= c.limits().m_maxCollection)
-                throw CLegacyException("object field limit exceeded");
+                LO6RS_FAIL(framing_context, CError("object field limit exceeded"));
             if (!keys.emplace(*key_ptr, true).second)
-                throw CLegacyException("duplicate serialized field: " + *key_ptr);
+                LO6RS_FAIL(framing_context, CError("duplicate serialized field: " + *key_ptr));
             order.emplace_back(*key_ptr);
             auto i = std::find_if(fields.begin(), fields.end(),
                                   [&](auto& field) { return field.m_name == *key_ptr; });
@@ -220,8 +239,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         override_field.m_pPromoted = std::move(alternate_ptr);
                         unknown.push_back(std::move(override_field));
                     }
-                } else
-                    stage(*i, s);
+                } else {
+                    const auto status = stage(*i, s);
+                    if (status.encounteredError()) return status;
+                }
             } else if (*key_ptr == DYNAMIC_SECTION_NAME && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
@@ -230,7 +251,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     throw CLegacyException("dynamic property section requires enabled title mode or explicit "
                                  "opaque preservation");
                 if (field_policy() == UnknownFieldPolicy::REJECT)
-                    throw CLegacyException("unknown serialized field: " + *key_ptr);
+                    LO6RS_FAIL(framing_context, CError("unknown serialized field: " + *key_ptr));
                 auto value = f.m_pReadGeneric(s, c);
                 if (field_policy() != UnknownFieldPolicy::IGNORE) {
                     CGenericProperty retained(*key_ptr, std::move(value),
@@ -240,16 +261,17 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     unknown.push_back(std::move(retained));
                 }
             }
-            if (f.m_pResultFields)
-                (void)detail::legacy_result_value(detail::object_field_end_read_impl(s, f, c, framing_context));
-            else if (configured_text_bool)
+            if (f.m_pResultFields) {
+                const auto status = detail::object_field_end_read_impl(s, f, c, framing_context);
+                if (status.encounteredError()) return status;
+            } else if (configured_text_bool)
                 detail::expect(s, detail::text_syntax(c).m_separator);
             else
                 f.m_pFieldEndRead(s);
         }
         for (std::size_t i = 0; i < fields.size(); ++i)
             if (!seen[i] && (!unknown_class || shim_bool))
-                throw CLegacyException("missing serialized field: " + std::string(fields[i].m_name));
+                LO6RS_FAIL(framing_context, CError("missing serialized field: " + std::string(fields[i].m_name)));
         if (!unknown.empty() || unknown_class) {
             generic_ptr = std::make_unique<CGenericData>();
             generic_ptr->m_format = f.m_id;
@@ -348,10 +370,11 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             binary_ptr->noteTypedRecovery();
             unknown.push_back(std::move(retained));
         };
-        auto read_field = [&](const detail::CBoundField& field) {
-            if (f.m_pResultFields)
-                (void)detail::legacy_result_value(detail::object_field_read_impl(s, f, field.m_name, c, framing_context));
-            else
+        auto read_field = [&](const detail::CBoundField& field) -> Status {
+            if (f.m_pResultFields) {
+                const auto status = detail::object_field_read_impl(s, f, field.m_name, c, framing_context);
+                if (status.encounteredError()) return status;
+            } else
                 f.m_pFieldRead(s, field.m_name);
             if (binary_ptr) {
                 const auto representation =
@@ -362,13 +385,17 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     recover_value(field.m_name, *representation, field.m_pProperty);
                 else
                     binary_ptr->readPayload(s, c,
-                                            [&](std::istream& source) { stage(field, source); });
+                                            [&](std::istream& source) { (void)::lo6rs::detail::legacy_property_result(stage(field, source)); });
+            } else {
+                const auto status = stage(field, s);
+                if (status.encounteredError()) return status;
+            }
+            if (f.m_pResultFields) {
+                const auto status = detail::object_field_end_read_impl(s, f, c, framing_context);
+                if (status.encounteredError()) return status;
             } else
-                stage(field, s);
-            if (f.m_pResultFields)
-                (void)detail::legacy_result_value(detail::object_field_end_read_impl(s, f, c, framing_context));
-            else
                 f.m_pFieldEndRead(s);
+            return std::monostate{};
         };
         if (binary_order_ptr) {
             for (auto& name : *binary_order_ptr) {
@@ -387,16 +414,21 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         }
                     } else
                         binary_ptr->skipPayload(s, c);
-                } else
-                    read_field(*it);
+                } else {
+                    const auto status = read_field(*it);
+                    if (status.encounteredError()) return status;
+                }
             }
         } else
-            for (auto& field : fields)
-                read_field(field);
+            for (auto& field : fields) {
+                const auto status = read_field(field);
+                if (status.encounteredError()) return status;
+            }
         if (dynamic_property_schema()) {
-            if (f.m_pResultFields)
-                (void)detail::legacy_result_value(detail::object_field_read_impl(s, f, DYNAMIC_SECTION_NAME, c, framing_context));
-            else
+            if (f.m_pResultFields) {
+                const auto status = detail::object_field_read_impl(s, f, DYNAMIC_SECTION_NAME, c, framing_context);
+                if (status.encounteredError()) return status;
+            } else
                 f.m_pFieldRead(s, DYNAMIC_SECTION_NAME);
             if (binary_ptr)
                 binary_ptr->readPayload(s, c, [&](std::istream& source) {
@@ -404,20 +436,22 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 });
             else
                 dynamic = detail::read_dynamic_section(s, f, c);
-            if (f.m_pResultFields)
-                (void)detail::legacy_result_value(detail::object_field_end_read_impl(s, f, c, framing_context));
-            else
+            if (f.m_pResultFields) {
+                const auto status = detail::object_field_end_read_impl(s, f, c, framing_context);
+                if (status.encounteredError()) return status;
+            } else
                 f.m_pFieldEndRead(s);
         }
     }
-    if (f.m_pResultFields)
-        (void)detail::legacy_result_value(detail::object_end_read_impl(s, f, c, framing_context));
-    else if (configured_text_bool)
+    if (f.m_pResultFields) {
+        const auto status = detail::object_end_read_impl(s, f, c, framing_context);
+        if (status.encounteredError()) return status;
+    } else if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectClose);
     else
         f.m_pEndRead(s);
     if (shim_bool && !dynamic.empty())
-        throw CLegacyException("selected class profile cannot reconstruct undeclared dynamic properties");
+        LO6RS_FAIL(framing_context, CError("selected class profile cannot reconstruct undeclared dynamic properties"));
     if (check_end)
         check_end();
     // Parse first, then commit. Generic values are installed only after the
@@ -426,9 +460,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     for (auto property_ptr : o.GetClassInfo().properties()) {
         if (property_ptr->supportsResultOperations()) {
             auto captured = ::lo6rs::detail::CPropertySnapshot::captureImpl(*property_ptr, o, framing_context);
-            if (captured.encounteredError() && captured.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
-                throw std::invalid_argument(captured.describeError());
-            snapshots.push_back(::lo6rs::detail::legacy_property_result(std::move(captured)));
+            if (captured.encounteredError()) return Status::propagateFailure(captured);
+            snapshots.push_back(::lo6rs::detail::take_fresh_success(std::move(captured)));
         } else
             snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, o));
     }
@@ -476,10 +509,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
                 if (!p.m_pOverrideNative && declared_property_name(o.GetClassInfo(), p.m_key))
-                    throw CLegacyException("generic property collides with declared property");
+                    LO6RS_FAIL(framing_context, CError("generic property collides with declared property"));
                 generic_ptr->m_properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
-                throw CLegacyException("unhandled unknown property: " + std::string(p.m_key));
+                LO6RS_FAIL(framing_context, CError("unhandled unknown property: " + std::string(p.m_key)));
         }
         for (auto property_ptr : o.GetClassInfo().properties()) {
             if (property_ptr->supportsResultOperations()) {
@@ -512,7 +545,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     try {
         const auto applied = apply_transaction();
         if (applied.hasValue())
-            return;
+            return applied;
         failure.emplace(applied);
     } catch (...) {
         std::optional<Status> restored;
@@ -534,9 +567,20 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             "rollback failed: native assignment threw", failure->shareError());
     }
     if (restored->encounteredError())
-        throw CLegacyException(ErrorCode::UNSPECIFIED,
-            "rollback failed: " + restored->describeError(), failure->shareError());
-    (void)::lo6rs::detail::legacy_property_result(*failure);
+        LO6RS_FAIL(framing_context, CError(ErrorCode::UNSPECIFIED,
+            "rollback failed: " + restored->describeError(), failure->shareError()));
+    return *failure;
+}
+// Legacy public and configured-document adapters retain the historical catches.
+inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
+                                const CContext& input_options,
+                                const std::function<void()>& check_end,
+                                const std::function<void()>& finalize = {}) {
+    CCallStackDebugContext context;
+    const auto status = read_object_checked_impl(s, o, f, input_options, context, check_end, finalize);
+    if (status.encounteredError() && status.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+        throw std::invalid_argument(status.describeError());
+    (void)::lo6rs::detail::legacy_property_result(status);
 }
 } // namespace detail
 /// Parse and validate a body before publishing native values. Roll back registered
