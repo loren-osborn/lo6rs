@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/metadata_contract.hpp>
+#include <lo6rs/reflection/class_reference.hpp>
 #include <lo6rs/formats/contracts.hpp>
 #include <lo6rs/binary/layouts.hpp>
 #include <concepts>
@@ -27,7 +28,6 @@ class CClassInfo;
 class CProperty;
 class CObject;
 class CListBase;
-using ClassAccessor = const CClassInfo& (*)();
 namespace resources {
 class CResourceList;
 }

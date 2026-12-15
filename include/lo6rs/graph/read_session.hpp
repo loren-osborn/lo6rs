@@ -265,8 +265,8 @@ class CGraphReadSession {
         auto bodies = captureBodies(in);
         inferBases(bodies);
         if (!m_result.m_nodes[0])
-            placeholder(0, m_context.policy().m_pUnknownRootBase
-                               ? *m_context.policy().m_pUnknownRootBase
+            placeholder(0, m_context.policy().m_unknownRootBase.get()
+                               ? *m_context.policy().m_unknownRootBase.get()
                                : CObject::GetStaticClassInfo());
         memory::Vector<bool> done(size());
         auto parse = [&](std::size_t i) {

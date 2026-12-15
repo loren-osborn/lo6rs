@@ -94,7 +94,9 @@ static void copy_and_location() {
     LO6RS_TEST_CHECK(c.bindings().m_objects.at("a") == &a &&
                      c.bindings().m_constObjects.at("b") == &b);
     LO6RS_TEST_CHECK(c.bindings().m_objectIds.size() == 2 &&
-                     c.knowledge().m_profiles.at(&cls) == "short");
+                     c.knowledge().m_profiles.at(CClassReference(&cls)) == "short");
+    LO6RS_TEST_CHECK(c.knowledge().m_profiles.begin()->first.accessor() ==
+                     &CContextNode::GetStaticClassInfo);
     LO6RS_TEST_CHECK(memory::any_cast<std::string>(c.formatState()) == "caller");
     LO6RS_TEST_CHECK(c.field().m_pOwner == nullptr && c.limits().m_maxDepth == 3 &&
                      c.requestsUnknownRecovery());

@@ -129,7 +129,7 @@ void exercise() {
         target.m_index = 3;
         const auto edited = plan_ptr->encodeObject(target, opts);
         check(edited ==
-              golden(opts.knowledge().m_profiles.at(&CPacked::GetStaticClassInfo()) == "fixed"
+              golden(opts.knowledge().m_profiles.at(CClassReference(&CPacked::GetStaticClassInfo())) == "fixed"
                          ? 0x0b
                          : 0x07));
         for (std::size_t n = 0; n < bytes.size(); ++n) {

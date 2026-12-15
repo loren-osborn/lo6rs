@@ -72,7 +72,7 @@ class CTreeReadSession {
             if (!native_ptr && child.policy().m_unknownBaseFor)
                 native_ptr = child.policy().m_unknownBaseFor(name);
             if (!native_ptr && root_bool)
-                native_ptr = child.policy().m_pUnknownRootBase;
+                native_ptr = child.policy().m_unknownRootBase.get();
             if (!native_ptr)
                 native_ptr = prior == m_unknownBases.end() ? &base : prior->second;
             if (!native_ptr->isA(base) || !allow_unknown_class(name, *native_ptr, child))

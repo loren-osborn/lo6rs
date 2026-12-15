@@ -18,7 +18,7 @@ inline void CAssetContext::allowOverride(CState& state, const CClassInfo& cls,
         !detail::value_candidate(*type_ptr, depth) ||
         !detail::value_candidate(property.type(), depth))
         throw std::invalid_argument("property override requires value-only descriptors");
-    auto& alternatives = state.m_overrideTypes[&cls][&property];
+    auto& alternatives = state.m_overrideTypes[CClassReference(&cls)][&property];
     if (property.type().equals(*type_ptr) ||
         std::any_of(alternatives.begin(), alternatives.end(),
                     [&](const auto& prior_ptr) { return prior_ptr->equals(*type_ptr); }))

@@ -181,7 +181,7 @@ template <class F> void exercise(unsigned int mode) {
     rejects([&] { read(bytes, limited); });
     unchanged();
     CContext selected;
-    selected.knowledge().m_profiles.emplace(&Point::GetStaticClassInfo(), "legacy");
+    selected.knowledge().m_profiles.emplace(CClassReference(&Point::GetStaticClassInfo), "legacy");
     rejects([&] { (void)plan.template encodeSupplemented<F>(source, selected); });
     rejects([&] { read(bytes, selected); });
     unchanged();

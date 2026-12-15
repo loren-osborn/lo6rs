@@ -202,7 +202,7 @@ int main() {
   "Objects" = [2;{"Rank" = 4;"Peer" = "2";};{"Rank" = 5;"Peer" = "";};];
 })";
         auto root_context = c;
-        root_context.policy().m_pUnknownRootBase = &CBehavior::GetStaticClassInfo();
+        root_context.policy().m_unknownRootBase = CClassReference(&CBehavior::GetStaticClassInfo);
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior&>(rooted_graph.root()).m_pPeer.lock() ==

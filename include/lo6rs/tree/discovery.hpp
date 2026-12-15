@@ -79,8 +79,8 @@ class CTreeDiscovery {
                 group.m_bHinted = bool(group.m_pBase);
             }
             narrow(group, expected, record_ptr->m_name);
-            if (root_bool && c.policy().m_pUnknownRootBase)
-                narrow(group, *c.policy().m_pUnknownRootBase, record_ptr->m_name);
+            if (root_bool && c.policy().m_unknownRootBase.get())
+                narrow(group, *c.policy().m_unknownRootBase.get(), record_ptr->m_name);
             group.m_members.push_back(index);
         }
         auto opaque = c;

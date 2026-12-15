@@ -19,11 +19,6 @@ private:
     struct CClassOverride {
         Plan m_pPlan;
     };
-    struct CClassReferenceLess {
-        bool operator()(const CClassReference& left, const CClassReference& right) const {
-            return std::less<const CClassInfo*>{}(left.get(), right.get());
-        }
-    };
     using ClassOverrides = std::map<CClassReference, CClassOverride, CClassReferenceLess>;
     std::map<unsigned int, ClassOverrides> m_classOverrides;
 

@@ -116,8 +116,8 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
                 bases[i] = group.m_pBase;
                 work.push_back(i);
             }
-    if (!known[0] && c.policy().m_pUnknownRootBase)
-        narrow(populations[group_for[0]], *c.policy().m_pUnknownRootBase, names[0]);
+    if (!known[0] && c.policy().m_unknownRootBase.get())
+        narrow(populations[group_for[0]], *c.policy().m_unknownRootBase.get(), names[0]);
     auto constrain = [&](std::string_view id, const CClassInfo& expected) {
         auto i = graph_index(id, indices);
         if (known[i]) {

@@ -135,7 +135,7 @@ void literal_fixture() {
 })";
     LO6RS_TEST_CHECK(!registered("futureLiteral"));
     CContext c;
-    c.policy().m_pUnknownRootBase = &CBehavior::GetStaticClassInfo();
+    c.policy().m_unknownRootBase = CClassReference(&CBehavior::GetStaticClassInfo);
     int requests = 0;
     c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat& codec) {
         LO6RS_TEST_CHECK(name == "Behavior futureLiteral" && &codec == &f);

@@ -134,8 +134,8 @@ void narrowing() {
     LO6RS_TEST_CHECK(reversed_roots.size() == 2 &&
                      dynamic_cast<CUnknownLeaf&>(*reversed_roots[1]).m_value == 4);
     CContext root_hint = preserve;
-    root_hint.policy().m_pUnknownRootBase = &CLeaf::GetStaticClassInfo();
+    root_hint.policy().m_unknownRootBase = CClassReference(&CLeaf::GetStaticClassInfo);
     LO6RS_TEST_CHECK(std::dynamic_pointer_cast<CUnknownLeaf>(read(UNKNOWN_ROOT, root_hint)));
-    root_hint.policy().m_pUnknownRootBase = &COther::GetStaticClassInfo();
+    root_hint.policy().m_unknownRootBase = CClassReference(&COther::GetStaticClassInfo);
     LO6RS_TEST_CHECK(std::dynamic_pointer_cast<COther>(read(UNKNOWN_ROOT, root_hint)));
 }

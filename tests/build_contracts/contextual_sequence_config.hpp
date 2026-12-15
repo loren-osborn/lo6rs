@@ -78,7 +78,7 @@ struct CImpliedClass : CBinary {
     static constexpr std::string_view ID = "implied-class";
     static constexpr std::string_view LABEL = "Implied class";
     template <class B> static std::string_view declaredName(const B& base, const CContext& c) {
-        if (auto i = c.knowledge().m_profiles.find(&base); i != c.knowledge().m_profiles.end()) {
+        if (auto i = c.knowledge().m_profiles.find(CClassReference(&base)); i != c.knowledge().m_profiles.end()) {
             const auto& p = base.profile(i->second);
             if (p.m_serializedClassName)
                 return p.m_serializedClassName->m_programmatic;

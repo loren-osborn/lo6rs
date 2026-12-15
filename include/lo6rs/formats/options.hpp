@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sessions.hpp>
+#include <lo6rs/reflection/class_reference.hpp>
 #include <lo6rs/formats/identity_bindings.hpp>
 #include <lo6rs/formats/limits.hpp>
 #include <lo6rs/formats/read_resolution.hpp>
@@ -16,7 +17,7 @@ struct CBinaryVersionMismatch;
 struct CSerializationPolicy {
     std::function<bool(const CClassInfo&)> m_allowGraphClass;
     std::function<bool(std::string_view, const CClassInfo&)> m_allowUnknownGraphClass;
-    const CClassInfo* m_pUnknownRootBase = nullptr;
+    CClassReference m_unknownRootBase;
     std::function<const CClassInfo*(std::string_view)> m_unknownBaseFor;
     UnknownFieldPolicy m_unknownFields = UnknownFieldPolicy::REJECT;
     UnknownFieldPolicy m_unknownFallback = UnknownFieldPolicy::REJECT;
@@ -66,7 +67,7 @@ struct CSerializationPolicy {
 
 /// Explicit semantic descriptions; the optional asset environment owns its own knowledge.
 struct CSerializationKnowledge {
-    memory::UnorderedMap<const CClassInfo*, std::string> m_profiles;
+    memory::UnorderedMap<CClassReference, std::string, CClassReferenceHash> m_profiles;
 
     /// Optional long-lived asset environment. Null uses standalone policies.
     std::shared_ptr<CAssetContext> m_pAssetContext;

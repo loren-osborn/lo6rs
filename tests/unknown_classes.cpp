@@ -124,7 +124,7 @@ int main() {
         auto roottext = root.str();
         roottext.replace(roottext.find("Known Behavior"), 14, "Future Behavior");
         std::istringstream ri(roottext);
-        preserve.policy().m_pUnknownRootBase = &CBehavior::GetStaticClassInfo();
+        preserve.policy().m_unknownRootBase = CClassReference(&CBehavior::GetStaticClassInfo);
         auto rg = read_graph(ri, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(&rg.root()));
         std::stringstream rr;

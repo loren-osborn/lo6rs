@@ -21,7 +21,7 @@ inline CResult<std::monostate> CAssetContext::selectProfileImpl(CState& state, c
         return valid;
     if (state.m_profiles.contains(&cls))
         LO6RS_FAIL(ctx, CError("asset context already has a class profile"));
-    state.m_profiles.emplace(&cls, memory::make_shared<CCompatibilityProfile>(std::move(profile)));
+    state.m_profiles.emplace(CClassReference(&cls), memory::make_shared<CCompatibilityProfile>(std::move(profile)));
     return std::monostate{};
 }
 inline CResult<std::monostate> CAssetContext::selectProfileImpl(CState& state, const CClassInfo& cls,
@@ -240,7 +240,7 @@ inline CResult<const CCompatibilityProfile*> CContext::selectedProfileImpl(const
             return i->second.get();
         return static_cast<const CCompatibilityProfile*>(nullptr);
     }
-    if (auto i = knowledge().m_profiles.find(&cls); i != knowledge().m_profiles.end())
+    if (auto i = knowledge().m_profiles.find(CClassReference(&cls)); i != knowledge().m_profiles.end())
         return cls.profileImpl(i->second, ctx);
     return static_cast<const CCompatibilityProfile*>(nullptr);
 }
@@ -251,7 +251,7 @@ inline CResult<std::monostate> CSerializationOptions::selectImpl(const CClassInf
     const auto profile = cls.profileImpl(name, ctx);
     if (profile.encounteredError())
         return CResult<std::monostate>::propagateFailure(profile);
-    knowledge().m_profiles[&cls] = std::move(name);
+    knowledge().m_profiles[CClassReference(&cls)] = std::move(name);
     return std::monostate{};
 }
 inline CResult<std::monostate> CSerializationOptions::trySelect(const CClassInfo& cls, std::string name) {

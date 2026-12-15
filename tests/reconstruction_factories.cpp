@@ -71,7 +71,7 @@ static void check_recovery_factory(bool graph_bool) {
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
-    c.policy().m_pUnknownRootBase = &CRecoveryBase::GetStaticClassInfo();
+    c.policy().m_unknownRootBase = CClassReference(&CRecoveryBase::GetStaticClassInfo);
     for (auto result :
          {RecoveryResult::NULL_OBJECT, RecoveryResult::WRONG_CLASS, RecoveryResult::COMPATIBLE}) {
         g_recoveryResult = result;
@@ -113,7 +113,7 @@ static void check_selected_recovery(bool graph_bool) {
     check(position != std::string::npos, "missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext native;
-    native.policy().m_pUnknownRootBase = &CRecoveryBase::GetStaticClassInfo();
+    native.policy().m_unknownRootBase = CClassReference(&CRecoveryBase::GetStaticClassInfo);
     native.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     native.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     g_recoveryResult = RecoveryResult::COMPATIBLE;

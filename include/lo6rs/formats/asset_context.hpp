@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/opaque.hpp>
+#include <lo6rs/reflection/class_reference.hpp>
 #include <lo6rs/failure_reporting.hpp>
 #include <lo6rs/formats/catalog_bindings.hpp>
 #include <memory>
@@ -27,13 +28,13 @@ class CAssetContext {
     friend class detail::CAssetClassBatch;
     struct CState {
         CompatibilityMode m_mode;
-        memory::Map<const CClassInfo*, std::shared_ptr<const CCompatibilityProfile>> m_profiles;
+        memory::Map<CClassReference, std::shared_ptr<const CCompatibilityProfile>, CClassReferenceLess> m_profiles;
         memory::Vector<std::shared_ptr<const CClassInfo>> m_classes;
         memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_observations;
         std::size_t m_observationCost = 0;
         detail::CCatalogBindings m_catalogs;
         using AlternateTypes = memory::Vector<std::shared_ptr<const CType>>;
-        memory::Map<const CClassInfo*, memory::Map<const CProperty*, AlternateTypes>>
+        memory::Map<CClassReference, memory::Map<const CProperty*, AlternateTypes>, CClassReferenceLess>
             m_overrideTypes;
     };
     CompatibilityMode m_ceiling;
