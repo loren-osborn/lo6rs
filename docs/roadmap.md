@@ -6,11 +6,12 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 11](design-migration/sprint-11.md)
-implements the direct reflected diagnostic inheritance and provider-independent
-construction, with lazy metadata and separate transitional exception carrier.
-Resume virtual property and erased format operations and object transactions;
-full compiler-exception independence is still outstanding. The
+**Latest migration checkpoint:** [sprint 12](design-migration/sprint-12.md)
+continues virtual semantic property operations following the reflected diagnostic
+bootstrap in sprint 11. Fixed arrays and native property policies now participate
+in result operations, and native failures reach rollback as results; the
+legacy object transaction still needs complete migration.
+Full compiler-exception independence remains outstanding. The
 [continuation handoff](development/exception-migration-continuation.md) retains
 all earlier release and consumer requirements.
 

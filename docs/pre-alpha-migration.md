@@ -368,3 +368,18 @@ provider-backed allocation still requires the explicit provider. Standard
 heap allocation for diagnostics is deliberate and preserves the prior
 provider-free failure path. Full exception-disabled reflection is not yet
 qualified. See [sprint 11](design-migration/sprint-11.md).
+
+## Sprint 12: native property policy callbacks
+
+The existing managed-property and independent-constraint registration APIs
+accept result callbacks in addition to their legacy callback signatures.
+Result callbacks return `CType::OperationResult`, receive a final
+`CCallStackDebugContext&` parameter, and use `LO6RS_FAIL` at the point of
+failure. Native member property operations expose `supportsResultOperations()`,
+`copyImpl`, `validateImpl`, `assignImpl` and `restoreImpl`; unsupported
+operations report an explicit error. No existing callback is implicitly
+reclassified as result-native. `CType::validateBoxedImpl` extends the virtual
+contract for semantic validation before managed setter invocation. Custom
+result descriptors that need this capability must implement it. See the
+[sprint report](design-migration/sprint-12.md) for the supported scope and
+qualification; full compiler-exception-disabled reflection remains incomplete.

@@ -705,3 +705,10 @@ exceptions or RTTI. Full metadata and persisted diagnostic reconstruction use
 the existing reflection/provider infrastructure. Full exception-disabled
 umbrella compilation remains a separate outstanding migration milestone. See
 [sprint 11](../design-migration/sprint-11.md).
+
+### Sprint 12 follow-up
+
+Native fixed-array replacement and writable native property policy callbacks
+now participate in the result contract. This is not a full exception-disabled
+object transaction or a claim of external CI qualification. See
+[sprint 12](../design-migration/sprint-12.md).

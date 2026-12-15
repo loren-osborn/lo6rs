@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 11
+# Continuation prompt — LO6RS exception migration after sprint 12
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-11-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-12-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 10
-`d8c1821499d5c6bca66e099b7774be06adc2adaf`. The sprint 11 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 11
+`b04351263f3b0c96bb4e7b7f597289256aed8868`. The sprint 12 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-11.md` (earlier sprint reports remain authoritative history).
+  `sprint-12.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -49,7 +49,13 @@ consumer research out of the public repository.
    Sprint 10 connected Text/legacy field grammar and erased field/retained
    layout operations to existing reflected traversal; scalar and supported
    nested vector/optional descriptors implement the initial virtual operations.
-   Migrate reflected arrays (preserve per-element restore guarantees), strings,
+   Sprint 12 adds safe native fixed-array replacement and result-native writable
+   property validation, copy, assignment, restoration, independent constraints
+   and managed setters. The object apply/rollback phase now propagates native
+   property failures as values, adapting only at its remaining legacy boundary.
+   Migrate parsing, snapshot capture, custom staging, translated/unknown/dynamic
+   operations and publication to result contracts. Migrate remaining fixed arrays (preserve per-element
+   restore guarantees), strings,
    remaining scalar/enumeration and variant/associative families, object/list
    references, and default/boxed/direct-native/owned-lifetime operations not yet
    migrated. Do not bypass managed setters or independent property constraints.

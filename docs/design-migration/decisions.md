@@ -236,3 +236,24 @@ revision for the requested inheritance, not a relaxation of full-reflection
 independence or approval of a hidden fallback allocator. These are engineering
 choices, not new owner decisions on general allocation failure, transaction
 rollback or error freezing. See [sprint 11](sprint-11.md).
+
+## Sprint 12 implementation evidence
+
+Native fixed-size array descriptors opt into virtual result operations only
+when semantic element descriptors implement those operations and native copy
+assignment is both permitted and nonthrowing. Allocator-sensitive and custom
+replacement still need the existing per-element transaction, not a blanket
+whole-array assignment. Writable native property result operations support
+independent constraints and managed setters taking the active diagnostic
+context. Legacy callbacks and runtime slots do not silently opt in. Restoration
+preserves old storage without revalidating semantic constraints; a managed
+setter can still reject restoration, which must be reported. These are scoped
+implementation choices, not owner approval of a new general rollback or
+allocation policy. See [sprint 12](sprint-12.md).
+
+In the object reader, staged native assignments and final validation return
+failures to a shared rollback routine before adapting to the legacy outer
+interface. Restoration failure remains explicit. The original result failure
+is retained as a cause in the rollback-failure carrier; the restoration
+message is included but its separate diagnostic identity is not yet retained
+in that carrier. No new general rollback guarantee is implied.

@@ -663,3 +663,34 @@ lifetime hooks not listed above, managed setters, property constraints, graph
 and object publication, and generic/tree/graph format hooks still need migration.
 No change to the CError bootstrap contracts or Q06 rollback guarantees was made.
 See [sprint 10](design-migration/sprint-10.md).
+
+## Native property policies (sprint 12)
+
+For a writable native property whose descriptor advertises result value
+operations, `CProperty::supportsResultOperations()` also checks that property
+callbacks have no legacy-only throwing contract. The `copyImpl`, `validateImpl`,
+`assignImpl` and `restoreImpl` operations carry the active diagnostic context
+and add a property-name frame. Result setters registered through
+`addManagedProperty` accept `(Owner&, const T&, CCallStackDebugContext&)` and
+return `CType::OperationResult`; independent constraints registered through
+`addPropertyConstraint` (or `LO6RS_PROPERTY_CONSTRAINT`) accept
+`(const T&, CCallStackDebugContext&)` and the same return type. Use `LO6RS_FAIL`
+at the actual callback failure site. A setter retains responsibility for its
+own replacement semantics; the descriptor and independent constraint are
+checked before normal assignment. Snapshot copy and restoration are not new
+semantic assignments and do not revalidate old invalid values. Managed
+restoration still invokes the setter and can fail. Result-capable native arrays
+are restricted to safe nonthrowing native replacement; custom or
+allocator-sensitive element replacement is not bypassed. Legacy interfaces
+remain adapters pending migration of their consumers.
+
+The existing object reader stages native assignments as result callbacks and
+propagates their failures and final property validation failures to rollback
+without intermediate exceptions. Restored native snapshots use the same
+active context. Successful restoration permits adaptation at the remaining
+legacy boundary; failed restoration is explicitly reported, retaining the
+primary result diagnostic as the cause when available. Legacy custom callbacks
+can still throw and are handled by the existing transaction catch. This is
+not a new result-only object reader: framing, decoding, snapshot capture,
+unknown/dynamic handling, translation and finalization still have legacy
+paths. A failed restoration can leave partial changes.
