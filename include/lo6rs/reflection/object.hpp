@@ -29,6 +29,61 @@ inline const CDynamicProperty& CObject::dynamicProperty(std::string_view key) co
         throw std::out_of_range("unknown dynamic property");
     return static_cast<const CDynamicPropertyBag&>(*m_pDynamic).at(key);
 }
+inline CResult<CDynamicPropertyBag> CObject::dynamicSnapshotImpl(CCallStackDebugContext& ctx) const {
+    if (m_pDynamic)
+        return static_cast<const CDynamicPropertyBag&>(*m_pDynamic).copyImpl(ctx);
+    return CDynamicPropertyBag{};
+}
+inline CResult<const CDynamicProperty*> CObject::dynamicPropertyImpl(std::string_view key,
+        CCallStackDebugContext& ctx) const {
+    if (!m_pDynamic)
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown dynamic property"));
+    return static_cast<const CDynamicPropertyBag&>(*m_pDynamic).atImpl(key, ctx);
+}
+inline CResult<std::monostate> CObject::addDynamicPropertyImpl(std::string_view key, std::string_view tag, const memory::any& value,
+        CCallStackDebugContext& ctx) {
+    auto snapshot = dynamicSnapshotImpl(ctx);
+    if (snapshot.encounteredError())
+        return CType::OperationResult::propagateFailure(snapshot);
+    auto next = detail::take_fresh_success(std::move(snapshot));
+    const auto edited = next.addImpl(key, tag, value, ctx);
+    if (edited.encounteredError())
+        return edited;
+    return setDynamicPropertiesImpl(std::move(next), ctx);
+}
+inline CResult<std::monostate> CObject::setDynamicPropertyImpl(std::string_view key, const memory::any& value,
+        CCallStackDebugContext& ctx) {
+    auto snapshot = dynamicSnapshotImpl(ctx);
+    if (snapshot.encounteredError())
+        return CType::OperationResult::propagateFailure(snapshot);
+    auto next = detail::take_fresh_success(std::move(snapshot));
+    const auto edited = next.setImpl(key, value, ctx);
+    if (edited.encounteredError())
+        return edited;
+    return setDynamicPropertiesImpl(std::move(next), ctx);
+}
+inline CResult<std::monostate> CObject::eraseDynamicPropertyImpl(std::string_view key,
+        CCallStackDebugContext& ctx) {
+    auto snapshot = dynamicSnapshotImpl(ctx);
+    if (snapshot.encounteredError())
+        return CType::OperationResult::propagateFailure(snapshot);
+    auto next = detail::take_fresh_success(std::move(snapshot));
+    const auto edited = next.eraseImpl(key, ctx);
+    if (edited.encounteredError())
+        return edited;
+    return setDynamicPropertiesImpl(std::move(next), ctx);
+}
+inline CResult<std::monostate> CObject::renameDynamicPropertyImpl(std::string_view key, std::string_view replacement,
+        CCallStackDebugContext& ctx) {
+    auto snapshot = dynamicSnapshotImpl(ctx);
+    if (snapshot.encounteredError())
+        return CType::OperationResult::propagateFailure(snapshot);
+    auto next = detail::take_fresh_success(std::move(snapshot));
+    const auto edited = next.renameImpl(key, replacement, ctx);
+    if (edited.encounteredError())
+        return edited;
+    return setDynamicPropertiesImpl(std::move(next), ctx);
+}
 inline CDynamicPropertyBag CObject::dynamicSnapshot() const {
     return m_pDynamic ? static_cast<const CDynamicPropertyBag&>(*m_pDynamic)
                       : CDynamicPropertyBag{};

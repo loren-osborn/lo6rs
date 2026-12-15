@@ -598,6 +598,32 @@ public:
                                   presentation);
     }
 };
+inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropertyBag next,
+        CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"publish dynamic properties"});
+    if (definitionObject())
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "read-only definition cannot have dynamic properties"));
+    if (!next.empty() && !dynamic_property_schema())
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "dynamic property mode disabled"));
+    for (const auto& entry : next.entries()) {
+        CCallStackDebugContext::CFrame field_frame(ctx, {"validate dynamic property", {}, std::string(entry.m_key)});
+        for (auto ptr : classInfo().properties())
+            if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "dynamic property collides with declared property"));
+        for (const auto& field : genericProperties())
+            if (field.m_key == entry.m_key)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "dynamic property collides with recovered property"));
+        const auto address = entry.m_value.addressImpl(ctx);
+        if (address.encounteredError())
+            return CType::OperationResult::propagateFailure(address);
+        const auto valid = entry.m_value.descriptor()->validateImpl(address.value(), ctx);
+        if (valid.encounteredError())
+            return valid;
+    }
+    auto staged_ptr = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
+    replaceDynamicData(std::move(staged_ptr));
+    return std::monostate{};
+}
 inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
     if (definitionObject())
         throw std::logic_error("read-only definition cannot have dynamic properties");

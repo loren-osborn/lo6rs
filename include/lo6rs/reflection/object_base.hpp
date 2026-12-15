@@ -138,6 +138,14 @@ public:
     }
     std::span<const CDynamicProperty> dynamicProperties() const noexcept;
     const CDynamicProperty& dynamicProperty(std::string_view key) const;
+    CResult<CDynamicPropertyBag> dynamicSnapshotImpl(CCallStackDebugContext&) const;
+    CResult<const CDynamicProperty*> dynamicPropertyImpl(std::string_view, CCallStackDebugContext&) const;
+    CResult<std::monostate> setDynamicPropertiesImpl(CDynamicPropertyBag, CCallStackDebugContext&);
+    CResult<std::monostate> addDynamicPropertyImpl(std::string_view, std::string_view,
+        const memory::any&, CCallStackDebugContext&);
+    CResult<std::monostate> setDynamicPropertyImpl(std::string_view, const memory::any&, CCallStackDebugContext&);
+    CResult<std::monostate> eraseDynamicPropertyImpl(std::string_view, CCallStackDebugContext&);
+    CResult<std::monostate> renameDynamicPropertyImpl(std::string_view, std::string_view, CCallStackDebugContext&);
     CDynamicPropertyBag dynamicSnapshot() const;
     std::unique_ptr<CDynamicPropertyBag> copyDynamicData() const;
     void replaceDynamicData(std::unique_ptr<CDynamicPropertyBag> data_ptr) noexcept;

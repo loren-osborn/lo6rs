@@ -79,6 +79,69 @@ public:
     bool empty() const noexcept {
         return m_entries.empty();
     }
+    /// Native result operations stage owned values before inserting/replacing them.
+    CResult<const CDynamicProperty*> atImpl(std::string_view key, CCallStackDebugContext& ctx) const {
+        for (const auto& entry : m_entries)
+            if (entry.m_key == key)
+                return &entry;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown dynamic property: " + std::string(key)));
+    }
+    CResult<CDynamicPropertyBag> copyImpl(CCallStackDebugContext& ctx) const {
+        CDynamicPropertyBag next;
+        next.m_entries.reserve(m_entries.size());
+        for (const auto& entry : m_entries) {
+            CCallStackDebugContext::CFrame frame(ctx, {"copy dynamic property", {}, std::string(entry.m_key)});
+            auto value = entry.m_value.copyImpl(ctx);
+            if (value.encounteredError())
+                return CResult<CDynamicPropertyBag>::propagateFailure(value);
+            next.m_entries.push_back({entry.m_key, entry.m_tag, detail::take_fresh_success(std::move(value))});
+        }
+        return next;
+    }
+    CType::OperationResult addImpl(std::string_view key, std::string_view tag,
+        const memory::any& value, CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"add dynamic property", {}, std::string(key)});
+        const auto* schema_ptr = dynamic_property_schema();
+        if (!schema_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "dynamic property mode disabled"));
+        if (key.empty() || key == DYNAMIC_SECTION_NAME || locate(key) != m_entries.end())
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "empty, reserved or duplicate dynamic property name"));
+        const auto* type_ptr = schema_ptr->find(tag);
+        if (!type_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION, "unregistered dynamic property type: " + std::string(tag)));
+        auto next = CRuntimeValue::createImpl(type_ptr->m_pType, value, ctx);
+        if (next.encounteredError())
+            return CType::OperationResult::propagateFailure(next);
+        m_entries.push_back({memory::String(key), type_ptr->m_tag, detail::take_fresh_success(std::move(next))});
+        return std::monostate{};
+    }
+    CType::OperationResult setImpl(std::string_view key, const memory::any& value,
+        CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"set dynamic property", {}, std::string(key)});
+        auto p = locate(key);
+        if (p == m_entries.end())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown dynamic property"));
+        return p->m_value.assignImpl(value, ctx);
+    }
+    CType::OperationResult eraseImpl(std::string_view key, CCallStackDebugContext& ctx) {
+        auto p = locate(key);
+        if (p == m_entries.end())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown dynamic property"));
+        m_entries.erase(p);
+        return std::monostate{};
+    }
+    CType::OperationResult renameImpl(std::string_view key, std::string_view replacement,
+        CCallStackDebugContext& ctx) {
+        auto p = locate(key);
+        if (p == m_entries.end())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown dynamic property"));
+        if (key == replacement)
+            return std::monostate{};
+        if (replacement.empty() || replacement == DYNAMIC_SECTION_NAME || locate(replacement) != m_entries.end())
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "empty, reserved or duplicate dynamic property name"));
+        p->m_key = memory::String(replacement);
+        return std::monostate{};
+    }
     const CDynamicProperty& at(std::string_view key) const {
         for (const auto& entry : m_entries)
             if (entry.m_key == key)
