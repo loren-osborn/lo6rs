@@ -19,8 +19,19 @@ The exception owns the same diagnostic and can be caught as `CException`.
 Both exception classes and migrated throwing entry points are absent when
 `LO6RS_ENABLE_EXCEPTIONS=0`. The live context is noncopyable, operation-local,
 and explicitly passed; its immutable diagnostic snapshot survives scope exit.
-A scoped return-mode override supports speculative calls. Do not share an
-active context across concurrent operations.
+Use `LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);` as a declaration statement
+inside a braced lexical scope to select return-error mode for speculative calls.
+It restores the previous mode on scope exit, including exception unwinding.
+This changes LO6RS reporting policy only; it does not suppress foreign exceptions.
+Do not share an active context across concurrent operations.
+When `LO6RS_ENABLE_EXCEPTIONS=0`, the macro expands to nothing (its argument is
+not evaluated), the `CPropagationScope` type is absent, no propagation mode or
+mode nesting counter is stored, and `propagation()` always returns `RETURN_ERROR`.
+Invalid modes (including `THROW_EXCEPTION` in this configuration) passed to the
+context constructor still terminate as programming contract violations.
+Diagnostic frames and snapshots are unchanged. The configuration must be
+consistent across translation units sharing these types: context layout depends
+on it.
 
 For example, `tryReadWireString(in, max)` returns a result in all builds;
 `readWireString(in, max)` exists only with optional exceptions enabled. Both

@@ -1251,7 +1251,12 @@ static_assert(!std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedEr
                                      CResult<double, COtherError>>);
 static_assert(!std::is_copy_constructible_v<CCallStackDebugContext>);
 static_assert(!std::is_move_constructible_v<CCallStackDebugContext::CFrame>);
+template <class T> concept HasPropagationScope = requires { typename T::CPropagationScope; };
+static_assert(HasPropagationScope<CCallStackDebugContext> == bool(LO6RS_ENABLE_EXCEPTIONS));
+#if LO6RS_ENABLE_EXCEPTIONS
 static_assert(!std::is_copy_constructible_v<CCallStackDebugContext::CPropagationScope>);
+static_assert(!std::is_move_constructible_v<CCallStackDebugContext::CPropagationScope>);
+#endif
 #if LO6RS_ENABLE_EXCEPTIONS
 static_assert(std::derived_from<CSpecificException<CPreparedError>, std::exception>);
 static_assert(!std::derived_from<CSpecificException<CPreparedError>, CError>);
@@ -1326,8 +1331,7 @@ void source_site_reporting() {
     {
         CCallStackDebugContext::CFrame outer(throwing, {"outer", {}, {}, "Object"});
         {
-            CCallStackDebugContext::CPropagationScope returned(throwing,
-                                                               ErrorPropagation::RETURN_ERROR);
+            LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(throwing);
             auto result = prepared_failure(throwing, calls);
             check(result.describeError() == outcome.describeError(), "scoped return lost context");
             {
@@ -1396,6 +1400,51 @@ void source_site_reporting() {
     }
     check(output_failed && throwing_sink.data() == "\x03", "partial output failure changed");
 #endif
+}
+void propagation_storage_contract() {
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+#else
+    CCallStackDebugContext context;
+#endif
+    int calls = 0;
+    CCallStackDebugContext::CFrame frame(context, {"outer"});
+    {
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE((++calls, context));
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);
+        {
+            LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);
+            check(context.propagation() == ErrorPropagation::RETURN_ERROR,
+                  "nested return scope changed mode");
+            check(context.snapshot()->m_frame.m_operation == "outer",
+                  "return scope lost diagnostic frame");
+        }
+        check(context.propagation() == ErrorPropagation::RETURN_ERROR,
+              "inner return scope changed mode on exit");
+        const auto result = [&]() -> CResult<int> {
+            LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);
+            LO6RS_FAIL(context, CError("speculative failure"));
+        }();
+        check(result.encounteredError(), "scoped failure did not return an error");
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    check(calls == 1 && context.propagation() == ErrorPropagation::THROW_EXCEPTION,
+          "scope did not evaluate once or restore throwing mode");
+    try {
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);
+        throw std::runtime_error("foreign exception");
+    } catch (const std::runtime_error&) {
+        check(context.propagation() == ErrorPropagation::THROW_EXCEPTION,
+              "scope did not restore mode on exception unwinding");
+    }
+#else
+    check(calls == 0 && context.propagation() == ErrorPropagation::RETURN_ERROR,
+          "disabled scope evaluated its argument or changed propagation");
+    // This identifier intentionally has no declaration: the macro must erase it.
+    LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(nonexistent_context);
+#endif
+    check(context.snapshot()->m_frame.m_operation == "outer",
+          "return scope changed diagnostic context on exit");
 }
 void causal_diagnostics() {
     CCallStackDebugContext context;
@@ -1508,6 +1557,25 @@ int main(int argc, char** argv) {
         (void)CResult<int>::propagateFailure(CResult<int>{42});
         return EXIT_FAILURE;
     }
+    if (argc == 2 && std::string_view(argv[1]) == "--invalid-propagation-context") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        CCallStackDebugContext context(static_cast<ErrorPropagation>(-1));
+        return EXIT_FAILURE;
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    if (argc == 2 && std::string_view(argv[1]) == "--invalid-propagation-scope") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CPropagationScope scope(context, static_cast<ErrorPropagation>(-1));
+        return EXIT_FAILURE;
+    }
+#else
+    if (argc == 2 && std::string_view(argv[1]) == "--disabled-throw-context") {
+        std::set_terminate([] { std::exit(EXIT_SUCCESS); });
+        CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+        return EXIT_FAILURE;
+    }
+#endif
     typed_result_contract();
     ownership_contract();
     byte_and_fixed();
@@ -1517,6 +1585,7 @@ int main(int argc, char** argv) {
     source_site_reporting();
     result_contract();
     causal_diagnostics();
+    propagation_storage_contract();
     string_results();
     text_scalar_results();
     text_scalar_source_reporting();

@@ -18,12 +18,18 @@ enum class ErrorPropagation { RETURN_ERROR, THROW_EXCEPTION };
 class CCallStackDebugContext {
 public:
     class CFrame;
+#if LO6RS_ENABLE_EXCEPTIONS
     class CPropagationScope;
+#endif
 
 private:
+#if LO6RS_ENABLE_EXCEPTIONS
     ErrorPropagation m_propagation;
+#endif
     std::vector<CErrorFrame> m_frames;
+#if LO6RS_ENABLE_EXCEPTIONS
     std::size_t m_modeDepth{};
+#endif
 
     static void validateMode(ErrorPropagation propagation) noexcept {
         if (propagation == ErrorPropagation::RETURN_ERROR)
@@ -38,17 +44,28 @@ private:
 public:
     explicit CCallStackDebugContext(
         ErrorPropagation propagation = ErrorPropagation::RETURN_ERROR) noexcept
-        : m_propagation(propagation) {
+#if LO6RS_ENABLE_EXCEPTIONS
+        : m_propagation(propagation)
+#endif
+    {
         validateMode(propagation);
     }
     CCallStackDebugContext(const CCallStackDebugContext&) = delete;
     CCallStackDebugContext& operator=(const CCallStackDebugContext&) = delete;
     ~CCallStackDebugContext() {
-        if (!m_frames.empty() || m_modeDepth)
+        if (!m_frames.empty())
             std::terminate();
+#if LO6RS_ENABLE_EXCEPTIONS
+        if (m_modeDepth)
+            std::terminate();
+#endif
     }
     [[nodiscard]] ErrorPropagation propagation() const noexcept {
+#if LO6RS_ENABLE_EXCEPTIONS
         return m_propagation;
+#else
+        return ErrorPropagation::RETURN_ERROR;
+#endif
     }
 
     /// Add one semantic frame until scope exit. Context-owned storage avoids
@@ -77,8 +94,8 @@ public:
         }
     };
 
+#if LO6RS_ENABLE_EXCEPTIONS
     /// Temporarily override mode without losing active diagnostic frames.
-    /// Requesting throw mode in a disabled build is a programming violation.
     class CPropagationScope {
         CCallStackDebugContext& m_context;
         const std::size_t m_depth;
@@ -101,6 +118,7 @@ public:
             --m_context.m_modeDepth;
         }
     };
+#endif
 
     /// Capture owned, immutable frames in outer-to-inner order, optionally
     /// surrounding existing evidence. The active reporting policy is not evidence.
@@ -113,3 +131,17 @@ public:
     }
 };
 } // namespace lo6rs
+
+/// Select return-error mode until the enclosing lexical scope exits.
+/// Use as a declaration statement in a braced scope. This changes LO6RS
+/// reporting policy, not compiler exception handling or foreign exceptions.
+#if LO6RS_ENABLE_EXCEPTIONS
+#define LO6RS_DETAIL_PROPAGATION_JOIN2(a, b) a##b
+#define LO6RS_DETAIL_PROPAGATION_JOIN(a, b) LO6RS_DETAIL_PROPAGATION_JOIN2(a, b)
+#define LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)                                                \
+    [[maybe_unused]] ::lo6rs::CCallStackDebugContext::CPropagationScope                            \
+        LO6RS_DETAIL_PROPAGATION_JOIN(lo6rs_return_errors_scope_, __COUNTER__)(                    \
+            (context), ::lo6rs::ErrorPropagation::RETURN_ERROR)
+#else
+#define LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)
+#endif
