@@ -77,8 +77,6 @@ class CObject : public std::enable_shared_from_this<CObject>,
     bool m_bDefinitionObject = false;
     CResult<std::monostate> editGenericPropertyImpl(std::string_view key,
         serialization::CGenericValue value, CCallStackDebugContext& context);
-    CResult<std::monostate> replaceGenericPropertyImpl(serialization::CGenericProperty value,
-        CCallStackDebugContext& context);
     std::weak_ptr<int> lifetime() const {
         if (!m_pLife)
             m_pLife = memory::make_shared<int>(0);
@@ -169,6 +167,8 @@ public:
     [[nodiscard]] CValueOrError<std::monostate>
     tryEditGenericProperty(std::string_view key, serialization::CGenericValue value);
     /// Restore a trusted complete field snapshot, including promoted interpretation.
+    CResult<std::monostate> replaceGenericPropertyImpl(serialization::CGenericProperty value,
+        CCallStackDebugContext& context);
     [[nodiscard]] CValueOrError<std::monostate>
     tryReplaceGenericProperty(serialization::CGenericProperty value);
 #if LO6RS_ENABLE_EXCEPTIONS

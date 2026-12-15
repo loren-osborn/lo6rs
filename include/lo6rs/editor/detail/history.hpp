@@ -46,11 +46,18 @@ class CHistory {
         applied.reserve(batch.size());
         for (auto& c : batch)
             (void)c.m_object.get();
+        CCallStackDebugContext ctx;
+        const auto snapshot = [&](const CChange& change) {
+            auto result = change.snapshotImpl(ctx);
+            if (result.m_result.encounteredError())
+                raise_edit_failure(result.failure());
+            return ::lo6rs::detail::take_fresh_success(std::move(result.m_result));
+        };
         try {
             for (std::size_t k = 0; k < batch.size(); ++k) {
                 auto i = forward_bool ? k : batch.size() - 1 - k;
                 auto& c = batch[i];
-                auto previous = c.snapshot();
+                auto previous = snapshot(c);
                 c.apply(forward_bool ? c.m_after : c.m_before, previous, restore_bool);
                 applied.push_back({i, std::move(previous)});
             }
@@ -58,7 +65,7 @@ class CHistory {
             try {
                 for (auto i = applied.rbegin(); i != applied.rend(); ++i) {
                     auto& c = batch[i->m_index];
-                    auto current = c.snapshot();
+                    auto current = snapshot(c);
                     c.apply(i->m_previous, current, true);
                 }
             } catch (...) {

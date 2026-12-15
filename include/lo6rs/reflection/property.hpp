@@ -349,6 +349,29 @@ public:
     TypePtr interactionTypeDescriptor() const noexcept {
         return m_pInteractionType ? m_pInteractionType : m_pType;
     }
+    /// Native interaction validation additionally respects the optional editor representation.
+    bool supportsResultInteraction() const noexcept {
+        return supportsResultOperations() &&
+               (!m_pInteractionType || m_pInteractionType->supportsResultValueOperations());
+    }
+    Status assignInteractionImpl(CObject& obj, const memory::any& value,
+                                 CCallStackDebugContext& ctx) const {
+        if (!supportsResultInteraction())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                  "property interaction not migrated"));
+        if (m_pInteractionType) {
+            const auto storage = addressImpl(obj, ctx);
+            if (storage.encounteredError())
+                return Status::propagateFailure(storage);
+            const auto replacement = m_pInteractionType->requireReadReplacementImpl(storage.value(), ctx);
+            if (replacement.encounteredError())
+                return replacement;
+            const auto valid = m_pInteractionType->validateBoxedImpl(value, ctx);
+            if (valid.encounteredError())
+                return valid;
+        }
+        return assignImpl(obj, value, ctx);
+    }
     /// A checked interaction may not discard metadata hidden by its representation.
     void assignInteraction(CObject& obj, const memory::any& value) const {
         if (m_pInteractionType) {
