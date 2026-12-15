@@ -53,6 +53,10 @@ int run() try {
     CEditorRegistry registry;
     auto& cls = sample.GetClassInfo();
     registry.composite(cls, {"position"}, {"x", "y"});
+    const auto inherited = registry.composites(CChild::GetStaticClassInfo());
+    LO6RS_TEST_CHECK(inherited.size() == 1);
+    LO6RS_TEST_CHECK(inherited.front().m_owner.accessor() == &CSample::GetStaticClassInfo);
+    LO6RS_TEST_CHECK(inherited.front().m_owner.get() == &cls);
     LO6RS_TEST_THROWS(registry.composite(cls, {"position"}, {"x"}));
     LO6RS_TEST_THROWS(registry.composite(cls, {"normal"}, {"x"}));
     LO6RS_TEST_THROWS(registry.composite(cls, {"bad"}, {"id"}));

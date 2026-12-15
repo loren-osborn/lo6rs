@@ -52,8 +52,7 @@ inline bool contextual_replacement_restricted(const CProperty& property,
 /// The underlying object is borrowed; views detect expiry and changed definitions.
 class CReflectedPropertyView {
     CObjectView m_object;
-    std::shared_ptr<const CClassInfo> m_pContextOwner;
-    const CClassInfo* m_pCls;
+    CClassReference m_class;
     const CProperty* m_pNative;
     CName m_name;
     TypePtr m_pInferredType;
@@ -73,7 +72,7 @@ class CReflectedPropertyView {
 
     const CObject& object() const {
         auto& o = m_object.read();
-        if (&o.GetClassInfo() != m_pCls)
+        if (&o.GetClassInfo() != m_class.get())
             throw std::runtime_error("reflected property class changed");
         if (m_pNative &&
             std::any_of(o.genericProperties().begin(), o.genericProperties().end(),
@@ -98,15 +97,12 @@ class CReflectedPropertyView {
         return p;
     }
     CReflectedPropertyView(CObjectView o, const CDynamicProperty& p)
-        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
-          m_pCls(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(p.m_key, p.m_key),
+        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(p.m_key, p.m_key),
           m_pInferredType(p.m_value.descriptor()), m_bDynamic(true), m_dynamicTag(p.m_tag) {}
     CReflectedPropertyView(CObjectView o, const CProperty& p)
-        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
-          m_pCls(&o.read().GetClassInfo()), m_pNative(&p), m_name(p.name()) {}
+        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(&p), m_name(p.name()) {}
     CReflectedPropertyView(CObjectView o, const serialization::CGenericProperty& p)
-        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
-          m_pCls(&o.read().GetClassInfo()), m_pNative(nullptr),
+        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr),
           m_name(p.m_pOverrideNative ? p.m_pOverrideNative->name() : CName{p.m_key, p.m_key}),
           m_pInferredType(p.m_pPromoted->descriptor()), m_pOverrideNative(p.m_pOverrideNative),
           m_wireName(p.m_key), m_pPopulation(o.read().genericData()->m_pUnknownDefinitions) {}
@@ -116,8 +112,7 @@ class CReflectedPropertyView {
         m_bContextual = true;
     }
     CReflectedPropertyView(CObjectView o, CName name, TypePtr type_ptr, const memory::any& value)
-        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
-          m_pCls(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(std::move(name)),
+        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(std::move(name)),
           m_pInferredType(type_ptr),
           m_pProjection(memory::make_shared<CRuntimeValue>(std::move(type_ptr), value)),
           m_bContextual(true) {}

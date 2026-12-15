@@ -14,7 +14,7 @@ public:
     using CompositeControl =
         std::function<std::optional<std::vector<memory::any>>(const CSession&, CBackend&)>;
     struct CComposite {
-        const CClassInfo* m_pOwner;
+        CClassReference m_owner;
         CName m_name;
         std::vector<const CProperty*> m_components;
         CompositeControl m_control;
@@ -52,10 +52,10 @@ public:
             if (property_ptr->name().m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("composite name collides with property");
         for (auto& c : m_composites)
-            if ((cls.isA(*c.m_pOwner) || c.m_pOwner->isA(cls)) &&
+            if ((cls.isA(*c.m_owner.get()) || c.m_owner.get()->isA(cls)) &&
                 c.m_name.m_programmatic == name.m_programmatic)
                 throw std::invalid_argument("duplicate composite editor");
-        CComposite c{&cls, std::move(name), {}, std::move(control)};
+        CComposite c{CClassReference(&cls), std::move(name), {}, std::move(control)};
         for (auto& key : components) {
             auto& p = cls.property(key);
             if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
@@ -68,7 +68,7 @@ public:
     std::vector<CComposite> composites(const CClassInfo& cls) const {
         std::vector<CComposite> result;
         for (auto& c : m_composites)
-            if (cls.isA(*c.m_pOwner))
+            if (cls.isA(*c.m_owner.get()))
                 result.push_back(c);
         return result;
     }
