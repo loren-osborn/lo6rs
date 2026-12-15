@@ -394,6 +394,13 @@ public:
     void select(const CClassInfo&, std::string);
     /// Bind a borrowed mutable object under a unique, nonempty identity.
     /// Both maps are updated atomically with respect to exceptions.
+    [[nodiscard]] CResult<std::monostate> tryBind(std::string id, CObject& obj) {
+        return m_options.tryBind(std::move(id), obj);
+    }
+    [[nodiscard]] CResult<std::monostate> tryBind(std::string id, const CObject& obj) {
+        return m_options.tryBind(std::move(id), obj);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     void bind(std::string id, CObject& obj) {
         m_options.bind(std::move(id), obj);
     }
@@ -401,6 +408,7 @@ public:
     void bind(std::string id, const CObject& obj) {
         m_options.bind(std::move(id), obj);
     }
+#endif
 
 private:
     friend class detail::CAssetReadScope;

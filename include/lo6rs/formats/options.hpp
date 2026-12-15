@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sessions.hpp>
+#include <lo6rs/formats/identity_bindings.hpp>
 #include <lo6rs/formats/limits.hpp>
 #include <lo6rs/formats/read_resolution.hpp>
 #include <lo6rs/formats/asset_context.hpp>
@@ -66,42 +67,6 @@ struct CSerializationKnowledge {
     std::shared_ptr<CAssetContext> m_pAssetContext;
 };
 
-/// Borrowed identities for a direct object operation. Bindings do not retain objects.
-/// Tree and graph documents establish their own identity namespace.
-class CSerializationBindings {
-public:
-    memory::UnorderedMap<const CObject*, std::string> m_objectIds;
-    memory::UnorderedMap<std::string, CObject*> m_objects;
-    memory::UnorderedMap<std::string, const CObject*> m_constObjects;
-    std::function<std::string(const CObject&)> m_discoverObject;
-    std::function<CObject*(std::string_view, const CClassInfo&)> m_resolveObject;
-    void bind(std::string id, CObject& obj) {
-        bindIdentity(std::move(id), obj, m_objects);
-    }
-    void bind(std::string id, const CObject& obj) {
-        bindIdentity(std::move(id), obj, m_constObjects);
-    }
-    bool empty() const noexcept {
-        return m_objectIds.empty() && m_objects.empty() && m_constObjects.empty() &&
-               !m_discoverObject && !m_resolveObject;
-    }
-
-private:
-    template <class Object, class Map>
-    void bindIdentity(std::string id, Object& obj, Map& identities) {
-        if (id.empty() || m_objects.contains(id) || m_constObjects.contains(id) ||
-            m_objectIds.contains(&obj))
-            throw CError("duplicate or empty object identity");
-        auto position = identities.emplace(id, &obj).first;
-        try {
-            m_objectIds.emplace(&obj, std::move(id));
-        } catch (...) {
-            identities.erase(position);
-            throw;
-        }
-    }
-};
-
 /// Reusable caller inputs. Copying these never copies an active transaction,
 /// stream session or graph traversal callback installed by the library.
 class CSerializationOptions {
@@ -157,11 +122,20 @@ public:
     }
     /// Select a published semantic profile (definition requires reflection headers).
     void select(const CClassInfo&, std::string);
+    [[nodiscard]] CResult<std::monostate> tryBind(std::string id, CObject& object) {
+        return m_bindings.tryBind(std::move(id), object);
+    }
+    [[nodiscard]] CResult<std::monostate> tryBind(std::string id, const CObject& object) {
+        return m_bindings.tryBind(std::move(id), object);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Legacy context callers still catch CError. Remove after their migration.
     void bind(std::string id, CObject& object) {
-        m_bindings.bind(std::move(id), object);
+        (void)detail::legacy_result_value(tryBind(std::move(id), object));
     }
     void bind(std::string id, const CObject& object) {
-        m_bindings.bind(std::move(id), object);
+        (void)detail::legacy_result_value(tryBind(std::move(id), object));
     }
+#endif
 };
 } // namespace lo6rs::serialization
