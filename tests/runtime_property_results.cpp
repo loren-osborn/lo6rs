@@ -1,4 +1,5 @@
 #include <lo6rs/reflection.hpp>
+#include <lo6rs/detail/property_snapshot.hpp>
 #include <cstdlib>
 using namespace lo6rs;
 namespace {
@@ -31,17 +32,23 @@ int main() {
     check(address.hasValue() && address.value() == prop.address(*object));
     check(const_address.hasValue() && const_address.value() == prop.address(*object));
     check(copied.hasValue() && memory::any_cast<int>(copied.value()) == 4);
+    const auto snapshot = lo6rs::detail::CPropertySnapshot::captureImpl(prop, *object, ctx);
+    check(snapshot.hasValue());
     check(prop.assignImpl(*object, 8, ctx).hasValue());
     check(prop.get<int>(*object) == 8);
     check(prop.assignImpl(*object, 10, ctx).encounteredError());
     check(prop.assignImpl(*object, std::string("bad"), ctx).encounteredError());
     check(prop.get<int>(*object) == 8);
-    check(prop.restoreImpl(*object, 4, ctx).hasValue());
+    check(snapshot.value().restoreImpl(*object, ctx).hasValue());
     check(prop.get<int>(*object) == 4);
     for (auto* bad : {other.get(), native.get()}) {
         auto failure = prop.copyImpl(*bad, ctx);
         check(failure.encounteredError() && failure.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
         check(prop.assignImpl(*bad, 6, ctx).encounteredError());
+        const auto rejected = lo6rs::detail::CPropertySnapshot::captureImpl(prop, *bad, ctx);
+        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
+        const auto restore = snapshot.value().restoreImpl(*bad, ctx);
+        check(restore.encounteredError() && restore.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
         bool caught = false;
         try { (void)prop.address(*bad); }
         catch (const std::invalid_argument&) { caught = true; }
