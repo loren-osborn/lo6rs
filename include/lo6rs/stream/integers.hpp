@@ -59,30 +59,6 @@ inline std::uint64_t integer_max(CStreamIntegerShape shape) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(integer_max_impl(shape, context));
 }
-// Framed integer codecs still depend on legacy field/transform interfaces.
-// Remove this adapter after the frame contracts have migrated.
-class CLegacyIntegerCodec : public CStreamIntegerCodec {
-public:
-    void write(std::ostream&, std::uint64_t, CStreamIntegerShape) const override = 0;
-    std::uint64_t read(std::istream&, CStreamIntegerShape) const override = 0;
-    CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
-            CStreamIntegerShape shape, CCallStackDebugContext& context) const final {
-        try {
-            write(out, bits, shape);
-            return std::monostate{};
-        } catch (const CLegacyException& error) {
-            LO6RS_FAIL(context, error.diagnostic());
-        }
-    }
-    CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
-                                   CCallStackDebugContext& context) const final {
-        try {
-            return read(in, shape);
-        } catch (const CLegacyException& error) {
-            LO6RS_FAIL(context, error.diagnostic());
-        }
-    }
-};
 #endif
 // Physical representation, not a dependency on the entire format grammar.
 enum class IntegerMode { DECIMAL, FIXED, ZIGZAG };
