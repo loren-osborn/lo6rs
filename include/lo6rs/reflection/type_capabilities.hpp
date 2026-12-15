@@ -98,6 +98,11 @@ struct CCollectionCapability {
     std::size_t (*m_pElementCount)(const CType&, const void*) = nullptr;
     const void* (*m_pConstElementAddress)(const CType&, const void*, std::size_t) = nullptr;
     void* (*m_pMutableElementAddress)(const CType&, void*, std::size_t) = nullptr;
+    CResult<std::vector<memory::any>> (*m_pElementsImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pComposeImpl)(const CType&, const std::vector<memory::any>&, CCallStackDebugContext&) = nullptr;
+    CResult<std::size_t> (*m_pElementCountImpl)(const CType&, const void*, CCallStackDebugContext&) = nullptr;
+    CResult<const void*> (*m_pConstElementAddressImpl)(const CType&, const void*, std::size_t, CCallStackDebugContext&) = nullptr;
+    CResult<void*> (*m_pMutableElementAddressImpl)(const CType&, void*, std::size_t, CCallStackDebugContext&) = nullptr;
 };
 struct CAssociativeCapability {
     const CType* (*m_pKeyType)(const CType&) noexcept = nullptr;

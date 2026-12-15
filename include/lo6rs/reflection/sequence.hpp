@@ -58,6 +58,57 @@ public:
         auto p = object_cast<const CSequenceType>(&r);
         return p && m_pElement->equals(*p->m_pElement);
     }
+    CResult<std::size_t> capElementCountImpl(const void* ptr, CCallStackDebugContext& ctx) const {
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null collection storage"));
+        return std::size_t(static_cast<const Storage*>(ptr)->size());
+    }
+    CResult<const void*> capElementAddressImpl(const void* ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        const auto count = capElementCountImpl(ptr, ctx);
+        if (count.encounteredError())
+            return CResult<const void*>::propagateFailure(count);
+        if (index >= count.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+        return std::addressof((*static_cast<const Storage*>(ptr))[index]);
+    }
+    CResult<void*> capElementAddressImpl(void* ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        const auto count = capElementCountImpl(ptr, ctx);
+        if (count.encounteredError())
+            return CResult<void*>::propagateFailure(count);
+        if (index >= count.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+        return std::addressof((*static_cast<Storage*>(ptr))[index]);
+    }
+    CResult<std::vector<memory::any>> capElementsImpl(const memory::any& boxed,
+        CCallStackDebugContext& ctx) const {
+        return detail::collection_elements_impl<Storage>(*this, boxed, ctx);
+    }
+    CResult<memory::any> capComposeImpl(const std::vector<memory::any>& values,
+        CCallStackDebugContext& ctx) const {
+        using Result = CResult<memory::any>;
+        if constexpr (std::is_copy_constructible_v<T>) {
+            Storage next = [] {
+                if constexpr (memory::is_pmr_allocator<A, T>)
+                    return Storage(memory::resource());
+                else
+                    return Storage{};
+            }();
+            if (values.size() > next.max_size())
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "sequence extent exceeded"));
+            next.reserve(values.size());
+            for (std::size_t i = 0; i < values.size(); ++i) {
+                CCallStackDebugContext::CFrame frame(ctx, {"compose sequence element " + std::to_string(i)});
+                auto value = detail::copy_collection_element_impl<T>(*m_pElement, values[i], ctx);
+                if (value.encounteredError())
+                    return Result::propagateFailure(value);
+                next.emplace_back(detail::take_fresh_success(std::move(value)));
+            }
+            return memory::any(std::move(next));
+        } else
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "collection elements cannot be copied"));
+    }
     std::vector<memory::any> capElements(const memory::any& a) const {
         using Storage = std::vector<T, A>;
         auto& v = memory::any_cast<const Storage&>(a);

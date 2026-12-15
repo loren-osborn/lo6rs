@@ -34,6 +34,48 @@ public:
         auto p = object_cast<const COptionalType>(&rhs);
         return p && m_pElement->equals(*p->m_pElement);
     }
+    CResult<std::size_t> capElementCountImpl(const void* ptr, CCallStackDebugContext& ctx) const {
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null collection storage"));
+        return std::size_t(static_cast<const Value*>(ptr)->has_value() ? 1u : 0u);
+    }
+    CResult<const void*> capElementAddressImpl(const void* ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        const auto count = capElementCountImpl(ptr, ctx);
+        if (count.encounteredError())
+            return CResult<const void*>::propagateFailure(count);
+        if (index >= count.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+        return std::addressof(**static_cast<const Value*>(ptr));
+    }
+    CResult<void*> capElementAddressImpl(void* ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        const auto count = capElementCountImpl(ptr, ctx);
+        if (count.encounteredError())
+            return CResult<void*>::propagateFailure(count);
+        if (index >= count.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+        return std::addressof(**static_cast<Value*>(ptr));
+    }
+    CResult<std::vector<memory::any>> capElementsImpl(const memory::any& boxed,
+        CCallStackDebugContext& ctx) const {
+        return detail::collection_elements_impl<Value>(*this, boxed, ctx);
+    }
+    CResult<memory::any> capComposeImpl(const std::vector<memory::any>& values,
+        CCallStackDebugContext& ctx) const {
+        using Result = CResult<memory::any>;
+        if constexpr (std::is_copy_constructible_v<T>) {
+            if (values.size() > 1)
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "optional size mismatch"));
+            if (values.empty())
+                return memory::any(Value{});
+            auto value = detail::copy_collection_element_impl<T>(*m_pElement, values.front(), ctx);
+            if (value.encounteredError())
+                return Result::propagateFailure(value);
+            return memory::any(Value{detail::take_fresh_success(std::move(value))});
+        } else
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "collection elements cannot be copied"));
+    }
     std::vector<memory::any> capElements(const memory::any& a) const {
         using Storage = std::optional<T>;
         auto& v = memory::any_cast<const Storage&>(a);

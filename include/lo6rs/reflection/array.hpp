@@ -74,6 +74,54 @@ public:
         auto p = object_cast<const CArrayType>(&r);
         return p && m_pElement->equals(*p->m_pElement);
     }
+    CResult<std::size_t> capElementCountImpl(const void* ptr, CCallStackDebugContext& ctx) const {
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null collection storage"));
+        return std::size_t(N);
+    }
+    CResult<const void*> capElementAddressImpl(const void* ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        const auto count = capElementCountImpl(ptr, ctx);
+        if (count.encounteredError())
+            return CResult<const void*>::propagateFailure(count);
+        if (index >= count.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+        return std::addressof((*static_cast<const Storage*>(ptr))[index]);
+    }
+    CResult<void*> capElementAddressImpl(void* ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        const auto count = capElementCountImpl(ptr, ctx);
+        if (count.encounteredError())
+            return CResult<void*>::propagateFailure(count);
+        if (index >= count.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+        return std::addressof((*static_cast<Storage*>(ptr))[index]);
+    }
+    CResult<std::vector<memory::any>> capElementsImpl(const memory::any& boxed,
+        CCallStackDebugContext& ctx) const {
+        return detail::collection_elements_impl<Storage>(*this, boxed, ctx);
+    }
+    CResult<memory::any> capComposeImpl(const std::vector<memory::any>& values,
+        CCallStackDebugContext& ctx) const {
+        using Result = CResult<memory::any>;
+        if constexpr (std::is_copy_constructible_v<T>) {
+            if (values.size() != N)
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "array size mismatch"));
+            std::vector<T> staged;
+            staged.reserve(N);
+            for (std::size_t i = 0; i < N; ++i) {
+                CCallStackDebugContext::CFrame frame(ctx, {"compose array element " + std::to_string(i)});
+                auto value = detail::copy_collection_element_impl<T>(*m_pElement, values[i], ctx);
+                if (value.encounteredError())
+                    return Result::propagateFailure(value);
+                staged.emplace_back(detail::take_fresh_success(std::move(value)));
+            }
+            return [&]<std::size_t... I>(std::index_sequence<I...>) -> Result {
+                return memory::any(Storage{std::move(staged[I])...});
+            }(std::make_index_sequence<N>{});
+        } else
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "collection elements cannot be copied"));
+    }
     std::vector<memory::any> capElements(const memory::any& a) const {
         auto& v = memory::any_cast<const Storage&>(a);
         std::vector<memory::any> result;

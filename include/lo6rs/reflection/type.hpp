@@ -331,6 +331,36 @@ public:
         return false;
     }
 
+    CResult<std::vector<memory::any>> elementsImpl(const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElementsImpl)
+            return ops_ptr->m_pElementsImpl(*this, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+    }
+    CResult<memory::any> composeImpl(const std::vector<memory::any>& values,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pComposeImpl)
+            return ops_ptr->m_pComposeImpl(*this, values, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+    }
+    CResult<std::size_t> elementCountImpl(const void* storage_ptr,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElementCountImpl)
+            return ops_ptr->m_pElementCountImpl(*this, storage_ptr, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+    }
+    CResult<const void*> elementAddressImpl(const void* storage_ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pConstElementAddressImpl)
+            return ops_ptr->m_pConstElementAddressImpl(*this, storage_ptr, index, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+    }
+    CResult<void*> elementAddressImpl(void* storage_ptr, std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pMutableElementAddressImpl)
+            return ops_ptr->m_pMutableElementAddressImpl(*this, storage_ptr, index, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+    }
     std::vector<memory::any> elements(const memory::any& value) const {
         if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElements)
             return ops_ptr->m_pElements(*this, value);

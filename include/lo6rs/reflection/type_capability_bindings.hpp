@@ -134,6 +134,11 @@ template <class D> constexpr CCollectionCapability bind_collection_capability() 
     LO6RS_BIND_OPERATION(m_pElementCount, capElementCount);
     LO6RS_BIND_OPERATION(m_pConstElementAddress, capElementAddress);
     LO6RS_BIND_OPERATION(m_pMutableElementAddress, capElementAddress);
+    LO6RS_BIND_OPERATION(m_pElementsImpl, capElementsImpl);
+    LO6RS_BIND_OPERATION(m_pComposeImpl, capComposeImpl);
+    LO6RS_BIND_OPERATION(m_pElementCountImpl, capElementCountImpl);
+    LO6RS_BIND_OPERATION(m_pConstElementAddressImpl, capElementAddressImpl);
+    LO6RS_BIND_OPERATION(m_pMutableElementAddressImpl, capElementAddressImpl);
     return result;
 }
 template <class D>
@@ -142,7 +147,8 @@ template <class D> constexpr const CCollectionCapability* bind_collection_capabi
     constexpr auto& table = bind_collection_capability_table<D>;
     if constexpr (table.m_pFixedExtent || table.m_pElements || table.m_pCompose ||
                   table.m_pElementCount || table.m_pConstElementAddress ||
-                  table.m_pMutableElementAddress)
+                  table.m_pMutableElementAddress || table.m_pElementsImpl || table.m_pComposeImpl ||
+                  table.m_pElementCountImpl || table.m_pConstElementAddressImpl || table.m_pMutableElementAddressImpl)
         return &table;
     else
         return nullptr;
