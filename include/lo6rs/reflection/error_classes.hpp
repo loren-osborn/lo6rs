@@ -4,7 +4,11 @@
  * nor an application metadata or allocation provider.
  */
 #pragma once
-#include <lo6rs/reflection.hpp>
+#include <lo6rs/reflection/registry.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
+#include <lo6rs/reflection/object_references.hpp>
+#include <lo6rs/reflection/enumeration.hpp>
+#include <lo6rs/reflection/optional.hpp>
 #include <lo6rs/formats/primitive_read.hpp>
 
 namespace lo6rs::detail {
@@ -20,7 +24,7 @@ struct CErrorReflectionBuilder {
         auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name), parent, &T::GetStaticClassInfo);
         info_ptr->setFactory<T>();
         configure(*info_ptr);
-        register_native_class(*info_ptr, true);
+        register_builtin_class(*info_ptr);
         owner_ptr = std::move(builder_ptr);
         guard.m_bComplete = true;
         return *info_ptr;

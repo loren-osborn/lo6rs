@@ -59,7 +59,7 @@ struct CSelfReflectionBuilder {
                               boolean_type());
         result_ptr->addMethod({"nativeDefinition", "Native Definition"},
                               &CClassInfo::nativeDefinition, boolean_type());
-        register_native_class(*result_ptr, true);
+        register_builtin_class(*result_ptr);
         owner_ptr = std::move(result_ptr);
         guard.m_bComplete = true;
         return *info_ptr;
@@ -88,7 +88,7 @@ struct CSelfReflectionBuilder {
             [](const CProperty& property) -> const PropertyPresentation& {
                 return property.m_presentation;
             });
-        register_native_class(*result_ptr, true);
+        register_builtin_class(*result_ptr);
         owner_ptr = std::move(result_ptr);
         guard.m_bComplete = true;
         return *info_ptr;
@@ -124,7 +124,7 @@ struct CSelfReflectionBuilder {
             &CMethod::requiresRuntimeImplementation, boolean_type());
         result_ptr->addMethod({"requiredParameters", "Required Parameters"},
                               &CMethod::requiredParameters, integer_type<std::size_t>());
-        register_native_class(*result_ptr, true);
+        register_builtin_class(*result_ptr);
         owner_ptr = std::move(result_ptr);
         guard.m_bComplete = true;
         return *info_ptr;
@@ -152,7 +152,7 @@ struct CSelfReflectionBuilder {
                               boolean_type());
         result_ptr->addNativeMethod({"defaultArgument", "Default Argument"},
                                     &CParameter::defaultArgument);
-        register_native_class(*result_ptr, true);
+        register_builtin_class(*result_ptr);
         owner_ptr = std::move(result_ptr);
         guard.m_bComplete = true;
         return *info_ptr;
@@ -229,7 +229,7 @@ struct CSelfReflectionBuilder {
         // Preserve the existing native long-double bounds view. Concrete
         // numeric metaclasses below expose exact native limits as well.
         result_ptr->addNativeMethod({"numericBounds", "Numeric Bounds"}, &CType::numericBounds);
-        register_native_class(*result_ptr, true);
+        register_builtin_class(*result_ptr);
         owner_ptr = std::move(result_ptr);
         guard.m_bComplete = true;
         return *info_ptr;
@@ -254,8 +254,9 @@ namespace lo6rs {
 /// Publish one explicitly named, read-only concrete metaclass. A repeat with
 /// the same name returns the published class without reconfiguring it.
 /// Names are chosen by the application, not derived from RTTI or ABI names.
-template <SelfReflectableDescriptor D, class Configure>
-const CClassInfo& register_type_descriptor_class(CName name, Configure configure) {
+namespace detail {
+template <bool Builtin, SelfReflectableDescriptor D, class Configure>
+const CClassInfo& register_type_descriptor_class_impl(CName name, Configure configure) {
     std::lock_guard lock(detail::native_class_build_mutex());
     auto& owner_ptr = detail::concrete_descriptor_owner<D>();
     auto& info_ptr = detail::concrete_descriptor_slot<D>();
@@ -282,16 +283,26 @@ const CClassInfo& register_type_descriptor_class(CName name, Configure configure
     info_ptr->markInspectionOnly();
     info_ptr->template setNativeObjectType<D>();
     std::invoke(configure, *info_ptr);
-    detail::register_native_class(*info_ptr, true);
+    if constexpr (Builtin)
+        detail::register_builtin_class(*info_ptr);
+    else
+        detail::register_native_class(*info_ptr, true);
     owner_ptr = std::move(builder_ptr);
     guard.m_bComplete = true;
     hook_guard.m_bComplete = true;
     return *info_ptr;
 }
 
+} // namespace detail
+
+template <SelfReflectableDescriptor D, class Configure>
+const CClassInfo& register_type_descriptor_class(CName name, Configure configure) {
+    return detail::register_type_descriptor_class_impl<false, D>(std::move(name), std::move(configure));
+}
+
 namespace detail {
 template <class D, class T> void register_numeric_descriptor(CName name, TypedType<T> type_ptr) {
-    (void)register_type_descriptor_class<D>(std::move(name), [&](CClassInfo& info) {
+    (void)register_type_descriptor_class_impl<true, D>(std::move(name), [&](CClassInfo& info) {
         info.addMethod({"minimum", "Minimum"}, &D::minimum, type_ptr);
         info.addMethod({"maximum", "Maximum"}, &D::maximum, type_ptr);
         info.addMethod({"initialValue", "Initial Value"}, &D::initialValue, type_ptr);

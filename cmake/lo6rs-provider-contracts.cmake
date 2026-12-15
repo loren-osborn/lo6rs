@@ -349,6 +349,9 @@ if(lo6rs_testing)
   else()
     target_compile_options(lo6rs_memory_any_no_rtti_tests PRIVATE -fno-rtti)
   endif()
+  # Fundamental built-in metadata needs allocation but no application schema.
+  lo6rs_test(lo6rs_builtin_metadata_bootstrap_tests tests/builtin_metadata_bootstrap.cpp)
+  target_sources(lo6rs_builtin_metadata_bootstrap_tests PRIVATE tests/memory/default.cpp)
   # Pure value descriptors intentionally do not need a metadata provider.
   lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)
   # Descriptor identity and storage must not depend on compiler RTTI.

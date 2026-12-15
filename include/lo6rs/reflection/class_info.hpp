@@ -70,6 +70,7 @@ namespace detail {
 inline void register_class(CClassInfo&, bool internal_bool = false);
 #endif
 inline CResult<std::monostate> register_class_impl(CClassInfo&, bool, CCallStackDebugContext&, bool);
+inline CResult<std::monostate> publish_class_impl(CClassInfo&, const CMetadataSchema& (*)(), bool, CCallStackDebugContext&, bool);
 inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CClassInfo>,
     RuntimeClassFactory, CCallStackDebugContext&, bool);
 }
@@ -82,7 +83,7 @@ class CClassInfo : public CObject {
     struct CDeferredParent {};
     CClassInfo(CDeferredParent, CName name)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pParent(nullptr) {}
-    friend CResult<std::monostate> detail::register_class_impl(CClassInfo&, bool,
+    friend CResult<std::monostate> detail::publish_class_impl(CClassInfo&, const CMetadataSchema& (*)(), bool,
         CCallStackDebugContext&, bool);
     friend CResult<const CClassInfo*> detail::register_runtime_class_impl(std::unique_ptr<CClassInfo>,
         RuntimeClassFactory, CCallStackDebugContext&, bool);
@@ -100,9 +101,8 @@ class CClassInfo : public CObject {
         MetadataValues m_classValues;
         std::vector<MetadataValues> m_propertyValues;
     };
-    CResult<CPublicationMetadata> preparePublicationImpl(bool require_keys_bool,
+    CResult<CPublicationMetadata> preparePublicationImpl(const CMetadataSchema& schema, bool require_keys_bool,
         CCallStackDebugContext& ctx, bool allow_legacy_bool) const {
-        const auto& schema = metadata_schema();
         auto class_values = detail::prepare_metadata_impl(schema, m_metadata,
             MetadataTarget::CLASS_DEFINITION, m_name.m_programmatic, require_keys_bool, ctx, allow_legacy_bool);
         if (class_values.encounteredError())

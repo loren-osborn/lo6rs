@@ -31,8 +31,8 @@ inline const auto& registry() {
         std::views::transform([](const CClassReference& entry) { return entry.get(); });
     return view;
 }
-inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool internal_bool,
-    CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
+inline CResult<std::monostate> publish_class_impl(CClassInfo& info, const CMetadataSchema& (*schema)(),
+    bool require_keys_bool, CCallStackDebugContext& ctx, bool allow_legacy_bool) {
     CCallStackDebugContext::CFrame frame(ctx, {"publish class", {}, {}, std::string(info.name().m_programmatic)});
     auto check_names = [&]() -> CResult<bool> {
         for (auto class_ptr : registry()) {
@@ -51,9 +51,7 @@ inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool intern
         return CResult<std::monostate>::propagateFailure(names);
     if (!names.value())
         return std::monostate{};
-    // Even internal-only reflection requires an explicit provider. Internal
-    // machinery has no application-defined metadata obligations.
-    auto staged = info.preparePublicationImpl(!internal_bool, ctx, allow_legacy_bool);
+    auto staged = info.preparePublicationImpl(schema(), require_keys_bool, ctx, allow_legacy_bool);
     if (staged.encounteredError())
         return CResult<std::monostate>::propagateFailure(staged);
     // Application metadata descriptors may re-enter the registry during validation.
@@ -67,7 +65,28 @@ inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool intern
     info.m_bPublished = true;
     return std::monostate{};
 }
+// Application definitions still require the application's vocabulary, including
+// internal definitions with application-supplied optional metadata.
+inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool internal_bool,
+    CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
+    return publish_class_impl(info, &metadata_schema, !internal_bool, ctx, allow_legacy_bool);
+}
+// Library-owned fundamental definitions contain no application metadata.
+// Do not invoke the application provider while constructing its own descriptors.
+inline CResult<std::monostate> register_builtin_class_impl(CClassInfo& info,
+    CCallStackDebugContext& ctx) {
+    return publish_class_impl(info, []() -> const CMetadataSchema& {
+        static const CMetadataSchema empty;
+        return empty;
+    }, false, ctx, false);
+}
 #if LO6RS_HAS_EXCEPTIONS
+inline void register_builtin_class(CClassInfo& info) {
+    CCallStackDebugContext ctx;
+    auto result = register_builtin_class_impl(info, ctx);
+    if (result.encounteredError())
+        throw std::invalid_argument(result.describeError());
+}
 inline void register_class(CClassInfo& info, bool internal_bool) {
     CCallStackDebugContext ctx;
     const auto result = register_class_impl(info, internal_bool, ctx, true);
@@ -157,7 +176,7 @@ inline const CClassInfo& CObject::GetStaticClassInfo() {
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CObject", "Object"}, nullptr, &CObject::GetStaticClassInfo);
     class_ptr->setNativeObjectType<CObject>();
-    detail::register_native_class(*class_ptr, true);
+    detail::register_builtin_class(*class_ptr);
     owner_ptr = std::move(class_ptr);
     guard.m_bComplete = true;
     return *info_ptr;

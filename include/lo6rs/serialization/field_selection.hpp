@@ -101,7 +101,7 @@ inline CResult<const CClassInfo*> CAssetContext::addClassImpl(CState& state,
     auto valid = check_definition();
     if (valid.encounteredError())
         return Result::propagateFailure(valid);
-    auto staged = info_ptr->preparePublicationImpl(true, ctx, allow_legacy_bool);
+    auto staged = info_ptr->preparePublicationImpl(metadata_schema(), true, ctx, allow_legacy_bool);
     if (staged.encounteredError())
         return Result::propagateFailure(staged);
     const auto rechecked = check_definition();
