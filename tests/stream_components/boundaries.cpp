@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 // Shared boundary contracts and reusable payload framing, independent of CType.
-class CUnboundedString final : public CStreamStringCodec {
+class CUnboundedString final : public stream_detail::CLegacyStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;

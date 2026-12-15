@@ -56,7 +56,7 @@ public:
         return std::make_unique<CExtraDictionaryState>();
     }
 };
-class CExtraDictionaryCodec final : public CStreamStringCodec {
+class CExtraDictionaryCodec final : public stream_detail::CLegacyStringCodec {
     static CExtraDictionaryState& state(const CStreamStringServices& s) {
         auto* result_ptr = dynamic_cast<CExtraDictionaryState*>(&s.section("extra"));
         if (!result_ptr)

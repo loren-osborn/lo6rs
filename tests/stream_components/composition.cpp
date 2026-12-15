@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 // Consumer-defined piece: no new core enum, dispatch branch or serializer.
-class CReversedQuoted final : public CStreamStringCodec {
+class CReversedQuoted final : public stream_detail::CLegacyStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;

@@ -7,7 +7,7 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
-class CUnicodeLengthString final : public CStreamStringCodec {
+class CUnicodeLengthString final : public CLegacyStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
     StreamCharacterEncoding m_encoding;
     StreamCharacterLengthUnit m_unit;

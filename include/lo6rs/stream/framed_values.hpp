@@ -8,7 +8,7 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
-class CFramedString final : public CStreamStringCodec {
+class CFramedString final : public CLegacyStringCodec {
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
 
 public:

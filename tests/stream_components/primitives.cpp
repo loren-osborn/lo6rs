@@ -27,6 +27,38 @@ void primitive_validation() {
         LO6RS_TEST_CHECK(bytes.str() == std::string(1, static_cast<char>(value)));
         LO6RS_TEST_CHECK(lo6rs::serialization::detail::fixed_read<std::uint8_t>(bytes) == value);
     }
+    // Native results preserve framing and reject invalid payloads without a carrier.
+    CContext native_context;
+    for (const auto& codec : {quoted_string(), terminated_string(),
+                              length_prefixed_string(network_index32()),
+                              length_prefixed_terminated_string(varuint_index()),
+                              hex_text_string(length_prefixed_string(network_index32()))}) {
+        std::stringstream bytes;
+        LO6RS_TEST_CHECK(codec->tryWrite(bytes, "abc", native_context).hasValue());
+        const auto decoded = codec->tryRead(bytes, native_context);
+        LO6RS_TEST_CHECK(decoded.hasValue() && decoded.value() == "abc");
+        auto limited = native_context;
+        limited.limits().m_maxString = 2;
+        std::stringstream rejected;
+        LO6RS_TEST_CHECK(codec->tryWrite(rejected, "abc", limited).encounteredError());
+        LO6RS_TEST_CHECK(rejected.str().empty());
+        std::istringstream empty;
+        LO6RS_TEST_CHECK(codec->tryRead(empty, native_context).encounteredError());
+    }
+    std::stringstream terminated;
+    LO6RS_TEST_CHECK(terminated_string()->tryWrite(terminated, std::string_view("a\0b", 3),
+                                                  native_context).encounteredError());
+    LO6RS_TEST_CHECK(terminated.str().empty());
+    auto length_terminal = length_prefixed_terminated_string(varuint_index());
+    std::istringstream missing_nul(std::string("\x01" "ax", 3));
+    LO6RS_TEST_CHECK(length_terminal->tryRead(missing_nul, native_context).encounteredError());
+    auto hex_codec = hex_text_string(terminated_string());
+    std::istringstream malformed_hex("\"0g\"");
+    LO6RS_TEST_CHECK(hex_codec->tryRead(malformed_hex, native_context).encounteredError());
+    std::istringstream trailing_hex("\"610062\"");
+    LO6RS_TEST_CHECK(hex_codec->tryRead(trailing_hex, native_context).encounteredError());
+    LO6RS_TEST_CHECK(dictionary_string()->tryWrite(terminated, "abc", native_context).encounteredError());
+    LO6RS_TEST_CHECK(dictionary_string()->tryRead(terminated, native_context).encounteredError());
     auto text = CStreamValueConfiguration::text();
     text.m_pStrings = length_prefixed_string(network_index32());
     LO6RS_TEST_THROWS(
