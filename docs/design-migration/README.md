@@ -47,3 +47,5 @@ immediate engineering objective.
 
 - [Sprint 25](sprint-25.md): opt-in startup registration, canonical fingerprints and Binary string sections.
 - [Sprint 26](sprint-26.md): stored dictionaries, Wire negotiation, configured value sessions and embedded Binary class records.
+
+- [Sprint 27](sprint-27.md): fundamental metadata schema separation, runtime property access and native/document factory validation.

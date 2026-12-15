@@ -536,3 +536,17 @@ shared-owned; retain the endpoint for the duration of negotiation. A configured
 value session borrows its compiled plan; the plan must outlive the session.
 Embedded class records share recursive type-layout framing with stored class
 dictionaries. See [sprint 26](design-migration/sprint-26.md).
+
+## Sprint 27: checked runtime storage and factory validation
+
+The internal runtime-property-access virtual slots are now
+`runtimeAddressImpl(const CProperty&, CCallStackDebugContext&)` (mutable and
+const). Runtime instance validation uses `validateRuntimeInstanceImpl` with
+a context and result instead of its former throwing virtual method.
+`CClassInfo::tryCreate()` and `createImpl(ctx)` return immutable outcomes
+owning the successfully validated object. Legacy creation retains its
+exception categories when compiler exceptions are available. Application
+class registration still uses the application metadata schema. Fundamental
+metadata publication no longer requires it, but still requires the memory
+provider and the existing self-reflection headers. Recompile every TU; no
+intentional serialized representation changes. See [sprint 27](design-migration/sprint-27.md).

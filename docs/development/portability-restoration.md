@@ -855,3 +855,15 @@ both full-core exception-disabled probes remain red at the descriptor hook.
 The narrow reflected-object metadata linkage/provider boundary still needs
 resolution, not a fallible identity accessor. See
 [sprint 26](../design-migration/sprint-26.md).
+
+## Sprint 27: metadata vocabulary boundary and checked object construction
+
+Fundamental root, principal metaclass, numeric descriptor and diagnostic
+registration no longer invokes the application metadata schema. These
+definitions still require the memory provider, and optional self-reflection
+headers still install the descriptor and diagnostic accessors. Application
+classes retain the application schema contract. Native runtime property
+slot access and default/parameterized factory validation use results; outer
+readers and arbitrary custom callbacks remain legacy. The complete core
+passes the Clang RTTI-disabled syntax probe but fails both actual
+exception-disabled probes. See [sprint 27](../design-migration/sprint-27.md).

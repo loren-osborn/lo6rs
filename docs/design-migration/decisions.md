@@ -372,3 +372,15 @@ negotiation advances state only after successful validation of each message.
 This is implementation of existing decisions, not a new bootstrap policy.
 The owner-directed metadata initialization correction remains incomplete. See
 [sprint 26](sprint-26.md).
+
+## Sprint 27 implementation checkpoint (not a new owner decision)
+
+[Implementation and qualification](sprint-27.md): fundamental library-owned
+metadata is validated against an empty vocabulary without calling the
+application's schema; ordinary class metadata keeps the application contract.
+This is a dependency separation, not approval to relax the static
+initialization invariant or provider-free narrow result contract. The
+remaining memory-provider and vtable linkage dependencies are unresolved.
+Native runtime slot and factory validation replace legacy internal virtual
+contracts; tree/graph consumers still adapt results. Existing owner decisions
+remain authoritative.

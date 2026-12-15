@@ -883,3 +883,18 @@ construction and embedded Binary class records now have native result paths.
 Malformed records and rejected negotiation messages do not publish the candidate
 state. Stream consumption is not rolled back; outer document transactions and
 legacy class-section adapters remain. See [sprint 26](design-migration/sprint-26.md).
+
+### Runtime property and factory validation (sprint 27)
+
+`CProperty::addressImpl` now propagates runtime slot lookup failures as
+`INVALID_PROPERTY_STORAGE`. Supported runtime semantic properties can use
+the existing result-native copy/assign/restore paths. `CClassInfo::createImpl`
+and `tryCreate` own a candidate until exact class and runtime bridge
+validation succeed; rejected objects are destroyed and contextual ownership
+is attached only after validation. `INVALID_OBJECT_FACTORY_RESULT` identifies
+missing/null/incompatible factories and bridges. The shared
+`construct_document_object_impl` additionally reports
+`INVALID_DOCUMENT_CONSTRUCTION` for invalid parameters, inspection-only
+classes and incompatible parameterized returns. The outer tree/graph adapter
+retains legacy exception categories. Arbitrary application callbacks and
+bridge constructors have not yet migrated. See [sprint 27](design-migration/sprint-27.md).
