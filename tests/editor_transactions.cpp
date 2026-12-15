@@ -94,6 +94,86 @@ static void native_change_results() {
     node.m_bRejectRestore = false;
     LO6RS_TEST_CHECK(!change.applyImpl(change.m_after, change.m_before, false, ctx) && node.m_value == 5);
 }
+// A failed replay must not stop at the first failing restoration. Preserve
+// the original native diagnostic and the separate restoration diagnostic.
+static void replay_restoration_failure() {
+    CControlledResult first, second;
+    CTestNode third;
+    CSession edit;
+    edit.transaction([&](CSession& e) {
+        e.select(first);
+        e.edit("value", 5);
+        e.select(second);
+        e.edit("value", 6);
+        e.select(third);
+        e.edit("x", 7);
+    });
+    first.m_rejectedValue = 1;
+    second.m_rejectedValue = 6;
+    bool caught_bool = false;
+    try {
+        edit.undo();
+    } catch (const internal::CEditRollbackException& error) {
+        const auto& failure = error.failure();
+        LO6RS_TEST_CHECK(failure.m_pPrimary && failure.m_pRestoration);
+        LO6RS_TEST_CHECK(failure.m_pPrimary->m_status.shareError() == first.m_pRejected);
+        LO6RS_TEST_CHECK(failure.m_pRestoration->m_status.shareError() == second.m_pRejected);
+        LO6RS_TEST_CHECK(failure.m_status.context());
+        caught_bool = true;
+    }
+    LO6RS_TEST_CHECK(caught_bool && first.m_value == 5 && second.m_value == 9 && third.m_x == 7);
+    // The failed replay did not transfer the history entry.
+    first.m_rejectedValue = second.m_rejectedValue = -1;
+    second.m_value = 6;
+    LO6RS_TEST_CHECK(edit.undo() && first.m_value == 1 && second.m_value == 1 && third.m_x == 1);
+    LO6RS_TEST_CHECK(edit.redo() && first.m_value == 5 && second.m_value == 6 && third.m_x == 7);
+}
+
+static void grouped_restoration_failure() {
+    for (auto retention : {HistoryRetention::RETAIN, HistoryRetention::DISCARD}) {
+        CTestNode first, third;
+        CControlledResult middle;
+        CSession edit(retention);
+        const auto original = std::make_exception_ptr(std::runtime_error("injected group failure"));
+        bool caught_bool = false;
+        try {
+            edit.transaction([&](CSession& e) {
+                e.select(first);
+                e.edit("x", 5);
+                e.select(middle);
+                e.edit("value", 6);
+                e.select(third);
+                e.edit("x", 7);
+                middle.m_bRejectRestore = true;
+                std::rethrow_exception(original);
+            });
+        } catch (const internal::CEditRollbackException& error) {
+            const auto& failure = error.failure();
+            LO6RS_TEST_CHECK(failure.m_pPrimary && failure.m_pRestoration);
+            LO6RS_TEST_CHECK(failure.m_pPrimary->m_pLegacy == original);
+            LO6RS_TEST_CHECK(failure.m_pRestoration->m_status.shareError() == middle.m_pRestoreRejected);
+            caught_bool = true;
+        }
+        LO6RS_TEST_CHECK(caught_bool && first.m_x == 1 && third.m_x == 1 && middle.m_value == 9);
+        LO6RS_TEST_CHECK(!edit.undo() && !edit.redo());
+        // A successful rollback must still rethrow the identical exception.
+        caught_bool = false;
+        try {
+            edit.transaction([&](CSession& e) {
+                e.select(first);
+                e.edit("x", 2);
+                std::rethrow_exception(original);
+            });
+        } catch (...) {
+            LO6RS_TEST_CHECK(std::current_exception() == original);
+            caught_bool = true;
+        }
+        LO6RS_TEST_CHECK(caught_bool && first.m_x == 1);
+        edit.select(first);
+        edit.edit("x", 3);
+        LO6RS_TEST_CHECK(first.m_x == 3);
+    }
+}
 // An editor can discard successful edits while still rolling back a failed
 // group, including mixed native and opaque changes and repeated targets.
 static void without_history() {
@@ -185,6 +265,8 @@ static void invalid_native_rollback() {
 int run() {
     try {
         native_change_results();
+        replay_restoration_failure();
+        grouped_restoration_failure();
         without_history();
         invalid_native_rollback();
         CTestNode a, b;

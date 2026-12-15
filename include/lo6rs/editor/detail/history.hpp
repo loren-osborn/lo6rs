@@ -19,7 +19,7 @@ class CHistory {
     Batch m_pending;
     HistoryRetention m_retention = HistoryRetention::RETAIN;
     bool m_bGrouping = false, m_bApplying = false;
-    enum class Replay { UNDO, REDO, ROLLBACK };
+    enum class Replay { UNDO, REDO };
     struct CMutationScope {
         bool& m_bFlag;
         explicit CMutationScope(bool& active_bool) : m_bFlag(active_bool) {
@@ -33,46 +33,74 @@ class CHistory {
     };
     // Undo a batch in reverse edit order; redo in forward order. Preserve
     // actual pre-operation values if a later change fails (native code may
-    // have changed an object since the history entry was recorded). Explicit
-    // undo/redo remain checked edits; failure recovery restores exact snapshots.
-    static void applyBatch(const Batch& batch, Replay direction) {
+    // have changed an object since the history entry was recorded).
+    static std::optional<CEditFailure> applyBatch(const Batch& batch, Replay direction,
+                                                  CCallStackDebugContext& ctx) {
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
         const bool forward_bool = direction == Replay::REDO;
-        const bool restore_bool = direction == Replay::ROLLBACK;
+        CCallStackDebugContext::CFrame frame(ctx, {forward_bool ? "editor redo" : "editor undo"});
         struct CApplied {
             std::size_t m_index;
             memory::any m_previous;
         };
         memory::Vector<CApplied> applied;
         applied.reserve(batch.size());
-        for (auto& c : batch)
-            (void)c.m_object.get();
-        CCallStackDebugContext ctx;
-        const auto snapshot = [&](const CChange& change) {
-            auto result = change.snapshotImpl(ctx);
-            if (result.m_result.encounteredError())
-                raise_edit_failure(result.failure());
-            return ::lo6rs::detail::take_fresh_success(std::move(result.m_result));
-        };
-        try {
-            for (std::size_t k = 0; k < batch.size(); ++k) {
-                auto i = forward_bool ? k : batch.size() - 1 - k;
-                auto& c = batch[i];
-                auto previous = snapshot(c);
-                c.apply(forward_bool ? c.m_after : c.m_before, previous, restore_bool);
-                applied.push_back({i, std::move(previous)});
-            }
-        } catch (...) {
-            try {
-                for (auto i = applied.rbegin(); i != applied.rend(); ++i) {
-                    auto& c = batch[i->m_index];
-                    auto current = snapshot(c);
-                    c.apply(i->m_previous, current, true);
-                }
-            } catch (...) {
-                throw std::runtime_error("editor batch rollback failed");
-            }
-            throw;
+        // A dead target prevents ordinary replay before any mutation occurs.
+        for (const auto& c : batch) {
+            const auto object = c.m_object.getImpl(ctx);
+            if (object.encounteredError())
+                return CEditAttempt<CObject*>(object).failure();
         }
+        std::optional<CEditFailure> failure;
+        for (std::size_t k = 0; k < batch.size(); ++k) {
+            auto i = forward_bool ? k : batch.size() - 1 - k;
+            const auto& c = batch[i];
+            auto snapshot = c.snapshotImpl(ctx);
+            if (snapshot.m_result.encounteredError()) {
+                failure.emplace(snapshot.failure());
+                break;
+            }
+            auto previous = ::lo6rs::detail::take_fresh_success(std::move(snapshot.m_result));
+            if (auto rejected = c.applyImpl(forward_bool ? c.m_after : c.m_before,
+                                            previous, false, ctx)) {
+                failure.emplace(std::move(*rejected));
+                break;
+            }
+            applied.push_back({i, std::move(previous)});
+        }
+        if (!failure)
+            return std::nullopt;
+        // Restoration is not another checked edit. Do not take fresh snapshots
+        // or undo successful restorations when another restoration fails.
+        for (auto i = applied.rbegin(); i != applied.rend(); ++i) {
+            const auto restored = batch[i->m_index].applyValueImpl(i->m_previous, true, ctx);
+            if (restored.m_result.encounteredError()) {
+                auto combined = edit_rollback_failure(std::move(*failure), restored.failure(),
+                                                      ctx, "editor batch rollback failed");
+                failure.emplace(std::move(combined));
+            }
+        }
+        return failure;
+    }
+    // A failed group must restore every recorded edit in reverse order even
+    // if an individual target expired or a managed restoration fails.
+    static std::optional<CEditFailure> rollbackBatch(const Batch& batch,
+                                                     CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"editor transaction rollback"});
+        std::optional<CEditFailure> failure;
+        for (auto i = batch.rbegin(); i != batch.rend(); ++i) {
+            const auto restored = i->applyValueImpl(i->m_before, true, ctx);
+            if (restored.m_result.hasValue())
+                continue;
+            if (!failure)
+                failure.emplace(restored.failure());
+            else {
+                auto combined = edit_rollback_failure(std::move(*failure), restored.failure(),
+                                                      ctx, "additional editor restoration failed");
+                failure.emplace(std::move(combined));
+            }
+        }
+        return failure;
     }
 
 public:
@@ -109,22 +137,24 @@ public:
         requireNoGroup();
         if (m_retention == HistoryRetention::RETAIN)
             m_undo.reserve(m_undo.size() + 1);
-        m_bGrouping = true;
-        try {
-            std::invoke(std::forward<Edit>(edit));
-        } catch (...) {
-            m_bGrouping = false;
-            try {
-                CMutationScope scope(m_bApplying);
-                applyBatch(m_pending, Replay::ROLLBACK);
-            } catch (...) {
-                m_pending.clear();
-                throw std::runtime_error("editor transaction rollback failed");
-            }
+        CCallStackDebugContext ctx;
+        CCallStackDebugContext::CFrame frame(ctx, {"editor transaction"});
+        const auto edited = [&] {
+            CMutationScope grouping(m_bGrouping);
+            return legacy_edit_attempt<std::monostate>(ctx, [&] {
+                std::invoke(std::forward<Edit>(edit));
+                return std::monostate{};
+            });
+        }();
+        if (edited.m_result.encounteredError()) {
+            CMutationScope scope(m_bApplying);
+            auto restored = rollbackBatch(m_pending, ctx);
             m_pending.clear();
-            throw;
+            if (restored)
+                raise_edit_failure(edit_rollback_failure(edited.failure(), std::move(*restored),
+                    ctx, "editor transaction rollback failed"));
+            raise_edit_failure(edited.failure());
         }
-        m_bGrouping = false;
         if (!m_pending.empty() && m_retention == HistoryRetention::RETAIN) {
             m_undo.push_back(std::move(m_pending));
             m_redo.clear();
@@ -143,7 +173,9 @@ public:
         if (m_undo.empty())
             return false;
         m_redo.reserve(m_redo.size() + 1);
-        applyBatch(m_undo.back(), Replay::UNDO);
+        CCallStackDebugContext ctx;
+        if (auto failure = applyBatch(m_undo.back(), Replay::UNDO, ctx))
+            raise_edit_failure(std::move(*failure));
         m_redo.push_back(std::move(m_undo.back()));
         m_undo.pop_back();
         return true;
@@ -154,7 +186,9 @@ public:
         if (m_redo.empty())
             return false;
         m_undo.reserve(m_undo.size() + 1);
-        applyBatch(m_redo.back(), Replay::REDO);
+        CCallStackDebugContext ctx;
+        if (auto failure = applyBatch(m_redo.back(), Replay::REDO, ctx))
+            raise_edit_failure(std::move(*failure));
         m_undo.push_back(std::move(m_redo.back()));
         m_redo.pop_back();
         return true;
