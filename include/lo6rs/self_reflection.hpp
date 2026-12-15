@@ -236,12 +236,16 @@ struct CSelfReflectionBuilder {
 };
 // The owner and accessor are keyed only by the actual native descriptor
 // class, not by a configuration callback or a compiler-dependent type name.
-template <class D> std::unique_ptr<const CClassInfo>& concrete_descriptor_owner() {
-    static std::unique_ptr<const CClassInfo> owner_ptr;
+template <class D> std::unique_ptr<CNormalClassInfo>& concrete_descriptor_owner() {
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
     return owner_ptr;
 }
+template <class D> CNormalClassInfo*& concrete_descriptor_slot() {
+    static CNormalClassInfo* info_ptr = nullptr;
+    return info_ptr;
+}
 template <class D> const CClassInfo& concrete_descriptor_class() {
-    return *concrete_descriptor_owner<D>();
+    return *concrete_descriptor_slot<D>();
 }
 } // namespace lo6rs::detail
 
@@ -251,20 +255,37 @@ namespace lo6rs {
 /// Names are chosen by the application, not derived from RTTI or ABI names.
 template <SelfReflectableDescriptor D, class Configure>
 const CClassInfo& register_type_descriptor_class(CName name, Configure configure) {
+    std::lock_guard lock(detail::native_class_build_mutex());
     auto& owner_ptr = detail::concrete_descriptor_owner<D>();
-    if (owner_ptr) {
-        if (owner_ptr->name() != name)
+    auto& info_ptr = detail::concrete_descriptor_slot<D>();
+    if (info_ptr) {
+        if (info_ptr->name() != name)
             throw std::invalid_argument("descriptor class already has a different name");
-        return *owner_ptr;
+        return *info_ptr;
     }
-    auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CType::GetStaticClassInfo());
+    // Install the temporary legacy hook before resolving any metadata dependency.
+    // Configuration can inspect its own provisional class identity. A failed
+    // build must restore both the slot and hook, not publish a dangling identity.
+    detail::CNativeClassBuildGuard guard{info_ptr};
+    struct CHookRollback {
+        ClassAccessor m_previous;
+        bool m_bComplete = false;
+        ~CHookRollback() {
+            if (!m_bComplete)
+                detail::g_pDescriptorClass<D> = m_previous;
+        }
+    } hook_guard{detail::g_pDescriptorClass<D>};
+    detail::g_pDescriptorClass<D> = &detail::concrete_descriptor_class<D>;
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, std::move(name), &CType::GetStaticClassInfo, &D::GetStaticClassInfo);
     info_ptr->markInspectionOnly();
-    info_ptr->setNativeObjectType<D>();
+    info_ptr->template setNativeObjectType<D>();
     std::invoke(configure, *info_ptr);
     detail::register_native_class(*info_ptr, true);
-    owner_ptr = std::move(info_ptr);
-    detail::g_pDescriptorClass<D> = &detail::concrete_descriptor_class<D>;
-    return *owner_ptr;
+    owner_ptr = std::move(builder_ptr);
+    guard.m_bComplete = true;
+    hook_guard.m_bComplete = true;
+    return *info_ptr;
 }
 
 namespace detail {

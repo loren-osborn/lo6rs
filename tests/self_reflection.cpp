@@ -252,7 +252,11 @@ void concrete_registration() {
     const CName name{"lo6rs::CIntSequenceType", "Integer Sequence Type"};
     rejects([&] {
         register_type_descriptor_class<Descriptor>(
-            name, [](CClassInfo&) { throw std::runtime_error("failed metaclass configuration"); });
+            name, [](CClassInfo& info) {
+                check(&Descriptor::GetStaticClassInfo() == &info,
+                      "provisional concrete descriptor identity unavailable");
+                throw std::runtime_error("failed metaclass configuration");
+            });
     });
     check(class_registry().size() == count && !descriptor_cast<Descriptor>(sequence_ptr.get()),
           "failed metaclass construction published identity");
@@ -261,6 +265,9 @@ void concrete_registration() {
                        object_pointer_type<const CType>());
     });
     const auto& meta = *meta_ptr;
+    check(meta.staticClassAccessor() == &Descriptor::GetStaticClassInfo &&
+              CClassReference(&meta).accessor() == &Descriptor::GetStaticClassInfo,
+          "concrete descriptor does not retain its static accessor");
     check(&sequence_ptr->GetClassInfo() == &meta && meta.isA(CType::GetStaticClassInfo()) &&
               descriptor_cast<Descriptor>(sequence_ptr.get()) != nullptr,
           "explicit concrete metaclass registration failed");
