@@ -2,7 +2,7 @@
  * @brief Legacy counted Text grammar, preserved field spelling and scalar encoding.
  */
 #pragma once
-#include <lo6rs/formats/text_evidence.hpp>
+#include <lo6rs/formats/text_fields.hpp>
 #include <lo6rs/formats/text_sequence.hpp>
 #include <locale>
 
@@ -14,117 +14,60 @@ struct CLegacyText {
     // Generic values can be read at both named-field and sequence-item boundaries.
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
     static void beginWrite(std::ostream& s) {
-        detail::literal(s, "{\n");
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::beginWrite(s, CContext{}, context));
     }
     static void endWrite(std::ostream& s) {
-        detail::literal(s, "}\n");
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::endWrite(s, CContext{}, context));
     }
     static void fieldWrite(std::ostream& s, std::string_view n) {
-        detail::literal(s, "  ");
-        detail::quoted_write(s, n);
-        detail::literal(s, " = ");
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::fieldWrite(s, n, CContext{}, context));
     }
     static void fieldEndWrite(std::ostream& s) {
-        detail::literal(s, ";\n");
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::fieldEndWrite(s, CContext{}, context));
     }
     static void beginRead(std::istream& s) {
-        detail::expect(s, '{');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::beginRead(s, CContext{}, context));
     }
     static void endRead(std::istream& s) {
-        detail::expect(s, '}');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::endRead(s, CContext{}, context));
     }
     static void fieldRead(std::istream& s, std::string_view n) {
-        if (detail::quoted_read(s, 4096) != n)
-            throw CError("unexpected field (expected " + std::string(n) + ")");
-        detail::expect(s, '=');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::fieldRead(s, n, CContext{}, context));
     }
     static void fieldEndRead(std::istream& s) {
-        detail::expect(s, ';');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::fieldEndRead(s, CContext{}, context));
     }
     static std::optional<std::string> nextField(std::istream& s, const CContext& c) {
-        s >> std::ws;
-        if (s.peek() == '}')
-            return std::nullopt;
-        auto key = detail::quoted_read(s, c.limits().m_maxString);
-        if (key.empty())
-            throw CError("empty field name");
-        detail::expect(s, '=');
-        return key;
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(detail::CNativeTextFields<true>::nextField(s, c, context));
     }
-    // Preserve the lexical key and separator of an opaque field, excluding
-    // outer indentation. This consumes only the header, never the value.
     static std::optional<CFieldHeader> nextFieldHeader(std::istream& s, const CContext& c) {
-        s >> std::ws;
-        if (s.peek() == '}')
-            return std::nullopt;
-        CFieldHeader result;
-        auto take = [&] {
-            if (result.m_spelling.size() >= c.limits().m_maxGraphBytes)
-                throw CError("field header byte limit exceeded");
-            auto ch = detail::get(s);
-            result.m_spelling += ch;
-            return ch;
-        };
-        if (take() != '"')
-            throw CError("expected quoted field name");
-        for (;;) {
-            auto ch = take();
-            if (ch == '"')
-                break;
-            if (ch == '\\')
-                take();
-        }
-        {
-            std::istringstream key(result.m_spelling);
-            result.m_key = detail::quoted_read(key, c.limits().m_maxString);
-        }
-        if (result.m_key.empty())
-            throw CError("empty field name");
-        auto whitespace = [&] {
-            while (s.peek() != EOF && std::use_facet<std::ctype<char>>(s.getloc())
-                                          .is(std::ctype_base::space, static_cast<char>(s.peek())))
-                take();
-        };
-        whitespace();
-        if (take() != '=')
-            throw CError("unexpected field separator");
-        whitespace();
-        return result;
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(detail::CNativeTextFields<true>::nextHeader(s, c, context));
     }
-    static void validatePreservedHeader(std::string_view key, std::string_view spelling,
-                                        const CContext& c) {
-        // Re-parse before emitting so arbitrary GenericData cannot inject a
-        // field or change the identity encoded in the preserved header.
-        std::istringstream check{std::string(spelling)};
-        auto header = nextFieldHeader(check, c);
-        if (!header || header->m_key != key || header->m_spelling != spelling ||
-            check.peek() != EOF)
-            throw CError("invalid preserved field header");
+    static void validatePreservedHeader(std::string_view key, std::string_view spelling, const CContext& c) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::validateHeader(key, spelling, c, context));
     }
-    static void writePreservedHeader(std::ostream& s, std::string_view key,
-                                     std::string_view spelling, const CContext& c) {
-        validatePreservedHeader(key, spelling, c);
-        detail::literal(s, "  ");
-        detail::literal(s, spelling);
+    static void writePreservedHeader(std::ostream& s, std::string_view key, std::string_view spelling, const CContext& c) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::writeHeader(s, key, spelling, c, context));
     }
     static std::string readLayoutSpace(std::istream& s, std::size_t budget) {
-        std::string result;
-        auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
-        while (s.peek() != EOF && facet.is(std::ctype_base::space, static_cast<char>(s.peek()))) {
-            if (result.size() >= budget)
-                throw CError("field layout byte limit exceeded");
-            result += detail::get(s);
-        }
-        return result;
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(detail::CNativeTextFields<true>::readSpace(s, budget, context));
     }
     static void writeLayoutSpace(std::ostream& s, std::string_view space, const CContext& c) {
-        if (space.size() > c.limits().m_maxGraphBytes)
-            throw CError("field layout byte limit exceeded");
-        auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
-        for (char ch : space)
-            if (!facet.is(std::ctype_base::space, ch))
-                throw CError("invalid preserved field spacing");
-        detail::literal(s, space);
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<true>::writeSpace(s, space, c, context));
     }
     static const CNamedFieldLayoutCodec& layoutCodec() {
         static const CNamedFieldLayoutCodec codec{

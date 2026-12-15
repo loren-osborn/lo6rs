@@ -1,6 +1,7 @@
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/formats/native_scalar_codec.hpp>
 #include <lo6rs/formats/text_evidence.hpp>
+#include <lo6rs/formats/text_fields.hpp>
 #include <lo6rs/stream/collections.hpp>
 #include <lo6rs/formats/native_collection_codec.hpp>
 #include <sstream>
@@ -634,7 +635,93 @@ template <class F> void erasedCollectionResults() {
     format.m_pResultSequence = nullptr;
     exercise();
 }
+template <bool Legacy> void nativeFieldResults() {
+    using Fields = serialization::detail::CNativeTextFields<Legacy>;
+    CContext c;
+    CCallStackDebugContext ctx;
+    std::ostringstream out;
+    check(Fields::beginWrite(out, c, ctx).hasValue());
+    check(Fields::fieldWrite(out, "a\"b", c, ctx).hasValue());
+    check(tryWriteTextNumber(out, 42).hasValue());
+    check(Fields::fieldEndWrite(out, c, ctx).hasValue());
+    check(Fields::endWrite(out, c, ctx).hasValue());
+    check(out.str() == (Legacy ? "{\n  \"a\\\"b\" = 42;\n}\n" : "{\n    \"a\\\"b\" = 42;\n}"));
+    std::istringstream in(out.str());
+    check(Fields::beginRead(in, c, ctx).hasValue());
+    auto header = Fields::nextHeader(in, c, ctx);
+    check(header.hasValue() && header.value() && header.value()->m_key == "a\"b");
+    check(header.value()->m_spelling == "\"a\\\"b\" = ");
+    auto value = tryReadTextNumber<int>(in);
+    check(value.hasValue() && value.value() == 42);
+    check(Fields::fieldEndRead(in, c, ctx).hasValue());
+    auto end = Fields::nextHeader(in, c, ctx);
+    check(end.hasValue() && !end.value());
+    check(in.peek() == '}');
+    check(Fields::endRead(in, c, ctx).hasValue());
+    for (const auto* bad : {"", "\"", "\"\\q\"=", "\"\"=", "\"a\":", "x"}) {
+        std::istringstream input(bad);
+        check(Fields::nextHeader(input, c, ctx).encounteredError());
+    }
+    std::istringstream encoded("\"\\x61\"\t = \t7;");
+    auto preserved = Fields::nextHeader(encoded, c, ctx);
+    check(preserved.hasValue() && preserved.value() && preserved.value()->m_key == "a");
+    check(preserved.value()->m_spelling == "\"\\x61\"\t = \t" && encoded.peek() == '7');
+    std::ostringstream reject;
+    check(Fields::writeHeader(reject, "b", preserved.value()->m_spelling, c, ctx).encounteredError());
+    check(reject.str().empty());
+    check(Fields::writeHeader(reject, "a", "\"a\"=1;", c, ctx).encounteredError());
+    check(reject.str().empty());
+    c.limits().m_maxGraphBytes = 4;
+    std::istringstream limited("\"a\" = 3");
+    check(Fields::nextHeader(limited, c, ctx).encounteredError());
+    check(limited.peek() == '=');
+    std::istringstream spaces("  \tx");
+    check(Fields::readSpace(spaces, 2, ctx).encounteredError());
+    check(spaces.peek() == '\t');
+    check(Fields::writeSpace(reject, "x", c, ctx).encounteredError());
+    check(reject.str().empty());
+    if constexpr (!Legacy) {
+        std::ostringstream invalid;
+        check(Fields::endWrite(invalid, c, ctx).encounteredError());
+        check(invalid.str().empty());
+        CTextSyntax syntax;
+        syntax.m_objectOpen = '[';
+        syntax.m_objectClose = ']';
+        syntax.m_collectionOpen = '{';
+        syntax.m_collectionClose = '}';
+        syntax.m_assignment = ':';
+        syntax.m_separator = ',';
+        syntax.m_indentation = "\t";
+        serialization::detail::context_execution(c).m_pStreamTextSyntax = &syntax;
+        std::ostringstream configured;
+        check(Fields::beginWrite(configured, c, ctx).hasValue());
+        check(Fields::fieldWrite(configured, "a", c, ctx).hasValue());
+        check(tryWriteTextNumber(configured, 7).hasValue());
+        check(Fields::fieldEndWrite(configured, c, ctx).hasValue());
+        check(Fields::endWrite(configured, c, ctx).hasValue());
+        check(configured.str() == "[\n\t\"a\" : 7,\n]");
+        std::istringstream read(configured.str());
+        check(Fields::beginRead(read, c, ctx).hasValue());
+        auto name = Fields::nextHeader(read, c, ctx);
+        check(name.hasValue() && name.value() && name.value()->m_key == "a" && name.value()->m_spelling.empty());
+        auto decoded = tryReadTextNumber<int>(read);
+        check(decoded.hasValue() && decoded.value() == 7);
+        check(Fields::fieldEndRead(read, c, ctx).hasValue());
+        check(Fields::endRead(read, c, ctx).hasValue());
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    std::istringstream a("\"bad\\q\" = 0"), b(a.str());
+    auto result = Fields::nextHeader(a, CContext{}, ctx);
+    bool caught = false;
+    try { (void)Fields::nextHeader(b, CContext{}, throwing); }
+    catch (const CSpecificException<CError>& e) { caught = e.describe() == result.describeError(); }
+    check(caught);
+#endif
+}
 int main() {
+    nativeFieldResults<false>();
+    nativeFieldResults<true>();
     erasedCollectionResults<CBinary>();
     erasedCollectionResults<CWire>();
     erasedCollectionResults<CText>();

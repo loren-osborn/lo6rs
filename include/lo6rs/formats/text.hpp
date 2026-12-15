@@ -20,27 +20,24 @@ struct CText : CLegacyText {
         (void)detail::legacy_result_value(detail::text_line_impl(s, "    ", s.iword(depthSlot()), context));
     }
     static void beginWrite(std::ostream& s) {
-        detail::put(s, '{');
-        ++s.iword(depthSlot());
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::beginWrite(s, CContext{}, context));
     }
     static void endWrite(std::ostream& s) {
-        --s.iword(depthSlot());
-        line(s);
-        detail::put(s, '}');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::endWrite(s, CContext{}, context));
     }
-    static void fieldWrite(std::ostream& s, std::string_view name) {
-        line(s);
-        detail::quoted_write(s, name);
-        detail::literal(s, " = ");
+    static void fieldWrite(std::ostream& s, std::string_view n) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::fieldWrite(s, n, CContext{}, context));
     }
     static void fieldEndWrite(std::ostream& s) {
-        detail::put(s, ';');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::fieldEndWrite(s, CContext{}, context));
     }
-    static void writePreservedHeader(std::ostream& s, std::string_view key,
-                                     std::string_view spelling, const CContext& c) {
-        validatePreservedHeader(key, spelling, c);
-        line(s);
-        detail::literal(s, spelling);
+    static void writePreservedHeader(std::ostream& s, std::string_view key, std::string_view spelling, const CContext& c) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::writeHeader(s, key, spelling, c, context));
     }
     static const CNamedFieldLayoutCodec& layoutCodec() {
         static const CNamedFieldLayoutCodec codec{
@@ -117,33 +114,20 @@ inline void text_line(std::ostream& s, const CContext& c) {
                                             s.iword(text_depth_slot()), context));
 }
 inline void text_object_begin(std::ostream& s, const CContext& c) {
-    put(s, text_syntax(c).m_objectOpen);
-    ++s.iword(CText::depthSlot());
+    CCallStackDebugContext context;
+    (void)legacy_result_value(CNativeTextFields<false>::beginWrite(s, c, context));
 }
 inline void text_object_end(std::ostream& s, const CContext& c) {
-    --s.iword(CText::depthSlot());
-    text_line(s, c);
-    put(s, text_syntax(c).m_objectClose);
+    CCallStackDebugContext context;
+    (void)legacy_result_value(CNativeTextFields<false>::endWrite(s, c, context));
 }
 inline void text_object_field(std::ostream& s, std::string_view name, const CContext& c) {
-    text_line(s, c);
-    quoted_write(s, name);
-    put(s, ' ');
-    put(s, text_syntax(c).m_assignment);
-    put(s, ' ');
+    CCallStackDebugContext context;
+    (void)legacy_result_value(CNativeTextFields<false>::fieldWrite(s, name, c, context));
 }
 inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CContext& c) {
-    const auto& syntax = text_syntax(c);
-    if (syntax.nativeGrammar())
-        return CText::nextFieldHeader(in, c);
-    in >> std::ws;
-    if (in.peek() == syntax.m_objectClose)
-        return std::nullopt;
-    auto name = quoted_read(in, c.limits().m_maxString);
-    if (name.empty())
-        throw CError("empty field name");
-    expect(in, syntax.m_assignment);
-    return CFieldHeader{std::move(name), {}};
+    CCallStackDebugContext context;
+    return legacy_result_value(CNativeTextFields<false>::nextHeader(in, c, context));
 }
 } // namespace detail
 } // namespace lo6rs::serialization
