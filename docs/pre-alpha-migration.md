@@ -205,3 +205,32 @@ installed. The eventual compatibility mapper will own this behavior policy.
 Existing session implementations overriding `noteTypedRecovery()` should
 instead override `noteTypedRecoveryImpl(CCallStackDebugContext&)` returning
 `CResult<std::monostate>`; the legacy caller delegates to the new hook.
+
+## December 14 sprint 06 index and dictionary migration
+
+Custom `CStreamIndexCodec` implementations now provide `readImpl` and
+`writeImpl` returning `CResult` and accepting the active diagnostic context.
+Call `tryRead`/`tryWrite` for standalone queries and operations. The old
+`read`/`write` functions and `stream_detail::CLegacyIndexCodec` are temporary
+migration scaffolding for exception-dependent consumers, not the final
+optional throwing API. Rebuild all participating consumers; the virtual
+interface changed. Framed and Unicode index implementations remain legacy.
+Use `tryRequireStreamRepresentation`, `tryValidateStreamBoundary`,
+`tryRequireStreamBoundary` and `tryRequireStreamIndexBoundary` for checked
+boundary validation. Their unprefixed camel-case counterparts are available
+only with optional exceptions enabled.
+
+`CStreamStringPool` is declared in `lo6rs/stream/string_pool.hpp` and requires
+result-returning `internStringImpl`/`lookupStringImpl` hooks. Its public
+result APIs are `tryInternString`/`tryLookupString`; old codec callers use
+internal migration adapters. Binary string dictionary sections use the
+same persisted count, offset and blob encoding. A successfully decoded pool
+is fixed (including an empty pool); a rejected decode or fixed install does
+not publish partial state, so the same fresh pool may be retried. A fixed
+pool accepts existing entries, not new ones. Borrowed string views remain
+valid only while the pool's backing storage remains valid.
+
+Binary's internal count, payload, end-of-section and digest record helpers
+now share the caller's diagnostic context through result implementations.
+Legacy document/session adapters remain until their enclosing call chains
+are migrated. No new persisted digest representation is introduced.
