@@ -11,6 +11,7 @@
 #include <limits>
 
 namespace lo6rs::serialization {
+#if LO6RS_HAS_EXCEPTIONS
 template <class T, std::size_t N, class F>
     requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>)
 struct CCodec<std::array<T, N>, F> {
@@ -127,7 +128,8 @@ decltype(auto) visit_variant_index(std::size_t index, F&& action) {
 /// A discriminated native value uses a two-item sequence: ordinal, payload.
 /// The semantic descriptor uses the same grammar with the selected child CType.
 template <class F, class... T>
-    requires(sizeof...(T) > 0) && (SerializableIn<T, F> && ...) && SerializableIn<std::uint32_t, F>
+    requires(sizeof...(T) > 0) && (SerializableIn<T, F> && ...) && SerializableIn<std::uint32_t, F> &&
+            (!(detail::NativeResultSequenceElement<T, F> && ...))
 struct CCodec<std::variant<T...>, F> {
     using Storage = std::variant<T...>;
     static constexpr std::size_t COUNT = sizeof...(T);
@@ -169,6 +171,102 @@ struct CCodec<std::variant<T...>, F> {
         sequence.item();
         sequence.finish();
         return value;
+    }
+};
+#endif // LO6RS_HAS_EXCEPTIONS
+
+/// Native discriminated value with the established ordinal/payload framing.
+template <class F, class... T>
+    requires(sizeof...(T) > 0) && (detail::NativeResultSequenceElement<T, F> && ...)
+struct CCodec<std::variant<T...>, F>
+    : detail::CNativeCollectionEntryPoints<CCodec<std::variant<T...>, F>, std::variant<T...>> {
+    using Storage = std::variant<T...>;
+    using Result = CResult<Storage>;
+    using Status = CResult<std::monostate>;
+    static constexpr std::size_t COUNT = sizeof...(T);
+    static_assert(COUNT <= std::numeric_limits<std::uint32_t>::max());
+    static Status writeImpl(std::ostream& out, const Storage& value, const CContext& c,
+                            CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"native variant write", {}, std::string(c.field().m_name)});
+        if (value.valueless_by_exception() || c.limits().m_maxCollection < 2)
+            LO6RS_FAIL(context, CError("invalid variant or collection limit exceeded"));
+        auto nested = c.sequenceElementImpl(context);
+        if (nested.encounteredError())
+            return Status::propagateFailure(nested);
+        auto opening = detail::sequence_begin_impl<F>(out, 2, c, context);
+        if (opening.encounteredError())
+            return opening;
+        auto first = writeItem(out, static_cast<std::uint32_t>(value.index()), c, nested.value(), 0, context);
+        if (first.encounteredError())
+            return first;
+        auto second = std::visit([&](const auto& alternative) {
+            return writeItem(out, alternative, c, nested.value(), 1, context);
+        }, value);
+        if (second.encounteredError())
+            return second;
+        return detail::sequence_end_impl<F>(out, c, context);
+    }
+    static Result readImpl(std::istream& in, const CContext& c, CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"native variant read", {}, std::string(c.field().m_name)});
+        if (c.limits().m_maxCollection < 2)
+            LO6RS_FAIL(context, CError("variant collection limit exceeded"));
+        auto nested = c.sequenceElementImpl(context);
+        if (nested.encounteredError())
+            return Result::propagateFailure(nested);
+        auto opened = detail::sequence_reader_impl<F>(in, 2, c, context);
+        if (opened.encounteredError())
+            return Result::propagateFailure(opened);
+        auto sequence = ::lo6rs::detail::take_fresh_success(std::move(opened));
+        auto first = sequence.nextImpl(context);
+        if (first.encounteredError())
+            return Result::propagateFailure(first);
+        if (!first.value())
+            LO6RS_FAIL(context, CError("missing variant alternative index"));
+        auto index = detail::read_native_item_impl<std::uint32_t, F>(in, sequence, nested.value(), 0, context);
+        if (index.encounteredError())
+            return Result::propagateFailure(index);
+        if (index.value() >= COUNT)
+            LO6RS_FAIL(context, CError("invalid variant alternative"));
+        auto second = sequence.nextImpl(context);
+        if (second.encounteredError())
+            return Result::propagateFailure(second);
+        if (!second.value())
+            LO6RS_FAIL(context, CError("missing variant alternative"));
+        auto value = readAlternative(in, sequence, nested.value(), index.value(), context);
+        if (value.encounteredError())
+            return value;
+        auto end = sequence.finishImpl(context);
+        if (end.encounteredError())
+            return Result::propagateFailure(end);
+        return value;
+    }
+private:
+    template <class A>
+    static Status writeItem(std::ostream& out, const A& value, const CContext& c, const CContext& child,
+                            std::size_t index, CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"write variant item " + std::to_string(index)});
+        auto begin = detail::sequence_item_begin_impl<F>(out, c, index, context);
+        if (begin.encounteredError())
+            return begin;
+        auto payload = CCodec<A, F>::writeImpl(out, value, child, context);
+        if (payload.encounteredError())
+            return payload;
+        return detail::sequence_item_end_impl<F>(out, c, context);
+    }
+    template <std::size_t I = 0>
+    static Result readAlternative(std::istream& in, detail::CSequenceReader& sequence, const CContext& child,
+                                  std::uint32_t index, CCallStackDebugContext& context) {
+        if (index == I) {
+            using A = std::variant_alternative_t<I, Storage>;
+            auto payload = detail::read_native_item_impl<A, F>(in, sequence, child, 1, context);
+            if (payload.encounteredError())
+                return Result::propagateFailure(payload);
+            return Storage(std::in_place_index<I>, ::lo6rs::detail::take_fresh_success(std::move(payload)));
+        }
+        if constexpr (I + 1 < COUNT)
+            return readAlternative<I + 1>(in, sequence, child, index, context);
+        else
+            LO6RS_FAIL(context, CError("invalid variant alternative"));
     }
 };
 } // namespace lo6rs::serialization

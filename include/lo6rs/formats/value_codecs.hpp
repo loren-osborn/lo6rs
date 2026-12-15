@@ -100,10 +100,18 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
 #endif
 };
 template <class T, class F>
-concept SerializableIn = requires(std::ostream& o, std::istream& i, const T& t, const CContext& c) {
+concept SerializableIn =
+#if LO6RS_HAS_EXCEPTIONS
+    requires(std::ostream& o, std::istream& i, const T& t, const CContext& c) {
     { CCodec<T, F>::write(o, t, c) } -> std::same_as<void>;
     { CCodec<T, F>::read(i, c) } -> std::same_as<T>;
 };
+#else
+    requires(std::ostream& o, std::istream& i, const T& t, const CContext& c, CCallStackDebugContext& ctx) {
+        { CCodec<T, F>::writeImpl(o, t, c, ctx) } -> std::same_as<CResult<std::monostate>>;
+        { CCodec<T, F>::readImpl(i, c, ctx) } -> std::same_as<CResult<T>>;
+    };
+#endif
 template <class T, class F>
     requires std::is_enum_v<T> && (SerializableIn<std::underlying_type_t<T>, F> || native_scalar_format<F>)
 struct CCodec<T, F> {
@@ -120,11 +128,13 @@ struct CCodec<T, F> {
         return static_cast<T>(value.value());
     }
 
+#if LO6RS_HAS_EXCEPTIONS
     static void write(std::ostream& s, const T& v, const CContext& c) {
         CCodec<U, F>::write(s, static_cast<U>(v), c);
     }
     static T read(std::istream& s, const CContext& c) {
         return static_cast<T>(CCodec<U, F>::read(s, c));
     }
+#endif
 };
 } // namespace lo6rs::serialization
