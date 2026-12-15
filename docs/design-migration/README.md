@@ -39,6 +39,6 @@ Review one topic conversationally, summarize prior agreements, identify only rem
 
 Current work: source-site exception migration, authorized by the owner. Topics 07–11 remain for focused review as dependencies arise. See the dated owner review in [decisions.md](decisions.md).
 
-Current implementation checkpoint: [sprint 21](sprint-21.md), building on
-[sprint 20](sprint-20.md). Complete exception independence remains the
+Current implementation checkpoint: [sprint 22](sprint-22.md), building on
+[sprint 21](sprint-21.md). Complete exception independence remains the
 immediate engineering objective.

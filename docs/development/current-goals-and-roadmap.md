@@ -389,3 +389,14 @@ registration contract and metadata accessor in `reflection/type.hpp` remain
 mandatory exception dependencies. Prioritize these and consuming capability
 operations, then configured documents, reference traversal and full object/graph
 transactions. No release gate is waived. See [sprint 21](../design-migration/sprint-21.md).
+
+## Sprint 22 qualification checkpoint
+
+Checked ordinary named-list descriptors, Binary indexed-resource name access,
+retaining catalog operations and checked retaining-index construction and
+replacement are locally qualified. Built-in retained-resource name codecs use
+these contracts. Native static registration and remaining erased capabilities,
+retained descriptor/managed setter/collection ownership operations, loader and
+purge, configured document sections and full object/graph transactions remain.
+Actual full-core exception-disabled compilation still fails; no release gate
+is waived. See [sprint 22](../design-migration/sprint-22.md).

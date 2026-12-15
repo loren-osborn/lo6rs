@@ -489,3 +489,16 @@ lookup and `try_register_runtime_class`, `tryAddClass` or
 exception-capable publication wrappers preserve custom throwing descriptors
 through an explicit compatibility path; exact exception categories for arbitrary
 custom result diagnostics are not guaranteed. See [sprint 21](design-migration/sprint-21.md).
+
+## Sprint 22: named resource references and retention
+
+Custom named lists must implement `itemNameImpl` and `findIdImpl` to participate
+in checked named-list serialization. Custom retaining catalogs can opt in to
+`supportsResultRetention()` and implement checked retention hooks. Built-in
+catalogs provide `RESULT_NATIVE_NAMES_AND_RETENTION`; custom catalogs should
+advertise this static flag only when both checked contracts are complete.
+`CResourceIndex::createImpl`, `withIndexImpl` and `setImpl` provide explicit
+checked access; legacy setters still use exception pointers. Custom Binary
+sessions must explicitly support result resource names to use the checked
+indexed codec. Existing custom format hooks retain their legacy path. See
+[sprint 22](design-migration/sprint-22.md).

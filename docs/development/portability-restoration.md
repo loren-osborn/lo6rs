@@ -811,3 +811,12 @@ exception-capable behavioral tests. The full umbrella passes actual
 fail first at `reflection/type.hpp:30` (descriptor metadata initialization).
 Static native registration and legacy reflection capability consumers are not
 yet exception-independent. See [sprint 21](../design-migration/sprint-21.md).
+
+## Sprint 22: named identities and retaining indices
+
+Resource name lookup and retention now return structured results in the covered
+built-in catalogs. Checked retaining-index transactions release staged ownership
+on returned failures and optional native unwinding. Full-core `-fno-rtti` syntax
+passes; actual `-fno-exceptions` and both flags still fail at the descriptor-class
+accessor and downstream contracts. These resource operations are not yet
+qualified in compiler-exception-disabled builds. See [sprint 22](../design-migration/sprint-22.md).

@@ -769,3 +769,13 @@ remaining capability consumers and complete object/graph transactions still
 require migration. Full-core actual compiler-exception-disabled builds remain
 blocked; no release gate is satisfied by this partial checkpoint alone. See
 [sprint 21](design-migration/sprint-21.md).
+
+### Exception migration checkpoint (sprint 22)
+
+Result-native resource names, ordinary named references, retaining catalog
+operations and retaining index replacement are locally qualified. Existing
+built-in retained-resource codecs delegate to checked operations. Static
+metadata and capability contracts, retained resource descriptor/collection and
+managed setter consumers, document services and object/graph transactions
+remain. Actual full-core compiler-exception-disabled compilation still fails.
+See [sprint 22](design-migration/sprint-22.md).

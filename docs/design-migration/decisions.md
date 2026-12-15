@@ -325,3 +325,12 @@ custom descriptors remain available through explicit exception-capable adapters;
 no retry of failed native validation. Static registration and the remaining
 metadata/capability accessors still need conversion. No change to source-site
 propagation or application compatibility authority. See [sprint 21](sprint-21.md).
+
+### Sprint 22 implementation evidence (not new owner decisions)
+
+Built-in resource name codecs preserve canonical names, contextual owners,
+configured index encoding and separate null identity. Checked retaining-index
+replacement stages acquisition before callback approval and uses RAII to release
+staged ownership on failure. Legacy custom catalog/format contracts remain
+explicit migration work, not permission to bypass application policy. No change
+to native exception selection or completion criteria. See [sprint 22](sprint-22.md).

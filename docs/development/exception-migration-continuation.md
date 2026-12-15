@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 21
+# Continuation prompt — LO6RS exception migration after sprint 22
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-21-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-22-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 20
-`fd92552c42b2866f85bdc57bac31a4d61b385895`. The sprint 21 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 21
+`fee749a9ae835e42385d67bddc2bfea2ffc19969`. The sprint 22 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-21.md` (earlier sprint reports remain authoritative history).
+  `sprint-22.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -56,7 +56,10 @@ consumer research out of the public repository.
    and profile validation/selection/effective field lookup. Sprint 21 replaces erased
    enum conversion and runtime definition validation contracts and connects
    allocator-aware metadata staging to global and asset-local runtime class
-   publication. Native static registration and the descriptor-class accessor
+   publication. Sprint 22 connects native Binary resource mapping, ordinary named list
+   descriptors, checked retention and retained-index replacement and built-in
+   resource name codecs. Retained descriptor storage, managed setter consumers,
+   collection ownership, loading/purge and section I/O remain. Native static registration and the descriptor-class accessor
    still require migration, as do legacy capability consumers. Legacy section I/O
    and document dispatch still need conversion. The first full-core
    compilation failures remain in that header

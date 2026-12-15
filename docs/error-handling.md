@@ -839,3 +839,15 @@ old throwing snapshot contract; native publication requires native value
 operations. No failure retry through legacy code occurs. Legacy adapters may
 translate diagnostics to historical exception categories and are not equivalent
 to selected source-site propagation. See [sprint 21](design-migration/sprint-21.md).
+
+### Checked resource identities and retention (sprint 22)
+
+Checked catalog `itemNameImpl`, `findIdImpl`, `retainImpl` and `releaseImpl`
+return structured outcomes. `CResourceIndex::createImpl`, `withIndexImpl` and
+`setImpl` propagate failures through the caller's context; a `setImpl` callback
+returns `CResult<std::monostate>` and receives the active context. The original
+retention is preserved on rejected replacement and the candidate is released on
+failure or unwinding. The callback must not directly invalidate the transaction's
+owned retentions. Destruction cannot report a returned result; broken ownership
+invariants during cleanup remain fatal. The legacy exception-pointer setter and
+unmigrated resource consumers still require exception support. See [sprint 22](design-migration/sprint-22.md).
