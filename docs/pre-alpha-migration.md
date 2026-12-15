@@ -502,3 +502,16 @@ checked access; legacy setters still use exception pointers. Custom Binary
 sessions must explicitly support result resource names to use the checked
 indexed codec. Existing custom format hooks retain their legacy path. See
 [sprint 22](design-migration/sprint-22.md).
+
+## Sprint 23: class identity access and storage
+
+Rename native static metadata access to `GetStaticClassInfo()` and virtual
+object class access/overrides to `GetClassInfo()`. Both retain non-null
+reference returns. Normal class builders now pass the address of the accessor
+slot to `CNormalClassInfo` before parent resolution. `class_registry()` is a
+projected range rather than the stored pointer vector; boxed class-catalog
+items are `CClassReference` values, not raw class pointers. Typed class-catalog
+identity access is unchanged. The old explicit self-reflection hooks remain
+transitionally necessary; do not assume the prerequisite is complete.
+`CYCLIC_DIAGNOSTIC_CHAIN` is appended to the diagnostic codes. See
+[sprint 23](design-migration/sprint-23.md).

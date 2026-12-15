@@ -334,3 +334,16 @@ replacement stages acquisition before callback approval and uses RAII to release
 staged ownership on failure. Legacy custom catalog/format contracts remain
 explicit migration work, not permission to bypass application policy. No change
 to native exception selection or completion criteria. See [sprint 22](sprint-22.md).
+
+### Owner decision — normal class identity (sprint 23)
+
+Use `GetStaticClassInfo()` for the native static accessor and `GetClassInfo()`
+for effective virtual object identity. All normal class infos must be created
+during static initialization without ordinary recoverable failure. The first
+argument to `CNormalClassInfo` is its accessor's function-local pointer's
+address; publish `this` before resolving and storing the parent. Persistent
+normal class dependencies hold accessors, except the direct parent pointer.
+Runtime classes retain lifetime-aware identity. This supersedes the earlier
+special bootstrap mechanism; its implementation is still incomplete. See
+[sprint 23](sprint-23.md) for completed changes and unresolved linkage/provider
+constraints.

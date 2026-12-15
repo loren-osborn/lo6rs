@@ -779,3 +779,11 @@ metadata and capability contracts, retained resource descriptor/collection and
 managed setter consumers, document services and object/graph transactions
 remain. Actual full-core compiler-exception-disabled compilation still fails.
 See [sprint 22](design-migration/sprint-22.md).
+
+### Exception migration checkpoint (sprint 23)
+
+The owner-directed normal-class initialization correction is a prerequisite to
+further reflection migration. Static/virtual accessor names, early identity
+publication and registry/catalog accessor storage are implemented; the special
+self-reflection hooks and other persistent references remain. The full-core
+exception-disabled probe still fails. See [sprint 23](design-migration/sprint-23.md).

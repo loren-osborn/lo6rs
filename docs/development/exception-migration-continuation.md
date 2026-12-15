@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 22
+# Continuation prompt — LO6RS exception migration after sprint 23
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-22-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-23-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 21
-`fee749a9ae835e42385d67bddc2bfea2ffc19969`. The sprint 22 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 22
+`33d4e03d5da0da72763b24ed9ca9309d04e9aac8`. The sprint 23 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-22.md` (earlier sprint reports remain authoritative history).
+  `sprint-23.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -34,6 +34,19 @@ introduce a LO6RS dependency into it. Keep game-specific data and internal
 consumer research out of the public repository.
 
 ## Immediate engineering priorities
+
+**Owner correction (sprint 23), superseding older bootstrap decisions:** native
+static class access is `GetStaticClassInfo()`; virtual object identity is
+`GetClassInfo()`. All normal class metadata must be established during static
+initialization. `CNormalClassInfo` receives its accessor's pointer-to-pointer
+first and publishes `this` before resolving and storing its direct parent
+pointer. Other persistent normal-class references retain accessors. Ordinary
+class identity retrieval must not fail. The constructor/publication and registry
+corrections are implemented in part, but the special descriptor/error hooks and
+narrow-header linkage/provider boundary remain unresolved. Finish this correction
+and the persistent pointer audit before further capability migration; do not
+introduce a fallible class-identity API or replace missing metadata with
+termination. See [sprint 23](../design-migration/sprint-23.md).
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional

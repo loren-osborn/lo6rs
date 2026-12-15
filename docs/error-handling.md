@@ -851,3 +851,13 @@ failure or unwinding. The callback must not directly invalidate the transaction'
 owned retentions. Destruction cannot report a returned result; broken ownership
 invariants during cleanup remain fatal. The legacy exception-pointer setter and
 unmigrated resource consumers still require exception support. See [sprint 22](design-migration/sprint-22.md).
+
+### Normal class identity is not a recoverable operation (sprint 23)
+
+The owner-directed final design establishes normal class identity during
+static initialization; `GetStaticClassInfo()` and `GetClassInfo()` should
+not report missing metadata. Current explicit descriptor/error bootstrap
+hooks remain an implementation gap, not an intended result contract. Reflected
+causal/context chain cycle rejection now uses `CYCLIC_DIAGNOSTIC_CHAIN` and
+result-native managed setters; legacy property wrappers retain their existing
+invalid-argument behavior. See [sprint 23](design-migration/sprint-23.md).

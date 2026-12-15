@@ -400,3 +400,11 @@ retained descriptor/managed setter/collection ownership operations, loader and
 purge, configured document sections and full object/graph transactions remain.
 Actual full-core exception-disabled compilation still fails; no release gate
 is waived. See [sprint 22](../design-migration/sprint-22.md).
+
+## Sprint 23 qualification checkpoint
+
+Prioritize completing the owner-directed uniform static class initialization
+architecture and removing fallible metadata access. The constructor and
+registry changes are qualified in targeted tests, but the narrow linkage and
+provider problem remains. Actual compiler-exception independence is not yet
+achieved. See [sprint 23](../design-migration/sprint-23.md).

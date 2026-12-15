@@ -820,3 +820,12 @@ on returned failures and optional native unwinding. Full-core `-fno-rtti` syntax
 passes; actual `-fno-exceptions` and both flags still fail at the descriptor-class
 accessor and downstream contracts. These resource operations are not yet
 qualified in compiler-exception-disabled builds. See [sprint 22](../design-migration/sprint-22.md).
+
+## Sprint 23: normal class initialization correction
+
+The owner requires infallible normal metadata retrieval through a uniform
+static initialization architecture. Early identity publication and accessor
+registry storage are implemented. Remaining special descriptor and diagnostic
+hooks require resolution of the narrow-header linkage/provider boundary, not
+a termination substitute. Strict full-core no-RTTI syntax passes, but both
+exception-disabled probes fail. See [sprint 23](../design-migration/sprint-23.md).
