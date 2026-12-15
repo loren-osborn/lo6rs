@@ -234,3 +234,32 @@ Binary's internal count, payload, end-of-section and digest record helpers
 now share the caller's diagnostic context through result implementations.
 Legacy document/session adapters remain until their enclosing call chains
 are migrated. No new persisted digest representation is introduced.
+
+## December 14 sprint 07 native scalar and virtual numeric migration
+
+`CStreamIntegerCodec` implementations now provide `readImpl`/`writeImpl`
+with a `CCallStackDebugContext&` and `CResult` return, analogous to the
+index interface. Standalone callers use `tryRead`/`tryWrite`. The legacy
+read/write methods and `CLegacyIntegerCodec` are temporary scaffolding;
+framed integer support still uses that adapter. Unicode index codecs no
+longer require legacy exception adaptation. Use `tryReadUnicodeScalar`,
+`tryWriteUnicodeScalar` and `tryCreateUnicodeScalarIndex` for independent
+Unicode scalar operations. A failed scalar read may consume a prefix, but
+it does not exceed the caller's byte budget.
+
+`CStreamValueAccess` numeric/Boolean virtual operations and
+`CBinaryDocumentSession` count hooks now provide `*Impl` result operations
+receiving the active diagnostic context. Rebuild all derived consumers.
+For optional Boolean or floating overrides, successful false (write) or
+empty optional (read) indicates an absent override; the stream must remain
+unchanged in this case. A failed override is not permission to fall back.
+
+Built-in arithmetic `CCodec<T, F>` result dispatch is declared in
+`lo6rs/formats/native_scalar_codec.hpp`. Use `tryRead`/`tryWrite` at a
+standalone result entry point, or `readImpl`/`writeImpl` within an operation
+carrying its existing context. Native Binary/Wire result implementations
+also supply checked count and string framing. Legacy `read`/`write` and
+format façade methods remain internal migration adapters for reflection
+and collection consumers with compiler exception support; they are not the
+final optional throwing entry points. Custom format scalar dispatch remains
+format-defined. No persisted representation changes are intended.

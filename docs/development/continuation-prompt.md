@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 06](../design-migration/sprint-06.md) for
+See [exception migration sprint 07](../design-migration/sprint-07.md) for
 the current implementation and qualification.
 
 **Owner follow-up (December 13):** record the low-priority GNU Make target for
