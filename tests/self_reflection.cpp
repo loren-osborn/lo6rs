@@ -42,7 +42,12 @@ void live_descriptors() {
     static_assert(std::derived_from<CType, CObject>);
     static_assert(std::derived_from<CMethod, CObject>);
     static_assert(std::derived_from<CParameter, CObject>);
-    initialize_self_reflection();
+    const auto before = class_registry().size();
+    check(CType::GetStaticClassInfo().isPublished() && CProperty::GetStaticClassInfo().isPublished() &&
+              CClassInfo::GetStaticClassInfo().isPublished() && CMethod::GetStaticClassInfo().isPublished() &&
+              CParameter::GetStaticClassInfo().isPublished() && CIntegerType<int>::GetStaticClassInfo().isPublished(),
+          "standard metaclasses not published at startup");
+    check(class_registry().size() == before, "metaclass lookup changed startup registry");
     const auto& cls = CExample::GetStaticClassInfo();
     const auto& meta = CClassInfo::GetStaticClassInfo();
     const auto& prop = cls.property("score");

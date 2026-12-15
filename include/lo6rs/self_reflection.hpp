@@ -2,7 +2,8 @@
  * @brief Live, read-only reflection of LO6RS's authoritative descriptors.
  *
  * This header is opt-in: value-only programs need neither the registry nor an
- * application metadata provider. Initialize before sharing descriptor views.
+ * application metadata provider. Including this implementation establishes the
+ * standard metaclasses during startup.
  */
 #pragma once
 #include <lo6rs/reflection/registry.hpp>
@@ -303,8 +304,8 @@ void register_integer_descriptor(std::string_view programmatic, std::string_view
 } // namespace detail
 
 /// Publish the five base metaclasses and the standard fixed-width numeric
-/// metaclasses. Repeated calls are idempotent. Call during the single-threaded
-/// bootstrap, before inspecting descriptor views or reading documents.
+/// metaclasses. The startup registrar calls this automatically; repeated
+/// calls are retained for migration compatibility.
 inline void initialize_self_reflection() {
     detail::g_pDescriptorClass<CClassInfo> = &detail::CSelfReflectionBuilder::GetClassInfo;
     detail::g_pDescriptorClass<CProperty> = &detail::CSelfReflectionBuilder::propertyInfo;
@@ -336,5 +337,9 @@ inline void initialize_self_reflection() {
         {"lo6rs::CFloat32Type", "32-bit Floating Type"}, float_type<float>());
     detail::register_numeric_descriptor<CFloatType<double>>(
         {"lo6rs::CFloat64Type", "64-bit Floating Type"}, float_type<double>());
+}
+namespace detail {
+[[maybe_unused]] inline const bool DESCRIPTOR_CLASS_REGISTRATION =
+    ((void)initialize_self_reflection(), true);
 }
 } // namespace lo6rs

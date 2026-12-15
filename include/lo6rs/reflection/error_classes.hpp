@@ -167,8 +167,8 @@ struct CErrorReflectionBuilder {
 } // namespace lo6rs::detail
 
 namespace lo6rs {
-/// Install the lazy accessors without allocating or registering any class.
-/// Like other registry initialization, call before sharing descriptor views.
+/// Transitional hook installation, also performed by this header's startup registrar.
+/// Kept for source compatibility while narrow diagnostic linkage is separated.
 inline void enable_error_reflection() noexcept {
     detail::g_pErrorClassAccessor<CErrorContext> = &detail::CErrorReflectionBuilder::contextInfo;
     detail::g_pErrorClassAccessor<CError> = &detail::CErrorReflectionBuilder::errorInfo;
@@ -182,5 +182,11 @@ inline void initialize_error_reflection() {
     (void)CErrorContext::GetStaticClassInfo();
     (void)CError::GetStaticClassInfo();
     (void)serialization::CInvalidBooleanError::GetStaticClassInfo();
+}
+namespace detail {
+// Match the native class macro's startup registration contract in programs
+// that include the complete diagnostic reflection implementation.
+[[maybe_unused]] inline const bool ERROR_CLASS_REGISTRATION =
+    ((void)initialize_error_reflection(), true);
 }
 } // namespace lo6rs

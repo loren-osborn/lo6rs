@@ -34,7 +34,7 @@ void verify(const CError& error, const CError& original) {
 }
 } // namespace
 int main() {
-    // Report a failure before the reflection accessors are even installed.
+    // No explicit initialization is needed in this reflection-enabled program.
     std::istringstream empty;
     auto failure = tryReadBinaryScalar<int>(empty);
     check(failure.encounteredError(), "early failure unavailable");
@@ -46,16 +46,13 @@ int main() {
     error.addContext({"inner frame", 3, "payload", "Example"});
     error.addContext({"outer frame"});
     const auto before = class_registry().size();
-    bool unbound_rejected_bool = false;
-    try {
-        (void)failure.getError()->GetClassInfo();
-    } catch (const std::logic_error&) {
-        unbound_rejected_bool = true;
-    }
-    check(unbound_rejected_bool && class_registry().size() == before,
-          "unbound metadata query unexpectedly initialized reflection");
+    check(failure.getError()->GetClassInfo().isPublished() &&
+              CErrorContext::GetStaticClassInfo().isPublished() &&
+              CInvalidBooleanError::GetStaticClassInfo().isPublished(),
+          "diagnostic metadata was not published at startup");
+    check(class_registry().size() == before, "metadata query unexpectedly registered classes");
     enable_error_reflection();
-    check(class_registry().size() == before, "enabling reflection published classes eagerly");
+    check(class_registry().size() == before, "repeated enable published classes");
     const auto& info = error.GetClassInfo();
     check(info.isA(CObject::GetStaticClassInfo()) && info.constructible(),
           "error is not a constructible reflected object");
