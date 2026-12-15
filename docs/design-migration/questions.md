@@ -339,3 +339,6 @@ Equivalent diagnostics, absent disabled API, source-site throws, polymorphic con
 Sprint 33 preserves Q11.06 and the existing narrow standalone source/linkage
 contract. Owner's recommendation to prioritize high-density headers does not
 approve a new mandatory linked foundation. See [sprint 33](sprint-33.md).
+
+Sprint 34 retains Q11.06 without modification; try/catch prioritization is
+not approval of new linkage. See [sprint 34](sprint-34.md).

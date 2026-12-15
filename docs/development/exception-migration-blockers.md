@@ -1,61 +1,87 @@
-# Exception migration: remaining work inventory (sprint 33)
+# Exception migration: remaining work inventory (sprint 34)
 
 This is a dependency-ordered engineering inventory, not a release scope reduction
-or completion percentage. See [sprint 33](../design-migration/sprint-33.md),
+or completion percentage. See [sprint 34](../design-migration/sprint-34.md),
 [design decisions](../design-migration/decisions.md) and the [full roadmap](../roadmap.md).
-The starting point for the inventory is implementation commit `ef323e36`.
+Measured at implementation commit `b67fa408`.
 
 ## Compiler evidence
 
 Clang 17, C++20, Linux, strict warnings, full `lo6rs/lo6rs.hpp` umbrella,
-`-fno-exceptions -fno-rtti -ferror-limit=0 -fsyntax-only`: fails. The first
-failure remains `reflection/type.hpp:30`, the descriptor class accessor.
-The same umbrella with RTTI disabled but compiler exceptions available passes.
-The final uncapped scan reports 124 affected LO6RS headers,
-1,606 unique header/line error locations (2,157 distinct header/line/message
-combinations), including 982 distinct lines with explicit disabled-`throw`
-diagnostics and 49 with disabled-`try` diagnostics. The exact same parser on
-the sprint 32 transcript yields 127 headers, 1,748 locations, 2,402 combinations,
-1,079 throw lines and 49 try lines. Template expansion, macro attribution,
-dependency cascades and uninstantiated/conditionally excluded code limit this
-inventory: these are not counts of independent bugs, nor a completion percentage.
-The full transcript, parser and per-header TSV are delivered in the verification
-archive. No operational feature is excluded to make the full probe pass.
+`-fno-exceptions -fno-rtti -ferror-limit=0 -fsyntax-only`: fails first at
+`reflection/type.hpp:30`. Full no-RTTI umbrella with compiler exceptions passes.
+Same parser as sprint 33:
 
-| Targeted header | Sprint 32 throw / try | Sprint 33 throw / try |
+| Metric | Sprint 33 | Sprint 34 |
 |---|---:|---:|
-| `serialization/record_layout.hpp` | 70 / 10 | 69 / 10 |
-| `binary/class_dictionary.hpp` | 41 / 0 | 27 / 0 |
-| `binary/plan.hpp` | 40 / 0 | 0 / 0 |
-| `stream/ordered_lines.hpp` | 40 / 0 | 0 / 0 |
-| `binary/header.hpp` | 2 / 0 | 0 / 0 |
+| Affected headers | 124 | 124 |
+| Unique header/line error locations | 1606 | 1578 |
+| Distinct header/line/message combinations | 2157 | 2127 |
+| Disabled throw sites | 982 | 972 |
+| Disabled try sites | 49 | 35 |
 
-No diagnostic sites in the three cleared headers does not imply their legacy
-consumers or custom extension contracts have migrated. Both narrow grammar and
-plan/header suites actually run with exceptions and RTTI disabled. The user
-recommends using diagnostic concentration as a starting point for prioritization.
-The highest remaining concentrations are:
+Dependency cascades, template expansion and uninstantiated code limit these
+counts. Clang diagnoses try locations, not each associated catch clause.
+The full transcript, parser and per-header TSV accompany delivery.
 
-| Header (relative to `include/lo6rs/`) | Throw lines | Try lines |
+| Targeted header | Sprint 33 throw / try | Sprint 34 throw / try |
 |---|---:|---:|
-| `serialization/record_layout.hpp` | 69 | 10 |
+| `serialization/record_layout.hpp` | 69 / 10 | 61 / 2 |
+| `serialization/object_read.hpp` | 11 / 7 | 9 / 4 |
+| `resources/index.hpp` | 5 / 3 | 5 / 1 |
+| `serialization/recovery_candidates.hpp` | 0 / 2 | 0 / 1 |
+
+Eight builder and two resource cleanup handlers removed outright; three
+speculative read handlers replaced by results; one legacy candidate decoding
+handler isolated to compiler-enabled builds. The native path does not call it.
+The remaining witness encoding/proof still has legacy handling. No claim of
+actual-disabled reflected operation qualification.
+
+## Remaining try/catch priorities
+
+Owner now prioritizes `try`/`catch` concentrations first. All remaining headers
+with rejected try sites:
+
+| Header (relative to `include/lo6rs/`) | Try lines | Throw lines |
+|---|---:|---:|
+| `serialization/object_read.hpp` | 4 | 9 |
+| `editor/detail/history.hpp` | 4 | 7 |
+| `graph/read_session.hpp` | 3 | 11 |
+| `editor/command_model.hpp` | 3 | 8 |
+| `serialization/record_layout.hpp` | 2 | 61 |
+| `stream/record_layout.hpp` | 2 | 23 |
+| `stream/bit_record_values.hpp` | 2 | 10 |
+| `editor/detail/change.hpp` | 2 | 3 |
+| `binary/document_transport.hpp` | 1 | 21 |
+| `serialization/supplementary_metadata.hpp` | 1 | 18 |
+| `resources/basic_list.hpp` | 1 | 17 |
+| `serialization/text_dynamic_extension.hpp` | 1 | 13 |
+| `detail/object_traversal.hpp` | 1 | 12 |
+| `graph/inline_write.hpp` | 1 | 9 |
+| `reflection/array.hpp` | 1 | 7 |
+| `resources/index.hpp` | 1 | 5 |
+| `reflection/scalar_types.hpp` | 1 | 4 |
+| `resources/detail/name_directory.hpp` | 1 | 4 |
+| `resources/borrow.hpp` | 1 | 2 |
+| `serialization/recovered_metadata.hpp` | 1 | 0 |
+| `serialization/recovery_candidates.hpp` | 1 | 0 |
+
+Largest direct throw concentrations (secondary priority):
+
+| Header | Throw lines | Try lines |
+|---|---:|---:|
+| `serialization/record_layout.hpp` | 61 | 2 |
 | `reflection/class_info.hpp` | 37 | 0 |
 | `stream/record_values.hpp` | 32 | 0 |
 | `reflection/native_type.hpp` | 29 | 0 |
 | `reflection/type.hpp` | 29 | 0 |
 | `serialization/object_write.hpp` | 28 | 0 |
 | `binary/class_dictionary.hpp` | 27 | 0 |
-| `stream/record_layout.hpp` | 23 | 2 |
 | `binary/document.hpp` | 24 | 0 |
 | `scripting/session.hpp` | 23 | 0 |
 | `serialization/modes.hpp` | 23 | 0 |
-| `binary/document_transport.hpp` | 21 | 1 |
+| `stream/record_layout.hpp` | 23 | 2 |
 | `scripting/detail/value_conversion.hpp` | 22 | 0 |
-| `detail/runtime_class_impl.hpp` | 21 | 0 |
-| `serialization/supplementary_metadata.hpp` | 18 | 1 |
-| `stream/document.hpp` | 19 | 0 |
-| `resources/basic_list.hpp` | 17 | 1 |
-| `serialization/object_read.hpp` | 11 | 7 |
 
 ## Dependency-ordered work
 
@@ -86,7 +112,8 @@ The highest remaining concentrations are:
    independent validation and diagnostic source-site propagation.
 3. **Reflected object/graph/tree transactions.** Sprint 32 connects ordinary
    staged native body results and graph scheduling/completion to rollback.
-   Remaining `object_read.hpp` paths include `CAssetReadScope`, class-body
+   Sprint 34 connects speculative Text/Binary candidate reads to native results,
+   preserving nonmatch versus operational failure. Remaining `object_read.hpp` paths include `CAssetReadScope`, class-body
    dispatch, translation and custom payloads, Binary inline dispatch,
    dynamic schema/section and bag publication, retained generic data,
    unknown population recovery, and finalization. Native direct reference
@@ -141,8 +168,10 @@ The highest remaining concentrations are:
    game-specific data out of the public repo. Do not confuse narrow compiler
    qualification with complete application acceptance.
 
-The next sprint should prioritize the largest remaining concentrations above,
-including the metadata/virtual contract compile boundary, structural record and
-record-value contracts, and complete their connected object/graph/tree and
-document consumers. Do not infer progress percentages from lexical counts. A source/linkage decision materially affects the foundation
-implementation; continued development alone is not approval of a new dependency.
+The next sprint should prioritize editor history and object read (4 try sites
+each), then editor command model and graph read session (3 each). Use scope
+cleanup for append-only bookkeeping and migrate real result callbacks for
+fallible rollback, preserving both errors and independent recovery. Do not
+merely relocate catches or hide operational features. Keep foundational
+metadata and consuming virtual contracts on the critical path. Q11.06 remains
+open; continued development alone does not approve new linkage.

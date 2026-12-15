@@ -611,3 +611,11 @@ compiler-enabled virtual dispatch; migrate those overrides for actual-disabled
 use. Class-dictionary physical sections and structural publication have native
 internal paths; their outer configured sessions are not yet fully result-native.
 See [sprint 33](design-migration/sprint-33.md).
+
+## Sprint 34
+
+Structural layout and retained-index cleanup are internal changes, with no
+format version or linkage change. Supported speculative decoders distinguish
+nonmatches from operational result errors. Unmigrated custom codecs retain
+legacy behavior; evidence witness and outer transactions remain transitional.
+See [sprint 34](design-migration/sprint-34.md).

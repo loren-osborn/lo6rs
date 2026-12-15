@@ -925,3 +925,12 @@ The same uncapped scan now identifies 982 throw and 49 try sites (previously
 [sprint 33](../design-migration/sprint-33.md) and the [remaining blocker inventory](exception-migration-blockers.md).
 Prioritize complete high-density consuming contracts rather than merely hiding
 legacy APIs or eliminating keywords. Q11.06 remains open; no linkage change.
+
+## Sprint 34 qualification
+
+Same actual-disabled Clang scan: 35 try and 972 throw locations, from 49/982.
+Full no-RTTI umbrella passes; first disabled error remains `reflection/type.hpp:30`.
+Neighboring narrow asset-context result suite passes GCC/Clang in enabled,
+passive and actual-disabled modes. Changed reflected layout, resource and
+recovery paths are qualified only in compiler-enabled modes. See
+[sprint 34](../design-migration/sprint-34.md). No Q11.06 linkage change.

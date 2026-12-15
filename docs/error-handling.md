@@ -960,3 +960,14 @@ errors through an explicit `CCallStackDebugContext`. Legacy outer consumers stil
 adapt results, and legacy custom callbacks require compiler exceptions. Physical
 I/O may have partial effects on failure; unpublished candidate state is not
 published by a failing outer transaction. See [sprint 33](design-migration/sprint-33.md).
+
+## Sprint 34 — cleanup and speculative decoding
+
+Append-only builder bookkeeping uses nonthrowing scope rollback. Retained
+index setters share scoped cleanup and preserve the original diagnostic or
+legacy exception pointer. Native speculative Text/Binary decode runs in
+scoped return mode: malformed/range/extent nonmatches are successful empty
+optionals; operational errors preserve their diagnostics. UNSPECIFIED is a
+transitional nonmatch for older result codecs and requires finer classification.
+Legacy custom codecs use a compiler-enabled adapter. Evidence witness and outer
+transactions remain transitional.

@@ -57,3 +57,5 @@ immediate engineering objective.
 - [Sprint 32](sprint-32.md): direct body transactions, exhaustive rollback, graph body/completion result propagation; [remaining blocker inventory](../development/exception-migration-blockers.md).
 
 - [Sprint 33](sprint-33.md): concentration-driven structural record publication, ordered-line grammar, Binary class dictionary and planning/header migration; [remaining blocker inventory](../development/exception-migration-blockers.md).
+
+- [Sprint 34](sprint-34.md): try/catch-first structural append cleanup, resource rollback and speculative field recovery.

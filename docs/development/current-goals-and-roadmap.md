@@ -8,8 +8,8 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-Owner now recommends starting with the highest concentration of active `throw` and `try` diagnostics.
-See [exception migration sprint 33](../design-migration/sprint-33.md) for the
+Owner now recommends starting with the highest concentration of `try`/`catch` boundaries, then active `throw` diagnostics.
+See [exception migration sprint 34](../design-migration/sprint-34.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -457,3 +457,12 @@ The same uncapped scan now identifies 982 throw and 49 try sites (previously
 [sprint 33](../design-migration/sprint-33.md) and the [remaining blocker inventory](exception-migration-blockers.md).
 Prioritize complete high-density consuming contracts rather than merely hiding
 legacy APIs or eliminating keywords. Q11.06 remains open; no linkage change.
+
+## Sprint 34 — try/catch-first migration
+
+Structural append checkpoints, shared retained-index cleanup and native
+speculative Text/Binary reads reduce the full scan to 35 try and 972 throw
+sites (was 49/982). Full disabled core still fails at `reflection/type.hpp:30`.
+See [sprint 34](../design-migration/sprint-34.md) and [blockers](exception-migration-blockers.md).
+Prioritize editor history, object read, editor command model and graph read
+session. Preserve Q11.06 and full R01–R25/private acceptance goals.

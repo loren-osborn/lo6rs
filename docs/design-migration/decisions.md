@@ -436,3 +436,10 @@ legacy consumers and custom header overrides remain transitional. Structural
 record publication and physical class dictionaries propagate supported native
 failures. The full actual-disabled gate remains red and Q11.06 remains unresolved.
 See [sprint 33](sprint-33.md).
+
+## Sprint 34 implementation evidence
+
+Owner prioritizes try/catch concentrations. Append-only and retained-index
+rollback use scope cleanup; speculative native reads distinguish nonmatches
+from operational failures. Legacy custom codecs retain an adapter. Q11.06
+remains unresolved; see [sprint 34](sprint-34.md).
