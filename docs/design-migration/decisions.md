@@ -288,3 +288,14 @@ exception selection must throw at the original terminal failure site for
 debugger access to the native stack and local state. Standard RTTI is useful,
 but LO6RS needs richer metadata independently. This confirms the rationale
 for the existing architecture, not completion of legacy call-chain migration.
+
+### Sprint 18 implementation evidence (not new owner decisions)
+
+The result-native field continuation enforces synchronous exactly-once
+completion and preserves a reported callback failure even if the hook ignores
+it. Built-in framed string/integer/index codecs now share native field execution;
+Base64 preserves the nested frame's configured representation and budget.
+Legacy custom frame bridges are transitional exception-capable interfaces,
+not evidence of compiler-disabled support for those custom implementations.
+Dependency planning preserves deterministic section order and reverse
+finalization. See [sprint 18](sprint-18.md).

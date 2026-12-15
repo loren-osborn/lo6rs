@@ -240,8 +240,8 @@ are migrated. No new persisted digest representation is introduced.
 `CStreamIntegerCodec` implementations now provide `readImpl`/`writeImpl`
 with a `CCallStackDebugContext&` and `CResult` return, analogous to the
 index interface. Standalone callers use `tryRead`/`tryWrite`. The legacy
-read/write methods and `CLegacyIntegerCodec` are temporary scaffolding;
-framed integer support still uses that adapter. Unicode index codecs no
+read/write methods are temporary scaffolding; sprint 18 removed
+`CLegacyIntegerCodec` and converted framed integer support to native results. Unicode index codecs no
 longer require legacy exception adaptation. Use `tryReadUnicodeScalar`,
 `tryWriteUnicodeScalar` and `tryCreateUnicodeScalarIndex` for independent
 Unicode scalar operations. A failed scalar read may consume a prefix, but
@@ -439,3 +439,17 @@ nested collection edit-path helpers can use them. Legacy constructors,
 custom descriptors and outer object/editor transactions still retain their
 existing contracts; these additions are transitional and do not imply full
 exception-disabled reflection. See [sprint 17](design-migration/sprint-17.md).
+
+## Sprint 18: configured field codecs and planning
+
+Use `tryLengthFramedField`, `tryFixedByteField`, `tryDelimitedField`,
+`tryTerminatorField`, `tryBase64Field`, and the `tryFramedString`,
+`tryFramedInteger` and `tryFramedIndex` factories for checked configuration.
+Inspect the result before extracting the codec. Existing factory spellings
+remain exception-capable compatibility adapters. New custom frames can derive
+from `CNativeFieldCodec` and return `FieldStatus` from `writeImpl`, `readImpl`
+and `skipImpl`, propagating the provided context. `tryWriteFramedValue` and
+`tryReadFramedValue` enforce exactly-once callback completion.
+`CStreamSectionPlan::tryCreate` and reader-knowledge analysis return checked
+results; this does not yet migrate the enclosing document session. See
+[sprint 18](design-migration/sprint-18.md).

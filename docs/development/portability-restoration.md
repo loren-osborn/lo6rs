@@ -774,3 +774,13 @@ headers containing legacy throwing contracts: actual exception-disabled
 full-core compilation remains blocked. Do not interpret optional native
 propagation being disabled as compiler exception independence. See
 [sprint 17](../design-migration/sprint-17.md) for qualification and limitations.
+
+## Sprint 18: configured field framing and planning
+
+The result-native continuation and built-in fixed, length, delimiter, quoted,
+positional and Base64 field contracts remove the legacy exception dependency
+from framed integer, string and index operations. Section dependency and reader
+knowledge planning also return checked results. These standalone contracts are
+qualified with actual compiler exceptions and RTTI disabled. Other transforms,
+section I/O and the full reflected core still require migration. See
+[sprint 18](../design-migration/sprint-18.md).

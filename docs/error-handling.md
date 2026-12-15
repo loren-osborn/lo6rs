@@ -785,3 +785,16 @@ Erased variant and collection operations provide checked access and immutable
 boxed composition; nested collection-path helpers propagate results. The full
 editor transaction, object/graph transactions and metadata preconditions are
 not yet result-native. See [sprint 17](design-migration/sprint-17.md).
+
+## Configured field continuation and planning (sprint 18)
+
+The native field callback contract carries the caller's diagnostic context
+through the frame and the nested value codec. A hook cannot report success
+by omitting or repeating its continuation or by discarding a failed callback
+result. The first reported callback diagnostic is propagated, not reconstructed
+from its message. Staged encoding rejects failed payloads before emitting their
+frame; this is not a promise of rollback for arbitrary output stream failures.
+The checked built-in frame and string factories, framed numeric/string/index
+codecs, Base64 transform and dependency/knowledge planning are usable without
+compiler exceptions. Existing custom throwing adapters and enclosing document
+operations remain transitional. See [sprint 18](design-migration/sprint-18.md).

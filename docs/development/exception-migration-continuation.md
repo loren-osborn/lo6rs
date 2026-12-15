@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 17
+# Continuation prompt — LO6RS exception migration after sprint 18
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-17-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-18-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 16
-`772fe9c9cf9b8fc426a4e0db2a68b0bcaf08e2ca`. The sprint 17 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 17
+`f4b453589c8903e03bacb6277bee77c08e1fb1be`. The sprint 18 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-17.md` (earlier sprint reports remain authoritative history).
+  `sprint-18.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -47,7 +47,11 @@ consumer research out of the public repository.
    bitfield result codecs, and migrates erased bitfield and associative edit
    operations. Sprint 17 adds result-native runtime value lifetime and defaults,
    dynamic section framing and staged bag publication, and erased variant and
-   collection operations with nested edit-path helpers. The first full-core
+   collection operations with nested edit-path helpers. Sprint 18 migrates the
+   configured frame continuation, built-in positional/fixed/length/delimited/quoted
+   and Base64 frames, framed strings/integers/indices, checked codec factories,
+   section dependency planning and reader-knowledge analysis. Legacy section
+   I/O, other transforms and document dispatch still need conversion. The first full-core
    compilation failures remain in that header
    while legacy interfaces and their consumers coexist. These results are not a substitute
    for full object transactions, remaining descriptor families, or the erased
