@@ -908,3 +908,13 @@ without replacing the selected base. `CPropertySnapshot::captureImpl` and
 `restoreImpl` preserve native diagnostic results on supported properties.
 Legacy-only properties and enclosing reconstruction still use legacy adapters.
 See [sprint 28](design-migration/sprint-28.md).
+
+### Sprint 29: reconstruction preflight
+
+`strict_read_options_impl`, `permissive_policy_impl`, `graph_plan_impl` and
+`read_inline_graph_records_impl` preserve structured failures through native
+preflight. Body selection failures use `INVALID_DOCUMENT_CONSTRUCTION`; graph
+plan/record errors use `INVALID_GRAPH_ENVELOPE`, and strict/permissive policy
+errors use `INVALID_COMPATIBILITY_PROFILE`. The native inline reader returns no
+partial record vector on failure (stream consumption is not rolled back).
+Legacy public reconstruction adapters remain. See [sprint 29](design-migration/sprint-29.md).

@@ -558,3 +558,11 @@ Use `CGenericData::m_unknownBase` (`CClassReference`) instead of
 binding when copying. No intentional serialized representation change.
 Use [build presets](build.md) to switch development compiler modes without
 overwriting build artifacts. See [sprint 28](design-migration/sprint-28.md).
+
+## Sprint 29: recovered population identity
+
+`CUnknownPropertySet::m_nativeClass` replaces `m_pNativeClass` and
+`m_pContextClassOwner`. Retain the binding when copying; use `.get()` for
+identity inspection and `.hasBinding()` for narrow presence checks without
+invoking an accessor. The separately linked diagnostic foundation is only an
+experiment, not a new consumer requirement. See [sprint 29](design-migration/sprint-29.md).

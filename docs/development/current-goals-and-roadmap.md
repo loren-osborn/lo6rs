@@ -408,3 +408,12 @@ architecture and removing fallible metadata access. The constructor and
 registry changes are qualified in targeted tests, but the narrow linkage and
 provider problem remains. Actual compiler-exception independence is not yet
 achieved. See [sprint 23](../design-migration/sprint-23.md).
+
+## Sprint 29 qualification checkpoint
+
+Recovered property populations use accessor-backed class identity. Checked
+reconstruction policy, graph planning and inline record acquisition are locally
+qualified in both compiler modes. The scratch diagnostic-foundation experiment
+exposes a real linkage-contract tradeoff; the production bootstrap hooks remain.
+Resolve that architecture before claiming complete compiler independence. See
+[sprint 29](../design-migration/sprint-29.md).

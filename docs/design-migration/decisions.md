@@ -393,3 +393,11 @@ integration. Keep consumer flags independent. See [sprint 28](sprint-28.md),
 [build](../build.md) and [IDE setup](../ide-setup.md). Graph identity, unknown
 recovery and snapshots advance; retained placeholder base uses class references.
 The mandatory uniform metadata architecture is unchanged and incomplete.
+
+## Sprint 29 experiment (not a new owner decision)
+
+Three diagnostic hooks were removed in a scratch-copy linked-foundation
+experiment; narrow headers remain incomplete, but linking the foundation and
+allocator is mandatory. No authorization to change the existing public linkage
+contract is implied. The experiment and its reproducible source are recorded in
+[sprint 29](sprint-29.md). Owner-directed static initialization remains mandatory.

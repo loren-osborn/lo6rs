@@ -1,0 +1,45 @@
+--- a/include/lo6rs/error.hpp
++++ b/include/lo6rs/error.hpp
+@@ -90,12 +89,0 @@
+-// Installed by the full reflection layer, before descriptor queries. Narrow
+-// diagnostics never query these accessors merely to report a failure.
+-template <class T> inline constinit const CClassInfo& (*g_pErrorClassAccessor)() = nullptr;
+-template <class T> const CClassInfo& error_class() {
+-    if (const auto accessor = g_pErrorClassAccessor<T>)
+-        return accessor();
+-#if LO6RS_HAS_EXCEPTIONS
+-    throw std::logic_error("initialize error reflection before querying diagnostic classes");
+-#else
+-    std::terminate();
+-#endif
+-}
+@@ -132,3 +120 @@
+-    static const CClassInfo& GetStaticClassInfo() {
+-        return detail::error_class<CErrorContext>();
+-    }
++    static const CClassInfo& GetStaticClassInfo();
+@@ -163,3 +149 @@
+-    static const CClassInfo& GetStaticClassInfo() {
+-        return ::lo6rs::detail::error_class<CError>();
+-    }
++    static const CClassInfo& GetStaticClassInfo();
+--- a/include/lo6rs/formats/primitive_read.hpp
++++ b/include/lo6rs/formats/primitive_read.hpp
+@@ -18,3 +18 @@
+-    static const CClassInfo& GetStaticClassInfo() {
+-        return ::lo6rs::detail::error_class<CInvalidBooleanError>();
+-    }
++    static const CClassInfo& GetStaticClassInfo();
+--- a/include/lo6rs/reflection/error_classes.hpp
++++ b/include/lo6rs/reflection/error_classes.hpp
+@@ -176,8 +175,0 @@
+-/// Transitional hook installation, also performed by this header's startup registrar.
+-/// Kept for source compatibility while narrow diagnostic linkage is separated.
+-inline void enable_error_reflection() noexcept {
+-    detail::g_pErrorClassAccessor<CErrorContext> = &detail::CErrorReflectionBuilder::contextInfo;
+-    detail::g_pErrorClassAccessor<CError> = &detail::CErrorReflectionBuilder::errorInfo;
+-    detail::g_pErrorClassAccessor<serialization::CInvalidBooleanError> =
+-        &detail::CErrorReflectionBuilder::invalidBooleanInfo;
+-}
+@@ -187 +178,0 @@
+-    enable_error_reflection();

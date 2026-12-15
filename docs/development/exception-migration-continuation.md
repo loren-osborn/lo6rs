@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 28
+# Continuation prompt — LO6RS exception migration after sprint 29
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-28-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-29-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 27
-`15303fdd934e544223f75b1576bdbbd2fad79bf7`. The sprint 28 report identifies
+bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from renamed sprint 28
+`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 29 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-28.md` (earlier sprint reports remain authoritative history).
+  `sprint-29.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -116,6 +116,17 @@ are qualified by focused tests; do not treat them as complete graph migration.
 Resume the actual foundational metadata allocation/linkage correction first,
 then complete consuming transaction chains and retire legacy adapters. Do not
 spend another series of sprints adding only peripheral convenience APIs.
+
+[Sprint 29](../design-migration/sprint-29.md) advances accessor-backed recovered
+population metadata, strict/permissive policy checks, graph plan and body
+preflight, and native inline record acquisition. Three new narrow suites
+qualify both compiler modes. The reproducible diagnostic foundation experiment
+removes three hooks in a scratch copy and proves narrow-header linkage with a
+separate foundation and allocator, but fails without either. This is NOT an
+approved production linkage change or a disabled-mode foundation. Resolve the
+competing standalone linkage requirement explicitly before adopting it. The
+full disabled gate remains red; positional/custom/component graph acquisition,
+body reconstruction and final publication remain transitional.
 
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including

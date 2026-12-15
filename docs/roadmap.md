@@ -787,3 +787,10 @@ further reflection migration. Static/virtual accessor names, early identity
 publication and registry/catalog accessor storage are implemented; the special
 self-reflection hooks and other persistent references remain. The full-core
 exception-disabled probe still fails. See [sprint 23](design-migration/sprint-23.md).
+
+### Sprint 29 exception migration checkpoint
+
+See [sprint 29](design-migration/sprint-29.md): native reconstruction preflight
+and inline graph acquisition advanced; foundational linkage, complete graph
+transactions and actual full-core compiler-exception independence remain open.
+No acceptance or CI gate is waived.

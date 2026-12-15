@@ -877,3 +877,12 @@ results pass actual disabled modes; full-core Clang no-RTTI passes, both
 exception-disabled probes still fail in the existing descriptor bootstrap.
 Unknown factory recovery and property snapshot result chains remain part of
 mixed-contract reconstruction.
+
+## Sprint 29
+
+The existing full-core exception-disabled gate still fails at the descriptor
+hook; both baseline and integrated no-RTTI syntax probes pass. A linked
+diagnostic-foundation experiment preserves incomplete metadata in a narrow TU
+but requires both allocator and foundation, changing the provider-free
+standalone linkage contract. It is not a production change. See
+[sprint 29](../design-migration/sprint-29.md) for evidence and critical path.
