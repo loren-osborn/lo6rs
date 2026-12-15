@@ -52,9 +52,27 @@ LO6RS draws inspiration from Reflexive Entertainment’s Velocity Engine.
 
 **Development status:** pre-alpha development toward the initial 0.1.0 release, with provisional APIs and file formats. See the [pre-alpha evolution policy](https://github.com/loren-osborn/lo6rs/blob/main/docs/development/pre-alpha-policy.md) and [source migration note](https://github.com/loren-osborn/lo6rs/blob/main/docs/pre-alpha-migration.md). The supplied formats are LO6RS conventions, not claims of compatibility with external file formats. See [current status](https://github.com/loren-osborn/lo6rs/blob/main/docs/status.md) for verified functionality and limitations.
 
+## Portability and error handling
+
+C++ exceptions and RTTI are legitimate, useful language features. LO6RS does
+not seek to replace them because it considers them inferior. Its goal is to
+support resource-constrained, embedded and console environments and other
+build configurations in which either feature is unavailable, disabled or
+undesirable. LO6RS already needs richer reflection metadata than standard
+RTTI supplies. Its structured result architecture aims to preserve meaningful
+diagnostics, propagation and recovery without mandatory compiler exceptions.
+When native exception propagation is enabled and selected, migrated operations
+throw at the original failure site, preserving the debugger's opportunity to
+inspect the native stack and local state before unwinding. See
+[error handling](docs/error-handling.md) and
+[portability guidance](docs/development/portability-restoration.md) for the
+architecture and current migration limits.
+
 ## Build and try it
 
-Requires a C++20 compiler with RTTI and exceptions enabled; CMake 3.20+
+The full core currently requires a C++20 compiler with exceptions enabled;
+RTTI-independent compilation has been demonstrated locally, but full
+configuration qualification is ongoing. CMake 3.20+ is required
 for the repository/package build. GNU Make is an optional launcher. If you
 want to use LO6RS in your own program rather than build all repository tests,
 start with the [small Door example](https://github.com/loren-osborn/lo6rs/blob/main/docs/quickstart.md#start-with-a-native-object)

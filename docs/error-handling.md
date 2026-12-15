@@ -7,6 +7,27 @@ resolution before the reader commits to a failure. This is an incremental
 migration, not a claim that the full library already compiles with exceptions
 or RTTI disabled.
 
+## Why support both propagation modes?
+
+Native C++ exceptions are a useful language feature. LO6RS is not trying to
+invent a superior exception system: its result architecture intentionally
+preserves much of the diagnostic, propagation and recovery functionality of
+exceptions for environments that cannot or choose not to enable them.
+Resource-constrained systems, embedded targets and game consoles motivate
+this portability requirement. An application should not lose meaningful
+failure information or recovery opportunities merely because compiler
+exceptions are disabled. This is a goal for recoverable library failures, not
+a promise to recover from every allocation failure or external exception.
+
+With compiler exception support enabled and native propagation selected, the
+migrated implementation deliberately throws at the original terminal failure
+site, not after a result has traversed several callers. A debugger configured
+to break on throw can therefore inspect the relevant native stack and local
+state before unwinding. Both propagation modes carry the same structured
+error. Scoped return mode remains useful for speculative or recoverable
+operations. Legacy adapters still undergoing migration do not yet guarantee
+this behavior throughout the core.
+
 ## Source-site reporting (migration increment)
 
 `<lo6rs/failure_reporting.hpp>` supplies `CCallStackDebugContext`,
@@ -40,8 +61,8 @@ and payload paths are translated when compiler support is available. A
 throwing wrapper never deliberately converts a returned failure at its outer
 boundary; terminal reporting happens inside the operation. The older
 `valueOrThrow` and internal legacy adapters below remain transitional, not
-patterns for new code. Causal diagnostics are supported by composition; CError
-reflection and mapper integration remain open. See the [checkpoint](design-migration/implementation-checkpoint.md)
+patterns for new code. Causal diagnostics are supported by composition; CError reflection is implemented,
+while full mapper integration remains open. See the [checkpoint](design-migration/implementation-checkpoint.md)
 for precise scope and qualification.
 
 ## Results
@@ -49,8 +70,8 @@ for precise scope and qualification.
 `<lo6rs/error.hpp>` defines the diagnostic `lo6rs::CError`, including an
 `ErrorCode` category and a human-readable `what()` message. The existing
 `lo6rs::serialization::CError` and the new spelling are aliases of the same
-type. Its `std::runtime_error` base is retained during migration, so existing
-exception handlers continue to work. Legacy message-only constructors report
+type. `CError` directly derives from `CObject`; optional native exception carriers
+are separate objects. Legacy exception adapters remain during migration. Legacy message-only constructors report
 `ErrorCode::UNSPECIFIED`. Diagnostics can carry an immutable chain of owned `CErrorFrame` values.
 The original category and `what()` message identify the immediate failure;
 `context()` exposes the outer-to-inner chain (borrowed from the diagnostic),

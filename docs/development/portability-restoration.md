@@ -4,6 +4,21 @@ The [December 12 engineering priorities](near-term-engineering-priorities.md)
 clarify CI allocation and supersede any interpretation requiring additional
 full builds for each feature combination.
 
+## Portability rather than language-feature preference
+
+Support for resource-constrained, embedded and game-console deployments and
+other restricted toolchain configurations is the motivation. Historical
+PlayStation development environments are one motivating example; this is not
+a claim about every PlayStation generation, SDK or compiler configuration.
+C++ exceptions and RTTI are useful facilities when available. LO6RS does not
+claim its alternatives are universally superior. The goal is substantially
+equivalent recoverable diagnostics, propagation and recovery without requiring
+compiler exceptions, and reflection without requiring compiler RTTI (LO6RS
+already needs its own richer metadata). Optional native propagation deliberately
+throws at the original terminal failure site so debuggers can inspect the
+native stack and local state before unwinding. The full-core exception-disabled
+build remains a migration target, not a completed capability.
+
 ## Governing owner decision (December 11, 2026)
 
 This is restoration of an existing architecture requirement, not an optional
@@ -14,7 +29,8 @@ was enforced; subsequent development accumulated dependencies. The owner has
 reaffirmed that LO6RS must not depend on compiler RTTI, and that the primary
 operations must work without compiler exceptions. An optional numeric
 `LO6RS_ENABLE_EXCEPTIONS` define enables convenience wrappers that call the
-same structured-result operations and translate failures into exceptions.
+same structured-result operations and select native throwing at the failure
+site, rather than translating returned errors at the public boundary.
 Default wrappers are off. ILCPL's existing independent implementation is the
 model, not a competing reflection or error library.
 

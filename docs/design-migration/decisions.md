@@ -278,3 +278,13 @@ format descriptor before reading/writing. Custom native result tables are
 explicit opt-ins; native capability is not inferred from inherited legacy
 format hooks. Semantic descriptor operations and object reconstruction are
 still distinct from physical framing. See [sprint 15](sprint-15.md).
+
+## Owner clarification — 2026-12-14 (local date)
+
+Exception and RTTI independence are portability and deployment requirements,
+not philosophical opposition to either feature. Preserve meaningful structured
+diagnostics, propagation and recovery in restricted toolchains. Native
+exception selection must throw at the original terminal failure site for
+debugger access to the native stack and local state. Standard RTTI is useful,
+but LO6RS needs richer metadata independently. This confirms the rationale
+for the existing architecture, not completion of legacy call-chain migration.

@@ -8,6 +8,7 @@ or choosing how to represent an application value.
 
 ## Contents
 
+- [Portability rationale](#portability-rationale)
 - [Mental model](#mental-model)
 - [Vocabulary](#vocabulary-what-each-object-describes)
 - [Native code and metadata](#native-code-and-metadata)
@@ -17,6 +18,20 @@ or choosing how to represent an application value.
 - [Design boundaries](#design-boundaries)
 - [Resource-list and collection distinction](#resource-list-and-collection-distinction)
 - [Compile-time enum label lists](#compile-time-enum-label-lists)
+
+## Portability rationale
+
+LO6RS treats compiler exceptions and RTTI as valuable optional language
+facilities, not defects. Independent reflection metadata is required for
+property semantics, construction, serialization and editing beyond standard
+RTTI. Independence from compiler RTTI is therefore a deployment decision.
+Likewise, the result architecture aims to retain substantially equivalent
+recoverable error semantics on targets that cannot enable exceptions. Native
+exception mode uses the same structured diagnostic and throws at the terminal
+failure site so a debugger can inspect the original stack before unwinding.
+This is the established design; legacy call chains are still being converted.
+See [error handling](error-handling.md) and
+[portability restoration](development/portability-restoration.md).
 
 ## Mental model
 
