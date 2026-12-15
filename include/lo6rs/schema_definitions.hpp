@@ -37,15 +37,18 @@ struct CSchemaDocument final : CObject {
 };
 namespace detail {
 template <class T, class Configure>
-const CClassInfo& record_class(CName name, Configure configure) {
-    static const auto owner_ptr = [&] {
-        auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::GetStaticClassInfo());
-        info_ptr->template setFactory<T>();
-        configure(*info_ptr);
-        lo6rs::detail::register_native_class(*info_ptr, true);
-        return info_ptr;
-    }();
-    return *owner_ptr;
+const CClassInfo& record_class(CNormalClassInfo*& info_ptr,
+                               std::unique_ptr<CNormalClassInfo>& owner_ptr,
+                               CName name, Configure configure) {
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name),
+                                                         &CObject::GetStaticClassInfo);
+    builder_ptr->template setFactory<T>();
+    configure(*builder_ptr);
+    lo6rs::detail::register_native_class(*builder_ptr, true);
+    owner_ptr = std::move(builder_ptr);
+    guard.m_bComplete = true;
+    return *info_ptr;
 }
 inline auto presentation_type() {
     return enum_type<PropertyPresentation>(
@@ -55,7 +58,13 @@ inline auto presentation_type() {
 }
 } // namespace detail
 inline const CClassInfo& CSchemaType::GetStaticClassInfo() {
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
     return detail::record_class<CSchemaType>(
+        info_ptr, owner_ptr,
         {"lo6rs::schema::CSchemaType", "Schema Type"}, [](CClassInfo& cls) {
             cls.addProperty({"kind", "Kind"}, &CSchemaType::m_kind, string_type());
             cls.addProperty({"arguments", "Arguments"}, &CSchemaType::m_arguments,
@@ -64,8 +73,14 @@ inline const CClassInfo& CSchemaType::GetStaticClassInfo() {
         });
 }
 inline const CClassInfo& CSchemaProperty::GetStaticClassInfo() {
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
     (void)CSchemaType::GetStaticClassInfo();
     return detail::record_class<CSchemaProperty>(
+        info_ptr, owner_ptr,
         {"lo6rs::schema::CSchemaProperty", "Schema Property"}, [](CClassInfo& cls) {
             cls.addProperty({"programmatic", "Programmatic"}, &CSchemaProperty::m_programmatic,
                             string_type());
@@ -76,8 +91,14 @@ inline const CClassInfo& CSchemaProperty::GetStaticClassInfo() {
         });
 }
 inline const CClassInfo& CSchemaClass::GetStaticClassInfo() {
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
     (void)CSchemaProperty::GetStaticClassInfo();
     return detail::record_class<CSchemaClass>(
+        info_ptr, owner_ptr,
         {"lo6rs::schema::CSchemaClass", "Schema Class"}, [](CClassInfo& cls) {
             cls.addProperty({"programmatic", "Programmatic"}, &CSchemaClass::m_programmatic,
                             string_type());
@@ -90,8 +111,14 @@ inline const CClassInfo& CSchemaClass::GetStaticClassInfo() {
         });
 }
 inline const CClassInfo& CSchemaDocument::GetStaticClassInfo() {
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
     (void)CSchemaClass::GetStaticClassInfo();
     return detail::record_class<CSchemaDocument>(
+        info_ptr, owner_ptr,
         {"lo6rs::schema::CSchemaDocument", "Schema Document"}, [](CClassInfo& cls) {
             cls.addProperty({"version", "Version"}, &CSchemaDocument::m_version,
                             integer_type<std::uint32_t>());

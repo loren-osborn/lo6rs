@@ -69,35 +69,40 @@ struct CTextSchemaConfiguration final : CObject {
 };
 
 inline const CClassInfo& CTextSchemaConfiguration::GetStaticClassInfo() {
-    static const auto info_ptr = [] {
-        auto cls_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CTextSchemaConfiguration", "Text Schema Configuration"},
-            &CObject::GetStaticClassInfo());
-        cls_ptr->setFactory<CTextSchemaConfiguration>();
-        cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfiguration::m_version,
-                             integer_type<std::uint32_t>());
-        cls_ptr->addProperty({"revision", "Revision"}, &CTextSchemaConfiguration::m_revision,
-                             integer_type<std::uint32_t>());
-        cls_ptr->addProperty(
-            {"layoutPolicy", "Layout Policy"}, &CTextSchemaConfiguration::m_layoutPolicy,
-            enum_type<TextClassLayoutPolicy>(
-                {{TextClassLayoutPolicy::EXACT, {"exact", "Exact"}},
-                 {TextClassLayoutPolicy::SUPPLEMENTARY, {"supplementary", "Supplementary"}}}));
-        cls_ptr->addProperty(
-            {"declarationPolicy", "Declaration Policy"},
-            &CTextSchemaConfiguration::m_declarationPolicy,
-            enum_type<TextRuntimeDeclarationPolicy>(
-                {{TextRuntimeDeclarationPolicy::EAGER, {"eager", "Eager"}},
-                 {TextRuntimeDeclarationPolicy::ON_DEMAND, {"onDemand", "On Demand"}}}));
-        cls_ptr->addProperty(
-            {"mismatchPolicy", "Mismatch Policy"}, &CTextSchemaConfiguration::m_mismatchPolicy,
-            enum_type<TextClassLayoutMismatchPolicy>(
-                {{TextClassLayoutMismatchPolicy::REQUIRE_MATCH, {"requireMatch", "Require Match"}},
-                 {TextClassLayoutMismatchPolicy::ALLOW_MISMATCH,
-                  {"allowMismatch", "Allow Mismatch"}}}));
-        lo6rs::detail::register_native_class(*cls_ptr, true);
-        return cls_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+        CName{"lo6rs::serialization::CTextSchemaConfiguration", "Text Schema Configuration"},
+        &CObject::GetStaticClassInfo);
+    cls_ptr->setFactory<CTextSchemaConfiguration>();
+    cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfiguration::m_version,
+                         integer_type<std::uint32_t>());
+    cls_ptr->addProperty({"revision", "Revision"}, &CTextSchemaConfiguration::m_revision,
+                         integer_type<std::uint32_t>());
+    cls_ptr->addProperty(
+        {"layoutPolicy", "Layout Policy"}, &CTextSchemaConfiguration::m_layoutPolicy,
+        enum_type<TextClassLayoutPolicy>(
+            {{TextClassLayoutPolicy::EXACT, {"exact", "Exact"}},
+             {TextClassLayoutPolicy::SUPPLEMENTARY, {"supplementary", "Supplementary"}}}));
+    cls_ptr->addProperty(
+        {"declarationPolicy", "Declaration Policy"},
+        &CTextSchemaConfiguration::m_declarationPolicy,
+        enum_type<TextRuntimeDeclarationPolicy>(
+            {{TextRuntimeDeclarationPolicy::EAGER, {"eager", "Eager"}},
+             {TextRuntimeDeclarationPolicy::ON_DEMAND, {"onDemand", "On Demand"}}}));
+    cls_ptr->addProperty(
+        {"mismatchPolicy", "Mismatch Policy"}, &CTextSchemaConfiguration::m_mismatchPolicy,
+        enum_type<TextClassLayoutMismatchPolicy>(
+            {{TextClassLayoutMismatchPolicy::REQUIRE_MATCH, {"requireMatch", "Require Match"}},
+             {TextClassLayoutMismatchPolicy::ALLOW_MISMATCH,
+              {"allowMismatch", "Allow Mismatch"}}}));
+    lo6rs::detail::register_native_class(*cls_ptr, true);
+    owner_ptr = std::move(cls_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 /** Version 2 adds independent writer metadata emission without changing the
@@ -124,26 +129,31 @@ struct CTextSchemaConfigurationV2 final : CObject {
 };
 
 inline const CClassInfo& CTextSchemaConfigurationV2::GetStaticClassInfo() {
-    static const auto info_ptr = [] {
-        auto cls_ptr =
-            std::make_unique<CClassInfo>(CName{"lo6rs::serialization::CTextSchemaConfigurationV2",
-                                               "Text Schema Configuration V2"},
-                                         &CObject::GetStaticClassInfo());
-        cls_ptr->setFactory<CTextSchemaConfigurationV2>();
-        cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfigurationV2::m_version,
-                             integer_type<std::uint32_t>());
-        cls_ptr->addProperty({"base", "Base"}, &CTextSchemaConfigurationV2::m_base,
-                             object_type<CTextSchemaConfiguration>());
-        cls_ptr->addProperty(
-            {"emission", "Emission"}, &CTextSchemaConfigurationV2::m_emission,
-            enum_type<TextSchemaEmission>(
-                {{TextSchemaEmission::ALL, {"all", "All"}},
-                 {TextSchemaEmission::DECLARATIONS_ONLY, {"declarationsOnly", "Declarations Only"}},
-                 {TextSchemaEmission::LAYOUTS_ONLY, {"layoutsOnly", "Layouts Only"}},
-                 {TextSchemaEmission::NONE, {"none", "None"}}}));
-        lo6rs::detail::register_native_class(*cls_ptr, true);
-        return cls_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto cls_ptr =
+        std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::serialization::CTextSchemaConfigurationV2",
+                                           "Text Schema Configuration V2"},
+                                     &CObject::GetStaticClassInfo);
+    cls_ptr->setFactory<CTextSchemaConfigurationV2>();
+    cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfigurationV2::m_version,
+                         integer_type<std::uint32_t>());
+    cls_ptr->addProperty({"base", "Base"}, &CTextSchemaConfigurationV2::m_base,
+                         object_type<CTextSchemaConfiguration>());
+    cls_ptr->addProperty(
+        {"emission", "Emission"}, &CTextSchemaConfigurationV2::m_emission,
+        enum_type<TextSchemaEmission>(
+            {{TextSchemaEmission::ALL, {"all", "All"}},
+             {TextSchemaEmission::DECLARATIONS_ONLY, {"declarationsOnly", "Declarations Only"}},
+             {TextSchemaEmission::LAYOUTS_ONLY, {"layoutsOnly", "Layouts Only"}},
+             {TextSchemaEmission::NONE, {"none", "None"}}}));
+    lo6rs::detail::register_native_class(*cls_ptr, true);
+    owner_ptr = std::move(cls_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 } // namespace lo6rs::serialization

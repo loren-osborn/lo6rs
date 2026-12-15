@@ -27,18 +27,23 @@ public:
 };
 
 template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::GetStaticClassInfo() {
-    static const auto info_ptr = [] {
-        const std::string suffix(detail::point_coordinate_name<T>());
-        auto builder_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::CPolygon<" + suffix + ">", "Polygon (" + suffix + ")"},
-            &CObject::GetStaticClassInfo());
-        (void)Point::GetStaticClassInfo();
-        builder_ptr->addProperty({"m_vertices", "Vertices"}, &CPolygon::m_vertices,
-                                 variable_list_type(object_type<Point>()));
-        builder_ptr->template setFactory<CPolygon>();
-        detail::register_native_class(*builder_ptr, true);
-        return builder_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    const std::string suffix(detail::point_coordinate_name<T>());
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+        CName{"lo6rs::CPolygon<" + suffix + ">", "Polygon (" + suffix + ")"},
+        &CObject::GetStaticClassInfo);
+    (void)Point::GetStaticClassInfo();
+    builder_ptr->addProperty({"m_vertices", "Vertices"}, &CPolygon::m_vertices,
+                             variable_list_type(object_type<Point>()));
+    builder_ptr->template setFactory<CPolygon>();
+    detail::register_native_class(*builder_ptr, true);
+    owner_ptr = std::move(builder_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 template <ReflectedCoordinate T>

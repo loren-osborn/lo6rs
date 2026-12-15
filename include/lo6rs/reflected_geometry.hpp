@@ -39,14 +39,15 @@ public:
 namespace detail {
 // Ordinary reflected property descriptors; no geometry-specific CType.
 template <class Shape, ReflectedCoordinate T>
-std::unique_ptr<CClassInfo> point_pair_class(std::string_view name, std::string_view label,
+std::unique_ptr<CNormalClassInfo> point_pair_class(CNormalClassInfo** self_ptr,
+                                             std::string_view name, std::string_view label,
                                              CName first, CPoint<T> Shape::* first_ptr,
                                              CName second, CPoint<T> Shape::* second_ptr) {
     const std::string suffix(point_coordinate_name<T>());
     auto builder_ptr =
-        std::make_unique<CClassInfo>(CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
+        std::make_unique<CNormalClassInfo>(self_ptr, CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
                                            std::string(label) + " (" + suffix + ")"},
-                                     &CObject::GetStaticClassInfo());
+                                     &CObject::GetStaticClassInfo);
     (void)CPoint<T>::GetStaticClassInfo();
     auto point_ptr = object_type<CPoint<T>>();
     builder_ptr->addProperty(std::move(first), first_ptr, point_ptr);
@@ -88,14 +89,28 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
 } // namespace detail
 
 template <ReflectedCoordinate T> const CClassInfo& CLine<T>::GetStaticClassInfo() {
-    static const auto info_ptr = detail::point_pair_class<CLine<T>, T>(
-        "CLine", "Line", {"m_start", "Start"}, &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
+    std::lock_guard lock(detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    detail::CNativeClassBuildGuard guard{info_ptr};
+    owner_ptr = detail::point_pair_class<CLine<T>, T>(
+        &info_ptr, "CLine", "Line", {"m_start", "Start"}, &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::GetStaticClassInfo() {
-    static const auto info_ptr = detail::point_pair_class<CRectangle<T>, T>(
-        "CRectangle", "Rectangle", {"m_first", "First"}, &CRectangle::m_first,
+    std::lock_guard lock(detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    detail::CNativeClassBuildGuard guard{info_ptr};
+    owner_ptr = detail::point_pair_class<CRectangle<T>, T>(
+        &info_ptr, "CRectangle", "Rectangle", {"m_first", "First"}, &CRectangle::m_first,
         {"m_second", "Second"}, &CRectangle::m_second);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 

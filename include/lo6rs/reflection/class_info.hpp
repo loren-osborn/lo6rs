@@ -78,6 +78,10 @@ inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CC
  * declaring classes. Factories and metadata are executable-local bindings.
  */
 class CClassInfo : public CObject {
+    friend class CNormalClassInfo;
+    struct CDeferredParent {};
+    CClassInfo(CDeferredParent, CName name)
+        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pParent(nullptr) {}
     friend CResult<std::monostate> detail::register_class_impl(CClassInfo&, bool,
         CCallStackDebugContext&, bool);
     friend CResult<const CClassInfo*> detail::register_runtime_class_impl(std::unique_ptr<CClassInfo>,
@@ -186,7 +190,8 @@ protected:
 
 public:
     CClassInfo(CName name, const CClassInfo* parent_ptr)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pParent(parent_ptr) {
+        : CClassInfo(CDeferredParent{}, std::move(name)) {
+        m_pParent = parent_ptr;
         m_name.validate();
     }
     // Descriptor identity is its address. The registry, inherited layouts and
@@ -734,6 +739,22 @@ public:
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), std::move(setter),
                                   presentation);
+    }
+};
+/// Native metadata has one permanent identity. Publish the accessor's slot
+/// before resolving even the parent, so a recursive query observes that identity.
+/// Only identity is usable until the parent and the remaining definition are set.
+class CNormalClassInfo final : public CClassInfo {
+public:
+    CNormalClassInfo(CNormalClassInfo** self_ptr, CName name, ClassAccessor parent)
+        : CClassInfo(CDeferredParent{}, std::move(name)) {
+        *self_ptr = this;
+        auto clear_slot = [self_ptr](CNormalClassInfo*) noexcept { *self_ptr = nullptr; };
+        std::unique_ptr<CNormalClassInfo, decltype(clear_slot)> rollback(this, clear_slot);
+        // Parent lookup must not be performed in the base initializer or at the call site.
+        m_pParent = parent ? &parent() : nullptr;
+        m_name.validate();
+        (void)rollback.release();
     }
 };
 inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropertyBag next,

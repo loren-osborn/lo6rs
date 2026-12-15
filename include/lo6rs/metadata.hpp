@@ -19,30 +19,35 @@ struct CNode final : CObject {
     LO6RS_DECLARE_CLASS(CNode, CObject);
 };
 inline const CClassInfo& CNode::GetStaticClassInfo() {
-    static const auto info_ptr = []() {
-        auto class_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo());
-        class_ptr->setNativeObjectType<CNode>();
-        class_ptr->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
-                               string_type());
-        class_ptr->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human,
-                               string_type());
-        class_ptr->addProperty(CName{"kind", "Kind"}, &CNode::m_kind, string_type());
-        class_ptr->addProperty(CName{"details", "Details"}, &CNode::m_details,
-                               sequence_type<std::string>(string_type()));
-        class_ptr->addProperty(
-            CName{"children", "Children"}, &CNode::m_children,
-            sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
-        class_ptr->addProperty(
-            CName{"references", "References"}, &CNode::m_references,
-            sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
-        lo6rs::detail::register_native_class(*class_ptr, true);
-        return class_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+        CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo);
+    class_ptr->setNativeObjectType<CNode>();
+    class_ptr->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
+                           string_type());
+    class_ptr->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human,
+                           string_type());
+    class_ptr->addProperty(CName{"kind", "Kind"}, &CNode::m_kind, string_type());
+    class_ptr->addProperty(CName{"details", "Details"}, &CNode::m_details,
+                           sequence_type<std::string>(string_type()));
+    class_ptr->addProperty(
+        CName{"children", "Children"}, &CNode::m_children,
+        sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
+    class_ptr->addProperty(
+        CName{"references", "References"}, &CNode::m_references,
+        sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
+    lo6rs::detail::register_native_class(*class_ptr, true);
+    owner_ptr = std::move(class_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 namespace detail {
-inline const auto* const NODE_REGISTRATION = &CNode::GetStaticClassInfo();
+inline const bool NODE_REGISTRATION = ((void)CNode::GetStaticClassInfo(), true);
 }
 class CSnapshot {
     memory::Vector<std::unique_ptr<CNode>> m_nodes;

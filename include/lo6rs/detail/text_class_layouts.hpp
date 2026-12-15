@@ -35,20 +35,24 @@ struct CTextClassLayoutMismatch : CEvent {
           m_selectedParent(selected_parent), m_selectedProperties(selected_properties) {}
 };
 inline const CClassInfo& CTextClassLayoutMismatch::GetStaticClassInfo() {
-    static const auto info_ptr = [] {
-        auto builder_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
-            &CEvent::GetStaticClassInfo());
-        builder_ptr->markInspectionOnly();
-        builder_ptr->setNativeObjectType<CTextClassLayoutMismatch>();
-        lo6rs::detail::register_native_class(*builder_ptr, true);
-        return builder_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+        CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
+        &CEvent::GetStaticClassInfo);
+    builder_ptr->markInspectionOnly();
+    builder_ptr->setNativeObjectType<CTextClassLayoutMismatch>();
+    lo6rs::detail::register_native_class(*builder_ptr, true);
+    owner_ptr = std::move(builder_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 namespace detail {
-[[maybe_unused]] inline const auto* const TEXT_LAYOUT_MISMATCH_REGISTRATION =
-    &CTextClassLayoutMismatch::GetStaticClassInfo();
+[[maybe_unused]] inline const bool TEXT_LAYOUT_MISMATCH_REGISTRATION = ((void)CTextClassLayoutMismatch::GetStaticClassInfo(), true);
 }
 /// Synchronous trusted handler; use the active context to stage a shim.
 using TextClassLayoutMismatchHandler =

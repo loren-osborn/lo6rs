@@ -26,22 +26,27 @@ public:
 };
 
 inline const CClassInfo& CColor::GetStaticClassInfo() {
-    static const auto info_ptr = [] {
-        auto builder_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CColor", "Color"},
-                                                        &CObject::GetStaticClassInfo());
-        builder_ptr->addProperty({"m_r", "Red"}, &CColor::m_r, integer_type<std::uint8_t>());
-        builder_ptr->addProperty({"m_g", "Green"}, &CColor::m_g, integer_type<std::uint8_t>());
-        builder_ptr->addProperty({"m_b", "Blue"}, &CColor::m_b, integer_type<std::uint8_t>());
-        builder_ptr->addProperty({"m_a", "Alpha"}, &CColor::m_a,
-                                 integer_type<std::uint8_t>(0, 255, std::uint8_t(255)));
-        builder_ptr->setFactory<CColor>();
-        detail::register_native_class(*builder_ptr, true);
-        return builder_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CColor", "Color"},
+                                                    &CObject::GetStaticClassInfo);
+    builder_ptr->addProperty({"m_r", "Red"}, &CColor::m_r, integer_type<std::uint8_t>());
+    builder_ptr->addProperty({"m_g", "Green"}, &CColor::m_g, integer_type<std::uint8_t>());
+    builder_ptr->addProperty({"m_b", "Blue"}, &CColor::m_b, integer_type<std::uint8_t>());
+    builder_ptr->addProperty({"m_a", "Alpha"}, &CColor::m_a,
+                             integer_type<std::uint8_t>(0, 255, std::uint8_t(255)));
+    builder_ptr->setFactory<CColor>();
+    detail::register_native_class(*builder_ptr, true);
+    owner_ptr = std::move(builder_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 namespace detail {
-[[maybe_unused]] inline const auto* const COLOR_REGISTRATION = &CColor::GetStaticClassInfo();
+[[maybe_unused]] inline const bool COLOR_REGISTRATION = ((void)CColor::GetStaticClassInfo(), true);
 template <class F> serialization::CSerializationRegistry::Plan color_default_plan() {
     using namespace serialization;
     static const auto plan_ptr = [] {

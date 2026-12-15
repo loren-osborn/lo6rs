@@ -4,9 +4,23 @@
 #pragma once
 #include <lo6rs/reflection/class_info.hpp>
 #include <cstdio>
+#include <mutex>
 
 namespace lo6rs {
 namespace detail {
+// Serialize native builders across classes, including recursive requests.
+inline std::recursive_mutex& native_class_build_mutex() {
+    static std::recursive_mutex mutex;
+    return mutex;
+}
+struct CNativeClassBuildGuard {
+    CNormalClassInfo*& m_pSlot;
+    bool m_bComplete = false;
+    ~CNativeClassBuildGuard() {
+        if (!m_bComplete)
+            m_pSlot = nullptr;
+    }
+};
 inline memory::Vector<const CClassInfo*>& registry() {
     static memory::Vector<const CClassInfo*> value;
     return value;
@@ -129,12 +143,17 @@ inline const memory::Vector<const CClassInfo*>& class_registry() {
     return detail::registry();
 }
 inline const CClassInfo& CObject::GetStaticClassInfo() {
-    static const auto info_ptr = [] {
-        auto class_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
-        class_ptr->setNativeObjectType<CObject>();
-        detail::register_native_class(*class_ptr, true);
-        return class_ptr;
-    }();
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CObject", "Object"}, nullptr);
+    class_ptr->setNativeObjectType<CObject>();
+    detail::register_native_class(*class_ptr, true);
+    owner_ptr = std::move(class_ptr);
+    guard.m_bComplete = true;
     return *info_ptr;
 }
 } // namespace lo6rs

@@ -8,14 +8,19 @@ namespace lo6rs {
 class CUnknownObject final : public CObject {
 public:
     static const CClassInfo& GetStaticClassInfo() {
-        static const auto info_ptr = [] {
-            auto class_ptr = std::make_unique<CClassInfo>(
-                CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::GetStaticClassInfo());
-            class_ptr->setFactory<CUnknownObject>();
-            class_ptr->markRecoveryOnly();
-            detail::register_native_class(*class_ptr, true);
-            return class_ptr;
-        }();
+        std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static CNormalClassInfo* info_ptr = nullptr;
+        if (info_ptr)
+            return *info_ptr;
+        lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+        auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+            CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::GetStaticClassInfo);
+        class_ptr->setFactory<CUnknownObject>();
+        class_ptr->markRecoveryOnly();
+        detail::register_native_class(*class_ptr, true);
+        owner_ptr = std::move(class_ptr);
+        guard.m_bComplete = true;
         return *info_ptr;
     }
     LO6RS_DECLARE_NATIVE_CAST(CUnknownObject, CObject);
@@ -29,8 +34,7 @@ inline std::unique_ptr<CObject> CObject::lo6rsMakeUnknown() {
 namespace detail {
 // The built-in placeholder is a native class too, not a lazily appearing
 // exception to the startup-registration contract. Its accessor initializes CObject first.
-[[maybe_unused]] inline const auto* const UNKNOWN_OBJECT_REGISTRATION =
-    &CUnknownObject::GetStaticClassInfo();
+[[maybe_unused]] inline const bool UNKNOWN_OBJECT_REGISTRATION = ((void)CUnknownObject::GetStaticClassInfo(), true);
 // Strict reflection does not impose a recovery factory dependency. An explicit
 // permissive base pack requires exceptional custom factories at link time.
 template <class Base> void require_unknown_factory() {

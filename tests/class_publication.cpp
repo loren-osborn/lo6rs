@@ -25,6 +25,56 @@ LO6RS_PROPERTY_NAMED(m_value, "value", "Value", integer_type<int>());
 LO6RS_METHOD(get, "Get", integer_type<int>());
 LO6RS_END_CLASS()
 
+// A parent accessor may reenter the child accessor before its parent is set.
+// This used to recurse through construction of the same function-local static.
+struct CRecursiveDefinition : CObject {
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CRecursiveDefinition, CObject);
+};
+const CClassInfo& recursive_parent() {
+    const auto& provisional = CRecursiveDefinition::GetStaticClassInfo();
+    LO6RS_TEST_CHECK(provisional.name().m_programmatic == "RecursiveDefinition");
+    LO6RS_TEST_CHECK(!provisional.parent() && !provisional.isPublished());
+    return CObject::GetStaticClassInfo();
+}
+const CClassInfo& CRecursiveDefinition::GetStaticClassInfo() {
+    std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
+    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static CNormalClassInfo* info_ptr = nullptr;
+    if (info_ptr)
+        return *info_ptr;
+    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"RecursiveDefinition", "Recursive Definition"}, &recursive_parent);
+    builder_ptr->setFactory<CRecursiveDefinition>();
+    lo6rs::detail::register_native_class(*builder_ptr, true);
+    owner_ptr = std::move(builder_ptr);
+    guard.m_bComplete = true;
+    return *info_ptr;
+}
+[[maybe_unused]] const bool recursive_registration =
+    ((void)CRecursiveDefinition::GetStaticClassInfo(), true);
+static const CClassInfo& rejected_parent() {
+    throw std::logic_error("parent failure");
+}
+static void check_normal_initialization() {
+    const auto& registry = class_registry();
+    LO6RS_TEST_CHECK(std::any_of(registry.begin(), registry.end(), [](const auto* ptr) {
+        return ptr->name().m_programmatic == "RecursiveDefinition";
+    }));
+    CRecursiveDefinition object;
+    const auto& descriptor = object.GetClassInfo();
+    LO6RS_TEST_CHECK(&descriptor == &CRecursiveDefinition::GetStaticClassInfo());
+    LO6RS_TEST_CHECK(descriptor.parent() == &CObject::GetStaticClassInfo() && descriptor.isPublished());
+    CNormalClassInfo* failed_ptr = nullptr;
+    bool rejected_bool = false;
+    try {
+        CNormalClassInfo rejected(&failed_ptr, CName{"Rejected", "Rejected"}, &rejected_parent);
+    } catch (const std::logic_error&) {
+        rejected_bool = true;
+    }
+    LO6RS_TEST_CHECK(rejected_bool && !failed_ptr);
+}
+
 struct CBridge : CBase {
     const CClassInfo& m_descriptor;
     explicit CBridge(const CClassInfo& d) : m_descriptor(d) {}
@@ -103,6 +153,7 @@ static void check_native_factory() {
 }
 
 int main(int argc, char** argv_ptr) try {
+    check_normal_initialization();
     check_publication(argc > 1 ? argv_ptr[1] : "all");
     check_native_factory();
     std::cout << "class publication contract PASS\n";
