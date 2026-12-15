@@ -350,11 +350,10 @@ and `shareError()` expose the original diagnostic; its `what()`, `code()`,
 `CException` / `CSpecificException<Err>` contract is unchanged. Catch
 `std::runtime_error` only where that broader legacy category is intended.
 
-For reflection or persistence, include `<lo6rs/reflection/error_classes.hpp>`
-and install accessors once before metadata queries via
-`enable_error_reflection()` or eagerly register all built-ins via
-`initialize_error_reflection()` before loading persisted diagnostics. Error
-construction and inspection without metadata do not need either call.
+For reflection or persistence, include `<lo6rs/reflection/error_classes.hpp>`.
+Its built-in diagnostic metadata now registers at startup; the former explicit
+initialization calls remain compatible. Error construction and inspection without
+metadata still need no such header. The narrow-header accessor hook is transitional.
 `CErrorContext::frame()` now returns a snapshot value; its reflected members
 replace the former public `m_frame`. The immutable result ownership contract
 is unchanged.

@@ -355,3 +355,12 @@ accessor-backed bindings and normal constructor publication to registered
 concrete descriptors. Their temporary hook and explicit registration are not
 new architectural exceptions or approved final behavior. The narrow header
 and metadata/provider boundary remains unresolved.
+
+### Implementation checkpoint — sprint 25
+
+The owner decision on normal identity is unchanged. Opt-in self-reflection and
+diagnostic headers now register built-ins at startup; this is not removal of
+the narrow-header hooks. Serialization caches and declaration policies retain
+accessor-backed identities. Native result fingerprints preserve canonical bytes;
+external string dictionary evidence must be validated before publication. See
+[sprint 25](sprint-25.md).

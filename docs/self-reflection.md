@@ -17,22 +17,18 @@ mechanism changes compiled object layouts.
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/self_reflection.hpp>
 
-// During single-threaded application initialization, before creating views:
-lo6rs::initialize_self_reflection();
 ```
 
-The opt-in header and explicit initialization preserve the existing header-only
-and value-only consumer contract. Merely creating a native CType or
-`CRuntimeValue` does not register any classes or require an application metadata
-provider. Before initialization, attempting to ask a descriptor for its
-metaclass raises `std::logic_error`. Native value operations remain available.
-Applications that opt in must supply the usual linked metadata and allocation
-providers. Internal metaclasses do not require application-specific metadata
-attributes. Repeated successful initialization is idempotent. Call bootstrap
-before publishing descriptor views to editors or scripts, not while parsing a
-document. As with ordinary class startup registration, a bootstrap failure is
-an application configuration error; previously published classes remain
-published. Reserve the `lo6rs::` metaclass names for the library.
+Including the opt-in header now registers the built-in descriptor metaclasses
+at program startup, without an explicit `initialize_self_reflection()` call.
+The legacy initialization function remains available for compatibility. Narrow
+value-only consumers still do not register these classes merely by creating a
+native CType or `CRuntimeValue`. The current narrow-header hook can still report
+missing metadata: this is a known implementation gap, not the intended class
+identity contract. The owner requires uniform static normal-class initialization.
+Opted-in applications must link the usual metadata and allocation providers.
+Reserve the `lo6rs::` metaclass names for the library. Do not assume arbitrary
+cross-translation-unit initialization order has been qualified.
 
 The `CClassInfo` metaclass is itself a `CClassInfo`: its `GetClassInfo()` returns
 that same singleton. `CProperty`, `CType`, `CMethod` and `CParameter` likewise have permanent
@@ -104,8 +100,7 @@ Use [native object casts](native-object-casts.md) when only a physical native
 subobject query is needed. `descriptor_cast` additionally requires a published
 concrete metaclass and now uses that native query to verify the C++ subobject.
 Include `lo6rs/reflection/descriptor_cast.hpp` in consumers that only need
-this checked cast; include `lo6rs/self_reflection.hpp` in the application
-bootstrap that initializes or registers descriptor metaclasses. The narrow
+this checked cast; include `lo6rs/self_reflection.hpp` to opt into startup registration of built-in descriptor metaclasses. The narrow
 header does not initialize them implicitly.
 
 The existing `CCapabilityType<Derived, Base>` compile-time bridge now supports

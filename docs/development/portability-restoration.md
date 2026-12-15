@@ -838,3 +838,11 @@ uses CNormalClassInfo with rollback. Narrow asset-context results pass with both
 compiler features disabled. Special metadata hooks remain; resolving their
 linkage and allocation-provider dependency without weakening ordinary identity
 invariants is still a prerequisite for the full core.
+
+## Sprint 25: startup registration and Binary dictionary sections
+
+Opt-in metaclass headers now register built-ins at startup. Narrow-header
+accessor hooks and provider linkage remain unresolved. Canonical fingerprint
+and configured Binary string-section tests pass with both compiler features
+disabled, but outer document sessions still adapt to legacy errors. See
+[sprint 25](../design-migration/sprint-25.md).

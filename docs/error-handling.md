@@ -141,18 +141,15 @@ Ordinary diagnostic allocation uses the standard heap, as before. Ordinary
 provider-backed objects still require the explicit provider; their class
 allocation binds the matching deallocation function before allocation.
 
-Include `<lo6rs/reflection/error_classes.hpp>` and call
-`lo6rs::enable_error_reflection()` during single-threaded application bootstrap
-before inspecting diagnostic class metadata. This installs accessors but builds
-no descriptors. A first metadata query initializes the parent and publishes the
-candidate address before recursively constructing properties, using the same
-recursive lock and failure guard as native class registration. Call
-`lo6rs::initialize_error_reflection()` instead to register all three built-in
-diagnostic classes before loading persisted errors. This is independent of
-`initialize_self_reflection()`. Early failures can be inspected or native-cast
-without either initialization. A metadata query before enabling the accessors
-is a programming error (logic error with compiler exceptions, termination
-otherwise), not an ordinary failure-reporting operation.
+Including `<lo6rs/reflection/error_classes.hpp>` now registers the built-in
+reflected diagnostic classes during program startup, without an explicit
+`initialize_error_reflection()` call. Legacy initialization functions remain
+available. Narrow error construction, inspection and native casting still do
+not require reflection or an application provider. The special narrow-header
+accessor hook remains an implementation gap: ordinary class identity must
+ultimately be infallible under the owner's uniform initialization architecture.
+Cross-translation-unit startup ordering and the complete compiler-disabled core
+are not yet qualified.
 
 The reflected error stores message, code, captured context and causal error;
 `CInvalidBooleanError` adds the offending byte. `CErrorContext` is also a
@@ -869,3 +866,12 @@ now share result-native implementations. Invalid envelopes, unknown classes
 and rejected classes have structured error codes. The outer legacy reader
 still adapts these results; complete graph transactions are not yet native
 result paths. See [sprint 24](design-migration/sprint-24.md).
+
+### Canonical fingerprints and Binary string sections (sprint 25)
+
+Canonical schema, dynamic vocabulary, string/class dictionary and resource
+mapping fingerprints now propagate structured validation and bounds failures.
+Configured offset, counted and externally verified Binary string sections
+share result-native operations. Rejected external evidence does not publish the
+fixed mapping. Outer document sessions still use legacy boundary adapters;
+this is not completion of document or object transactions.
