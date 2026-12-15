@@ -255,6 +255,73 @@ void check_result_collections() {
     }
 }
 
+void check_result_arrays() {
+    using namespace serialization;
+    using Storage = std::array<int, 2>;
+    const auto bounded = integer_type<int>(1, 5, 3);
+    const auto type = array_type<int, 2>(bounded);
+    const auto plain = array_type<int, 2>(value_type<int>());
+    const Storage valid{2, 5}, invalid{1, 9};
+    Storage target{3, 4};
+    CCallStackDebugContext ctx;
+    check(type->supportsResultValueOperations());
+    check(type->assignValueImpl(&target, memory::any(invalid), ctx).encounteredError());
+    check(target == Storage{3, 4});
+    check(type->assignValueImpl(&target, memory::any(valid), ctx).hasValue() && target == valid);
+    check(type->restoreValueImpl(&target, memory::any(invalid), ctx).hasValue() && target == invalid);
+    check(type->assignValueImpl(&target, memory::any(1), ctx).encounteredError());
+    check(type->restoreValueImpl(nullptr, memory::any(valid), ctx).encounteredError());
+    check(!array_type<int, 2>(make_type<CCustomDefault>(3))->supportsResultValueOperations());
+    check(!array_type<std::vector<int>, 2>(sequence_type(bounded))->supportsResultValueOperations());
+    const auto nested = array_type<Storage, 2>(type);
+    check(nested->supportsResultValueOperations());
+    for (auto format_ptr : formats()) {
+        CContext c;
+        check(type->supportsResultIO(*format_ptr, c));
+        std::stringstream bytes, golden;
+        check(type->writeImpl(bytes, &valid, *format_ptr, c, ctx).hasValue());
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *format_ptr, golden, valid, c);
+        check(bytes.str() == golden.str());
+        check(type->readImpl(bytes, &target, *format_ptr, c, ctx).hasValue() && target == valid);
+        for (std::size_t n = 0; n < golden.str().size(); ++n) {
+            std::stringstream truncated(golden.str().substr(0, n));
+            check(type->readImpl(truncated, &target, *format_ptr, c, ctx).encounteredError());
+            check(target == valid);
+        }
+        std::stringstream bad;
+        check(plain->writeImpl(bad, &invalid, *format_ptr, c, ctx).hasValue());
+        const auto rejected = type->readImpl(bad, &target, *format_ptr, c, ctx);
+        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        check(rejected.describeError().find("read collection element 1") != std::string::npos);
+        check(target == valid);
+        std::stringstream no_output;
+        check(type->writeImpl(no_output, &invalid, *format_ptr, c, ctx).encounteredError());
+        check(no_output.str().empty());
+        for (const std::vector<int>& wrong : {std::vector<int>{1}, std::vector<int>{1, 2, 3}}) {
+            std::stringstream cardinality;
+            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *format_ptr, cardinality, wrong, c);
+            check(type->readImpl(cardinality, &target, *format_ptr, c, ctx).encounteredError());
+            check(target == valid);
+        }
+        CContext limited;
+        limited.limits().m_maxCollection = 1;
+        std::stringstream excess(golden.str());
+        check(type->readImpl(excess, &target, *format_ptr, limited, ctx).encounteredError());
+        check(target == valid);
+        const auto empty = array_type<int, 0>(bounded);
+        std::array<int, 0> empty_value{};
+        std::stringstream zero;
+        check(empty->writeImpl(zero, &empty_value, *format_ptr, c, ctx).hasValue());
+        check(empty->readImpl(zero, &empty_value, *format_ptr, c, ctx).hasValue());
+        const std::array<Storage, 2> nested_value{valid, valid};
+        std::array<Storage, 2> nested_target{};
+        std::stringstream nested_bytes;
+        check(nested->writeImpl(nested_bytes, &nested_value, *format_ptr, c, ctx).hasValue());
+        check(nested->readImpl(nested_bytes, &nested_target, *format_ptr, c, ctx).hasValue());
+        check(nested_target == nested_value);
+    }
+}
+
 void check_native_assignment() {
     const auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->supportsDirectNativeAssignment());
@@ -283,6 +350,7 @@ int main() try {
     check_native_assignment();
     check_result_scalar_contract();
     check_result_collections();
+    check_result_arrays();
     auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->definitionObject());
     // The optional metaclasses are not registered merely by creating a type.

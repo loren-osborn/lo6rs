@@ -2,7 +2,7 @@
  * @brief Fixed-size array descriptors and element-wise reconstruction.
  */
 #pragma once
-#include <lo6rs/reflection/native_type.hpp>
+#include <lo6rs/reflection/collection_results.hpp>
 
 namespace lo6rs {
 template <class T, std::size_t N>
@@ -10,6 +10,7 @@ class CArrayType final
     : public CCapabilityType<CArrayType<T, N>, CNativeTypeBase<std::array<T, N>>> {
     TypedType<T> m_pElement;
     using Storage = std::array<T, N>;
+    using Status = CType::OperationResult;
 
 public:
     explicit CArrayType(TypedType<T> e) : m_pElement(std::move(e)) {
@@ -88,16 +89,108 @@ public:
     void* capElementAddress(void* ptr, std::size_t i) const {
         return &static_cast<std::array<T, N>*>(ptr)->at(i);
     }
+    // Prevalidate every element before a no-fail native commit. Descriptors
+    // with custom replacement hooks (including allocator-sensitive elements)
+    // retain their per-element legacy transaction until that contract migrates.
+    bool supportsResultValueOperations() const noexcept override {
+        return detail::CResultNativeStorage<Storage>::value &&
+               m_pElement->supportsResultValueOperations() && m_pElement->supportsDirectNativeAssignment();
+    }
+    bool supportsDirectNativeAssignment() const noexcept override {
+        return supportsResultValueOperations();
+    }
+    bool supportsResultIO(const serialization::CFormat& f,
+                          const serialization::CContext& c) const noexcept override {
+        return supportsResultValueOperations() && serialization::detail::has_result_sequence(f, c) &&
+               m_pElement->supportsResultIO(f, c);
+    }
+    Status validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations() || !ptr)
+            return CNativeTypeBase<Storage>::validateImpl(ptr, ctx);
+        const auto& values = *static_cast<const Storage*>(ptr);
+        return detail::validate_reflected_items(*m_pElement, N,
+            [&](std::size_t i) { return std::addressof(values[i]); }, ctx, false);
+    }
+    Status requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations() || !ptr)
+            return CNativeTypeBase<Storage>::requireReadReplacementImpl(ptr, ctx);
+        const auto& values = *static_cast<const Storage*>(ptr);
+        return detail::validate_reflected_items(*m_pElement, N,
+            [&](std::size_t i) { return std::addressof(values[i]); }, ctx, true);
+    }
+    Status writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultIO(f, c))
+            return CType::writeImpl(out, ptr, f, c, ctx);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+        const auto& values = *static_cast<const Storage*>(ptr);
+        return detail::write_reflected_items(out, *m_pElement, N,
+            [&](std::size_t i) { return std::addressof(values[i]); }, f, c, ctx);
+    }
+    CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<Storage>::value) {
+            if (supportsResultIO(f, c)) {
+                if (N > c.limits().m_maxCollection)
+                    LO6RS_FAIL(ctx, CError("array size mismatch"));
+                std::array<std::optional<T>, N> values;
+                std::size_t count = 0;
+                const auto status = detail::read_reflected_items<T>(in, *m_pElement, N, f, c, ctx,
+                    [](std::size_t hint) { return hint <= N; }, [&](T&& value) {
+                        if (count == N)
+                            return false;
+                        values[count++].emplace(std::move(value));
+                        return true;
+                    });
+                if (status.encounteredError())
+                    return CResult<memory::any>::propagateFailure(status);
+                if (count != N)
+                    LO6RS_FAIL(ctx, CError("array size mismatch"));
+                auto compose = [&]<std::size_t... I>(std::index_sequence<I...>) {
+                    return Storage{std::move(*values[I])...};
+                };
+                auto next = compose(std::make_index_sequence<N>{});
+                const auto valid = validateImpl(&next, ctx);
+                if (valid.encounteredError())
+                    return CResult<memory::any>::propagateFailure(valid);
+                return memory::any(std::move(next));
+            }
+        }
+        return CType::readDefaultImpl(in, f, c, ctx);
+    }
+    CResult<memory::any> readValueImpl(std::istream& in, const void* ptr,
+          const serialization::CFormat& f, const serialization::CContext& c,
+          CCallStackDebugContext& ctx) const override {
+        if (ptr)
+            return CType::readValueImpl(in, ptr, f, c, ctx);
+        return readDefaultImpl(in, f, c, ctx);
+    }
     void requireReadReplacement(const void* ptr) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(requireReadReplacementImpl(ptr, ctx));
+            return;
+        }
         for (const auto& value : *static_cast<const Storage*>(ptr))
             m_pElement->requireReadReplacement(&value);
     }
     void validate(const void* ptr) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(validateImpl(ptr, ctx));
+            return;
+        }
         for (auto& x : *static_cast<const std::array<T, N>*>(ptr))
             m_pElement->validate(&x);
     }
     void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(writeImpl(s, ptr, f, c, ctx));
+            return;
+        }
         auto child = c.sequenceElement();
         validate(ptr);
         if (N > c.limits().m_maxCollection)
@@ -131,6 +224,10 @@ public:
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                             const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(readDefaultImpl(s, f, c, ctx));
+        }
         if constexpr (std::is_copy_constructible_v<T>)
             return nativeReadDefault(s, f, c);
         else {
@@ -145,11 +242,21 @@ public:
         return readDefault(s, f, c);
     }
     void restoreValue(void* ptr, const memory::any& value) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(this->restoreValueImpl(ptr, value, ctx));
+            return;
+        }
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         for (std::size_t i = 0; i < N; ++i)
             m_pElement->restoreNativeValue(capElementAddress(ptr, i), &next[i]);
     }
     void assignValue(void* ptr, const memory::any& value) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(this->assignValueImpl(ptr, value, ctx));
+            return;
+        }
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         validate(&next);
         auto before = this->copyValue(ptr);
@@ -163,6 +270,11 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(this->readImpl(s, ptr, f, c, ctx));
+            return;
+        }
         requireReadReplacement(ptr);
         auto value = readDefault(s, f, c);
         assignValue(ptr, value);

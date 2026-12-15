@@ -33,6 +33,8 @@ template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
         std::default_initializable<A> &&
         (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)> {};
 template <class T> struct CResultNativeStorage<std::optional<T>> : CResultNativeStorage<T> {};
+template <class T, std::size_t N> struct CResultNativeStorage<std::array<T, N>>
+    : std::bool_constant<CResultNativeStorage<T>::value && std::is_nothrow_copy_assignable_v<T>> {};
 template <class T> struct CIsAssociativeContainer : std::false_type {};
 template <class K, class V, class C, class A>
 struct CIsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
