@@ -590,3 +590,11 @@ does not provide a disabled full graph writer. `tryFramedGraphEnvelope`
 validates the count and payload-frame contracts before construction.
 Existing reflected graph entry points still adapt native read failures at
 the legacy boundary. See [sprint 31](design-migration/sprint-31.md).
+
+## Sprint 32: reflected body transaction internals
+
+The ordinary checked body implementation now takes an explicit diagnostic context
+and returns `CType::OperationResult`; graph scheduling consumes it before outer
+legacy adaptation. Existing public reader and custom callback signatures remain
+transitional. No new mandatory linkage or serialized format change. See
+[sprint 32](design-migration/sprint-32.md).

@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 31
+# Continuation prompt — LO6RS exception migration after sprint 32
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,12 +8,13 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-31-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-32-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 30
+bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 31
+`7bac758dffd7e4f51e72c903d4468ee823d17b65`, sprint 30
 `329dc825d0a50cdc7a6fed64a89d307b0a73a7b9`, sprint 29
 `d83226a15335b3092c7ec5a4c7d3ce43a1c44dd7` and renamed sprint 28
-`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 31 report identifies
+`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 32 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -22,7 +23,8 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-31.md` (earlier sprint reports remain authoritative history).
+  `sprint-32.md` (earlier sprint reports remain authoritative history).
+- `docs/development/exception-migration-blockers.md` (source-based inventory).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -163,6 +165,17 @@ remains open; no mandatory foundation library/provider dependency introduced.
 Prioritize the actual metadata/virtual contract blocker (without changing the
 approved linkage contract) and complete graph body acquisition, restoration,
 unknown recovery and publication chains. Do not add redundant convenience APIs.
+
+[Sprint 32](../design-migration/sprint-32.md) connects ordinary reflected body
+results and graph body scheduling/completion to population rollback. Direct
+object restoration attempts all independent snapshots even after a setter
+failure. Outer graph/tree entry, relationship callbacks, custom/translated
+body grammar, dynamic and unknown population, configured document and asset
+publication remain mixed-contract. The full disabled scan still fails first
+at `reflection/type.hpp:30`; see the [remaining blocker inventory](exception-migration-blockers.md) for actual compiler evidence and the ordered
+worklist. Q11.06 is unresolved; preserve standalone linkage unless explicitly
+approved. Prioritize foundational metadata and virtual contracts and complete
+actual transaction chains, not peripheral APIs.
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional

@@ -941,3 +941,11 @@ diagnostic is retained as the legacy rollback error cause; the original
 reconstruction exception remains nested. The old
 public graph read, custom legacy hooks and reflected body operations still
 require compiler exceptions. See [sprint 31](design-migration/sprint-31.md).
+
+### Sprint 32: reflected body and graph transaction propagation
+
+`read_object_checked_impl` returns ordinary native body failures with the active
+context. Graph scheduling and supported envelope completion now consume results
+before population rollback and legacy adaptation. Direct restoration continues
+after independent failures. Legacy callbacks and public graph boundaries still
+require compiler exceptions. See [sprint 32](design-migration/sprint-32.md).

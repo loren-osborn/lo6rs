@@ -314,7 +314,9 @@ current provider-free standalone header linkage and requires further separation
 of foundational ABI from variable metadata. The scratch experiment and static
 storage change are evidence, not approval. The request to continue after
 sprint 30 did not settle the linkage question; sprint 31 preserves the existing
-contract. See [sprint 30](sprint-30.md) and [sprint 31](sprint-31.md).
+contract. Sprint 32 also preserves it; further implementation requests do not
+approve a new linkage requirement. See [sprint 30](sprint-30.md),
+[sprint 31](sprint-31.md) and [sprint 32](sprint-32.md).
 
 ## Topic 12 — Implementation and qualification
 

@@ -6,13 +6,12 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 28](design-migration/sprint-28.md)
-separates fundamental metadata publication from application schema lookup,
-and migrates runtime property slot access and native/document factory checks.
-The special metadata hooks, memory-provider/linkage boundary, full normal-class
-startup initialization and consuming transactions remain incomplete. The first
-full-core compiler-disabled failure remains in `reflection/type.hpp`.
-The [continuation handoff](development/exception-migration-continuation.md)
+**Latest migration checkpoint:** [sprint 32](design-migration/sprint-32.md)
+connects direct reflected body results and graph body/completion scheduling to
+rollback. The [remaining blocker inventory](development/exception-migration-blockers.md)
+records full compiler-disabled diagnostics and dependency-ordered work. The
+foundation linkage decision and full disabled core remain unresolved. The
+[continuation handoff](development/exception-migration-continuation.md)
 retains all earlier release and consumer requirements.
 
 This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.

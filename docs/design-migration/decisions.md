@@ -420,3 +420,10 @@ cleanup. Legacy graph
 entry points and custom grammars retain transitional adapters. The owner
 requested continuation, not a change to the standalone linkage contract;
 Q11.06 remains open. See [sprint 31](sprint-31.md) for qualification.
+
+## Sprint 32 implementation evidence (not a new owner decision)
+
+Ordinary reflected body results now propagate into graph scheduling and population
+rollback. Independent direct restoration continues after a setter failure.
+Q11.06 remains open; no change to narrow standalone linkage. See
+[sprint 32](sprint-32.md) and the [remaining blocker inventory](../development/exception-migration-blockers.md).

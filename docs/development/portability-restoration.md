@@ -904,3 +904,11 @@ three modes. This does not establish actual-disabled reflected reconstruction.
 The full umbrella still fails at the legacy capability contract in
 `reflection/type.hpp:30`; no gate or consumer linkage requirement was relaxed.
 See [sprint 31](../design-migration/sprint-31.md).
+
+## Sprint 32
+
+Direct object and graph body transactions connect native results with rollback,
+but the full disabled umbrella is still red at `reflection/type.hpp:30`.
+The [blocker inventory](exception-migration-blockers.md) records actual
+compiler diagnostics and remaining dependency chains. No approval of a linked
+foundation requirement. See [sprint 32](../design-migration/sprint-32.md).

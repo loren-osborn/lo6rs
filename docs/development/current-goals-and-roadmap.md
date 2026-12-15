@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 31](../design-migration/sprint-31.md) for the
+See [exception migration sprint 32](../design-migration/sprint-32.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -436,3 +436,10 @@ remaining legacy body and custom-format paths. The existing narrow-header
 linkage contract remains intact pending explicit Q11.06 owner approval. The
 full disabled gate is still red; retain complete reflection, ALife and
 ZaxReadTest acceptance scope and request fresh CI evidence.
+
+## Sprint 32 qualification checkpoint
+
+[Current report](../design-migration/sprint-32.md): direct snapshot restoration,
+ordinary reflected body results and graph scheduling/completion. See the
+[remaining blocker inventory](exception-migration-blockers.md). Keep full
+R01–R25 and private acceptance scope; Q11.06 remains open.
