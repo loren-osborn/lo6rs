@@ -423,22 +423,41 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-    for (auto property_ptr : o.GetClassInfo().properties())
-        snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, o));
+    for (auto property_ptr : o.GetClassInfo().properties()) {
+        if (property_ptr->supportsResultOperations()) {
+            auto captured = ::lo6rs::detail::CPropertySnapshot::captureImpl(*property_ptr, o, framing_context);
+            if (captured.encounteredError() && captured.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+                throw std::invalid_argument(captured.describeError());
+            snapshots.push_back(::lo6rs::detail::legacy_property_result(std::move(captured)));
+        } else
+            snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, o));
+    }
     auto previous_ptr =
         o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
     auto previous_dynamic_ptr = o.copyDynamicData();
     auto rollback = [&]() -> Status {
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(framing_context);
+        CCallStackDebugContext::CFrame frame(framing_context, {"rollback object properties"});
+        std::optional<Status> first_failure;
         for (const auto& snapshot : snapshots) {
-            if (snapshot.m_pProperty->supportsResultOperations()) {
-                const auto restored = snapshot.m_pProperty->restoreImpl(o, snapshot.m_value, framing_context);
-                if (restored.encounteredError())
-                    return restored;
-            } else
-                snapshot.restore(o);
+            try {
+                if (snapshot.m_pProperty->supportsResultOperations()) {
+                    const auto restored = snapshot.restoreImpl(o, framing_context);
+                    if (restored.encounteredError() && !first_failure)
+                        first_failure.emplace(restored);
+                } else
+                    snapshot.restore(o);
+            } catch (...) {
+                if (!first_failure)
+                    first_failure.emplace(::lo6rs::detail::prepare_failure(framing_context,
+                        CError("native assignment threw")));
+            }
         }
+        // Restore retained state even when an independent native setter failed.
         o.replaceGenericData(std::move(previous_ptr));
         o.replaceDynamicData(std::move(previous_dynamic_ptr));
+        if (first_failure)
+            return *first_failure;
         return std::monostate{};
     };
     auto apply_transaction = [&]() -> Status {

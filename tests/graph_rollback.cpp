@@ -273,7 +273,43 @@ template <class F> static void check_nonowning_reference_services() {
                      expired.str() == token("").str() && Weak::read(expired, document).expired());
 }
 
+// A direct body transaction must restore independent properties and retained
+// state even when one of its managed restoration callbacks fails.
+static void check_direct_rollback() {
+    for (int mode : {0, 1, 2, 3}) {
+        CRollbackNode source, target;
+        source.m_marker = source.m_resultMarker = 1;
+        auto previous = std::make_unique<CGenericData>();
+        previous->m_format = format<CLegacyText>().m_id;
+        previous->m_properties.emplace_back("prior", CGenericValue{});
+        target.replaceGenericData(std::move(previous));
+        std::stringstream bytes;
+        write_object(bytes, source, format<CLegacyText>());
+        CRollbackNode::sm_bBlockRestore = (mode & 1) != 0;
+        CRollbackNode::sm_bBlockResultRestore = (mode & 2) != 0;
+        CRollbackNode::sm_failedRestores = CRollbackNode::sm_failedResultRestores = 0;
+        CRollbackNode::sm_pFirstResultFailure.reset();
+        bool rejected = false;
+        try {
+            lo6rs::serialization::detail::read_object_checked(bytes, target,
+                format<CLegacyText>(), {}, {}, [] { throw CLegacyException("reject publication"); });
+        } catch (const CLegacyException& error) {
+            rejected = true;
+            LO6RS_TEST_CHECK(std::string_view(error.what()).find(mode ? "rollback failed" : "reject publication") != std::string_view::npos);
+        }
+        LO6RS_TEST_CHECK(rejected && target.m_marker == ((mode & 1) ? 1 : 0) &&
+            target.m_resultMarker == ((mode & 2) ? 1 : 0));
+        LO6RS_TEST_CHECK(CRollbackNode::sm_failedRestores == ((mode & 1) ? 1 : 0) &&
+            CRollbackNode::sm_failedResultRestores == ((mode & 2) ? 1 : 0));
+        LO6RS_TEST_CHECK(target.genericData() && target.genericProperties().size() == 1 &&
+            target.genericProperties()[0].m_key == "prior");
+    }
+    CRollbackNode::sm_bBlockRestore = CRollbackNode::sm_bBlockResultRestore = false;
+    CRollbackNode::sm_pFirstResultFailure.reset();
+}
+
 int main() try {
+    check_direct_rollback();
     check_reference_services<CText>();
     check_reference_services<CBinary>();
     check_reference_services<CWire>();
