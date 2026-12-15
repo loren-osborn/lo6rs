@@ -271,7 +271,14 @@ public:
     }
 #endif
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
-    virtual std::string readClass(std::istream&, const CContext&) = 0;
+    virtual CResult<std::string> readClassImpl(std::istream&, const CContext&,
+        CCallStackDebugContext&) = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    std::string readClass(std::istream& in, const CContext& c) {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(readClassImpl(in, c, ctx));
+    }
+#endif
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;
     /// One stable description (or ordinary reflection) per class and operation.
 #if LO6RS_HAS_EXCEPTIONS

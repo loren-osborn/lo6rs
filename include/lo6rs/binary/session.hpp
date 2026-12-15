@@ -209,8 +209,9 @@ public:
     void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
         m_classes.writeClass(out, name, c, writingRecovery());
     }
-    std::string readClass(std::istream& in, const CContext& c) override {
-        return m_classes.readClass(in, c);
+    CResult<std::string> readClassImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext& ctx) override {
+        return m_classes.readClassImpl(in, c, ctx);
     }
     const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
                                                                    const CContext& c) override {

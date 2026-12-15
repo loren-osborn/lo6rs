@@ -184,19 +184,35 @@ class CClassDictionary {
         emitClass(m_classes.back(), c);
         return id;
     }
-    std::uint32_t version(std::string_view name, const CContext& c) const {
-        if (m_configuration.m_classVersion)
-            return m_configuration.m_classVersion(knownClass(name, c));
+    CResult<const CClassInfo*> knownClassImpl(std::string_view name, const CContext& c,
+                                            CCallStackDebugContext& ctx) const {
+        auto cls = detail::graph_class_impl(name, format<CBinary>(), c, ctx);
+        if (cls.encounteredError())
+            return cls;
+        if (!cls.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_GRAPH_CLASS, "unknown binary class: " + std::string(name)));
+        return cls;
+    }
+    CResult<std::uint32_t> versionImpl(std::string_view name, const CContext& c,
+                                       CCallStackDebugContext& ctx) const {
+        if (m_configuration.m_classVersion) {
+            auto cls = knownClassImpl(name, c, ctx);
+            if (cls.encounteredError())
+                return CResult<std::uint32_t>::propagateFailure(cls);
+            return m_configuration.m_classVersion(*cls.value());
+        }
         auto i = m_configuration.m_classVersions.find(std::string(name));
         if (i == m_configuration.m_classVersions.end())
-            throw CLegacyException("missing external binary class version: " + std::string(name));
+            LO6RS_FAIL(ctx, CError("missing external binary class version: " + std::string(name)));
         return i->second;
     }
+    std::uint32_t version(std::string_view name, const CContext& c) const {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(versionImpl(name, c, ctx));
+    }
     const CClassInfo& knownClass(std::string_view name, const CContext& c) const {
-        auto ptr = detail::graph_class(name, format<CBinary>(), c);
-        if (!ptr)
-            throw CLegacyException("unknown binary class: " + std::string(name));
-        return *ptr;
+        CCallStackDebugContext ctx;
+        return *detail::legacy_result_value(knownClassImpl(name, c, ctx));
     }
     void flattenImpl(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
                      memory::UnorderedSet<std::string_view>& names, const CContext& c,
@@ -246,25 +262,38 @@ public:
                 putIndex(out, version(name, c));
         }
     }
-    std::string readClass(std::istream& in, const CContext& c) {
+    CResult<std::string> readClassImpl(std::istream& in, const CContext& c,
+                                       CCallStackDebugContext& ctx) {
+        using Result = CResult<std::string>;
+        CCallStackDebugContext::CFrame frame(ctx, {"read Binary class reference"});
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
-            auto id = getIndex(in);
-            if (!id)
-                return {};
-            if (id > m_classes.size())
-                throw CLegacyException("invalid binary class index");
-            return m_classes[id - 1].m_name;
+            auto id = m_index.readImpl(in, ctx);
+            if (id.encounteredError())
+                return Result::propagateFailure(id);
+            if (!id.value())
+                return std::string{};
+            if (id.value() > m_classes.size())
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid binary class index"));
+            return m_classes[id.value() - 1].m_name;
         }
-        auto name = readString(in, c, StreamStringRole::CLASS_NAME);
-        if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
-            const auto stored = getIndex(in);
-            if (stored > std::numeric_limits<std::uint32_t>::max())
-                throw CLegacyException(ErrorCode::BINARY_VERSION_OUT_OF_RANGE,
-                             "external binary class version out of range: " + name);
-            const auto expected = version(name, c);
-            (void)detail::legacy_result_value(
-                tryAuthorizeBinaryVersion({name, static_cast<std::uint32_t>(stored), expected},
-                                          c.policy().m_authorizeBinaryVersionMismatch));
+        auto name = m_values.readStringImpl(in, c, ctx, StreamStringRole::CLASS_NAME);
+        if (name.encounteredError())
+            return name;
+        if (!name.value().empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
+            auto stored = m_index.readImpl(in, ctx);
+            if (stored.encounteredError())
+                return Result::propagateFailure(stored);
+            if (stored.value() > std::numeric_limits<std::uint32_t>::max())
+                LO6RS_FAIL(ctx, CError(ErrorCode::BINARY_VERSION_OUT_OF_RANGE,
+                             "external binary class version out of range: " + name.value()));
+            const auto expected = versionImpl(name.value(), c, ctx);
+            if (expected.encounteredError())
+                return Result::propagateFailure(expected);
+            const auto authorized = detail::authorize_binary_version_impl(
+                {name.value(), static_cast<std::uint32_t>(stored.value()), expected.value()},
+                c.policy().m_authorizeBinaryVersionMismatch, ctx);
+            if (authorized.encounteredError())
+                return Result::propagateFailure(authorized);
         }
         return name;
     }
