@@ -213,7 +213,11 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                     auto* property_ptr = field.m_pProperty;
                     if (property_ptr->hasFieldType())
                         property_ptr->type().validate(property_ptr->address(o));
-                    field.type().write(target, property_ptr->address(o), f, field_options);
+                    if (field.type().supportsResultIO(f, field_options))
+                        (void)::lo6rs::detail::legacy_property_result(field.type().writeImpl(
+                            target, property_ptr->address(o), f, field_options, framing_context));
+                    else
+                        field.type().write(target, property_ptr->address(o), f, field_options);
                 }
             };
             if (f.m_pFieldPayloadWrite)

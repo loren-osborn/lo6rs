@@ -5,12 +5,23 @@
 #include <lo6rs/reflection/type_capability_bindings.hpp>
 #include <ilcpl/type_catalog.hpp>
 #include <lo6rs/formats/registry.hpp>
+#include <lo6rs/formats/result_dispatch.hpp>
 #include <mutex>
 #include <cmath>
 #include <limits>
 
 namespace lo6rs {
 namespace detail {
+// Only the legacy interface translates the new diagnostics to its historical catches.
+template <class T> T legacy_property_result(CResult<T> result) {
+    if (const auto* error_ptr = result.getError()) {
+        if (error_ptr->code() == ErrorCode::PROPERTY_RANGE_VIOLATION)
+            throw std::out_of_range(error_ptr->what());
+        if (error_ptr->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE)
+            throw memory::bad_any_cast();
+    }
+    return serialization::detail::legacy_result_value(std::move(result));
+}
 template <class T> struct CIsVector : std::false_type {};
 template <class T, class A> struct CIsVector<std::vector<T, A>> : std::true_type {};
 template <class T> struct CIsAssociativeContainer : std::false_type {};
@@ -151,6 +162,117 @@ public:
     bool equals(const CType& rhs) const noexcept override {
         return this == &rhs;
     }
+    bool supportsResultIO(const serialization::CFormat& f,
+                          const serialization::CContext&) const noexcept override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T> && serialization::FullySerializable<T>)
+            return supportsResultValueOperations() && serialization::detail::supports_result_dispatch<T>(
+                static_cast<serialization::ConfiguredFormats*>(nullptr), f);
+        return false;
+    }
+    OperationResult validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::validateImpl(ptr, ctx);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+        return std::monostate{};
+    }
+    CResult<memory::any> copyValueImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+            if (supportsResultValueOperations()) {
+                if (!ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+                return memory::any(*static_cast<const T*>(ptr));
+            }
+        }
+        return CType::copyValueImpl(ptr, ctx);
+    }
+    OperationResult requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::requireReadReplacementImpl(ptr, ctx);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+        return std::monostate{};
+    }
+    OperationResult restoreValueImpl(void* ptr, const memory::any& a,
+                                     CCallStackDebugContext& ctx) const override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+            if (supportsResultValueOperations()) {
+                if (!ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+                const auto* value_ptr = memory::any_cast<T>(&a);
+                if (!value_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                *static_cast<T*>(ptr) = *value_ptr;
+                return std::monostate{};
+            }
+        }
+        return CType::restoreValueImpl(ptr, a, ctx);
+    }
+    OperationResult assignValueImpl(void* ptr, const memory::any& a,
+                                    CCallStackDebugContext& ctx) const override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+            if (supportsResultValueOperations()) {
+                const auto* value_ptr = memory::any_cast<T>(&a);
+                if (!value_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                const auto valid = validateImpl(value_ptr, ctx);
+                if (valid.encounteredError())
+                    return valid;
+                return restoreValueImpl(ptr, a, ctx);
+            }
+        }
+        return CType::assignValueImpl(ptr, a, ctx);
+    }
+    OperationResult constructOwnedValueImpl(void* ptr, const memory::any& a,
+                                            CCallStackDebugContext& ctx) const override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+            if (supportsResultValueOperations()) {
+                if (!ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+                const auto* value_ptr = memory::any_cast<T>(&a);
+                if (!value_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                const auto valid = validateImpl(value_ptr, ctx);
+                if (valid.encounteredError())
+                    return valid;
+                std::construct_at(static_cast<T*>(ptr), *value_ptr);
+                return std::monostate{};
+            }
+        }
+        return CType::constructOwnedValueImpl(ptr, a, ctx);
+    }
+    CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T> && serialization::FullySerializable<T>) {
+            if (supportsResultIO(f, c)) {
+                CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar read", {}, std::string(c.field().m_name)});
+                const auto value = serialization::detail::read_result_dispatch<T>(
+                    static_cast<serialization::ConfiguredFormats*>(nullptr), f, in, c, ctx);
+                if (value.encounteredError())
+                    return CResult<memory::any>::propagateFailure(value);
+                const auto valid = validateImpl(&value.value(), ctx);
+                if (valid.encounteredError())
+                    return CResult<memory::any>::propagateFailure(valid);
+                return memory::any(value.value());
+            }
+        }
+        return CType::readDefaultImpl(in, f, c, ctx);
+    }
+    OperationResult writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if constexpr (serialization::detail::NativeBinaryScalar<T> && serialization::FullySerializable<T>) {
+            if (supportsResultIO(f, c)) {
+                CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar write", {}, std::string(c.field().m_name)});
+                const auto valid = validateImpl(ptr, ctx);
+                if (valid.encounteredError())
+                    return valid;
+                return serialization::detail::write_result_dispatch(
+                    static_cast<serialization::ConfiguredFormats*>(nullptr), f, out,
+                    *static_cast<const T*>(ptr), c, ctx);
+            }
+        }
+        return CType::writeImpl(out, ptr, f, c, ctx);
+    }
     void validate(const void*) const override {}
     memory::any defaultValue() const override {
         if constexpr (memory::is_pmr_value<T>) {
@@ -172,6 +294,10 @@ public:
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                             const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(readDefaultImpl(s, f, c, ctx));
+        }
         if constexpr (memory::is_pmr_value<T>) {
             T next(memory::resource());
             read(s, &next, f, c);
@@ -193,6 +319,10 @@ public:
     memory::any readValue(std::istream& s, const void* current_value_ptr,
                           const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(readValueImpl(s, current_value_ptr, f, c, ctx));
+        }
         if constexpr (memory::is_pmr_value<T>) {
             T next(*static_cast<const T*>(current_value_ptr), memory::resource());
             read(s, &next, f, c);
@@ -235,6 +365,11 @@ public:
             std::terminate();
     }
     void restoreValue(void* ptr, const memory::any& a) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(restoreValueImpl(ptr, a, ctx));
+            return;
+        }
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
                       detail::CSafeCopyAssignment<T>::value)
             restoreNative(ptr, memory::any_cast<const T&>(a));
@@ -242,6 +377,11 @@ public:
             throw std::logic_error("value is not copy assignable");
     }
     void assignValue(void* ptr, const memory::any& a) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(assignValueImpl(ptr, a, ctx));
+            return;
+        }
         if constexpr (std::is_copy_constructible_v<T>) {
             auto& v = memory::any_cast<const T&>(a);
             validate(&v);
@@ -267,6 +407,11 @@ public:
     }
     void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(writeImpl(s, ptr, f, c, ctx));
+            return;
+        }
         if constexpr (serialization::FullySerializable<T>) {
             validate(ptr);
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
@@ -276,6 +421,11 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(readImpl(s, ptr, f, c, ctx));
+            return;
+        }
         if constexpr (serialization::native_codec_descriptor_error<T> != nullptr)
             throw serialization::CError(serialization::native_codec_descriptor_error<T>);
         else if constexpr (serialization::FullySerializable<T> && std::is_move_assignable_v<T>) {
@@ -299,6 +449,9 @@ public:
 template <class T> class CNativeType final : public CNativeTypeBase<T> {
 public:
     LO6RS_DECLARE_NATIVE_CAST(CNativeType, CNativeTypeBase<T>);
+    bool supportsResultValueOperations() const noexcept override {
+        return serialization::detail::NativeBinaryScalar<T>;
+    }
     bool equals(const CType& rhs) const noexcept override {
         return object_cast<const CNativeType>(&rhs) != nullptr;
     }

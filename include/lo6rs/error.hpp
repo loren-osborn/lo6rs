@@ -50,7 +50,11 @@ enum class ErrorCode {
     DIGEST_REGION_LIMIT,
     INVALID_DIGEST_ALGORITHM,
     INVALID_UNKNOWN_CLASS_DEFINITION,
-    METADATA_CAPTURE_LIMIT
+    METADATA_CAPTURE_LIMIT,
+    UNSUPPORTED_PROPERTY_OPERATION,
+    INVALID_PROPERTY_STORAGE,
+    INVALID_BOXED_PROPERTY_TYPE,
+    PROPERTY_RANGE_VIOLATION
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

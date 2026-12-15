@@ -65,6 +65,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             translated.prepareRead(*field.m_pTranslationProfile);
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
+    CCallStackDebugContext framing_context;
     auto stage = [&](const detail::CBoundField& field, std::istream& source) {
         auto scoped = detail::field_context(f, c, o.classInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
@@ -78,7 +79,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 auto ptr = field.m_pProperty;
                 if (ptr->hasFieldType())
                     ptr->type().requireReadReplacement(ptr->address(o));
-                auto v = field.type().readValue(source, ptr->address(o), f, field_options);
+                auto v = field.type().supportsResultIO(f, field_options)
+                    ? ::lo6rs::detail::legacy_property_result(field.type().readValueImpl(
+                          source, ptr->address(o), f, field_options, framing_context))
+                    : field.type().readValue(source, ptr->address(o), f, field_options);
                 staged.push_back([ptr, &o, v = std::move(v)] { ptr->assign(o, v); });
             }
         };
@@ -111,7 +115,6 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     memory::Vector<CGenericProperty> unknown;
     const bool configured_text_bool =
         f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax;
-    CCallStackDebugContext framing_context;
     if (f.m_pResultFields)
         (void)detail::legacy_result_value(detail::object_begin_read_impl(s, f, c, framing_context));
     else if (configured_text_bool)

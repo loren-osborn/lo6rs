@@ -116,6 +116,72 @@ void check_descriptor_interning() {
     check(renewed_ptr == integer_type<int>(101, 109, 104));
 }
 
+void check_result_scalar_contract() {
+    using serialization::CContext;
+    auto type_ptr = integer_type<int>(1, 5, 3);
+    const CType& type = *type_ptr;
+    CCallStackDebugContext ctx;
+    CCallStackDebugContext::CFrame frame(ctx, {"property transaction"});
+    check(type.supportsResultValueOperations());
+    int target = 3;
+    const auto invalid = type.assignValueImpl(&target, memory::any(9), ctx);
+    check(invalid.encounteredError() && invalid.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+    check(invalid.context() && invalid.context()->m_frame.m_operation == "property transaction");
+    check(target == 3);
+    const auto wrong = type.assignValueImpl(&target, memory::any(4.0), ctx);
+    check(wrong.encounteredError() && wrong.getError()->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE);
+    check(target == 3);
+    check(type.assignValueImpl(&target, memory::any(5), ctx).hasValue() && target == 5);
+    check(type.restoreValueImpl(&target, memory::any(9), ctx).hasValue() && target == 9);
+    const auto snapshot = type.copyValueImpl(&target, ctx);
+    check(snapshot.hasValue() && memory::any_cast<int>(snapshot.value()) == 9);
+    check(type.validateImpl(nullptr, ctx).encounteredError());
+    check(type.restoreValueImpl(nullptr, memory::any(3), ctx).encounteredError());
+    alignas(int) std::byte storage[sizeof(int)];
+    check(type.constructOwnedValueImpl(storage, memory::any(9), ctx).encounteredError());
+    check(type.constructOwnedValueImpl(storage, memory::any(2), ctx).hasValue());
+    check(*std::launder(reinterpret_cast<int*>(storage)) == 2);
+    type.destroyOwnedValue(storage);
+    for (auto format_ptr : serialization::formats()) {
+        CContext c;
+        check(type.supportsResultIO(*format_ptr, c));
+        std::stringstream bytes;
+        check(type.writeImpl(bytes, &target, *format_ptr, c, ctx).encounteredError());
+        check(bytes.str().empty());
+        const int valid = 4;
+        check(type.writeImpl(bytes, &valid, *format_ptr, c, ctx).hasValue());
+        const auto decoded = type.readValueImpl(bytes, &target, *format_ptr, c, ctx);
+        check(decoded.hasValue() && memory::any_cast<int>(decoded.value()) == 4 && target == 9);
+        bytes.clear(); bytes.seekg(0);
+        check(type.readImpl(bytes, &target, *format_ptr, c, ctx).hasValue() && target == 4);
+        std::stringstream truncated;
+        check(type.readImpl(truncated, &target, *format_ptr, c, ctx).encounteredError() && target == 4);
+        std::stringstream out_of_range;
+        const auto plain = value_type<int>();
+        const int bad = 9;
+        check(plain->writeImpl(out_of_range, &bad, *format_ptr, c, ctx).hasValue());
+        const auto rejected = type.readImpl(out_of_range, &target, *format_ptr, c, ctx);
+        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        check(target == 4);
+        target = 9;
+    }
+    const auto custom = make_type<CCustomDefault>(3);
+    check(!custom->supportsResultValueOperations());
+    check(custom->validateImpl(&target, ctx).encounteredError());
+    const auto floating = float_type<float>(-1, 1);
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    check(floating->validateImpl(&nan, ctx).encounteredError());
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    try {
+        (void)type.assignValueImpl(&target, memory::any(9), throwing);
+        check(false);
+    } catch (const CSpecificException<CError>& exception) {
+        check(exception.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+    }
+#endif
+}
+
 void check_native_assignment() {
     const auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->supportsDirectNativeAssignment());
@@ -142,6 +208,7 @@ int main() try {
     check_descriptor_interning();
     check_exact_descriptor_contract();
     check_native_assignment();
+    check_result_scalar_contract();
     auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->definitionObject());
     // The optional metaclasses are not registered merely by creating a type.

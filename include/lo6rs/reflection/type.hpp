@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/reflection/type_capabilities.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <lo6rs/reflection/object_base.hpp>
 #include <cstdint>
 #include <functional>
@@ -365,6 +366,56 @@ public:
     virtual std::size_t size() const noexcept = 0;
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;
+    // Result operations are opt-in: a legacy descriptor must never acquire a
+    // native implementation that bypasses its semantic overrides.
+    using OperationResult = CResult<std::monostate>;
+    virtual bool supportsResultValueOperations() const noexcept { return false; }
+    virtual bool supportsResultIO(const serialization::CFormat&,
+                                  const serialization::CContext&) const noexcept { return false; }
+    virtual OperationResult validateImpl(const void*, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "validation not migrated"));
+    }
+    virtual CResult<memory::any> copyValueImpl(const void*, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "copy not migrated"));
+    }
+    virtual OperationResult constructOwnedValueImpl(void*, const memory::any&,
+                                                     CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "construction not migrated"));
+    }
+    virtual OperationResult assignValueImpl(void*, const memory::any&,
+                                            CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "assignment not migrated"));
+    }
+    virtual OperationResult restoreValueImpl(void*, const memory::any&,
+                                             CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "restoration not migrated"));
+    }
+    virtual CResult<memory::any> readDefaultImpl(std::istream&, const serialization::CFormat&,
+          const serialization::CContext&, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "read not migrated"));
+    }
+    virtual OperationResult requireReadReplacementImpl(const void*, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "replacement not migrated"));
+    }
+    virtual CResult<memory::any> readValueImpl(std::istream& in, const void* current_ptr,
+          const serialization::CFormat& f, const serialization::CContext& c,
+          CCallStackDebugContext& ctx) const {
+        const auto replacement = requireReadReplacementImpl(current_ptr, ctx);
+        if (replacement.encounteredError())
+            return CResult<memory::any>::propagateFailure(replacement);
+        return readDefaultImpl(in, f, c, ctx);
+    }
+    virtual OperationResult writeImpl(std::ostream&, const void*, const serialization::CFormat&,
+          const serialization::CContext&, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "write not migrated"));
+    }
+    virtual OperationResult readImpl(std::istream& in, void* ptr, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const {
+        const auto value = readValueImpl(in, ptr, f, c, ctx);
+        if (value.encounteredError())
+            return OperationResult::propagateFailure(value);
+        return assignValueImpl(ptr, value.value(), ctx);
+    }
     virtual void validate(const void*) const = 0;
     virtual memory::any copyValue(const void*) const = 0;
     // A semantic default is distinct from an unvalidated deserialization scratch value.

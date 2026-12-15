@@ -48,6 +48,17 @@ public:
         auto p = object_cast<const CIntegerType>(&rhs);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
+    bool supportsResultValueOperations() const noexcept override {
+        return serialization::detail::NativeBinaryScalar<T>;
+    }
+    typename CType::OperationResult validateImpl(const void* value_ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations() || !value_ptr)
+            return CNativeTypeBase<T>::validateImpl(value_ptr, ctx);
+        const T v = *static_cast<const T*>(value_ptr);
+        if (v < m_min || v > m_max)
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "integer outside semantic range"));
+        return std::monostate{};
+    }
     void validate(const void* value_ptr) const override {
         const T v = *static_cast<const T*>(value_ptr);
         if (v < m_min || v > m_max)
@@ -105,6 +116,17 @@ public:
         auto p = object_cast<const CFloatType>(&r);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
+    bool supportsResultValueOperations() const noexcept override {
+        return serialization::detail::NativeBinaryScalar<T>;
+    }
+    typename CType::OperationResult validateImpl(const void* v_ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations() || !v_ptr)
+            return CNativeTypeBase<T>::validateImpl(v_ptr, ctx);
+        const auto x = *static_cast<const T*>(v_ptr);
+        if (!(x >= m_min && x <= m_max))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "float outside semantic range"));
+        return std::monostate{};
+    }
     void validate(const void* v_ptr) const override {
         auto x = *static_cast<const T*>(v_ptr);
         if (!(x >= m_min && x <= m_max))
@@ -133,6 +155,9 @@ class CDefaultValueType final : public CNativeTypeBase<T> {
 
 public:
     LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeTypeBase<T>);
+    bool supportsResultValueOperations() const noexcept override {
+        return serialization::detail::NativeBinaryScalar<T>;
+    }
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);
