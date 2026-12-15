@@ -50,7 +50,7 @@ public:
         return v;
     }
 };
-class CFramedInteger final : public CStreamIntegerCodec {
+class CFramedInteger final : public CLegacyIntegerCodec {
     std::shared_ptr<const CStreamIntegerCodec> m_pInner;
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
     std::size_t m_maximum;

@@ -23,11 +23,13 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::INTRINSIC};
     }
-    void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
-        detail::legacy_result_value(tryWriteBase128Integer(out, bits, shape, m_order));
+    CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
+            CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+        return write_base128_integer_impl(out, bits, shape, m_order, context);
     }
-    std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
-        return detail::legacy_result_value(tryReadBase128Integer(in, shape, m_order));
+    CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
+                                   CCallStackDebugContext& context) const override {
+        return read_base128_integer_impl(in, shape, m_order, context);
     }
 };
 class CBase128Index final : public CStreamIndexCodec {

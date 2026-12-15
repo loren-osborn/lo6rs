@@ -189,11 +189,13 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::FIXED_BYTES, m_bytes};
     }
-    void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
-        detail::legacy_result_value(tryWriteFixedWidthInteger(out, bits, shape, m_bytes, m_order));
+    CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
+            CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+        return write_fixed_width_integer_impl(out, bits, shape, m_bytes, m_order, context);
     }
-    std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
-        return detail::legacy_result_value(tryReadFixedWidthInteger(in, shape, m_bytes, m_order));
+    CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
+                                   CCallStackDebugContext& context) const override {
+        return read_fixed_width_integer_impl(in, shape, m_bytes, m_order, context);
     }
 };
 } // namespace stream_detail

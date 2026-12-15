@@ -1,3 +1,4 @@
+#include <lo6rs/stream/integers.hpp>
 #include <lo6rs/stream/unicode_index.hpp>
 #include <lo6rs/formats/binary_scalar.hpp>
 #include <lo6rs/stream/integer_values.hpp>
@@ -110,6 +111,67 @@ template <class T> void error(const CResult<T>& result, ErrorCode code) {
     const auto* error_ptr = result.getError();
     check(error_ptr && error_ptr->code() == code && error_ptr->what()[0],
           "incorrect structured failure");
+}
+void virtual_integer_results() {
+    const auto codecs = {little_endian_integer(), zigzag_integer(), decimal_integer(),
+                         delimited_decimal_integer()};
+    for (const auto& codec_ptr : codecs) {
+        for (unsigned bytes : {1u, 2u, 4u, 8u}) {
+            const auto max = UINT64_MAX >> (64 - 8 * bytes);
+            for (auto sign : {StreamSignedness::SIGNED_VALUE, StreamSignedness::UNSIGNED_VALUE}) {
+                const CStreamIntegerShape shape{bytes, sign};
+                for (std::uint64_t bits : {UINT64_C(0), UINT64_C(1), max / 2, max / 2 + 1, max}) {
+                    std::ostringstream out;
+                    check(codec_ptr->tryWrite(out, bits, shape).hasValue(), "virtual integer write");
+                    std::istringstream in(out.str() + " ");
+                    value(codec_ptr->tryRead(in, shape), bits);
+                    check(in.peek() == ' ', "virtual integer consumed next value");
+                    if (codec_ptr != decimal_integer()) {
+                        const auto encoded = out.str();
+                        for (std::size_t i = 0; i < encoded.size(); ++i) {
+                            std::istringstream truncated(encoded.substr(0, i));
+                            check(codec_ptr->tryRead(truncated, shape).encounteredError(),
+                                  "truncated virtual integer accepted");
+                        }
+                    }
+                }
+                if (bytes != 8) {
+                    std::ostringstream out;
+                    error(codec_ptr->tryWrite(out, max + 1, shape), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+                    check(out.str().empty(), "oversized virtual integer emitted bytes");
+                }
+            }
+        }
+        for (const auto shape : {CStreamIntegerShape{0, StreamSignedness::UNSIGNED_VALUE},
+                                  CStreamIntegerShape{3, StreamSignedness::SIGNED_VALUE},
+                                  CStreamIntegerShape{1, static_cast<StreamSignedness>(-1)}}) {
+            std::ostringstream out;
+            error(codec_ptr->tryWrite(out, 0, shape), ErrorCode::INVALID_INTEGER_SHAPE);
+            check(out.str().empty(), "invalid virtual shape emitted bytes");
+            std::istringstream in("!");
+            error(codec_ptr->tryRead(in, shape), ErrorCode::INVALID_INTEGER_SHAPE);
+            check(in.peek() == '!', "invalid virtual shape consumed bytes");
+        }
+    }
+    std::istringstream bad("17!");
+    CCallStackDebugContext context;
+    CCallStackDebugContext::CFrame frame(context, {"caller"});
+    auto result = delimited_decimal_integer()->readImpl(bad, {4, StreamSignedness::UNSIGNED_VALUE}, context);
+    check(result.encounteredError() && result.describeError().find("caller") != std::string::npos &&
+              result.describeError().find("delimited decimal integer") != std::string::npos,
+          "virtual integer discarded diagnostics");
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream throwing("17!");
+    CCallStackDebugContext throwing_context(ErrorPropagation::THROW_EXCEPTION);
+    CCallStackDebugContext::CFrame throwing_frame(throwing_context, {"caller"});
+    bool caught = false;
+    try { (void)delimited_decimal_integer()->readImpl(throwing, {4, StreamSignedness::UNSIGNED_VALUE}, throwing_context); }
+    catch (const CException& exception) {
+        caught = true;
+        check(exception.describe() == result.describeError(), "virtual integer diagnostics differ");
+    }
+    check(caught, "virtual integer did not throw");
+#endif
 }
 void unicode_scalar_results() {
     using Encoding = StreamCharacterEncoding;
@@ -1750,6 +1812,7 @@ int main(int argc, char** argv) {
     configurable_integer_results();
     stream_index_results();
     unicode_scalar_results();
+    virtual_integer_results();
     text_output_results();
     quoted_results();
     text_name_results();
