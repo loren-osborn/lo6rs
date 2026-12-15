@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/detail/property_snapshot.hpp>
+#include <lo6rs/detail/transaction_rollback.hpp>
 #include <lo6rs/lists/positional_type.hpp>
 #include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/serialization/inline_objects.hpp>
@@ -871,31 +872,10 @@ private:
             CCallStackDebugContext::CFrame rollback_frame(ctx, {"restore reflected structural record"});
             std::optional<Status> first_failure;
             for (const auto& snapshot : snapshots) {
-                try {
-                    const auto restore = [&]() -> Status {
-                        const auto& property = *snapshot.m_pProperty;
-                        // Supplemented reads require exact native snapshots.
-                        if (supplementaryActive(c)) {
-                            if (property.supportsResultOperations()) {
-                                const auto address = property.addressImpl(object, ctx);
-                                if (address.encounteredError()) return Status::propagateFailure(address);
-                                return property.type().restoreValueImpl(address.value(), snapshot.m_value, ctx);
-                            }
-                            property.type().restoreValue(property.address(object), snapshot.m_value);
-                        } else if (property.supportsResultOperations())
-                            return snapshot.restoreImpl(object, ctx);
-                        else
-                            snapshot.restore(object);
-                        return std::monostate{};
-                    };
-                    const auto restored = restore();
-                    if (restored.encounteredError() && !first_failure)
-                        first_failure.emplace(restored);
-                } catch (...) {
-                    if (!first_failure)
-                        first_failure.emplace(::lo6rs::detail::prepare_failure(ctx,
-                            CError("native assignment threw")));
-                }
+                // Supplemented reads require exact native snapshots.
+                const auto restored = snapshot.restoreForRollbackImpl(object, ctx, supplementaryActive(c));
+                if (restored.encounteredError() && !first_failure)
+                    first_failure.emplace(restored);
             }
             object.replaceGenericData(std::move(previous_generic_ptr));
             object.replaceDynamicData(std::move(previous_dynamic_ptr));
@@ -926,23 +906,7 @@ private:
                 finalize();
             return std::monostate{};
         };
-        std::optional<Status> failure;
-        try {
-            const auto status = apply();
-            if (status.hasValue()) return status;
-            failure.emplace(status);
-        } catch (...) {
-            const auto restored = rollback();
-            if (restored.encounteredError())
-                std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
-                    "rollback failed: " + restored.describeError(), restored.shareError()));
-            throw;
-        }
-        const auto restored = rollback();
-        if (restored.encounteredError())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSPECIFIED,
-                "rollback failed: " + restored.describeError(), failure->shareError()));
-        return *failure;
+        return ::lo6rs::detail::publish_with_rollback_impl(apply, rollback, ctx);
     }
     void publish(CObject& object, const CRecord& record, const CContext& c,
                  const std::function<void()>& finalize = {}) const {

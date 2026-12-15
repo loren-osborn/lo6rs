@@ -417,19 +417,9 @@ class CGraphReadSession {
             if (node)
                 node->replaceDynamicData(nullptr);
         for (auto i = m_initial.rbegin(); i != m_initial.rend(); ++i) {
-            try {
-                if (i->m_field.m_pProperty->supportsResultOperations()) {
-                    const auto restored = i->m_field.restoreImpl(*i->m_pObject, ctx);
-                    if (restored.encounteredError() && !first_failure)
-                        first_failure.emplace(restored);
-                } else
-                    i->m_field.restore(*i->m_pObject);
-            } catch (...) {
-                // Compatibility with legacy application setters: preserve
-                // cleanup of the other snapshots even when one throws.
-                if (!first_failure)
-                    first_failure.emplace(::lo6rs::detail::prepare_failure(ctx, CError("native assignment threw")));
-            }
+            const auto restored = i->m_field.restoreForRollbackImpl(*i->m_pObject, ctx);
+            if (restored.encounteredError() && !first_failure)
+                first_failure.emplace(restored);
         }
         if (first_failure)
             return *first_failure;

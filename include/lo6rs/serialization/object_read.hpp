@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/serialization/population.hpp>
 #include <lo6rs/detail/property_snapshot.hpp>
+#include <lo6rs/detail/transaction_rollback.hpp>
 #include <lo6rs/serialization/dynamic_fields.hpp>
 #include <lo6rs/serialization/text_body_dispatch.hpp>
 #include <lo6rs/serialization/binary_inline_dispatch.hpp>
@@ -456,18 +457,9 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
         CCallStackDebugContext::CFrame frame(framing_context, {"rollback object properties"});
         std::optional<Status> first_failure;
         for (const auto& snapshot : snapshots) {
-            try {
-                if (snapshot.m_pProperty->supportsResultOperations()) {
-                    const auto restored = snapshot.restoreImpl(o, framing_context);
-                    if (restored.encounteredError() && !first_failure)
-                        first_failure.emplace(restored);
-                } else
-                    snapshot.restore(o);
-            } catch (...) {
-                if (!first_failure)
-                    first_failure.emplace(::lo6rs::detail::prepare_failure(framing_context,
-                        CError("native assignment threw")));
-            }
+            const auto restored = snapshot.restoreForRollbackImpl(o, framing_context);
+            if (restored.encounteredError() && !first_failure)
+                first_failure.emplace(restored);
         }
         // Restore retained state even when an independent native setter failed.
         o.replaceGenericData(std::move(previous_ptr));
@@ -521,38 +513,7 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
         asset_scope.commit();
         return std::monostate{};
     };
-    // Legacy application callbacks can still throw. Native result failures
-    // instead reach rollback as values; do not throw between property apply
-    // and rollback, or run rollback twice when the result is finally adapted.
-    std::optional<Status> failure;
-    try {
-        const auto applied = apply_transaction();
-        if (applied.hasValue())
-            return applied;
-        failure.emplace(applied);
-    } catch (...) {
-        std::optional<Status> restored;
-        try {
-            restored.emplace(rollback());
-        } catch (...) {
-            throw CLegacyException("rollback failed: native assignment threw");
-        }
-        if (restored->encounteredError())
-            throw CLegacyException(ErrorCode::UNSPECIFIED,
-                "rollback failed: " + restored->describeError(), restored->shareError());
-        throw;
-    }
-    std::optional<Status> restored;
-    try {
-        restored.emplace(rollback());
-    } catch (...) {
-        throw CLegacyException(ErrorCode::UNSPECIFIED,
-            "rollback failed: native assignment threw", failure->shareError());
-    }
-    if (restored->encounteredError())
-        LO6RS_FAIL(framing_context, CError(ErrorCode::UNSPECIFIED,
-            "rollback failed: " + restored->describeError(), failure->shareError()));
-    return *failure;
+    return ::lo6rs::detail::publish_with_rollback_impl(apply_transaction, rollback, framing_context);
 }
 // Legacy public and configured-document adapters retain the historical catches.
 inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,

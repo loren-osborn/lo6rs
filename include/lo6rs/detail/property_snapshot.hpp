@@ -41,6 +41,46 @@ struct CPropertySnapshot {
     [[nodiscard]] CResult<std::monostate> restoreImpl(CObject& object, CCallStackDebugContext& ctx) const {
         return m_pProperty->restoreImpl(object, m_value, ctx);
     }
+    /// Restore an independent transaction snapshot. Native result failures
+    /// preserve their identity. Legacy setters are isolated at this boundary so
+    /// a rejected restoration cannot stop subsequent independent cleanup.
+    /// Supplementary record snapshots may explicitly restore raw native storage.
+    [[nodiscard]] CResult<std::monostate> restoreForRollbackImpl(
+        CObject& object, CCallStackDebugContext& ctx, bool raw_storage_bool = false) const {
+        using Status = CResult<std::monostate>;
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
+        const auto& property = *m_pProperty;
+        if (property.supportsResultOperations()) {
+            if (raw_storage_bool) {
+                const auto address = property.addressImpl(object, ctx);
+                if (address.encounteredError())
+                    return Status::propagateFailure(address);
+                return property.type().restoreValueImpl(address.value(), m_value, ctx);
+            }
+            return restoreImpl(object, ctx);
+        }
+#if LO6RS_HAS_EXCEPTIONS
+        CCallStackDebugContext::CFrame frame(ctx,
+            {"restore legacy property", {}, std::string(property.name().m_programmatic)});
+        try {
+            if (raw_storage_bool)
+                property.type().restoreValue(property.address(object), m_value);
+            else
+                restore(object);
+            return std::monostate{};
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(ctx, CError(error.code(),
+                std::string("native assignment threw: ") + error.what(), error.shareError()));
+        } catch (const std::exception& error) {
+            LO6RS_FAIL(ctx, CError(std::string("native assignment threw: ") + error.what()));
+        } catch (...) {
+            LO6RS_FAIL(ctx, CError("native assignment threw"));
+        }
+#else
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                             "legacy property restoration not migrated"));
+#endif
+    }
 #if LO6RS_HAS_EXCEPTIONS
     static CPropertySnapshot capture(const CProperty& property, CObject& object) {
         if (property.supportsResultOperations()) {
