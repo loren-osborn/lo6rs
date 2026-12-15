@@ -5,6 +5,8 @@
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/detail/checked_continuation.hpp>
 #include <lo6rs/formats/context.hpp>
+#include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/formats/primitive_write.hpp>
 #include <lo6rs/stream/indices.hpp>
 #include <algorithm>
 #include <array>
@@ -17,6 +19,9 @@ enum class StreamFieldSkipping { UNSUPPORTED, SUPPORTED };
 /// synchronously exactly once; a skippable frame can consume a payload without
 /// invoking a semantic decoder. The continuation and stream must not be retained.
 /// A frame must propagate continuation failure rather than treating it as success.
+using FieldStatus = CResult<std::monostate>;
+using FieldWriter = std::function<FieldStatus(std::ostream&)>;
+using FieldReader = std::function<FieldStatus(std::istream&)>;
 class CStreamFieldCodec {
 public:
     virtual ~CStreamFieldCodec() = default;
@@ -43,11 +48,100 @@ public:
         return {skipping() == StreamFieldSkipping::SUPPORTED ? StreamBoundaryKind::INTRINSIC
                                                              : StreamBoundaryKind::DELEGATED};
     }
+#if LO6RS_HAS_EXCEPTIONS
+    // Transitional contract for existing application-defined frames. New
+    // implementations override the result contract via CNativeFieldCodec.
     virtual void write(std::ostream&, const CContext&,
                        const std::function<void(std::ostream&)>&) const = 0;
     virtual void read(std::istream&, const CContext&,
                       const std::function<void(std::istream&)>&) const = 0;
     virtual void skip(std::istream&, const CContext&) const = 0;
+    virtual FieldStatus writeImpl(std::ostream& out, const CContext& c,
+                                  const FieldWriter& value, CCallStackDebugContext& ctx) const {
+        std::optional<FieldStatus> failure;
+        try {
+            write(out, c, [&](std::ostream& payload) {
+                const auto status = value(payload);
+                if (status.encounteredError() && !failure)
+                    failure.emplace(status);
+                (void)detail::legacy_result_value(status);
+            });
+        } catch (const CLegacyException& error) {
+            if (failure)
+                return *failure;
+            LO6RS_FAIL(ctx, error.diagnostic());
+        }
+        if (failure)
+            return *failure;
+        return std::monostate{};
+    }
+    virtual FieldStatus readImpl(std::istream& in, const CContext& c,
+                                 const FieldReader& value, CCallStackDebugContext& ctx) const {
+        std::optional<FieldStatus> failure;
+        try {
+            read(in, c, [&](std::istream& payload) {
+                const auto status = value(payload);
+                if (status.encounteredError() && !failure)
+                    failure.emplace(status);
+                (void)detail::legacy_result_value(status);
+            });
+        } catch (const CLegacyException& error) {
+            if (failure)
+                return *failure;
+            LO6RS_FAIL(ctx, error.diagnostic());
+        }
+        if (failure)
+            return *failure;
+        return std::monostate{};
+    }
+    virtual FieldStatus skipImpl(std::istream& in, const CContext& c,
+                                 CCallStackDebugContext& ctx) const {
+        try {
+            skip(in, c);
+            return std::monostate{};
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(ctx, error.diagnostic());
+        }
+    }
+#else
+    virtual FieldStatus writeImpl(std::ostream&, const CContext&, const FieldWriter&,
+                                  CCallStackDebugContext&) const = 0;
+    virtual FieldStatus readImpl(std::istream&, const CContext&, const FieldReader&,
+                                 CCallStackDebugContext&) const = 0;
+    virtual FieldStatus skipImpl(std::istream&, const CContext&, CCallStackDebugContext&) const = 0;
+#endif
+};
+/// Base for result-native frame implementations. Legacy callbacks are only
+/// adapters on exception-capable builds, never part of the native call chain.
+class CNativeFieldCodec : public CStreamFieldCodec {
+public:
+    virtual FieldStatus writeImpl(std::ostream&, const CContext&, const FieldWriter&,
+                                  CCallStackDebugContext&) const override = 0;
+    virtual FieldStatus readImpl(std::istream&, const CContext&, const FieldReader&,
+                                 CCallStackDebugContext&) const override = 0;
+    virtual FieldStatus skipImpl(std::istream&, const CContext&, CCallStackDebugContext&) const override = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    void write(std::ostream& out, const CContext& c,
+               const std::function<void(std::ostream&)>& value) const final {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(writeImpl(out, c, [&](std::ostream& payload) -> FieldStatus {
+            value(payload);
+            return std::monostate{};
+        }, ctx));
+    }
+    void read(std::istream& in, const CContext& c,
+              const std::function<void(std::istream&)>& value) const final {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(readImpl(in, c, [&](std::istream& payload) -> FieldStatus {
+            value(payload);
+            return std::monostate{};
+        }, ctx));
+    }
+    void skip(std::istream& in, const CContext& c) const final {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(skipImpl(in, c, ctx));
+    }
+#endif
 };
 /// One decoded byte and the byte following the configured escape prefix.
 struct CFieldEscapeMapping {
@@ -64,7 +158,8 @@ struct CFieldDelimiterOptions {
     memory::Vector<CFieldEscapeMapping> m_mappings;
 };
 namespace stream_detail {
-class CPositionalField final : public CStreamFieldCodec {
+using FrameResult = CResult<std::shared_ptr<const CStreamFieldCodec>>;
+class CPositionalField final : public CNativeFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -72,158 +167,214 @@ public:
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::UNSUPPORTED;
     }
-    void write(std::ostream& out, const CContext&,
-               const std::function<void(std::ostream&)>& value) const override {
-        value(out);
-    }
-    void read(std::istream& in, const CContext&,
-              const std::function<void(std::istream&)>& value) const override {
-        value(in);
-    }
-    void skip(std::istream&, const CContext&) const override {
-        throw CLegacyException("cannot skip positional stream field");
+    FieldStatus writeImpl(std::ostream& out, const CContext&, const FieldWriter& value,
+                          CCallStackDebugContext&) const override { return value(out); }
+    FieldStatus readImpl(std::istream& in, const CContext&, const FieldReader& value,
+                         CCallStackDebugContext&) const override { return value(in); }
+    FieldStatus skipImpl(std::istream&, const CContext&, CCallStackDebugContext& ctx) const override {
+        LO6RS_FAIL(ctx, CError("cannot skip positional stream field"));
     }
 };
-// Frame helpers are semantic-type agnostic. A bounded continuation is allowed
-// to observe EOF, but must not fail or leave unused payload bytes.
-inline std::string stage_payload(const CContext& c,
-                                 const std::function<void(std::ostream&)>& value) {
+// A bounded continuation may observe EOF, but must consume the whole payload.
+inline CResult<std::string> stage_payload_impl(const CContext& c, const FieldWriter& value,
+                                                CCallStackDebugContext& ctx) {
     std::stringbuf buffer;
     auto remaining = c.limits().m_maxGraphBytes;
     detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream staged(&bounded);
-    value(staged);
+    const auto status = value(staged);
+    if (status.encounteredError())
+        return CResult<std::string>::propagateFailure(status);
     if (!staged)
-        throw CLegacyException("stream payload write budget exceeded");
+        LO6RS_FAIL(ctx, CError("stream payload write budget exceeded"));
     return std::move(buffer).str();
 }
-inline void read_payload(std::istream& in, std::size_t size,
-                         const std::function<void(std::istream&)>& value) {
+inline FieldStatus read_payload_impl(std::istream& in, std::size_t size, const FieldReader& value,
+                                     CCallStackDebugContext& ctx) {
+    if (!in || !in.rdbuf() || !detail::input_configuration_supported(in))
+        LO6RS_FAIL(ctx, detail::byte_read_error(in));
     detail::CLimitedInput bounded(in.rdbuf(), size);
     std::istream field(&bounded);
-    value(field);
+    const auto status = value(field);
+    if (status.encounteredError())
+        return status;
     if (!field || bounded.remaining())
-        throw CLegacyException("stream payload extent mismatch");
+        LO6RS_FAIL(ctx, CError("stream payload extent mismatch"));
+    return std::monostate{};
 }
-inline void skip_payload(std::istream& in, std::size_t n) {
+inline FieldStatus skip_payload_impl(std::istream& in, std::size_t n, CCallStackDebugContext& ctx) {
+    if (!detail::input_configuration_supported(in))
+        LO6RS_FAIL(ctx, detail::byte_read_error(in));
     std::array<char, 4096> scratch{};
     while (n) {
-        auto chunk = std::min(n, scratch.size());
-        if (!in.read(scratch.data(), static_cast<std::streamsize>(chunk)))
-            throw CLegacyException("truncated stream payload");
+        const auto chunk = std::min(n, scratch.size());
+        bool read_bool = false;
+#if LO6RS_HAS_EXCEPTIONS
+        try {
+            read_bool = static_cast<bool>(in.read(scratch.data(), static_cast<std::streamsize>(chunk)));
+        } catch (const std::ios_base::failure&) {}
+#else
+        read_bool = static_cast<bool>(in.read(scratch.data(), static_cast<std::streamsize>(chunk)));
+#endif
+        if (!read_bool)
+            LO6RS_FAIL(ctx, detail::byte_read_error(in));
         n -= chunk;
     }
+    return std::monostate{};
 }
-class CLengthField final : public CStreamFieldCodec {
+#if LO6RS_HAS_EXCEPTIONS
+inline std::string stage_payload(const CContext& c, const std::function<void(std::ostream&)>& value) {
+    CCallStackDebugContext ctx;
+    return detail::legacy_result_value(stage_payload_impl(c, [&](std::ostream& out) -> FieldStatus {
+        value(out); return std::monostate{};
+    }, ctx));
+}
+inline void read_payload(std::istream& in, std::size_t size, const std::function<void(std::istream&)>& value) {
+    CCallStackDebugContext ctx;
+    (void)detail::legacy_result_value(read_payload_impl(in, size, [&](std::istream& payload) -> FieldStatus {
+        value(payload); return std::monostate{};
+    }, ctx));
+}
+inline void skip_payload(std::istream& in, std::size_t n) {
+    CCallStackDebugContext ctx;
+    (void)detail::legacy_result_value(skip_payload_impl(in, n, ctx));
+}
+#endif
+class CLengthField final : public CNativeFieldCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
-    std::size_t m_prefixBytes = 0;
-    std::size_t size(std::istream& in, const CContext& c) const {
+    std::size_t m_prefixBytes;
+    CLengthField(std::shared_ptr<const CStreamIndexCodec> length_ptr, std::size_t prefix)
+        : m_pLength(std::move(length_ptr)), m_prefixBytes(prefix) {}
+    CResult<std::size_t> size(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const {
         std::size_t n = 0;
         if (m_prefixBytes) {
-            read_payload(in, m_prefixBytes,
-                         [&](std::istream& prefix) { n = m_pLength->read(prefix); });
+            const auto status = read_payload_impl(in, m_prefixBytes, [&](std::istream& prefix) -> FieldStatus {
+                const auto result = m_pLength->readImpl(prefix, ctx);
+                if (result.encounteredError())
+                    return FieldStatus::propagateFailure(result);
+                n = result.value();
+                return std::monostate{};
+            }, ctx);
+            if (status.encounteredError())
+                return CResult<std::size_t>::propagateFailure(status);
             if (n < m_prefixBytes)
-                throw CLegacyException("inclusive stream length smaller than its prefix");
+                LO6RS_FAIL(ctx, CError("inclusive stream length smaller than its prefix"));
             n -= m_prefixBytes;
         } else {
-            n = m_pLength->read(in);
+            const auto result = m_pLength->readImpl(in, ctx);
+            if (result.encounteredError())
+                return result;
+            n = result.value();
         }
         if (n > c.limits().m_maxGraphBytes)
-            throw CLegacyException("stream field byte limit exceeded");
+            LO6RS_FAIL(ctx, CError("stream field byte limit exceeded"));
         return n;
     }
-
 public:
-    explicit CLengthField(std::shared_ptr<const CStreamIndexCodec> length_ptr,
-                          bool inclusive = false)
-        : m_pLength(std::move(length_ptr)) {
-        if (!m_pLength)
-            throw CLegacyException("missing field length codec");
-        const auto boundary = m_pLength->boundaryContract();
-        require_stream_index_boundary(boundary);
-        if (inclusive) {
-            if (boundary.m_kind != StreamBoundaryKind::FIXED_BYTES)
-                throw CLegacyException("inclusive stream length requires fixed-width prefix");
-            m_prefixBytes = *boundary.m_fixedBytes;
-        }
+    static FrameResult createImpl(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                                  bool inclusive, CCallStackDebugContext& ctx) {
+        if (!length_ptr)
+            LO6RS_FAIL(ctx, CError("missing field length codec"));
+        const auto boundary = length_ptr->boundaryContract();
+        const auto valid = require_index_boundary_impl(boundary, ctx);
+        if (valid.encounteredError())
+            return FrameResult::propagateFailure(valid);
+        if (inclusive && boundary.m_kind != StreamBoundaryKind::FIXED_BYTES)
+            LO6RS_FAIL(ctx, CError("inclusive stream length requires fixed-width prefix"));
+        const auto prefix = inclusive ? *boundary.m_fixedBytes : 0;
+        return std::shared_ptr<const CStreamFieldCodec>(new CLengthField(std::move(length_ptr), prefix));
     }
-    CStreamBoundary boundaryContract() const noexcept override {
-        return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
-    }
-    StreamRepresentation representation() const noexcept override {
-        return m_pLength->representation();
-    }
-    StreamFieldSkipping skipping() const noexcept override {
-        return StreamFieldSkipping::SUPPORTED;
-    }
-    void write(std::ostream& out, const CContext& c,
-               const std::function<void(std::ostream&)>& value) const override {
-        auto bytes = stage_payload(c, value);
+    CStreamBoundary boundaryContract() const noexcept override { return {StreamBoundaryKind::BYTE_LENGTH_PREFIX}; }
+    StreamRepresentation representation() const noexcept override { return m_pLength->representation(); }
+    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::SUPPORTED; }
+    FieldStatus writeImpl(std::ostream& out, const CContext& c, const FieldWriter& value,
+                          CCallStackDebugContext& ctx) const override {
+        const auto bytes = stage_payload_impl(c, value, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
         if (m_prefixBytes) {
-            if (bytes.size() > std::numeric_limits<std::size_t>::max() - m_prefixBytes)
-                throw CLegacyException("inclusive stream length overflow");
+            if (bytes.value().size() > std::numeric_limits<std::size_t>::max() - m_prefixBytes)
+                LO6RS_FAIL(ctx, CError("inclusive stream length overflow"));
             auto limit = c;
             limit.limits().m_maxGraphBytes = m_prefixBytes;
-            const auto prefix = stage_payload(limit, [&](std::ostream& encoded) {
-                m_pLength->write(encoded, bytes.size() + m_prefixBytes);
-            });
-            if (prefix.size() != m_prefixBytes)
-                throw CLegacyException("inclusive stream length prefix extent mismatch");
-            detail::literal(out, prefix);
+            const auto prefix = stage_payload_impl(limit, [&](std::ostream& encoded) {
+                return m_pLength->writeImpl(encoded, bytes.value().size() + m_prefixBytes, ctx);
+            }, ctx);
+            if (prefix.encounteredError())
+                return FieldStatus::propagateFailure(prefix);
+            if (prefix.value().size() != m_prefixBytes)
+                LO6RS_FAIL(ctx, CError("inclusive stream length prefix extent mismatch"));
+            const auto status = detail::write_bytes_impl(out, prefix.value(), ctx);
+            if (status.encounteredError())
+                return status;
         } else {
-            m_pLength->write(out, bytes.size());
+            const auto status = m_pLength->writeImpl(out, bytes.value().size(), ctx);
+            if (status.encounteredError())
+                return status;
         }
-        detail::literal(out, bytes);
+        return detail::write_bytes_impl(out, bytes.value(), ctx);
     }
-    void read(std::istream& in, const CContext& c,
-              const std::function<void(std::istream&)>& value) const override {
-        read_payload(in, size(in, c), value);
+    FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
+                         CCallStackDebugContext& ctx) const override {
+        const auto n = size(in, c, ctx);
+        if (n.encounteredError())
+            return FieldStatus::propagateFailure(n);
+        return read_payload_impl(in, n.value(), value, ctx);
     }
-    void skip(std::istream& in, const CContext& c) const override {
-        skip_payload(in, size(in, c));
+    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+        const auto n = size(in, c, ctx);
+        if (n.encounteredError())
+            return FieldStatus::propagateFailure(n);
+        return skip_payload_impl(in, n.value(), ctx);
     }
 };
-class CFixedField final : public CStreamFieldCodec {
+class CFixedField final : public CNativeFieldCodec {
     std::size_t m_bytes;
-    void check(const CContext& c) const {
+    explicit CFixedField(std::size_t bytes) : m_bytes(bytes) {}
+    FieldStatus check(const CContext& c, CCallStackDebugContext& ctx) const {
         if (m_bytes > c.limits().m_maxGraphBytes)
-            throw CLegacyException("fixed stream payload exceeds byte limit");
+            LO6RS_FAIL(ctx, CError("fixed stream payload exceeds byte limit"));
+        return std::monostate{};
     }
-
 public:
-    explicit CFixedField(std::size_t bytes) : m_bytes(bytes) {
-        validate_stream_boundary(boundaryContract());
+    static FrameResult createImpl(std::size_t bytes, CCallStackDebugContext& ctx) {
+        const auto valid = validate_boundary_impl({StreamBoundaryKind::FIXED_BYTES, bytes}, ctx);
+        if (valid.encounteredError())
+            return FrameResult::propagateFailure(valid);
+        return std::shared_ptr<const CStreamFieldCodec>(new CFixedField(bytes));
     }
-    StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::TEXT_COMPATIBLE;
-    }
-    CStreamBoundary boundaryContract() const noexcept override {
-        return {StreamBoundaryKind::FIXED_BYTES, m_bytes};
-    }
-    StreamFieldSkipping skipping() const noexcept override {
-        return StreamFieldSkipping::SUPPORTED;
-    }
-    void write(std::ostream& out, const CContext& c,
-               const std::function<void(std::ostream&)>& value) const override {
-        check(c);
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::TEXT_COMPATIBLE; }
+    CStreamBoundary boundaryContract() const noexcept override { return {StreamBoundaryKind::FIXED_BYTES, m_bytes}; }
+    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::SUPPORTED; }
+    FieldStatus writeImpl(std::ostream& out, const CContext& c, const FieldWriter& value,
+                          CCallStackDebugContext& ctx) const override {
+        const auto valid = check(c, ctx);
+        if (valid.encounteredError())
+            return valid;
         auto limit = c;
         limit.limits().m_maxGraphBytes = m_bytes;
-        auto bytes = stage_payload(limit, value);
-        if (bytes.size() != m_bytes)
-            throw CLegacyException("fixed stream payload extent mismatch");
-        detail::literal(out, bytes);
+        const auto bytes = stage_payload_impl(limit, value, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
+        if (bytes.value().size() != m_bytes)
+            LO6RS_FAIL(ctx, CError("fixed stream payload extent mismatch"));
+        return detail::write_bytes_impl(out, bytes.value(), ctx);
     }
-    void read(std::istream& in, const CContext& c,
-              const std::function<void(std::istream&)>& value) const override {
-        check(c);
-        read_payload(in, m_bytes, value);
+    FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
+                         CCallStackDebugContext& ctx) const override {
+        const auto valid = check(c, ctx);
+        if (valid.encounteredError())
+            return valid;
+        return read_payload_impl(in, m_bytes, value, ctx);
     }
-    void skip(std::istream& in, const CContext& c) const override {
-        check(c);
-        skip_payload(in, m_bytes);
+    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+        const auto valid = check(c, ctx);
+        if (valid.encounteredError())
+            return valid;
+        return skip_payload_impl(in, m_bytes, ctx);
     }
 };
-class CTerminatorField final : public CStreamFieldCodec {
+class CTerminatorField final : public CNativeFieldCodec {
     std::optional<char> m_open;
     char m_end;
     std::optional<char> m_escape;
@@ -237,60 +388,79 @@ class CTerminatorField final : public CStreamFieldCodec {
     static bool printable(char b) noexcept {
         return byte_index(b) >= 32 && byte_index(b) <= 126;
     }
-    void add_mapping(char decoded, char code) {
+    explicit CTerminatorField(const CFieldDelimiterOptions& options)
+        : m_open(options.m_open), m_end(options.m_close), m_escape(options.m_escape) {}
+    FieldStatus add_mapping(char decoded, char code, CCallStackDebugContext& ctx) {
         auto& encoded = m_encode[byte_index(decoded)];
         auto& original = m_decode[byte_index(code)];
         if (encoded || original)
-            throw CLegacyException("duplicate stream escape mapping");
+            LO6RS_FAIL(ctx, CError("duplicate stream escape mapping"));
         encoded = code;
         original = decoded;
         if (!printable(code))
             m_representation = StreamRepresentation::BINARY_ONLY;
+        return std::monostate{};
     }
-    template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
-        if (m_open && detail::get(in) != *m_open)
-            throw CLegacyException("unexpected stream opening delimiter");
+    template <class Consume> FieldStatus scan(std::istream& in, const CContext& c, Consume consume,
+                                              CCallStackDebugContext& ctx) const {
+        if (m_open) {
+            const auto opening = detail::read_byte_impl(in, ctx);
+            if (opening.encounteredError())
+                return FieldStatus::propagateFailure(opening);
+            if (opening.value() != *m_open)
+                LO6RS_FAIL(ctx, CError("unexpected stream opening delimiter"));
+        }
         std::size_t decoded = 0;
         for (;;) {
-            char b = detail::get(in);
+            const auto byte = detail::read_byte_impl(in, ctx);
+            if (byte.encounteredError())
+                return FieldStatus::propagateFailure(byte);
+            char b = byte.value();
             if (b == m_end)
-                return;
+                return std::monostate{};
             if (m_escape && b == *m_escape) {
-                const auto original = m_decode[byte_index(detail::get(in))];
+                const auto code = detail::read_byte_impl(in, ctx);
+                if (code.encounteredError())
+                    return FieldStatus::propagateFailure(code);
+                const auto original = m_decode[byte_index(code.value())];
                 if (!original)
-                    throw CLegacyException("invalid stream payload escape");
+                    LO6RS_FAIL(ctx, CError("invalid stream payload escape"));
                 b = *original;
             }
             if (decoded >= c.limits().m_maxGraphBytes)
-                throw CLegacyException("stream payload byte limit exceeded");
+                LO6RS_FAIL(ctx, CError("stream payload byte limit exceeded"));
             ++decoded;
             consume(b);
         }
     }
-
 public:
-    explicit CTerminatorField(const CFieldDelimiterOptions& options, bool legacy = false)
-        : m_open(options.m_open), m_end(options.m_close), m_escape(options.m_escape) {
-        if (m_escape && *m_escape == m_end)
-            throw CLegacyException("stream escape equals terminator");
-        if (!m_escape && !options.m_mappings.empty())
-            throw CLegacyException("stream escape mappings require an escape prefix");
-        if (!legacy && printable(m_end) && (!m_open || printable(*m_open)) &&
-            (!m_escape || printable(*m_escape)))
-            m_representation = StreamRepresentation::TEXT_COMPATIBLE;
-        for (const auto& mapping : options.m_mappings)
-            add_mapping(mapping.m_decoded, mapping.m_code);
-        if (m_escape) {
-            // Both reserved bytes must have an encoding. Explicit replacements
-            // take precedence, including when they swap the default codes.
-            if (!m_encode[byte_index(m_end)])
-                add_mapping(m_end, m_end);
-            if (!m_encode[byte_index(*m_escape)])
-                add_mapping(*m_escape, *m_escape);
+    static FrameResult createImpl(const CFieldDelimiterOptions& options, bool legacy,
+                                  CCallStackDebugContext& ctx) {
+        std::unique_ptr<CTerminatorField> frame_ptr(new CTerminatorField(options));
+        auto& frame = *frame_ptr;
+        if (frame.m_escape && *frame.m_escape == frame.m_end)
+            LO6RS_FAIL(ctx, CError("stream escape equals terminator"));
+        if (!frame.m_escape && !options.m_mappings.empty())
+            LO6RS_FAIL(ctx, CError("stream escape mappings require an escape prefix"));
+        if (!legacy && printable(frame.m_end) && (!frame.m_open || printable(*frame.m_open)) &&
+            (!frame.m_escape || printable(*frame.m_escape)))
+            frame.m_representation = StreamRepresentation::TEXT_COMPATIBLE;
+        for (const auto& mapping : options.m_mappings) {
+            const auto status = frame.add_mapping(mapping.m_decoded, mapping.m_code, ctx);
+            if (status.encounteredError())
+                return FrameResult::propagateFailure(status);
         }
+        if (frame.m_escape) {
+            for (char reserved : {frame.m_end, *frame.m_escape}) {
+                if (!frame.m_encode[byte_index(reserved)]) {
+                    const auto status = frame.add_mapping(reserved, reserved, ctx);
+                    if (status.encounteredError())
+                        return FrameResult::propagateFailure(status);
+                }
+            }
+        }
+        return std::shared_ptr<const CStreamFieldCodec>(std::move(frame_ptr));
     }
-    CTerminatorField(char end, std::optional<char> escape)
-        : CTerminatorField({std::nullopt, end, escape, {}}, true) {}
     StreamRepresentation representation() const noexcept override {
         return m_representation;
     }
@@ -300,68 +470,139 @@ public:
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
     }
-    void write(std::ostream& out, const CContext& c,
-               const std::function<void(std::ostream&)>& value) const override {
-        auto bytes = stage_payload(c, value);
-        if (!m_escape && bytes.find(m_end) != std::string::npos)
-            throw CLegacyException("terminator occurs in unescaped stream payload");
-        if (m_open)
-            detail::put(out, *m_open);
-        for (char b : bytes) {
+    FieldStatus writeImpl(std::ostream& out, const CContext& c, const FieldWriter& value,
+                          CCallStackDebugContext& ctx) const override {
+        const auto bytes = stage_payload_impl(c, value, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
+        if (!m_escape && bytes.value().find(m_end) != std::string::npos)
+            LO6RS_FAIL(ctx, CError("terminator occurs in unescaped stream payload"));
+        if (m_open) {
+            const auto status = detail::write_byte_impl(out, *m_open, ctx);
+            if (status.encounteredError())
+                return status;
+        }
+        for (char b : bytes.value()) {
             const auto code = m_encode[byte_index(b)];
             if (m_escape && code) {
-                detail::put(out, *m_escape);
-                detail::put(out, *code);
-            } else
-                detail::put(out, b);
+                const auto status = detail::write_byte_impl(out, *m_escape, ctx);
+                if (status.encounteredError())
+                    return status;
+                b = *code;
+            }
+            const auto status = detail::write_byte_impl(out, b, ctx);
+            if (status.encounteredError())
+                return status;
         }
-        detail::put(out, m_end);
+        return detail::write_byte_impl(out, m_end, ctx);
     }
-    void read(std::istream& in, const CContext& c,
-              const std::function<void(std::istream&)>& value) const override {
+    FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
+                         CCallStackDebugContext& ctx) const override {
         std::string bytes;
-        scan(in, c, [&](char b) { bytes.push_back(b); });
+        const auto status = scan(in, c, [&](char b) { bytes.push_back(b); }, ctx);
+        if (status.encounteredError())
+            return status;
         std::istringstream field(std::move(bytes));
-        value(field);
+        const auto decoded = value(field);
+        if (decoded.encounteredError())
+            return decoded;
         if (!field || field.rdbuf()->sgetc() != EOF)
-            throw CLegacyException("unconsumed stream payload");
+            LO6RS_FAIL(ctx, CError("unconsumed stream payload"));
+        return std::monostate{};
     }
-    void skip(std::istream& in, const CContext& c) const override {
-        scan(in, c, [](char) {});
+    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+        return scan(in, c, [](char) {}, ctx);
     }
 };
-class CQuotedField final : public CStreamFieldCodec {
+class CQuotedField final : public CNativeFieldCodec {
 public:
-    StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::TEXT_COMPATIBLE;
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::TEXT_COMPATIBLE; }
+    CStreamBoundary boundaryContract() const noexcept override { return {StreamBoundaryKind::ENCLOSURE}; }
+    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::SUPPORTED; }
+    FieldStatus writeImpl(std::ostream& out, const CContext& c, const FieldWriter& value,
+                          CCallStackDebugContext& ctx) const override {
+        const auto bytes = stage_payload_impl(c, value, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
+        return detail::write_quoted_string_impl(out, bytes.value(), ctx);
     }
-    CStreamBoundary boundaryContract() const noexcept override {
-        return {StreamBoundaryKind::ENCLOSURE};
-    }
-    StreamFieldSkipping skipping() const noexcept override {
-        return StreamFieldSkipping::SUPPORTED;
-    }
-    void write(std::ostream& out, const CContext& c,
-               const std::function<void(std::ostream&)>& value) const override {
-        detail::quoted_write(out, stage_payload(c, value));
-    }
-    void read(std::istream& in, const CContext& c,
-              const std::function<void(std::istream&)>& value) const override {
-        std::istringstream field(detail::quoted_read(in, c.limits().m_maxGraphBytes));
-        value(field);
+    FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
+                         CCallStackDebugContext& ctx) const override {
+        auto bytes = detail::read_quoted_string_impl(in, c.limits().m_maxGraphBytes, std::string{}, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
+        std::istringstream field(::lo6rs::detail::take_fresh_success(std::move(bytes)));
+        const auto status = value(field);
+        if (status.encounteredError())
+            return status;
         if (!field || field.rdbuf()->sgetc() != EOF)
-            throw CLegacyException("unconsumed quoted payload");
+            LO6RS_FAIL(ctx, CError("unconsumed quoted payload"));
+        return std::monostate{};
     }
-    void skip(std::istream& in, const CContext& c) const override {
-        (void)detail::quoted_read(in, c.limits().m_maxGraphBytes);
+    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+        const auto bytes = detail::read_quoted_string_impl(in, c.limits().m_maxGraphBytes, std::string{}, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
+        return std::monostate{};
     }
 };
-inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {
+inline FieldStatus require_payload_frame_impl(const std::shared_ptr<const CStreamFieldCodec>& frame,
+                                              CCallStackDebugContext& ctx) {
     if (!frame)
-        throw CLegacyException("missing stream payload framing");
-    require_stream_boundary(frame->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+        LO6RS_FAIL(ctx, CError("missing stream payload framing"));
+    const auto valid = require_boundary_impl(frame->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES, ctx);
+    if (valid.encounteredError())
+        return valid;
     if (frame->skipping() != StreamFieldSkipping::SUPPORTED)
-        throw CLegacyException("payload frame requires independent extent");
+        LO6RS_FAIL(ctx, CError("payload frame requires independent extent"));
+    return std::monostate{};
+}
+inline FieldStatus write_framed_value_impl(const CStreamFieldCodec& frame, std::ostream& out,
+    const CContext& c, const FieldWriter& write, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame scope(ctx, {"write framed payload"});
+    if (!out || !detail::output_configuration_supported(out))
+        LO6RS_FAIL(ctx, detail::output_error(out));
+    const auto status = detail::checked_continuation_impl<std::ostream&>(
+        [&](const auto& next) { return frame.writeImpl(out, c, next, ctx); },
+        [&](std::ostream& payload) -> FieldStatus {
+            const auto next = write(payload);
+            if (next.encounteredError())
+                return next;
+            if (!payload)
+                LO6RS_FAIL(ctx, CError("stream payload write failed"));
+            return std::monostate{};
+        }, ctx);
+    if (status.encounteredError())
+        return status;
+    if (!out)
+        LO6RS_FAIL(ctx, CError("stream frame failed to write value"));
+    return std::monostate{};
+}
+inline FieldStatus read_framed_value_impl(const CStreamFieldCodec& frame, std::istream& in,
+    const CContext& c, const FieldReader& read, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame scope(ctx, {"read framed payload"});
+    if (!in || !detail::input_configuration_supported(in))
+        LO6RS_FAIL(ctx, detail::byte_read_error(in));
+    const auto status = detail::checked_continuation_impl<std::istream&>(
+        [&](const auto& next) { return frame.readImpl(in, c, next, ctx); },
+        [&](std::istream& payload) -> FieldStatus {
+            const auto next = read(payload);
+            if (next.encounteredError())
+                return next;
+            if (!payload)
+                LO6RS_FAIL(ctx, CError("stream payload read failed"));
+            return std::monostate{};
+        }, ctx);
+    if (status.encounteredError())
+        return status;
+    if (!in)
+        LO6RS_FAIL(ctx, CError("stream frame failed to read value"));
+    return std::monostate{};
+}
+#if LO6RS_HAS_EXCEPTIONS
+inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {
+    CCallStackDebugContext ctx;
+    (void)detail::legacy_result_value(require_payload_frame_impl(frame, ctx));
 }
 inline void write_framed_value(const CStreamFieldCodec& frame, std::ostream& out, const CContext& c,
                                const std::function<void(std::ostream&)>& write) {
@@ -386,29 +627,59 @@ inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, 
     if (!in)
         throw CLegacyException("stream frame failed to read value");
 }
+#endif
 } // namespace stream_detail
+/// Checked frame factories. Invalid configuration is a recoverable error.
+inline auto tryLengthFramedField(std::shared_ptr<const CStreamIndexCodec> length_ptr, bool inclusive = false) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CLengthField::createImpl(std::move(length_ptr), inclusive, ctx);
+}
+inline auto tryFixedByteField(std::size_t bytes) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CFixedField::createImpl(bytes, ctx);
+}
+inline auto tryDelimitedField(const CFieldDelimiterOptions& options) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CTerminatorField::createImpl(options, false, ctx);
+}
+inline auto tryTerminatorField(char end, std::optional<char> escape = std::nullopt) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CTerminatorField::createImpl({std::nullopt, end, escape, {}}, true, ctx);
+}
+/// Frame exactly one callback, preserving its diagnostic and rejecting omitted or repeated calls.
+inline FieldStatus tryWriteFramedValue(const CStreamFieldCodec& frame, std::ostream& out,
+                                      const CContext& c, const FieldWriter& value) {
+    CCallStackDebugContext ctx;
+    return stream_detail::write_framed_value_impl(frame, out, c, value, ctx);
+}
+inline FieldStatus tryReadFramedValue(const CStreamFieldCodec& frame, std::istream& in,
+                                     const CContext& c, const FieldReader& value) {
+    CCallStackDebugContext ctx;
+    return stream_detail::read_framed_value_impl(frame, in, c, value, ctx);
+}
+inline FieldStatus trySkipFramedValue(const CStreamFieldCodec& frame, std::istream& in, const CContext& c) {
+    CCallStackDebugContext ctx;
+    return frame.skipImpl(in, c, ctx);
+}
 inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
     static const auto v_ptr = std::make_shared<stream_detail::CPositionalField>();
     return v_ptr;
 }
-inline std::shared_ptr<const CStreamFieldCodec>
-length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
-    return std::make_shared<stream_detail::CLengthField>(std::move(length_ptr));
+#if LO6RS_HAS_EXCEPTIONS
+inline std::shared_ptr<const CStreamFieldCodec> length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
+    return detail::legacy_result_value(tryLengthFramedField(std::move(length_ptr)));
 }
-/// A length prefix counts both its own fixed encoded width and payload bytes.
-/// Variable-width self-inclusive prefixes are deliberately unsupported.
-inline std::shared_ptr<const CStreamFieldCodec>
-inclusive_length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
-    return std::make_shared<stream_detail::CLengthField>(std::move(length_ptr), true);
+inline std::shared_ptr<const CStreamFieldCodec> inclusive_length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
+    return detail::legacy_result_value(tryLengthFramedField(std::move(length_ptr), true));
 }
 inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
-    return std::make_shared<stream_detail::CFixedField>(bytes);
+    return detail::legacy_result_value(tryFixedByteField(bytes));
 }
 inline std::shared_ptr<const CStreamFieldCodec> terminator_field(char end) {
-    return std::make_shared<stream_detail::CTerminatorField>(end, std::nullopt);
+    return detail::legacy_result_value(tryTerminatorField(end));
 }
 inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char end, char escape) {
-    return std::make_shared<stream_detail::CTerminatorField>(end, escape);
+    return detail::legacy_result_value(tryTerminatorField(end, escape));
 }
 /** Configurable single-byte enclosure or terminator with prefix escaping.
  * The optional opening byte is matched exactly. The closing and escape bytes
@@ -421,8 +692,9 @@ inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char en
  */
 inline std::shared_ptr<const CStreamFieldCodec>
 delimited_field(const CFieldDelimiterOptions& options) {
-    return std::make_shared<stream_detail::CTerminatorField>(options);
+    return detail::legacy_result_value(tryDelimitedField(options));
 }
+#endif
 inline std::shared_ptr<const CStreamFieldCodec> quoted_field() {
     static const auto v_ptr = std::make_shared<stream_detail::CQuotedField>();
     return v_ptr;
