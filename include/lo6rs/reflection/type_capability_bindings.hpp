@@ -159,6 +159,11 @@ template <class D> constexpr CAssociativeCapability bind_associative_capability(
     LO6RS_BIND_OPERATION(m_pMapErase, capMapErase);
     LO6RS_BIND_OPERATION(m_pMapRename, capMapRename);
     LO6RS_BIND_OPERATION(m_pVisitMappedValues, capVisitMappedValues);
+    LO6RS_BIND_OPERATION(m_pEntriesImpl, capEntriesImpl);
+    LO6RS_BIND_OPERATION(m_pComposeEntriesImpl, capComposeEntriesImpl);
+    LO6RS_BIND_OPERATION(m_pMapSetImpl, capMapSetImpl);
+    LO6RS_BIND_OPERATION(m_pMapEraseImpl, capMapEraseImpl);
+    LO6RS_BIND_OPERATION(m_pMapRenameImpl, capMapRenameImpl);
     return result;
 }
 template <class D>
@@ -167,7 +172,9 @@ template <class D> constexpr const CAssociativeCapability* bind_associative_capa
     constexpr auto& table = bind_associative_capability_table<D>;
     if constexpr (table.m_pKeyType || table.m_pMappedType || table.m_pOrderedKeys ||
                   table.m_pEntries || table.m_pComposeEntries || table.m_pMapSet ||
-                  table.m_pMapErase || table.m_pMapRename || table.m_pVisitMappedValues)
+                  table.m_pMapErase || table.m_pMapRename || table.m_pVisitMappedValues ||
+                  table.m_pEntriesImpl || table.m_pComposeEntriesImpl || table.m_pMapSetImpl ||
+                  table.m_pMapEraseImpl || table.m_pMapRenameImpl)
         return &table;
     else
         return nullptr;

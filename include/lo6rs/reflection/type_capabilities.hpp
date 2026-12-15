@@ -111,6 +111,11 @@ struct CAssociativeCapability {
     memory::any (*m_pMapRename)(const CType&, const memory::any&, const memory::any&,
                                 const memory::any&) = nullptr;
     void (*m_pVisitMappedValues)(const CType&, void*, const std::function<void(void*)>&) = nullptr;
+    CResult<AssociativeEntries> (*m_pEntriesImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pComposeEntriesImpl)(const CType&, const AssociativeEntries&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pMapSetImpl)(const CType&, const memory::any&, const memory::any&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pMapEraseImpl)(const CType&, const memory::any&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pMapRenameImpl)(const CType&, const memory::any&, const memory::any&, const memory::any&, CCallStackDebugContext&) = nullptr;
 };
 struct CObjectCapability {
     ObjectReferenceKind (*m_pObjectReferenceKind)(const CType&) noexcept = nullptr;

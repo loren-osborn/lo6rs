@@ -183,7 +183,118 @@ public:
         for (auto& [key, value] : *static_cast<M*>(ptr))
             visit(&value);
     }
+    CResult<AssociativeEntries> capEntriesImpl(const memory::any& value,
+                                                CCallStackDebugContext& ctx) const {
+        using Result = CResult<AssociativeEntries>;
+        if (!supportsResultValueOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+        const auto* ptr = memory::any_cast<M>(&value);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+        AssociativeEntries result;
+        result.reserve(ptr->size());
+        for (auto entry : serialization::detail::sorted_entries(*ptr)) {
+            auto key = m_pKey->copyValueImpl(&entry->first, ctx);
+            if (key.encounteredError())
+                return Result::propagateFailure(key);
+            auto mapped = m_pMapped->copyValueImpl(&entry->second, ctx);
+            if (mapped.encounteredError())
+                return Result::propagateFailure(mapped);
+            result.emplace_back(key.value(), mapped.value());
+        }
+        return result;
+    }
+    BoxedResult capComposeEntriesImpl(const AssociativeEntries& entries,
+                                      CCallStackDebugContext& ctx) const {
+        if (!supportsResultValueOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+        auto result = serialization::detail::make_associative<M>();
+        std::size_t index = 0;
+        for (const auto& [key, value] : entries) {
+            CCallStackDebugContext::CFrame frame(ctx, {"compose associative entry " + std::to_string(index++)});
+            auto key_status = m_pKey->validateBoxedImpl(key, ctx);
+            if (key_status.encounteredError())
+                return BoxedResult::propagateFailure(key_status);
+            auto value_status = m_pMapped->validateBoxedImpl(value, ctx);
+            if (value_status.encounteredError())
+                return BoxedResult::propagateFailure(value_status);
+            if (!result.emplace(memory::any_cast<const K&>(key), memory::any_cast<const V&>(value)).second)
+                LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY, "duplicate associative key"));
+        }
+        return memory::any(std::move(result));
+    }
+    BoxedResult capMapSetImpl(const memory::any& current, const memory::any& key,
+                              const memory::any& value, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"set associative entry"});
+        if (!supportsResultValueOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+        if (!memory::any_cast<M>(&current))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+        auto key_status = m_pKey->validateBoxedImpl(key, ctx);
+        if (key_status.encounteredError())
+            return BoxedResult::propagateFailure(key_status);
+        auto value_status = m_pMapped->validateBoxedImpl(value, ctx);
+        if (value_status.encounteredError())
+            return BoxedResult::propagateFailure(value_status);
+        auto result = snapshot(current);
+        result.erase(memory::any_cast<const K&>(key));
+        result.emplace(memory::any_cast<const K&>(key), memory::any_cast<const V&>(value));
+        auto valid = validateImpl(&result, ctx);
+        if (valid.encounteredError())
+            return BoxedResult::propagateFailure(valid);
+        return memory::any(std::move(result));
+    }
+    BoxedResult capMapEraseImpl(const memory::any& current, const memory::any& key,
+                                CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"erase associative entry"});
+        if (!supportsResultValueOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+        if (!memory::any_cast<M>(&current))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+        auto key_status = m_pKey->validateBoxedImpl(key, ctx);
+        if (key_status.encounteredError())
+            return BoxedResult::propagateFailure(key_status);
+        auto result = snapshot(current);
+        if (!result.erase(memory::any_cast<const K&>(key)))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown associative key"));
+        auto valid = validateImpl(&result, ctx);
+        if (valid.encounteredError())
+            return BoxedResult::propagateFailure(valid);
+        return memory::any(std::move(result));
+    }
+    BoxedResult capMapRenameImpl(const memory::any& current, const memory::any& old_key,
+                                 const memory::any& new_key, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"rename associative key"});
+        if (!supportsResultValueOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+        if (!memory::any_cast<M>(&current))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+        auto old_status = m_pKey->validateBoxedImpl(old_key, ctx);
+        if (old_status.encounteredError())
+            return BoxedResult::propagateFailure(old_status);
+        auto new_status = m_pKey->validateBoxedImpl(new_key, ctx);
+        if (new_status.encounteredError())
+            return BoxedResult::propagateFailure(new_status);
+        auto result = snapshot(current);
+        auto found = result.find(memory::any_cast<const K&>(old_key));
+        if (found == result.end())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown associative key"));
+        const auto& replacement = memory::any_cast<const K&>(new_key);
+        if (found->first != replacement) {
+            if (!result.emplace(replacement, found->second).second)
+                LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY, "duplicate associative key"));
+            result.erase(memory::any_cast<const K&>(old_key));
+        }
+        auto valid = validateImpl(&result, ctx);
+        if (valid.encounteredError())
+            return BoxedResult::propagateFailure(valid);
+        return memory::any(std::move(result));
+    }
     AssociativeEntries capEntries(const memory::any& value) const {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(capEntriesImpl(value, ctx));
+        }
         auto& native = memory::any_cast<const M&>(value);
         AssociativeEntries result;
         result.reserve(native.size());
@@ -193,6 +304,10 @@ public:
         return result;
     }
     memory::any capComposeEntries(const AssociativeEntries& entries) const {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(capComposeEntriesImpl(entries, ctx));
+        }
         auto result = serialization::detail::make_associative<M>();
         for (auto& [key, value] : entries) {
             m_pKey->validateBoxed(key);
@@ -205,6 +320,10 @@ public:
     }
     memory::any capMapSet(const memory::any& current, const memory::any& key,
                           const memory::any& value) const {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(capMapSetImpl(current, key, value, ctx));
+        }
         m_pKey->validateBoxed(key);
         m_pMapped->validateBoxed(value);
         auto result = snapshot(current);
@@ -216,6 +335,10 @@ public:
         return memory::any(std::move(result));
     }
     memory::any capMapErase(const memory::any& current, const memory::any& key) const {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(capMapEraseImpl(current, key, ctx));
+        }
         m_pKey->validateBoxed(key);
         auto result = snapshot(current);
         if (!result.erase(memory::any_cast<const K&>(key)))
@@ -225,6 +348,10 @@ public:
     }
     memory::any capMapRename(const memory::any& current, const memory::any& old_key,
                              const memory::any& new_key) const {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            return detail::legacy_property_result(capMapRenameImpl(current, old_key, new_key, ctx));
+        }
         m_pKey->validateBoxed(old_key);
         m_pKey->validateBoxed(new_key);
         auto result = snapshot(current);

@@ -59,7 +59,8 @@ enum class ErrorCode {
     UNSUPPORTED_PROPERTY_OPERATION,
     INVALID_PROPERTY_STORAGE,
     INVALID_BOXED_PROPERTY_TYPE,
-    PROPERTY_RANGE_VIOLATION
+    PROPERTY_RANGE_VIOLATION,
+    DUPLICATE_ASSOCIATIVE_KEY
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

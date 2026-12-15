@@ -177,6 +177,36 @@ public:
             return ops_ptr->m_pOrderedKeys(*this);
         return false;
     }
+    CResult<AssociativeEntries> entriesImpl(const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pEntriesImpl)
+            return ops_ptr->m_pEntriesImpl(*this, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+    }
+    CResult<memory::any> composeEntriesImpl(const AssociativeEntries& entries,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pComposeEntriesImpl)
+            return ops_ptr->m_pComposeEntriesImpl(*this, entries, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+    }
+    CResult<memory::any> mapSetImpl(const memory::any& current, const memory::any& key, const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapSetImpl)
+            return ops_ptr->m_pMapSetImpl(*this, current, key, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+    }
+    CResult<memory::any> mapEraseImpl(const memory::any& current, const memory::any& key,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapEraseImpl)
+            return ops_ptr->m_pMapEraseImpl(*this, current, key, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+    }
+    CResult<memory::any> mapRenameImpl(const memory::any& current, const memory::any& old_key, const memory::any& new_key,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapRenameImpl)
+            return ops_ptr->m_pMapRenameImpl(*this, current, old_key, new_key, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+    }
     AssociativeEntries entries(const memory::any& value) const {
         if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pEntries)
             return ops_ptr->m_pEntries(*this, value);
