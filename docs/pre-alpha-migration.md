@@ -383,3 +383,20 @@ contract for semantic validation before managed setter invocation. Custom
 result descriptors that need this capability must implement it. See the
 [sprint report](design-migration/sprint-12.md) for the supported scope and
 qualification; full compiler-exception-disabled reflection remains incomplete.
+
+## Sprint 14: configured string and reference codec contracts
+
+Implement custom `CStreamStringCodec` subclasses using the virtual
+`writeImpl`/`readImpl` methods, returning `CResult<std::monostate>` and
+`CResult<std::string>` with a final `CCallStackDebugContext&` parameter.
+Use `LO6RS_FAIL` at the source and propagate nested results unchanged.
+The existing representation, boundary, pool and dependency declarations
+are unchanged. `tryWrite`/`tryRead` are result-only entry points; temporary
+legacy wrappers and `stream_detail::CLegacyStringCodec` exist only while
+legacy frame and custom implementations migrate. The adapter cannot recover
+the original active source-site trace of legacy failures. Implementations of
+`CStreamValueAccess` and `CBinaryDocumentSession` now implement the analogous
+string result virtuals (including role) and Binary sessions implement
+`writeReferenceImpl`/`readReferenceImpl`. Do not treat compiler-exception
+support as an implicit permanent requirement. See
+[sprint 14](design-migration/sprint-14.md) for the qualified boundary.

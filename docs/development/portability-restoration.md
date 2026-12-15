@@ -712,3 +712,14 @@ Native fixed-array replacement and writable native property policy callbacks
 now participate in the result contract. This is not a full exception-disabled
 object transaction or a claim of external CI qualification. See
 [sprint 12](../design-migration/sprint-12.md).
+
+### Sprint 14 follow-up
+
+Built-in byte-string and Unicode operations, configured string role dispatch
+and physical Binary identities now propagate results. The updated umbrella
+passes strict Clang `-fno-rtti` syntax checking; both `-fno-exceptions` and
+combined flags still fail at the LegacyText facade and downstream legacy
+contracts. The independent session, identity and string-dispatch headers and
+asset-context behavioral test pass with both compiler features disabled; the
+latter also passes ASan/UBSan. These are scoped results, not full-core
+qualification. See [sprint 14](../design-migration/sprint-14.md).

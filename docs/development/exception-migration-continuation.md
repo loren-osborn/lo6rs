@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 12
+# Continuation prompt — LO6RS exception migration after sprint 14
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-12-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-14-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 11
-`b04351263f3b0c96bb4e7b7f597289256aed8868`. The sprint 12 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 13
+`6d2523cfdbb53e490bbb3bc3a918d3d7471f02dc`. The sprint 14 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-12.md` (earlier sprint reports remain authoritative history).
+  `sprint-14.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -55,8 +55,8 @@ consumer research out of the public repository.
    property failures as values, adapting only at its remaining legacy boundary.
    Migrate parsing, snapshot capture, custom staging, translated/unknown/dynamic
    operations and publication to result contracts. Migrate remaining fixed arrays (preserve per-element
-   restore guarantees), strings,
-   remaining scalar/enumeration and variant/associative families, object/list
+   restore guarantees), remaining scalar/enumeration and variant/associative
+   families, object/list
    references, and default/boxed/direct-native/owned-lifetime operations not yet
    migrated. Do not bypass managed setters or independent property constraints.
    Make reflected object staging/commit and recovery result-native, and remove
@@ -163,4 +163,19 @@ known limitations, and next actionable priorities. Return a full main Git
 bundle (independent clone/fsck/ancestry verified), commit-preserving and combined
 patches, and verification logs. Keep the working tree clean; no remote push.
 
-Sprint 13 checkpoint: see [reflected strings and enumerations](../design-migration/sprint-13.md). Continue with session string contracts and complete object/format call chains; full exception-disabled core remains blocked.
+Sprint 14 checkpoint: [native stream strings, Unicode, session dispatch and
+physical identity](../design-migration/sprint-14.md). Four implementation
+commits follow sprint 13. Configured string values now use the selected role
+codec with the active diagnostic context; configured Binary reference
+identities likewise use native results. The full umbrella still fails with
+`-fno-exceptions` (also combined with `-fno-rtti`), beginning with LegacyText
+facade and erased format dependencies. Prioritize converting those consuming
+contracts, then configured field/transform continuations and configuration
+validation, section/class dictionaries, object-reference semantics, complete
+object/graph transactions and higher-level callers. The framed string codec
+and custom legacy fixtures still use a transitional base; remove it along with
+legacy index/integer adapters when their frame contracts migrate. Do not
+confuse the physical identity conversion with graph reconstruction or semantic
+reference migration. Work in substantial qualified batches (aim for four or
+more implementation commits per turn) toward completing the migration, not
+indefinitely prolonging it. No publication until owner approval.

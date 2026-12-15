@@ -295,3 +295,11 @@ focused local testing from exact-candidate external CI. Do not push to GitHub.
 ## Active architecture design review
 
 See [design migration review](../design-migration/README.md) for the permanent question register and owner decision log. Review unresolved design choices before the large-scale error and class-information migration.
+
+## Current exception migration handoff
+
+Use [the dedicated sprint 14 continuation](exception-migration-continuation.md)
+for active development and the [sprint report](../design-migration/sprint-14.md)
+for exact qualifications. This older broader handoff remains the record of
+consumer, release and CI requirements; its earlier implementation status
+is historical.

@@ -694,3 +694,22 @@ can still throw and are handled by the existing transaction catch. This is
 not a new result-only object reader: framing, decoding, snapshot capture,
 unknown/dynamic handling, translation and finalization still have legacy
 paths. A failed restoration can leave partial changes.
+
+## Configured string and physical identity results (sprint 14)
+
+`CStreamStringCodec::writeImpl` and `readImpl` carry the active diagnostic
+context; `tryWrite` and `tryRead` start a result-only operation. Built-in
+quoted, terminated, counted, counted-and-terminated, dictionary, hexadecimal
+and Unicode string codecs report their own recoverable failures and propagate
+failures from nested codecs and dictionary services. Configured
+`CStreamValueAccess` and `CBinaryDocumentSession` string operations select the
+configured representation and preserve context. Ordinary value strings prefer
+the stream-value binding; explicit Binary enum-name roles use the document
+session when present. LegacyText continues to ignore configured overrides.
+Reflected standard, managed and PMR strings use the same dispatch; decoded
+replacement uses the destination allocator. Configured Binary reference
+encoding and built-in physical identity dispatch now share result paths,
+including address syntax checks and null identity handling. Custom format
+reference hooks and graph traversal remain legacy. The old stream string
+wrappers and the framed/custom string adapter are transitional, not final
+exception-independent APIs. See [sprint 14](design-migration/sprint-14.md).

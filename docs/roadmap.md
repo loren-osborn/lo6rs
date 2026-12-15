@@ -6,14 +6,16 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 12](design-migration/sprint-12.md)
-continues virtual semantic property operations following the reflected diagnostic
-bootstrap in sprint 11. Fixed arrays and native property policies now participate
-in result operations, and native failures reach rollback as results; the
-legacy object transaction still needs complete migration.
-Full compiler-exception independence remains outstanding. The
-[continuation handoff](development/exception-migration-continuation.md) retains
-all earlier release and consumer requirements.
+**Latest migration checkpoint:** [sprint 14](design-migration/sprint-14.md)
+connects native byte-string and Unicode codec results to configured value and
+Binary document sessions, reflected string/enum I/O and physical identities.
+Earlier reflected diagnostic bootstrap, property validation and rollback
+work remain in place. Legacy Text/erased dispatch, configured frame and
+section operations, semantic object references and complete transactions
+still require migration. The full umbrella passes local RTTI-disabled syntax
+compilation but not actual compiler-exception-disabled compilation.
+The [continuation handoff](development/exception-migration-continuation.md)
+retains all earlier release and consumer requirements.
 
 This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.
 

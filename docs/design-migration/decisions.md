@@ -257,3 +257,12 @@ interface. Restoration failure remains explicit. The original result failure
 is retained as a cause in the rollback-failure carrier; the restoration
 message is included but its separate diagnostic identity is not yet retained
 in that carrier. No new general rollback guarantee is implied.
+
+### Sprint 14 implementation evidence (not new owner decisions)
+
+Q02.02/Q03.02–Q03.06: native byte-string and Unicode codecs and configured
+string and Binary identity operations now pass the live context and return
+results. Temporary legacy-only frame/custom codecs adapt at a documented
+boundary; no new propagation architecture or compatibility authority was
+introduced. See [sprint 14](sprint-14.md) for the exact scope, tests and
+remaining blockers.

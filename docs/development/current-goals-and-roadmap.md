@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 12](../design-migration/sprint-12.md) for the
+See [exception migration sprint 14](../design-migration/sprint-14.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -102,8 +102,8 @@ Do not treat shallow const as deep const for pointer payloads. Local
 See portability restoration for the targeted 15/15 Clang CTest checks, four
 GCC/Clang modes, and disabled-feature sanitizers. Exact-candidate full CI
 remains unverified.
-The direct object/diagnostic header cycle has been removed; CError still
-needs a reflected base and an allocation/bootstrap policy. Native primitive,
+The direct object/diagnostic header cycle has been removed; sprint 11 implemented
+reflected CError inheritance and lazy metadata bootstrap. Native primitive,
 Text, Binary/Wire output, strings and opaque edits already use owned results.
 See [error handling](../error-handling.md) and [portability restoration](portability-restoration.md).
 The final CNativeType versus extensible CNativeTypeBase split removes descriptor
@@ -113,7 +113,7 @@ has passed GCC and Clang with RTTI disabled and exceptions enabled; the
 existing reflected integration test is a no-RTTI gate for qualified non-MSVC
 standard-any builds. An undeclared dynamic subclass through a declared base
 reference cannot always be detected without RTTI. Causal errors and composed
-exception carriers now exist; CError still needs its reflected CObject base
+exception carriers now exist; sprint 11 implemented the reflected CObject base
 and diagnostic serialization. Metadata vocabulary construction/lookup now
 has result APIs; full CType validation and class publication still require
 migration. Continue complete result-first call chains, preserve application
