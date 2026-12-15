@@ -22,8 +22,87 @@ public:
         return static_cast<std::size_t>(n.value());
     }
 };
+void dictionarySectionResults() {
+    CCallStackDebugContext ctx;
+    CContext c;
+    auto config = CBinaryConfiguration::packed();
+    config.m_schemas = BinarySchemaSource::EMBEDDED;
+    config.m_sections = {BinarySection::CLASSES, BinarySection::OBJECTS};
+    const auto index = little_endian_index32();
+    const auto framing = positional_field();
+    CCompiledStreamValues plan(binary_detail::value_configuration(config),
+        StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+    CStreamValueSession values(plan);
+    binary_detail::CClassMetadataCodec metadata(*index, values);
+    const memory::Vector<CBinaryClassLayout> classes{
+        {"Base", {}, {{"a", {"int", {}, {}}}}},
+        {"Child", 0, {{"b", {"int", {}, {}}}}}};
+    auto encode = [&](const memory::Vector<CBinaryClassLayout>& entries) {
+        std::ostringstream out;
+        check(index->writeImpl(out, entries.size(), ctx).hasValue());
+        for (const auto& cls : entries)
+            check(metadata.writeClassImpl(out, cls, c, ctx).hasValue());
+        check(index->writeImpl(out, 0, ctx).hasValue());
+        return out.str();
+    };
+    auto decode = [&](std::string_view bytes, const CContext& limits = CContext{}) {
+        binary_detail::CClassDictionary reader(config, *index, *framing, values, limits);
+        return reader.decodeClassesImpl(bytes, limits, false, ctx);
+    };
+    const auto bytes = encode(classes);
+    binary_detail::CClassDictionary reader(config, *index, *framing, values, c);
+    check(reader.decodeClassesImpl(bytes, c, false, ctx).hasValue());
+    check(reader.classes().size() == 2 && reader.classes()[1].m_parent == 0);
+    std::stringstream id;
+    check(index->writeImpl(id, 2, ctx).hasValue());
+    const auto name = reader.readClassImpl(id, c, ctx);
+    check(name.hasValue() && name.value() == "Child");
+    for (std::size_t i = 0; i < bytes.size(); ++i)
+        check(decode(std::string_view(bytes).substr(0, i)).encounteredError());
+    check(decode(bytes + "!").encounteredError());
+    auto invalid = classes;
+    invalid[1].m_properties[0].m_name = "a";
+    check(decode(encode(invalid)).encounteredError());
+    invalid = classes;
+    invalid[1].m_name = "Base";
+    check(decode(encode(invalid)).encounteredError());
+    invalid = classes;
+    invalid[1].m_parent = 1;
+    check(decode(encode(invalid)).encounteredError());
+    CContext limited;
+    limited.limits().m_maxDepth = 1;
+    check(decode(bytes, limited).encounteredError());
+    limited = {};
+    limited.limits().m_maxGraphBytes = bytes.size() - 1;
+    check(decode(bytes, limited).encounteredError());
+    binary_detail::CRecoveryProvenance recovery;
+    recovery.m_classes = classes;
+    binary_detail::CClassDictionary writer(config, *index, *framing, values, c);
+    writer.seed(recovery, c);
+    const auto encoded = writer.encodeClassesImpl(c, ctx);
+    check(encoded.hasValue() && encoded.value() == bytes);
+    config.m_pClassDictionaryDigest = crc32_digest();
+    config.m_pClassDescriptionDigest = crc32_digest();
+    config.m_pDynamicVocabularyDigest = crc32_digest();
+    binary_detail::CClassDictionary digested(config, *index, *framing, values, c);
+    digested.seed(recovery, c);
+    const auto evidence = digested.encodeClassesImpl(c, ctx);
+    check(evidence.hasValue() && decode(evidence.value()).hasValue());
+    auto corrupt = evidence.value();
+    corrupt.back() ^= 1;
+    check(decode(corrupt).encounteredError());
+    config.m_externalClasses = [&](const CContext&) { return std::optional(classes); };
+    binary_detail::CClassDictionary external(config, *index, *framing, values, c);
+    external.prepareExternalWrite(c);
+    const auto external_bytes = external.encodeClassesImpl(c, ctx);
+    check(external_bytes.hasValue() && decode(external_bytes.value()).hasValue());
+    config.m_externalClasses = [&](const CContext&) { return std::optional(invalid); };
+    check(decode(external_bytes.value()).encounteredError());
+}
+
 }
 int main() {
+    dictionarySectionResults();
     auto config = CBinaryConfiguration::packed();
     const auto index = std::make_shared<CWideTestIndex>();
     const auto framing = positional_field();
