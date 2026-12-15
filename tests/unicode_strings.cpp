@@ -44,6 +44,13 @@ void golden() {
             check(codec_ptr->read(in, context, services) == SAMPLE &&
                       codec_ptr->read(in, context, services).empty() && in.get() == '!',
                   "consecutive Unicode strings");
+            std::ostringstream result_out;
+            check(codec_ptr->tryWrite(result_out, SAMPLE, context).hasValue(), "result write");
+            check(result_out.str() == prefix + payload, "result golden bytes");
+            std::istringstream result_in(result_out.str() + "!");
+            const auto decoded = codec_ptr->tryRead(result_in, context);
+            check(decoded.hasValue() && decoded.value() == SAMPLE && result_in.get() == '!',
+                  "result extent and value");
             const auto expected_boundary = unit == BYTES   ? StreamBoundaryKind::BYTE_LENGTH_PREFIX
                                            : unit == UNITS ? StreamBoundaryKind::CODE_UNIT_COUNT
                                                            : StreamBoundaryKind::SCALAR_VALUE_COUNT;
@@ -101,6 +108,12 @@ void errors() {
         rejects([&] { static_cast<void>(codec_ptr->read(in, context, services)); },
                 "invalid UTF-8 read");
     }
+    std::ostringstream result_out;
+    check(codec_ptr->tryWrite(result_out, "\xe2", context).encounteredError() &&
+              result_out.str().empty(), "result malformed source is not published");
+    std::istringstream result_split("1;\xe2!");
+    check(codec_ptr->tryRead(result_split, context).encounteredError() && result_split.get() == '!',
+          "result malformed extent leaves following field alone");
     std::istringstream split("1;\xe2!");
     rejects([&] { static_cast<void>(codec_ptr->read(split, context, services)); },
             "split UTF-8 extent");

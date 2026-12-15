@@ -7,7 +7,7 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
-class CUnicodeLengthString final : public CLegacyStringCodec {
+class CUnicodeLengthString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
     StreamCharacterEncoding m_encoding;
     StreamCharacterLengthUnit m_unit;
@@ -41,10 +41,11 @@ public:
         }
         return {};
     }
-    void write(std::ostream& out, std::string_view value, const CContext& c,
-               const CStreamStringServices&) const override {
+    CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
+        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+        CCallStackDebugContext::CFrame frame(context, {"Unicode string output"});
         if (value.size() > c.limits().m_maxString)
-            throw CLegacyException("Unicode string limit exceeded");
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "Unicode string limit exceeded"));
         std::istringstream source{std::string(value)};
         std::stringbuf buffer;
         auto budget = c.limits().m_maxGraphBytes;
@@ -53,33 +54,42 @@ public:
         auto remaining = value.size();
         std::size_t scalars = 0;
         while (remaining) {
-            const auto scalar =
-                read_unicode_scalar(source, StreamCharacterEncoding::UTF8, remaining);
-            write_unicode_scalar(payload, m_encoding, scalar);
+            const auto scalar = read_unicode_scalar_impl(source, StreamCharacterEncoding::UTF8, remaining, context);
+            if (scalar.encounteredError())
+                return CResult<std::monostate>::propagateFailure(scalar);
+            const auto status = write_unicode_scalar_impl(payload, m_encoding, scalar.value(), context);
+            if (status.encounteredError())
+                return status;
             ++scalars;
         }
         const auto bytes = buffer.view().size();
         const auto count = m_unit == StreamCharacterLengthUnit::BYTES        ? bytes
                            : m_unit == StreamCharacterLengthUnit::CODE_UNITS ? bytes / m_unitBytes
                                                                              : scalars;
-        m_pLength->write(out, count);
-        detail::literal(out, buffer.view());
+        const auto status = m_pLength->writeImpl(out, count, context);
+        if (status.encounteredError())
+            return status;
+        return detail::write_bytes_impl(out, buffer.view(), context);
     }
-    std::string read(std::istream& in, const CContext& c,
-                     const CStreamStringServices&) const override {
-        const auto count = m_pLength->read(in);
+    CResult<std::string> readImpl(std::istream& in, const CContext& c,
+        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+        CCallStackDebugContext::CFrame frame(context, {"Unicode string"});
+        const auto length = m_pLength->readImpl(in, context);
+        if (length.encounteredError())
+            return CResult<std::string>::propagateFailure(length);
+        const auto count = length.value();
         auto remaining = c.limits().m_maxGraphBytes;
         const bool scalar_count = m_unit == StreamCharacterLengthUnit::SCALAR_VALUES;
         if (scalar_count) {
             if (count > c.limits().m_maxString || count > remaining / m_unitBytes)
-                throw CLegacyException("Unicode scalar count exceeds limits");
+                LO6RS_FAIL(context, CError("Unicode scalar count exceeds limits"));
         } else if (m_unit == StreamCharacterLengthUnit::CODE_UNITS) {
             if (count > remaining / m_unitBytes)
-                throw CLegacyException("Unicode code unit count exceeds byte budget");
+                LO6RS_FAIL(context, CError("Unicode code unit count exceeds byte budget"));
             remaining = count * m_unitBytes;
         } else {
             if (count > remaining || count % m_unitBytes)
-                throw CLegacyException("invalid Unicode byte extent");
+                LO6RS_FAIL(context, CError("invalid Unicode byte extent"));
             remaining = count;
         }
         std::stringbuf buffer;
@@ -88,8 +98,12 @@ public:
         std::ostream result(&bounded);
         std::size_t scalars = 0;
         while (scalar_count ? scalars < count : remaining != 0) {
-            const auto scalar = read_unicode_scalar(in, m_encoding, remaining);
-            write_unicode_scalar(result, StreamCharacterEncoding::UTF8, scalar);
+            const auto scalar = read_unicode_scalar_impl(in, m_encoding, remaining, context);
+            if (scalar.encounteredError())
+                return CResult<std::string>::propagateFailure(scalar);
+            const auto status = write_unicode_scalar_impl(result, StreamCharacterEncoding::UTF8, scalar.value(), context);
+            if (status.encounteredError())
+                return CResult<std::string>::propagateFailure(status);
             ++scalars;
         }
         return buffer.str();
