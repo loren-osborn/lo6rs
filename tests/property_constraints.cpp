@@ -129,6 +129,7 @@ LO6RS_END_CLASS()
 struct CResultPropertyRecord : CObject {
     int m_marker = 1, m_limit = 2, m_managed = 3;
     unsigned m_assignments = 0;
+    bool m_bRejectRestore = false;
     LO6RS_DECLARE_CLASS(CResultPropertyRecord, CObject);
 };
 LO6RS_BEGIN_CLASS(CResultPropertyRecord, "Result property record")
@@ -143,6 +144,8 @@ builder_ptr->addManagedProperty(CName{"m_managed", "Managed"}, &Lo6rsSelf::m_man
     integer_type<int>(0, 20), [](Lo6rsSelf& owner, const int& value, CCallStackDebugContext& ctx) -> CType::OperationResult {
         if (value == 13)
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "result setter rejected"));
+        if (owner.m_bRejectRestore && value == 3)
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "result setter restoration rejected"));
         owner.m_managed = value;
         ++owner.m_assignments;
         return std::monostate{};
@@ -209,6 +212,23 @@ void result_property_contract() {
         rejects([&] { read_object(bad, value, *format_ptr, c); });
         check(value.m_marker == 9 && value.m_limit == 10 && value.m_managed == 7,
               "result setter rejection did not roll back earlier native fields");
+        CResultPropertyRecord failing_restore;
+        failing_restore.m_bRejectRestore = true;
+        std::stringstream bad_restore;
+        write_object(bad_restore, source, *format_ptr, c);
+        bool reported = false;
+        try {
+            read_object(bad_restore, failing_restore, *format_ptr, c);
+        } catch (const CLegacyException& error) {
+            const auto* primary_ptr = error.error().cause();
+            reported = std::string_view(error.what()).find("result setter restoration rejected") !=
+                           std::string_view::npos && primary_ptr &&
+                       std::string_view(primary_ptr->what()) == "result setter rejected" &&
+                       primary_ptr->context() && primary_ptr->context()->m_fieldName == "m_managed";
+        }
+        check(reported, "rollback failure lost the original result diagnostic");
+        check(failing_restore.m_marker == 1 && failing_restore.m_limit == 2,
+              "rollback did not restore preceding properties");
     }
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);

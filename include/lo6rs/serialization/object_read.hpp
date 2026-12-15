@@ -63,9 +63,18 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     for (auto& field : fields)
         if (field.m_pTranslationProfile)
             translated.prepareRead(*field.m_pTranslationProfile);
-    memory::Vector<std::function<void()>> staged;
+    using Status = CType::OperationResult;
+    memory::Vector<std::function<Status()>> staged;
     staged.reserve(fields.size());
     CCallStackDebugContext framing_context;
+    auto stage_native = [&](const CProperty* property_ptr, memory::any value) {
+        staged.push_back([property_ptr, &o, &framing_context, value = std::move(value)]() -> Status {
+            if (property_ptr->supportsResultOperations())
+                return property_ptr->assignImpl(o, value, framing_context);
+            property_ptr->assign(o, value);
+            return std::monostate{};
+        });
+    };
     auto stage = [&](const detail::CBoundField& field, std::istream& source) {
         auto scoped = detail::field_context(f, c, o.classInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
@@ -74,7 +83,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 auto& target = field.m_pTranslationProfile
                                    ? translated.source(*field.m_pTranslationProfile)
                                    : o;
-                staged.push_back(field.m_pAdapter->m_customStage(source, target, f, field_options));
+                staged.push_back([apply = field.m_pAdapter->m_customStage(source, target, f, field_options)]() -> Status {
+                    apply();
+                    return std::monostate{};
+                });
             } else {
                 auto ptr = field.m_pProperty;
                 if (ptr->hasFieldType())
@@ -83,12 +95,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     ? ::lo6rs::detail::legacy_property_result(field.type().readValueImpl(
                           source, ptr->address(o), f, field_options, framing_context))
                     : field.type().readValue(source, ptr->address(o), f, field_options);
-                staged.push_back([ptr, &o, &framing_context, v = std::move(v)] {
-                    if (ptr->supportsResultOperations())
-                        (void)::lo6rs::detail::legacy_property_result(ptr->assignImpl(o, v, framing_context));
-                    else
-                        ptr->assign(o, v);
-                });
+                stage_native(ptr, std::move(v));
             }
         };
         if (f.m_pFieldPayloadRead) {
@@ -201,9 +208,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     }
                     if (native) {
                         auto* property_ptr = i->m_pProperty;
-                        staged.push_back([property_ptr, &o, value = std::move(*native)] {
-                            property_ptr->assign(o, value);
-                        });
+                        stage_native(property_ptr, std::move(*native));
                     } else {
                         auto alternate_ptr =
                             asset_property_alternative(o.classInfo(), *i->m_pProperty, raw, f, c);
@@ -314,9 +319,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 } catch (const std::invalid_argument&) {
                 }
                 if (native) {
-                    staged.push_back([native_ptr, &o, value = std::move(*native)] {
-                        native_ptr->assign(o, value);
-                    });
+                    stage_native(native_ptr, std::move(*native));
                     return;
                 }
             }
@@ -425,9 +428,25 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     auto previous_ptr =
         o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
     auto previous_dynamic_ptr = o.copyDynamicData();
-    try {
-        for (auto& apply : staged)
-            apply();
+    auto rollback = [&]() -> Status {
+        for (const auto& snapshot : snapshots) {
+            if (snapshot.m_pProperty->supportsResultOperations()) {
+                const auto restored = snapshot.m_pProperty->restoreImpl(o, snapshot.m_value, framing_context);
+                if (restored.encounteredError())
+                    return restored;
+            } else
+                snapshot.restore(o);
+        }
+        o.replaceGenericData(std::move(previous_ptr));
+        o.replaceDynamicData(std::move(previous_dynamic_ptr));
+        return std::monostate{};
+    };
+    auto apply_transaction = [&]() -> Status {
+        for (auto& apply : staged) {
+            const auto status = apply();
+            if (status.encounteredError())
+                return status;
+        }
         translated.apply(o);
         for (auto& p : unknown) {
             auto policy = field_policy();
@@ -444,9 +463,11 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 throw CLegacyException("unhandled unknown property: " + std::string(p.m_key));
         }
         for (auto property_ptr : o.classInfo().properties()) {
-            if (property_ptr->supportsResultOperations())
-                (void)::lo6rs::detail::legacy_property_result(property_ptr->validateImpl(o, framing_context));
-            else
+            if (property_ptr->supportsResultOperations()) {
+                const auto valid = property_ptr->validateImpl(o, framing_context);
+                if (valid.encounteredError())
+                    return valid;
+            } else
                 property_ptr->validate(o);
         }
         if (generic_ptr && generic_ptr->m_properties.empty() && !generic_ptr->m_unknownClassName)
@@ -463,17 +484,40 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         if (finalize)
             finalize();
         asset_scope.commit();
+        return std::monostate{};
+    };
+    // Legacy application callbacks can still throw. Native result failures
+    // instead reach rollback as values; do not throw between property apply
+    // and rollback, or run rollback twice when the result is finally adapted.
+    std::optional<Status> failure;
+    try {
+        const auto applied = apply_transaction();
+        if (applied.hasValue())
+            return;
+        failure.emplace(applied);
     } catch (...) {
+        std::optional<Status> restored;
         try {
-            for (const auto& snapshot : snapshots)
-                snapshot.restore(o);
-            o.replaceGenericData(std::move(previous_ptr));
-            o.replaceDynamicData(std::move(previous_dynamic_ptr));
+            restored.emplace(rollback());
         } catch (...) {
             throw CLegacyException("rollback failed: native assignment threw");
         }
+        if (restored->encounteredError())
+            throw CLegacyException(ErrorCode::UNSPECIFIED,
+                "rollback failed: " + restored->describeError(), restored->shareError());
         throw;
     }
+    std::optional<Status> restored;
+    try {
+        restored.emplace(rollback());
+    } catch (...) {
+        throw CLegacyException(ErrorCode::UNSPECIFIED,
+            "rollback failed: native assignment threw", failure->shareError());
+    }
+    if (restored->encounteredError())
+        throw CLegacyException(ErrorCode::UNSPECIFIED,
+            "rollback failed: " + restored->describeError(), failure->shareError());
+    (void)::lo6rs::detail::legacy_property_result(*failure);
 }
 } // namespace detail
 /// Parse and validate a body before publishing native values. Roll back registered
