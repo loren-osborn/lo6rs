@@ -161,8 +161,9 @@ public:
 };
 
 namespace detail {
-// Only for an unexposed, fresh success in a throwing entry point. Failure
-// should have thrown at its source; reaching this check is a contract violation.
+// Only for an unexposed, fresh internal success. A caller must either check
+// the result first or establish throwing mode; reaching this check with a
+// failure is a contract violation.
 // Moving preserves the payload's allocator and supports move-only values.
 template <class T, class Err> T take_fresh_success(CResult<T, Err> result) {
     if (!result.hasValue())

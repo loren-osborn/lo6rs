@@ -5,6 +5,7 @@
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/stream/boundaries.hpp>
 #include <lo6rs/stream/knowledge.hpp>
+#include <lo6rs/stream/string_pool.hpp>
 #include <algorithm>
 
 namespace lo6rs::serialization {
@@ -65,12 +66,6 @@ public:
     const auto& finalizationOrder() const noexcept {
         return m_finalize;
     }
-};
-class CStreamStringPool {
-public:
-    virtual ~CStreamStringPool() = default;
-    virtual std::size_t internString(std::string_view, const CContext&) = 0;
-    virtual std::string_view lookupString(std::size_t) const = 0;
 };
 enum class StreamDirection { READ, WRITE };
 struct CStreamStringServices;

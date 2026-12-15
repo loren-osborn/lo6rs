@@ -1,4 +1,5 @@
 #include <lo6rs/formats/context.hpp>
+#include <lo6rs/binary/string_dictionary.hpp>
 #include <lo6rs/reflection/object_base.hpp>
 #include <cstdlib>
 
@@ -110,9 +111,107 @@ void transactions() {
     context.policy().m_prepareAssetRead = {};
     check(Scope::tryBegin(context).hasValue());
 }
+void binary_dictionary_results() {
+    using binary_detail::CStringDictionary;
+    const auto value = []<class T>(CResult<T> result) -> T {
+        check(result.hasValue());
+        return result.value();
+    };
+    using Offset = BinaryOffsetEncoding;
+    CContext context;
+    const std::string embedded("a\0b", 3);
+    for (auto offset : {Offset::FIXED32, Offset::FIXED64}) {
+        const unsigned width = offset == Offset::FIXED32 ? 4 : 8;
+        for (const auto& codec_ptr : {little_endian_index32(), varuint_index(),
+                                      network_index32(), decimal_index()}) {
+            CStringDictionary writer(offset, *codec_ptr);
+            check(value(writer.tryInternString("", context)) == 0);
+            check(value(writer.tryInternString("ab", context)) == 1);
+            check(value(writer.tryInternString(embedded, context)) == 2);
+            check(value(writer.tryInternString("ab", context)) == 1);
+            std::ostringstream prefix;
+            check(codec_ptr->tryWrite(prefix, 3).hasValue());
+            std::string expected = prefix.str();
+            for (unsigned start : {0u, 0u, 2u, 5u})
+                for (unsigned i = 0; i < width; ++i)
+                    expected.push_back(static_cast<char>(i < 4 ? (start >> (i * 8)) & 255 : 0));
+            expected += "ab" + embedded;
+            check(value(writer.tryEncodeStrings(context)) == expected);
+            CStringDictionary reader(offset, *codec_ptr);
+            // Every truncation must leave the same reader reusable.
+            for (std::size_t i = 0; i < expected.size(); ++i) {
+                check(reader.tryDecodeStrings(std::string_view(expected).substr(0, i), context).encounteredError());
+                check(reader.snapshot().empty());
+            }
+            check(reader.tryDecodeStrings(expected + "!", context).encounteredError());
+            auto duplicate = expected;
+            duplicate[prefix.str().size() + 2 * width] = 0;
+            check(reader.tryDecodeStrings(duplicate, context).encounteredError());
+            check(reader.snapshot().empty());
+            check(reader.tryDecodeStrings(expected, context).hasValue());
+            check(reader.snapshot() == writer.snapshot());
+            check(value(reader.tryLookupString(0)).empty());
+            check(value(reader.tryLookupString(1)) == "ab");
+            check(value(reader.tryLookupString(2)) == embedded);
+            check(reader.tryLookupString(3).encounteredError());
+            check(value(reader.tryInternString(embedded, context)) == 2);
+            check(reader.tryInternString("new", context).encounteredError());
+            check(reader.tryDecodeStrings(expected, context).encounteredError());
+            check(value(reader.tryEncodeStrings(context)) == expected);
+            auto tight = context;
+            tight.limits().m_maxGraphBytes = expected.size();
+            check(writer.tryEncodeStrings(tight).hasValue());
+            --tight.limits().m_maxGraphBytes;
+            check(writer.tryEncodeStrings(tight).encounteredError());
+            CStringDictionary fresh(offset, *codec_ptr);
+            check(fresh.tryDecodeStrings(expected, tight).encounteredError());
+            tight = context;
+            tight.limits().m_maxCollection = 2;
+            check(fresh.tryDecodeStrings(expected, tight).encounteredError());
+            check(writer.tryEncodeStrings(tight).encounteredError());
+            tight = context;
+            tight.limits().m_maxString = 2;
+            check(fresh.tryDecodeStrings(expected, tight).encounteredError());
+            check(fresh.snapshot().empty());
+            check(fresh.tryInstallFixed({"x", "x"}, context).encounteredError());
+            check(fresh.snapshot().empty());
+            check(fresh.tryInstallFixed({"x", embedded}, context).hasValue());
+            check(value(fresh.tryInternString(embedded, context)) == 1);
+            check(fresh.tryInternString("z", context).encounteredError());
+        }
+    }
+    CStringDictionary empty(Offset::FIXED32, *varuint_index());
+    auto encoded = empty.tryEncodeStrings(context);
+    check(encoded.hasValue());
+    CStringDictionary decoded(Offset::FIXED32, *varuint_index());
+    check(decoded.tryDecodeStrings(encoded.value(), context).hasValue());
+    check(decoded.tryDecodeStrings(encoded.value(), context).encounteredError());
+    check(decoded.tryInternString("", context).encounteredError());
+    CStringDictionary invalid(static_cast<Offset>(99), *varuint_index());
+    check(invalid.tryEncodeStrings(context).encounteredError());
+    check(invalid.tryDecodeStrings(encoded.value(), context).encounteredError());
+    CCallStackDebugContext debug;
+    CCallStackDebugContext::CFrame outer(debug, {"outer document"});
+    CStringDictionary damaged(Offset::FIXED32, *little_endian_index32());
+    auto failure = damaged.decodeStringsImpl("x", context, debug);
+    check(failure.encounteredError() && failure.describeError().find(
+        "outer document: decode Binary string dictionary: stream index") == 0);
+#if LO6RS_ENABLE_EXCEPTIONS
+    bool caught = false;
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    CCallStackDebugContext::CFrame throwing_outer(throwing, {"outer document"});
+    try {
+        (void)damaged.decodeStringsImpl("x", context, throwing);
+    } catch (const CSpecificException<CError>& error) {
+        caught = error.describe() == failure.describeError();
+    }
+    check(caught && damaged.snapshot().empty());
+#endif
+}
 int main() {
     nesting();
     transactions();
+    binary_dictionary_results();
     using Mode = CompatibilityMode;
     CAssetContext strict;
     check(strict.tryTransitionTo(Mode::PERMISSIVE).encounteredError());
