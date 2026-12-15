@@ -208,6 +208,22 @@ public:
             return valid;
         return m_resultConstraint ? m_resultConstraint(storage.value(), ctx) : Status(std::monostate{});
     }
+    /// Validate a boxed candidate before committing any property of a record.
+    Status validateBoxedImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"validate boxed property", {}, std::string(m_name.m_programmatic)});
+        if (!supportsResultOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed property validation not migrated"));
+        const auto valid = m_pType->validateBoxedImpl(value, ctx);
+        if (valid.encounteredError())
+            return valid;
+        if (m_resultConstraint) {
+            const auto* ptr = m_pConstraintAddress(value);
+            if (!ptr)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+            return m_resultConstraint(ptr, ctx);
+        }
+        return std::monostate{};
+    }
     Status assignImpl(CObject& obj, const memory::any& value, CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"assign property", {}, std::string(m_name.m_programmatic)});
         if (!supportsResultOperations())

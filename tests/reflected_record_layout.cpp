@@ -73,6 +73,68 @@ CCoordinates::selectSerialization(unsigned int mode, const CSerializationRegistr
     }
     return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
 }
+struct CRecordRollback : CObject {
+    std::int32_t m_first = 1, m_middle = 2, m_last = 3;
+    bool m_bReject = false, m_bRejectRestore = false;
+    std::shared_ptr<const CError> m_pFailure;
+    LO6RS_DECLARE_CLASS(CRecordRollback, CObject);
+};
+LO6RS_BEGIN_CLASS(CRecordRollback, "Record Rollback")
+builder_ptr->addManagedProperty(CName{"m_first", "First"}, &Lo6rsSelf::m_first,
+    integer_type<std::int32_t>(), [](auto& object, const std::int32_t& value,
+                                    CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+        if (object.m_bRejectRestore && value == 1)
+            LO6RS_FAIL(ctx, CError("injected restoration failure"));
+        object.m_first = value;
+        return std::monostate{};
+    });
+LO6RS_PROPERTY(m_middle, "Middle", integer_type<std::int32_t>());
+builder_ptr->addManagedProperty(CName{"m_last", "Last"}, &Lo6rsSelf::m_last,
+    integer_type<std::int32_t>(), [](auto& object, const std::int32_t& value,
+                                    CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+        if (object.m_bReject && value == 9) {
+            CResult<std::monostate> failure = lo6rs::detail::prepare_failure(ctx,
+                CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected record failure"));
+            object.m_pFailure = failure.shareError();
+            return failure;
+        }
+        object.m_last = value;
+        return std::monostate{};
+    });
+LO6RS_END_CLASS()
+void resultPublication() {
+    CReflectedRecordLayout builder(CRecordRollback::GetStaticClassInfo());
+    builder.value("m_first", coordinate_codec()).value("m_middle", coordinate_codec())
+        .value("m_last", coordinate_codec());
+    CRecordRollback source;
+    source.m_first = 7;
+    source.m_middle = 8;
+    source.m_last = 9;
+    const auto bytes = builder.encodeObject(source);
+    for (bool reject_restore : {false, true}) {
+        CRecordRollback target;
+        target.m_bReject = true;
+        target.m_bRejectRestore = reject_restore;
+        std::istringstream input(bytes);
+        bool rejected = false;
+        try {
+            builder.readObject(input, bytes.size(), target);
+        } catch (const CLegacyException& error) {
+            rejected = true;
+            check(bool(target.m_pFailure));
+            if (!reject_restore)
+                check(error.shareError() == target.m_pFailure);
+            else
+                check(std::string(error.what()).find("rollback failed") != std::string::npos);
+        }
+        check(rejected && target.m_middle == 2 && target.m_last == 3);
+        check(target.m_first == (reject_restore ? 7 : 1));
+    }
+    CRecordRollback target;
+    std::istringstream input(bytes);
+    builder.readObject(input, bytes.size(), target);
+    check(target.m_first == 7 && target.m_middle == 8 && target.m_last == 9);
+}
 void direct() {
     auto builder = layout();
     auto plan_ptr = builder.prepare();
@@ -654,6 +716,7 @@ void runtimeCompoundBindings() {
 int main() {
     try {
         direct();
+        resultPublication();
         dispatch();
         explicitClassPolicy();
         runtimeBindings();

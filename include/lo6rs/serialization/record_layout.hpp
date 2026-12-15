@@ -820,56 +820,129 @@ private:
         validateValues(record);
         return record;
     }
-    void publish(CObject& object, const CRecord& record, const CContext& c,
-                 const std::function<void()>& finalize = {}) const {
-        // Validate the complete decoded record before invoking any setter.
-        for (auto property_ptr : m_properties)
-            property_ptr->validateBoxed(record.m_values.at(property_ptr));
+    // Native failures remain values until rollback completes. Legacy format
+    // callbacks and unmigrated descriptors retain their existing contracts.
+    CResult<std::monostate> publishImpl(CObject& object, const CRecord& record, const CContext& c,
+                                       CCallStackDebugContext& ctx,
+                                       const std::function<void()>& finalize) const {
+        using Status = CResult<std::monostate>;
+        CCallStackDebugContext::CFrame frame(ctx, {"publish reflected structural record"});
+        for (auto property_ptr : m_properties) {
+            const auto& value = record.m_values.at(property_ptr);
+            if (property_ptr->supportsResultOperations()) {
+                const auto valid = property_ptr->validateBoxedImpl(value, ctx);
+                if (valid.encounteredError()) return valid;
+            } else
+                property_ptr->validateBoxed(value);
+        }
         validateValues(record);
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-        // Contextual plans admit only direct bindings. Omitted
-        // native fields are neither assigned nor copied for these operations.
+        const auto capture = [&](const CProperty& property) -> Status {
+            if (property.supportsResultOperations()) {
+                auto result = ::lo6rs::detail::CPropertySnapshot::captureImpl(property, object, ctx);
+                if (result.encounteredError()) return Status::propagateFailure(result);
+                snapshots.push_back(::lo6rs::detail::take_fresh_success(std::move(result)));
+            } else
+                snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(property, object));
+            return std::monostate{};
+        };
+        // Contextual plans admit only direct bindings; omitted fields are not copied.
         if (m_pSelection) {
-            for (auto property_ptr : m_properties)
-                snapshots.push_back(
-                    ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+            for (auto property_ptr : m_properties) {
+                const auto status = capture(*property_ptr);
+                if (status.encounteredError()) return status;
+            }
         } else {
-            for (auto property_ptr : m_class.get()->properties())
-                snapshots.push_back(
-                    ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
+            for (auto property_ptr : m_class.get()->properties()) {
+                const auto status = capture(*property_ptr);
+                if (status.encounteredError()) return status;
+            }
         }
         auto previous_dynamic_ptr = object.copyDynamicData();
-        try {
-            for (auto property_ptr : m_properties)
-                property_ptr->assign(object, record.m_values.at(property_ptr));
+        auto previous_generic_ptr = object.genericData()
+            ? std::make_unique<CGenericData>(*object.genericData()) : nullptr;
+        const auto rollback = [&]() -> Status {
+            LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
+            CCallStackDebugContext::CFrame rollback_frame(ctx, {"restore reflected structural record"});
+            std::optional<Status> first_failure;
+            for (const auto& snapshot : snapshots) {
+                try {
+                    const auto restore = [&]() -> Status {
+                        const auto& property = *snapshot.m_pProperty;
+                        // Supplemented reads require exact native snapshots.
+                        if (supplementaryActive(c)) {
+                            if (property.supportsResultOperations()) {
+                                const auto address = property.addressImpl(object, ctx);
+                                if (address.encounteredError()) return Status::propagateFailure(address);
+                                return property.type().restoreValueImpl(address.value(), snapshot.m_value, ctx);
+                            }
+                            property.type().restoreValue(property.address(object), snapshot.m_value);
+                        } else if (property.supportsResultOperations())
+                            return snapshot.restoreImpl(object, ctx);
+                        else
+                            snapshot.restore(object);
+                        return std::monostate{};
+                    };
+                    const auto restored = restore();
+                    if (restored.encounteredError() && !first_failure)
+                        first_failure.emplace(restored);
+                } catch (...) {
+                    if (!first_failure)
+                        first_failure.emplace(::lo6rs::detail::prepare_failure(ctx,
+                            CError("native assignment threw")));
+                }
+            }
+            object.replaceGenericData(std::move(previous_generic_ptr));
+            object.replaceDynamicData(std::move(previous_dynamic_ptr));
+            return first_failure ? *first_failure : Status(std::monostate{});
+        };
+        const auto apply = [&]() -> Status {
+            for (auto property_ptr : m_properties) {
+                const auto& value = record.m_values.at(property_ptr);
+                if (property_ptr->supportsResultOperations()) {
+                    const auto status = property_ptr->assignImpl(object, value, ctx);
+                    if (status.encounteredError()) return status;
+                } else
+                    property_ptr->assign(object, value);
+            }
             if (m_bTextDynamicExtension || supplementaryActive(c))
                 object.setDynamicProperties(record.m_dynamic);
-            for (auto property_ptr : m_properties)
-                property_ptr->validate(std::as_const(object));
+            for (auto property_ptr : m_properties) {
+                if (property_ptr->supportsResultOperations()) {
+                    const auto valid = property_ptr->validateImpl(object, ctx);
+                    if (valid.encounteredError()) return valid;
+                } else
+                    property_ptr->validate(std::as_const(object));
+            }
             requireObject(object, c);
             validateValues(CRecord{&object, {}});
             checkInline(object, c, true);
             if (finalize)
                 finalize();
+            return std::monostate{};
+        };
+        std::optional<Status> failure;
+        try {
+            const auto status = apply();
+            if (status.hasValue()) return status;
+            failure.emplace(status);
         } catch (...) {
-            try {
-                for (const auto& snapshot : snapshots) {
-                    // A supplemented read promises exact native snapshots,
-                    // including metadata. Replaying a managed setter can
-                    // discard those bags again (or modify another field).
-                    if (supplementaryActive(c))
-                        snapshot.m_pProperty->type().restoreValue(
-                            snapshot.m_pProperty->address(object), snapshot.m_value);
-                    else
-                        snapshot.restore(object);
-                }
-                object.replaceGenericData(nullptr);
-                object.replaceDynamicData(std::move(previous_dynamic_ptr));
-            } catch (...) {
-                throw CLegacyException("rollback failed: native assignment threw");
-            }
+            const auto restored = rollback();
+            if (restored.encounteredError())
+                std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
+                    "rollback failed: " + restored.describeError(), restored.shareError()));
             throw;
         }
+        const auto restored = rollback();
+        if (restored.encounteredError())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSPECIFIED,
+                "rollback failed: " + restored.describeError(), failure->shareError()));
+        return *failure;
+    }
+    void publish(CObject& object, const CRecord& record, const CContext& c,
+                 const std::function<void()>& finalize = {}) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(publishImpl(object, record, c, ctx, finalize));
     }
 };
 
