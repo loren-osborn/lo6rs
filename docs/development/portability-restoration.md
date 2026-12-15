@@ -867,3 +867,13 @@ slot access and default/parameterized factory validation use results; outer
 readers and arbitrary custom callbacks remain legacy. The complete core
 passes the Clang RTTI-disabled syntax probe but fails both actual
 exception-disabled probes. See [sprint 27](../design-migration/sprint-27.md).
+
+## Sprint 28: isolated development trees and reconstruction results
+
+The separate CMake preset commit provides independent compiler exception,
+LO6RS propagation and RTTI settings. See [build](../build.md), [IDE setup](../ide-setup.md)
+and [sprint 28](../design-migration/sprint-28.md). Focused graph identity
+results pass actual disabled modes; full-core Clang no-RTTI passes, both
+exception-disabled probes still fail in the existing descriptor bootstrap.
+Unknown factory recovery and property snapshot result chains remain part of
+mixed-contract reconstruction.

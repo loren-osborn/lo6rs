@@ -1167,7 +1167,7 @@ left for separate migration.
 | `tree_embedded_parameters_read` | `m_pTreeEmbeddedParametersRead` |
 | `tree_parameters_write` | `m_pTreeParametersWrite` |
 | `type_owner` | `m_pTypeOwner` |
-| `unknown_base` | `m_pUnknownBase` |
+| `unknown_base` | `m_unknownBase` |
 | `unknown_base_for` | `m_unknownBaseFor` |
 | `unknown_class` | `m_pUnknownClass` |
 | `unknown_class_name` | `m_unknownClassName` |

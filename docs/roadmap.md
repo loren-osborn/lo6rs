@@ -6,7 +6,7 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 27](design-migration/sprint-27.md)
+**Latest migration checkpoint:** [sprint 28](design-migration/sprint-28.md)
 separates fundamental metadata publication from application schema lookup,
 and migrates runtime property slot access and native/document factory checks.
 The special metadata hooks, memory-provider/linkage boundary, full normal-class

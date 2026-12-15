@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 27
+# Continuation prompt — LO6RS exception migration after sprint 28
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-27-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-28-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 26
-`8df98f87cc958ad7a14fe579b2cd5d6759d09f41`. The sprint 27 report identifies
+bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 27
+`15303fdd934e544223f75b1576bdbbd2fad79bf7`. The sprint 28 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-27.md` (earlier sprint reports remain authoritative history).
+  `sprint-28.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -32,6 +32,41 @@ and ALife acceptance requirements, and private ZaxReadTest byte-faithful format
 reconstruction requirements. ILCPL must remain independently usable; do not
 introduce a LO6RS dependency into it. Keep game-specific data and internal
 consumer research out of the public repository.
+
+## Shared development build conventions (Sprint 28)
+
+Read `docs/build.md` and `docs/ide-setup.md`. CMake 3.20/schema-2 presets
+are authoritative. Separate managed build trees by configure preset; never
+replace caches to switch modes. Compiler exceptions, optional LO6RS propagation
+and RTTI are independently expressed by `LO6RS_COMPILER_EXCEPTIONS`,
+`LO6RS_NATIVE_EXCEPTION_PROPAGATION` and `LO6RS_COMPILER_RTTI`. Use a named
+CMakeUserPresets.json preset or explicit `-B` for custom toolchains/options.
+Examples (Linux; use equivalent AppleClang, MSVC or clang-cl presets on
+macOS/Windows; native platform qualification still outstanding):
+
+```sh
+cmake --list-presets
+cmake --preset ninja-clang-debug-results-nortti
+cmake --build --preset ninja-clang-debug-results-nortti --target lo6rs_development_core_probe --parallel 1
+ctest --preset ninja-clang-debug-results-nortti --output-on-failure
+cmake --preset ninja-gcc-debug-noexcept-nortti
+cmake --build --preset ninja-gcc-debug-noexcept-nortti --target lo6rs_development_core_probe --parallel 1
+cmake --preset ninja-clang-debug-exceptions-rtti
+make test PRESET=ninja-clang-debug-exceptions-rtti
+```
+
+The full disabled probe is still expected to fail. Build selected existing
+result test targets before running their CTest selection; avoid excessive
+parallelism (source/installed consumers were killed during compilation).
+For example, `lo6rs_graph_identity_result_tests` and
+`lo6rs_graph_identity_result_disabled_tests` compile in distinct actual modes.
+Do not weaken the gate to get a pass. When the complete core and all
+operational tests migrate, enable continuously enforced real disabled builds
+in existing CI lanes, maintaining a native exception/RTTI wrapper lane.
+IDE-native CMake and generated VS/Xcode projects use the same presets; the
+optional deprecated supplementary generators are not dependencies. Keep
+compilation databases in their own trees. Public library consumers must not
+inherit standalone development flags. No independent IDE project files.
 
 ## Immediate engineering priorities
 
@@ -72,6 +107,15 @@ remain independent. If a linked implementation is needed, identify the
 standalone-linkage source-contract change explicitly for owner approval.
 Neither nullable identity hooks nor termination are acceptable as the final
 architecture. The outer tree and graph readers still adapt factory results.
+[Sprint 28](../design-migration/sprint-28.md) adds the separate build isolation
+commit plus checked graph identity allocation/resolution, unknown placeholder
+factory/base validation, shared property capture/restore, and accessor-backed
+retained unknown-base identity. The full disabled compiler gate is unchanged.
+Three result-chain commits and one architecture-related implementation commit
+are qualified by focused tests; do not treat them as complete graph migration.
+Resume the actual foundational metadata allocation/linkage correction first,
+then complete consuming transaction chains and retire legacy adapters. Do not
+spend another series of sprints adding only peripheral convenience APIs.
 
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including

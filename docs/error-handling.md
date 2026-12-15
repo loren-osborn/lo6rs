@@ -898,3 +898,13 @@ missing/null/incompatible factories and bridges. The shared
 classes and incompatible parameterized returns. The outer tree/graph adapter
 retains legacy exception categories. Arbitrary application callbacks and
 bridge constructors have not yet migrated. See [sprint 27](design-migration/sprint-27.md).
+
+### Sprint 28: graph identities, recovery and property snapshots
+
+`CAddressIdentity32` and `graph_index_impl` share checked operations with
+legacy graph paths. `construct_unknown_object_impl` preserves class evidence
+only after factory validation; base narrowing rejects incompatible hints
+without replacing the selected base. `CPropertySnapshot::captureImpl` and
+`restoreImpl` preserve native diagnostic results on supported properties.
+Legacy-only properties and enclosing reconstruction still use legacy adapters.
+See [sprint 28](design-migration/sprint-28.md).

@@ -384,3 +384,12 @@ remaining memory-provider and vtable linkage dependencies are unresolved.
 Native runtime slot and factory validation replace legacy internal virtual
 contracts; tree/graph consumers still adapt results. Existing owner decisions
 remain authoritative.
+
+## Sprint 28 owner build requirement and implementation checkpoint
+
+Use isolated named CMake schema-2 presets with independent compiler exception,
+LO6RS propagation and RTTI options, managed identity checks and native IDE
+integration. Keep consumer flags independent. See [sprint 28](sprint-28.md),
+[build](../build.md) and [IDE setup](../ide-setup.md). Graph identity, unknown
+recovery and snapshots advance; retained placeholder base uses class references.
+The mandatory uniform metadata architecture is unchanged and incomplete.

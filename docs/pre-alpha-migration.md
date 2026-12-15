@@ -550,3 +550,11 @@ class registration still uses the application metadata schema. Fundamental
 metadata publication no longer requires it, but still requires the memory
 provider and the existing self-reflection headers. Recompile every TU; no
 intentional serialized representation changes. See [sprint 27](design-migration/sprint-27.md).
+
+## Sprint 28: development presets and recovered class references
+
+Use `CGenericData::m_unknownBase` (`CClassReference`) instead of
+`m_pUnknownBase`; resolve with `.get()` when inspecting, and preserve the
+binding when copying. No intentional serialized representation change.
+Use [build presets](build.md) to switch development compiler modes without
+overwriting build artifacts. See [sprint 28](design-migration/sprint-28.md).
