@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/stream/numeric.hpp>
 #include <lo6rs/stream/unicode.hpp>
+#include <lo6rs/stream/unicode_index.hpp>
 
 namespace lo6rs::serialization {
 namespace stream_detail {
@@ -60,29 +61,6 @@ public:
         return static_cast<std::size_t>(result.value());
     }
 };
-class CUnicodeScalarIndex final : public CLegacyIndexCodec {
-    StreamCharacterEncoding m_encoding;
-
-public:
-    explicit CUnicodeScalarIndex(StreamCharacterEncoding encoding) : m_encoding(encoding) {
-        (void)character_unit_bytes(encoding);
-    }
-    StreamRepresentation representation() const noexcept override {
-        return StreamRepresentation::BINARY_ONLY;
-    }
-    CStreamBoundary boundaryContract() const noexcept override {
-        return {StreamBoundaryKind::INTRINSIC};
-    }
-    void write(std::ostream& out, std::size_t value) const override {
-        if (value > 0x10ffff || !valid_unicode_scalar(static_cast<std::uint32_t>(value)))
-            throw CError("index is not a Unicode scalar");
-        write_unicode_scalar(out, m_encoding, static_cast<char32_t>(value));
-    }
-    std::size_t read(std::istream& in) const override {
-        std::size_t remaining = 4;
-        return static_cast<std::size_t>(read_unicode_scalar(in, m_encoding, remaining));
-    }
-};
 } // namespace stream_detail
 
 /** Encode integers as canonical base-128 groups with the high bit indicating
@@ -98,14 +76,5 @@ inline std::shared_ptr<const CStreamIntegerCodec> base128_integer(StreamByteOrde
 /// Canonical unsigned base-128 index/count with the existing 32-bit index range.
 inline std::shared_ptr<const CStreamIndexCodec> base128_index(StreamByteOrder order) {
     return std::make_shared<stream_detail::CBase128Index>(order);
-}
-/** Direct numerical interpretation of one strict Unicode scalar, using the
- * selected UTF-8/UTF-16 representation. Only 0..0x10ffff excluding surrogates
- * are representable; this is not a dense count range or a general varint.
- * Binary-only because arbitrary scalar values include control characters.
- */
-inline std::shared_ptr<const CStreamIndexCodec>
-unicode_scalar_index(StreamCharacterEncoding encoding) {
-    return std::make_shared<stream_detail::CUnicodeScalarIndex>(encoding);
 }
 } // namespace lo6rs::serialization

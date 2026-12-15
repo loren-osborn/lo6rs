@@ -1,3 +1,4 @@
+#include <lo6rs/stream/unicode_index.hpp>
 #include <lo6rs/formats/binary_scalar.hpp>
 #include <lo6rs/stream/integer_values.hpp>
 #include <lo6rs/stream/indices.hpp>
@@ -109,6 +110,82 @@ template <class T> void error(const CResult<T>& result, ErrorCode code) {
     const auto* error_ptr = result.getError();
     check(error_ptr && error_ptr->code() == code && error_ptr->what()[0],
           "incorrect structured failure");
+}
+void unicode_scalar_results() {
+    using Encoding = StreamCharacterEncoding;
+    for (auto encoding : {Encoding::UTF8, Encoding::UTF16_LE, Encoding::UTF16_BE}) {
+        auto created = tryCreateUnicodeScalarIndex(encoding);
+        check(created.hasValue(), "valid Unicode index configuration rejected");
+        const auto& codec = *created.value();
+        for (char32_t scalar : {char32_t{0}, char32_t{0x7f}, char32_t{0x80}, char32_t{0x7ff},
+                                char32_t{0x800}, char32_t{0xd7ff}, char32_t{0xe000},
+                                char32_t{0xffff}, char32_t{0x10000}, char32_t{0x10ffff}}) {
+            std::ostringstream out;
+            check(tryWriteUnicodeScalar(out, encoding, scalar).hasValue(), "Unicode write failed");
+            std::ostringstream index_out;
+            check(codec.tryWrite(index_out, static_cast<std::size_t>(scalar)).hasValue() &&
+                      index_out.str() == out.str(), "Unicode index encoding differs");
+            const auto encoded = out.str();
+            std::istringstream in(encoded + "!");
+            auto remaining = encoded.size();
+            value(tryReadUnicodeScalar(in, encoding, remaining), scalar);
+            check(remaining == 0 && in.peek() == '!', "Unicode extent not preserved");
+            std::istringstream index_in(encoded + "!");
+            value(codec.tryRead(index_in), static_cast<std::size_t>(scalar));
+            check(index_in.peek() == '!', "Unicode index overread");
+            for (std::size_t i = 0; i < encoded.size(); ++i) {
+                std::istringstream bounded(encoded);
+                remaining = i;
+                check(tryReadUnicodeScalar(bounded, encoding, remaining).encounteredError(),
+                      "short Unicode extent accepted");
+                check(static_cast<std::size_t>(bounded.tellg()) <= i,
+                      "Unicode read exceeded its extent");
+                std::istringstream truncated(encoded.substr(0, i));
+                check(codec.tryRead(truncated).encounteredError(), "truncated Unicode index accepted");
+            }
+        }
+        for (auto invalid : {std::size_t{0xd800}, std::size_t{0xdfff}, std::size_t{0x110000},
+                             std::numeric_limits<std::size_t>::max()}) {
+            std::ostringstream out;
+            check(codec.tryWrite(out, invalid).encounteredError() && out.str().empty(),
+                  "invalid Unicode index emitted output");
+        }
+    }
+    check(tryCreateUnicodeScalarIndex(static_cast<Encoding>(-1)).encounteredError(),
+          "invalid Unicode encoding accepted");
+    for (const auto malformed : {std::string_view("\xc0\x80", 2), std::string_view("\xe0\x80\x80", 3),
+                                std::string_view("\xed\xa0\x80", 3), std::string_view("\xf4\x90\x80\x80", 4),
+                                std::string_view("\xc2!", 2)}) {
+        std::istringstream in{std::string(malformed)};
+        auto remaining = malformed.size();
+        check(tryReadUnicodeScalar(in, Encoding::UTF8, remaining).encounteredError(),
+              "malformed UTF-8 accepted");
+    }
+    for (auto encoding : {Encoding::UTF16_LE, Encoding::UTF16_BE}) {
+        const std::string malformed = encoding == Encoding::UTF16_LE
+            ? std::string("\x00\xd8\x41\x00", 4) : std::string("\xd8\x00\x00\x41", 4);
+        std::istringstream in(malformed);
+        auto remaining = malformed.size();
+        check(tryReadUnicodeScalar(in, encoding, remaining).encounteredError(), "bad surrogate pair accepted");
+    }
+    std::istringstream invalid("!");
+    auto remaining = std::size_t{1};
+    check(tryReadUnicodeScalar(invalid, static_cast<Encoding>(-1), remaining).encounteredError() &&
+              remaining == 1 && invalid.peek() == '!', "invalid encoding consumed input");
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream returned("\xc2!");
+    remaining = 2;
+    const auto failure = tryReadUnicodeScalar(returned, Encoding::UTF8, remaining);
+    std::istringstream thrown("\xc2!");
+    remaining = 2;
+    bool caught = false;
+    try { (void)readUnicodeScalar(thrown, Encoding::UTF8, remaining); }
+    catch (const CException& exception) {
+        caught = true;
+        check(exception.describe() == failure.describeError(), "Unicode diagnostics differ");
+    }
+    check(caught, "Unicode throwing entry returned");
+#endif
 }
 void byte_and_fixed() {
     std::istringstream in(std::string("\x78\x56\x34\x12\xff", 5));
@@ -1672,6 +1749,7 @@ int main(int argc, char** argv) {
     scalar_composition_diagnostics();
     configurable_integer_results();
     stream_index_results();
+    unicode_scalar_results();
     text_output_results();
     quoted_results();
     text_name_results();
