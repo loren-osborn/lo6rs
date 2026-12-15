@@ -928,3 +928,16 @@ index/name decoding and external version policy. Native positional table
 header acquisition and suffix validation preserve physical layouts and stage
 records before reconstruction. Outer graph, tree and configured section
 transactions still have legacy adapters. See [sprint 30](design-migration/sprint-30.md).
+
+### Sprint 31: configured graph read and population preparation
+
+Native graph envelope hooks acquire physical records, and preflight validates
+these before the class loader or any factory. `preparePopulationImpl` carries
+one context through acquisition, indexing, authorization, factory validation,
+snapshot capture and checked identity binding. Snapshot capture and binding
+are staged before each candidate enters the unpublished population. Rollback uses native snapshot restoration where
+supported and continues cleanup after failures. The first failed restoration
+diagnostic is retained as the legacy rollback error cause; the original
+reconstruction exception remains nested. The old
+public graph read, custom legacy hooks and reflected body operations still
+require compiler exceptions. See [sprint 31](design-migration/sprint-31.md).

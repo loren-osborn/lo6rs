@@ -802,3 +802,12 @@ object allocation, native graph class resolution and Binary class-reference
 reads, positional graph acquisition and suffix framing. The full disabled
 core gate and foundational linkage decision remain outstanding; no roadmap
 acceptance requirement is waived.
+
+### Sprint 31 exception migration checkpoint
+
+See [sprint 31](design-migration/sprint-31.md): configured graph envelope read
+contracts, graph population preparation and migrated snapshot rollback now
+carry native results. Complete
+reflected-body, recovery and publication contracts remain transitional; the
+full compiler-disabled gate is unchanged. Q11.06 remains open, and no
+roadmap or private consumer acceptance requirement is waived.

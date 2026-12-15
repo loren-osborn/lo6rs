@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 30
+# Continuation prompt — LO6RS exception migration after sprint 31
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,11 +8,12 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-30-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-31-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 29
+bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 30
+`329dc825d0a50cdc7a6fed64a89d307b0a73a7b9`, sprint 29
 `d83226a15335b3092c7ec5a4c7d3ce43a1c44dd7` and renamed sprint 28
-`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 30 report identifies
+`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 31 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -21,7 +22,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-30.md` (earlier sprint reports remain authoritative history).
+  `sprint-31.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -145,6 +146,23 @@ from provider-backed variable metadata within the current header-only contract.
 Do not adopt the scratch linked foundation without approval. Next consuming
 work: reflected bodies and publication/rollback, custom/component envelopes,
 resource and capability contracts, configured sections and tree transactions.
+
+[Sprint 31](../design-migration/sprint-31.md) migrates configured component
+read acquisition (ordinary tables and framed Binary/Wire records), preflight,
+known population creation, property snapshots and identity binding through a
+shared diagnostic context. Rollback now restores migrated snapshots through
+results, continues independent cleanup, and preserves its first failure as a
+causal diagnostic while retaining the original nested legacy exception. The
+legacy graph entry point still adapts results;
+legacy custom formats, unknown placeholders, relationship services, reflected
+body and final publication are not completely migrated. Component write
+contracts are still transitional. The full disabled umbrella fails at
+`reflection/type.hpp:30`; narrow result suites are not full reflection.
+The owner asked to continue, not to change the source/linkage contract. Q11.06
+remains open; no mandatory foundation library/provider dependency introduced.
+Prioritize the actual metadata/virtual contract blocker (without changing the
+approved linkage contract) and complete graph body acquisition, restoration,
+unknown recovery and publication chains. Do not add redundant convenience APIs.
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional

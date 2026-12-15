@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 30](../design-migration/sprint-30.md) for the
+See [exception migration sprint 31](../design-migration/sprint-31.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -427,3 +427,12 @@ metadata hook/linkage contract remain critical; no release, R01–R25 or
 consumer requirement changes. The proposed narrow linked-foundation contract
 requires owner approval. Continue through graph bodies, rollback/publication,
 section/document boundaries and semantic reflection capabilities.
+
+## Sprint 31 qualification checkpoint
+
+[The current report](../design-migration/sprint-31.md) documents result-native
+configured graph envelope reads, population preparation and snapshot rollback, with explicit
+remaining legacy body and custom-format paths. The existing narrow-header
+linkage contract remains intact pending explicit Q11.06 owner approval. The
+full disabled gate is still red; retain complete reflection, ALife and
+ZaxReadTest acceptance scope and request fresh CI evidence.

@@ -410,3 +410,13 @@ contracts and transitional hooks remain. A linked foundation plus allocator
 for narrow diagnostic users would require explicit owner approval (Q11.06).
 Graph class authorization, Binary class references and positional headers now
 propagate native results. See [sprint 30](sprint-30.md) for exact scope.
+
+## Sprint 31 implementation evidence (not a new owner decision)
+
+Configured graph envelope read operations and known-node population preparation
+share native diagnostics before reflected bodies are applied. Migrated
+snapshot restoration retains the first failure and continues independent
+cleanup. Legacy graph
+entry points and custom grammars retain transitional adapters. The owner
+requested continuation, not a change to the standalone linkage contract;
+Q11.06 remains open. See [sprint 31](sprint-31.md) for qualification.

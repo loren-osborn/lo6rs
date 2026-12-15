@@ -577,3 +577,16 @@ Custom table count result codecs can opt into native positional read framing
 by supplying item/end suffix hooks and native field grammar; existing
 legacy custom paths retain their contract. Fixed foundation descriptor storage
 changes do not add a new consumer linkage requirement. See [sprint 30](design-migration/sprint-30.md).
+
+## Sprint 31: configured graph envelope read contract
+
+Implement `CStreamGraphEnvelopeAccess::readImpl`, with result-bearing
+`finishBodyImpl` and `finishImpl` where the grammar requires suffixes. The
+native reader receives the active `CCallStackDebugContext`; a component with
+legacy-only grammar can explicitly report `supportsResultRead == false` and
+retain its legacy capable-build read override during migration. The old
+write virtual remains a compiler-exception-capable contract; this checkpoint
+does not provide a disabled full graph writer. `tryFramedGraphEnvelope`
+validates the count and payload-frame contracts before construction.
+Existing reflected graph entry points still adapt native read failures at
+the legacy boundary. See [sprint 31](design-migration/sprint-31.md).

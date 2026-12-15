@@ -895,3 +895,12 @@ Graph class resolution, configured Binary class references, positional table
 headers and suffixes share checked paths. Actual disabled record acquisition
 is qualified; full compiler-disabled reflection still fails at `reflection/type.hpp:30`.
 The narrow linkage decision remains an owner approval item. See [sprint 30](../design-migration/sprint-30.md).
+
+## Sprint 31
+
+Physical component graph reading joins the native format-only acquisition
+paths; GCC and Clang exercise the narrow graph record and plan suites in all
+three modes. This does not establish actual-disabled reflected reconstruction.
+The full umbrella still fails at the legacy capability contract in
+`reflection/type.hpp:30`; no gate or consumer linkage requirement was relaxed.
+See [sprint 31](../design-migration/sprint-31.md).
