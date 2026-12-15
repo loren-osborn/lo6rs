@@ -14,6 +14,8 @@ struct CRollbackNode : CObject {
     static inline int sm_failedRestores = 0;
     static inline bool sm_bBlockRestore = false;
     static inline bool sm_bBlockResultRestore = false;
+    static inline bool sm_bRejectRead = false;
+    static inline std::shared_ptr<const CError> sm_pReadFailure;
     static inline int sm_failedResultRestores = 0;
     static inline std::shared_ptr<const CError> sm_pFirstResultFailure;
     std::shared_ptr<CRollbackNode> m_pNext;
@@ -43,6 +45,12 @@ builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::m_mar
 builder_ptr->addManagedProperty(CName{"resultMarker", "Result Marker"}, &CRollbackNode::m_resultMarker,
                                 integer_type<int>(), [](CRollbackNode& node, const int& value,
                                     CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+                                    if (CRollbackNode::sm_bRejectRead && value == 1) {
+                                        CResult<std::monostate> failure = lo6rs::detail::prepare_failure(ctx,
+                                            CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected body failure"));
+                                        CRollbackNode::sm_pReadFailure = failure.shareError();
+                                        return failure;
+                                    }
                                     if (CRollbackNode::sm_bBlockResultRestore && node.m_resultMarker == 1 &&
                                         value == 0) {
                                         ++CRollbackNode::sm_failedResultRestores;
@@ -340,6 +348,23 @@ int main() try {
         a.m_pNext->m_pNext.reset();
     }
     LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
+    // A result-native setter failure travels through the actual body reader
+    // and graph rollback, retaining the original diagnostic and node identity.
+    CRollbackNode::sm_bRejectRead = true;
+    bool rejected_body = false;
+    try {
+        std::istringstream in(bytes);
+        (void)read_graph(in, format<CLegacyText>());
+    } catch (const CLegacyException& error) {
+        rejected_body = true;
+        LO6RS_TEST_CHECK(error.shareError() == CRollbackNode::sm_pReadFailure &&
+            error.code() == ErrorCode::INVALID_DOCUMENT_CONSTRUCTION && error.context() &&
+            error.context()->m_operation == "read graph body" && error.context()->m_fieldName == "1" &&
+            error.context()->m_pInner && error.context()->m_pInner->m_operation == "read reflected object");
+    }
+    CRollbackNode::sm_bRejectRead = false;
+    CRollbackNode::sm_pReadFailure.reset();
+    LO6RS_TEST_CHECK(rejected_body && CRollbackNode::sm_living == 0);
     // Fail the outer graph close after both bodies acquired owning edges.
     auto end = bytes.find_last_not_of(" \t\r\n");
     LO6RS_TEST_CHECK(end != std::string::npos && bytes[end] == '}');
@@ -358,6 +383,9 @@ int main() try {
             (void)read_graph(in, format<CLegacyText>());
         } catch (const CLegacyException& e) {
             rejected_bool = true;
+            if (!mode) {
+                LO6RS_TEST_CHECK(e.context() && e.context()->m_operation == "finish graph document");
+            }
             if (fail_result_bool) {
                 LO6RS_TEST_CHECK(e.shareError()->shareCause() == CRollbackNode::sm_pFirstResultFailure);
                 LO6RS_TEST_CHECK(e.shareError()->cause()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);

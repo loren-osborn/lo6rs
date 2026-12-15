@@ -197,10 +197,13 @@ class CGraphReadSession {
         }
         return std::monostate{};
     }
-    CObject* placeholder(std::size_t i, const CClassInfo& expected) {
+    CResult<CObject*> placeholderImpl(std::size_t i, const CClassInfo& expected,
+        CCallStackDebugContext& ctx) {
+        using Result = CResult<CObject*>;
+        CCallStackDebugContext::CFrame frame(ctx, {"recover graph node", {}, m_result.m_identities[i], m_names[i]});
         if (m_result.m_nodes[i]) {
             if (!m_result.m_nodes[i]->GetClassInfo().isA(expected))
-                throw CLegacyException("incompatible unknown object reference");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "incompatible unknown object reference"));
             return m_result.m_nodes[i].get();
         }
         auto base_ptr = !m_inferredBases.empty()
@@ -211,62 +214,78 @@ class CGraphReadSession {
         if (!base_ptr)
             base_ptr = &expected;
         if (!base_ptr->isA(expected))
-            throw CLegacyException("incompatible unknown base hint");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION, "incompatible unknown base hint"));
         if (!allow_unknown_class(m_names[i], *base_ptr, m_context))
-            throw CLegacyException("rejected unknown graph class: " + m_names[i]);
-        CCallStackDebugContext ctx;
-        (void)::lo6rs::detail::legacy_property_result(installImpl(i,
-            construct_unknown_object(m_names[i], *base_ptr, m_format, m_context), ctx));
+            LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS, "rejected unknown graph class: " + m_names[i]));
+        auto created = construct_unknown_object_impl(m_names[i], *base_ptr, m_format, m_context, ctx);
+        if (created.encounteredError()) return Result::propagateFailure(created);
+        const auto installed = installImpl(i, ::lo6rs::detail::take_fresh_success(std::move(created)), ctx);
+        if (installed.encounteredError()) return Result::propagateFailure(installed);
         return m_result.m_nodes[i].get();
     }
-    void installRelationshipServices() {
+    // These legacy traversal callbacks borrow the active operation context
+    // synchronously. They still adapt results until the edge contract migrates.
+    void installRelationshipServices(CCallStackDebugContext& ctx) {
         if (m_bUnresolvedClasses)
-            m_context.bindings().m_resolveObject = [this](std::string_view id,
+            m_context.bindings().m_resolveObject = [this, &ctx](std::string_view id,
                                                           const CClassInfo& expected) {
-                return placeholder(graph_index(id, m_indices), expected);
+                const auto i = legacy_result_value(graph_index_impl(id, m_indices, ctx));
+                return ::lo6rs::detail::legacy_property_result(placeholderImpl(i, expected, ctx));
             };
         // Resolve through the owning population, not through the destination
         // pointer kind. The codec supplies the physical identity decoder.
         detail::context_execution(m_context).m_readObjectEdge =
-            [this](std::istream& stream, CObjectReadEdge edge,
+            [this, &ctx](std::istream& stream, CObjectReadEdge edge,
                    const CContext& child) -> std::shared_ptr<CObject> {
             auto id = detail::context_execution(child).m_readGraphReference
                           ? detail::context_execution(child).m_readGraphReference(stream, child)
                           : edge.m_pReadIdentity(stream, child);
             if (id.empty())
                 return {};
-            auto i = graph_index(id, m_indices);
+            auto i = legacy_result_value(graph_index_impl(id, m_indices, ctx));
             if (!m_result.m_nodes[i]) {
                 if (!m_bUnresolvedClasses)
                     throw CLegacyException("unconstructed graph reference");
-                placeholder(i, edge.m_pDeclaredClass());
+                (void)::lo6rs::detail::legacy_property_result(placeholderImpl(i, edge.m_pDeclaredClass(), ctx));
             }
             return m_result.m_nodes[i];
         };
     }
-    void finishStreamedBody(std::istream& in) const {
-        if (m_plan.componentEnvelope())
-            detail::context_execution(m_context).m_pStreamGraphEnvelope->finishBody(in, m_format,
-                                                                                    m_context);
+    CResult<std::monostate> finishStreamedBodyImpl(std::istream& in, CCallStackDebugContext& ctx) const {
+        if (m_plan.componentEnvelope()) {
+            const auto& envelope = *detail::context_execution(m_context).m_pStreamGraphEnvelope;
+            if (envelope.supportsResultRead(m_format, m_context))
+                return envelope.finishBodyImpl(in, m_format, m_context, ctx);
+            envelope.finishBody(in, m_format, m_context);
+        } else if (supports_result_graph_table(m_format, m_context))
+            return finish_graph_table_body_impl(in, m_format, m_context, ctx);
         else
             finish_graph_table_body(in, m_format, m_context);
+        return std::monostate{};
     }
-    void readStreamedBodies(std::istream& in) {
+    CResult<std::monostate> readStreamedBodiesImpl(std::istream& in, CCallStackDebugContext& ctx) {
         for (std::size_t i = 0; i < size(); ++i) {
-            read_object(in, m_result.at(i), m_format, m_context);
-            finishStreamedBody(in);
+            CCallStackDebugContext::CFrame frame(ctx, {"read graph body", {}, m_result.m_identities[i], m_names[i]});
+            const auto body = read_object_checked_impl(in, m_result.at(i), m_format, m_context, ctx);
+            if (body.encounteredError()) return body;
+            const auto finish = finishStreamedBodyImpl(in, ctx);
+            if (finish.encounteredError()) return finish;
         }
+        return std::monostate{};
     }
-    memory::Vector<std::string> captureBodies(std::istream& in) {
+    CResult<memory::Vector<std::string>> captureBodiesImpl(std::istream& in, CCallStackDebugContext& ctx) {
+        using Result = CResult<memory::Vector<std::string>>;
         memory::Vector<std::string> bodies;
         auto body_context = m_context;
         body_context.limits().m_maxString = m_context.limits().m_maxGraphBytes;
         for (std::size_t i = 0; i < size(); ++i) {
+            CCallStackDebugContext::CFrame frame(ctx, {"capture graph body", {}, m_result.m_identities[i], m_names[i]});
             if (m_plan.stagedBodies())
                 bodies.push_back(std::move(m_records[i].m_body));
             else {
                 bodies.push_back(m_format.m_pReadGeneric(in, body_context).render());
-                finishStreamedBody(in);
+                const auto finish = finishStreamedBodyImpl(in, ctx);
+                if (finish.encounteredError()) return Result::propagateFailure(finish);
             }
         }
         return bodies;
@@ -282,50 +301,66 @@ class CGraphReadSession {
         m_inferredBases =
             infer_unknown_bases(m_names, bodies, m_result, known, m_format, m_context, m_indices);
     }
-    void parseBody(std::size_t i, const std::string& bytes) {
+    CResult<std::monostate> parseBodyImpl(std::size_t i, const std::string& bytes,
+        CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"read graph body", {}, m_result.m_identities[i], m_names[i]});
         std::istringstream body(bytes);
+        auto read = [&] { return read_object_checked_impl(body, m_result.at(i), m_format, m_context, ctx); };
         if (m_format.m_pGraphBodyRead)
             reflected_body(
                 [&](const auto& next) {
                     m_format.m_pGraphBodyRead(body, m_result.at(i), m_context, next);
                 },
-                [&] { read_object(body, m_result.at(i), m_format, m_context); });
-        else
-            read_object(body, m_result.at(i), m_format, m_context);
+                [&] { (void)::lo6rs::detail::legacy_property_result(read()); });
+        else {
+            const auto status = read();
+            if (status.encounteredError()) return status;
+        }
         if (body.bad() || body.fail())
-            throw CLegacyException("graph object body read failed");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "graph object body read failed"));
         if (m_format.m_pCompleteGenericValue) {
             if (!m_format.m_pCompleteGenericValue(body))
-                throw CLegacyException("trailing graph object data");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "trailing graph object data"));
         } else {
             if (m_format.m_bHumanReadable)
                 body >> std::ws;
             if (body.peek() != EOF)
-                throw CLegacyException("trailing graph object data");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "trailing graph object data"));
         }
+        return std::monostate{};
     }
-    void readStagedBodies(std::istream& in) {
-        auto bodies = captureBodies(in);
+    CResult<std::monostate> readStagedBodiesImpl(std::istream& in, CCallStackDebugContext& ctx) {
+        using Status = CResult<std::monostate>;
+        auto captured = captureBodiesImpl(in, ctx);
+        if (captured.encounteredError()) return Status::propagateFailure(captured);
+        auto bodies = ::lo6rs::detail::take_fresh_success(std::move(captured));
         inferBases(bodies);
-        if (!m_result.m_nodes[0])
-            placeholder(0, m_context.policy().m_unknownRootBase.get()
+        if (!m_result.m_nodes[0]) {
+            const auto root = placeholderImpl(0, m_context.policy().m_unknownRootBase.get()
                                ? *m_context.policy().m_unknownRootBase.get()
-                               : CObject::GetStaticClassInfo());
+                               : CObject::GetStaticClassInfo(), ctx);
+            if (root.encounteredError()) return Status::propagateFailure(root);
+        }
         memory::Vector<bool> done(size());
-        auto parse = [&](std::size_t i) {
-            parseBody(i, bodies[i]);
+        auto parse = [&](std::size_t i) -> Status {
+            const auto body = parseBodyImpl(i, bodies[i], ctx);
+            if (body.encounteredError()) return body;
             done[i] = true;
+            return std::monostate{};
         };
         // Known nodes can discover placeholders. Revisit newly constructed
         // nodes before falling back to an unconstrained native base.
         for (std::size_t i = 0; i < size(); ++i)
-            if (m_result.m_nodes[i] && !m_result.m_nodes[i]->genericData())
-                parse(i);
+            if (m_result.m_nodes[i] && !m_result.m_nodes[i]->genericData()) {
+                const auto status = parse(i);
+                if (status.encounteredError()) return status;
+            }
         for (;;) {
             bool progress_bool = false;
             for (std::size_t i = 0; i < size(); ++i)
                 if (!done[i] && m_result.m_nodes[i]) {
-                    parse(i);
+                    const auto status = parse(i);
+                    if (status.encounteredError()) return status;
                     progress_bool = true;
                 }
             if (!progress_bool)
@@ -333,29 +368,43 @@ class CGraphReadSession {
         }
         for (std::size_t i = 0; i < size(); ++i)
             if (!done[i]) {
-                if (!m_result.m_nodes[i])
-                    placeholder(i, CObject::GetStaticClassInfo());
-                parse(i);
+                if (!m_result.m_nodes[i]) {
+                    const auto node = placeholderImpl(i, CObject::GetStaticClassInfo(), ctx);
+                    if (node.encounteredError()) return Status::propagateFailure(node);
+                }
+                const auto status = parse(i);
+                if (status.encounteredError()) return status;
             }
+        return std::monostate{};
     }
-    void finishDocument(std::istream& in, std::istream& source) {
+    CResult<std::monostate> finishDocumentImpl(std::istream& in, std::istream& source,
+        CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"finish graph document"});
         if (!m_plan.stagedBodies()) {
-            if (m_plan.componentEnvelope())
-                detail::context_execution(m_context).m_pStreamGraphEnvelope->finish(in, m_format,
-                                                                                    m_context);
-            else
+            if (m_plan.componentEnvelope()) {
+                const auto& envelope = *detail::context_execution(m_context).m_pStreamGraphEnvelope;
+                if (envelope.supportsResultRead(m_format, m_context)) {
+                    const auto status = envelope.finishImpl(in, m_format, m_context, ctx);
+                    if (status.encounteredError()) return status;
+                } else
+                    envelope.finish(in, m_format, m_context);
+            } else if (supports_result_graph_table(m_format, m_context)) {
+                const auto status = finish_graph_table_impl(in, m_format, m_context, ctx);
+                if (status.encounteredError()) return status;
+            } else
                 finish_graph_table(in, m_format, m_context);
         }
         if (in.bad() || in.fail())
-            throw CLegacyException("graph read failed or byte budget exceeded");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "graph read failed or byte budget exceeded"));
         // A framed configured document owns exactly this object section.
         // Check inside the graph transaction so rejection rolls back owning cycles.
         if (m_format.m_type == ilcpl::type_id<CBinary>() &&
             detail::context_execution(m_context).m_pBinaryDocument &&
             detail::context_execution(m_context).m_pBinaryDocument->requiresDocumentEnd() &&
             source.rdbuf()->sgetc() != EOF)
-            throw CLegacyException("trailing configured binary object data");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "trailing configured binary object data"));
         m_result.finalizeUnknownDefinitions(m_format, m_context);
+        return std::monostate{};
     }
     // Restore every independent snapshot even after a failure, including
     // the owning edges that may otherwise retain an unpublished cycle.
@@ -429,19 +478,40 @@ class CGraphReadSession {
                 throw std::logic_error(prepared.describeError());
             (void)::lo6rs::detail::legacy_property_result(prepared);
         }
-        installRelationshipServices();
+        installRelationshipServices(ctx);
+        using Status = CResult<std::monostate>;
+        std::optional<Status> failure;
         try {
-            if (!m_bUnresolvedClasses && !m_plan.stagedBodies())
-                readStreamedBodies(in);
-            else
-                readStagedBodies(in);
-            finishDocument(in, source);
+            const auto body = !m_bUnresolvedClasses && !m_plan.stagedBodies()
+                ? readStreamedBodiesImpl(in, ctx) : readStagedBodiesImpl(in, ctx);
+            if (body.encounteredError())
+                failure.emplace(body);
+            else {
+                const auto finished = finishDocumentImpl(in, source, ctx);
+                if (finished.encounteredError()) failure.emplace(finished);
+            }
         } catch (...) {
             const auto restored = rollbackImpl(ctx);
             if (restored.encounteredError())
                 std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
                     "graph rollback failed: " + restored.describeError(), restored.shareError()));
             throw;
+        }
+        if (failure) {
+            // No result is adapted to an exception until the population has
+            // been rolled back. Preserve historical nested catches here only.
+            const auto restored = rollbackImpl(ctx);
+            if (restored.encounteredError()) {
+                try {
+                    throw CLegacyException(failure->shareError(), failure->shareContext());
+                } catch (...) {
+                    std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
+                        "graph rollback failed: " + restored.describeError(), restored.shareError()));
+                }
+            }
+            if (failure->getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+                throw std::invalid_argument(failure->describeError());
+            (void)::lo6rs::detail::legacy_property_result(*failure);
         }
         return std::move(m_result);
     }
