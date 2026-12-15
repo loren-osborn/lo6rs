@@ -10,6 +10,7 @@ Working owner-review record for error reporting, exception independence, polymor
 - [Sprint 03](sprint-03.md): native scalar and metadata result APIs, exact native RTTI removal, causal errors and composed exception carrier.
 
 - [Sprint 04](sprint-04.md): exact floating evidence, bounded digests, staged unknown definitions, retained-property edits and lifetime guards.
+- [Sprint 05](sprint-05.md): compile-time propagation elimination, result-first identity bindings, compatibility mode/catalog checks, nested contexts and asset-read preparation.
 
 Review one topic conversationally, summarize prior agreements, identify only remaining choices, record owner answers and their implications. Silence is not approval. Mark each question open, partial, confirmed, implied (with rationale), delegated (explicitly), or superseded (with link). Do not renumber; append new questions within a topic.
 

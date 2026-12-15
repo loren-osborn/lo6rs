@@ -10,8 +10,8 @@ or RTTI disabled.
 ## Source-site reporting (migration increment)
 
 `<lo6rs/failure_reporting.hpp>` supplies `CCallStackDebugContext`,
-`ErrorPropagation::{RETURN_ERROR, THROW_EXCEPTION}`, scoped `CFrame` and
-`CPropagationScope` guards, and `LO6RS_FAIL(context, error_expression)`. Pass a
+`ErrorPropagation::{RETURN_ERROR, THROW_EXCEPTION}`, scoped `CFrame`,
+`LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)` and `LO6RS_FAIL(context, error_expression)`. Pass a
 concrete error expression or an unpublished typed `std::unique_ptr<Err>`.
 The macro captures the current semantic frames, then returns a compatible
 immutable result or throws `CSpecificException<Err>` at its expansion site.
@@ -528,3 +528,36 @@ interface temporarily, but delegate physical reads/writes to the new shared
 result layer; they still require compiler exceptions pending migration of the
 virtual stream contracts. The semantic shape and byte-order enums retain
 names and namespace; their definition moved to `formats/integer_shape.hpp`.
+
+## Result-first context preparation (sprint 05)
+
+The narrow headers `formats/identity_bindings.hpp`, `formats/asset_context.hpp`
+and `formats/context.hpp` can now be used without compiler exception support.
+`CSerializationBindings::tryBind()` checks the forward and reverse identity
+maps before publication, with an RAII rollback for the second insertion.
+`CAssetContext::tryCreate()`, `tryTransitionTo()`, `tryBindCatalog()` and
+`tryFreeze()` validate before changing persistent state. `CContext` also offers
+`tryTransitionCompatibility()`, `tryBindCatalog()`, `tryNested()`,
+`trySequenceElement()`, `tryNestedDocumentInheritingKnowledge()`,
+`tryNestedDocumentIsolated()` and `tryClaimRecordObject()`. The configurable
+text grammar has `CTextSyntax::tryValidate()`. Nested documents retain the
+existing independence and resource-budget rules.
+
+Internal `detail::CAssetReadScope::tryBegin(const CContext&)` owns the staged
+transaction through the successful result's unique pointer. Keep the result
+alive on the originating thread and preserve proper scope nesting. A failed
+preparation or discarded transaction leaves the parent unchanged. Nested read
+scopes borrow the same transaction; only its owner can commit. The synchronous
+`m_tryPrepareAssetRead` callback receives active execution state and diagnostic
+context and returns `CResult<std::monostate>`; do not install it together with
+`m_prepareAssetRead`. The result-first scope does not invoke the legacy void
+callback. Legacy document readers use the same setup with the transitional
+stack constructor. Application exceptions are not universally intercepted.
+
+These are incremental migration interfaces. Some old value-returning helpers
+are still guarded by `LO6RS_HAS_EXCEPTIONS` because existing codecs catch the
+legacy `CError`; they are not final optional throwing APIs. The old graph
+boundary, inline schema and opaque capture hooks remain guarded legacy session
+interfaces, not migrated capabilities. The typed Binary recovery notification
+itself is result-first. Full virtual format and CType dispatch, diagnostic
+reflection, and root/child compatibility mapper publication remain outstanding.

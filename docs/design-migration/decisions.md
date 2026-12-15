@@ -173,3 +173,16 @@ explicit execution as policy; automatic is expected to be common, not mandatory.
 Do not assume arbitrary reflected method names authorize execution. Keep this
 requirement separate from the immediate exception-independence work; exact API,
 security policy, lifetime, transaction boundaries and qualification remain open.
+
+### December 14 follow-up — disabled propagation mechanism
+
+- **Q03.01/Q04.01 (confirmed refinement):** Use
+  `LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(callStackDebugCtx)` at lexical scopes
+  that temporarily select returning errors. In optional-exception-disabled
+  builds it expands to nothing without evaluating its argument; the
+  `CPropagationScope` class, live mode and mode-depth bookkeeping are absent.
+  The diagnostic frames remain available. Exception-enabled builds restore
+  the previous mode on scope exit. This changes LO6RS reporting behavior,
+  not compiler exception handling for dependencies. Prefer compile-time
+  removal of state and bookkeeping belonging exclusively to disabled features
+  when reasonably practical. No additional public error-mode policy is implied.

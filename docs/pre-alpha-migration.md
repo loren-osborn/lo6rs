@@ -176,3 +176,32 @@ implement the root/child mapper publication architecture.
 result-returning interfaces. Their unprefixed counterparts are now declared
 only with `LO6RS_ENABLE_EXCEPTIONS=1` and use the composed exception carrier.
 Do not use the internal legacy adapters in application code.
+
+## December 14 sprint 05 context and propagation changes
+
+Use `LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(callStackDebugCtx);` instead of a
+`CPropagationScope` constructed with `ErrorPropagation::RETURN_ERROR`. The
+scope class exists only with `LO6RS_ENABLE_EXCEPTIONS=1`. The macro does not
+evaluate its argument when disabled. Recompile every participating translation
+unit with consistent configuration because the diagnostic context layout differs.
+
+`CSerializationBindings` moves to `formats/identity_bindings.hpp` (still
+included by options). Prefer `tryBind` on bindings, options and context. The
+bindings' optional throwing `bind` now throws `CSpecificException<CError>`;
+legacy options/context adapters still throw `CError` until their migration.
+`CAssetContext::tryCreate` handles invalid mode/ceiling pairs; checked catalog,
+mode and freeze operations have `try` counterparts. Existing asset catalog
+binding adapters now report rejection as legacy `CError` rather than
+`std::invalid_argument`. New code should inspect the result instead of catching
+that adapter. Prefer `tryNested` and the corresponding nested-document,
+sequence, grammar-validation and structural-identity operations. Existing
+codec helpers remain temporary adapters; no persisted format changes.
+
+For result-based asset read preparation use the synchronous
+`m_tryPrepareAssetRead` callback instead of the old void callback. It receives
+the active `CContext` and diagnostic context; return a successful
+`std::monostate` or propagate/report a failure. Only one callback may be
+installed. The eventual compatibility mapper will own this behavior policy.
+Existing session implementations overriding `noteTypedRecovery()` should
+instead override `noteTypedRecoveryImpl(CCallStackDebugContext&)` returning
+`CResult<std::monostate>`; the legacy caller delegates to the new hook.
