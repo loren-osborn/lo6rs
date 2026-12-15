@@ -16,17 +16,16 @@ struct CErrorReflectionBuilder {
     template <class T, class Configure>
     static const CClassInfo& define(CName name, const CClassInfo& (*parent)(), Configure configure) {
         std::lock_guard lock(native_class_build_mutex());
-        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static std::optional<CNormalClassInfo> storage;
         static CNormalClassInfo* info_ptr = nullptr;
         if (info_ptr)
             return *info_ptr;
-        CNativeClassBuildGuard guard{info_ptr};
-        auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name), parent, &T::GetStaticClassInfo);
+        CStaticClassBuild guard{storage, info_ptr};
+        guard.construct(std::move(name), parent, &T::GetStaticClassInfo);
         info_ptr->setFactory<T>();
         configure(*info_ptr);
         register_builtin_class(*info_ptr);
-        owner_ptr = std::move(builder_ptr);
-        guard.m_bComplete = true;
+        guard.complete();
         return *info_ptr;
     }
     template <class T, class Next>

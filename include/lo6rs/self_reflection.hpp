@@ -16,8 +16,8 @@
 
 namespace lo6rs::detail {
 struct CSelfReflectionBuilder {
-    template <class T> static std::unique_ptr<CNormalClassInfo> begin(CNormalClassInfo** self_ptr, CName name) {
-        auto info_ptr = std::make_unique<CNormalClassInfo>(self_ptr, std::move(name), &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
+    template <class T> static CNormalClassInfo* begin(CStaticClassBuild& guard, CName name) {
+        auto info_ptr = guard.construct(std::move(name), &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
         info_ptr->markInspectionOnly();
         info_ptr->template setNativeObjectType<T>();
         // This describes the definition object, not the mutability of an
@@ -38,12 +38,12 @@ struct CSelfReflectionBuilder {
     }
     static const CClassInfo& GetClassInfo() {
         std::lock_guard lock(native_class_build_mutex());
-        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static std::optional<CNormalClassInfo> storage;
         static CNormalClassInfo* info_ptr = nullptr;
         if (info_ptr)
             return *info_ptr;
-        CNativeClassBuildGuard guard{info_ptr};
-        auto result_ptr = begin<CClassInfo>(&info_ptr, {"lo6rs::CClassInfo", "Class Definition"});
+        CStaticClassBuild guard{storage, info_ptr};
+        auto result_ptr = begin<CClassInfo>(guard, {"lo6rs::CClassInfo", "Class Definition"});
         names<CClassInfo>(*result_ptr);
         result_ptr->addReadOnlyProperty<CClassInfo>(
             CName{"parent", "Parent"}, object_pointer_type<const CClassInfo>(),
@@ -60,18 +60,17 @@ struct CSelfReflectionBuilder {
         result_ptr->addMethod({"nativeDefinition", "Native Definition"},
                               &CClassInfo::nativeDefinition, boolean_type());
         register_builtin_class(*result_ptr);
-        owner_ptr = std::move(result_ptr);
-        guard.m_bComplete = true;
+        guard.complete();
         return *info_ptr;
     }
     static const CClassInfo& propertyInfo() {
         std::lock_guard lock(native_class_build_mutex());
-        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static std::optional<CNormalClassInfo> storage;
         static CNormalClassInfo* info_ptr = nullptr;
         if (info_ptr)
             return *info_ptr;
-        CNativeClassBuildGuard guard{info_ptr};
-        auto result_ptr = begin<CProperty>(&info_ptr, {"lo6rs::CProperty", "Property Definition"});
+        CStaticClassBuild guard{storage, info_ptr};
+        auto result_ptr = begin<CProperty>(guard, {"lo6rs::CProperty", "Property Definition"});
         names<CProperty>(*result_ptr);
         result_ptr->addReadOnlyProperty<CProperty>(
             CName{"type", "Type"}, shared_object_type<const CType>(false),
@@ -89,8 +88,7 @@ struct CSelfReflectionBuilder {
                 return property.m_presentation;
             });
         register_builtin_class(*result_ptr);
-        owner_ptr = std::move(result_ptr);
-        guard.m_bComplete = true;
+        guard.complete();
         return *info_ptr;
     }
     static TypedType<Passing> passingType() {
@@ -101,12 +99,12 @@ struct CSelfReflectionBuilder {
     }
     static const CClassInfo& methodInfo() {
         std::lock_guard lock(native_class_build_mutex());
-        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static std::optional<CNormalClassInfo> storage;
         static CNormalClassInfo* info_ptr = nullptr;
         if (info_ptr)
             return *info_ptr;
-        CNativeClassBuildGuard guard{info_ptr};
-        auto result_ptr = begin<CMethod>(&info_ptr, {"lo6rs::CMethod", "Method Definition"});
+        CStaticClassBuild guard{storage, info_ptr};
+        auto result_ptr = begin<CMethod>(guard, {"lo6rs::CMethod", "Method Definition"});
         names<CMethod>(*result_ptr);
         result_ptr->addReadOnlyProperty<CMethod>(
             {"returnType", "Return Type"}, shared_object_type<const CType>(),
@@ -125,18 +123,17 @@ struct CSelfReflectionBuilder {
         result_ptr->addMethod({"requiredParameters", "Required Parameters"},
                               &CMethod::requiredParameters, integer_type<std::size_t>());
         register_builtin_class(*result_ptr);
-        owner_ptr = std::move(result_ptr);
-        guard.m_bComplete = true;
+        guard.complete();
         return *info_ptr;
     }
     static const CClassInfo& parameterInfo() {
         std::lock_guard lock(native_class_build_mutex());
-        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static std::optional<CNormalClassInfo> storage;
         static CNormalClassInfo* info_ptr = nullptr;
         if (info_ptr)
             return *info_ptr;
-        CNativeClassBuildGuard guard{info_ptr};
-        auto result_ptr = begin<CParameter>(&info_ptr, {"lo6rs::CParameter", "Parameter Definition"});
+        CStaticClassBuild guard{storage, info_ptr};
+        auto result_ptr = begin<CParameter>(guard, {"lo6rs::CParameter", "Parameter Definition"});
         result_ptr->addReadOnlyProperty<CParameter>(
             {"name", "Name"}, value_type<memory::String>(),
             [](const CParameter& parameter) -> const memory::String& {
@@ -153,18 +150,17 @@ struct CSelfReflectionBuilder {
         result_ptr->addNativeMethod({"defaultArgument", "Default Argument"},
                                     &CParameter::defaultArgument);
         register_builtin_class(*result_ptr);
-        owner_ptr = std::move(result_ptr);
-        guard.m_bComplete = true;
+        guard.complete();
         return *info_ptr;
     }
     static const CClassInfo& typeInfo() {
         std::lock_guard lock(native_class_build_mutex());
-        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static std::optional<CNormalClassInfo> storage;
         static CNormalClassInfo* info_ptr = nullptr;
         if (info_ptr)
             return *info_ptr;
-        CNativeClassBuildGuard guard{info_ptr};
-        auto result_ptr = begin<CType>(&info_ptr, {"lo6rs::CType", "Semantic Type"});
+        CStaticClassBuild guard{storage, info_ptr};
+        auto result_ptr = begin<CType>(guard, {"lo6rs::CType", "Semantic Type"});
         auto kinds_ptr =
             enum_type<TypeKind>({{TypeKind::VALUE, {"VALUE", "Value"}},
                                  {TypeKind::INTEGER, {"INTEGER", "Integer"}},
@@ -230,16 +226,15 @@ struct CSelfReflectionBuilder {
         // numeric metaclasses below expose exact native limits as well.
         result_ptr->addNativeMethod({"numericBounds", "Numeric Bounds"}, &CType::numericBounds);
         register_builtin_class(*result_ptr);
-        owner_ptr = std::move(result_ptr);
-        guard.m_bComplete = true;
+        guard.complete();
         return *info_ptr;
     }
 };
 // The owner and accessor are keyed only by the actual native descriptor
 // class, not by a configuration callback or a compiler-dependent type name.
-template <class D> std::unique_ptr<CNormalClassInfo>& concrete_descriptor_owner() {
-    static std::unique_ptr<CNormalClassInfo> owner_ptr;
-    return owner_ptr;
+template <class D> std::optional<CNormalClassInfo>& concrete_descriptor_storage() {
+    static std::optional<CNormalClassInfo> storage;
+    return storage;
 }
 template <class D> CNormalClassInfo*& concrete_descriptor_slot() {
     static CNormalClassInfo* info_ptr = nullptr;
@@ -258,7 +253,7 @@ namespace detail {
 template <bool Builtin, SelfReflectableDescriptor D, class Configure>
 const CClassInfo& register_type_descriptor_class_impl(CName name, Configure configure) {
     std::lock_guard lock(detail::native_class_build_mutex());
-    auto& owner_ptr = detail::concrete_descriptor_owner<D>();
+    auto& storage = detail::concrete_descriptor_storage<D>();
     auto& info_ptr = detail::concrete_descriptor_slot<D>();
     if (info_ptr) {
         if (info_ptr->name() != name)
@@ -268,7 +263,7 @@ const CClassInfo& register_type_descriptor_class_impl(CName name, Configure conf
     // Install the temporary legacy hook before resolving any metadata dependency.
     // Configuration can inspect its own provisional class identity. A failed
     // build must restore both the slot and hook, not publish a dangling identity.
-    detail::CNativeClassBuildGuard guard{info_ptr};
+    detail::CStaticClassBuild guard{storage, info_ptr};
     struct CHookRollback {
         ClassAccessor m_previous;
         bool m_bComplete = false;
@@ -278,8 +273,7 @@ const CClassInfo& register_type_descriptor_class_impl(CName name, Configure conf
         }
     } hook_guard{detail::g_pDescriptorClass<D>};
     detail::g_pDescriptorClass<D> = &detail::concrete_descriptor_class<D>;
-    auto builder_ptr = std::make_unique<CNormalClassInfo>(
-        &info_ptr, std::move(name), &CType::GetStaticClassInfo, &D::GetStaticClassInfo);
+    guard.construct(std::move(name), &CType::GetStaticClassInfo, &D::GetStaticClassInfo);
     info_ptr->markInspectionOnly();
     info_ptr->template setNativeObjectType<D>();
     std::invoke(configure, *info_ptr);
@@ -287,8 +281,7 @@ const CClassInfo& register_type_descriptor_class_impl(CName name, Configure conf
         detail::register_builtin_class(*info_ptr);
     else
         detail::register_native_class(*info_ptr, true);
-    owner_ptr = std::move(builder_ptr);
-    guard.m_bComplete = true;
+    guard.complete();
     hook_guard.m_bComplete = true;
     return *info_ptr;
 }

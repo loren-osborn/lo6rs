@@ -11,9 +11,38 @@ void check(bool condition) {
     if (!condition)
         std::abort();
 }
+const CClassInfo& failed_parent() {
+    throw std::logic_error("test parent failure");
+}
+void check_static_storage_rollback() {
+    std::optional<CNormalClassInfo> storage;
+    CNormalClassInfo* info_ptr = nullptr;
+    bool caught = false;
+    try {
+        detail::CStaticClassBuild guard(storage, info_ptr);
+        guard.construct(CName{"Failed"}, &failed_parent, &CObject::GetStaticClassInfo);
+    } catch (const std::logic_error&) {
+        caught = true;
+    }
+    check(caught && !storage && !info_ptr);
+    const auto count = class_registry().size();
+    {
+        detail::CStaticClassBuild guard(storage, info_ptr);
+        auto* built_ptr = guard.construct(CName{"Failed"}, &CObject::GetStaticClassInfo,
+                                          &CObject::GetStaticClassInfo);
+        check(built_ptr == info_ptr && info_ptr == &*storage);
+        check(info_ptr->parent() == &CObject::GetStaticClassInfo());
+        // Reject an unpublished definition without committing its identity.
+        info_ptr->addMetadata("unexpected", 1);
+        CCallStackDebugContext ctx;
+        check(detail::register_builtin_class_impl(*info_ptr, ctx).encounteredError());
+    }
+    check(!storage && !info_ptr && class_registry().size() == count);
+}
 }
 int main() {
     const auto startup_count = class_registry().size();
+    check_static_storage_rollback();
     check(startup_count == 19); // root, five base, ten numeric, three diagnostic classes
     const auto& root = CObject::GetStaticClassInfo();
     const auto& meta = CClassInfo::GetStaticClassInfo();

@@ -22,6 +22,35 @@ struct CNativeClassBuildGuard {
             m_pSlot = nullptr;
     }
 };
+// Fixed foundation descriptors have static storage; only their variable-sized
+// contents use the allocation provider. Keep the provisional identity valid
+// throughout recursive configuration and clear it before destroying a failed
+// definition. This guard does not publish a class in the registry.
+class CStaticClassBuild {
+    std::optional<CNormalClassInfo>& m_storage;
+    CNormalClassInfo*& m_pSlot;
+    bool m_bComplete = false;
+public:
+    CStaticClassBuild(std::optional<CNormalClassInfo>& storage, CNormalClassInfo*& slot)
+        : m_storage(storage), m_pSlot(slot) {
+        assert(!storage && !slot);
+    }
+    CStaticClassBuild(const CStaticClassBuild&) = delete;
+    CStaticClassBuild& operator=(const CStaticClassBuild&) = delete;
+    ~CStaticClassBuild() {
+        if (!m_bComplete) {
+            m_pSlot = nullptr;
+            m_storage.reset();
+        }
+    }
+    CNormalClassInfo* construct(CName name, ClassAccessor parent, ClassAccessor accessor) {
+        return &m_storage.emplace(&m_pSlot, std::move(name), parent, accessor);
+    }
+    void complete() noexcept {
+        assert(m_storage && m_pSlot == &*m_storage && m_storage->isPublished());
+        m_bComplete = true;
+    }
+};
 inline memory::Vector<CClassReference>& registry_entries() {
     static memory::Vector<CClassReference> value;
     return value;
@@ -169,16 +198,15 @@ inline const auto& class_registry() {
 }
 inline const CClassInfo& CObject::GetStaticClassInfo() {
     std::lock_guard lock(lo6rs::detail::native_class_build_mutex());
-    static std::unique_ptr<CNormalClassInfo> owner_ptr;
+    static std::optional<CNormalClassInfo> storage;
     static CNormalClassInfo* info_ptr = nullptr;
     if (info_ptr)
         return *info_ptr;
-    lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CObject", "Object"}, nullptr, &CObject::GetStaticClassInfo);
+    lo6rs::detail::CStaticClassBuild guard{storage, info_ptr};
+    auto class_ptr = guard.construct(CName{"lo6rs::CObject", "Object"}, nullptr, &CObject::GetStaticClassInfo);
     class_ptr->setNativeObjectType<CObject>();
     detail::register_builtin_class(*class_ptr);
-    owner_ptr = std::move(class_ptr);
-    guard.m_bComplete = true;
+    guard.complete();
     return *info_ptr;
 }
 } // namespace lo6rs
