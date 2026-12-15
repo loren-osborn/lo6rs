@@ -41,13 +41,13 @@ private:
     [[nodiscard]] bool valid() const noexcept {
         return !m_programmatic.empty() && !m_human.empty();
     }
+public:
     CResult<std::monostate> validateImpl(CCallStackDebugContext& context) const {
         if (!valid())
             LO6RS_FAIL(context, CError(ErrorCode::INVALID_REFLECTION_NAME, "empty reflection name"));
         return std::monostate{};
     }
 
-public:
     /// Legacy declaration constructors. Dynamic input should use tryCreate.
     /// Until callers are migrated, retain the old exception category when the
     /// compiler supports it. Without exceptions, invalid declarations terminate.

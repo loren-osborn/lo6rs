@@ -126,7 +126,11 @@ public:
         m_knowledge.m_pAssetContext = std::move(asset_ptr);
     }
     /// Select a published semantic profile (definition requires reflection headers).
+    CResult<std::monostate> selectImpl(const CClassInfo&, std::string, CCallStackDebugContext&);
+    [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, std::string);
+#if LO6RS_HAS_EXCEPTIONS
     void select(const CClassInfo&, std::string);
+#endif
     [[nodiscard]] CResult<std::monostate> tryBind(std::string id, CObject& object) {
         return m_bindings.tryBind(std::move(id), object);
     }

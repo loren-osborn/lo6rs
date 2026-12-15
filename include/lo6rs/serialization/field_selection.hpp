@@ -12,29 +12,73 @@ inline bool CAssetContext::visible(const CState& state, const CClassInfo& cls) {
     return std::any_of(state.m_classes.begin(), state.m_classes.end(),
                        [&](const auto& candidate_ptr) { return candidate_ptr.get() == &cls; });
 }
-inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls,
-                                         CCompatibilityProfile profile) {
+inline CResult<std::monostate> CAssetContext::selectProfileImpl(CState& state, const CClassInfo& cls,
+        CCompatibilityProfile profile, CCallStackDebugContext& ctx) {
     if (state.m_mode == CompatibilityMode::STRICT || !visible(state, cls))
-        throw CLegacyException(
-            "strict asset context or invisible class cannot select compatibility profiles");
-    cls.validateProfile(profile);
+        LO6RS_FAIL(ctx, CError("strict asset context or invisible class cannot select compatibility profiles"));
+    const auto valid = cls.validateProfileImpl(profile, ctx);
+    if (valid.encounteredError())
+        return valid;
     if (state.m_profiles.contains(&cls))
-        throw CLegacyException("asset context already has a class profile");
+        LO6RS_FAIL(ctx, CError("asset context already has a class profile"));
     state.m_profiles.emplace(&cls, memory::make_shared<CCompatibilityProfile>(std::move(profile)));
+    return std::monostate{};
 }
-inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls, std::string name) {
+inline CResult<std::monostate> CAssetContext::selectProfileImpl(CState& state, const CClassInfo& cls,
+        std::string name, CCallStackDebugContext& ctx) {
     if (auto it = state.m_profiles.find(&cls); it != state.m_profiles.end()) {
         if (it->second->m_name.m_programmatic == std::string_view(name))
-            return;
-        throw CLegacyException("asset context already has a different class profile");
+            return std::monostate{};
+        LO6RS_FAIL(ctx, CError("asset context already has a different class profile"));
     }
-    selectProfile(state, cls, cls.profile(name));
+    const auto profile = cls.profileImpl(name, ctx);
+    if (profile.encounteredError())
+        return CResult<std::monostate>::propagateFailure(profile);
+    return selectProfileImpl(state, cls, *profile.value(), ctx);
+}
+inline CResult<std::monostate> CAssetContext::selectImpl(const CClassInfo& cls, std::string name,
+        CCallStackDebugContext& ctx) {
+    const auto idle = checkIdle(ctx);
+    if (idle.encounteredError()) return idle;
+    const auto writable = checkMutable(ctx);
+    if (writable.encounteredError()) return writable;
+    return selectProfileImpl(*m_pState, cls, std::move(name), ctx);
+}
+inline CResult<std::monostate> CAssetContext::selectImpl(const CClassInfo& cls, CCompatibilityProfile profile,
+        CCallStackDebugContext& ctx) {
+    const auto idle = checkIdle(ctx);
+    if (idle.encounteredError()) return idle;
+    const auto writable = checkMutable(ctx);
+    if (writable.encounteredError()) return writable;
+    return selectProfileImpl(*m_pState, cls, std::move(profile), ctx);
+}
+inline CResult<std::monostate> CAssetContext::trySelect(const CClassInfo& cls, std::string name) {
+    CCallStackDebugContext ctx;
+    return selectImpl(cls, std::move(name), ctx);
+}
+inline CResult<std::monostate> CAssetContext::trySelect(const CClassInfo& cls, CCompatibilityProfile profile) {
+    CCallStackDebugContext ctx;
+    return selectImpl(cls, std::move(profile), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
+namespace detail {
+inline void legacy_profile_status(CResult<std::monostate> result) {
+    if (const auto* err = result.getError()) {
+        if (err->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE)
+            throw std::out_of_range(err->what());
+        if (err->code() == ErrorCode::INVALID_COMPATIBILITY_PROFILE || err->code() == ErrorCode::INVALID_REFLECTION_NAME)
+            throw std::invalid_argument(err->what());
+    }
+    (void)legacy_result_value(std::move(result));
+}
+}
+inline void CAssetContext::select(const CClassInfo& cls, std::string name) {
+    detail::legacy_profile_status(trySelect(cls, std::move(name)));
 }
 inline void CAssetContext::select(const CClassInfo& cls, CCompatibilityProfile profile) {
-    requireIdle();
-    requireMutable();
-    selectProfile(*m_pState, cls, std::move(profile));
+    detail::legacy_profile_status(trySelect(cls, std::move(profile)));
 }
+#endif
 inline const CClassInfo&
 CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
                         std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
@@ -71,12 +115,38 @@ CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
     requireMutable();
     return addClass(*m_pState, std::move(info_ptr), std::move(factory));
 }
-inline void CContext::selectCompatibility(const CClassInfo& cls,
-                                          CCompatibilityProfile profile) const {
-    requireAssetRead();
-    knowledge().m_pAssetContext->requireMutable();
-    CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
+inline CResult<std::monostate> CContext::selectCompatibilityImpl(const CClassInfo& cls, std::string name,
+        CCallStackDebugContext& ctx) const {
+    if (!hasActiveAssetRead())
+        LO6RS_FAIL(ctx, CError("compatibility changes require an active asset read"));
+    const auto writable = knowledge().m_pAssetContext->checkMutable(ctx);
+    if (writable.encounteredError()) return writable;
+    return CAssetContext::selectProfileImpl(*m_assetReadState.m_pState, cls, std::move(name), ctx);
 }
+inline CResult<std::monostate> CContext::selectCompatibilityImpl(const CClassInfo& cls, CCompatibilityProfile profile,
+        CCallStackDebugContext& ctx) const {
+    if (!hasActiveAssetRead())
+        LO6RS_FAIL(ctx, CError("compatibility changes require an active asset read"));
+    const auto writable = knowledge().m_pAssetContext->checkMutable(ctx);
+    if (writable.encounteredError()) return writable;
+    return CAssetContext::selectProfileImpl(*m_assetReadState.m_pState, cls, std::move(profile), ctx);
+}
+inline CResult<std::monostate> CContext::trySelectCompatibility(const CClassInfo& cls, std::string name) const {
+    CCallStackDebugContext ctx;
+    return selectCompatibilityImpl(cls, std::move(name), ctx);
+}
+inline CResult<std::monostate> CContext::trySelectCompatibility(const CClassInfo& cls, CCompatibilityProfile profile) const {
+    CCallStackDebugContext ctx;
+    return selectCompatibilityImpl(cls, std::move(profile), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
+inline void CContext::selectCompatibility(const CClassInfo& cls, std::string name) const {
+    detail::legacy_profile_status(trySelectCompatibility(cls, std::move(name)));
+}
+inline void CContext::selectCompatibility(const CClassInfo& cls, CCompatibilityProfile profile) const {
+    detail::legacy_profile_status(trySelectCompatibility(cls, std::move(profile)));
+}
+#endif
 inline const CClassInfo& CContext::addCompatibilityClass(
     std::unique_ptr<CClassInfo> info_ptr,
     std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
@@ -100,35 +170,61 @@ inline bool CContext::classVisible(const CClassInfo& cls) const {
                                       : *knowledge().m_pAssetContext->m_pState,
                                   cls);
 }
-inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
+inline CResult<const CCompatibilityProfile*> CContext::selectedProfileImpl(const CClassInfo& cls,
+        CCallStackDebugContext& ctx) const {
     if (knowledge().m_pAssetContext) {
         if (compatibilityMode() == CompatibilityMode::STRICT)
-            return nullptr;
+            return static_cast<const CCompatibilityProfile*>(nullptr);
         const auto& profiles = m_assetReadState.m_pState
                                    ? m_assetReadState.m_pState->m_profiles
                                    : knowledge().m_pAssetContext->m_pState->m_profiles;
         if (auto i = profiles.find(&cls); i != profiles.end())
             return i->second.get();
-        return nullptr;
+        return static_cast<const CCompatibilityProfile*>(nullptr);
     }
     if (auto i = knowledge().m_profiles.find(&cls); i != knowledge().m_profiles.end())
-        return &cls.profile(i->second);
-    return nullptr;
+        return cls.profileImpl(i->second, ctx);
+    return static_cast<const CCompatibilityProfile*>(nullptr);
+}
+inline CResult<std::monostate> CSerializationOptions::selectImpl(const CClassInfo& cls, std::string name,
+        CCallStackDebugContext& ctx) {
+    if (knowledge().m_pAssetContext)
+        return knowledge().m_pAssetContext->selectImpl(cls, std::move(name), ctx);
+    const auto profile = cls.profileImpl(name, ctx);
+    if (profile.encounteredError())
+        return CResult<std::monostate>::propagateFailure(profile);
+    knowledge().m_profiles[&cls] = std::move(name);
+    return std::monostate{};
+}
+inline CResult<std::monostate> CSerializationOptions::trySelect(const CClassInfo& cls, std::string name) {
+    CCallStackDebugContext ctx;
+    return selectImpl(cls, std::move(name), ctx);
+}
+inline CResult<std::monostate> CContext::selectImpl(const CClassInfo& cls, std::string name,
+        CCallStackDebugContext& ctx) {
+    if (knowledge().m_pAssetContext && m_assetReadState.m_pState)
+        return selectCompatibilityImpl(cls, std::move(name), ctx);
+    return m_options.selectImpl(cls, std::move(name), ctx);
+}
+inline CResult<std::monostate> CContext::trySelect(const CClassInfo& cls, std::string name) {
+    CCallStackDebugContext ctx;
+    return selectImpl(cls, std::move(name), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
+inline const CCompatibilityProfile* CContext::selectedProfile(const CClassInfo& cls) const {
+    CCallStackDebugContext ctx;
+    const auto result = selectedProfileImpl(cls, ctx);
+    if (result.encounteredError())
+        throw std::out_of_range(result.getError()->what());
+    return result.value();
 }
 inline void CSerializationOptions::select(const CClassInfo& cls, std::string name) {
-    if (knowledge().m_pAssetContext) {
-        knowledge().m_pAssetContext->select(cls, std::move(name));
-        return;
-    }
-    (void)cls.profile(name);
-    knowledge().m_profiles[&cls] = std::move(name);
+    detail::legacy_profile_status(trySelect(cls, std::move(name)));
 }
 inline void CContext::select(const CClassInfo& cls, std::string name) {
-    if (knowledge().m_pAssetContext && m_assetReadState.m_pState)
-        selectCompatibility(cls, std::move(name));
-    else
-        m_options.select(cls, std::move(name));
+    detail::legacy_profile_status(trySelect(cls, std::move(name)));
 }
+#endif
 namespace detail {
 // Object-body hooks use the same exactly-once contract as framed values.
 template <class Hook, class Reflected> void reflected_body(Hook&& hook, Reflected&& reflected) {
@@ -156,17 +252,28 @@ struct CBoundField {
         return m_pAdapter ? *m_pAdapter->m_pType : m_pProperty->fieldType();
     }
 };
-inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext& c) {
-    auto result = cls.parent() ? fields(*cls.parent(), c) : memory::Vector<CBoundField>{};
-    if (auto profile_ptr = c.selectedProfile(cls)) {
+inline CResult<memory::Vector<CBoundField>> fieldsImpl(const CClassInfo& cls, const CContext& c,
+        CCallStackDebugContext& ctx) {
+    using Result = CResult<memory::Vector<CBoundField>>;
+    memory::Vector<CBoundField> result;
+    if (cls.parent()) {
+        auto inherited = fieldsImpl(*cls.parent(), c, ctx);
+        if (inherited.encounteredError()) return inherited;
+        result = lo6rs::detail::take_fresh_success(std::move(inherited));
+    }
+    const auto profile = c.selectedProfileImpl(cls, ctx);
+    if (profile.encounteredError()) return Result::propagateFailure(profile);
+    if (const auto* profile_ptr = profile.value()) {
         for (auto& f : profile_ptr->m_fields) {
             if (f.m_customWrite)
                 result.push_back({nullptr, &f, f.m_human,
                                   profile_ptr->m_pTranslation ? profile_ptr : nullptr,
                                   profile_ptr});
-            else
-                result.push_back(
-                    {&cls.property(f.m_property), nullptr, f.m_human, nullptr, profile_ptr});
+            else {
+                const auto property = cls.propertyImpl(f.m_property, ctx);
+                if (property.encounteredError()) return Result::propagateFailure(property);
+                result.push_back({property.value(), nullptr, f.m_human, nullptr, profile_ptr});
+            }
         }
     } else
         for (auto& p : cls.ownProperties())
@@ -174,9 +281,15 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
     for (std::size_t i = 0; i < result.size(); ++i)
         for (std::size_t j = 0; j < i; ++j)
             if (result[i].m_name == result[j].m_name)
-                throw CLegacyException("conflicting serialized field names");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "conflicting serialized field names"));
     return result;
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext& c) {
+    CCallStackDebugContext ctx;
+    return legacy_result_value(fieldsImpl(cls, c, ctx));
+}
+#endif
 /// One private source object per participating class translation, in base-to-
 /// derived profile order. Native publication occurs only after body parsing.
 class CTranslationSources {

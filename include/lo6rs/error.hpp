@@ -60,7 +60,10 @@ enum class ErrorCode {
     INVALID_PROPERTY_STORAGE,
     INVALID_BOXED_PROPERTY_TYPE,
     PROPERTY_RANGE_VIOLATION,
-    DUPLICATE_ASSOCIATIVE_KEY
+    DUPLICATE_ASSOCIATIVE_KEY,
+    INVALID_COMPATIBILITY_PROFILE,
+    UNKNOWN_COMPATIBILITY_PROFILE,
+    CLASS_DEFINITION_PUBLISHED
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

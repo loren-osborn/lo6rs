@@ -138,8 +138,8 @@ class CAssetContext {
         frozen_ptr->m_bFrozen = true;
         return frozen_ptr;
     }
-    static void selectProfile(CState&, const CClassInfo&, CCompatibilityProfile);
-    static void selectProfile(CState&, const CClassInfo&, std::string);
+    static CResult<std::monostate> selectProfileImpl(CState&, const CClassInfo&, CCompatibilityProfile, CCallStackDebugContext&);
+    static CResult<std::monostate> selectProfileImpl(CState&, const CClassInfo&, std::string, CCallStackDebugContext&);
     static const CClassInfo& addClass(CState&, std::unique_ptr<CClassInfo>,
                                       std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
     static bool visible(const CState&, const CClassInfo&);
@@ -194,15 +194,15 @@ public:
     void transitionTo(CompatibilityMode mode) {
         (void)detail::legacy_result_value(tryTransitionTo(mode));
     }
-    void select(const CClassInfo& cls, std::string profile) {
-        requireIdle();
-        requireMutable();
-        selectProfile(*m_pState, cls, std::move(profile));
-    }
-#endif
-    /// Install a context-specific bidirectional field/class migration without
-    /// altering the compiled CClassInfo or its registered profiles.
+    void select(const CClassInfo&, std::string);
     void select(const CClassInfo&, CCompatibilityProfile);
+#endif
+    /// Select an exclusive named or contextual profile. Changes are checked
+    /// before publication and cannot bypass strict/frozen/active-read policy.
+    CResult<std::monostate> selectImpl(const CClassInfo&, std::string, CCallStackDebugContext&);
+    CResult<std::monostate> selectImpl(const CClassInfo&, CCompatibilityProfile, CCallStackDebugContext&);
+    [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, std::string);
+    [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, CCompatibilityProfile);
     /// Publish a runtime definition in this environment only. The descriptor
     /// and its parent remain alive while any constructed instance needs them.
     const CClassInfo& addClass(std::unique_ptr<CClassInfo>,

@@ -296,12 +296,30 @@ public:
             v.push_back(&p);
         return v;
     }
-    const CProperty& property(std::string_view name) const {
-        for (auto ptr : properties())
-            if (ptr->name().m_programmatic == name)
-                return *ptr;
-        throw std::out_of_range("unknown property: " + std::string(name));
+    /// Nonthrowing discovery: preserve base-to-derived lookup precedence.
+    const CProperty* findProperty(std::string_view name) const noexcept {
+        if (m_pParent)
+            if (const auto* ptr = m_pParent->findProperty(name))
+                return ptr;
+        for (const auto& p : m_properties)
+            if (p.name().m_programmatic == name)
+                return &p;
+        return nullptr;
     }
+    CResult<const CProperty*> propertyImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+        if (const auto* ptr = findProperty(name))
+            return ptr;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown property: " + std::string(name)));
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    const CProperty& property(std::string_view name) const {
+        CCallStackDebugContext ctx;
+        const auto result = propertyImpl(name, ctx);
+        if (result.encounteredError())
+            throw std::out_of_range(result.getError()->what());
+        return *result.value();
+    }
+#endif
     const auto& ownMethods() const noexcept {
         return m_methods;
     }
@@ -415,49 +433,95 @@ public:
     const auto& profiles() const noexcept {
         return m_profiles;
     }
-    const CCompatibilityProfile& profile(std::string_view name) const {
-        for (auto& p : m_profiles)
+    const CCompatibilityProfile* findProfile(std::string_view name) const noexcept {
+        for (const auto& p : m_profiles)
             if (p.m_name.m_programmatic == name)
-                return p;
-        throw std::out_of_range("unknown compatibility profile");
+                return &p;
+        return nullptr;
     }
-    void validateProfile(const CCompatibilityProfile& profile) const {
-        profile.m_name.validate();
-        if (profile.m_serializedClassName)
-            profile.m_serializedClassName->validate();
+    CResult<const CCompatibilityProfile*> profileImpl(std::string_view name,
+        CCallStackDebugContext& ctx) const {
+        if (const auto* ptr = findProfile(name))
+            return ptr;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE, "unknown compatibility profile"));
+    }
+    CResult<std::monostate> validateProfileImpl(const CCompatibilityProfile& profile,
+        CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"validate compatibility profile", {},
+            std::string(profile.m_name.m_programmatic), std::string(m_name.m_programmatic)});
+        const auto name = profile.m_name.validateImpl(ctx);
+        if (name.encounteredError())
+            return name;
+        if (profile.m_serializedClassName) {
+            const auto serialized_name = profile.m_serializedClassName->validateImpl(ctx);
+            if (serialized_name.encounteredError())
+                return serialized_name;
+        }
         const auto& fields = profile.m_fields;
         if (profile.m_pTranslation &&
             (!profile.m_pTranslation->m_createSource || !profile.m_pTranslation->m_projectSource ||
              !profile.m_pTranslation->m_applySource || fields.empty()))
-            throw std::invalid_argument("incomplete class translation");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "incomplete class translation"));
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
             if (profile.m_pTranslation &&
                 (!f.m_property.empty() || !f.m_customWrite || !f.m_customStage || !f.m_pType))
-                throw std::invalid_argument("class translation requires source field adapters");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "class translation requires source field adapters"));
             bool found = false;
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))
                     found = true;
             if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
-                throw std::invalid_argument("invalid profile field");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "invalid profile field"));
+            // An incomplete custom adapter must never be selected by the writer.
+            if (bool(f.m_customWrite) != bool(f.m_customStage) || (f.m_customWrite && !f.m_pType))
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "incomplete profile field adapter"));
             for (std::size_t j = 0; j < i; ++j)
                 if (fields[j].m_human == f.m_human ||
                     (!f.m_property.empty() && fields[j].m_property == f.m_property))
-                    throw std::invalid_argument("duplicate profile field");
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "duplicate profile field"));
         }
+        return std::monostate{};
+    }
+    CResult<std::monostate> addProfileImpl(CCompatibilityProfile profile, CCallStackDebugContext& ctx) {
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::CLASS_DEFINITION_PUBLISHED, "class definition already published"));
+        if (findProfile(profile.m_name.m_programmatic))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "duplicate profile"));
+        const auto status = validateProfileImpl(profile, ctx);
+        if (status.encounteredError())
+            return status;
+        m_profiles.push_back(std::move(profile));
+        return std::monostate{};
+    }
+    [[nodiscard]] CResult<std::monostate> tryAddProfile(CCompatibilityProfile profile) {
+        CCallStackDebugContext ctx;
+        return addProfileImpl(std::move(profile), ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    const CCompatibilityProfile& profile(std::string_view name) const {
+        CCallStackDebugContext ctx;
+        const auto result = profileImpl(name, ctx);
+        if (result.encounteredError())
+            throw std::out_of_range(result.getError()->what());
+        return *result.value();
+    }
+    void validateProfile(const CCompatibilityProfile& profile) const {
+        CCallStackDebugContext ctx;
+        const auto result = validateProfileImpl(profile, ctx);
+        if (result.encounteredError())
+            throw std::invalid_argument(result.getError()->what());
     }
     void addProfile(CName name, std::vector<CSerializedField> fields,
                     std::optional<CName> serialized_class_name = {}) {
-        requireUnpublished();
-        CCompatibilityProfile profile{std::move(name), std::move(fields),
-                                      std::move(serialized_class_name)};
-        for (auto& p : m_profiles)
-            if (p.m_name.m_programmatic == profile.m_name.m_programmatic)
-                throw std::invalid_argument("duplicate profile");
-        validateProfile(profile);
-        m_profiles.push_back(std::move(profile));
+        auto result = tryAddProfile({std::move(name), std::move(fields), std::move(serialized_class_name)});
+        if (result.encounteredError()) {
+            if (result.getError()->code() == ErrorCode::CLASS_DEFINITION_PUBLISHED)
+                throw std::logic_error(result.getError()->what());
+            throw std::invalid_argument(result.getError()->what());
+        }
     }
+#endif
     /// Read-only members belong to inspection-only metaclasses. Ordinary
     /// serializable classes retain their existing read/write field contract.
     template <class C, class T, class Getter>

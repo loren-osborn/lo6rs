@@ -280,18 +280,21 @@ public:
         (void)detail::legacy_result_value(tryTransitionCompatibility(mode));
     }
 #endif
+    CResult<std::monostate> selectCompatibilityImpl(const CClassInfo&, std::string, CCallStackDebugContext&) const;
+    CResult<std::monostate> selectCompatibilityImpl(const CClassInfo&, CCompatibilityProfile, CCallStackDebugContext&) const;
+    [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&, std::string) const;
+    [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
 #if LO6RS_HAS_EXCEPTIONS
-    void selectCompatibility(const CClassInfo& cls, std::string profile) const {
-        requireAssetRead();
-        knowledge().m_pAssetContext->requireMutable();
-        CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
-    }
-#endif
+    void selectCompatibility(const CClassInfo&, std::string) const;
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
+#endif
     const CClassInfo&
         addCompatibilityClass(std::unique_ptr<CClassInfo>,
                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
+    CResult<const CCompatibilityProfile*> selectedProfileImpl(const CClassInfo&, CCallStackDebugContext&) const;
+#if LO6RS_HAS_EXCEPTIONS
     const CCompatibilityProfile* selectedProfile(const CClassInfo&) const;
+#endif
     bool classVisible(const CClassInfo&) const;
     std::span<const std::shared_ptr<const CClassInfo>> contextualClasses() const noexcept {
         if (!knowledge().m_pAssetContext)
@@ -454,7 +457,11 @@ public:
     }
     CContext sequenceElement() const { return detail::legacy_result_value(trySequenceElement()); }
 #endif
+    CResult<std::monostate> selectImpl(const CClassInfo&, std::string, CCallStackDebugContext&);
+    [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, std::string);
+#if LO6RS_HAS_EXCEPTIONS
     void select(const CClassInfo&, std::string);
+#endif
     /// Bind a borrowed mutable object under a unique, nonempty identity.
     /// Both maps are updated atomically with respect to exceptions.
     [[nodiscard]] CResult<std::monostate> tryBind(std::string id, CObject& obj) {
