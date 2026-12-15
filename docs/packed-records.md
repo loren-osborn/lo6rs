@@ -73,12 +73,12 @@ int main() {
         std::istringstream truncated(compact_bytes.substr(0, n));
         bool rejected_bool = false;
         try { plan_ptr->readObject(truncated, compact_bytes.size(), target, compact); }
-        catch (const CError&) { rejected_bool = true; }
+        catch (const CLegacyException&) { rejected_bool = true; }
         assert(rejected_bool && target.m_slot == 3 && target.m_label == "xy");
     }
     bool rejected_bool = false;
     try { (void)plan_ptr->encodeObject(source); }
-    catch (const CError&) { rejected_bool = true; }
+    catch (const CLegacyException&) { rejected_bool = true; }
     assert(rejected_bool);
 }
 ```

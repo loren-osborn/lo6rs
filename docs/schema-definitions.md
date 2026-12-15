@@ -82,7 +82,7 @@ int main() {
     bool rejected_bool = false;
     try {
         install_runtime_schema(restored, target, codecs, {});
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     assert(rejected_bool && target.knowledge().m_pAssetContext->classes().empty());

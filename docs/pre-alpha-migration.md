@@ -188,7 +188,7 @@ unit with consistent configuration because the diagnostic context layout differs
 `CSerializationBindings` moves to `formats/identity_bindings.hpp` (still
 included by options). Prefer `tryBind` on bindings, options and context. The
 bindings' optional throwing `bind` now throws `CSpecificException<CError>`;
-legacy options/context adapters still throw `CError` until their migration.
+legacy options/context adapters throw `CLegacyException` until their migration.
 `CAssetContext::tryCreate` handles invalid mode/ceiling pairs; checked catalog,
 mode and freeze operations have `try` counterparts. Existing asset catalog
 binding adapters now report rejection as legacy `CError` rather than
@@ -338,3 +338,33 @@ structured diagnostic instead. Do not interpret these additions as a fully
 exception-independent `CType`, `CProperty` or object/graph layer. No general
 rollback of external I/O, application callbacks or allocation failures is
 introduced. See [sprint 10](design-migration/sprint-10.md).
+
+
+## Sprint 11: reflected diagnostics and legacy carrier separation
+
+Rebuild all consumers: `CError` now derives from `CObject`, not
+`std::runtime_error`. Never throw or catch the diagnostic itself. Existing
+unmigrated operations throw transitional `CLegacyException`, whose `error()`
+and `shareError()` expose the original diagnostic; its `what()`, `code()`,
+`context()` and `describe()` are convenience accessors. The optional public
+`CException` / `CSpecificException<Err>` contract is unchanged. Catch
+`std::runtime_error` only where that broader legacy category is intended.
+
+For reflection or persistence, include `<lo6rs/reflection/error_classes.hpp>`
+and install accessors once before metadata queries via
+`enable_error_reflection()` or eagerly register all built-ins via
+`initialize_error_reflection()` before loading persisted diagnostics. Error
+construction and inspection without metadata do not need either call.
+`CErrorContext::frame()` now returns a snapshot value; its reflected members
+replace the former public `m_frame`. The immutable result ownership contract
+is unchanged.
+
+Result headers necessarily complete `CObject` now, but still leave
+`CClassInfo` incomplete and do not require application providers for narrow
+result consumers. Declaration-only headers retain their original incomplete
+object checks. `CGenericData` now has virtual lifetime/copy dispatch, so
+rebuild clients constructing retained opaque storage as well. Ordinary
+provider-backed allocation still requires the explicit provider. Standard
+heap allocation for diagnostics is deliberate and preserves the prior
+provider-free failure path. Full exception-disabled reflection is not yet
+qualified. See [sprint 11](design-migration/sprint-11.md).

@@ -694,3 +694,14 @@ facade adapters (rather than the old field grammar implementation). Other
 legacy headers remain to migrate. RTTI-disabled umbrella syntax is qualified
 locally. See [sprint 10](../design-migration/sprint-10.md) for exact scope and
 qualification; the reflected CError bootstrap conflict is unchanged.
+
+
+### Sprint 11 follow-up
+
+Direct reflected diagnostic inheritance and a separate transitional legacy
+carrier replace the previous bootstrap conflict. Narrow result code can
+construct and destroy errors without application providers or compiler
+exceptions or RTTI. Full metadata and persisted diagnostic reconstruction use
+the existing reflection/provider infrastructure. Full exception-disabled
+umbrella compilation remains a separate outstanding migration milestone. See
+[sprint 11](../design-migration/sprint-11.md).

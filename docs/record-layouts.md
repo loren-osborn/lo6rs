@@ -116,7 +116,7 @@ int main() {
         bool rejected = false;
         try {
             action();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected = true;
         }
         assert(rejected);
@@ -293,7 +293,7 @@ int main() {
         bool rejected = false;
         try {
             action();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected = true;
         }
         assert(rejected);
@@ -1413,7 +1413,7 @@ int main() {
     bool rejected = false;
     try {
         (void)document.encode(source);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     source.m_pRoot->m_pChild->m_pChild.reset();

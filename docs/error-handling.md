@@ -112,19 +112,35 @@ modify the original diagnostic or any other result. Propagation without a
 frame shares the existing chain. The narrow `result_fwd.hpp` keeps constrained
 result declarations usable by `CObject` without importing the error definition.
 
-The intended `CError` is a reflected `CObject`, with polymorphic ownership and
-serializable diagnostics. The current diagnostic still derives from
-`std::runtime_error`. The native object base now holds opaque data through
-`formats/opaque_data.hpp`, without including `error.hpp` or recovered metadata
-definitions. Its legacy throwing cast and descriptor lookup helpers live in
-higher-level reflection headers. This removes the direct diagnostic include
-cycle, but the allocation-provider contract and class-info initialization must
-still be resolved before changing the error base. Keep error construction
-independent of successful class-info initialization, respect the allocator
-provider, and do not create different diagnostic class layouts for different
-compiler-feature configurations. Genuine memory exhaustion is outside the recovery guarantee (Q05.01–02);
-invalid sizes and configured limits remain ordinary errors. The present
-diagnostic uses standard allocation.
+`CError` now directly derives from `CObject`, not `std::exception`. The
+lightweight object base still does not include the error definition or complete
+class metadata. Constructing errors, including captured context and causal
+errors, does not require an application allocation or metadata provider.
+Ordinary diagnostic allocation uses the standard heap, as before. Ordinary
+provider-backed objects still require the explicit provider; their class
+allocation binds the matching deallocation function before allocation.
+
+Include `<lo6rs/reflection/error_classes.hpp>` and call
+`lo6rs::enable_error_reflection()` during single-threaded application bootstrap
+before inspecting diagnostic class metadata. This installs accessors but builds
+no descriptors. A first metadata query initializes the parent and publishes the
+candidate address before recursively constructing properties, using the same
+recursive lock and failure guard as native class registration. Call
+`lo6rs::initialize_error_reflection()` instead to register all three built-in
+diagnostic classes before loading persisted errors. This is independent of
+`initialize_self_reflection()`. Early failures can be inspected or native-cast
+without either initialization. A metadata query before enabling the accessors
+is a programming error (logic error with compiler exceptions, termination
+otherwise), not an ordinary failure-reporting operation.
+
+The reflected error stores message, code, captured context and causal error;
+`CInvalidBooleanError` adds the offending byte. `CErrorContext` is also a
+reflected object; live `CErrorFrame` values remain independent lightweight stack
+frames. Shared const results remain immutable in ordinary use; reflection can
+construct and populate a diagnostic, as for other objects. Managed links reject
+cycles. Application-defined diagnostic subclasses need their own native
+identity and reflected class registration. Genuine allocation exhaustion is
+outside the recovery guarantee (Q05.01–02).
 
 `<lo6rs/reflection/generic_properties.hpp>` (also included by
 `reflection/object.hpp`) supplies `CObject::tryEditGenericProperty()` and
@@ -151,11 +167,12 @@ cannot recover the live source call stack of an already completed operation;
 prefer the paired throwing entry point. Copies follow the normal copy
 semantics of `T` (including allocator selection).
 The internal by-value legacy bridge moves its own local successful payload to
-avoid additional copies and preserve the original string allocator. Legacy
-exceptions can still slice a diagnostic subtype. `CException` and
-`CSpecificException<Err>` are separate from the diagnostic hierarchy; only
-the legacy internal bridge still throws a by-value diagnostic. These bridges
-require compiler exceptions and neither duplicates the parser.
+avoid additional copies and preserve the original string allocator. The transitional
+`CLegacyException` derives from `std::runtime_error` and
+shares the original diagnostic and captured context. Legacy custom integer/
+index catch-to-result conversions still copy a base diagnostic. `CException`
+and `CSpecificException<Err>` remain the separate optional public carriers.
+Legacy bridges require compiler exceptions; they do not duplicate the parser.
 
 ## Propagating a failure across layers
 

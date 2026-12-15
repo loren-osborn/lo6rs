@@ -881,7 +881,7 @@ int main() {
     std::istringstream malformed("bad\\q;");
     bool rejected_bool = false;
     try { frame_ptr->skip(malformed, context); }
-    catch (const CError&) { rejected_bool = true; }
+    catch (const CLegacyException&) { rejected_bool = true; }
     assert(rejected_bool);
 }
 ```

@@ -118,7 +118,7 @@ int main() {
     std::istringstream truncated(bytes.substr(0, bytes.size() - 1));
     try {
         parent.readObject(truncated, bytes.size(), target);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     assert(rejected && target.m_items[0] == previous && target.m_tail == 42);

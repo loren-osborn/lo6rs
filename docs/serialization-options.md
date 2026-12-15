@@ -72,7 +72,7 @@ int main() {
     bool rejected = false;
     try {
         (void)plan.readTreeStrict(forbidden, denied);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     assert(rejected);

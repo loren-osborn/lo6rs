@@ -575,7 +575,7 @@ int main() {
     bool rejected = false;
     try {
         restored.deserialize(truncated, 8, Mode::WIRE, registry);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     assert(rejected && restored == line);
@@ -651,7 +651,7 @@ int main() {
     bool rejected = false;
     try {
         (void)source.serialize(Mode::WIRE);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     assert(rejected);
@@ -726,7 +726,7 @@ int main() {
     bool rejected = false;
     try {
         restored.deserialize(truncated, 3, BGRA, registry);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     assert(rejected && restored == color);
@@ -739,7 +739,7 @@ int main() {
     rejected = false;
     try {
         (void)color.serialize(BGRA, registry);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected = true;
     }
     assert(rejected);

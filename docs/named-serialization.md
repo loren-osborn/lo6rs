@@ -86,7 +86,7 @@ int main() {
         bool rejected_bool = false;
         try {
             destination.deserialize(rejected, bytes.size(), mode, registry);
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         assert(rejected_bool && rejected.tellg() == 0 && destination.m_value == 42);
@@ -96,7 +96,7 @@ int main() {
     bool rejected_bool = false;
     try {
         destination.deserialize(truncated, bytes.size(), ARCHIVE, registry);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     assert(rejected_bool && destination.m_value == 7);

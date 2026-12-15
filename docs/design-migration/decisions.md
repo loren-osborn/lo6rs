@@ -216,3 +216,23 @@ This is partial Q06 implementation evidence, not a general guarantee about
 arbitrary custom setters, object identity replacement, allocation failure or
 failed rollback. The sprint 09 reflected-error bootstrap constraints remain
 unchanged. See [sprint 10](sprint-10.md).
+
+
+## Sprint 11 implementation evidence
+
+Owner directed that direct `CError : CObject` inheritance be addressed before
+remaining exception migration, suggesting first-query initialization and early
+address publication. The implementation uses the existing native builder lock
+and provisional slot guard. Early construction does not query metadata. The
+new explicit accessor installation follows descriptor self-reflection's
+bootstrap pattern. Standard-heap diagnostic allocation preserves the former
+provider-free result contract; ordinary provider-backed allocation binds its
+matching deallocator at allocation, not in an emitted abstract destructor.
+Complete `CError` necessarily completes its base, so the result-header probes
+now assert complete lightweight `CObject` and incomplete `CClassInfo`, retain
+poisoned format configuration tests and provider-free executable links, and
+leave pure declaration-only probes unchanged. This is a necessary boundary
+revision for the requested inheritance, not a relaxation of full-reflection
+independence or approval of a hidden fallback allocator. These are engineering
+choices, not new owner decisions on general allocation failure, transaction
+rollback or error freezing. See [sprint 11](sprint-11.md).

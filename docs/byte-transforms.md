@@ -58,7 +58,7 @@ int main() {
         bool rejected = false;
         try {
             operation();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected = true;
         }
         assert(rejected);

@@ -16,6 +16,7 @@ Working owner-review record for error reporting, exception independence, polymor
 - [Sprint 08](sprint-08.md): bounded Text evidence, virtual collection framing and native collection dispatch.
 - [Sprint 09](sprint-09.md): native Text and erased collection framing; concrete reflected-error bootstrap probe.
 - [Sprint 10](sprint-10.md): erased field framing and initial virtual CType result operations through semantic scalars, sequences and optionals.
+- [Sprint 11](sprint-11.md): reflected diagnostic inheritance, provider-free early errors, lazy metadata, and legacy carrier separation.
 - [Fresh continuation prompt](../development/exception-migration-continuation.md): current implementation priorities and owner constraints.
 
 Review one topic conversationally, summarize prior agreements, identify only remaining choices, record owner answers and their implications. Silence is not approval. Mark each question open, partial, confirmed, implied (with rationale), delegated (explicitly), or superseded (with link). Do not renumber; append new questions within a topic.

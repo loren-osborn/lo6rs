@@ -104,7 +104,7 @@ int main() {
     bool invalid = false;
     try {
         (void)registry.compile(declaration);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         invalid = true;
     }
     assert(invalid);
@@ -114,7 +114,7 @@ int main() {
     invalid = false;
     try {
         (void)prepared.encodeObject(source);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         invalid = true;
     }
     assert(invalid);
@@ -124,7 +124,7 @@ int main() {
     invalid = false;
     try {
         prepared.readObjectStrict(truncated, 2, destination);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         invalid = true;
     }
     assert(invalid && destination.m_value == 0x010203);

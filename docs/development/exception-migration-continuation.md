@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 10
+# Continuation prompt — LO6RS exception migration after sprint 11
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,11 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-10-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-11-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 09
-`73f97d4a78d45d4622c8cce9b40fe9825f82d739` (also sprint 08
-`c16afa719e2650c038cc1f0410c588e2d7ac8d72`). The sprint 10 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 10
+`d8c1821499d5c6bca66e099b7774be06adc2adaf`. The sprint 11 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -21,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-10.md` (earlier sprint reports remain authoritative history).
+  `sprint-11.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -58,23 +57,19 @@ consumer research out of the public repository.
    transitional adapters as the consuming paths migrate. Remaining erased
    generic/tree/graph/envelope contracts need the same treatment. Preserve
    configured and custom formats and avoid new duplicate convenience APIs.
-3. Resolve reflected-error bootstrapping in parallel as a concrete compile/link
-   experiment, not another open-ended design review. `CError` still extends
-   `std::runtime_error`; `CObject` derives from `CAllocated` and entails provider
-   linkage and class-info lifecycle. Some narrow result headers intentionally
-   leave CObject incomplete and link without application providers. The direct
-   declaration include cycle is already removed. Sprint 09 reproduced the
-   provider-free link failure and incomplete-CObject probe failure using a
-   direct-inheritance overlay; early construction with an explicit allocator
-   and a deliberately nonfunctional metadata stub succeeded. The actual base
-   change remains blocked. See the sprint 09 report and decision-register
-   evidence. Resolve the incompatible guarantees explicitly; do not just
-   delete the independent header or link probes. No multiple inheritance, weak hidden provider or configuration-
-   dependent diagnostic layout. Remove old runtime-error assumptions in
-   affected chains before switching the base. Test error-class metadata,
-   dynamic-type preservation and serializable snapshots/causes, with and
-   without compiler exceptions/RTTI. Avoid requiring registration to construct
-   a diagnostic about registration failure. Do not silently weaken contracts.
+3. Preserve the now-implemented reflected diagnostic bootstrap. The owner
+   prioritized this before resuming property migration. `CError` directly
+   derives from `CObject`, with captured `CErrorContext` and built-in derived
+   Boolean diagnostic registered lazily using provisional descriptor publication.
+   Narrow construction and native casts work without application providers;
+   result-bearing headers now complete the lightweight object base but not
+   `CClassInfo`. Keep pure declaration probes unchanged. Full metadata access
+   explicitly installs accessors during bootstrap, analogous to descriptor
+   self-reflection. The transitional `CLegacyException` shares the diagnostic
+   and preserves old runtime-error catches; remove it as the remaining callers
+   migrate. Do not interpret the qualified inheritance change as full
+   exception-disabled reflection. Monitor provider/link/metadata contracts
+   and diagnostic reflection regression tests.
 4. Monitor actual CI performance in parallel. Interim full CI target 45 min,
    longer-term 10 min, comparable behavioral test runtime <=45 s. Ask me for
    new CI logs when I push; do not claim a new full green run or speedup without
