@@ -19,7 +19,7 @@ class CClassResourceList final : public CResourceList {
     mutable Hash m_programmatic, m_human;
     mutable std::vector<std::int32_t> m_ordered;
     memory::Vector<std::uint32_t> m_counts;
-    TypedType<const CClassInfo*> m_pElement = value_type<const CClassInfo*>();
+    TypedType<CClassReference> m_pElement = value_type<CClassReference>();
     CResult<std::monostate> refreshImpl(CCallStackDebugContext& ctx) const {
         if (m_ordered.size() == size())
             return std::monostate{};
@@ -80,7 +80,7 @@ public:
     }
     const void* itemAddress(std::int32_t i) const override {
         check(i);
-        return &class_registry()[i];
+        return &lo6rs::detail::registry_entries()[i];
     }
     const CType& elementType() const noexcept override {
         return *m_pElement;

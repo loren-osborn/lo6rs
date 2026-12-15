@@ -43,7 +43,7 @@ inline const CClassInfo& CTextClassLayoutMismatch::GetStaticClassInfo() {
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
         CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
-        &CEvent::GetStaticClassInfo);
+        &CEvent::GetStaticClassInfo, &CTextClassLayoutMismatch::GetStaticClassInfo);
     builder_ptr->markInspectionOnly();
     builder_ptr->setNativeObjectType<CTextClassLayoutMismatch>();
     lo6rs::detail::register_native_class(*builder_ptr, true);

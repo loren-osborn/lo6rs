@@ -5,6 +5,7 @@
 #include <lo6rs/reflection/class_info.hpp>
 #include <cstdio>
 #include <mutex>
+#include <ranges>
 
 namespace lo6rs {
 namespace detail {
@@ -21,9 +22,14 @@ struct CNativeClassBuildGuard {
             m_pSlot = nullptr;
     }
 };
-inline memory::Vector<const CClassInfo*>& registry() {
-    static memory::Vector<const CClassInfo*> value;
+inline memory::Vector<CClassReference>& registry_entries() {
+    static memory::Vector<CClassReference> value;
     return value;
+}
+inline const auto& registry() {
+    static const auto view = std::views::all(std::as_const(registry_entries())) |
+        std::views::transform([](const CClassReference& entry) { return entry.get(); });
+    return view;
 }
 inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool internal_bool,
     CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
@@ -56,7 +62,7 @@ inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool intern
         return CResult<std::monostate>::propagateFailure(rechecked);
     if (!rechecked.value())
         return std::monostate{};
-    registry().push_back(&info);
+    registry_entries().emplace_back(&info);
     info.publishMetadata(take_fresh_success(std::move(staged)));
     info.m_bPublished = true;
     return std::monostate{};
@@ -139,7 +145,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
 namespace detail {
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base);
 }
-inline const memory::Vector<const CClassInfo*>& class_registry() {
+inline const auto& class_registry() {
     return detail::registry();
 }
 inline const CClassInfo& CObject::GetStaticClassInfo() {
@@ -149,7 +155,7 @@ inline const CClassInfo& CObject::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CObject", "Object"}, nullptr);
+    auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CObject", "Object"}, nullptr, &CObject::GetStaticClassInfo);
     class_ptr->setNativeObjectType<CObject>();
     detail::register_native_class(*class_ptr, true);
     owner_ptr = std::move(class_ptr);

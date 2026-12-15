@@ -133,6 +133,7 @@ class CClassInfo : public CObject {
     }
     CName m_name;
     const CClassInfo* m_pParent;
+    ClassAccessor m_pStaticAccessor = nullptr;
     memory::Vector<CProperty> m_properties;
     memory::Vector<CCompatibilityProfile> m_profiles;
     memory::Vector<CMethod> m_methods;
@@ -224,6 +225,8 @@ public:
     std::shared_ptr<const CClassInfo> contextOwner() const noexcept {
         return m_pLocalOwner.lock();
     }
+    /// Non-null for metadata owned by a normal static class accessor.
+    ClassAccessor staticClassAccessor() const noexcept { return m_pStaticAccessor; }
     bool nativeDefinition() const noexcept {
         return m_pNativeObjectType != nullptr;
     }
@@ -746,16 +749,49 @@ public:
 /// Only identity is usable until the parent and the remaining definition are set.
 class CNormalClassInfo final : public CClassInfo {
 public:
-    CNormalClassInfo(CNormalClassInfo** self_ptr, CName name, ClassAccessor parent)
+    CNormalClassInfo(CNormalClassInfo** self_ptr, CName name, ClassAccessor parent,
+                     ClassAccessor accessor)
         : CClassInfo(CDeferredParent{}, std::move(name)) {
         *self_ptr = this;
         auto clear_slot = [self_ptr](CNormalClassInfo*) noexcept { *self_ptr = nullptr; };
         std::unique_ptr<CNormalClassInfo, decltype(clear_slot)> rollback(this, clear_slot);
         // Parent lookup must not be performed in the base initializer or at the call site.
+        m_pStaticAccessor = accessor;
         m_pParent = parent ? &parent() : nullptr;
         m_name.validate();
         (void)rollback.release();
     }
+};
+/// An identity binding, not a snapshot of a normal class's descriptor address.
+/// Runtime definitions without a static accessor retain their existing ownership
+/// contract. An asset-local definition carries its shared owner when available.
+class CClassReference {
+    std::variant<ClassAccessor, const CClassInfo*, std::shared_ptr<const CClassInfo>> m_value;
+
+public:
+    CClassReference() noexcept : m_value(static_cast<const CClassInfo*>(nullptr)) {}
+    explicit CClassReference(ClassAccessor accessor) noexcept : m_value(accessor) {}
+    explicit CClassReference(const CClassInfo* ptr) : m_value(ptr) {
+        if (ptr) {
+            if (auto accessor = ptr->staticClassAccessor())
+                m_value = accessor;
+            else if (auto owner_ptr = ptr->contextOwner())
+                m_value = std::move(owner_ptr);
+        }
+    }
+    ClassAccessor accessor() const noexcept {
+        if (auto ptr = std::get_if<ClassAccessor>(&m_value))
+            return *ptr;
+        return nullptr;
+    }
+    const CClassInfo* get() const {
+        if (auto fn_ptr = std::get_if<ClassAccessor>(&m_value))
+            return *fn_ptr ? &(*fn_ptr)() : nullptr;
+        if (auto owner_ptr = std::get_if<std::shared_ptr<const CClassInfo>>(&m_value))
+            return owner_ptr->get();
+        return std::get<const CClassInfo*>(m_value);
+    }
+    bool operator==(const CClassReference& rhs) const { return get() == rhs.get(); }
 };
 inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropertyBag next,
         CCallStackDebugContext& ctx) {

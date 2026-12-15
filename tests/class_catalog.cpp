@@ -40,6 +40,9 @@ int run() {
         LO6RS_TEST_CHECK(parent < child && list.resident(child) && list.count(child) == 0);
         LO6RS_TEST_CHECK(list.ids().size() == list.extent());
         LO6RS_TEST_CHECK(&list.get(child) == &CChild::GetStaticClassInfo());
+        const auto entry = memory::any_cast<CClassReference>(list.copyItem(child));
+        LO6RS_TEST_CHECK(entry.accessor() == &CChild::GetStaticClassInfo &&
+                         entry.get() == &CChild::GetStaticClassInfo());
         LO6RS_TEST_CHECK(list.findId("Child") == child);
         LO6RS_TEST_CHECK(list.permits(ilcpl::type_id<CClassListTag>()));
         {

@@ -22,7 +22,7 @@ inline const CClassInfo& CEvent::GetStaticClassInfo() {
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CEvent", "Event"},
-                                                    &CObject::GetStaticClassInfo);
+                                                    &CObject::GetStaticClassInfo, &CEvent::GetStaticClassInfo);
     detail::install_default_bridges<CEvent>(*builder_ptr);
     builder_ptr->setFactory<CEvent>();
     detail::register_native_class(*builder_ptr, true);

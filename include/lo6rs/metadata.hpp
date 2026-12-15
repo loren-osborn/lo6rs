@@ -26,7 +26,7 @@ inline const CClassInfo& CNode::GetStaticClassInfo() {
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo);
+        CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo, &CNode::GetStaticClassInfo);
     class_ptr->setNativeObjectType<CNode>();
     class_ptr->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
                            string_type());
@@ -267,7 +267,8 @@ public:
             }
         }
         // Freeze the discovered inventory before making nodes and references.
-        const auto registered_classes = class_registry();
+        const std::vector<const CClassInfo*> registered_classes(
+            class_registry().begin(), class_registry().end());
         const auto registered_lists = list_registry();
         for (auto class_ptr : registered_classes)
             m_classes.emplace(class_ptr, &make(class_ptr->name(), "class", classes));

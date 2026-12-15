@@ -15,7 +15,7 @@ public:
             return *info_ptr;
         lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
         auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-            CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::GetStaticClassInfo);
+            CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::GetStaticClassInfo, &CUnknownObject::GetStaticClassInfo);
         class_ptr->setFactory<CUnknownObject>();
         class_ptr->markRecoveryOnly();
         detail::register_native_class(*class_ptr, true);

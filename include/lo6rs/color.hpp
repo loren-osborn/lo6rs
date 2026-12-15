@@ -33,7 +33,7 @@ inline const CClassInfo& CColor::GetStaticClassInfo() {
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::CColor", "Color"},
-                                                    &CObject::GetStaticClassInfo);
+                                                    &CObject::GetStaticClassInfo, &CColor::GetStaticClassInfo);
     builder_ptr->addProperty({"m_r", "Red"}, &CColor::m_r, integer_type<std::uint8_t>());
     builder_ptr->addProperty({"m_g", "Green"}, &CColor::m_g, integer_type<std::uint8_t>());
     builder_ptr->addProperty({"m_b", "Blue"}, &CColor::m_b, integer_type<std::uint8_t>());

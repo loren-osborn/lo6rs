@@ -42,7 +42,7 @@ const CClassInfo& record_class(CNormalClassInfo*& info_ptr,
                                CName name, Configure configure) {
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name),
-                                                         &CObject::GetStaticClassInfo);
+                                                         &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
     builder_ptr->template setFactory<T>();
     configure(*builder_ptr);
     lo6rs::detail::register_native_class(*builder_ptr, true);

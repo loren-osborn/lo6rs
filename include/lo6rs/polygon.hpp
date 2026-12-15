@@ -36,7 +36,7 @@ template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::GetStaticClassIn
     const std::string suffix(detail::point_coordinate_name<T>());
     auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
         CName{"lo6rs::CPolygon<" + suffix + ">", "Polygon (" + suffix + ")"},
-        &CObject::GetStaticClassInfo);
+        &CObject::GetStaticClassInfo, &CPolygon<T>::GetStaticClassInfo);
     (void)Point::GetStaticClassInfo();
     builder_ptr->addProperty({"m_vertices", "Vertices"}, &CPolygon::m_vertices,
                              variable_list_type(object_type<Point>()));

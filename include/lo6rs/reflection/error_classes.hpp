@@ -17,7 +17,7 @@ struct CErrorReflectionBuilder {
         if (info_ptr)
             return *info_ptr;
         CNativeClassBuildGuard guard{info_ptr};
-        auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name), parent);
+        auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name), parent, &T::GetStaticClassInfo);
         info_ptr->setFactory<T>();
         configure(*info_ptr);
         register_native_class(*info_ptr, true);

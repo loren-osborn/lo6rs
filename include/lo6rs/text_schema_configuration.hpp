@@ -77,7 +77,7 @@ inline const CClassInfo& CTextSchemaConfiguration::GetStaticClassInfo() {
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
         CName{"lo6rs::serialization::CTextSchemaConfiguration", "Text Schema Configuration"},
-        &CObject::GetStaticClassInfo);
+        &CObject::GetStaticClassInfo, &CTextSchemaConfiguration::GetStaticClassInfo);
     cls_ptr->setFactory<CTextSchemaConfiguration>();
     cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfiguration::m_version,
                          integer_type<std::uint32_t>());
@@ -138,7 +138,7 @@ inline const CClassInfo& CTextSchemaConfigurationV2::GetStaticClassInfo() {
     auto cls_ptr =
         std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::serialization::CTextSchemaConfigurationV2",
                                            "Text Schema Configuration V2"},
-                                     &CObject::GetStaticClassInfo);
+                                     &CObject::GetStaticClassInfo, &CTextSchemaConfigurationV2::GetStaticClassInfo);
     cls_ptr->setFactory<CTextSchemaConfigurationV2>();
     cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfigurationV2::m_version,
                          integer_type<std::uint32_t>());

@@ -44,7 +44,8 @@ const CClassInfo& CRecursiveDefinition::GetStaticClassInfo() {
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     auto builder_ptr = std::make_unique<CNormalClassInfo>(
-        &info_ptr, CName{"RecursiveDefinition", "Recursive Definition"}, &recursive_parent);
+        &info_ptr, CName{"RecursiveDefinition", "Recursive Definition"}, &recursive_parent,
+        &CRecursiveDefinition::GetStaticClassInfo);
     builder_ptr->setFactory<CRecursiveDefinition>();
     lo6rs::detail::register_native_class(*builder_ptr, true);
     owner_ptr = std::move(builder_ptr);
@@ -65,10 +66,14 @@ static void check_normal_initialization() {
     const auto& descriptor = object.GetClassInfo();
     LO6RS_TEST_CHECK(&descriptor == &CRecursiveDefinition::GetStaticClassInfo());
     LO6RS_TEST_CHECK(descriptor.parent() == &CObject::GetStaticClassInfo() && descriptor.isPublished());
+    const CClassReference reference(&descriptor);
+    LO6RS_TEST_CHECK(reference.accessor() == &CRecursiveDefinition::GetStaticClassInfo);
+    LO6RS_TEST_CHECK(reference.get() == &descriptor);
     CNormalClassInfo* failed_ptr = nullptr;
     bool rejected_bool = false;
     try {
-        CNormalClassInfo rejected(&failed_ptr, CName{"Rejected", "Rejected"}, &rejected_parent);
+        CNormalClassInfo rejected(&failed_ptr, CName{"Rejected", "Rejected"}, &rejected_parent,
+                                  &CRecursiveDefinition::GetStaticClassInfo);
     } catch (const std::logic_error&) {
         rejected_bool = true;
     }
@@ -105,6 +110,8 @@ static void check_publication(std::string_view mode) {
         std::move(pending_ptr), [](const CClassInfo& d) { return std::make_unique<CBridge>(d); });
     const auto& cls = *cls_ptr;
     LO6RS_TEST_CHECK(alias_ptr == &cls && cls.isPublished());
+    const CClassReference reference(&cls);
+    LO6RS_TEST_CHECK(!reference.accessor() && reference.get() == &cls);
     const auto* profile_ptr = &cls.profile("original");
     const auto* property_ptr = &cls.property("value");
     const auto* method_ptr = &cls.method("get");

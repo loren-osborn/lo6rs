@@ -52,7 +52,7 @@ public:                                                                         
             return *info_ptr;                                                                      \
         ::lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};                                  \
         auto builder_ptr = std::make_unique<::lo6rs::CNormalClassInfo>(                           \
-            &info_ptr, ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::GetStaticClassInfo);
+            &info_ptr, ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::GetStaticClassInfo, &CLASS::GetStaticClassInfo);
 /// Register a property with independent native and persistent names.
 #define LO6RS_PRESENTED_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, PRESENTATION, ...)             \
     builder_ptr->addProperty(::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER,              \

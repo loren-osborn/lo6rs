@@ -16,9 +16,9 @@
 namespace lo6rs::detail {
 struct CSelfReflectionBuilder {
     template <class T> static std::unique_ptr<CNormalClassInfo> begin(CNormalClassInfo** self_ptr, CName name) {
-        auto info_ptr = std::make_unique<CNormalClassInfo>(self_ptr, std::move(name), &CObject::GetStaticClassInfo);
+        auto info_ptr = std::make_unique<CNormalClassInfo>(self_ptr, std::move(name), &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
         info_ptr->markInspectionOnly();
-        info_ptr->setNativeObjectType<T>();
+        info_ptr->template setNativeObjectType<T>();
         // This describes the definition object, not the mutability of an
         // instance field represented by a CProperty.
         info_ptr->addMethod({"definitionReadOnly", "Definition Read-only"},

@@ -47,7 +47,7 @@ std::unique_ptr<CNormalClassInfo> point_pair_class(CNormalClassInfo** self_ptr,
     auto builder_ptr =
         std::make_unique<CNormalClassInfo>(self_ptr, CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
                                            std::string(label) + " (" + suffix + ")"},
-                                     &CObject::GetStaticClassInfo);
+                                     &CObject::GetStaticClassInfo, &Shape::GetStaticClassInfo);
     (void)CPoint<T>::GetStaticClassInfo();
     auto point_ptr = object_type<CPoint<T>>();
     builder_ptr->addProperty(std::move(first), first_ptr, point_ptr);
