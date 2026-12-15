@@ -156,7 +156,7 @@ class CDefaultValueType final : public CNativeTypeBase<T> {
 public:
     LO6RS_DECLARE_NATIVE_CAST(CDefaultValueType, CNativeTypeBase<T>);
     bool supportsResultValueOperations() const noexcept override {
-        return serialization::detail::NativeBinaryScalar<T>;
+        return detail::result_native_scalar<T>;
     }
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
     memory::any defaultValue() const override {

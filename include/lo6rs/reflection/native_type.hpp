@@ -6,6 +6,7 @@
 #include <ilcpl/type_catalog.hpp>
 #include <lo6rs/formats/registry.hpp>
 #include <lo6rs/formats/result_dispatch.hpp>
+#include <lo6rs/formats/string_result_dispatch.hpp>
 #include <mutex>
 #include <cmath>
 #include <limits>
@@ -26,8 +27,12 @@ template <class T> struct CIsVector : std::false_type {};
 template <class T, class A> struct CIsVector<std::vector<T, A>> : std::true_type {};
 // Only known copyable storage families may use the result-native lifetime
 // operations. Custom descriptors must additionally opt in at runtime.
+template <class T> inline constexpr bool result_native_string =
+    std::same_as<T, std::string> || std::same_as<T, memory::String> || std::same_as<T, std::pmr::string>;
+template <class T> inline constexpr bool result_native_scalar =
+    serialization::detail::NativeBinaryScalar<T> || std::is_enum_v<T> || result_native_string<T>;
 template <class T> struct CResultNativeStorage
-    : std::bool_constant<serialization::detail::NativeBinaryScalar<T>> {};
+    : std::bool_constant<result_native_scalar<T>> {};
 template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
     : std::bool_constant<!std::same_as<T, bool> && CResultNativeStorage<T>::value &&
         std::default_initializable<A> &&
@@ -174,8 +179,10 @@ public:
         return this == &rhs;
     }
     bool supportsResultIO(const serialization::CFormat& f,
-                          const serialization::CContext&) const noexcept override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T> && serialization::FullySerializable<T>)
+                          const serialization::CContext& c) const noexcept override {
+        if constexpr (detail::result_native_string<T>)
+            return supportsResultValueOperations() && serialization::detail::supports_string_result(f, c);
+        if constexpr (detail::result_native_scalar<T> && serialization::FullySerializable<T>)
             return supportsResultValueOperations() && serialization::detail::supports_result_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f);
         return false;
@@ -227,7 +234,7 @@ public:
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
                     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
-                if constexpr (detail::CIsVector<T>::value) {
+                if constexpr (detail::CIsVector<T>::value || detail::result_native_string<T>) {
                     auto& target = *static_cast<T*>(ptr);
                     T next(*value_ptr, target.get_allocator());
                     target.swap(next);
@@ -276,32 +283,43 @@ public:
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
           const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T> && serialization::FullySerializable<T>) {
+        if constexpr (detail::result_native_scalar<T> && serialization::FullySerializable<T>) {
             if (supportsResultIO(f, c)) {
                 CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar read", {}, std::string(c.field().m_name)});
-                const auto value = serialization::detail::read_result_dispatch<T>(
-                    static_cast<serialization::ConfiguredFormats*>(nullptr), f, in, c, ctx);
+                auto value = [&] {
+                    if constexpr (detail::result_native_string<T>) {
+                        if constexpr (memory::is_pmr_value<T>)
+                            return serialization::detail::read_string_result(in, T(memory::resource()), f, c, ctx);
+                        else
+                            return serialization::detail::read_string_result(in, T{}, f, c, ctx);
+                    } else
+                        return serialization::detail::read_result_dispatch<T>(
+                            static_cast<serialization::ConfiguredFormats*>(nullptr), f, in, c, ctx);
+                }();
                 if (value.encounteredError())
                     return CResult<memory::any>::propagateFailure(value);
                 const auto valid = validateImpl(&value.value(), ctx);
                 if (valid.encounteredError())
                     return CResult<memory::any>::propagateFailure(valid);
-                return memory::any(value.value());
+                return memory::any(::lo6rs::detail::take_fresh_success(std::move(value)));
             }
         }
         return CType::readDefaultImpl(in, f, c, ctx);
     }
     OperationResult writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
           const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T> && serialization::FullySerializable<T>) {
+        if constexpr (detail::result_native_scalar<T> && serialization::FullySerializable<T>) {
             if (supportsResultIO(f, c)) {
                 CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar write", {}, std::string(c.field().m_name)});
                 const auto valid = validateImpl(ptr, ctx);
                 if (valid.encounteredError())
                     return valid;
-                return serialization::detail::write_result_dispatch(
-                    static_cast<serialization::ConfiguredFormats*>(nullptr), f, out,
-                    *static_cast<const T*>(ptr), c, ctx);
+                if constexpr (detail::result_native_string<T>)
+                    return serialization::detail::write_string_result(out, *static_cast<const T*>(ptr), f, c, ctx);
+                else
+                    return serialization::detail::write_result_dispatch(
+                        static_cast<serialization::ConfiguredFormats*>(nullptr), f, out,
+                        *static_cast<const T*>(ptr), c, ctx);
             }
         }
         return CType::writeImpl(out, ptr, f, c, ctx);
@@ -483,7 +501,7 @@ template <class T> class CNativeType final : public CNativeTypeBase<T> {
 public:
     LO6RS_DECLARE_NATIVE_CAST(CNativeType, CNativeTypeBase<T>);
     bool supportsResultValueOperations() const noexcept override {
-        return serialization::detail::NativeBinaryScalar<T>;
+        return detail::result_native_scalar<T>;
     }
     bool equals(const CType& rhs) const noexcept override {
         return object_cast<const CNativeType>(&rhs) != nullptr;

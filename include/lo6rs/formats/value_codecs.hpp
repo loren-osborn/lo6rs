@@ -111,9 +111,21 @@ concept SerializableIn = requires(std::ostream& o, std::istream& i, const T& t, 
     { CCodec<T, F>::read(i, c) } -> std::same_as<T>;
 };
 template <class T, class F>
-    requires std::is_enum_v<T> && SerializableIn<std::underlying_type_t<T>, F>
+    requires std::is_enum_v<T> && (SerializableIn<std::underlying_type_t<T>, F> || native_scalar_format<F>)
 struct CCodec<T, F> {
     using U = std::underlying_type_t<T>;
+    static CResult<std::monostate> writeImpl(std::ostream& s, const T& v, const CContext& c,
+                                            CCallStackDebugContext& ctx) requires native_scalar_format<F> {
+        return CCodec<U, F>::writeImpl(s, static_cast<U>(v), c, ctx);
+    }
+    static CResult<T> readImpl(std::istream& s, const CContext& c,
+                               CCallStackDebugContext& ctx) requires native_scalar_format<F> {
+        const auto value = CCodec<U, F>::readImpl(s, c, ctx);
+        if (value.encounteredError())
+            return CResult<T>::propagateFailure(value);
+        return static_cast<T>(value.value());
+    }
+
     static void write(std::ostream& s, const T& v, const CContext& c) {
         CCodec<U, F>::write(s, static_cast<U>(v), c);
     }

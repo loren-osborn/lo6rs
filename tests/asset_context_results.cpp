@@ -3,6 +3,7 @@
 #include <lo6rs/formats/text_evidence.hpp>
 #include <lo6rs/formats/text_fields.hpp>
 #include <lo6rs/formats/field_dispatch.hpp>
+#include <lo6rs/formats/string_result_dispatch.hpp>
 #include <lo6rs/stream/collections.hpp>
 #include <lo6rs/formats/native_collection_codec.hpp>
 #include <sstream>
@@ -778,7 +779,34 @@ template <class F> void erasedFieldResults() {
         check(unread.peek() == 'u');
     }
 }
+template <class F> void erasedStringResults() {
+    using namespace serialization::detail;
+    CFormat format{ilcpl::type_id<F>(), "test", "test", false,
+                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    CContext c;
+    CCallStackDebugContext ctx;
+    const std::string value("a\0b", 3);
+    std::stringstream bytes;
+    check(supports_string_result(format, c));
+    check(write_string_result(bytes, value, format, c, ctx).hasValue());
+    auto decoded = read_string_result(bytes, std::string{}, format, c, ctx);
+    check(decoded.hasValue() && decoded.value() == value);
+    std::stringstream truncated(bytes.str().substr(0, bytes.str().size() - 1));
+    check(read_string_result(truncated, std::string{}, format, c, ctx).encounteredError());
+    c.limits().m_maxString = 2;
+    std::stringstream rejected;
+    const auto status = write_string_result(rejected, value, format, c, ctx);
+    check(status.encounteredError() && status.getError()->code() == ErrorCode::STRING_LIMIT_EXCEEDED);
+    check(rejected.str().empty());
+    std::stringstream oversized(bytes.str());
+    check(read_string_result(oversized, std::string{}, format, c, ctx).encounteredError());
+}
 int main() {
+    erasedStringResults<CBinary>();
+    erasedStringResults<CWire>();
+    erasedStringResults<CText>();
+    erasedStringResults<CLegacyText>();
     erasedFieldResults<CBinary>();
     erasedFieldResults<CWire>();
     erasedFieldResults<CText>();

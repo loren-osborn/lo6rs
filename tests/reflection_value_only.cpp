@@ -184,6 +184,73 @@ void check_result_scalar_contract() {
 #endif
 }
 
+template <class S> void check_result_strings() {
+    using namespace serialization;
+    const auto type = value_type<S>();
+    CCallStackDebugContext ctx;
+    S target("old");
+    const S expected("a\n\"b");
+    for (auto f : formats()) {
+        CContext c;
+        check(type->supportsResultIO(*f, c));
+        std::stringstream bytes, legacy;
+        check(type->writeImpl(bytes, &expected, *f, c, ctx).hasValue());
+        if (f->m_type == ilcpl::type_id<CText>())
+            CCodec<S, CText>::write(legacy, expected, c);
+        else if (f->m_type == ilcpl::type_id<CLegacyText>())
+            CCodec<S, CLegacyText>::write(legacy, expected, c);
+        else if (f->m_type == ilcpl::type_id<CBinary>())
+            CCodec<S, CBinary>::write(legacy, expected, c);
+        else if (f->m_type == ilcpl::type_id<CWire>())
+            CCodec<S, CWire>::write(legacy, expected, c);
+        check(bytes.str() == legacy.str());
+        check(type->readImpl(bytes, &target, *f, c, ctx).hasValue() && target == expected);
+        std::stringstream truncated(legacy.str().substr(0, legacy.str().size() - 1));
+        check(type->readImpl(truncated, &target, *f, c, ctx).encounteredError());
+        check(target == expected);
+        check(type->assignValueImpl(&target, memory::any(3), ctx).encounteredError());
+    }
+}
+
+void check_result_enumerations() {
+    using namespace serialization;
+    enum class Choice : int { FIRST = -2, SECOND = 7 };
+    const auto type = enum_type<Choice>({{Choice::FIRST, {"first", "First"}},
+                                         {Choice::SECOND, {"second", "Second"}}});
+    const auto plain = value_type<Choice>();
+    CCallStackDebugContext ctx;
+    Choice target = Choice::FIRST;
+    check(type->supportsResultValueOperations());
+    check(type->assignValueImpl(&target, memory::any(Choice::SECOND), ctx).hasValue());
+    check(type->assignValueImpl(&target, memory::any(static_cast<Choice>(9)), ctx).encounteredError());
+    check(target == Choice::SECOND);
+    check(type->validateImpl(nullptr, ctx).encounteredError());
+    for (auto f : formats()) {
+        CContext c;
+        check(plain->supportsResultIO(*f, c));
+
+        check(type->supportsResultIO(*f, c));
+        std::stringstream stream;
+        const auto invalid = static_cast<Choice>(9);
+        check(type->writeImpl(stream, &invalid, *f, c, ctx).encounteredError());
+        check(stream.str().empty());
+        if (f->m_bHumanReadable || f->m_bNamedEnumerations) {
+            const auto text = value_type<std::string>();
+            const std::string unknown = "unknown";
+            check(text->writeImpl(stream, &unknown, *f, c, ctx).hasValue());
+        } else
+            check(plain->writeImpl(stream, &invalid, *f, c, ctx).hasValue());
+        check(type->readImpl(stream, &target, *f, c, ctx).encounteredError());
+        check(target == Choice::SECOND);
+        std::stringstream valid;
+        const auto first = Choice::FIRST;
+        check(type->writeImpl(valid, &first, *f, c, ctx).hasValue());
+        check(type->readImpl(valid, &target, *f, c, ctx).hasValue());
+        check(target == first);
+        target = Choice::SECOND;
+    }
+}
+
 void check_result_collections() {
     using namespace serialization;
     using Storage = std::vector<std::optional<int>>;
@@ -349,6 +416,10 @@ int main() try {
     check_exact_descriptor_contract();
     check_native_assignment();
     check_result_scalar_contract();
+    check_result_enumerations();
+    check_result_strings<std::string>();
+    check_result_strings<memory::String>();
+    check_result_strings<std::pmr::string>();
     check_result_collections();
     check_result_arrays();
     auto type_ptr = integer_type<int>(1, 5, 3);
