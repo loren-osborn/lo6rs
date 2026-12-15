@@ -37,26 +37,29 @@ namespace detail {
 [[maybe_unused]] inline const bool UNKNOWN_OBJECT_REGISTRATION = ((void)CUnknownObject::GetStaticClassInfo(), true);
 // Strict reflection does not impose a recovery factory dependency. An explicit
 // permissive base pack requires exceptional custom factories at link time.
-template <class Base> void require_unknown_factory() {
+template <class Base> CResult<std::monostate> require_unknown_factory_impl(CCallStackDebugContext& ctx) {
     static_assert(std::derived_from<Base, CObject> && !std::is_final_v<Base>,
                   "unknown recovery target must be a non-final CObject class");
     if constexpr (!std::same_as<Base, CObject>) {
         static_assert(Base::LO6RS_BRIDGE_CONTRACT != NativeBridgeContract::DISABLED,
                       "nonrecoverable native class cannot be a permissive target");
         const auto& descriptor = Base::GetStaticClassInfo();
+        CCallStackDebugContext::CFrame frame(ctx, {"require unknown factory", {}, {},
+            std::string(descriptor.name().m_programmatic)});
         if constexpr (Base::LO6RS_BRIDGE_CONTRACT == NativeBridgeContract::CUSTOM) {
             const auto maker = &Base::lo6rsMakeCustomUnknown;
             const auto& factories = unknown_factories();
             if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {
                     return &entry.first() == &descriptor && entry.second == maker;
                 }))
-                throw serialization::CLegacyException("unregistered unknown-object factory: " +
-                                            std::string(descriptor.name().m_programmatic));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                    "unregistered unknown-object factory: " + std::string(descriptor.name().m_programmatic)));
         } else if (!descriptor.generatedUnknownFactory()) {
-            throw serialization::CLegacyException("unregistered unknown-object factory: " +
-                                        std::string(descriptor.name().m_programmatic));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                "unregistered unknown-object factory: " + std::string(descriptor.name().m_programmatic)));
         }
     }
+    return std::monostate{};
 }
 /// Resolve the registered recovery factory without requiring native exceptions.
 [[nodiscard]] inline CResult<std::unique_ptr<CObject>> make_unknown_impl(

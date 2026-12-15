@@ -1,5 +1,6 @@
 #include <lo6rs/detail/object_construction.hpp>
 #include <lo6rs/detail/unknown_class_policy.hpp>
+#include <lo6rs/serialization/read_options.hpp>
 #include <lo6rs/reflection/macros.hpp>
 #include <lo6rs/self_reflection.hpp>
 #include <cstdlib>
@@ -17,6 +18,14 @@ struct CParameterObject : CObject {
 };
 LO6RS_BEGIN_CLASS_NAMED(CParameterObject, "ParameterResultObject", "Parameter Result Object")
 LO6RS_END_CLASS()
+struct CUnregisteredRecovery : CObject {
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CUnregisteredRecovery, CObject);
+};
+LO6RS_BEGIN_CLASS_NAMED(CUnregisteredRecovery, "UnregisteredRecovery", "Unregistered Recovery")
+LO6RS_END_CLASS()
+std::unique_ptr<CObject> CUnregisteredRecovery::lo6rsMakeCustomUnknown() {
+    std::abort(); // Validation must never construct a placeholder.
+}
 std::unique_ptr<CObject> read_parameter(std::istream& in, const CClassInfo&, const CContext&) {
     auto ptr = std::make_unique<CParameterObject>();
     in >> ptr->value;
@@ -35,6 +44,17 @@ int main() {
     const auto& cls = CParameterObject::GetStaticClassInfo();
     CContext options;
     CCallStackDebugContext ctx;
+    using lo6rs::serialization::detail::permissive_read_options_impl;
+    const auto missing_factory = permissive_read_options_impl<CObject, CUnregisteredRecovery>(options, ctx);
+    check(missing_factory.encounteredError() && missing_factory.getError()->code() == ErrorCode::INVALID_OBJECT_FACTORY_RESULT);
+    check(missing_factory.context() && missing_factory.context()->m_className == "UnregisteredRecovery");
+    check(options.policy().m_unknownClasses == UnknownClassPolicy::REJECT);
+    check(permissive_read_options_impl<CObject>(options, ctx).hasValue());
+    check(permissive_read_options_impl<>(options, ctx).hasValue());
+    auto& custom_factories = lo6rs::detail::unknown_factories();
+    custom_factories.emplace_back(&CUnregisteredRecovery::GetStaticClassInfo, &CUnregisteredRecovery::lo6rsMakeCustomUnknown);
+    check(permissive_read_options_impl<CObject, CUnregisteredRecovery>(options, ctx).hasValue());
+    custom_factories.pop_back();
     using lo6rs::serialization::detail::construct_document_object_impl;
     using lo6rs::serialization::detail::construct_document_object;
     {

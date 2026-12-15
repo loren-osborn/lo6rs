@@ -3,33 +3,38 @@
  */
 #pragma once
 #include <lo6rs/reflection.hpp>
+#include <lo6rs/serialization/read_policy.hpp>
 
 namespace lo6rs::serialization::detail {
-inline const CContext& strict_read_options(const CContext& options) {
-    if (options.knowledge().m_pAssetContext &&
-        options.knowledge().m_pAssetContext->ceiling() != CompatibilityMode::STRICT)
-        throw CLegacyException(
-            "strict read requires a strict-only asset context; use the context-aware read");
-    if (options.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
-        options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
-        options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
-        options.policy().m_bPromoteUnknownProperties ||
-        options.policy().m_bAllowBinaryKnownFieldMismatch ||
-        options.policy().m_resolveInvalidBinaryBoolean)
-        throw CLegacyException("strict reconstruction does not accept recovery options");
-    return options;
-}
-template <class... Bases> CContext permissive_read_options(const CContext& options) {
-    (::lo6rs::detail::require_unknown_factory<Bases>(), ...);
-    if (options.knowledge().m_pAssetContext) {
-        if (options.compatibilityMode() != CompatibilityMode::PERMISSIVE)
-            throw CLegacyException("permissive read requires a permissive asset context");
-        return options;
+/// Validate the explicit native base pack in declaration order, without invoking any factory.
+template <class... Bases> CResult<std::monostate> require_unknown_factories_impl(CCallStackDebugContext& ctx) {
+    std::optional<CResult<std::monostate>> failure;
+    auto validate = [&]<class Base>() {
+        auto checked = ::lo6rs::detail::require_unknown_factory_impl<Base>(ctx);
+        if (checked.encounteredError()) {
+            failure.emplace(std::move(checked));
+            return false;
+        }
+        return true;
+    };
+    if constexpr (sizeof...(Bases) > 0) {
+        if (!(validate.template operator()<Bases>() && ...))
+            return *failure;
+    } else {
+        (void)validate;
     }
-    CContext c = options;
-    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
-    c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    c.policy().m_bAllowBinaryKnownFieldMismatch = true;
-    return c;
+    return std::monostate{};
 }
+template <class... Bases> CResult<CContext> permissive_read_options_impl(const CContext& options, CCallStackDebugContext& ctx) {
+    const auto checked = require_unknown_factories_impl<Bases...>(ctx);
+    if (checked.encounteredError())
+        return CResult<CContext>::propagateFailure(checked);
+    return permissive_policy_impl(options, ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
+template <class... Bases> CContext permissive_read_options(const CContext& options) {
+    CCallStackDebugContext ctx;
+    return legacy_result_value(permissive_read_options_impl<Bases...>(options, ctx));
+}
+#endif
 } // namespace lo6rs::serialization::detail
