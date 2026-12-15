@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/identity.hpp>
 #include <lo6rs/formats/legacy_text.hpp>
+#include <lo6rs/formats/text_layout.hpp>
 
 namespace lo6rs::serialization {
 // Merge-friendly default text grammar. Count-free sequences
@@ -12,18 +13,11 @@ struct CText : CLegacyText {
     static constexpr std::string_view ID = "text", LABEL = "Readable Text";
     static constexpr bool NAMED_ENUMERATIONS = true;
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
-    static int depthSlot() {
-        static const int slot = std::ios_base::xalloc();
-        return slot;
-    }
-    static int emptySlot() {
-        static const int slot = std::ios_base::xalloc();
-        return slot;
-    }
+    static int depthSlot() { return detail::text_depth_slot(); }
+    static int emptySlot() { return detail::text_empty_slot(); }
     static void line(std::ostream& s) {
-        detail::put(s, '\n');
-        for (long i = 0; i < s.iword(depthSlot()); ++i)
-            detail::literal(s, "    ");
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::text_line_impl(s, "    ", s.iword(depthSlot()), context));
     }
     static void beginWrite(std::ostream& s) {
         detail::put(s, '{');
@@ -123,17 +117,10 @@ struct CText : CLegacyText {
     static void writeGeneric(std::ostream&, const CGenericValue&, const CContext&);
 };
 namespace detail {
-inline const CTextSyntax& text_syntax(const CContext& c) {
-    static const CTextSyntax native;
-    return detail::context_execution(c).m_pStreamTextSyntax
-               ? *detail::context_execution(c).m_pStreamTextSyntax
-               : native;
-}
 inline void text_line(std::ostream& s, const CContext& c) {
-    put(s, '\n');
-    const auto& syntax = text_syntax(c);
-    for (long i = 0; i < s.iword(CText::depthSlot()); ++i)
-        literal(s, syntax.m_indentation);
+    CCallStackDebugContext context;
+    (void)legacy_result_value(text_line_impl(s, text_syntax(c).m_indentation,
+                                            s.iword(text_depth_slot()), context));
 }
 inline void text_object_begin(std::ostream& s, const CContext& c) {
     put(s, text_syntax(c).m_objectOpen);

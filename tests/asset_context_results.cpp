@@ -1,6 +1,7 @@
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/formats/native_scalar_codec.hpp>
 #include <lo6rs/formats/text_evidence.hpp>
+#include <lo6rs/stream/collections.hpp>
 #include <sstream>
 #include <lo6rs/binary/string_dictionary.hpp>
 #include <lo6rs/binary/digest_io.hpp>
@@ -354,7 +355,96 @@ void textEvidenceResults() {
     check(caught);
 #endif
 }
+void configuredCollectionResults() {
+    CContext c;
+    c.limits().m_maxCollection = 2;
+    CCallStackDebugContext debug;
+    CCallStackDebugContext::CFrame outer(debug, {"outer collection"});
+    check(tryCountedCollection({}).encounteredError());
+    check(tryMarkedCollection('[', ']', ']').encounteredError());
+    check(tryTextCollection(static_cast<TextCollectionLayout>(99)).encounteredError());
+    const auto counted_result = tryCountedCollection(little_endian_index32());
+    check(counted_result.hasValue());
+    const auto counted = counted_result.value();
+    std::ostringstream out;
+    check(counted->beginWriteImpl(out, 3, c, debug).encounteredError() && out.str().empty());
+    check(counted->beginWriteImpl(out, 2, c, debug).hasValue());
+    std::istringstream in(out.str());
+    auto count = counted->beginReadImpl(in, c, debug);
+    check(count.hasValue() && count.value() == 2);
+    check(counted->hasItemImpl(in, c, debug).encounteredError());
+    std::istringstream excess(std::string("\3\0\0\0", 4));
+    check(counted->beginReadImpl(excess, c, debug).encounteredError());
+    std::istringstream truncated(out.str().substr(0, 3));
+    auto failure = counted->beginReadImpl(truncated, c, debug);
+    check(failure.encounteredError() && failure.describeError().find("outer collection") != std::string::npos);
+
+    const auto marked_result = tryMarkedCollection('[', '+', ']');
+    check(marked_result.hasValue());
+    const auto marked = marked_result.value();
+    std::ostringstream bytes;
+    check(marked->beginWriteImpl(bytes, 1, c, debug).hasValue());
+    check(marked->itemBeginWriteImpl(bytes, c, 0, debug).hasValue());
+    bytes.put(']'); // a payload may contain the closing marker
+    check(marked->itemEndWriteImpl(bytes, c, debug).hasValue());
+    check(marked->endWriteImpl(bytes, c, debug).hasValue() && bytes.str() == "[+]]");
+    std::istringstream markers(bytes.str());
+    auto open = marked->beginReadImpl(markers, c, debug);
+    check(open.hasValue() && !open.value());
+    auto more = marked->hasItemImpl(markers, c, debug);
+    check(more.hasValue() && more.value() && markers.peek() == '+');
+    check(marked->itemBeginReadImpl(markers, c, 0, debug).hasValue());
+    check(markers.get() == ']');
+    check(marked->itemEndReadImpl(markers, c, debug).hasValue());
+    auto end = marked->hasItemImpl(markers, c, debug);
+    check(end.hasValue() && !end.value() && markers.peek() == ']');
+    check(marked->endReadImpl(markers, c, debug).hasValue());
+    for (const auto* invalid : {"", "x"}) {
+        std::istringstream bad(invalid);
+        check(marked->hasItemImpl(bad, c, debug).encounteredError());
+    }
+    for (auto layout : {TextCollectionLayout::COMPACT, TextCollectionLayout::INDENTED}) {
+        const auto codec_result = tryTextCollection(layout);
+        check(codec_result.hasValue());
+        const auto codec = codec_result.value();
+        std::ostringstream text;
+        check(codec->beginWriteImpl(text, 1, c, debug).hasValue());
+        check(codec->itemBeginWriteImpl(text, c, 0, debug).hasValue());
+        text << 7;
+        check(codec->itemEndWriteImpl(text, c, debug).hasValue());
+        check(codec->endWriteImpl(text, c, debug).hasValue());
+        check(text.str() == (layout == TextCollectionLayout::COMPACT ? "[7;]" : "[\n    7;\n]"));
+        std::istringstream read(text.str());
+        check(codec->beginReadImpl(read, c, debug).hasValue());
+        auto item = codec->hasItemImpl(read, c, debug);
+        check(item.hasValue() && item.value());
+        check(codec->itemBeginReadImpl(read, c, 0, debug).hasValue());
+        int v{};
+        read >> v;
+        check(v == 7 && codec->itemEndReadImpl(read, c, debug).hasValue());
+        auto done = codec->hasItemImpl(read, c, debug);
+        check(done.hasValue() && !done.value());
+        check(codec->endReadImpl(read, c, debug).hasValue());
+        std::istringstream bad("x");
+        check(codec->endReadImpl(bad, c, debug).encounteredError());
+        std::ostringstream bad_out;
+        check(codec->endWriteImpl(bad_out, c, debug).encounteredError() && bad_out.str().empty());
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    CCallStackDebugContext::CFrame same(throwing, {"outer collection"});
+    bool caught = false;
+    try {
+        std::istringstream bad(out.str().substr(0, 3));
+        (void)counted->beginReadImpl(bad, c, throwing);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == failure.describeError();
+    }
+    check(caught);
+#endif
+}
 int main() {
+    configuredCollectionResults();
     textEvidenceResults();
     nativeScalarResults<CBinary>();
     nativeScalarResults<CWire>();

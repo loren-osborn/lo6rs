@@ -166,6 +166,12 @@ if(lo6rs_testing)
       lo6rs_header_probe(${result_target}
         "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-native_scalar_codec.cpp"
         "lo6rs/formats/native_scalar_codec.hpp" "" "")
+      lo6rs_header_probe(${result_target}
+        "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-text_evidence.cpp"
+        "lo6rs/formats/text_evidence.hpp" "" "")
+      lo6rs_header_probe(${result_target}
+        "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-collections.cpp"
+        "lo6rs/stream/collections.hpp" "" "")
     endif()
   endforeach()
   lo6rs_test(lo6rs_identity_binding_result_tests tests/identity_binding_results.cpp)

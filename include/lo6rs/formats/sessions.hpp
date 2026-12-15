@@ -93,15 +93,64 @@ public:
 class CStreamCollectionAccess {
 public:
     virtual ~CStreamCollectionAccess() = default;
-    virtual void beginWrite(std::ostream&, std::size_t, const CContext&) const = 0;
-    virtual void itemBeginWrite(std::ostream&, const CContext&, std::size_t) const = 0;
-    virtual void itemEndWrite(std::ostream&, const CContext&) const = 0;
-    virtual void endWrite(std::ostream&, const CContext&) const = 0;
-    virtual std::optional<std::size_t> beginRead(std::istream&, const CContext&) const = 0;
-    virtual bool hasItem(std::istream&, const CContext&) const = 0;
-    virtual void itemBeginRead(std::istream&, const CContext&, std::size_t) const = 0;
-    virtual void itemEndRead(std::istream&, const CContext&) const = 0;
-    virtual void endRead(std::istream&, const CContext&) const = 0;
+    // Shared result contracts; the same diagnostic context follows the collection.
+    virtual CResult<std::monostate> beginWriteImpl(std::ostream& out, std::size_t n, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> itemBeginWriteImpl(std::ostream& out, const CContext& c, std::size_t index,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> itemEndWriteImpl(std::ostream& out, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> endWriteImpl(std::ostream& out, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::optional<std::size_t>> beginReadImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<bool> hasItemImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> itemBeginReadImpl(std::istream& in, const CContext& c, std::size_t index,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> itemEndReadImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> endReadImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext&) const = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary wrappers for legacy collection and record traversal.
+    void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(beginWriteImpl(out, n, c, context));
+    }
+    void itemBeginWrite(std::ostream& out, const CContext& c, std::size_t index) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(itemBeginWriteImpl(out, c, index, context));
+    }
+    void itemEndWrite(std::ostream& out, const CContext& c) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(itemEndWriteImpl(out, c, context));
+    }
+    void endWrite(std::ostream& out, const CContext& c) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(endWriteImpl(out, c, context));
+    }
+    std::optional<std::size_t> beginRead(std::istream& in, const CContext& c) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(beginReadImpl(in, c, context));
+    }
+    bool hasItem(std::istream& in, const CContext& c) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(hasItemImpl(in, c, context));
+    }
+    void itemBeginRead(std::istream& in, const CContext& c, std::size_t index) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(itemBeginReadImpl(in, c, index, context));
+    }
+    void itemEndRead(std::istream& in, const CContext& c) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(itemEndReadImpl(in, c, context));
+    }
+    void endRead(std::istream& in, const CContext& c) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(endReadImpl(in, c, context));
+    }
+#endif
 };
 // A physical graph envelope operates on staged records, never on native
 // application objects. The shared graph engine owns discovery and identity.
