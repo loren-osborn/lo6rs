@@ -32,11 +32,11 @@ public:
                                             const CContext& c) const override {
         return detail::read_graph_table(in, f, c);
     }
-    void finishBody(std::istream& in, const CFormat& f, const CContext&) const override {
-        f.m_pSequenceItemRead(in);
+    void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {
+        detail::finish_graph_table_body(in, f, c);
     }
-    void finish(std::istream& in, const CFormat& f, const CContext&) const override {
-        detail::finish_graph_table(in, f);
+    void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
+        detail::finish_graph_table(in, f, c);
     }
 };
 class CFramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {

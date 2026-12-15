@@ -259,7 +259,9 @@ template <class F> const CFormat& format() {
         else if constexpr (requires { { F::sequenceResultCodec() } -> std::same_as<const CSequenceResultCodec&>; })
             result.m_pResultSequence = &F::sequenceResultCodec();
         if constexpr (detail::NativeCountedSequence<F>) {
-            static const CTableCountResultCodec table{&F::sequenceBeginWriteImpl, &F::sequenceBeginReadImpl};
+            static const CTableCountResultCodec table{&F::sequenceBeginWriteImpl, &F::sequenceBeginReadImpl,
+                [](std::istream&, CCallStackDebugContext&) -> CResult<std::monostate> { return std::monostate{}; },
+                [](std::istream&, CCallStackDebugContext&) -> CResult<std::monostate> { return std::monostate{}; }};
             result.m_pResultTableCount = &table;
         } else if constexpr (detail::NativeTextSequence<F>) {
             // Ordinary Text opening deliberately ignores property-specific configuration.
@@ -274,6 +276,12 @@ template <class F> const CFormat& format() {
                     if (count.encounteredError())
                         return CResult<std::size_t>::propagateFailure(count);
                     return count.value().value_or(0);
+                },
+                [](std::istream& in, CCallStackDebugContext& ctx) {
+                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().itemEndReadImpl(in, CContext{}, ctx);
+                },
+                [](std::istream& in, CCallStackDebugContext& ctx) {
+                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().endReadImpl(in, CContext{}, ctx);
                 }};
             result.m_pResultTableCount = &table;
         } else if constexpr (requires { { F::tableCountResultCodec() } -> std::same_as<const CTableCountResultCodec&>; })

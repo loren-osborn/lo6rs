@@ -84,6 +84,9 @@ struct CTreeResultCodec {
 struct CTableCountResultCodec {
     CResult<std::monostate> (*m_pWrite)(std::ostream&, std::size_t, CCallStackDebugContext&);
     CResult<std::size_t> (*m_pRead)(std::istream&, CCallStackDebugContext&);
+    // Optional physical table suffixes, independent of property collection policy.
+    CResult<std::monostate> (*m_pItemRead)(std::istream&, CCallStackDebugContext&){};
+    CResult<std::monostate> (*m_pEndRead)(std::istream&, CCallStackDebugContext&){};
 };
 /// Type-erased physical grammar contract for reflected traversal and native dispatch.
 /// Required callbacks describe ordinary field/sequence framing; null optional

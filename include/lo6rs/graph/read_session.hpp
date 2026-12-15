@@ -214,7 +214,7 @@ class CGraphReadSession {
             detail::context_execution(m_context).m_pStreamGraphEnvelope->finishBody(in, m_format,
                                                                                     m_context);
         else
-            m_format.m_pSequenceItemRead(in);
+            finish_graph_table_body(in, m_format, m_context);
     }
     void readStreamedBodies(std::istream& in) {
         for (std::size_t i = 0; i < size(); ++i) {
@@ -309,7 +309,7 @@ class CGraphReadSession {
                 detail::context_execution(m_context).m_pStreamGraphEnvelope->finish(in, m_format,
                                                                                     m_context);
             else
-                finish_graph_table(in, m_format);
+                finish_graph_table(in, m_format, m_context);
         }
         if (in.bad() || in.fail())
             throw CLegacyException("graph read failed or byte budget exceeded");

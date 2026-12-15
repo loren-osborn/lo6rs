@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/graph/plan.hpp>
+#include <lo6rs/formats/graph_table.hpp>
 namespace lo6rs::serialization::detail {
 /// Validate decoded record metadata before any class loader or native factory runs.
 inline CResult<std::monostate> validate_graph_records_impl(
@@ -66,6 +67,19 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_inline_graph_records_imp
         return Result::propagateFailure(validated);
     if (!in)
         LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "graph envelope read failed or byte budget exceeded"));
+    return records;
+}
+/// Result-native acquisition of a positional table, before native allocation.
+inline CResult<memory::Vector<CInlineGraphRecord>> read_positional_graph_records_impl(
+    std::istream& in, const CFormat& f, const CContext& c,
+    const CGraphOperationPlan& plan, CCallStackDebugContext& ctx) {
+    using Result = CResult<memory::Vector<CInlineGraphRecord>>;
+    if (plan.m_envelope != GraphEnvelope::POSITIONAL_TABLE || plan.m_identity != c.identityEncoding())
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "incompatible positional graph plan"));
+    auto records = read_graph_table_impl(in, f, c, ctx);
+    if (records.encounteredError()) return records;
+    const auto validated = validate_graph_records_impl(records.value(), c, plan, ctx);
+    if (validated.encounteredError()) return Result::propagateFailure(validated);
     return records;
 }
 } // namespace lo6rs::serialization::detail

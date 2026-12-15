@@ -52,6 +52,61 @@ int main() {
     std::istringstream unreadable(valid);
     unreadable.setstate(std::ios::badbit);
     check(read(unreadable).encounteredError());
+    // Ordinary physical table headers remain independent of property framing.
+    for (const auto* packed : {&format<CBinary>(), &format<CWire>()}) {
+        for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
+            c.identityEncoding() = identity;
+            const auto table_plan = graph::graph_plan_impl(*packed, c, nullptr, ctx);
+            check(table_plan.hasValue());
+            auto table = [&](std::size_t n, std::string name, std::size_t ids, std::uint32_t address,
+                             std::size_t bodies) {
+                std::stringstream out;
+                auto count = [&](std::size_t value) {
+                    check(graph::table_count_write_impl(out, *packed, value, c, ctx).hasValue());
+                };
+                count(n);
+                if (n == 1) {
+                    check(write_dispatch_impl(*packed, out, name, c, ctx).hasValue());
+                    if (identity == ObjectIdentityEncoding::ADDRESS32) {
+                        count(ids);
+                        check(write_dispatch_impl(*packed, out, address, c, ctx).hasValue());
+                    }
+                    count(bodies);
+                }
+                return out.str();
+            };
+            auto read_table = [&](std::istream& stream) {
+                return graph::read_positional_graph_records_impl(stream, *packed, c, table_plan.value(), ctx);
+            };
+            const auto bytes = table(1, "Node", 1, 42, 1);
+            std::istringstream body(bytes + "!");
+            const auto acquired = read_table(body);
+            check(acquired.hasValue() && acquired.value().size() == 1 && body.peek() == '!');
+            check(acquired.value()[0].m_reference.m_name == "Node" && acquired.value()[0].m_body.empty());
+            check(acquired.value()[0].m_reference.m_identity == (identity == ObjectIdentityEncoding::ADDRESS32 ? "42" : "1"));
+            check(graph::finish_graph_table_body_impl(body, *packed, c, ctx).hasValue());
+            check(graph::finish_graph_table_impl(body, *packed, c, ctx).hasValue() && body.peek() == '!');
+            for (std::size_t length = 0; length < bytes.size(); ++length) {
+                std::istringstream truncated(bytes.substr(0, length));
+                check(read_table(truncated).encounteredError());
+            }
+            for (auto malformed : {table(0, "Node", 1, 42, 1), table(1, "", 1, 42, 1),
+                                  table(1, "Node", 1, 42, 2)}) {
+                std::istringstream invalid(malformed);
+                check(read_table(invalid).encounteredError());
+            }
+            if (identity == ObjectIdentityEncoding::ADDRESS32) {
+                for (auto malformed : {table(1, "Node", 0, 42, 1), table(1, "Node", 1, 0, 1)}) {
+                    std::istringstream invalid(malformed);
+                    check(read_table(invalid).encounteredError());
+                }
+            }
+            c.limits().m_maxCollection = 0;
+            std::istringstream limited(bytes);
+            check(read_table(limited).encounteredError());
+            c = CContext{};
+        }
+    }
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;

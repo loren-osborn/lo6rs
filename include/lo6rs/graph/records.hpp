@@ -17,6 +17,8 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
     CCallStackDebugContext ctx;
     if (plan.inlineDefinitions() && f.m_pResultInlineGraph)
         return legacy_result_value(read_inline_graph_records_impl(in, f, c, plan, ctx));
+    if (plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && supports_result_graph_table(f, c))
+        return legacy_result_value(read_positional_graph_records_impl(in, f, c, plan, ctx));
     auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
         switch (plan.m_envelope) {
         case GraphEnvelope::INLINE_DEFINITIONS:
