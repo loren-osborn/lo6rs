@@ -103,7 +103,7 @@ native value it can describe.
 | Term | Responsibility | Typical example or next guide |
 |---|---|---|
 | `CObject` | Live reflected instance, with native members and optional instance metadata | A door, point or game entity |
-| `CClassInfo` | Published definition of a participating class, its base, factory and properties | `CDoor::staticClassInfo()` |
+| `CClassInfo` | Published definition of a participating class, its base, factory and properties | `CDoor::GetStaticClassInfo()` |
 | `CProperty` | One named member/accessor binding with a semantic descriptor | `strength` / `Strength` |
 | `CType` | Semantic value contract: validation, copying, defaults and supported traversal | `integer_type<int>(0, 100)` |
 | `CMethod`, ILCPL native signature | Reflected callable and native invocation contract; semantic constraints are separate | [Invocation](ilcpl-integration.md) |

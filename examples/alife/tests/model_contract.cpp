@@ -17,8 +17,8 @@ namespace {
 using namespace alife;
 
 void test_registered_model() {
-    const auto& creature = CCreature::staticClassInfo();
-    const auto& derived = CReproductiveCreature::staticClassInfo();
+    const auto& creature = CCreature::GetStaticClassInfo();
+    const auto& derived = CReproductiveCreature::GetStaticClassInfo();
     require(creature.name().m_programmatic == "alife::Creature" &&
                 derived.name().m_programmatic == "alife::ReproductiveCreature" &&
                 derived.isA(creature),
@@ -28,7 +28,7 @@ void test_registered_model() {
             "model class registered more than once");
     auto created_ptr = derived.create();
     auto* animal_ptr = dynamic_cast<CReproductiveCreature*>(created_ptr.get());
-    require(animal_ptr && animal_ptr->permitsMovement() && &animal_ptr->classInfo() == &derived,
+    require(animal_ptr && animal_ptr->permitsMovement() && &animal_ptr->GetClassInfo() == &derived,
             "native class factory or inherited method missing");
     require(animal_ptr->m_status == lo6rs::memory::any_cast<std::uint16_t>(
                                         creature_status_type()->defaultValue()) &&
@@ -71,11 +71,11 @@ void test_prototype_and_level() {
                     copy_ptr->m_hp == wall_ptr->m_hp,
                 "legacy model conversion changed values or ownership");
         CSerializationOptions profile;
-        profile.select(CLevelSettings::staticClassInfo(), "asset-header");
+        profile.select(CLevelSettings::GetStaticClassInfo(), "asset-header");
         std::stringstream bytes;
         write_tree(bytes, level, format<CAssetHeaderBinary>(), profile);
         auto asset_ptr = read_tree_strict(bytes, format<CAssetHeaderBinary>(), profile,
-                                          CLevel::staticClassInfo());
+                                          CLevel::GetStaticClassInfo());
         auto& loaded = dynamic_cast<CLevel&>(*asset_ptr);
         require(loaded.m_width == 8 && loaded.m_height == 8 && grid(loaded)[cell(loaded, 2, 3)],
                 "asset format hook lost dimensions or terrain");
@@ -114,7 +114,7 @@ void test_bookmark_codec() {
         write();
         CBookmark copy;
         if (f_ptr->m_pTreeClassRead) {
-            auto loaded_ptr = read_tree_strict(bytes, *f_ptr, {}, CBookmark::staticClassInfo());
+            auto loaded_ptr = read_tree_strict(bytes, *f_ptr, {}, CBookmark::GetStaticClassInfo());
             copy = dynamic_cast<const CBookmark&>(*loaded_ptr);
         } else
             read_object_strict(bytes, copy, *f_ptr);
@@ -136,8 +136,8 @@ void test_reflected_waypoint() {
         std::derived_from<decltype(CEcologicalCreature::m_waypoint)::value_type, CObject>);
     CEcologicalCreature animal;
     animal.m_waypoint = CPoint<int>{7, 12};
-    const auto& property = animal.classInfo().property("waypoint");
-    require(property.type().elementType()->referencedClass() == &CPoint<int>::staticClassInfo(),
+    const auto& property = animal.GetClassInfo().property("waypoint");
+    require(property.type().elementType()->referencedClass() == &CPoint<int>::GetStaticClassInfo(),
             "waypoint lost canonical reflected point identity");
     require(property.interactionType().elementType()->elementType()->numericBounds()->m_maximum ==
                 63,
@@ -186,7 +186,7 @@ void test_reflected_preview_color() {
         if (f_ptr->m_pTreeClassWrite) {
             write_tree(bytes, preview, *f_ptr);
             auto restored_ptr =
-                read_tree_strict(bytes, *f_ptr, {}, CTerrainPreview::staticClassInfo());
+                read_tree_strict(bytes, *f_ptr, {}, CTerrainPreview::GetStaticClassInfo());
             copy = dynamic_cast<const CTerrainPreview&>(*restored_ptr);
         } else {
             write_object(bytes, preview, *f_ptr);
@@ -223,7 +223,7 @@ void verify_geometry_documents(std::string_view name, Check check, const CContex
                 "historical ALife direct object changed bytes");
         const auto tree_bytes = geometry_fixture(prefix + "-tree.fixture");
         std::istringstream tree_input(tree_bytes);
-        auto tree_ptr = plan.readTreeStrict(tree_input, options, T::staticClassInfo());
+        auto tree_ptr = plan.readTreeStrict(tree_input, options, T::GetStaticClassInfo());
         check(dynamic_cast<const T&>(*tree_ptr));
         std::ostringstream tree_output;
         plan.writeTree(tree_output, *tree_ptr, options);
@@ -284,9 +284,9 @@ void test_historical_geometry_documents(const CContext& options = {}) {
 }
 CSerializationOptions historical_geometry_context() {
     CSerializationOptions options;
-    options.select(CFertilityZone::staticClassInfo(), "legacy_geometry");
-    options.select(CTerrainPreview::staticClassInfo(), "legacy_geometry");
-    options.select(CEcologicalCreature::staticClassInfo(), "legacy_geometry");
+    options.select(CFertilityZone::GetStaticClassInfo(), "legacy_geometry");
+    options.select(CTerrainPreview::GetStaticClassInfo(), "legacy_geometry");
+    options.select(CEcologicalCreature::GetStaticClassInfo(), "legacy_geometry");
     return options;
 }
 template <class Action> void reject_geometry(Action action) {
@@ -301,7 +301,7 @@ template <class Action> void reject_geometry(Action action) {
 void test_geometry_editor() {
     CFertilityZone zone;
     const auto initial = zone.m_vertices;
-    const auto& property = zone.classInfo().property("vertices");
+    const auto& property = zone.GetClassInfo().property("vertices");
     const auto& type = property.interactionType();
     require(property.typeDescriptor() == object_type<CPolygon<int>>(),
             "fertility polygon does not use canonical reflection");
@@ -327,11 +327,11 @@ void test_geometry_editor() {
     CTerrainPreview preview;
     preview.m_boundary = CPolygon<int>({{0, 0}, {64, 64}});
     const auto before = preview.m_boundary;
-    const auto& boundary = preview.classInfo().property("boundary");
+    const auto& boundary = preview.GetClassInfo().property("boundary");
     require(boundary.typeDescriptor() == property.typeDescriptor(),
             "property-specific presentation changed polygon identity");
-    require(preview.classInfo().property("color").typeDescriptor() == object_type<CColor>() &&
-                CEcologicalCreature::staticClassInfo().property("color").typeDescriptor() ==
+    require(preview.GetClassInfo().property("color").typeDescriptor() == object_type<CColor>() &&
+                CEcologicalCreature::GetStaticClassInfo().property("color").typeDescriptor() ==
                     object_type<CColor>(),
             "color lost canonical reflected identity");
     require(boundary.hasConstraint(), "preview polygon needs an independent native constraint");
@@ -383,7 +383,7 @@ void test_historical_geometry_preservation() {
     zone.m_vertices.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("keep"));
     // Coordinate policy must not conflate valid coordinates with metadata that
     // the historical wire descriptor cannot represent.
-    zone.classInfo().property("vertices").validate(zone);
+    zone.GetClassInfo().property("vertices").validate(zone);
     editor::CSession edit;
     edit.select(zone);
     reject_geometry([&] { edit.editPath("vertices", {0, 0}, 2); });
@@ -404,7 +404,7 @@ void test_historical_geometry_preservation() {
     creature.m_waypoint = CPoint<int>(3, 4);
     const auto creature_bytes = plan.encodeObject(creature, options);
     creature.m_waypoint->addDynamicProperty("Label", "string", std::string("waypoint"));
-    creature.classInfo().property("waypoint").validateConstraint(creature);
+    creature.GetClassInfo().property("waypoint").validateConstraint(creature);
     reject_geometry([&] { (void)plan.encodeObject(creature, options); });
     std::istringstream replacement(creature_bytes);
     reject_geometry(

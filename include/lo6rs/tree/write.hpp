@@ -34,7 +34,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (!child.limits().m_maxDepth)
             throw CLegacyException("tree object limit exceeded");
         traversal.beginDefinition(*object_ptr, child.limits().m_maxCollection);
-        const auto& cls = object_ptr->classInfo();
+        const auto& cls = object_ptr->GetClassInfo();
         if (embedded_bool && declared_ptr != &cls)
             throw CLegacyException("embedded tree class mismatch");
         if (auto data_ptr = object_ptr->genericData();
@@ -82,7 +82,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         detail::context_execution(c).m_pBinaryInlineBodies) {
         detail::context_execution(c).m_observeStructuralEmbedded = [&](const CObject& value,
                                                                        const CContext& child) {
-            const auto& cls = value.classInfo();
+            const auto& cls = value.GetClassInfo();
             if (!child.classVisible(cls) || cls.recoveryOnly() ||
                 detail::graph_class(f.m_bHumanReadable ? cls.name().m_human
                                                        : cls.name().m_programmatic,

@@ -106,7 +106,7 @@ template <class Peer> void shared_pair(const CPeerProgram& program, const char* 
 
         CClassDeclarations declarations(
             session_ptr, [&](std::string_view name) { return peer.retainGlobalCallable(name); });
-        declarations.allowBase(CNativeDecision::staticClassInfo());
+        declarations.allowBase(CNativeDecision::GetStaticClassInfo());
         const auto& cls = declarations.define(
             {std::string(class_name_ptr), std::string(class_name_ptr),
              std::string("NativeDecision"), Array{}, Array{},

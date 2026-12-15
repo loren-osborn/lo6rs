@@ -202,7 +202,7 @@ public:
     }
     std::shared_ptr<CObject>
     readTree(std::istream& in, const CContext& c = {},
-             const CClassInfo& expected = CObject::staticClassInfo()) const {
+             const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         detail::CAssetReadScope scope(c);
         COperation operation(*this, scope.options());
         auto result_ptr = serialization::read_tree(in, *m_pGrammar, operation.m_context, expected);
@@ -211,7 +211,7 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSection(std::istream& in, std::size_t size, const CContext& c = {},
-                    const CClassInfo& expected = CObject::staticClassInfo()) const {
+                    const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         detail::CAssetReadScope scope(c);
         COperation operation(*this, scope.options());
         auto result =
@@ -234,14 +234,14 @@ public:
     }
     std::shared_ptr<CObject>
     readTreeStrict(std::istream& in, const CContext& c = {},
-                   const CClassInfo& expected = CObject::staticClassInfo()) const {
+                   const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         COperation operation(*this, c);
         return serialization::read_tree_strict(in, *m_pGrammar, operation.m_context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
     readTreePermissive(std::istream& in, const CContext& c = {},
-                       const CClassInfo& expected = CObject::staticClassInfo()) const {
+                       const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree(in, *m_pGrammar, operation.m_context, expected);
     }
@@ -252,7 +252,7 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& c = {},
-                          const CClassInfo& expected = CObject::staticClassInfo()) const {
+                          const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         COperation operation(*this, detail::strict_read_options(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context,
                                                 expected);
@@ -260,7 +260,7 @@ public:
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionPermissive(std::istream& in, std::size_t size, const CContext& c = {},
-                              const CClassInfo& expected = CObject::staticClassInfo()) const {
+                              const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         COperation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.m_context,
                                                 expected);
@@ -333,7 +333,7 @@ public:
     }
     void readObjectStrict(std::istream& in, std::size_t size, CObject& object,
                           const CContext& c = {}) const {
-        if (object.classInfo().recoveryOnly() ||
+        if (object.GetClassInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName))
             throw CLegacyException("strict reconstruction requires an authoritative object class");
         readObjectBounded(in, size, object, detail::strict_read_options(c));

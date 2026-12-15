@@ -68,10 +68,10 @@ static void copy_and_location() {
     c.limits().m_maxDepth = 3;
     c.bind("a", a);
     c.bind("b", std::as_const(b));
-    c.select(CContextNode::staticClassInfo(), "short");
+    c.select(CContextNode::GetStaticClassInfo(), "short");
     c.policy().m_unknownFields = UnknownFieldPolicy::DELEGATE;
     c.formatState() = std::string("caller");
-    auto& cls = CContextNode::staticClassInfo();
+    auto& cls = CContextNode::GetStaticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
     LO6RS_TEST_CHECK(field.limits().m_maxDepth == 3 && field.field().m_pOwner == &cls &&
@@ -301,8 +301,8 @@ static void nested_document_contexts() {
     parent.limits().m_maxCollection = 32;
     parent.limits().m_maxBlobBytes = 64;
     parent.bind("outer", root);
-    parent.select(CContextNode::staticClassInfo(), "short");
-    const auto& cls = CContextNode::staticClassInfo();
+    parent.select(CContextNode::GetStaticClassInfo(), "short");
+    const auto& cls = CContextNode::GetStaticClassInfo();
     const auto& property = cls.property("value");
     parent = parent.atField({&cls, &property, &property.type(), "V", 1});
     parent.formatState() = 7;

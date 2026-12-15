@@ -69,7 +69,7 @@ int run() {
                          h.m_ordered);
         entries.push_back(entries.front());
         LO6RS_TEST_THROWS(type_ptr->composeEntries(entries));
-        auto* property_ptr = CHolder::staticClassInfo().properties()[0];
+        auto* property_ptr = CHolder::GetStaticClassInfo().properties()[0];
         LO6RS_TEST_CHECK(property_ptr->type().equals(*type_ptr));
         for (auto f_ptr : formats()) {
             std::ostringstream bytes;

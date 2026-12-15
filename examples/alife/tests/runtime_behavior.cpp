@@ -13,8 +13,8 @@ void test_runtime_behavior() {
     require(active_context.policy().m_loadGraphClass &&
                 active_context.policy().m_allowGraphClass(grazer) &&
                 active_context.policy().m_allowGraphClass(hunter) &&
-                active_context.policy().m_allowGraphClass(CGame::staticClassInfo()) &&
-                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
+                active_context.policy().m_allowGraphClass(CGame::GetStaticClassInfo()) &&
+                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()),
             "runtime document authorization changed");
     require(behavior_definition("Cautious grazer", true) == &BEHAVIOR_DEFINITIONS[0] &&
                 behavior_definition("ALifePatientHunter", false) == &BEHAVIOR_DEFINITIONS[1] &&
@@ -23,7 +23,7 @@ void test_runtime_behavior() {
     auto a_ptr = create(false, &grazer), b_ptr = create(true, &hunter);
     const CCreature& native_a = *a_ptr;
     const CCreature& native_b = *b_ptr;
-    require(typeid(native_a) == typeid(native_b) && &a_ptr->classInfo() != &b_ptr->classInfo(),
+    require(typeid(native_a) == typeid(native_b) && &a_ptr->GetClassInfo() != &b_ptr->GetClassInfo(),
             "runtime layouts must share one compiled bridge");
     a_ptr->m_energy = b_ptr->m_energy = 25;
     require(a_ptr->permitsMovement() && !b_ptr->permitsMovement(), "runtime dispatch mismatch");
@@ -67,7 +67,7 @@ void test_runtime_behavior() {
     require(a_ptr->m_x == 3 && a_ptr->m_y == 3 && game.m_creatures.size() == 2,
             "runtime movement or reproduction failed");
     const auto& child = *game.m_creatures.back();
-    require(&child.classInfo() == &grazer && child.m_age == 0 &&
+    require(&child.GetClassInfo() == &grazer && child.m_age == 0 &&
                 grazer.property("threshold").get<int>(child) == 24,
             "newborn runtime class or default lost");
     // A UI or script may retain a shared owner of a dead creature. Its weak
@@ -108,7 +108,7 @@ void test_runtime_behavior() {
         for (const auto& member : turnover.m_creatures) {
             observed.push_back(member);
             if (member != parent_ptr && member != predator_ptr)
-                require(&member->classInfo() == &grazer &&
+                require(&member->GetClassInfo() == &grazer &&
                             grazer.property("threshold").get<int>(*member) == 24,
                         "runtime turnover lost newborn class/defaults");
             member->m_energy = 0;

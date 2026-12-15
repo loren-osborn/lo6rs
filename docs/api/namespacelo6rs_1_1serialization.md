@@ -3011,7 +3011,7 @@ The actual canonical class identifier is mandatory. The selected layout must be 
 ### read\_text\_definition
 
 ```cpp
-std::unique_ptr< CObject > lo6rs::serialization::read_text_definition(std::istream &in, std::size_t size, const CSerializationRegistry &registry, unsigned int mode, const CClassInfo &expected=CObject::staticClassInfo(), const CContext &c={})
+std::unique_ptr< CObject > lo6rs::serialization::read_text_definition(std::istream &in, std::size_t size, const CSerializationRegistry &registry, unsigned int mode, const CClassInfo &expected=CObject::GetStaticClassInfo(), const CContext &c={})
 ```
 
 Source: [`include/lo6rs/serialization/text_object.hpp:94`](../../include/lo6rs/serialization/text_object.hpp#L94)
@@ -4489,7 +4489,7 @@ Supply the selected class mapping only after ALL session subjects agree.
 ### read\_tree
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::read_tree(std::istream &s, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo())
+std::shared_ptr< CObject > lo6rs::serialization::read_tree(std::istream &s, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::GetStaticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:11`](../../include/lo6rs/tree/read.hpp#L11)
@@ -4501,7 +4501,7 @@ Reconstruct one owning tree; repeated identities and borrowed links are not repr
 ### read\_tree\_section
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section(std::istream &s, std::size_t byte_count, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo())
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section(std::istream &s, std::size_t byte_count, const CFormat &f, const CContext &input_options={}, const CClassInfo &expected=CObject::GetStaticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:46`](../../include/lo6rs/tree/read.hpp#L46)
@@ -4513,7 +4513,7 @@ Read exactly the externally framed byte count, with no seeking or reads.
 ### read\_tree\_strict
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::read_tree_strict(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
+std::shared_ptr< CObject > lo6rs::serialization::read_tree_strict(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:97`](../../include/lo6rs/tree/read.hpp#L97)
@@ -4524,7 +4524,7 @@ Source: [`include/lo6rs/tree/read.hpp:97`](../../include/lo6rs/tree/read.hpp#L97
 
 ```cpp
 template <class... Bases>
-std::shared_ptr< CObject > lo6rs::serialization::read_tree_permissive(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
+std::shared_ptr< CObject > lo6rs::serialization::read_tree_permissive(std::istream &s, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:103`](../../include/lo6rs/tree/read.hpp#L103)
@@ -4534,7 +4534,7 @@ Source: [`include/lo6rs/tree/read.hpp:103`](../../include/lo6rs/tree/read.hpp#L1
 ### read\_tree\_section\_strict
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_strict(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_strict(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:108`](../../include/lo6rs/tree/read.hpp#L108)
@@ -4545,7 +4545,7 @@ Source: [`include/lo6rs/tree/read.hpp:108`](../../include/lo6rs/tree/read.hpp#L1
 
 ```cpp
 template <class... Bases>
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_permissive(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo())
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::read_tree_section_permissive(std::istream &s, std::size_t size, const CFormat &f, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo())
 ```
 
 Source: [`include/lo6rs/tree/read.hpp:115`](../../include/lo6rs/tree/read.hpp#L115)

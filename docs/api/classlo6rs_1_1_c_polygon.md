@@ -96,20 +96,20 @@ Source: [`include/lo6rs/polygon.hpp:25`](../../include/lo6rs/polygon.hpp#L25)
 
 <a name="classlo6rs_1_1_c_polygon_1a1be2450455deb29a1221e3b87246699b"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CPolygon< T >::getClassInfo()
+const CClassInfo & lo6rs::CPolygon< T >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
 
 <a name="classlo6rs_1_1_c_polygon_1a71e77ecbeeed7986b80c28c130b8a4b1"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CPolygon< T >::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::CPolygon< T >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)

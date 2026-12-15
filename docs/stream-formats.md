@@ -206,7 +206,7 @@ int main() {
     assert(replay.str() == original);
     // A later profile adds a field not present in the ordinary profile.
     CContext future;
-    future.select(CActor::staticClassInfo(), "future");
+    future.select(CActor::GetStaticClassInfo(), "future");
     const auto& binary = default_stream_binary();
     auto future_body = binary.encodeObject(actor, future);
     std::istringstream future_input(future_body);
@@ -1100,7 +1100,7 @@ const auto format = registry.compile(declaration);
 The declaration can itself be serialized through an externally agreed bootstrap
 profile, for example `default_stream_binary().encodeObject(declaration)`, then
 loaded using `readObjectStrict` and compiled. When reading declarations as
-self-describing trees, call `CPhysicalProfile::staticClassInfo()` before
+self-describing trees, call `CPhysicalProfile::GetStaticClassInfo()` before
 lookup to register its reflected definitions. Do not use a profile to decode
 its own declaration before resolving it. Use strict bootstrap reads and never
 infer executable bindings from an unknown field. This API is independent of
@@ -1218,7 +1218,7 @@ const auto format = registry.compile(declaration);
 Use the already-selected bootstrap plan to write and read the declaration as
 an object graph. For example, `default_stream_text().writeGraph(out,
 declaration)` and `default_stream_text().readGraphStrict(in)` transport the
-shared definition objects. Call `CParameterizedPhysicalProfile::staticClassInfo()`
+shared definition objects. Call `CParameterizedPhysicalProfile::GetStaticClassInfo()`
 before loading to register the native record classes. After a strict bootstrap
 read and a checked root-class selection, explicitly prepare the restored
 profile for a *subsequent* operation. Never switch the active plan while

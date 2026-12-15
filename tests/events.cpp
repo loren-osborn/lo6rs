@@ -56,18 +56,18 @@ int main() {
         base.receiveEvent(event);
         base.receiveEvent(ignored);
         LO6RS_TEST_CHECK(object.m_received == 3);
-        LO6RS_TEST_CHECK(object.classInfo().parent() == &CObject::staticClassInfo());
-        LO6RS_TEST_CHECK(object.classInfo().properties().empty());
+        LO6RS_TEST_CHECK(object.GetClassInfo().parent() == &CObject::GetStaticClassInfo());
+        LO6RS_TEST_CHECK(object.GetClassInfo().properties().empty());
         auto unknown_ptr = CListener::lo6rsMakeUnknown();
         unknown_ptr->receiveEvent(event);
         LO6RS_TEST_CHECK(static_cast<const CListener&>(*unknown_ptr).m_received == 3);
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-            CName{"RuntimeListener", "Runtime Listener"}, &CListener::staticClassInfo());
+            CName{"RuntimeListener", "Runtime Listener"}, &CListener::GetStaticClassInfo());
         // Registration transfers ownership to the permanent registry. Retain its
         // descriptor address rather than binding a reference to the transfer call.
         const auto* registered_ptr = &register_runtime_class(std::move(definition_ptr));
         auto runtime_ptr = registered_ptr->create();
-        LO6RS_TEST_CHECK(&runtime_ptr->classInfo() == registered_ptr);
+        LO6RS_TEST_CHECK(&runtime_ptr->GetClassInfo() == registered_ptr);
         runtime_ptr->receiveEvent(event);
         LO6RS_TEST_CHECK(static_cast<const CListener&>(*runtime_ptr).m_received == 3);
         // The listener capability is native-only; receiving an event does not
@@ -77,9 +77,9 @@ int main() {
         base.receiveEvent(event);
         serialization::write_object(after, object, serialization::format<serialization::CText>());
         LO6RS_TEST_CHECK(object.m_received == 6 && before.str() == after.str());
-        LO6RS_TEST_CHECK(event.classInfo().parent() == &CEvent::staticClassInfo());
-        LO6RS_TEST_CHECK(CEvent::staticClassInfo().parent() == &CObject::staticClassInfo());
-        LO6RS_TEST_CHECK(CEvent::staticClassInfo().properties().empty());
+        LO6RS_TEST_CHECK(event.GetClassInfo().parent() == &CEvent::GetStaticClassInfo());
+        LO6RS_TEST_CHECK(CEvent::GetStaticClassInfo().parent() == &CObject::GetStaticClassInfo());
+        LO6RS_TEST_CHECK(CEvent::GetStaticClassInfo().properties().empty());
         event.m_pNext = &event;
         for (const auto* format_ptr :
              {&serialization::default_stream_text(), &serialization::default_stream_binary(),

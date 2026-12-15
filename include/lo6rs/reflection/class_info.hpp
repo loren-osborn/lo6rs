@@ -196,12 +196,12 @@ public:
     CClassInfo(CClassInfo&&) = delete;
     CClassInfo& operator=(CClassInfo&&) = delete;
     ~CClassInfo() override = default;
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<CClassInfo>();
     }
     LO6RS_DECLARE_NATIVE_CAST(CClassInfo, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     void markInspectionOnly() {
         requireUnpublished();
@@ -277,7 +277,7 @@ public:
     }
     ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry,
                                             CObjectView view) const {
-        if (&view.read().classInfo() != this)
+        if (&view.read().GetClassInfo() != this)
             throw std::invalid_argument(
                 "native object exposure requires its authoritative descriptor");
         for (auto class_ptr = this; class_ptr; class_ptr = class_ptr->parent())
@@ -331,7 +331,7 @@ public:
     void validateFactoryResult(CObject& object) const {
         if (m_bInspectionOnly)
             throw std::logic_error("inspection-only class cannot be reconstructed");
-        if (&object.classInfo() != this)
+        if (&object.GetClassInfo() != this)
             throw std::logic_error("factory returned an incompatible object");
         validateRuntimeInstance(object);
         if (auto owner_ptr = m_pLocalOwner.lock())
@@ -745,7 +745,7 @@ inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropert
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "dynamic property mode disabled"));
     for (const auto& entry : next.entries()) {
         CCallStackDebugContext::CFrame field_frame(ctx, {"validate dynamic property", {}, std::string(entry.m_key)});
-        for (auto ptr : classInfo().properties())
+        for (auto ptr : GetClassInfo().properties())
             if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
                 LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "dynamic property collides with declared property"));
         for (const auto& field : genericProperties())
@@ -768,7 +768,7 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
-        for (auto ptr : classInfo().properties())
+        for (auto ptr : GetClassInfo().properties())
             if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
@@ -783,7 +783,7 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
 
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
-    for (auto ptr : obj.classInfo().properties())
+    for (auto ptr : obj.GetClassInfo().properties())
         ptr->type().visitResourceReferences(ptr->address(obj), visit);
     for (const auto& entry : obj.dynamicProperties())
         entry.m_value.type().visitResourceReferences(entry.m_value.address(), visit);

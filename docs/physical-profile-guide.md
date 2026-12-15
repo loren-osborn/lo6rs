@@ -77,7 +77,7 @@ int main() {
     std::stringstream metadata;
     bootstrap.writeGraph(metadata, declaration);
     // A separate reader process must register the declaration classes.
-    (void)CParameterizedPhysicalProfile::staticClassInfo();
+    (void)CParameterizedPhysicalProfile::GetStaticClassInfo();
     auto graph = bootstrap.readGraphStrict(metadata);
     const auto& restored =
         dynamic_cast<const CParameterizedPhysicalProfile&>(graph.root());

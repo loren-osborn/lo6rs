@@ -40,17 +40,14 @@ public:                                                                         
     using Lo6rsSelf = CLASS;                                                                       \
     using Lo6rsParent = PARENT;                                                                    \
     static constexpr auto LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::CONTRACT; \
-    static const ::lo6rs::CClassInfo& staticClassInfo() {                                          \
-        return getClassInfo();                                                                     \
-    }                                                                                              \
-    static const ::lo6rs::CClassInfo& getClassInfo();                                              \
+    static const ::lo6rs::CClassInfo& GetStaticClassInfo();                                              \
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeCustomUnknown();                             \
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeUnknown() {                                  \
-        return ::lo6rs::detail::make_unknown(staticClassInfo());                                   \
+        return ::lo6rs::detail::make_unknown(GetStaticClassInfo());                                   \
     }                                                                                              \
     LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT);                                                      \
-    const ::lo6rs::CClassInfo& classInfo() const override {                                        \
-        return staticClassInfo();                                                                  \
+    const ::lo6rs::CClassInfo& GetClassInfo() const override {                                        \
+        return GetStaticClassInfo();                                                                  \
     }
 /// Begin the first-use descriptor builder_ptr; initializes the parent first.
 /// Pair with a class terminator in exactly one implementation translation unit.
@@ -59,16 +56,16 @@ public:                                                                         
 #define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN)                                        \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_registrar_,                         \
-                                                         __COUNTER__) = &CLASS::getClassInfo();    \
+                                                         __COUNTER__) = &CLASS::GetStaticClassInfo();    \
     }                                                                                              \
-    const ::lo6rs::CClassInfo& CLASS::getClassInfo() {                                             \
+    const ::lo6rs::CClassInfo& CLASS::GetStaticClassInfo() {                                             \
         std::lock_guard lock(::lo6rs::detail::native_class_build_mutex());                         \
         static std::unique_ptr<::lo6rs::CClassInfo> owner_ptr;                                     \
         static ::lo6rs::CClassInfo* info_ptr = nullptr;                                            \
         if (info_ptr)                                                                              \
             return *info_ptr;                                                                      \
         auto builder_ptr = std::make_unique<::lo6rs::CClassInfo>(                                  \
-            ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::staticClassInfo());                 \
+            ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::GetStaticClassInfo());                 \
         ::lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};                                   \
         info_ptr = builder_ptr.get();
 /// Register a property with independent native and persistent names.
@@ -267,7 +264,7 @@ public:                                                                         
 #define LO6RS_LINK_CLASS(CLASS)                                                                    \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,                            \
-                                                         __COUNTER__) = &CLASS::getClassInfo();    \
+                                                         __COUNTER__) = &CLASS::GetStaticClassInfo();    \
     }
 
 /// Exceptional factories provide an out-of-line symbol. The native class's
@@ -284,7 +281,7 @@ public:                                                                         
     }                                                                                              \
     namespace {                                                                                    \
     [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __COUNTER__) = [] {     \
-        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::staticClassInfo,                  \
+        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::GetStaticClassInfo,                  \
                                                           &BASE::lo6rsMakeCustomUnknown);          \
         return true;                                                                               \
     }();                                                                                           \

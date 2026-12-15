@@ -202,11 +202,8 @@ public:
     virtual ~CObject() {
         m_pLife.reset();
     }
-    virtual const CClassInfo& classInfo() const = 0;
-    static const CClassInfo& getClassInfo();
-    static const CClassInfo& staticClassInfo() {
-        return getClassInfo();
-    }
+    virtual const CClassInfo& GetClassInfo() const = 0;
+    static const CClassInfo& GetStaticClassInfo();
     static std::unique_ptr<CObject> lo6rsMakeUnknown();
 };
 namespace detail {
@@ -238,7 +235,7 @@ struct CObjectCastAccess {
 };
 } // namespace detail
 
-/// Query the declared native inheritance chain, without consulting classInfo().
+/// Query the declared native inheritance chain, without consulting GetClassInfo().
 /// Null or incompatible pointers return null. A const source stays const.
 template <class T>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)

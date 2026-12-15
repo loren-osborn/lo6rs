@@ -263,7 +263,7 @@ int main() {
     configure_dynamic_properties({{"string", string_type()}});
     using Mode = DefaultSerializationTypes;
     CSerializationRegistry registry;
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate).value("m_y", coordinate)

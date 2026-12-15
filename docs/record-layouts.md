@@ -524,8 +524,8 @@ CSerializationRegistry::Plan CCoordinatePair::selectSerialization(
     unsigned int mode, const CSerializationRegistry& registry,
     CSerializationRegistry::Plan plan_ptr) const {
     if (mode == DefaultSerializationTypes::WIRE &&
-        &classInfo() == &staticClassInfo()) {
-        CReflectedRecordLayout layout(staticClassInfo());
+        &GetClassInfo() == &GetStaticClassInfo()) {
+        CReflectedRecordLayout layout(GetStaticClassInfo());
         layout.value("m_x", coordinate_codec()).value("m_y", coordinate_codec());
         return std::make_shared<const CPreparedSerializationPlan>(layout);
     }
@@ -562,7 +562,7 @@ int main() {
     assert(rejected_bool && destination.m_x == -4 && destination.m_y == 9);
 
     // Explicitly bypass the class's custom default using the ordinary mode.
-    application.replaceOrdinaryClassMode(mode, CCoordinatePair::staticClassInfo());
+    application.replaceOrdinaryClassMode(mode, CCoordinatePair::GetStaticClassInfo());
     assert(source.serialize(mode, application) == default_stream_wire().encodeObject(source));
 }
 ```
@@ -666,7 +666,7 @@ codec is necessary. `CChannels` registers the fields using ordinary public
 reflection macros and `array_type<std::string, 3>(string_type())`.
 
 ```cpp
-CReflectedRecordLayout layout(CChannels::staticClassInfo());
+CReflectedRecordLayout layout(CChannels::GetStaticClassInfo());
 auto integer_ptr = little_endian_integer();
 CStreamRecordLocal<std::uint16_t> rows;
 std::array<CStreamRecordLocal<std::uint8_t>, 3> lengths;
@@ -899,14 +899,14 @@ int main() {
     using Mode = DefaultSerializationTypes;
     configure_dynamic_properties({{"string", string_type()}});
     CSerializationRegistry registry;
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     const auto number = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", number).value("m_y", number)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     registry.registerClassLayout(Mode::TEXT, point);
     const auto child_ptr = registry.selectInlineLayout(Point{}, Mode::TEXT);
-    CReflectedRecordLayout line(Line::staticClassInfo());
+    CReflectedRecordLayout line(Line::GetStaticClassInfo());
     line.textDelimitedFields('(', ')', '-')
         .inlineTextObject<Point>("m_start", *child_ptr, {"CPoint", false})
         .inlineTextObject<Point>("m_end", *child_ptr, {"CPoint", false})
@@ -929,7 +929,7 @@ int main() {
     const auto definition = encode_text_definition(source, registry, Mode::TEXT);
     std::istringstream factory_input(definition);
     auto object_ptr = read_text_definition(factory_input, definition.size(), registry, Mode::TEXT);
-    assert(&object_ptr->classInfo() == &Line::staticClassInfo());
+    assert(&object_ptr->GetClassInfo() == &Line::GetStaticClassInfo());
     assert(dynamic_cast<const Line&>(*object_ptr) == source);
 }
 ```
@@ -1045,7 +1045,7 @@ int main() {
     auto length = record_integer<std::uint16_t>(
         fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     CStreamRecordLocal<std::uint16_t> pixel_count;
-    CReflectedRecordLayout layout(CGrayFrame::staticClassInfo());
+    CReflectedRecordLayout layout(CGrayFrame::GetStaticClassInfo());
     layout.value("m_width", dimension).value("m_height", dimension)
         .local("pixel-count", pixel_count, length,
             [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
@@ -1171,14 +1171,14 @@ LO6RS_END_CLASS()
 int main() {
     auto coordinate = record_integer<std::int32_t>(
         fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
-    CReflectedRecordLayout location(CLocation::staticClassInfo());
+    CReflectedRecordLayout location(CLocation::GetStaticClassInfo());
     location.value("m_y", coordinate).value("m_x", coordinate);
     CSerializationRegistry application;
     constexpr auto mode = DefaultSerializationTypes::WIRE;
     application.registerClassLayout(mode, location);
     const CLocation prototype;
     auto location_ptr = application.selectInlineLayout(prototype, mode);
-    CReflectedRecordLayout segment(CSegment::staticClassInfo());
+    CReflectedRecordLayout segment(CSegment::GetStaticClassInfo());
     segment.inlineObject<CLocation>("m_start", *location_ptr)
            .inlineObject<CLocation>("m_end", *location_ptr);
     application.registerClassLayout(mode, segment);
@@ -1390,7 +1390,7 @@ CStreamRecordValue<std::shared_ptr<CNode>> node_body() {
     CRecursiveRecordValues definitions;
     auto child = definitions.declare<std::shared_ptr<CNode>>("node");
     auto presence = record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1));
-    CReflectedRecordLayout node(CNode::staticClassInfo());
+    CReflectedRecordLayout node(CNode::GetStaticClassInfo());
     node.value("m_value", record_integer<std::uint8_t>(little_endian_integer()))
         .sharedObject("m_pChild", record_nullable_shared(child, presence));
     definitions.define("node", node.asSharedValue<CNode>());
@@ -1547,7 +1547,7 @@ is an ordinary staging struct with `std::unique_ptr<CObject> m_strategy` and
 using namespace lo6rs::serialization;
 const auto strategy = record_binary_object(
     length_prefixed_terminated_string(little_endian_index32()),
-    CStrategy::staticClassInfo(),
+    CStrategy::GetStaticClassInfo(),
     {{"Linear", linear_layout.prepare()}, {"Step", step_layout.prepare()}},
     true);
 CStreamRecordLayout<CRecord> record;

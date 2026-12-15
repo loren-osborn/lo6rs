@@ -28,15 +28,15 @@ public:
     const CRuntimeValue& value() const noexcept {
         return m_value;
     }
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         // Never publish this storage implementation in the application registry.
         static const CClassInfo info(CName{"lo6rs::CFallbackObject", "Fallback Storage"},
-                                     &CObject::staticClassInfo());
+                                     &CObject::GetStaticClassInfo());
         return info;
     }
     LO6RS_DECLARE_NATIVE_CAST(CFallbackObject, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
 };
 

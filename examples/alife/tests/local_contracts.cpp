@@ -41,8 +41,8 @@ void test_local_contracts() {
                 ordinary_context.limits().m_maxCollection == 8192 &&
                 ordinary_context.limits().m_maxDepth == 8 * MAX_POPULATION + 32 &&
                 ordinary_context.limits().m_maxGraphBytes == MAX_SAVE_BYTES &&
-                ordinary_context.policy().m_allowGraphClass(CGame::staticClassInfo()) &&
-                !ordinary_context.policy().m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
+                ordinary_context.policy().m_allowGraphClass(CGame::GetStaticClassInfo()) &&
+                !ordinary_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()),
             "document identity, limits or class authorization changed");
     require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
     require(format<CText>().m_pInlineGraph && format<CText>().m_pTreeClassRead &&
@@ -95,7 +95,7 @@ void test_local_contracts() {
         bool rejected_bool = false;
         try {
             std::istringstream strict(bytes);
-            (void)read_tree_strict(strict, format<CText>(), context(), CLevel::staticClassInfo());
+            (void)read_tree_strict(strict, format<CText>(), context(), CLevel::GetStaticClassInfo());
         } catch (const CLegacyException&) {
             rejected_bool = true;
         }
@@ -103,12 +103,12 @@ void test_local_contracts() {
         auto recovery = context();
         recovery.policy().m_allowUnknownGraphClass = [](std::string_view name,
                                                         const CClassInfo& base) {
-            return name == "Unavailable terrain" && &base == &CTerrain::staticClassInfo();
+            return name == "Unavailable terrain" && &base == &CTerrain::GetStaticClassInfo();
         };
         recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
         auto restored_ptr = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
-            input, format<CText>(), recovery, CLevel::staticClassInfo()));
+            input, format<CText>(), recovery, CLevel::GetStaticClassInfo()));
         require(restored_ptr && restored_ptr->m_terrain.size() == 1,
                 "missing terrain recovery failed");
         auto unknown_ptr = restored_ptr->m_terrain.front();
@@ -177,7 +177,7 @@ void test_local_contracts() {
         auto token = script.bind(c);
         require(std::get<double>(script.invoke(token, "heal", {})) == 30,
                 "parameter default failed");
-        auto& heal = c.classInfo().method("heal");
+        auto& heal = c.GetClassInfo().method("heal");
         require(lo6rs::memory::any_cast<int>(heal.parameters()[0].m_pType->defaultValue()) == 5,
                 "independent type default failed");
         editor::CSession edit;

@@ -38,20 +38,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:79`](../../include/lo6rs/physi
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition_1a01a6b52bf9c191a12d85681cdce33656"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalFixedIntegerDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalFixedIntegerDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:80`](../../include/lo6rs/physical/declarations.hpp#L80)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_fixed_integer_definition_1a4a343b0b40368716920578c4b78b7bf5"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFixedIntegerDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFixedIntegerDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:80`](../../include/lo6rs/physical/declarations.hpp#L80)

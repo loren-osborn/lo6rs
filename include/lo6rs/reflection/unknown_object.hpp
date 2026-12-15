@@ -7,10 +7,10 @@
 namespace lo6rs {
 class CUnknownObject final : public CObject {
 public:
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         static const auto info_ptr = [] {
             auto class_ptr = std::make_unique<CClassInfo>(
-                CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::staticClassInfo());
+                CName{"lo6rs::CUnknownObject", "Unknown Object"}, &CObject::GetStaticClassInfo());
             class_ptr->setFactory<CUnknownObject>();
             class_ptr->markRecoveryOnly();
             detail::register_native_class(*class_ptr, true);
@@ -19,8 +19,8 @@ public:
         return *info_ptr;
     }
     LO6RS_DECLARE_NATIVE_CAST(CUnknownObject, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
 };
 inline std::unique_ptr<CObject> CObject::lo6rsMakeUnknown() {
@@ -30,7 +30,7 @@ namespace detail {
 // The built-in placeholder is a native class too, not a lazily appearing
 // exception to the startup-registration contract. Its accessor initializes CObject first.
 [[maybe_unused]] inline const auto* const UNKNOWN_OBJECT_REGISTRATION =
-    &CUnknownObject::staticClassInfo();
+    &CUnknownObject::GetStaticClassInfo();
 // Strict reflection does not impose a recovery factory dependency. An explicit
 // permissive base pack requires exceptional custom factories at link time.
 template <class Base> void require_unknown_factory() {
@@ -39,7 +39,7 @@ template <class Base> void require_unknown_factory() {
     if constexpr (!std::same_as<Base, CObject>) {
         static_assert(Base::LO6RS_BRIDGE_CONTRACT != NativeBridgeContract::DISABLED,
                       "nonrecoverable native class cannot be a permissive target");
-        const auto& descriptor = Base::staticClassInfo();
+        const auto& descriptor = Base::GetStaticClassInfo();
         if constexpr (Base::LO6RS_BRIDGE_CONTRACT == NativeBridgeContract::CUSTOM) {
             const auto maker = &Base::lo6rsMakeCustomUnknown;
             const auto& factories = unknown_factories();
@@ -55,7 +55,7 @@ template <class Base> void require_unknown_factory() {
     }
 }
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
-    if (&base == &CObject::staticClassInfo())
+    if (&base == &CObject::GetStaticClassInfo())
         return CObject::lo6rsMakeUnknown();
     for (auto [accessor, factory] : unknown_factories())
         if (&accessor() == &base)

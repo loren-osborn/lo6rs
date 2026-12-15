@@ -42,7 +42,7 @@ int run() {
         options.limits().m_maxString = 512;
         options.limits().m_maxGraphBytes = 8192;
         options.policy().m_allowGraphClass = [](const CClassInfo& cls) {
-            return &cls == &CTestNode::staticClassInfo();
+            return &cls == &CTestNode::GetStaticClassInfo();
         };
         std::mt19937 rng(0x10a55);
         std::size_t accepted = 0, rejected = 0;

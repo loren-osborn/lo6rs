@@ -165,7 +165,7 @@ int main(int argc, char** argv_ptr) try {
         auto it = std::find_if(game_ptr->m_creatures.begin(), game_ptr->m_creatures.end(),
                                [id](const auto& c) { return c->m_id == id; });
         require(it != game_ptr->m_creatures.end() &&
-                    dynamic_cast<const CRuntimeDefinedClass*>(&(*it)->classInfo()),
+                    dynamic_cast<const CRuntimeDefinedClass*>(&(*it)->GetClassInfo()),
                 "expected runtime creature ID");
         editor::CSession editor;
         editor.select(**it);
@@ -209,7 +209,7 @@ int main(int argc, char** argv_ptr) try {
         std::ifstream in(argv_ptr[2], std::ios::binary);
         require(bool(in), "cannot open legacy save");
         auto c = context();
-        c.select(CGame::staticClassInfo(), "legacy_save");
+        c.select(CGame::GetStaticClassInfo(), "legacy_save");
         auto graph = read_graph_strict(in, format<CLegacyText>(), c);
         in >> std::ws;
         require(in.peek() == EOF, "trailing legacy data");

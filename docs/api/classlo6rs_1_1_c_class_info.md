@@ -121,10 +121,10 @@ Source: [`include/lo6rs/reflection/class_info.hpp:143`](../../include/lo6rs/refl
 
 <a name="classlo6rs_1_1_c_class_info_1a81123fcbc61ed35b0cbc5170239d5d4f"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CClassInfo::classInfo() const override
+const CClassInfo & lo6rs::CClassInfo::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/class_info.hpp:144`](../../include/lo6rs/reflection/class_info.hpp#L144)
@@ -646,10 +646,10 @@ Source: [`include/lo6rs/reflection/class_info.hpp:557`](../../include/lo6rs/refl
 
 <a name="classlo6rs_1_1_c_class_info_1ab75d294399d3be0a88b0fde4bac0b37a"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CClassInfo::staticClassInfo()
+static const CClassInfo & lo6rs::CClassInfo::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/class_info.hpp:140`](../../include/lo6rs/reflection/class_info.hpp#L140)

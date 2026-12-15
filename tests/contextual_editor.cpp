@@ -59,16 +59,16 @@ CContext context_a() {
     CContext context;
     context.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    context.knowledge().m_pAssetContext->select(CActor::staticClassInfo(), game_a());
-    context.select(CLocation::staticClassInfo(), "game_a");
+    context.knowledge().m_pAssetContext->select(CActor::GetStaticClassInfo(), game_a());
+    context.select(CLocation::GetStaticClassInfo(), "game_a");
     return context;
 }
 CContext context_b() {
     CContext context;
     context.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    context.knowledge().m_pAssetContext->select(CActor::staticClassInfo(), game_b());
-    context.select(CLocation::staticClassInfo(), "game_b");
+    context.knowledge().m_pAssetContext->select(CActor::GetStaticClassInfo(), game_b());
+    context.select(CLocation::GetStaticClassInfo(), "game_b");
     return context;
 }
 void editors() {
@@ -89,7 +89,7 @@ void editors() {
               native.className().m_programmatic == "CActor",
           "wrong contextual class name");
     check(second.fields().size() == 2 && native.fields().size() == 3 &&
-              actor.classInfo().property("m_health").name().m_human == "Health",
+              actor.GetClassInfo().property("m_health").name().m_human == "Health",
           "context changed native definition");
     check(first.text("Total") == "35" && !first.editable("Total"), "adapter projection");
     rejects([&] { first.editText("Total", "40"); });
@@ -132,7 +132,7 @@ void editors() {
     rejects([&] { position.assign(CLocation{}); });
     rejects([&] { position.assignInteraction(CLocation{}); });
     CContext nested_only;
-    nested_only.select(CLocation::staticClassInfo(), "game_a");
+    nested_only.select(CLocation::GetStaticClassInfo(), "game_a");
     CSession nested(nested_only);
     nested.select(actor);
     check(!nested.editable("m_location"), "unshimmed parent bypassed nested shim");
@@ -146,13 +146,13 @@ void editors() {
     CSession creator(a);
     rejects([&] { creator.create("CActor", "native"); });
     auto& created = creator.create("GameAActor", "game_a");
-    check(&created.classInfo() == &actor.classInfo(), "contextual factory changed native identity");
+    check(&created.GetClassInfo() == &actor.GetClassInfo(), "contextual factory changed native identity");
     // A separately constructed editor freezes selections, not native global metadata.
     CContext evolving;
     evolving.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     CSession prior(evolving);
-    evolving.knowledge().m_pAssetContext->select(CActor::staticClassInfo(), game_b());
+    evolving.knowledge().m_pAssetContext->select(CActor::GetStaticClassInfo(), game_b());
     prior.select(actor);
     check(prior.fields().size() == 3, "existing session changed its selected description");
 }
@@ -170,7 +170,7 @@ void documents() {
     std::istringstream other(historical.str());
     rejects([&] { read_tree(other, text, b); });
     std::istringstream matched(historical.str());
-    check(read_tree(matched, text, a)->classInfo().name().m_programmatic == "CActor",
+    check(read_tree(matched, text, a)->GetClassInfo().name().m_programmatic == "CActor",
           "matched shim did not retain native identity");
     const auto& binary = default_binary_format();
     auto bytes = binary.encodeObject(actor, a);

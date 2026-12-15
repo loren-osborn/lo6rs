@@ -55,7 +55,7 @@ int main() {
     source.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
         CompatibilityMode::TRANSLATED);
     const CSchemaNativeBase allowed[] = {
-        {&CObject::staticClassInfo(), [](const CClassInfo& cls) {
+        {&CObject::GetStaticClassInfo(), [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefinedObject>(cls);
         }}
     };
@@ -93,7 +93,7 @@ int main() {
     auto default_ptr = installed.create();
     assert(installed.property("count").get<int>(*default_ptr) == 3);
     auto restored_ptr = read_tree(payload, format<CText>(), target);
-    assert(&restored_ptr->classInfo() == &installed);
+    assert(&restored_ptr->GetClassInfo() == &installed);
     assert(installed.property("count").get<int>(*restored_ptr) == 42);
     assert(installed.property("count").type().equals(original.property("count").type()));
 }
@@ -118,7 +118,7 @@ schema records.
 
 The four public record types have their own ordinary internal class definitions
 and can be inspected or edited like other CObjects. Registration is lazy when
-the record descriptors are first needed. Use `CSchemaDocument::staticClassInfo()`
+the record descriptors are first needed. Use `CSchemaDocument::GetStaticClassInfo()`
 if the application needs these definitions in the registry before loading a
 polymorphic document. Like other internal definitions, they do not require
 application-specific metadata attributes. Installation of application classes

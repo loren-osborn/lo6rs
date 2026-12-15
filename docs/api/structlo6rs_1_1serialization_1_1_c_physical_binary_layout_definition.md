@@ -109,20 +109,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:199`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a82dc5c858eaa5528827b56cf946448ac"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1aaaaab1cbbd91809d350d1fa4274a09ed"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)

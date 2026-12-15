@@ -75,12 +75,12 @@ public:
             return ops_ptr->m_pVisitResourceReferences(*this, storage_ptr, visit);
     }
     ~CType() override = default;
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<CType>();
     }
     LO6RS_DECLARE_NATIVE_CAST(CType, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     std::optional<CNumericBounds> numericBounds() const noexcept {
         if (auto* ops_ptr = capability<CNumericCapability>(); ops_ptr && ops_ptr->m_pNumericBounds)

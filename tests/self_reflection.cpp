@@ -43,8 +43,8 @@ void live_descriptors() {
     static_assert(std::derived_from<CMethod, CObject>);
     static_assert(std::derived_from<CParameter, CObject>);
     initialize_self_reflection();
-    const auto& cls = CExample::staticClassInfo();
-    const auto& meta = CClassInfo::staticClassInfo();
+    const auto& cls = CExample::GetStaticClassInfo();
+    const auto& meta = CClassInfo::GetStaticClassInfo();
     const auto& prop = cls.property("score");
     const auto& type = prop.type();
     for (const CObject* descriptor_ptr :
@@ -52,7 +52,7 @@ void live_descriptors() {
           static_cast<const CObject*>(&type)}) {
         const auto& descriptor = *descriptor_ptr;
         check(memory::any_cast<bool>(
-                  descriptor.classInfo().method("definitionReadOnly").invoke(descriptor, {})),
+                  descriptor.GetClassInfo().method("definitionReadOnly").invoke(descriptor, {})),
               "authoritative descriptor lacks explicit read-only marker");
     }
     check(!prop.readOnly(), "descriptor immutability made instance property read-only");
@@ -65,12 +65,12 @@ void live_descriptors() {
           "portable schema declaration became immutable");
     rejects([&] { const_cast<CClassInfo&>(cls).setDynamicProperties({}); });
     rejects([&] { const_cast<CProperty&>(prop).setDynamicProperties({}); });
-    check(&cls.classInfo() == &meta && &meta.classInfo() == &meta, "metaclass bootstrap identity");
-    check(&prop.classInfo() == &CProperty::staticClassInfo(), "property metaclass identity");
-    check(type.classInfo().isA(CType::staticClassInfo()) &&
-              &type.classInfo() == &CIntegerType<int>::staticClassInfo(),
+    check(&cls.GetClassInfo() == &meta && &meta.GetClassInfo() == &meta, "metaclass bootstrap identity");
+    check(&prop.GetClassInfo() == &CProperty::GetStaticClassInfo(), "property metaclass identity");
+    check(type.GetClassInfo().isA(CType::GetStaticClassInfo()) &&
+              &type.GetClassInfo() == &CIntegerType<int>::GetStaticClassInfo(),
           "type metaclass identity");
-    check(!type.classInfo().isA(CFloatType<double>::staticClassInfo()),
+    check(!type.GetClassInfo().isA(CFloatType<double>::GetStaticClassInfo()),
           "unsafe concrete cast authorized");
     check(descriptor_cast<CIntegerType<int>>(&type) == &type &&
               !descriptor_cast<CFloatType<double>>(&type) &&
@@ -79,14 +79,14 @@ void live_descriptors() {
     const auto& concrete = static_cast<const CIntegerType<int>&>(type);
     check(concrete.minimum() == 1 && concrete.maximum() == 10,
           "checked static cast lost constraints");
-    auto minimum = type.classInfo().method("minimum").invoke(type, {});
+    auto minimum = type.GetClassInfo().method("minimum").invoke(type, {});
     check(memory::any_cast<int>(minimum) == 1, "precise minimum lost");
     auto wide_ptr = integer_type<std::uint64_t>(1, UINT64_MAX, UINT64_MAX);
     check(memory::any_cast<std::uint64_t>(
-              wide_ptr->classInfo().method("maximum").invoke(*wide_ptr, {})) == UINT64_MAX,
+              wide_ptr->GetClassInfo().method("maximum").invoke(*wide_ptr, {})) == UINT64_MAX,
           "wide numeric constraint lost precision");
     check(memory::any_cast<std::uint64_t>(
-              wide_ptr->classInfo().method("initialValue").invoke(*wide_ptr, {})) == UINT64_MAX,
+              wide_ptr->GetClassInfo().method("initialValue").invoke(*wide_ptr, {})) == UINT64_MAX,
           "wide numeric default lost precision");
     check(memory::any_cast<memory::String>(
               reflected_property(CObjectView(cls), "programmatic").boxed()) == "CExample",
@@ -100,9 +100,9 @@ void live_descriptors() {
     check(memory::any_cast<TypePtr>(reflected_property(CObjectView(prop), "type").boxed()).get() ==
               &type,
           "type identity lost");
-    auto kind = type.classInfo().method("kind").invoke(type, {});
+    auto kind = type.GetClassInfo().method("kind").invoke(type, {});
     check(memory::any_cast<TypeKind>(kind) == TypeKind::INTEGER, "semantic kind lost");
-    auto size = type.classInfo().method("size").invoke(type, {});
+    auto size = type.GetClassInfo().method("size").invoke(type, {});
     check(memory::any_cast<std::size_t>(size) == sizeof(int), "native size lost");
     editor::CSession editor;
     editor.select(const_cast<CProperty&>(prop));
@@ -130,7 +130,7 @@ void live_descriptors() {
     const auto count = class_registry().size();
     initialize_self_reflection();
     check(class_registry().size() == count, "duplicate metaclass registration");
-    for (const auto* cls_ptr : {&meta, &CProperty::staticClassInfo(), &CType::staticClassInfo()}) {
+    for (const auto* cls_ptr : {&meta, &CProperty::GetStaticClassInfo(), &CType::GetStaticClassInfo()}) {
         check(cls_ptr->inspectionOnly() && !cls_ptr->constructible(),
               "metaclass permits object construction");
         rejects([&] { cls_ptr->create(); });
@@ -169,7 +169,7 @@ void structural_descriptors() {
     auto enum_ptr = enum_type<unsigned>({{1, {"one", "One"}}, {2, {"two", "Two"}}});
     auto bits_ptr =
         bitfield_type<std::uint8_t>({CBitfieldField({"flag", "Flag"}, 0, 1, boolean_type())});
-    const auto& meta = CType::staticClassInfo();
+    const auto& meta = CType::GetStaticClassInfo();
     check(memory::any_cast<std::optional<std::size_t>>(
               meta.method("fixedExtent").invoke(*array_ptr, {})) == 3,
           "array extent lost");
@@ -178,7 +178,7 @@ void structural_descriptors() {
           "noncollection acquired an extent");
     check(memory::any_cast<const CClassInfo*>(
               meta.method("referencedClass").invoke(*reference_ptr, {})) ==
-              &CExample::staticClassInfo(),
+              &CExample::GetStaticClassInfo(),
           "referenced class identity lost");
     check(memory::any_cast<ObjectReferenceKind>(
               meta.method("objectReferenceKind").invoke(*reference_ptr, {})) ==
@@ -194,18 +194,18 @@ void structural_descriptors() {
           "bitfield member identity lost");
 }
 void callable_descriptors() {
-    const auto& cls = CExample::staticClassInfo();
+    const auto& cls = CExample::GetStaticClassInfo();
     const auto& method = cls.method("addScore");
     const auto& parameter = method.parameters().at(0);
     auto methods = memory::any_cast<std::vector<const CMethod*>>(
-        cls.classInfo().method("methods").invoke(cls, {}));
+        cls.GetClassInfo().method("methods").invoke(cls, {}));
     check(std::find(methods.begin(), methods.end(), &method) != methods.end(),
           "method identity lost");
-    check(&method.classInfo() == &CMethod::staticClassInfo() &&
-              &parameter.classInfo() == &CParameter::staticClassInfo(),
+    check(&method.GetClassInfo() == &CMethod::GetStaticClassInfo() &&
+              &parameter.GetClassInfo() == &CParameter::GetStaticClassInfo(),
           "callable metaclass identity");
     auto parameters = memory::any_cast<std::vector<const CParameter*>>(
-        method.classInfo().method("parameters").invoke(method, {}));
+        method.GetClassInfo().method("parameters").invoke(method, {}));
     check(parameters.size() == 1 && parameters.front() == &parameter, "parameter identity lost");
     check(memory::any_cast<TypePtr>(reflected_property(CObjectView(method), "returnType").boxed())
                   .get() == method.semanticReturnType(),
@@ -217,7 +217,7 @@ void callable_descriptors() {
               reflected_property(CObjectView(parameter), "name").boxed()) == "value",
           "parameter name lost");
     check(memory::any_cast<int>(*memory::any_cast<std::optional<memory::any>>(
-              parameter.classInfo().method("defaultArgument").invoke(parameter, {}))) == 2,
+              parameter.GetClassInfo().method("defaultArgument").invoke(parameter, {}))) == 2,
           "parameter default lost");
     const auto& native = cls.method("addNative");
     check(
@@ -243,9 +243,9 @@ void callable_descriptors() {
 void concrete_registration() {
     using Descriptor = CSequenceType<int>;
     auto sequence_ptr = sequence_type(integer_type<int>());
-    check(&sequence_ptr->classInfo() == &CType::staticClassInfo(),
+    check(&sequence_ptr->GetClassInfo() == &CType::GetStaticClassInfo(),
           "unregistered type has false identity");
-    rejects([&] { Descriptor::staticClassInfo(); });
+    rejects([&] { Descriptor::GetStaticClassInfo(); });
     check(!descriptor_cast<Descriptor>(sequence_ptr.get()),
           "unregistered descriptor cast accepted");
     const auto count = class_registry().size();
@@ -261,7 +261,7 @@ void concrete_registration() {
                        object_pointer_type<const CType>());
     });
     const auto& meta = *meta_ptr;
-    check(&sequence_ptr->classInfo() == &meta && meta.isA(CType::staticClassInfo()) &&
+    check(&sequence_ptr->GetClassInfo() == &meta && meta.isA(CType::GetStaticClassInfo()) &&
               descriptor_cast<Descriptor>(sequence_ptr.get()) != nullptr,
           "explicit concrete metaclass registration failed");
     check(memory::any_cast<const CType*>(meta.method("component").invoke(*sequence_ptr, {})) ==
@@ -286,7 +286,7 @@ void contextual_descriptors() {
         memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     auto define = [](CAssetContext& context, int max) -> const CClassInfo& {
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-            CName{"LocalExample", "Local Example"}, &CExample::staticClassInfo());
+            CName{"LocalExample", "Local Example"}, &CExample::GetStaticClassInfo());
         definition_ptr->addRuntimeProperty({"extra", "Extra"}, integer_type<int>(0, max));
         return context.addClass(std::move(definition_ptr), [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefined<CExample>>(cls);
@@ -294,7 +294,7 @@ void contextual_descriptors() {
     };
     const auto& a = define(*left.knowledge().m_pAssetContext, 10);
     const auto& b = define(*right.knowledge().m_pAssetContext, 20);
-    check(&a != &b && &a.classInfo() == &b.classInfo(), "local definitions lost identity");
+    check(&a != &b && &a.GetClassInfo() == &b.GetClassInfo(), "local definitions lost identity");
     const auto& prop = a.property("extra");
     const auto& other = b.property("extra");
     check(&prop != &other && prop.type().numericBounds()->m_maximum == 10 &&

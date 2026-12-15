@@ -84,7 +84,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     memory::Vector<std::size_t> work;
     for (std::size_t i = 0; i < n; ++i) {
         if (known[i]) {
-            bases[i] = &graph.at(i).classInfo();
+            bases[i] = &graph.at(i).GetClassInfo();
             work.push_back(i);
             continue;
         }

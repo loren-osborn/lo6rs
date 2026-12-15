@@ -96,7 +96,7 @@ public:
             throw CLegacyException("dynamic extension collection limit exceeded");
         memory::Vector<const CDynamicProperty*> sorted;
         for (const auto& entry : entries) {
-            checkKey(object.classInfo(), entry.m_key);
+            checkKey(object.GetClassInfo(), entry.m_key);
             if (detail::context_execution(c).m_bStructuralTextDocumentBody)
                 requireDocumentValue(entry.m_value.type(), child.limits().m_maxDepth);
             if (entry.m_key.size() > c.limits().m_maxString ||

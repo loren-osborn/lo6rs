@@ -65,7 +65,7 @@ void unknown_definitions() {
 // This probe never accesses class metadata: retained edits operate only on
 // owned recovery data. The reflected integration suite covers real objects.
 struct CEditProbe final : CObject {
-    const CClassInfo& classInfo() const override { std::abort(); }
+    const CClassInfo& GetClassInfo() const override { std::abort(); }
 };
 template<class T> concept HasThrowingGenericEdit = requires(T& object) {
     object.editGenericProperty("key", serialization::CGenericValue{});

@@ -17,7 +17,7 @@ struct CBase : CObject {
 };
 LO6RS_BEGIN_CLASS(CBase, "Cast Base")
 LO6RS_PROPERTY(m_value, "Value", ([] {
-                   const auto& info = CBase::getClassInfo();
+                   const auto& info = CBase::GetStaticClassInfo();
                    check(info.name().m_programmatic == "CBase");
                    return integer_type<int>();
                })());
@@ -34,8 +34,8 @@ LO6RS_BEGIN_CLASS(CDerived, "Cast Derived")
 LO6RS_END_CLASS()
 // A logical class label cannot confer access to an unrelated native member.
 struct CImpostor : CObject {
-    const CClassInfo& classInfo() const override {
-        return CDerived::staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return CDerived::GetStaticClassInfo();
     }
     LO6RS_DECLARE_NATIVE_CAST(CImpostor, CObject);
 };
@@ -43,7 +43,7 @@ struct CManual : CBase {
     int m_extra = 8;
     const CClassInfo& m_descriptor;
     explicit CManual(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         return m_descriptor;
     }
     LO6RS_DECLARE_NATIVE_CAST(CManual, CBase);
@@ -76,13 +76,13 @@ int main() {
     auto unknown_ptr = CBase::lo6rsMakeUnknown();
     check(object_cast<CBase>(unknown_ptr.get()) &&
           !detail::has_exact_native_class<CBase>(*unknown_ptr));
-    const auto& property = CBase::staticClassInfo().property("m_value");
+    const auto& property = CBase::GetStaticClassInfo().property("m_value");
     check(property.get<int>(object) == 4);
     check(property.address(object) == &derived.m_value);
     property.assign(object, 7);
     check(derived.m_value == 7 && derived.m_pad == 9);
     CImpostor impostor;
-    check(impostor.classInfo().isA(CBase::staticClassInfo()));
+    check(impostor.GetClassInfo().isA(CBase::GetStaticClassInfo()));
     check(!object_cast<CBase>(&impostor));
     check(!detail::CObjectCastAccess::runtimeProperties(impostor));
     try {
@@ -93,7 +93,7 @@ int main() {
     // A runtime layout retains its native base. The runtime descriptor object
     // is a different actual native type from the instance it describes.
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"NativeCastRuntime", "Native Cast Runtime"}, &CBase::staticClassInfo());
+        CName{"NativeCastRuntime", "Native Cast Runtime"}, &CBase::GetStaticClassInfo());
     definition_ptr->addRuntimeProperty({"extra", "Extra"}, integer_type<int>());
     const auto* registered_ptr = &register_runtime_class(std::move(definition_ptr));
     const auto& definition = *registered_ptr;
@@ -104,7 +104,7 @@ int main() {
     const CObject& const_instance = *instance_ptr;
     check(detail::CObjectCastAccess::runtimeProperties(const_instance) != nullptr);
     check(object_cast<CDerived>(instance_ptr.get()) == nullptr);
-    check(object_cast<const CRuntimeDefinedClass>(&instance_ptr->classInfo()) != nullptr);
+    check(object_cast<const CRuntimeDefinedClass>(&instance_ptr->GetClassInfo()) != nullptr);
     definition.property("extra").assign(*instance_ptr, 11);
     check(definition.property("extra").get<int>(const_instance) == 11);
     try {
@@ -113,7 +113,7 @@ int main() {
     } catch (const std::invalid_argument&) {
     }
     // A hand-built native bridge can expose a member on its own subobject.
-    CClassInfo manual_info({"ManualCast", "Manual Cast"}, &CBase::staticClassInfo());
+    CClassInfo manual_info({"ManualCast", "Manual Cast"}, &CBase::GetStaticClassInfo());
     manual_info.addProperty({"extra", "Extra"}, &CManual::m_extra, integer_type<int>());
     CManual manual(manual_info);
     check(manual_info.property("extra").get<int>(manual) == 8);

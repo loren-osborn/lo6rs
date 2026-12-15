@@ -28,7 +28,7 @@ inline ilcpl::CArgumentScore assess_call(const CValueConversions& conversions, c
         if (!token_ptr)
             return {};
         const auto& view = bindings.view(*token_ptr);
-        const auto& actual = view.read().classInfo();
+        const auto& actual = view.read().GetClassInfo();
         const bool constant_bool =
             object_reference_bool ? passing == Passing::CONST_REFERENCE : type.pointeeConst();
         if (!actual.isA(*expected_ptr) || (!constant_bool && view.readOnly()))
@@ -99,7 +99,7 @@ inline ilcpl::CArgumentScore assess_native_call(const CValueConversions& convers
             return {};
         auto view = bindings.view(*token_ptr);
         const auto& expected = type.m_pObjectClass();
-        const auto& actual = view.read().classInfo();
+        const auto& actual = view.read().GetClassInfo();
         if (!actual.isA(expected) || (!type.m_bObjectConst && view.readOnly()))
             return {};
         const bool qualified_bool = type.m_bObjectConst && !view.readOnly();

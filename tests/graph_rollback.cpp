@@ -64,7 +64,7 @@ template <class F> static void check_reference_services() {
     };
     context.bindings().m_resolveObject = [&](std::string_view id,
                                              const CClassInfo& expected) -> CObject* {
-        LO6RS_TEST_CHECK(&expected == &CRollbackNode::staticClassInfo());
+        LO6RS_TEST_CHECK(&expected == &CRollbackNode::GetStaticClassInfo());
         ++resolutions;
         if (id == "17")
             return target_ptr.get();
@@ -118,7 +118,7 @@ template <class F> static void check_reference_services() {
         [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
             LO6RS_TEST_CHECK(edge.m_pObject == target_ptr.get() &&
                              edge.m_kind == ObjectEdgeKind::SHARED &&
-                             &edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+                             &edge.m_pDeclaredClass() == &CRollbackNode::GetStaticClassInfo());
             return std::optional<std::string>{"17"};
         };
     std::stringstream edge;
@@ -128,7 +128,7 @@ template <class F> static void check_reference_services() {
         [&](std::istream& in, CObjectReadEdge request,
             const CContext& active) -> std::shared_ptr<CObject> {
         LO6RS_TEST_CHECK(request.m_kind == ObjectEdgeKind::SHARED &&
-                         &request.m_pDeclaredClass() == &CRollbackNode::staticClassInfo() &&
+                         &request.m_pDeclaredClass() == &CRollbackNode::GetStaticClassInfo() &&
                          &request.m_pCodecFormat() == &format<F>() &&
                          request.m_pReadIdentity(in, active) == "17");
         return target_ptr;
@@ -209,7 +209,7 @@ template <class F> static void check_nonowning_reference_services() {
         [&](std::ostream&, CObjectWriteEdge edge, const CContext&) {
             observed = edge.m_kind;
             ++writes;
-            LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+            LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::GetStaticClassInfo());
             LO6RS_TEST_CHECK(!edge.m_pObject || edge.m_pObject == target_ptr.get());
             return std::optional<std::string>{edge.m_pObject ? "12" : ""};
         };
@@ -217,7 +217,7 @@ template <class F> static void check_nonowning_reference_services() {
         [&](std::istream& in, CObjectReadEdge edge,
             const CContext& active) -> std::shared_ptr<CObject> {
         observed = edge.m_kind;
-        LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::staticClassInfo());
+        LO6RS_TEST_CHECK(&edge.m_pDeclaredClass() == &CRollbackNode::GetStaticClassInfo());
         const auto id = edge.m_pReadIdentity(in, active);
         if (id == "12")
             return target_ptr;

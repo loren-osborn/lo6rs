@@ -131,7 +131,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto recovery = context();
                 recovery.policy().m_allowUnknownGraphClass = [](std::string_view name,
                                                                 const CClassInfo& base) {
-                    return name == "Future wall" && &base == &CTerrain::staticClassInfo();
+                    return name == "Future wall" && &base == &CTerrain::GetStaticClassInfo();
                 };
                 recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
                 recovery.policy().m_unknownPropertyCandidates =
@@ -211,7 +211,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto asset_initial = encode(asset_source, format<CText>(), true);
                 const CObject* asset_roots[] = {&asset_source, &bookmark};
                 auto asset_context = context();
-                asset_context.select(CLevelSettings::staticClassInfo(), "asset-header");
+                asset_context.select(CLevelSettings::GetStaticClassInfo(), "asset-header");
                 const auto& asset_format = format<CAssetHeaderBinary>();
                 auto asset = encode_tree_section(asset_roots, asset_format, asset_context);
                 std::istringstream asset_stream(asset + tail, std::ios::binary);

@@ -84,10 +84,10 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:191`](../../include/lo6rs/
 
 <a name="classlo6rs_1_1_c_runtime_defined_1add887625ac79761d5605602fb3a5cd43"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CRuntimeDefined< Base >::classInfo() const final
+const CClassInfo & lo6rs::CRuntimeDefined< Base >::GetClassInfo() const final
 ```
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:201`](../../include/lo6rs/detail/runtime_class_impl.hpp#L201)

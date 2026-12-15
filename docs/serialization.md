@@ -202,7 +202,7 @@ CSerializationOptions recovery;
 recovery.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
 // Optional trusted native-base hint for all occurrences of a missing class:
 recovery.policy().m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
-    return name == "Future type" ? &CNativeBase::staticClassInfo() : nullptr;
+    return name == "Future type" ? &CNativeBase::GetStaticClassInfo() : nullptr;
 };
 auto recovered_ptr = read_tree_permissive<CNativeBase>(input, format<CText>(), recovery);
 write_tree(output, *recovered_ptr, format<CText>(), recovery);
@@ -491,7 +491,7 @@ are not established.
 
 ## Compatibility profiles
 
-Each class can describe an alternative ordered schema with `LO6RS_PROFILE(programmatic, human, fields)`. An ordinary field is a pair of current programmatic member name and historical serialized name. A profile may omit or reorder fields. `LO6RS_PROFILE_NAMED(profile_id, profile_label, historical_class_id, historical_class_label, fields)` also provides a historical class name for automatic graph serialization. The selected profiles must resolve class names unambiguously. `CContext::select(classInfo, "profile")` selects it independently of other classes, including nested and base classes. No global version integer is required. The default reads/writes the current human names in text. Binary and wire use the selected schema's order.
+Each class can describe an alternative ordered schema with `LO6RS_PROFILE(programmatic, human, fields)`. An ordinary field is a pair of current programmatic member name and historical serialized name. A profile may omit or reorder fields. `LO6RS_PROFILE_NAMED(profile_id, profile_label, historical_class_id, historical_class_label, fields)` also provides a historical class name for automatic graph serialization. The selected profiles must resolve class names unambiguously. `CContext::select(GetClassInfo, "profile")` selects it independently of other classes, including nested and base classes. No global version integer is required. The default reads/writes the current human names in text. Binary and wire use the selected schema's order.
 
 The more powerful `CSerializedField::adapt<C,T>` binds a legacy field to typed getter/setter functions. In `tests/compatibility.cpp`, old integer hit points are generated from modern floating health, and reading them also initializes a second member. A lossy write is explicitly rejected. Similar adapters can split or combine fields. The migration functions themselves decide conversion policy. An omitted field stays at its destination value unless an adapter or caller supplies a default; initialize the destination accordingly. Inherited profiles are composed base-first, so arbitrary historical flattening across class boundaries is not implemented.
 

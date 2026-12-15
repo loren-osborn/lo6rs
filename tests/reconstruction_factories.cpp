@@ -32,7 +32,7 @@ std::unique_ptr<CObject> CRecoveryBase::lo6rsMakeCustomUnknown() {
 }
 namespace {
 const bool REGISTERED = [] {
-    lo6rs::detail::unknown_factories().emplace_back(&CRecoveryBase::staticClassInfo,
+    lo6rs::detail::unknown_factories().emplace_back(&CRecoveryBase::GetStaticClassInfo,
                                                     &CRecoveryBase::lo6rsMakeCustomUnknown);
     return true;
 }();
@@ -71,17 +71,17 @@ static void check_recovery_factory(bool graph_bool) {
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
-    c.policy().m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
+    c.policy().m_pUnknownRootBase = &CRecoveryBase::GetStaticClassInfo();
     for (auto result :
          {RecoveryResult::NULL_OBJECT, RecoveryResult::WRONG_CLASS, RecoveryResult::COMPATIBLE}) {
         g_recoveryResult = result;
         std::istringstream in(bytes);
         auto verify = [](const CObject& object) {
             const auto* data_ptr = object.genericData();
-            check(&object.classInfo() == &CRecoveryBase::staticClassInfo(),
+            check(&object.GetClassInfo() == &CRecoveryBase::GetStaticClassInfo(),
                   "incorrect placeholder class");
             check(data_ptr && data_ptr->m_unknownClassName == "Missing Recovery" &&
-                      data_ptr->m_pUnknownBase == &CRecoveryBase::staticClassInfo(),
+                      data_ptr->m_pUnknownBase == &CRecoveryBase::GetStaticClassInfo(),
                   "missing original class evidence");
         };
         auto read = [&] {
@@ -113,14 +113,14 @@ static void check_selected_recovery(bool graph_bool) {
     check(position != std::string::npos, "missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext native;
-    native.policy().m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
+    native.policy().m_pUnknownRootBase = &CRecoveryBase::GetStaticClassInfo();
     native.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     native.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     g_recoveryResult = RecoveryResult::COMPATIBLE;
     std::istringstream valid(bytes);
     auto check_export = [&](const auto& recovered) {
         CContext selected = native;
-        selected.select(CRecoveryBase::staticClassInfo(), "game");
+        selected.select(CRecoveryBase::GetStaticClassInfo(), "game");
         int authorization_calls = 0;
         selected.policy().m_allowUnknownGraphClass = [&](std::string_view, const CClassInfo&) {
             ++authorization_calls;
@@ -161,11 +161,11 @@ static void check_selected_recovery(bool graph_bool) {
 static void check_parameter_factory() {
     using lo6rs::serialization::detail::construct_document_object;
     using lo6rs::serialization::detail::ParameterFactory;
-    const auto& cls = CKnownRecovery::staticClassInfo();
+    const auto& cls = CKnownRecovery::GetStaticClassInfo();
     CContext context;
     const ParameterFactory valid = [](std::istream& in, const CClassInfo& expected,
                                       const CContext&) -> std::unique_ptr<CObject> {
-        check(&expected == &CKnownRecovery::staticClassInfo(), "wrong expected class");
+        check(&expected == &CKnownRecovery::GetStaticClassInfo(), "wrong expected class");
         if (in.get() != 'x') {
             in.setstate(std::ios::failbit);
         }
@@ -173,7 +173,7 @@ static void check_parameter_factory() {
     };
     std::istringstream normal("x!");
     auto object_ptr = construct_document_object(normal, cls, valid, context);
-    check(&object_ptr->classInfo() == &cls && normal.get() == '!',
+    check(&object_ptr->GetClassInfo() == &cls && normal.get() == '!',
           "parameter factory did not preserve the following byte");
     std::istringstream empty;
     rejects([&] { (void)construct_document_object(empty, cls, valid, context); });
@@ -189,7 +189,7 @@ static void check_parameter_factory() {
     rejects([&] { (void)construct_document_object(input, cls, null_factory, context); });
     rejects([&] { (void)construct_document_object(input, cls, wrong_factory, context); });
     auto default_ptr = construct_document_object(input, cls, nullptr, context);
-    check(&default_ptr->classInfo() == &cls && input.get() == '!',
+    check(&default_ptr->GetClassInfo() == &cls && input.get() == '!',
           "default construction consumed parameters");
 }
 

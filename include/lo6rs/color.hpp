@@ -25,10 +25,10 @@ public:
                         serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
-inline const CClassInfo& CColor::getClassInfo() {
+inline const CClassInfo& CColor::GetStaticClassInfo() {
     static const auto info_ptr = [] {
         auto builder_ptr = std::make_unique<CClassInfo>(CName{"lo6rs::CColor", "Color"},
-                                                        &CObject::staticClassInfo());
+                                                        &CObject::GetStaticClassInfo());
         builder_ptr->addProperty({"m_r", "Red"}, &CColor::m_r, integer_type<std::uint8_t>());
         builder_ptr->addProperty({"m_g", "Green"}, &CColor::m_g, integer_type<std::uint8_t>());
         builder_ptr->addProperty({"m_b", "Blue"}, &CColor::m_b, integer_type<std::uint8_t>());
@@ -41,11 +41,11 @@ inline const CClassInfo& CColor::getClassInfo() {
     return *info_ptr;
 }
 namespace detail {
-[[maybe_unused]] inline const auto* const COLOR_REGISTRATION = &CColor::staticClassInfo();
+[[maybe_unused]] inline const auto* const COLOR_REGISTRATION = &CColor::GetStaticClassInfo();
 template <class F> serialization::CSerializationRegistry::Plan color_default_plan() {
     using namespace serialization;
     static const auto plan_ptr = [] {
-        CReflectedRecordLayout layout(CColor::staticClassInfo());
+        CReflectedRecordLayout layout(CColor::GetStaticClassInfo());
         auto channel = record_scalar<std::uint8_t, F>();
         layout.sequenceFields<F>()
             .value("m_r", channel)

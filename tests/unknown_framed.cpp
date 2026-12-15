@@ -302,7 +302,7 @@ int main() {
         LO6RS_TEST_CHECK(graph.unknownClasses().size() == 1);
         auto a_ptr = world.m_pBroad->genericData(), b_ptr = world.m_pNarrow->genericData();
         LO6RS_TEST_CHECK(a_ptr->m_pUnknownClass == b_ptr->m_pUnknownClass);
-        LO6RS_TEST_CHECK(&a_ptr->m_pUnknownClass->nativeBase() == &CSample::staticClassInfo());
+        LO6RS_TEST_CHECK(&a_ptr->m_pUnknownClass->nativeBase() == &CSample::GetStaticClassInfo());
         LO6RS_TEST_CHECK(a_ptr->m_pUnknownDefinitions->find("Opaque")->m_observedInstances == 2);
         LO6RS_TEST_CHECK(a_ptr->m_pUnknownDefinitions->find("Opaque")->m_pSuggestedType ==
                          string_ptr);
@@ -391,7 +391,7 @@ int main() {
         }
         LO6RS_TEST_CHECK(rejected_bool);
         opaque.policy().m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
-            return name == "Missing" ? &CSample::staticClassInfo() : nullptr;
+            return name == "Missing" ? &CSample::GetStaticClassInfo() : nullptr;
         };
         auto opaque_graph = load(bytes, opaque, format<CFramedOpaqueOnly>());
         LO6RS_TEST_CHECK(opaque_graph.unknownClasses().size() == 1);

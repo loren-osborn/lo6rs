@@ -56,20 +56,20 @@ Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:355`](../../incl
 
 <a name="classlo6rs_1_1_c_capability_type_1a2da1f38509a61d72a33dad766b12904b"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CCapabilityType< Derived, Base >::staticClassInfo()
+static const CClassInfo & lo6rs::CCapabilityType< Derived, Base >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:356`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L356)
 
 <a name="classlo6rs_1_1_c_capability_type_1acc2bd7f168a3037705b30fa2d5bbb4e5"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CCapabilityType< Derived, Base >::classInfo() const override
+const CClassInfo & lo6rs::CCapabilityType< Derived, Base >::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:359`](../../include/lo6rs/reflection/type_capability_bindings.hpp#L359)

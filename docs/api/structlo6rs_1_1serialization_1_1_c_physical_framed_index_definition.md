@@ -38,20 +38,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:121`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition_1ad6b70ebbc3b12527f273ab4988194566"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalFramedIndexDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalFramedIndexDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:122`](../../include/lo6rs/physical/declarations.hpp#L122)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_index_definition_1af898021cb157e71ca7c398191de95cdd"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedIndexDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedIndexDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:122`](../../include/lo6rs/physical/declarations.hpp#L122)

@@ -34,12 +34,12 @@ struct CParameter : CObject {
         : CObject(ReflectionAccess::DEFINITION), m_pType(std::move(type_ptr)), m_passing(passing),
           m_internalName(std::move(name)), m_defaultValue(std::move(default_value)),
           m_pNativeValue(native_ptr) {}
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<CParameter>();
     }
     LO6RS_DECLARE_NATIVE_CAST(CParameter, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     bool hasDefault() const noexcept {
         return m_defaultValue.has_value();
@@ -113,7 +113,7 @@ template <class A> const CNativeCallValue& native_call_value() {
         if constexpr (((std::is_pointer_v<T> && !std::is_reference_v<A>) ||
                        (std::is_lvalue_reference_v<A> && !std::is_pointer_v<T>)) &&
                       std::derived_from<Object, CObject>) {
-            value.m_pObjectClass = &Object::staticClassInfo;
+            value.m_pObjectClass = &Object::GetStaticClassInfo;
             value.m_bObjectPointer = std::is_pointer_v<T>;
             value.m_bObjectConst = std::is_pointer_v<T>
                                        ? std::is_const_v<std::remove_pointer_t<T>>

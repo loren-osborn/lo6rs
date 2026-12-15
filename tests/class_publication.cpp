@@ -28,7 +28,7 @@ LO6RS_END_CLASS()
 struct CBridge : CBase {
     const CClassInfo& m_descriptor;
     explicit CBridge(const CClassInfo& d) : m_descriptor(d) {}
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         return m_descriptor;
     }
 };
@@ -45,7 +45,7 @@ template <class Action> void rejects_mutation(Action action) {
 
 static void check_publication(std::string_view mode) {
     auto pending_ptr = std::make_unique<CClassInfo>(
-        CName{"PublicationRuntime", "Publication Runtime"}, &CBase::staticClassInfo());
+        CName{"PublicationRuntime", "Publication Runtime"}, &CBase::GetStaticClassInfo());
     auto* alias_ptr = pending_ptr.get();
     // The compatibility profile is legal before publication.
     alias_ptr->addProfile({"original", "Original"}, {});
@@ -80,7 +80,7 @@ static void check_publication(std::string_view mode) {
     LO6RS_TEST_CHECK(&cls.property("value") == property_ptr && &cls.method("get") == method_ptr);
     LO6RS_TEST_CHECK(!cls.recoveryOnly() && cls.constructible());
     auto instance_ptr = cls.create();
-    LO6RS_TEST_CHECK(&instance_ptr->classInfo() == &cls &&
+    LO6RS_TEST_CHECK(&instance_ptr->GetClassInfo() == &cls &&
                      dynamic_cast<CBridge*>(instance_ptr.get()));
 }
 
@@ -88,7 +88,7 @@ static void check_publication(std::string_view mode) {
 // instance merely because it was given a valid native default constructor.
 static void check_native_factory() {
     static CClassInfo incorrect(CName{"IncorrectFactory", "Incorrect Factory"},
-                                &CBase::staticClassInfo());
+                                &CBase::GetStaticClassInfo());
     incorrect.setFactory<CBase>();
     lo6rs::detail::register_class(incorrect);
     bool rejected_bool = false;
@@ -98,8 +98,8 @@ static void check_native_factory() {
         rejected_bool = true;
     }
     LO6RS_TEST_CHECK(rejected_bool);
-    auto good_ptr = CBase::staticClassInfo().create();
-    LO6RS_TEST_CHECK(good_ptr && &good_ptr->classInfo() == &CBase::staticClassInfo());
+    auto good_ptr = CBase::GetStaticClassInfo().create();
+    LO6RS_TEST_CHECK(good_ptr && &good_ptr->GetClassInfo() == &CBase::GetStaticClassInfo());
 }
 
 int main(int argc, char** argv_ptr) try {

@@ -184,14 +184,14 @@ int main() {
         CRuntimeValue explicit_runtime(explicit_default_ptr);
         LO6RS_TEST_CHECK(explicit_runtime.get<CCountedValue>().m_number == 81 &&
                          CCountedValue::sm_copies == 1);
-        auto& p = obj.classInfo().property("energy");
+        auto& p = obj.GetClassInfo().property("energy");
         LO6RS_TEST_CHECK(p.address(obj) == &obj.m_energy);
         p.set(obj, 42);
         LO6RS_TEST_THROWS(p.set(obj, 101));
         LO6RS_TEST_CHECK(obj.m_energy == 42);
         p.reset(obj);
         LO6RS_TEST_CHECK(obj.m_energy == 20);
-        auto& heal = obj.classInfo().method("heal");
+        auto& heal = obj.GetClassInfo().method("heal");
         LO6RS_TEST_CHECK(heal.parameters()[0].m_internalName == "amount" &&
                          heal.requiredParameters() == 0);
         LO6RS_TEST_CHECK(memory::any_cast<int>(heal.parameters()[0].m_pType->defaultValue()) == 5);
@@ -200,11 +200,11 @@ int main() {
         LO6RS_TEST_CHECK(memory::any_cast<int>(heal.invoke(obj, {2})) == 32);
         LO6RS_TEST_THROWS(heal.invoke(obj, {0}));
         LO6RS_TEST_THROWS(heal.invoke(obj, {1, 2}));
-        auto& total = obj.classInfo().method("total");
+        auto& total = obj.GetClassInfo().method("total");
         LO6RS_TEST_CHECK(
-            memory::any_cast<int>(obj.classInfo().method("label_size").invoke(obj, {})) == 6);
+            memory::any_cast<int>(obj.GetClassInfo().method("label_size").invoke(obj, {})) == 6);
         std::vector<memory::any> argument{42};
-        auto echoed = obj.classInfo().method("echo").invoke(obj, argument);
+        auto echoed = obj.GetClassInfo().method("echo").invoke(obj, argument);
         LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<const int>>(echoed).get() ==
                          &memory::any_cast<const int&>(argument[0]));
         LO6RS_TEST_CHECK(memory::any_cast<int>(total.invoke(std::as_const(obj), {2})) == 6);

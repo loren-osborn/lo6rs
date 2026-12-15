@@ -81,7 +81,7 @@ void bind_node(CReflectedRecordLayout& node, CStreamRecordValue<std::shared_ptr<
 CStreamRecordValue<std::shared_ptr<CNode>> recursive_body() {
     CRecursiveRecordValues definitions;
     auto recursive = definitions.declare<std::shared_ptr<CNode>>("node");
-    CReflectedRecordLayout node(CNode::staticClassInfo());
+    CReflectedRecordLayout node(CNode::GetStaticClassInfo());
     bind_node(node, nullable_child(recursive));
     definitions.define("node", node.asSharedValue<CNode>());
     return definitions.prepare<std::shared_ptr<CNode>>("node");
@@ -164,7 +164,7 @@ void test() {
 
     // Direct replacement of a live reflected root, with identity and metadata
     // checks on its old owned subtree and all publication deferred.
-    CReflectedRecordLayout direct(CNode::staticClassInfo());
+    CReflectedRecordLayout direct(CNode::GetStaticClassInfo());
     bind_node(direct, nullable_child(recursive_body()));
     CNode target;
     target.m_value = 88;
@@ -209,13 +209,13 @@ void polymorphic(bool asset) {
     if (asset)
         context.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    context.select(CNode::staticClassInfo(), "renamed");
-    context.select(CBranch::staticClassInfo(), "short");
+    context.select(CNode::GetStaticClassInfo(), "renamed");
+    context.select(CBranch::GetStaticClassInfo(), "short");
     CRecursiveRecordValues definitions;
     auto child = definitions.declare<std::shared_ptr<CNode>>("node");
-    CReflectedRecordLayout base(CNode::staticClassInfo(), context);
+    CReflectedRecordLayout base(CNode::GetStaticClassInfo(), context);
     bind_node(base, child, true);
-    CReflectedRecordLayout branch(CBranch::staticClassInfo(), context);
+    CReflectedRecordLayout branch(CBranch::GetStaticClassInfo(), context);
     bind_node(branch, child, true);
     branch.value("ExtraValue", byte_codec());
     auto names = length_prefixed_terminated_string(little_endian_index32());
@@ -280,12 +280,12 @@ void polymorphic(bool asset) {
     if (asset) {
         auto staged = context;
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CMarker::staticClassInfo(), "renamed");
+            active.selectCompatibility(CMarker::GetStaticClassInfo(), "renamed");
         };
         rejects([&] { (void)decode(expected.substr(0, expected.size() - 1), staged); });
-        check(!context.selectedProfile(CMarker::staticClassInfo()));
+        check(!context.selectedProfile(CMarker::GetStaticClassInfo()));
         (void)decode(expected, staged);
-        check(context.selectedProfile(CMarker::staticClassInfo()));
+        check(context.selectedProfile(CMarker::GetStaticClassInfo()));
     }
 }
 struct CRight;
@@ -312,10 +312,10 @@ void mutual() {
     auto left = definitions.declare<std::shared_ptr<CLeft>>("left");
     auto right = definitions.declare<std::shared_ptr<CRight>>("right");
     auto presence = record_boolean(integer_boolean(little_endian_integer(), 1, 0, 1));
-    CReflectedRecordLayout left_layout(CLeft::staticClassInfo());
+    CReflectedRecordLayout left_layout(CLeft::GetStaticClassInfo());
     left_layout.value("m_value", byte_codec())
         .sharedObject("m_pRight", record_nullable_shared(right, presence));
-    CReflectedRecordLayout right_layout(CRight::staticClassInfo());
+    CReflectedRecordLayout right_layout(CRight::GetStaticClassInfo());
     right_layout.value("m_value", byte_codec())
         .sharedObject("m_pLeft", record_nullable_shared(left, presence));
     definitions.define("left", left_layout.asSharedValue<CLeft>());

@@ -6,7 +6,7 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
 struct CBindingObject : CObject {
-    const CClassInfo& classInfo() const override { std::abort(); }
+    const CClassInfo& GetClassInfo() const override { std::abort(); }
 };
 void check(bool condition) {
     if (!condition)

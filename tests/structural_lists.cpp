@@ -30,13 +30,13 @@ int main() {
     CSerializationRegistry registry;
     using Mode = DefaultSerializationTypes;
     CPath source;
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     const auto coordinate = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate)
         .value("m_y", coordinate)
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
-    CReflectedRecordLayout path(CPath::staticClassInfo());
+    CReflectedRecordLayout path(CPath::GetStaticClassInfo());
     path.textListBody<Point>("m_points", point, {"CPoint", false})
         .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
     check(path.encodeObject(source) == "[\n    (-3, 4);\n    (1, -2);\n]");
@@ -71,10 +71,10 @@ int main() {
     check(path.encodeObject(decoded) == bytes);
     reject([&] { path.sequenceFields<CText>(); });
     reject([&] { path.constant("extra", 1, zigzag_integer()); });
-    CReflectedRecordLayout already(CPath::staticClassInfo());
+    CReflectedRecordLayout already(CPath::GetStaticClassInfo());
     already.constant("marker", 1, zigzag_integer());
     reject([&] { already.textListBody<Point>("m_points", point); });
-    CReflectedRecordLayout binary(CPath::staticClassInfo());
+    CReflectedRecordLayout binary(CPath::GetStaticClassInfo());
     const auto child_ptr = registry.selectInlineLayout(Point{}, Mode::WIRE);
     binary.inlineList<Point>("m_points", counted_collection(varuint_index()), *child_ptr);
     reject([&] { (void)binary.encodeObject(source); });

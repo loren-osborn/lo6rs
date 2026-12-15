@@ -57,7 +57,7 @@ LO6RS_BEGIN_CLASS_NAMED(CExample, "Example", "Example")
 LO6RS_END_CLASS()
 
 int main() {
-    const auto& cls = CExample::staticClassInfo();
+    const auto& cls = CExample::GetStaticClassInfo();
     const auto& length = cls.property("length");
     std::cout << lo6rs::memory::any_cast<int>(cls.metadata("version").m_value) << '\n';
     std::cout << lo6rs::memory::any_cast<std::string>(length.metadata("units").m_value) << '\n';

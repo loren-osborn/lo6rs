@@ -126,12 +126,12 @@ public:
     }
     std::shared_ptr<CObject>
     readTree(std::istream& in, const CContext& c = {},
-             const CClassInfo& expected = CObject::staticClassInfo()) const {
+             const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         return withDocument([&](const auto& p) { return p.readTree(in, c, expected); });
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSection(std::istream& in, std::size_t size, const CContext& c = {},
-                    const CClassInfo& expected = CObject::staticClassInfo()) const {
+                    const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         return withDocument(
             [&](const auto& p) { return p.readTreeSection(in, size, c, expected); });
     }
@@ -150,7 +150,7 @@ public:
     }
     std::shared_ptr<CObject>
     readTreeStrict(std::istream& in, const CContext& c = {},
-                   const CClassInfo& expected = CObject::staticClassInfo()) const {
+                   const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         return withDocument([&](const auto& p) { return p.readTreeStrict(in, c, expected); });
     }
     template <class... Bases>
@@ -164,7 +164,7 @@ public:
     template <class... Bases>
     std::shared_ptr<CObject>
     readTreePermissive(std::istream& in, const CContext& c = {},
-                       const CClassInfo& expected = CObject::staticClassInfo()) const {
+                       const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         requireDocument();
         if (auto plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
             return plan_ptr->template readTreePermissive<Bases...>(in, c, expected);
@@ -177,14 +177,14 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& c = {},
-                          const CClassInfo& expected = CObject::staticClassInfo()) const {
+                          const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         return withDocument(
             [&](const auto& p) { return p.readTreeSectionStrict(in, size, c, expected); });
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionPermissive(std::istream& in, std::size_t size, const CContext& c = {},
-                              const CClassInfo& expected = CObject::staticClassInfo()) const {
+                              const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         requireDocument();
         if (auto plan_ptr = std::get_if<CCompiledStreamFormat>(&m_plan))
             return plan_ptr->template readTreeSectionPermissive<Bases...>(in, size, c, expected);

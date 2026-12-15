@@ -60,7 +60,7 @@ int run() {
         CEntity e;
         e.m_model = rock;
         e.m_alternatives = {tree, rock};
-        auto& p = e.classInfo().property("model");
+        auto& p = e.GetClassInfo().property("model");
         LO6RS_TEST_CHECK(p.type().kind() == TypeKind::LIST_ITEM);
         LO6RS_TEST_CHECK(p.type().nullable());
         LO6RS_TEST_CHECK(p.type().targetList() == &list);

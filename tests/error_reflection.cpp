@@ -29,7 +29,7 @@ void verify(const CError& error, const CError& original) {
           "lost inner diagnostic frame");
     const auto* cause_ptr = object_cast<const CInvalidBooleanError>(error.cause());
     check(cause_ptr && cause_ptr->m_stored == 0xab &&
-              &cause_ptr->classInfo() == &CInvalidBooleanError::staticClassInfo(),
+              &cause_ptr->GetClassInfo() == &CInvalidBooleanError::GetStaticClassInfo(),
           "lost derived cause identity or data");
 }
 } // namespace
@@ -48,7 +48,7 @@ int main() {
     const auto before = class_registry().size();
     bool unbound_rejected_bool = false;
     try {
-        (void)failure.getError()->classInfo();
+        (void)failure.getError()->GetClassInfo();
     } catch (const std::logic_error&) {
         unbound_rejected_bool = true;
     }
@@ -56,19 +56,19 @@ int main() {
           "unbound metadata query unexpectedly initialized reflection");
     enable_error_reflection();
     check(class_registry().size() == before, "enabling reflection published classes eagerly");
-    const auto& info = error.classInfo();
-    check(info.isA(CObject::staticClassInfo()) && info.constructible(),
+    const auto& info = error.GetClassInfo();
+    check(info.isA(CObject::GetStaticClassInfo()) && info.constructible(),
           "error is not a constructible reflected object");
     check(info.property("cause").type().referencedClass() == &info,
           "recursive class reference lost authoritative identity");
-    check(failure.getError()->classInfo().name().m_programmatic == "lo6rs::CError",
+    check(failure.getError()->GetClassInfo().name().m_programmatic == "lo6rs::CError",
           "early diagnostic cannot be reflected later");
     initialize_error_reflection();
     const auto registered = class_registry().size();
     initialize_error_reflection();
     check(class_registry().size() == registered, "duplicate diagnostic registration");
-    check(CErrorContext::staticClassInfo().property("inner").type().referencedClass() ==
-              &CErrorContext::staticClassInfo(), "recursive context class lost identity");
+    check(CErrorContext::GetStaticClassInfo().property("inner").type().referencedClass() ==
+              &CErrorContext::GetStaticClassInfo(), "recursive context class lost identity");
     for (const auto* format_ptr : formats()) {
         if (serialization::detail::tree_headers(*format_ptr)) {
             std::stringstream tree;
@@ -97,7 +97,7 @@ int main() {
     auto context_ptr = std::make_shared<CErrorContext>(CErrorFrame{"first"});
     rejected_bool = false;
     try {
-        CErrorContext::staticClassInfo().property("inner").set(
+        CErrorContext::GetStaticClassInfo().property("inner").set(
             *context_ptr, std::shared_ptr<const CErrorContext>(context_ptr));
     } catch (const std::invalid_argument&) {
         rejected_bool = true;

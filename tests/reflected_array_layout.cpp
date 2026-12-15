@@ -55,15 +55,15 @@ LO6RS_END_CLASS()
 
 void testArrayLimitAndEvidence() {
     const auto scalar = record_scalar<std::uint8_t, CBinary>();
-    CReflectedRecordLayout split(CArrayOnly::staticClassInfo());
+    CReflectedRecordLayout split(CArrayOnly::GetStaticClassInfo());
     split.arrayElement<std::uint8_t, 3>("m_values", 2, scalar)
         .arrayElement<std::uint8_t, 3>("m_values", 0, scalar)
         .arrayElement<std::uint8_t, 3>("m_values", 1, scalar);
-    CReflectedRecordLayout other(CArrayOnly::staticClassInfo());
+    CReflectedRecordLayout other(CArrayOnly::GetStaticClassInfo());
     other.arrayElement<std::uint8_t, 3>("m_values", 0, scalar)
         .arrayElement<std::uint8_t, 3>("m_values", 1, scalar)
         .arrayElement<std::uint8_t, 3>("m_values", 2, scalar);
-    CReflectedRecordLayout whole(CArrayOnly::staticClassInfo());
+    CReflectedRecordLayout whole(CArrayOnly::GetStaticClassInfo());
     whole.value("m_values", record_array<3>(scalar));
     check(split.binaryDescription() && other.binaryDescription() && whole.binaryDescription());
     check(split.binaryDescription() != other.binaryDescription());
@@ -89,7 +89,7 @@ void testArrayLimitAndEvidence() {
 }
 
 CReflectedRecordLayout makeLayout() {
-    CReflectedRecordLayout layout(CChannels::staticClassInfo());
+    CReflectedRecordLayout layout(CChannels::GetStaticClassInfo());
     const auto codec_ptr = little_endian_integer();
     CStreamRecordLocal<std::uint16_t> rows;
     std::array<CStreamRecordLocal<std::uint8_t>, 3> lengths;
@@ -170,7 +170,7 @@ void testInterleaving() {
     rejects([&] { (void)prepared_ptr->encodeObject(source); });
 }
 void testBindings() {
-    CReflectedRecordLayout layout(CChannels::staticClassInfo());
+    CReflectedRecordLayout layout(CChannels::GetStaticClassInfo());
     const auto raw = record_bytes<>(1);
     auto codec = record_array<3>(raw);
     rejects([&] { layout.arrayElement<std::string, 3>("m_payloads", 3, raw); });

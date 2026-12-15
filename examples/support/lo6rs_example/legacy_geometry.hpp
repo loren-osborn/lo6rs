@@ -28,7 +28,7 @@ inline TypedType<CColor> legacy_color_type() {
 namespace detail {
 inline void require_legacy_geometry_metadata(const CObject& object) {
     serialization::CObjectMetadataCoverage::fixedFields().requireSupported(object);
-    if (object.definitionObject() || object.classInfo().inspectionOnly())
+    if (object.definitionObject() || object.GetClassInfo().inspectionOnly())
         throw serialization::CLegacyException("legacy geometry cannot represent inspection-only values");
 }
 

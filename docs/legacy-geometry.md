@@ -47,13 +47,13 @@ LO6RS_PROFILE("legacy", "Legacy point", {
         "Point", point_type(integer_type<std::int32_t>(-10, 10)),
         [](const CWaypoint& owner) {
             CObjectMetadataCoverage::fixedFields().requireSupported(owner.m_point);
-            if (owner.m_point.definitionObject() || owner.m_point.classInfo().inspectionOnly())
+            if (owner.m_point.definitionObject() || owner.m_point.GetClassInfo().inspectionOnly())
                 throw CError("inspection-only point");
             return CPoint2<std::int32_t>{owner.m_point.m_x, owner.m_point.m_y};
         },
         [](CWaypoint& owner, CPoint2<std::int32_t> value) {
             CObjectMetadataCoverage::fixedFields().requireSupported(owner.m_point);
-            if (owner.m_point.definitionObject() || owner.m_point.classInfo().inspectionOnly())
+            if (owner.m_point.definitionObject() || owner.m_point.GetClassInfo().inspectionOnly())
                 throw CError("inspection-only point");
             owner.m_point = CPoint<std::int32_t>{value.m_x, value.m_y};
         }))});
@@ -62,7 +62,7 @@ LO6RS_END_CLASS()
 int main() {
     CWaypoint waypoint;
     CContext historical;
-    historical.select(CWaypoint::staticClassInfo(), "legacy");
+    historical.select(CWaypoint::GetStaticClassInfo(), "legacy");
     CPreparedSerializationPlan plan(CDocumentConfiguration::text());
     const std::string bytes = "{\n    \"Point\" = [\n        -3;\n        4;\n    ];\n}";
     std::istringstream in(bytes);
@@ -119,7 +119,7 @@ without any legacy CType or callback projection. For example:
 
 ```cpp
 using Point = CPoint<std::int32_t>;
-CReflectedRecordLayout point(Point::staticClassInfo());
+CReflectedRecordLayout point(Point::GetStaticClassInfo());
 const auto coordinate = record_scalar<std::int32_t, CWire>();
 point.sequenceFields<CWire>().value("m_x", coordinate).value("m_y", coordinate);
 point.checkValues([](const CReflectedRecordLayout::CValues& values) {
@@ -177,9 +177,9 @@ For example:
 
 ```cpp
 CContext historical;
-historical.select(CFertilityZone::staticClassInfo(), "legacy_geometry");
-historical.select(CTerrainPreview::staticClassInfo(), "legacy_geometry");
-historical.select(CEcologicalCreature::staticClassInfo(), "legacy_geometry");
+historical.select(CFertilityZone::GetStaticClassInfo(), "legacy_geometry");
+historical.select(CTerrainPreview::GetStaticClassInfo(), "legacy_geometry");
+historical.select(CEcologicalCreature::GetStaticClassInfo(), "legacy_geometry");
 ```
 
 The independent ALife model contract reads the 36 frozen

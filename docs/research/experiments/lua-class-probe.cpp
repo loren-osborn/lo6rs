@@ -152,7 +152,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
             if (!p) throw std::runtime_error("Lua probe expired");
             return p->retain(n);
         });
-        declarations->allow_base(LuaDecision::staticClassInfo());
+        declarations->allow_base(LuaDecision::GetStaticClassInfo());
         declarations->allowType<int>("bounded", [](CSession& s, const std::optional<CValue>& v) {
             auto type = integer_type<int>(0, 100);
             return v ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decodeValue(*type, *v))) : type;
@@ -199,7 +199,7 @@ int main() {
             std::stringstream stream;
             serialization::write_tree(stream, native, *format);
             auto restored = serialization::read_tree_strict(stream, *format);
-            CHECK(&restored->classInfo() == descriptor);
+            CHECK(&restored->GetClassInfo() == descriptor);
             CHECK(dynamic_cast<LuaDecision&>(*restored).decide(15) == 1);
             CHECK(descriptor->property("threshold").get<int>(*restored) == 30);
             std::cout << "PASS Lua-declared generated native class persistence\n";

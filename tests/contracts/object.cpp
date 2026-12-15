@@ -198,7 +198,7 @@ LO6RS_TEST_CASE(duplicate_identity_across_const_and_mutable_rejected,
 LO6RS_TEST_CASE(reflected_type_checks_do_not_mutate_native_object,
                 REGISTER_REFLECTED_TYPE_CHECKS_DO_NOT_MUTATE_NATIVE_OBJECT) {
     CTestNode a;
-    auto& p = a.classInfo().property("value");
+    auto& p = a.GetClassInfo().property("value");
     LO6RS_TEST_REJECTS(p.set(a, 11));
     LO6RS_TEST_REJECTS(p.set(a, 1.5));
     LO6RS_TEST_CHECK(a.m_value == 3);
@@ -206,19 +206,19 @@ LO6RS_TEST_CASE(reflected_type_checks_do_not_mutate_native_object,
 LO6RS_TEST_CASE(inherited_property_applies_to_derived_instance,
                 REGISTER_INHERITED_PROPERTY_APPLIES_TO_DERIVED_INSTANCE) {
     CDerived a;
-    CTestNode::staticClassInfo().property("value").set(a, 10);
+    CTestNode::GetStaticClassInfo().property("value").set(a, 10);
     LO6RS_TEST_CHECK(a.m_value == 10 && a.m_extra == 7);
 }
 LO6RS_TEST_CASE(reflected_method_rejects_const_receiver,
                 REGISTER_REFLECTED_METHOD_REJECTS_CONST_RECEIVER) {
     CTestNode a;
-    LO6RS_TEST_REJECTS(a.classInfo().method("add").invoke(std::as_const(a), {1}));
+    LO6RS_TEST_REJECTS(a.GetClassInfo().method("add").invoke(std::as_const(a), {1}));
     LO6RS_TEST_CHECK(a.m_value == 3);
 }
 LO6RS_TEST_CASE(reflected_method_rejects_invalid_arguments_before_call,
                 REGISTER_REFLECTED_METHOD_REJECTS_INVALID_ARGUMENTS_BEFORE_CALL) {
     CTestNode a;
-    auto& method = a.classInfo().method("add");
+    auto& method = a.GetClassInfo().method("add");
     LO6RS_TEST_REJECTS(method.invoke(a, {6}));
     LO6RS_TEST_REJECTS(method.invoke(a, {1, 2}));
     LO6RS_TEST_CHECK(a.m_value == 3);

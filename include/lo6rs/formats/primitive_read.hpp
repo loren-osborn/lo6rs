@@ -15,11 +15,11 @@ struct CInvalidBooleanError : CError {
     unsigned char m_stored;
     using Lo6rsParent = CError;
     LO6RS_DECLARE_NATIVE_CAST(CInvalidBooleanError, CError);
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return ::lo6rs::detail::error_class<CInvalidBooleanError>();
     }
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     CInvalidBooleanError() : CInvalidBooleanError(2) {}
     explicit CInvalidBooleanError(unsigned char stored)

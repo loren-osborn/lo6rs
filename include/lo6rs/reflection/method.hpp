@@ -187,12 +187,12 @@ class CMethod : public CObject {
     }
 
 public:
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<CMethod>();
     }
     LO6RS_DECLARE_NATIVE_CAST(CMethod, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     template <class C, class R, class... A>
     static CMethod create(CName n, R (C::*fn_ptr)(A...),

@@ -28,20 +28,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:136`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1abe9f650479a053784853c9b89d212a9a"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:138`](../../include/lo6rs/physical/declarations.hpp#L138)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1affd555680afcff0ceeb0019ef81b4751"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:138`](../../include/lo6rs/physical/declarations.hpp#L138)

@@ -158,7 +158,7 @@ in the application, then construct a session with that context:
 
 ```cpp
 serialization::CContext game;
-game.select(CEnemy::staticClassInfo(), "game_a");
+game.select(CEnemy::GetStaticClassInfo(), "game_a");
 editor::CSession session(game);
 session.select(enemy);
 // Use the selected profile's field names, not hidden native member names.
@@ -252,7 +252,7 @@ For a minimal backend-independent override, assuming a reflected `actor` with a 
 
 ```cpp
 lo6rs::editor::CEditorRegistry registry;
-registry.property(actor.classInfo().property("health"),
+registry.property(actor.GetClassInfo().property("health"),
     [](lo6rs::editor::CSession& edit, lo6rs::editor::CBackend&,
        const lo6rs::CProperty& property) {
         edit.edit(property.name().m_programmatic, 100);
@@ -448,7 +448,7 @@ serialized names or representation. Register it before presenting the object:
 
 ```cpp
 editor::CEditorRegistry registry;
-registry.composite(CCreature::staticClassInfo(), {"position", "Position"},
+registry.composite(CCreature::GetStaticClassInfo(), {"position", "Position"},
                    {"x", "y"});
 editor::CSession session(nullptr, &registry);
 session.select(creature);

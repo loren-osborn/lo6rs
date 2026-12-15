@@ -218,7 +218,7 @@ static int run() {
         LO6RS_TEST_CHECK(CTracked::sm_live == 0 && probe::outstanding() == before);
         std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
-        (void)CUnknownObject::staticClassInfo();
+        (void)CUnknownObject::GetStaticClassInfo();
         auto candidate_ptr = memory::make_shared<CFailingCandidate>();
         CContext c;
         c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;

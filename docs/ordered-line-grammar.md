@@ -112,7 +112,7 @@ void example(CAsset& asset, const CContext& selected_context) {
     options.m_separator = "::";
     options.m_nullToken = "NULL";
     const COrderedLineGrammar grammar(options);
-    CReflectedRecordLayout layout(CAsset::staticClassInfo(), selected_context);
+    CReflectedRecordLayout layout(CAsset::GetStaticClassInfo(), selected_context);
     auto point = record_ordered_line(grammar, "Point", record_scalar<int, CText>());
     layout.value("Vertical", point)
         .value("Horizontal", point)

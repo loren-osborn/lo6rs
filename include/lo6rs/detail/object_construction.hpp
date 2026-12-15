@@ -17,7 +17,7 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
     if (cls.inspectionOnly())
         throw CLegacyException("live metadata definitions cannot be reconstructed");
     auto object_ptr = factory_ptr ? factory_ptr(in, cls, c) : cls.create();
-    if (!in || (factory_ptr && (!object_ptr || &object_ptr->classInfo() != &cls)))
+    if (!in || (factory_ptr && (!object_ptr || &object_ptr->GetClassInfo() != &cls)))
         throw CLegacyException("invalid document construction result or parameters");
     if (factory_ptr)
         cls.validateFactoryResult(*object_ptr);
@@ -32,8 +32,8 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
     if (has_selected_profile(base, c))
         throw CLegacyException("selected class profile cannot reconstruct an unknown class");
     auto object_ptr = ::lo6rs::detail::make_unknown(base);
-    if (!object_ptr || !object_ptr->classInfo().isA(base) ||
-        has_selected_profile(object_ptr->classInfo(), c))
+    if (!object_ptr || !object_ptr->GetClassInfo().isA(base) ||
+        has_selected_profile(object_ptr->GetClassInfo(), c))
         throw CLegacyException("rejected unknown placeholder: " + std::string(name));
     auto data_ptr = std::make_unique<CGenericData>();
     data_ptr->m_format = f.m_id;

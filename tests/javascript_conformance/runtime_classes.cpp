@@ -15,7 +15,7 @@ static std::unique_ptr<CObject>
 define_script_decision(const std::shared_ptr<CRuntimeScriptHost>& host, const char* class_name_ptr,
                        std::string function_name, int threshold) {
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{class_name_ptr, class_name_ptr}, &CNativeDecision::staticClassInfo());
+        CName{class_name_ptr, class_name_ptr}, &CNativeDecision::GetStaticClassInfo());
     definition_ptr->addRuntimeProperty(CName{"threshold", "Threshold"},
                                        integer_type<int>(0, 100, threshold));
     definition_ptr->implementMethod(
@@ -26,7 +26,7 @@ define_script_decision(const std::shared_ptr<CRuntimeScriptHost>& host, const ch
             auto active_ptr = weak_ptr.lock();
             if (!active_ptr)
                 throw std::runtime_error("runtime script host expired");
-            const auto& signature = receiver.read().classInfo().method("decide");
+            const auto& signature = receiver.read().GetClassInfo().method("decide");
             auto token = active_ptr->m_session.bind(receiver.read());
             return active_ptr->m_session.invokeCallable(
                 [&](const Array& values) {
@@ -52,14 +52,14 @@ void runtime_script_dispatch() {
     auto& b = dynamic_cast<const CNativeDecision&>(*grazer_ptr);
     LO6RS_TEST_CHECK(typeid(a) == typeid(b));
     LO6RS_TEST_CHECK(a.decide(15) == 2 && b.decide(15) == 3);
-    hunter_ptr->classInfo().property("threshold").set(*hunter_ptr, 30);
+    hunter_ptr->GetClassInfo().property("threshold").set(*hunter_ptr, 30);
     LO6RS_TEST_CHECK(a.decide(15) == 1);
-    LO6RS_TEST_CHECK(lo6rs::memory::any_cast<int>(a.classInfo().method("decide").invoke(a, {15})) ==
+    LO6RS_TEST_CHECK(lo6rs::memory::any_cast<int>(a.GetClassInfo().method("decide").invoke(a, {15})) ==
                      1);
     LO6RS_TEST_THROWS(a.decide(101));
     host_ptr->m_engine.evaluate("hunt=function(self,energy){self.threshold=0;return 1;}; void 0;");
     LO6RS_TEST_THROWS(a.decide(15));
-    LO6RS_TEST_CHECK(hunter_ptr->classInfo().property("threshold").get<int>(*hunter_ptr) == 30);
+    LO6RS_TEST_CHECK(hunter_ptr->GetClassInfo().property("threshold").get<int>(*hunter_ptr) == 30);
     host_ptr->m_engine.evaluate("hunt=function(){return 999;}; void 0;");
     LO6RS_TEST_THROWS(a.decide(15));
     LO6RS_TEST_CHECK(b.decide(15) == 3);
@@ -83,7 +83,7 @@ void script_class_declarations() {
                 throw std::invalid_argument("unavailable script engine");
             return active_ptr->retainGlobalCallable(name);
         });
-    declarations_ptr->allowBase(CNativeDecision::staticClassInfo());
+    declarations_ptr->allowBase(CNativeDecision::GetStaticClassInfo());
     declarations_ptr->allowType<int>("threshold", [](CSession& s,
                                                      const std::optional<CValue>& initial) {
         auto type_ptr = integer_type<int>(0, 100);
@@ -140,7 +140,7 @@ void script_class_declarations() {
         std::stringstream stream;
         serialization::write_tree(stream, *a_ptr, *format_ptr);
         auto restored_ptr = serialization::read_tree_strict(stream, *format_ptr);
-        LO6RS_TEST_CHECK(&restored_ptr->classInfo() == hunter_ptr);
+        LO6RS_TEST_CHECK(&restored_ptr->GetClassInfo() == hunter_ptr);
         LO6RS_TEST_CHECK(dynamic_cast<CNativeDecision&>(*restored_ptr).decide(15) == 1);
         LO6RS_TEST_CHECK(hunter_ptr->property("threshold").get<int>(*restored_ptr) == 30);
     }

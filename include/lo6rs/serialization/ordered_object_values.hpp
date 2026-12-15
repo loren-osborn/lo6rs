@@ -88,7 +88,7 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                 }
                 const auto it = std::find_if(
                     alternatives_ptr->begin(), alternatives_ptr->end(), [&](const auto& entry) {
-                        return &entry.m_pLayout->targetClass() == &value->classInfo();
+                        return &entry.m_pLayout->targetClass() == &value->GetClassInfo();
                     });
                 if (it == alternatives_ptr->end())
                     throw CLegacyException("unapproved ordered object class");

@@ -101,7 +101,7 @@ struct CErrorReflectionBuilder {
     }
     static const CClassInfo& contextInfo() {
         return define<CErrorContext>({"lo6rs::CErrorContext", "Error Context"},
-            &CObject::staticClassInfo, [](CClassInfo& info) {
+            &CObject::GetStaticClassInfo, [](CClassInfo& info) {
                 info.addProperty({"operation", "Operation"}, &CErrorContext::m_operation,
                                  value_type<std::string>());
                 info.addProperty({"bytesConsumed", "Bytes Consumed"}, &CErrorContext::m_bytesConsumed,
@@ -125,7 +125,7 @@ struct CErrorReflectionBuilder {
             });
     }
     static const CClassInfo& errorInfo() {
-        return define<CError>({"lo6rs::CError", "Error"}, &CObject::staticClassInfo,
+        return define<CError>({"lo6rs::CError", "Error"}, &CObject::GetStaticClassInfo,
             [](CClassInfo& info) {
                 info.addProperty({"message", "Message"}, &CError::m_message, value_type<std::string>());
                 info.addProperty({"code", "Code"}, &CError::m_code, codeType());
@@ -144,7 +144,7 @@ struct CErrorReflectionBuilder {
     static const CClassInfo& invalidBooleanInfo() {
         using Error = serialization::CInvalidBooleanError;
         return define<Error>({"lo6rs::CInvalidBooleanError", "Invalid Boolean Error"},
-            &CError::staticClassInfo, [](CClassInfo& info) {
+            &CError::GetStaticClassInfo, [](CClassInfo& info) {
                 info.addProperty({"stored", "Stored Byte"}, &Error::m_stored,
                                  integer_type<unsigned char>());
             });
@@ -165,8 +165,8 @@ inline void enable_error_reflection() noexcept {
 /// errors, even if no error of the relevant type has yet been inspected.
 inline void initialize_error_reflection() {
     enable_error_reflection();
-    (void)CErrorContext::staticClassInfo();
-    (void)CError::staticClassInfo();
-    (void)serialization::CInvalidBooleanError::staticClassInfo();
+    (void)CErrorContext::GetStaticClassInfo();
+    (void)CError::GetStaticClassInfo();
+    (void)serialization::CInvalidBooleanError::GetStaticClassInfo();
 }
 } // namespace lo6rs

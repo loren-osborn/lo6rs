@@ -69,7 +69,7 @@ class CUnknownPopulationBuilder {
         if (!depth)
             return;
         auto data_ptr = object.genericData();
-        for (auto& field : detail::fields(object.classInfo(), c)) {
+        for (auto& field : detail::fields(object.GetClassInfo(), c)) {
             // Custom adapters need not represent a native member. Omitted fields
             // of a placeholder are defaults, not instances from the document.
             if (!field.m_pProperty || (data_ptr && data_ptr->m_unknownClassName &&
@@ -117,7 +117,7 @@ class CUnknownPopulationBuilder {
             if (!data_ptr)
                 continue;
             const auto* native_ptr =
-                data_ptr->m_unknownClassName ? data_ptr->m_pUnknownBase : &node->classInfo();
+                data_ptr->m_unknownClassName ? data_ptr->m_pUnknownBase : &node->GetClassInfo();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
                 if (data_ptr->m_unknownClassName) {
                     auto [it, fresh] =
@@ -169,7 +169,7 @@ class CUnknownPopulationBuilder {
         // without allocating empty GenericData or altering their serialization.
         for (auto& node : m_nodes)
             if (!node->m_pGeneric || !node->m_pGeneric->m_unknownClassName)
-                if (auto it = authoritative.find(&node->classInfo()); it != authoritative.end())
+                if (auto it = authoritative.find(&node->GetClassInfo()); it != authoritative.end())
                     ++populations[it->second].m_pDefinitions->m_instanceCount;
         return populations;
     }

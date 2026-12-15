@@ -51,7 +51,7 @@ LO6RS_BEGIN_CLASS_NAMED(CChild, "Child", "Child") LO6RS_END_CLASS() struct CTest
 int run() try {
     CSample sample;
     CEditorRegistry registry;
-    auto& cls = sample.classInfo();
+    auto& cls = sample.GetClassInfo();
     registry.composite(cls, {"position"}, {"x", "y"});
     LO6RS_TEST_THROWS(registry.composite(cls, {"position"}, {"x"}));
     LO6RS_TEST_THROWS(registry.composite(cls, {"normal"}, {"x"}));

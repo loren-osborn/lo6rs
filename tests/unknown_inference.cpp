@@ -103,7 +103,7 @@ int main() {
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
         wrong.policy().m_unknownBaseFor = [](std::string_view) {
-            return &COther::staticClassInfo();
+            return &COther::GetStaticClassInfo();
         };
         std::istringstream wrong_hint(bytes);
         LO6RS_TEST_THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
@@ -202,7 +202,7 @@ int main() {
   "Objects" = [2;{"Rank" = 4;"Peer" = "2";};{"Rank" = 5;"Peer" = "";};];
 })";
         auto root_context = c;
-        root_context.policy().m_pUnknownRootBase = &CBehavior::staticClassInfo();
+        root_context.policy().m_pUnknownRootBase = &CBehavior::GetStaticClassInfo();
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior&>(rooted_graph.root()).m_pPeer.lock() ==

@@ -52,7 +52,7 @@ int main(int argc, char** argv_ptr) {
         std::string_view test = argv_ptr[1];
         if (test == "startup") {
             LO6RS_TEST_CHECK(probe::initialization_count() == 1 && probe::count() > 0);
-            LO6RS_TEST_CHECK(CItem::staticClassInfo().name().m_human == "Item");
+            LO6RS_TEST_CHECK(CItem::GetStaticClassInfo().name().m_human == "Item");
         } else if (test == "location") {
             auto line = static_cast<unsigned>(__LINE__ + 1);
             auto ptr = memory::allocate(17, alignof(int));
@@ -116,7 +116,7 @@ int main(int argc, char** argv_ptr) {
             auto baseline = probe::outstanding();
             auto count = probe::count();
             {
-                auto ptr = CItem::staticClassInfo().create();
+                auto ptr = CItem::GetStaticClassInfo().create();
                 LO6RS_TEST_CHECK(dynamic_cast<CItem&>(*ptr).m_value == 7);
                 LO6RS_TEST_CHECK(reinterpret_cast<std::uintptr_t>(ptr.get()) % alignof(CItem) == 0);
                 LO6RS_TEST_CHECK(probe::count() > count);
@@ -186,14 +186,14 @@ int main(int argc, char** argv_ptr) {
         } else if (test == "adoption") {
             auto baseline = probe::outstanding();
             {
-                auto ptr = memory::share(CItem::staticClassInfo().create());
+                auto ptr = memory::share(CItem::GetStaticClassInfo().create());
                 LO6RS_TEST_CHECK(ptr->shared_from_this() == ptr);
             }
             LO6RS_TEST_CHECK(probe::outstanding() == baseline);
             LO6RS_TEST_CHECK(!memory::share(std::unique_ptr<CItem>{}));
         } else if (test == "adoption_failure") {
             auto baseline = probe::outstanding();
-            auto ptr = CItem::staticClassInfo().create();
+            auto ptr = CItem::GetStaticClassInfo().create();
             probe::fail();
             bool threw_bool = false;
             try {

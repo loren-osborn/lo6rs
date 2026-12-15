@@ -54,7 +54,7 @@ int main() {
     options.limits().m_maxDepth = 16;
     options.limits().m_maxGraphBytes = 4096;
     options.policy().m_allowGraphClass = [](const CClassInfo& cls) {
-        return &cls == &CColor::staticClassInfo();
+        return &cls == &CColor::GetStaticClassInfo();
     };
 
     const auto& plan = default_stream_binary();

@@ -343,9 +343,9 @@ public:
                                                   const CContext& c) override {
         if (!writingRecovery())
             return nullptr;
-        if (!m_classes.retained(class_name(object.classInfo(), c), *m_pRecovery))
+        if (!m_classes.retained(class_name(object.GetClassInfo(), c), *m_pRecovery))
             return nullptr;
-        return readOrder(object.classInfo(), c);
+        return readOrder(object.GetClassInfo(), c);
     }
     void attachRootProvenance(CObject& root) const {
         if (!m_bCapturedOpaque || root.genericData())

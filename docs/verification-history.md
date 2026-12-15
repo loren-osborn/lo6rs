@@ -2790,7 +2790,7 @@ before attempting an impossible cast, preserving `bad_any_cast`. The
 class-publication test takes a pointer to the permanently owned descriptor to
 avoid GCC's conservative dangling-reference diagnostic. No warning options
 were weakened. The LO6RS Doxyfile's obsolete one-argument macro stub was
-corrected to declare the two-argument macro's `staticClassInfo()` member for
+corrected to declare the two-argument macro's `GetStaticClassInfo()` member for
 Doxygen; actual pinned reference generation remains unverified.
 
 Local GCC 14.2 Debug selected regression: 13/13 passed, including actual

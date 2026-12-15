@@ -117,7 +117,7 @@ Do not build general compiler RTTI. The effective contextual class describes
 serialization/editing, not proof of native inheritance. No redundant class
 hierarchy registration is permitted.
 
-Investigated `staticClassInfo()`, first-use class registration, and the
+Investigated `GetStaticClassInfo()`, first-use class registration, and the
 self-reflecting descriptor CRTP. Class metadata itself is built from CObjects
 and can be unregistered or contextual; a direct descriptor-address token
 would introduce construction/registration dependencies. Instead, existing
@@ -267,7 +267,7 @@ whole-core build gate the normal build. Add progressively broader real gates.
 
 ## Third increment (WIP): owner-directed bootstrap and interface simplification
 
-Owner requests `getClassInfo()` as the static native accessor, with the
+Owner requests `GetStaticClassInfo()` as the static native accessor, with the
 function-local descriptor pointer established before population. The generated
 class builder now uses a recursive mutex and an early pointer; the old accessor
 is a transitional forwarding alias. A recursive property declaration tests
@@ -296,8 +296,8 @@ baseline or a claim of full RTTI/exception independence.
 
 ### Follow-up WIP: format policy identity and accessor migration
 
-The generated `getClassInfo()` declaration introduced in 69414aa7 conflicted
-with handwritten `staticClassInfo()` definitions. Rename those definitions to
+The generated `GetStaticClassInfo()` declaration introduced in 69414aa7 conflicted
+with handwritten `GetStaticClassInfo()` definitions. Rename those definitions to
 match the new declaration, retaining the forwarding alias. This does not yet
 convert their initialization bodies to the two-phase protocol.
 

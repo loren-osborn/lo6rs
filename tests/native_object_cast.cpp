@@ -15,7 +15,7 @@ void check(bool ok) {
 }
 // No descriptor registry or format configuration is required by a native cast.
 struct CBase : CObject {
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         std::abort();
     }
     LO6RS_DECLARE_NATIVE_CAST(CBase, CObject);
@@ -33,7 +33,7 @@ struct COther : CBase {
 };
 struct CUndeclared : CDerived {};
 struct CVirtual : virtual CObject {
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         std::abort();
     }
     LO6RS_DECLARE_NATIVE_CAST(CVirtual, CObject);

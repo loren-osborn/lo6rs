@@ -41,7 +41,7 @@ struct CBridge : CBehavior {
         ++sm_constructions;
     }
     LO6RS_DECLARE_NATIVE_CAST(CBridge, CBehavior);
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         return *m_pDescriptor;
     }
     int score() const override {
@@ -69,7 +69,7 @@ LO6RS_END_CLASS()
 
 std::unique_ptr<CClassInfo> definition(const std::string& id) {
     auto cls_ptr =
-        std::make_unique<CClassInfo>(CName{id, "Behavior " + id}, &CBehavior::staticClassInfo());
+        std::make_unique<CClassInfo>(CName{id, "Behavior " + id}, &CBehavior::GetStaticClassInfo());
     cls_ptr->addProperty(CName{"weight", "Weight"}, &CBridge::m_weight, integer_type<int>(1, 9, 4));
     return cls_ptr;
 }
@@ -135,7 +135,7 @@ void literal_fixture() {
 })";
     LO6RS_TEST_CHECK(!registered("futureLiteral"));
     CContext c;
-    c.policy().m_pUnknownRootBase = &CBehavior::staticClassInfo();
+    c.policy().m_pUnknownRootBase = &CBehavior::GetStaticClassInfo();
     int requests = 0;
     c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat& codec) {
         LO6RS_TEST_CHECK(name == "Behavior futureLiteral" && &codec == &f);
@@ -197,7 +197,7 @@ void related_definitions() {
     LO6RS_TEST_CHECK(world.m_objects.size() == 2 && world.m_pAlias == world.m_objects[0]);
     LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
     LO6RS_TEST_CHECK(world.m_objects[0]->score() == 6 && world.m_objects[1]->score() == 20);
-    LO6RS_TEST_CHECK(world.m_objects[1]->classInfo().parent() == &world.m_objects[0]->classInfo());
+    LO6RS_TEST_CHECK(world.m_objects[1]->GetClassInfo().parent() == &world.m_objects[0]->GetClassInfo());
 }
 
 void consume(const fs::path& dir) {
@@ -265,8 +265,8 @@ void consume(const fs::path& dir) {
                          world.m_objects[0] != world.m_objects[1]);
         LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
         LO6RS_TEST_CHECK(world.m_pAlias->score() == 21 && world.m_objects[1]->score() == 12);
-        LO6RS_TEST_CHECK(&world.m_pAlias->classInfo() == &list.get(index));
-        LO6RS_TEST_CHECK(world.m_pAlias->classInfo().isA(CBehavior::staticClassInfo()));
+        LO6RS_TEST_CHECK(&world.m_pAlias->GetClassInfo() == &list.get(index));
+        LO6RS_TEST_CHECK(world.m_pAlias->GetClassInfo().isA(CBehavior::GetStaticClassInfo()));
         LO6RS_TEST_CHECK(!world.m_pAlias->genericData());
         std::ostringstream round;
         write_graph(round, graph, test.m_format, c);
@@ -280,8 +280,8 @@ void consume(const fs::path& dir) {
         LO6RS_TEST_CHECK(world.m_pAlias->score() == 21);
         auto& bridge = dynamic_cast<CBridge&>(*world.m_pAlias);
         CBridge copied(bridge);
-        LO6RS_TEST_CHECK(&copied.classInfo() == &bridge.classInfo() && copied.score() == 21);
-        auto new_object_ptr = world.m_pAlias->classInfo().create();
+        LO6RS_TEST_CHECK(&copied.GetClassInfo() == &bridge.GetClassInfo() && copied.score() == 21);
+        auto new_object_ptr = world.m_pAlias->GetClassInfo().create();
         LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*new_object_ptr).score() == 4);
         LO6RS_TEST_CHECK(requests == 1);
     }
@@ -302,7 +302,7 @@ void consume(const fs::path& dir) {
         },
         "registered parent");
     auto duplicate_ptr = std::make_unique<CClassInfo>(CName{"different", "Behavior futureText"},
-                                                      &CBehavior::staticClassInfo());
+                                                      &CBehavior::GetStaticClassInfo());
     rejects<std::invalid_argument>(
         [&] {
             register_runtime_class(std::move(duplicate_ptr), [](const CClassInfo& c) {

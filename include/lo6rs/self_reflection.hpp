@@ -16,7 +16,7 @@
 namespace lo6rs::detail {
 struct CSelfReflectionBuilder {
     template <class T> static std::unique_ptr<CClassInfo> begin(CName name) {
-        auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::staticClassInfo());
+        auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::GetStaticClassInfo());
         info_ptr->markInspectionOnly();
         info_ptr->setNativeObjectType<T>();
         // This describes the definition object, not the mutability of an
@@ -35,7 +35,7 @@ struct CSelfReflectionBuilder {
             CName{"human", "Human-readable Name"}, value_type<memory::String>(),
             [](const T& descriptor) -> const memory::String& { return descriptor.m_name.m_human; });
     }
-    static const CClassInfo& classInfo() {
+    static const CClassInfo& GetClassInfo() {
         static const auto info_ptr = [] {
             auto result_ptr = begin<CClassInfo>({"lo6rs::CClassInfo", "Class Definition"});
             names<CClassInfo>(*result_ptr);
@@ -232,7 +232,7 @@ const CClassInfo& register_type_descriptor_class(CName name, Configure configure
             throw std::invalid_argument("descriptor class already has a different name");
         return *owner_ptr;
     }
-    auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CType::staticClassInfo());
+    auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CType::GetStaticClassInfo());
     info_ptr->markInspectionOnly();
     info_ptr->setNativeObjectType<D>();
     std::invoke(configure, *info_ptr);
@@ -260,16 +260,16 @@ void register_integer_descriptor(std::string_view programmatic, std::string_view
 /// metaclasses. Repeated calls are idempotent. Call during the single-threaded
 /// bootstrap, before inspecting descriptor views or reading documents.
 inline void initialize_self_reflection() {
-    detail::g_pDescriptorClass<CClassInfo> = &detail::CSelfReflectionBuilder::classInfo;
+    detail::g_pDescriptorClass<CClassInfo> = &detail::CSelfReflectionBuilder::GetClassInfo;
     detail::g_pDescriptorClass<CProperty> = &detail::CSelfReflectionBuilder::propertyInfo;
     detail::g_pDescriptorClass<CType> = &detail::CSelfReflectionBuilder::typeInfo;
     detail::g_pDescriptorClass<CMethod> = &detail::CSelfReflectionBuilder::methodInfo;
     detail::g_pDescriptorClass<CParameter> = &detail::CSelfReflectionBuilder::parameterInfo;
-    (void)CClassInfo::staticClassInfo();
-    (void)CProperty::staticClassInfo();
-    (void)CType::staticClassInfo();
-    (void)CMethod::staticClassInfo();
-    (void)CParameter::staticClassInfo();
+    (void)CClassInfo::GetStaticClassInfo();
+    (void)CProperty::GetStaticClassInfo();
+    (void)CType::GetStaticClassInfo();
+    (void)CMethod::GetStaticClassInfo();
+    (void)CParameter::GetStaticClassInfo();
     detail::register_integer_descriptor<std::int8_t>("lo6rs::CInt8Type",
                                                      "Signed 8-bit Integer Type");
     detail::register_integer_descriptor<std::uint8_t>("lo6rs::CUInt8Type",

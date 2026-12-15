@@ -18,10 +18,10 @@ struct CNode final : CObject {
     std::optional<CSerializedMetadata> m_rawMetadata;
     LO6RS_DECLARE_CLASS(CNode, CObject);
 };
-inline const CClassInfo& CNode::getClassInfo() {
+inline const CClassInfo& CNode::GetStaticClassInfo() {
     static const auto info_ptr = []() {
         auto class_ptr = std::make_unique<CClassInfo>(
-            CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::staticClassInfo());
+            CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo());
         class_ptr->setNativeObjectType<CNode>();
         class_ptr->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
                                string_type());
@@ -42,7 +42,7 @@ inline const CClassInfo& CNode::getClassInfo() {
     return *info_ptr;
 }
 namespace detail {
-inline const auto* const NODE_REGISTRATION = &CNode::staticClassInfo();
+inline const auto* const NODE_REGISTRATION = &CNode::GetStaticClassInfo();
 }
 class CSnapshot {
     memory::Vector<std::unique_ptr<CNode>> m_nodes;

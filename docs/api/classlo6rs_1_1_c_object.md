@@ -471,30 +471,30 @@ Source: [`include/lo6rs/reflection/object_base.hpp:182`](../../include/lo6rs/ref
 
 <a name="classlo6rs_1_1_c_object_1a7042601013020daa2f06949586bdd97b"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-virtual const CClassInfo & lo6rs::CObject::classInfo() const =0
+virtual const CClassInfo & lo6rs::CObject::GetClassInfo() const =0
 ```
 
 Source: [`include/lo6rs/reflection/object_base.hpp:185`](../../include/lo6rs/reflection/object_base.hpp#L185)
 
 <a name="classlo6rs_1_1_c_object_1af4f2ef5207611c5353bd42a3a3677455"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CObject::getClassInfo()
+const CClassInfo & lo6rs::CObject::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/object_base.hpp:186`](../../include/lo6rs/reflection/object_base.hpp#L186)
 
 <a name="classlo6rs_1_1_c_object_1a4d58d4647f5537cc76e8374a73fb6980"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CObject::staticClassInfo()
+static const CClassInfo & lo6rs::CObject::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/object_base.hpp:187`](../../include/lo6rs/reflection/object_base.hpp#L187)

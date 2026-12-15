@@ -93,16 +93,16 @@ void exercise(bool asset) {
     if (asset)
         c.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    c.select(CStrategy::staticClassInfo(), "short");
+    c.select(CStrategy::GetStaticClassInfo(), "short");
     const auto scalar = record_integer<std::uint8_t>(little_endian_integer());
     const auto name_ptr = length_prefixed_terminated_string(little_endian_index32());
-    CReflectedRecordLayout settings(CSettings::staticClassInfo());
+    CReflectedRecordLayout settings(CSettings::GetStaticClassInfo());
     settings.value("m_mode", scalar);
-    auto linear_ptr = memory::make_shared<CReflectedRecordLayout>(CLinear::staticClassInfo(), c);
+    auto linear_ptr = memory::make_shared<CReflectedRecordLayout>(CLinear::GetStaticClassInfo(), c);
     linear_ptr->value("Slope", scalar).value("Count", scalar);
-    CReflectedRecordLayout step(CStep::staticClassInfo(), c);
+    CReflectedRecordLayout step(CStep::GetStaticClassInfo(), c);
     step.value("Count", scalar).value("Name", record_string(name_ptr));
-    const auto& base = CStrategy::staticClassInfo();
+    const auto& base = CStrategy::GetStaticClassInfo();
     const std::vector<CBinaryObjectAlternative> alternatives{{"L", linear_ptr},
                                                              {"S", step.prepare()}};
     const auto codec = record_binary_object(name_ptr, base, alternatives, true);
@@ -145,8 +145,8 @@ void exercise(bool asset) {
     std::istream input(&buffer);
     auto result = read(input, c, false);
     check(input.get() == '!' && result.m_settings.m_mode == 5 && result.m_tail == 19);
-    check(&result.m_first->classInfo() == &CLinear::staticClassInfo());
-    check(&result.m_second->classInfo() == &CStep::staticClassInfo());
+    check(&result.m_first->GetClassInfo() == &CLinear::GetStaticClassInfo());
+    check(&result.m_second->GetClassInfo() == &CStep::GetStaticClassInfo());
     auto& restored = static_cast<CLinear&>(*result.m_first);
     check(restored.m_slope == 8 && restored.m_count == 7 && restored.m_hidden == 99);
     check(static_cast<CStep&>(*result.m_second).m_name == "xy");
@@ -190,17 +190,17 @@ void exercise(bool asset) {
         rejects([&] { (void)layout.decode(expected, c); });
         auto staged = c;
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CLinear::staticClassInfo(), "alternate");
+            active.selectCompatibility(CLinear::GetStaticClassInfo(), "alternate");
         };
         reject_before_factory(expected, staged);
-        check(!c.selectedProfile(CLinear::staticClassInfo()));
+        check(!c.selectedProfile(CLinear::GetStaticClassInfo()));
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CStep::staticClassInfo(), "alternate");
+            active.selectCompatibility(CStep::GetStaticClassInfo(), "alternate");
         };
         const int previous = constructions;
         rejects([&] { (void)decode(expected, staged); });
         check(constructions == previous + 1 && live == previous_live);
-        check(!c.selectedProfile(CStep::staticClassInfo()));
+        check(!c.selectedProfile(CStep::GetStaticClassInfo()));
         // A failed operation must not publish knowledge even in permissive mode.
         check(c.compatibilityMode() == CompatibilityMode::PERMISSIVE);
     }
@@ -289,7 +289,7 @@ void exercise(bool asset) {
         (void)record_binary_object(name_ptr, base, {{"S", step.prepare()}, {"X", step.prepare()}});
     });
     rejects([&] {
-        (void)record_binary_object(name_ptr, CObject::staticClassInfo(),
+        (void)record_binary_object(name_ptr, CObject::GetStaticClassInfo(),
                                    {{"S", step.prepare()}, {"S", settings.prepare()}});
     });
     rejects([&] { (void)record_binary_object(name_ptr, base, {{"S", {}}}); });

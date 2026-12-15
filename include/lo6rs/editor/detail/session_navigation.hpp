@@ -65,8 +65,8 @@ inline CObject& CSession::duplicate(std::string id) {
     auto obj_ptr = memory::share(recovered_ptr && recovered_ptr->m_unknownClassName &&
                                          recovered_ptr->m_pUnknownBase
                                      ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_pUnknownBase)
-                                     : source.classInfo().create());
-    for (auto property_ptr : source.classInfo().properties()) {
+                                     : source.GetClassInfo().create());
+    for (auto property_ptr : source.GetClassInfo().properties()) {
         auto v = property_ptr->type().copyValue(property_ptr->address(source));
         property_ptr->assign(*obj_ptr, v);
     }
@@ -101,7 +101,7 @@ inline std::vector<std::string> CSession::objectChoices(std::string_view n) cons
     std::vector<std::string> result;
     for (auto& [id, v] : m_objects)
         if (v.alive() && (!v.readOnly() || t.pointeeConst()) &&
-            v.read().classInfo().isA(*t.referencedClass()))
+            v.read().GetClassInfo().isA(*t.referencedClass()))
             result.push_back(id);
     std::sort(result.begin(), result.end());
     return result;
@@ -118,7 +118,7 @@ inline void CSession::chooseObject(std::string_view n, std::optional<std::string
 }
 
 inline void CSession::selectView(CObjectView view) {
-    if (!m_compatibilityContext.classVisible(view.read().classInfo()))
+    if (!m_compatibilityContext.classVisible(view.read().GetClassInfo()))
         throw std::invalid_argument("class not visible in editor context");
     if (m_selected.alive())
         m_navigation.push_back(m_selected);

@@ -123,7 +123,7 @@ void check_named_lists() {
     check(x.m_name.value() == 0 && y.m_name.value() == 1);
     // Bare native serialization must not discard contextual catalog identity.
     auto bare_ptr = value_type<NameRef>();
-    auto& type = x.classInfo().property("m_name").type();
+    auto& type = x.GetClassInfo().property("m_name").type();
     // Exact value and tag both matter, even when names and indices match.
     auto wrong_value_ptr = std::make_shared<CList<int, CNameTag>>(
         CName{"names", "Names"}, value_type<int>(), true, ListRegistration::CONTEXT_LOCAL);

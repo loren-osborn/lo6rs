@@ -53,7 +53,7 @@ LO6RS_END_CLASS()
 struct CWrongRuntimeBridge : CObject {
     const CClassInfo& m_descriptor;
     explicit CWrongRuntimeBridge(const CClassInfo& cls) : m_descriptor(cls) {}
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         return m_descriptor;
     }
 };
@@ -72,7 +72,7 @@ CParameterizedTree::treeConstructRead(std::istream& in, const CClassInfo& cls, c
     ++g_factoryCalls;
     if (g_bWrongRuntimeBridge && cls.name().m_programmatic == "ParameterizedRuntime")
         return std::make_unique<CWrongRuntimeBridge>(cls);
-    if (&cls != &CSized::staticClassInfo())
+    if (&cls != &CSized::GetStaticClassInfo())
         return cls.create();
     auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
     if (width == 99)
@@ -230,7 +230,7 @@ int main() {
         write_tree(out, source, f);
         LO6RS_TEST_CHECK(out.str() == expected);
         auto read = [&](std::string bytes, CContext c = {},
-                        const CClassInfo& base = CObject::staticClassInfo()) {
+                        const CClassInfo& base = CObject::GetStaticClassInfo()) {
             std::istringstream in(std::move(bytes));
             return read_tree(in, f, c, base);
         };
@@ -263,7 +263,7 @@ int main() {
         denied.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
         auto before = g_factoryCalls;
         LO6RS_TEST_THROWS(read(expected, denied));
-        LO6RS_TEST_THROWS(read(expected, {}, CHolder::staticClassInfo()));
+        LO6RS_TEST_THROWS(read(expected, {}, CHolder::GetStaticClassInfo()));
         LO6RS_TEST_CHECK(g_factoryCalls == before);
         CContext limited;
         limited.limits().m_maxCollection = 3;
@@ -311,7 +311,7 @@ int main() {
         // A consumer factory must not evade authoritative runtime layout
         // validation just by returning the advertised class descriptor.
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-            CName{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::staticClassInfo());
+            CName{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::GetStaticClassInfo());
         definition_ptr->addRuntimeProperty(CName{"value", "Value"}, integer_type<int>());
         const auto* descriptor_ptr = definition_ptr.get();
         register_runtime_class(std::move(definition_ptr), [](const CClassInfo& cls) {
@@ -323,7 +323,7 @@ int main() {
         std::ostringstream runtime_out;
         write_tree(runtime_out, *runtime_ptr, f);
         auto runtime_copy_ptr = read(runtime_out.str());
-        LO6RS_TEST_CHECK(&runtime_copy_ptr->classInfo() == &runtime_class &&
+        LO6RS_TEST_CHECK(&runtime_copy_ptr->GetClassInfo() == &runtime_class &&
                          runtime_class.property("value").get<int>(*runtime_copy_ptr) == 42);
         g_bWrongRuntimeBridge = true;
         bool bad_bridge_bool = false;

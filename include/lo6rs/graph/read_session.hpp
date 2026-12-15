@@ -56,7 +56,7 @@ class CGraphReadSession {
                 throw CLegacyException("duplicate or zero graph identity");
     }
     void authorizeEmbedded(const CObject& value, const CContext& child) const {
-        const auto& cls = value.classInfo();
+        const auto& cls = value.GetClassInfo();
         if (!child.classVisible(cls) || cls.recoveryOnly() ||
             graph_class(m_format.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
                         m_format, child) != &cls ||
@@ -83,12 +83,12 @@ class CGraphReadSession {
         detail::context_execution(m_context).m_readObjectValue =
             [this](std::istream& stream, CObject& value, const CContext& child) {
                 if (detail::context_execution(child).m_pTextClassBodies) {
-                    read_known_text_class_name(stream, value.classInfo().name().m_programmatic,
-                                               value.classInfo().name().m_human, child);
+                    read_known_text_class_name(stream, value.GetClassInfo().name().m_programmatic,
+                                               value.GetClassInfo().name().m_human, child);
                     authorizeEmbedded(value, child);
                 } else if (!m_format.m_pTreeClassRead ||
                            graph_class(m_format.m_pTreeClassRead(stream, child), m_format, child) !=
-                               &value.classInfo())
+                               &value.GetClassInfo())
                     throw CLegacyException("incompatible embedded graph class");
                 read_object(stream, value, m_format, child);
             };
@@ -124,7 +124,7 @@ class CGraphReadSession {
     void install(std::size_t i, std::shared_ptr<CObject> object_ptr) {
         m_result.m_nodes[i] = std::move(object_ptr);
         auto& node = m_result.at(i);
-        for (auto property_ptr : node.classInfo().properties())
+        for (auto property_ptr : node.GetClassInfo().properties())
             m_initial.push_back(
                 {&node, ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, node)});
         m_context.bind(m_result.m_identities[i], node);
@@ -151,7 +151,7 @@ class CGraphReadSession {
     }
     CObject* placeholder(std::size_t i, const CClassInfo& expected) {
         if (m_result.m_nodes[i]) {
-            if (!m_result.m_nodes[i]->classInfo().isA(expected))
+            if (!m_result.m_nodes[i]->GetClassInfo().isA(expected))
                 throw CLegacyException("incompatible unknown object reference");
             return m_result.m_nodes[i].get();
         }
@@ -260,7 +260,7 @@ class CGraphReadSession {
         if (!m_result.m_nodes[0])
             placeholder(0, m_context.policy().m_pUnknownRootBase
                                ? *m_context.policy().m_pUnknownRootBase
-                               : CObject::staticClassInfo());
+                               : CObject::GetStaticClassInfo());
         memory::Vector<bool> done(size());
         auto parse = [&](std::size_t i) {
             parseBody(i, bodies[i]);
@@ -284,7 +284,7 @@ class CGraphReadSession {
         for (std::size_t i = 0; i < size(); ++i)
             if (!done[i]) {
                 if (!m_result.m_nodes[i])
-                    placeholder(i, CObject::staticClassInfo());
+                    placeholder(i, CObject::GetStaticClassInfo());
                 parse(i);
             }
     }

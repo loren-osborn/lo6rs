@@ -125,7 +125,7 @@ int main() {
         LO6RS_TEST_THROWS(encode_tree_section(null, text));
         std::istringstream wrong_base(expected);
         LO6RS_TEST_THROWS(read_tree_section(wrong_base, expected.size(), text, {},
-                                            CFrameInfo::staticClassInfo()));
+                                            CFrameInfo::GetStaticClassInfo()));
         std::cout << "tree sections PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

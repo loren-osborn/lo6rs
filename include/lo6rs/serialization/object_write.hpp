@@ -12,17 +12,17 @@ namespace lo6rs::serialization {
 /// Emit an object body; reference identities and outer framing belong to its caller.
 inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                          const CContext& c = {}) {
-    if (o.definitionObject() || o.classInfo().inspectionOnly())
+    if (o.definitionObject() || o.GetClassInfo().inspectionOnly())
         throw CLegacyException("live metadata definitions are inspection-only");
     detail::check_format(f);
     if (!c.limits().m_maxDepth)
         throw CLegacyException("object depth limit exceeded");
-    if (!c.classVisible(o.classInfo()))
+    if (!c.classVisible(o.GetClassInfo()))
         throw CLegacyException("object class is not available in this asset context");
     // Profiles can project a member through an entirely different CType. The
     // native property constraint still applies, even to fields omitted by a
     // profile, just as it does at the end of a reflected read transaction.
-    for (auto cls_ptr = &o.classInfo(); cls_ptr; cls_ptr = cls_ptr->parent())
+    for (auto cls_ptr = &o.GetClassInfo(); cls_ptr; cls_ptr = cls_ptr->parent())
         for (const auto& property : cls_ptr->ownProperties())
             property.validateConstraint(o);
     detail::require_text_body_format(f, c);
@@ -38,12 +38,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         .requireDynamicProperties(o);
     if (detail::context_execution(c).m_observeObjectLayout)
         detail::context_execution(c).m_observeObjectLayout(o, c);
-    if (detail::has_selected_profile(o.classInfo(), c) &&
+    if (detail::has_selected_profile(o.GetClassInfo(), c) &&
         (!o.dynamicProperties().empty() ||
          (o.genericData() &&
           (!o.genericProperties().empty() || o.genericData()->m_unknownClassName))))
         throw CLegacyException("selected class profile cannot emit undeclared retained properties");
-    auto fields = detail::fields(o.classInfo(), c);
+    auto fields = detail::fields(o.GetClassInfo(), c);
     detail::CTranslationSources translated;
     for (auto& field : fields)
         if (field.m_pTranslationProfile)
@@ -52,8 +52,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                            ? detail::context_execution(c).m_pBinaryDocument
                            : nullptr;
     if (binary_ptr)
-        binary_ptr->registerObject(o.classInfo(), c);
-    detail::check_dynamic_schema(o.classInfo(), fields);
+        binary_ptr->registerObject(o.GetClassInfo(), c);
+    detail::check_dynamic_schema(o.GetClassInfo(), fields);
     const bool dynamic_section_bool =
         dynamic_property_schema() && (!f.m_pNextField || !o.dynamicProperties().empty());
     const auto* generic_ptr = o.genericData();
@@ -101,7 +101,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                 for (auto& field : fields)
                     if (field.m_name == p.m_key)
                         throw CLegacyException("generic property collides with declared schema");
-                if (detail::declared_property_name(o.classInfo(), p.m_key))
+                if (detail::declared_property_name(o.GetClassInfo(), p.m_key))
                     throw CLegacyException("generic property collides with declared property");
             }
         }
@@ -195,12 +195,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     };
     auto write_field = [&](const detail::CBoundField& field) {
         if (binary_order_ptr) {
-            auto representation = binary_ptr->recoveredField(o.classInfo(), field.m_name);
+            auto representation = binary_ptr->recoveredField(o.GetClassInfo(), field.m_name);
             if (representation && representation->m_bDifferentLayout)
                 throw CLegacyException("missing typed override for retained binary layout");
         }
         start_field(field.m_name, {}, false);
-        auto scoped = detail::field_context(f, c, o.classInfo(), field);
+        auto scoped = detail::field_context(f, c, o.GetClassInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto write = [&](std::ostream& target) {
             auto value = [&] {
@@ -239,7 +239,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !p.m_value.m_children.empty())
                 throw CLegacyException("invalid opaque binary field representation");
             if (p.m_bTypedBinary) {
-                auto representation = binary_ptr->recoveredField(o.classInfo(), p.m_key);
+                auto representation = binary_ptr->recoveredField(o.GetClassInfo(), p.m_key);
                 if (!p.m_pPromoted || !representation ||
                     std::none_of(representation->m_types.begin(), representation->m_types.end(),
                                  [&](const auto& type_ptr) {

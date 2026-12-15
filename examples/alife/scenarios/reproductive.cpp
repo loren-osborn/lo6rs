@@ -21,7 +21,7 @@ std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mo
         if (hunter(*c))
             continue;
         auto individual_ptr = std::dynamic_pointer_cast<CReproductiveCreature>(
-            create(false, &CReproductiveCreature::staticClassInfo()));
+            create(false, &CReproductiveCreature::GetStaticClassInfo()));
         static_cast<CEvolvingTrailCreature&>(*individual_ptr) =
             dynamic_cast<const CEvolvingTrailCreature&>(*c);
         individual_ptr->m_reproductionMode = mode;

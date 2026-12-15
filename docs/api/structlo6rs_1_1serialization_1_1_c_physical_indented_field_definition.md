@@ -28,20 +28,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:165`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a4c64055f7e46fa27460b8f7c73101fd6"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a692d3a9c1cb1f7822778818f480f5b2a"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)

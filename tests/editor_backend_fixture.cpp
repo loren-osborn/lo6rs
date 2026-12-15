@@ -5,7 +5,7 @@ int main() try {
     CSample sample;
     lo6rs::editor::CSession session;
     session.select(sample);
-    const auto& property = sample.classInfo().property("value");
+    const auto& property = sample.GetClassInfo().property("value");
     if (property.get<int>(sample) != 10 || session.text("value") != "10")
         throw std::runtime_error("editor fixture initial value changed");
     session.editText("value", "42");

@@ -82,7 +82,7 @@ LO6RS_END_CLASS()
 
 int main() {
     const auto byte = record_integer<std::uint8_t>(little_endian_integer());
-    CReflectedRecordLayout item(CItem::staticClassInfo());
+    CReflectedRecordLayout item(CItem::GetStaticClassInfo());
     item.value("m_value", byte);
     auto slot = record_named_slot(
         record_string(length_prefixed_terminated_string(little_endian_index32())),
@@ -92,7 +92,7 @@ int main() {
     auto slots = record_named_slots(
         record_sequence<Slots>(counted_collection(little_endian_index32()), slot),
         NamedSlotDuplicates::REJECT);
-    CReflectedRecordLayout parent(CParent::staticClassInfo());
+    CReflectedRecordLayout parent(CParent::GetStaticClassInfo());
     parent.namedSharedObjects("m_names", "m_items", slots).value("m_tail", byte);
 
     CParent source;

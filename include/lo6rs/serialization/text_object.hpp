@@ -8,7 +8,7 @@ namespace lo6rs::serialization {
 namespace detail {
 inline void require_text_object_layout(const CReflectedRecordLayout& layout,
                                        const CObject& object) {
-    if (!layout.textFramed() || &layout.targetClass() != &object.classInfo())
+    if (!layout.textFramed() || &layout.targetClass() != &object.GetClassInfo())
         throw CLegacyException("Text object envelope requires its exact framed class body");
 }
 } // namespace detail
@@ -79,9 +79,9 @@ inline std::string encode_text_definition(const CObject& object,
                                           const CSerializationRegistry& registry, unsigned int mode,
                                           const CContext& c = {}) {
     detail::require_text_definition_context(c);
-    if (detail::has_selected_profile(object.classInfo(), c) ||
-        detail::structural_text_class(object.classInfo().name().m_programmatic, c) !=
-            &object.classInfo())
+    if (detail::has_selected_profile(object.GetClassInfo(), c) ||
+        detail::structural_text_class(object.GetClassInfo().name().m_programmatic, c) !=
+            &object.GetClassInfo())
         throw CLegacyException("Text definition requires an unshimmed visible canonical class");
     const auto layout_ptr = registry.selectInlineLayout(object, mode);
     return encode_text_object(*layout_ptr, object, {{}, true}, c);
@@ -92,7 +92,7 @@ inline std::string encode_text_definition(const CObject& object,
 /// reference identities and recovery placeholders belong to other envelopes.
 inline std::unique_ptr<CObject>
 read_text_definition(std::istream& in, std::size_t size, const CSerializationRegistry& registry,
-                     unsigned int mode, const CClassInfo& expected = CObject::staticClassInfo(),
+                     unsigned int mode, const CClassInfo& expected = CObject::GetStaticClassInfo(),
                      const CContext& c = {}) {
     detail::require_text_definition_context(c);
     if (!in || size > c.limits().m_maxGraphBytes)

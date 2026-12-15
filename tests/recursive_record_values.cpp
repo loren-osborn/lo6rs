@@ -85,10 +85,10 @@ void collection_description() {
 }
 CStreamRecordValue<CNode> recursive_node(const CContext& c) {
     const auto byte = record_integer<std::uint8_t>(little_endian_integer());
-    CReflectedRecordLayout leaf(CLeaf::staticClassInfo(), c);
+    CReflectedRecordLayout leaf(CLeaf::GetStaticClassInfo(), c);
     leaf.value("Number", byte);
     auto object = record_binary_object(length_prefixed_terminated_string(little_endian_index32()),
-                                       CObject::staticClassInfo(), {{"L", leaf.prepare()}}, true);
+                                       CObject::GetStaticClassInfo(), {{"L", leaf.prepare()}}, true);
     CRecursiveRecordValues definitions;
     auto child = definitions.declare<CNode>("node");
     CStreamRecordLayout<CNode> node;
@@ -106,7 +106,7 @@ void exercise_tree(bool asset) {
     if (asset)
         c.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    c.select(CLeaf::staticClassInfo(), "short");
+    c.select(CLeaf::GetStaticClassInfo(), "short");
     auto root = recursive_node(c);
     check(!root.binaryDescription());
     CStreamRecordLayout<CDocument> document;
@@ -154,7 +154,7 @@ void exercise_tree(bool asset) {
     check(stream.get() == '!');
     node_ptr = &restored.m_root;
     for (unsigned i = 0; i < DEPTH; ++i) {
-        check(node_ptr->m_leaf && &node_ptr->m_leaf->classInfo() == &CLeaf::staticClassInfo());
+        check(node_ptr->m_leaf && &node_ptr->m_leaf->GetClassInfo() == &CLeaf::GetStaticClassInfo());
         auto& leaf = static_cast<CLeaf&>(*node_ptr->m_leaf);
         check(leaf.m_value == i && leaf.m_hidden == 99 && node_ptr->m_tail == i + 100);
         check(node_ptr->m_children.size() == static_cast<std::size_t>(i + 1 < DEPTH));
@@ -194,14 +194,14 @@ void exercise_tree(bool asset) {
         rejects([&] { (void)document.decode(expected, c); });
         auto staged = c;
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CMarker::staticClassInfo(), "renamed");
+            active.selectCompatibility(CMarker::GetStaticClassInfo(), "renamed");
         };
         // All leaves have been constructed when the last outer tail is missing.
         rejects([&] { (void)decode(expected.substr(0, expected.size() - 1), staged); });
-        check(g_live == previous && !c.selectedProfile(CMarker::staticClassInfo()));
+        check(g_live == previous && !c.selectedProfile(CMarker::GetStaticClassInfo()));
         check(c.compatibilityMode() == CompatibilityMode::PERMISSIVE);
         check(document.encode(decode(expected, staged), staged) == expected);
-        check(c.selectedProfile(CMarker::staticClassInfo()) && g_live == previous);
+        check(c.selectedProfile(CMarker::GetStaticClassInfo()) && g_live == previous);
     }
     // Nullable leaf and sibling slots use the same recursive grammar.
     CDocument siblings;

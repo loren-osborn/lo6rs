@@ -22,7 +22,7 @@ LO6RS_END_CLASS()
 } // namespace
 
 bool narrow_reflection_contract() {
-    const auto& cls = CNarrowActor::staticClassInfo();
+    const auto& cls = CNarrowActor::GetStaticClassInfo();
     auto object_ptr = cls.create();
     const auto& health = cls.property("health");
     const auto& increment = cls.method("increment");
@@ -39,7 +39,7 @@ bool narrow_reflection_contract() {
         health.type().nativeDescriptor()->id() != ilcpl::type_id<int>())
         return false;
     CObjectView view(*object_ptr);
-    if (!cls.isPublished() || cls.parent() != &CObject::staticClassInfo() ||
+    if (!cls.isPublished() || cls.parent() != &CObject::GetStaticClassInfo() ||
         health.get<int>(*object_ptr) != 5 || !view.alive())
         return false;
     health.set(*object_ptr, 6);

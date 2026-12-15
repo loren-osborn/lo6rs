@@ -83,7 +83,7 @@ void schema_authority() {
     source.m_second = 52;
     const auto& format = default_binary_format();
     CContext historical;
-    historical.select(source.classInfo(), "older");
+    historical.select(source.GetClassInfo(), "older");
     const auto old_bytes = tree_bytes(format, source, historical);
     const auto native_bytes = tree_bytes(format, source);
     rejects([&] { read_tree(format, old_bytes); });
@@ -134,7 +134,7 @@ void schema_authority() {
           "exact historical profile was treated as a mismatch");
     // A selected shim is exclusive even when reconciliation is possible.
     CContext reordered;
-    reordered.select(source.classInfo(), "reordered");
+    reordered.select(source.GetClassInfo(), "reordered");
     rejects([&] { read_tree(format, native_bytes, reordered); });
     reordered.policy().m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
         return evidence.m_stored.size() == 2 && evidence.m_expected.size() == 2 &&
@@ -147,7 +147,7 @@ void schema_authority() {
     CContext permissive_shim;
     permissive_shim.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    permissive_shim.select(source.classInfo(), "older");
+    permissive_shim.select(source.GetClassInfo(), "older");
     permissive_shim.policy().m_authorizeBinarySchemaMismatch =
         [](const CBinarySchemaMismatch&) -> bool {
         throw std::runtime_error("shim mismatch must not offer native fallback");
@@ -166,7 +166,7 @@ void schema_authority() {
     });
     check(target_shim.m_first == -1, "native-only Text modified shim destination");
     CContext ignoring_shim;
-    ignoring_shim.select(source.classInfo(), "older");
+    ignoring_shim.select(source.GetClassInfo(), "older");
     ignoring_shim.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
     std::istringstream ignored_input(native_text.str());
     rejects([&] {
@@ -179,7 +179,7 @@ void schema_authority() {
     rejects([&] { read_tree(exact, native_bytes, reordered); });
     // Explicit unknown-field policy is authorization; no duplicate callback.
     CContext extended;
-    extended.select(source.classInfo(), "extra");
+    extended.select(source.GetClassInfo(), "extra");
     const auto extra_bytes = tree_bytes(format, source, extended);
     CContext ignore;
     ignore.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
@@ -190,7 +190,7 @@ void schema_authority() {
           "already authorized unknown field invoked mismatch callback");
     // An incompatible type is not made decodable by a positive policy response.
     CContext wrong;
-    wrong.select(source.classInfo(), "wrong");
+    wrong.select(source.GetClassInfo(), "wrong");
     rejects([&] { read_tree(format, tree_bytes(format, source, wrong), approval); });
     check(calls == 3, "incompatible type offered as reconcilable");
     // Graph decisions are cached only for this class within one document.
@@ -209,7 +209,7 @@ void mode_authority() {
     source.m_first = 41;
     const auto& format = default_binary_format();
     CContext older;
-    older.select(source.classInfo(), "older");
+    older.select(source.GetClassInfo(), "older");
     const auto bytes = tree_bytes(format, source, older);
     CContext reader;
     reader.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
@@ -231,7 +231,7 @@ void mode_authority() {
     check(restored_ptr->m_first == 41 && restored_ptr->m_second == 2 && calls == 2,
           "permissive mode requested redundant known-field approval");
     CContext reordered;
-    reordered.select(source.classInfo(), "reordered");
+    reordered.select(source.GetClassInfo(), "reordered");
     restored_ptr = read_tree(format, tree_bytes(format, source, reordered), reader);
     check(restored_ptr->m_first == 41 && restored_ptr->m_second == 2 && calls == 2,
           "permissive mode requested redundant reordered-field approval");
@@ -260,7 +260,7 @@ void typed_recovery_authority() {
     source.m_first = 41;
     const auto& format = default_binary_format();
     CContext historical;
-    historical.select(source.classInfo(), "wrong");
+    historical.select(source.GetClassInfo(), "wrong");
     const auto bytes = format.encodeObject(source, historical);
     auto fresh = [] {
         CContext context;

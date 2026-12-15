@@ -18,7 +18,7 @@ int main() {
     if (p == all.end() || d == all.end() || a == all.end() || p >= d || (*d)->parent() != *p)
         return 1;
     auto placeholder_ptr = detail::make_unknown(**a);
-    if (!placeholder_ptr || &placeholder_ptr->classInfo() != *a)
+    if (!placeholder_ptr || &placeholder_ptr->GetClassInfo() != *a)
         return 4;
     sample::CChild source, dest;
     source.m_value.m_value = 123;

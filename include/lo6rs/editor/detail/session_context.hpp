@@ -41,7 +41,7 @@ inline serialization::CContext CSession::context() const {
 }
 
 inline bool CSession::hasSelectedProfile() const {
-    return serialization::detail::has_selected_profile(inspect().classInfo(),
+    return serialization::detail::has_selected_profile(inspect().GetClassInfo(),
                                                        m_compatibilityContext);
 }
 inline void CSession::requireNativeExtensionEditing() const {
@@ -49,7 +49,7 @@ inline void CSession::requireNativeExtensionEditing() const {
         throw std::invalid_argument("native extension editing is not part of the selected profile");
 }
 inline CName CSession::className() const {
-    return serialization::detail::graph_class_name(inspect().classInfo(), m_compatibilityContext);
+    return serialization::detail::graph_class_name(inspect().GetClassInfo(), m_compatibilityContext);
 }
 inline const CProperty& CSession::property(std::string_view n) const {
     if (hasSelectedProfile()) {
@@ -58,7 +58,7 @@ inline const CProperty& CSession::property(std::string_view n) const {
             throw std::invalid_argument("contextual property has no native member address");
         return *view.nativeProperty();
     }
-    auto& p = inspect().classInfo().property(n);
+    auto& p = inspect().GetClassInfo().property(n);
     if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;

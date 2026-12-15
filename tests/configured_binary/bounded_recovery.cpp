@@ -3,7 +3,7 @@
 void recover_bounded_objects_and_forests() {
     const auto& f = default_stream_binary();
     CContext future;
-    future.select(CEntry::staticClassInfo(), "future");
+    future.select(CEntry::GetStaticClassInfo(), "future");
     CEntry a, b;
     a.m_name = "first known";
     a.m_future = "first hidden";
@@ -52,7 +52,7 @@ void recover_bounded_objects_and_forests() {
     CEntry referencing;
     referencing.m_pFutureLink = memory::make_shared<CEntry>();
     CContext reference_profile;
-    reference_profile.select(CEntry::staticClassInfo(), "future-graph");
+    reference_profile.select(CEntry::GetStaticClassInfo(), "future-graph");
     reference_profile.bind("1", *referencing.m_pFutureLink);
     auto reference_bytes = f.encodeObject(referencing, reference_profile);
     std::istringstream reference_input(reference_bytes);

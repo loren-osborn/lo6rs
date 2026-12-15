@@ -79,7 +79,7 @@ void policy_and_callback() {
     declaration.m_revision = 6;
     declaration.m_layoutPolicy = TextClassLayoutPolicy::SUPPLEMENTARY;
     declaration.m_declarationPolicy = TextRuntimeDeclarationPolicy::ON_DEMAND;
-    const auto& cls = CFixture::staticClassInfo();
+    const auto& cls = CFixture::GetStaticClassInfo();
     const CSchemaRegistry codecs;
     CFixture root;
     root.m_pNext = &root;
@@ -140,7 +140,7 @@ void policy_and_callback() {
     }
 }
 void selected_layout_evidence() {
-    const auto& cls = CFixture::staticClassInfo();
+    const auto& cls = CFixture::GetStaticClassInfo();
     const CSchemaRegistry codecs;
     CFixture root;
     root.m_pNext = &root;

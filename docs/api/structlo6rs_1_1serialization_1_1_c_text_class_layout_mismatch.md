@@ -69,20 +69,20 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:29`](../../include/lo6rs/d
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a93894ba0179a5329f5f691ba132cfc5b"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::getClassInfo()
+const CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1ab6c97e2446f1f21ed3df9c1d9145795e"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)

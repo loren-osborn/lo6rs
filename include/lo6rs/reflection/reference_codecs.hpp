@@ -65,7 +65,7 @@ template <class F, class T>
 void write_reference(std::ostream& s, T* ptr, ObjectEdgeKind kind, const CContext& c) {
     if (lo6rs::serialization::detail::context_execution(c).m_writeObjectEdge) {
         auto id = lo6rs::serialization::detail::context_execution(c).m_writeObjectEdge(
-            s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+            s, {ptr, kind, &std::remove_const_t<T>::GetStaticClassInfo}, c);
         if (id) {
             if (ptr && id->empty())
                 throw CLegacyException("empty nonnull object identity");
@@ -116,7 +116,7 @@ template <class T, class F> T* read_bound_reference(std::istream& s, const CCont
     auto id = lo6rs::serialization::detail::context_execution(c).m_readGraphReference
                   ? lo6rs::serialization::detail::context_execution(c).m_readGraphReference(s, c)
                   : read_object_identity<F>(s, c);
-    return resolve_reference<T>(id, c, &std::remove_const_t<T>::staticClassInfo);
+    return resolve_reference<T>(id, c, &std::remove_const_t<T>::GetStaticClassInfo);
 }
 
 template <class T> std::shared_ptr<T> reference_owner(T* target_ptr) {
@@ -132,7 +132,7 @@ template <class T> std::shared_ptr<T> reference_owner(T* target_ptr) {
 // inline definition). Pointer codecs only select the destination handle.
 template <class T, class F>
 std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, const CContext& c) {
-    auto expected_class = &std::remove_const_t<T>::staticClassInfo;
+    auto expected_class = &std::remove_const_t<T>::GetStaticClassInfo;
     if (lo6rs::serialization::detail::context_execution(c).m_readObjectEdge) {
         auto owner = lo6rs::serialization::detail::context_execution(c).m_readObjectEdge(
             s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);

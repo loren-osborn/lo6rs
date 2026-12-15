@@ -191,7 +191,7 @@ class CTextRuntimeSchemaEnvelope {
         // Legacy revisions keep their complete source declaration prelude.
         // Revision 6 derives the selection during the existing object traversal.
         if (selectedSchema() && emitDeclarations())
-            (void)schema::CSchemaDocument::staticClassInfo();
+            (void)schema::CSchemaDocument::GetStaticClassInfo();
         auto declaration =
             !selectedSchema() && emitDeclarations() ? encode_declaration() : std::string{};
         if (emitLayouts())
@@ -285,7 +285,7 @@ class CTextRuntimeSchemaEnvelope {
     // Direct bodies lack their own root type header. Bind the explicit class
     // name to the caller-owned destination rather than constructing a new root.
     static std::string_view directClass(const CObject& object, const CContext& c) {
-        const auto& cls = object.classInfo();
+        const auto& cls = object.GetClassInfo();
         const std::string_view name = detail::graph_class_name(cls, c).m_human;
         if (cls.recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName) || name.empty() ||
@@ -358,7 +358,7 @@ class CTextRuntimeSchemaEnvelope {
                 // Graph embedded objects do not pass through node authorization.
                 detail::context_execution(child).m_observeObjectLayout = [&](const CObject& object,
                                                                              const CContext& c) {
-                    inventory.verify(object.classInfo(), c);
+                    inventory.verify(object.GetClassInfo(), c);
                 };
             }
             auto result = read(payload, bytes.size(), child);

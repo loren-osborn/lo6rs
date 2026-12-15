@@ -39,12 +39,12 @@ int run() {
         auto parent = list.findId("Parent"), child = list.findId("Child", true);
         LO6RS_TEST_CHECK(parent < child && list.resident(child) && list.count(child) == 0);
         LO6RS_TEST_CHECK(list.ids().size() == list.extent());
-        LO6RS_TEST_CHECK(&list.get(child) == &CChild::staticClassInfo());
+        LO6RS_TEST_CHECK(&list.get(child) == &CChild::GetStaticClassInfo());
         LO6RS_TEST_CHECK(list.findId("Child") == child);
         LO6RS_TEST_CHECK(list.permits(ilcpl::type_id<CClassListTag>()));
         {
             CResourceIndex<class_list> ref(child);
-            LO6RS_TEST_CHECK(list.count(child) == 1 && &*ref == &CChild::staticClassInfo());
+            LO6RS_TEST_CHECK(list.count(child) == 1 && &*ref == &CChild::GetStaticClassInfo());
             LO6RS_TEST_CHECK(list.purge() == 0);
         }
         LO6RS_TEST_CHECK(list.count(child) == 0 && list.resident(child));

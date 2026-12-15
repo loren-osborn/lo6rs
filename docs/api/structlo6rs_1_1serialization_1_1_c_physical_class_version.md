@@ -58,20 +58,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1aaaefa5cb1177eed312b6fea9d63c5095"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalClassVersion::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalClassVersion::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a92d4abdf83f377fcf7aaa80d963260b3"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalClassVersion::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalClassVersion::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)

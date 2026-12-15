@@ -128,7 +128,7 @@ auto root = read_asset_document(input, options,
             throw CError("missing document version");
         if (version == 1) {
             active.transitionCompatibility(CompatibilityMode::TRANSLATED);
-            active.selectCompatibility(CCharacter::staticClassInfo(), "v1");
+            active.selectCompatibility(CCharacter::GetStaticClassInfo(), "v1");
         } else if (version != 2) {
             throw CError("unsupported document version");
         }
@@ -286,8 +286,8 @@ assignments made by an earlier nested read. No nested savepoint is implied.
 
 ## Translation and contextual class definitions
 
-Use `CAssetContext::select(classInfo, profileName)` for an existing compiled
-profile, or `select(classInfo, CCompatibilityProfile{...})` for a profile
+Use `CAssetContext::select(GetClassInfo, profileName)` for an existing compiled
+profile, or `select(GetClassInfo, CCompatibilityProfile{...})` for a profile
 owned by this environment. The latter can supply an alternate serialized class
 name and `CSerializedField::adapt` pairs for reading and writing old fields.
 `CContext::selectCompatibility` supplies the same functionality within a read
@@ -475,7 +475,7 @@ using namespace lo6rs::serialization;
 CSerializationOptions options;
 options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
     CompatibilityMode::PERMISSIVE);
-const auto& cls = CShape::staticClassInfo();
+const auto& cls = CShape::GetStaticClassInfo();
 options.knowledge().m_pAssetContext->allowPropertyOverride(
     cls, "position", point_type(integer_type<int>(-100, 100)));
 options.knowledge().m_pAssetContext->allowPropertyOverride(

@@ -62,7 +62,7 @@ auto name_codec() {
     return record_string(length_prefixed_terminated_string(little_endian_index32()));
 }
 auto slot_codec() {
-    CReflectedRecordLayout item(CItem::staticClassInfo());
+    CReflectedRecordLayout item(CItem::GetStaticClassInfo());
     item.value("m_value", byte());
     return record_named_slot(name_codec(), presence(), item.asSharedValue<CItem>(),
                              [](std::string_view name) { return name == "a" || name == "b"; });
@@ -73,7 +73,7 @@ auto slots_codec(NamedSlotDuplicates duplicates) {
                               duplicates);
 }
 CReflectedRecordLayout layout(NamedSlotDuplicates duplicates = NamedSlotDuplicates::REJECT) {
-    CReflectedRecordLayout plan(CParent::staticClassInfo());
+    CReflectedRecordLayout plan(CParent::GetStaticClassInfo());
     plan.namedSharedObjects("m_names", "m_items", slots_codec(duplicates)).value("m_tail", byte());
     return plan;
 }
@@ -173,7 +173,7 @@ void reflected() {
     plan.readObject(absent_in, absent.size(), target);
     check(target.m_items.size() == 2 && !target.m_items[0] && !target.m_items[1]);
     // Failed binding must not leave behind either property or ownership state.
-    CReflectedRecordLayout invalid(CParent::staticClassInfo());
+    CReflectedRecordLayout invalid(CParent::GetStaticClassInfo());
     rejects([&] {
         invalid.namedSharedObjects("m_names", "m_tail", slots_codec(NamedSlotDuplicates::ALLOW));
     });
@@ -183,12 +183,12 @@ void reflected() {
 }
 void contextual_polymorphic() {
     CContext context;
-    context.select(CParent::staticClassInfo(), "historical");
-    context.select(CItem::staticClassInfo(), "historical");
-    context.select(CBranch::staticClassInfo(), "historical");
-    CReflectedRecordLayout base(CItem::staticClassInfo(), context);
+    context.select(CParent::GetStaticClassInfo(), "historical");
+    context.select(CItem::GetStaticClassInfo(), "historical");
+    context.select(CBranch::GetStaticClassInfo(), "historical");
+    CReflectedRecordLayout base(CItem::GetStaticClassInfo(), context);
     base.value("Value", byte());
-    CReflectedRecordLayout branch(CBranch::staticClassInfo(), context);
+    CReflectedRecordLayout branch(CBranch::GetStaticClassInfo(), context);
     branch.value("Value", byte()).value("Extra", byte());
     auto body =
         record_binary_shared_object<CItem>(length_prefixed_string(little_endian_index32()),
@@ -197,7 +197,7 @@ void contextual_polymorphic() {
     auto slots = record_named_slots(record_sequence<CNamedRecordSlots<Pointer>>(
                                         counted_collection(little_endian_index32()), slot),
                                     NamedSlotDuplicates::REJECT);
-    CReflectedRecordLayout plan(CParent::staticClassInfo(), context);
+    CReflectedRecordLayout plan(CParent::GetStaticClassInfo(), context);
     plan.namedSharedObjects("Names", "Items", slots).value("Tail", byte());
     CParent source;
     auto branch_ptr = std::make_shared<CBranch>();

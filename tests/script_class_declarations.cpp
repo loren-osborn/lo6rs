@@ -71,7 +71,7 @@ struct CHost {
                                                                       : (hunt ? 2.0 : 4.0);
                   };
               }) {
-        m_declarations.allowBase(CActor::staticClassInfo(), [](const CClassInfo& info) {
+        m_declarations.allowBase(CActor::GetStaticClassInfo(), [](const CClassInfo& info) {
             return std::make_unique<CBridge>(info);
         });
         m_declarations.allowType<int>("bounded", [](CSession& s,
@@ -193,7 +193,7 @@ void consume(CHost& host, const std::filesystem::path& dir) {
         auto graph = read_graph(data, *g_formatsToTest[i], context);
         auto& actor = dynamic_cast<CActor&>(graph.root());
         LO6RS_TEST_CHECK(actor.decide(15) == 1);
-        LO6RS_TEST_CHECK(actor.classInfo().property("threshold").get<int>(actor) == 30);
+        LO6RS_TEST_CHECK(actor.GetClassInfo().property("threshold").get<int>(actor) == 30);
         LO6RS_TEST_CHECK(graph.unknownClasses().empty() && loads == 1);
         std::ostringstream replay;
         write_graph(replay, graph, *g_formatsToTest[i], context);

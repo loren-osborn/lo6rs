@@ -11,7 +11,7 @@ void rejection_cases() {
     LO6RS_TEST_THROWS(read_tree(custom_in, custom, preserve));
     CContext denied;
     denied.policy().m_allowGraphClass = [](const CClassInfo& c) {
-        return &c != &COther::staticClassInfo();
+        return &c != &COther::GetStaticClassInfo();
     };
     LO6RS_TEST_THROWS(read(EXPECTED, denied));
     CContext small;

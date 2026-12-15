@@ -37,8 +37,8 @@ int main(int argc, char** argv_ptr) {
         // Limit factory use when loading externally supplied data. Only these two
         // classes are valid for this example's graph.
         context.policy().m_allowGraphClass = [](const CClassInfo& c) {
-            return &c == &demo::CTestNode::staticClassInfo() ||
-                   &c == &demo::CWeightedNode::staticClassInfo();
+            return &c == &demo::CTestNode::GetStaticClassInfo() ||
+                   &c == &demo::CWeightedNode::GetStaticClassInfo();
         };
         auto& format = serialization::format<serialization::CText>();
         std::stringstream file;

@@ -510,7 +510,7 @@ Some legacy spellings mapped to different names according to whether they repres
 | `applying_` | `m_applying` |
 | `begin_` | `m_begin` |
 | `c_` | `m_context` |
-| `class_info` | `classInfo` |
+| `class_info` | `GetClassInfo` |
 | `collection_` | `m_collection` |
 | `collection_` | `m_pCollection` |
 | `const_` | `m_constAddress` |
@@ -576,7 +576,7 @@ Some legacy spellings mapped to different names according to whether they repres
 | `set_generated_bridges` | `setGeneratedBridges` |
 | `source_` | `m_pSource` |
 | `source_` | `m_source` |
-| `static_class_info` | `staticClassInfo` |
+| `static_class_info` | `GetStaticClassInfo` |
 | `type_descriptor` | `typeDescriptor` |
 | `validate_factory_result` | `validateFactoryResult` |
 | `validate_property_metadata` | `validatePropertyMetadata` |

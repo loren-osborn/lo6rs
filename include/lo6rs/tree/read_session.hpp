@@ -35,7 +35,7 @@ class CTreeReadSession {
     }
     void authorizeEmbedded(const CObject& value, const CContext& child) {
         countDefinition(child);
-        const auto& cls = value.classInfo();
+        const auto& cls = value.GetClassInfo();
         if (!child.classVisible(cls) || cls.recoveryOnly() ||
             graph_class(m_format.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
                         m_format, child) != &cls ||
@@ -109,12 +109,12 @@ class CTreeReadSession {
     }
     void readValue(std::istream& in, CObject& object, const CContext& child) {
         if (detail::context_execution(child).m_pTextClassBodies) {
-            read_known_text_class_name(in, object.classInfo().name().m_programmatic,
-                                       object.classInfo().name().m_human, child);
+            read_known_text_class_name(in, object.GetClassInfo().name().m_programmatic,
+                                       object.GetClassInfo().name().m_human, child);
             authorizeEmbedded(object, child);
         } else {
-            auto name = tree_header_read(in, m_format, &object.classInfo(), child);
-            if (name.empty() || resolve(name, child) != &object.classInfo())
+            auto name = tree_header_read(in, m_format, &object.GetClassInfo(), child);
+            if (name.empty() || resolve(name, child) != &object.GetClassInfo())
                 throw CLegacyException("incompatible embedded tree class");
         }
         if (m_format.m_pTreeEmbeddedParametersRead) {

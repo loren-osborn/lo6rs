@@ -8,7 +8,7 @@ void graph_and_schema() {
     a.m_words.push_back("last");
     const auto& f = default_binary_format();
     CContext counted;
-    counted.select(CEntry::staticClassInfo(), "counted");
+    counted.select(CEntry::GetStaticClassInfo(), "counted");
     CEntry::sm_getterCalls = 0;
     auto bytes = graph_bytes(f, a, counted);
     LO6RS_TEST_CHECK(CEntry::sm_getterCalls == 2); // exactly once per object's selected property
@@ -33,7 +33,7 @@ void graph_and_schema() {
     check_graph(g, a, b);
     LO6RS_TEST_CHECK(graph_bytes(f, g.root()) == bytes);
     CContext reordered;
-    reordered.select(CEntry::staticClassInfo(), "reordered");
+    reordered.select(CEntry::GetStaticClassInfo(), "reordered");
     LO6RS_TEST_THROWS(load_graph(f, bytes, reordered));
     reordered.policy().m_authorizeBinarySchemaMismatch = [](const CBinarySchemaMismatch& evidence) {
         return evidence.m_className == "Entry";
@@ -46,7 +46,7 @@ void graph_and_schema() {
     CCompiledBinaryFormat exact(exact_config);
     LO6RS_TEST_THROWS(load_graph(exact, bytes, reordered));
     CContext old;
-    old.select(CEntry::staticClassInfo(), "old");
+    old.select(CEntry::GetStaticClassInfo(), "old");
     auto old_bytes = graph_bytes(f, a, old);
     LO6RS_TEST_THROWS(load_graph(f, old_bytes));
     CContext approved;
@@ -65,7 +65,7 @@ void graph_and_schema() {
     auto ignored = load_graph(f, old_bytes, old);
     LO6RS_TEST_CHECK(dynamic_cast<CEntry&>(ignored.root()).m_words == CEntry{}.m_words);
     CContext wrong;
-    wrong.select(CEntry::staticClassInfo(), "wrong");
+    wrong.select(CEntry::GetStaticClassInfo(), "wrong");
     LO6RS_TEST_THROWS(load_graph(f, bytes, wrong));
     // Multiple documents on a non-seekable stream, no session state leaking.
     CNonseekable buf(bytes + old_bytes);
@@ -95,7 +95,7 @@ void independent_field_boundaries() {
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
     CContext old;
-    old.select(CEntry::staticClassInfo(), "old");
+    old.select(CEntry::GetStaticClassInfo(), "old");
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));
     old.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
     LO6RS_TEST_THROWS(load_graph(f, bytes, old));

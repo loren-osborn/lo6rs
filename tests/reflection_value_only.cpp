@@ -426,7 +426,7 @@ int main() try {
     check(type_ptr->definitionObject());
     // The optional metaclasses are not registered merely by creating a type.
     try {
-        (void)type_ptr->classInfo();
+        (void)type_ptr->GetClassInfo();
         throw std::runtime_error("unexpected value-only metaclass bootstrap");
     } catch (const std::logic_error&) {
         // Correct: no metadata provider or class registry linked here.

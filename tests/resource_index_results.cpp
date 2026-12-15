@@ -84,7 +84,7 @@ int main() {
     codecCheck<CWire>(ref, local_context, ctx);
     check(ref.setImpl(-1, accept, ctx).hasValue() && local->count(local_a) == 1);
     CClassResourceList classes;
-    (void)CObject::staticClassInfo();
+    (void)CObject::GetStaticClassInfo();
     const auto class_id = classes.findIdImpl("lo6rs::CObject", false, ctx);
     check(class_id.hasValue());
     const auto name = classes.itemNameImpl(class_id.value(), ctx);

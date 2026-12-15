@@ -377,13 +377,13 @@ public:
     using Lo6rsDescriptorSelf = Derived;
     using Lo6rsNativeCastSelf = Derived;
     using Lo6rsParent = CType;
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<Derived>();
     }
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         if (detail::g_pDescriptorClass<Derived>)
-            return staticClassInfo();
-        return Base::classInfo();
+            return GetStaticClassInfo();
+        return Base::GetClassInfo();
     }
 
 protected:

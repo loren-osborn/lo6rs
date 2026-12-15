@@ -364,7 +364,7 @@ int main() {
     }
     // Independent application policy, without changing the frame definition.
     registry.registerClassDocument(DefaultSerializationTypes::BINARY,
-        application::CFrame::staticClassInfo(), CDocumentConfiguration::packed());
+        application::CFrame::GetStaticClassInfo(), CDocumentConfiguration::packed());
     auto packed = source.serialize(DefaultSerializationTypes::BINARY, registry);
     std::istringstream input(packed);
     application::CFrame restored;
@@ -520,7 +520,7 @@ using fixed-width integer coordinates or `float`/`double`. Points expose
 `m_first` and `m_second`. Each line or rectangle endpoint is itself a
 reflected point, described by `object_type<CPoint<T>>()`. None of these
 classes assumes a coordinate system orientation, winding or corner order.
-Register each needed template specialization by calling `staticClassInfo()`
+Register each needed template specialization by calling `GetStaticClassInfo()`
 during bootstrap before reading a document that names that class. The
 persistent class name uses a fixed-width type spelling (e.g.
 `lo6rs::CPoint<std::int32_t>`), not a compiler's RTTI spelling.
@@ -559,7 +559,7 @@ int main() {
     assert(original_ptr->encodeObject(line) == original);
 
     // Choose Y then X, signed 16-bit big-endian, with no endpoint envelope.
-    CReflectedRecordLayout layout(Point::staticClassInfo());
+    CReflectedRecordLayout layout(Point::GetStaticClassInfo());
     const auto coordinate = record_integer<std::int32_t>(
         fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     layout.value("m_y", coordinate).value("m_x", coordinate);
@@ -657,7 +657,7 @@ int main() {
     assert(rejected);
 
     // Select a more compact/readable vertex grammar for a Text polygon.
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     const auto coordinate = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',').value("m_x", coordinate).value("m_y", coordinate)
          .textDynamicExtension(TextDynamicValueSyntax::TYPE_CALL);
@@ -753,7 +753,7 @@ int main() {
     assert(restored.dynamicProperty("Label").m_value.get<std::string>() == "Sunset");
 
     // Explicitly select an ordinary reflected representation for Wire instead.
-    registry.registerOrdinaryClassMode(DefaultSerializationTypes::WIRE, CColor::staticClassInfo());
+    registry.registerOrdinaryClassMode(DefaultSerializationTypes::WIRE, CColor::GetStaticClassInfo());
     auto plan_ptr = registry.select(color, DefaultSerializationTypes::WIRE);
     assert(plan_ptr->metadataCoverage().m_dynamicProperties ==
            DynamicPropertyCoverage::TAGGED_VOCABULARY);

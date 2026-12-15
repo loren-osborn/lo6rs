@@ -189,7 +189,7 @@ Source: [`include/lo6rs/configured_stream.hpp:124`](../../include/lo6rs/configur
 ### readTree
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::CPreparedSerializationPlan::readTree(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+std::shared_ptr< CObject > lo6rs::serialization::CPreparedSerializationPlan::readTree(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/configured_stream.hpp:128`](../../include/lo6rs/configured_stream.hpp#L128)
@@ -199,7 +199,7 @@ Source: [`include/lo6rs/configured_stream.hpp:128`](../../include/lo6rs/configur
 ### readTreeSection
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CPreparedSerializationPlan::readTreeSection(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CPreparedSerializationPlan::readTreeSection(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/configured_stream.hpp:133`](../../include/lo6rs/configured_stream.hpp#L133)
@@ -239,7 +239,7 @@ Source: [`include/lo6rs/configured_stream.hpp:148`](../../include/lo6rs/configur
 ### readTreeStrict
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::CPreparedSerializationPlan::readTreeStrict(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+std::shared_ptr< CObject > lo6rs::serialization::CPreparedSerializationPlan::readTreeStrict(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/configured_stream.hpp:152`](../../include/lo6rs/configured_stream.hpp#L152)
@@ -261,7 +261,7 @@ Source: [`include/lo6rs/configured_stream.hpp:157`](../../include/lo6rs/configur
 
 ```cpp
 template <class... Bases>
-std::shared_ptr< CObject > lo6rs::serialization::CPreparedSerializationPlan::readTreePermissive(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+std::shared_ptr< CObject > lo6rs::serialization::CPreparedSerializationPlan::readTreePermissive(std::istream &in, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/configured_stream.hpp:166`](../../include/lo6rs/configured_stream.hpp#L166)
@@ -281,7 +281,7 @@ Source: [`include/lo6rs/configured_stream.hpp:174`](../../include/lo6rs/configur
 ### readTreeSectionStrict
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CPreparedSerializationPlan::readTreeSectionStrict(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CPreparedSerializationPlan::readTreeSectionStrict(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/configured_stream.hpp:179`](../../include/lo6rs/configured_stream.hpp#L179)
@@ -292,7 +292,7 @@ Source: [`include/lo6rs/configured_stream.hpp:179`](../../include/lo6rs/configur
 
 ```cpp
 template <class... Bases>
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CPreparedSerializationPlan::readTreeSectionPermissive(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CPreparedSerializationPlan::readTreeSectionPermissive(std::istream &in, std::size_t size, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/configured_stream.hpp:186`](../../include/lo6rs/configured_stream.hpp#L186)

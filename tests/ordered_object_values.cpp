@@ -84,16 +84,16 @@ void exercise(bool asset) {
     if (asset)
         context.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    context.select(CBase::staticClassInfo(), "short");
+    context.select(CBase::GetStaticClassInfo(), "short");
     const auto count = record_ordered_line(grammar, "Count", record_scalar<int, CText>());
     auto first_ptr =
-        memory::make_shared<CReflectedRecordLayout>(CFirst::staticClassInfo(), context);
+        memory::make_shared<CReflectedRecordLayout>(CFirst::GetStaticClassInfo(), context);
     first_ptr->value("Detail", record_ordered_line(grammar, "Detail", record_scalar<int, CText>()))
         .value("Count", count);
-    CReflectedRecordLayout second(CSecond::staticClassInfo(), context);
+    CReflectedRecordLayout second(CSecond::GetStaticClassInfo(), context);
     second.value("Count", count)
         .value("Label", record_ordered_line(grammar, "Label", record_remaining_text()));
-    const auto& base = CBase::staticClassInfo();
+    const auto& base = CBase::GetStaticClassInfo();
     std::vector<COrderedObjectAlternative> alternatives{{"a", first_ptr}, {"b", second.prepare()}};
     const auto codec = record_ordered_object(grammar, "Child", base, alternatives, true);
     check(!codec.binaryDescription());
@@ -133,8 +133,8 @@ void exercise(bool asset) {
     std::istream in(&buffer);
     auto restored = read(in, context, false);
     check(in.get() == '!');
-    check(&restored.m_first->classInfo() == &CFirst::staticClassInfo());
-    check(&restored.m_second->classInfo() == &CSecond::staticClassInfo());
+    check(&restored.m_first->GetClassInfo() == &CFirst::GetStaticClassInfo());
+    check(&restored.m_second->GetClassInfo() == &CSecond::GetStaticClassInfo());
     const auto& restored_first = static_cast<const CFirst&>(*restored.m_first);
     const auto& restored_second = static_cast<const CSecond&>(*restored.m_second);
     check(restored_first.m_count == 7 && restored_first.m_detail == 8 &&
@@ -172,17 +172,17 @@ void exercise(bool asset) {
         rejects([&] { parent.decode(bytes, context); });
         auto staged = context;
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CFirst::staticClassInfo(), "alternate");
+            active.selectCompatibility(CFirst::GetStaticClassInfo(), "alternate");
         };
         reject_before_factory(bytes, staged);
-        check(!context.selectedProfile(CFirst::staticClassInfo()));
+        check(!context.selectedProfile(CFirst::GetStaticClassInfo()));
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CSecond::staticClassInfo(), "alternate");
+            active.selectCompatibility(CSecond::GetStaticClassInfo(), "alternate");
         };
         const auto count_before = first_constructions;
         rejects([&] { decode(bytes, staged); });
         check(first_constructions == count_before + 1 && first_live == live);
-        check(!context.selectedProfile(CSecond::staticClassInfo()));
+        check(!context.selectedProfile(CSecond::GetStaticClassInfo()));
         check(context.compatibilityMode() == CompatibilityMode::PERMISSIVE);
         check(parent.encode(source, context) == bytes);
     }
@@ -220,8 +220,8 @@ void exercise(bool asset) {
     };
     auto restored_items = decode_collection(collection_bytes, context);
     check(restored_items.m_children.size() == 3 && !restored_items.m_children[1] &&
-          restored_items.m_children[0]->classInfo().isA(base) &&
-          &restored_items.m_children[2]->classInfo() == &CSecond::staticClassInfo());
+          restored_items.m_children[0]->GetClassInfo().isA(base) &&
+          &restored_items.m_children[2]->GetClassInfo() == &CSecond::GetStaticClassInfo());
     check(collection.encode(restored_items, context) == collection_bytes);
     for (const std::string declared : {"0", "2", "4", "10000000"}) {
         auto wrong = collection_bytes;
@@ -257,8 +257,8 @@ void exercise(bool asset) {
     auto uncounted_items = read_uncounted(uncounted_input, context, false);
     check(uncounted_input.get() == '!' && uncounted_items.m_children.size() == 3 &&
           !uncounted_items.m_children[1] &&
-          &uncounted_items.m_children[0]->classInfo() == &CFirst::staticClassInfo() &&
-          &uncounted_items.m_children[2]->classInfo() == &CSecond::staticClassInfo());
+          &uncounted_items.m_children[0]->GetClassInfo() == &CFirst::GetStaticClassInfo() &&
+          &uncounted_items.m_children[2]->GetClassInfo() == &CSecond::GetStaticClassInfo());
     check(uncounted.encode(uncounted_items, context) == uncounted_bytes);
     const auto uncounted_live = first_live;
     for (std::size_t n = 0; n < uncounted_bytes.size(); ++n) {
@@ -275,10 +275,10 @@ void exercise(bool asset) {
     if (asset) {
         auto staged = context;
         staged.policy().m_prepareAssetRead = [](const CContext& active) {
-            active.selectCompatibility(CSecond::staticClassInfo(), "alternate");
+            active.selectCompatibility(CSecond::GetStaticClassInfo(), "alternate");
         };
         rejects([&] { decode_uncounted(uncounted_bytes, staged); });
-        check(first_live == uncounted_live && !context.selectedProfile(CSecond::staticClassInfo()));
+        check(first_live == uncounted_live && !context.selectedProfile(CSecond::GetStaticClassInfo()));
     }
     check(decode_uncounted("Children=Array\n{\n}\nTail=19\n", context).m_children.empty());
     rejects([&] { decode_uncounted("Children=NULL\nTail=19\n", context); });
@@ -321,11 +321,11 @@ void exercise(bool asset) {
         record_ordered_object(grammar, "Child", base, {{"a", first_ptr}, {"b", first_ptr}});
     });
     rejects(
-        [&] { record_ordered_object(grammar, "Child", CSecond::staticClassInfo(), alternatives); });
+        [&] { record_ordered_object(grammar, "Child", CSecond::GetStaticClassInfo(), alternatives); });
     rejects(
         [&] { record_ordered_object(COrderedLineGrammar{}, "Child", base, alternatives, true); });
     auto incomplete =
-        memory::make_shared<CReflectedRecordLayout>(CFirst::staticClassInfo(), context);
+        memory::make_shared<CReflectedRecordLayout>(CFirst::GetStaticClassInfo(), context);
     rejects([&] { record_ordered_object(grammar, "Child", base, {{"a", incomplete}}); });
 }
 } // namespace

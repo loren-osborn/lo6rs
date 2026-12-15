@@ -27,7 +27,7 @@ fully constructed objects, not a stale borrowed address.
 
 ## Native and reflected ancestry are different
 
-`classInfo()` and `CClassInfo::isA()` describe the semantic class hierarchy.
+`GetClassInfo()` and `CClassInfo::isA()` describe the semantic class hierarchy.
 Use them to select properties, factories, profiles, and editor behavior. The
 native query uses a LO6RS-owned `detail::CNativeClassId` token and a virtual address query for the
 actual declared native subobject. It never consults a reflected class name,
@@ -40,7 +40,7 @@ The token is a process/linkage-local native **class** identity, not a native
 callable/value type or stable file identifier.
 Do not persist it, order serialized classes by its address, or use it as an ABI
 promise across independently loaded modules. No second class registration is needed.
-A token is available before `staticClassInfo()` or descriptor metaclasses are
+A token is available before `GetStaticClassInfo()` or descriptor metaclasses are
 constructed, avoiding initialization recursion (descriptors are themselves
 CObjects). ILCPL's native callable/type identity is unchanged.
 
@@ -54,12 +54,12 @@ expose their actual internal runtime-storage interface through a dedicated
 capability, not through the native class token.
 
 For a manually described native bridge, declare the native cast separately
-from its dynamic `classInfo()` implementation, in its public declaration:
+from its dynamic `GetClassInfo()` implementation, in its public declaration:
 
 ```cpp
 struct CManualBridge : CEnemy {
     LO6RS_DECLARE_NATIVE_CAST(CManualBridge, CEnemy);
-    // Existing constructor, contextual classInfo(), and native behavior.
+    // Existing constructor, contextual GetClassInfo(), and native behavior.
 };
 ```
 

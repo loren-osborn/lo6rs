@@ -115,7 +115,7 @@ void native_layout_envelope() {
     // native base must roll back the entire newly installed declaration batch.
     auto runtime_source = environment();
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"LayoutLocal", "Layout Local"}, &CBase::staticClassInfo());
+        CName{"LayoutLocal", "Layout Local"}, &CBase::GetStaticClassInfo());
     definition_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& definition =
         runtime_source.knowledge().m_pAssetContext->addClass(std::move(definition_ptr), factory());
@@ -126,13 +126,13 @@ void native_layout_envelope() {
     std::ostringstream runtime_out;
     envelope.writeGraph(runtime_out, original, codecs, runtime_source);
     const auto runtime_bytes = runtime_out.str();
-    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    const CSchemaNativeBase bases[] = {{&CBase::GetStaticClassInfo(), factory()}};
     auto runtime_target = environment();
     std::istringstream runtime_in(runtime_bytes);
     auto graph = envelope.readGraph(runtime_in, codecs, bases, runtime_target);
     auto& runtime_root = dynamic_cast<CBase&>(graph.root());
     check(runtime_root.m_pNext == &runtime_root &&
-              runtime_root.classInfo().property("score").get<int>(runtime_root) == 7 &&
+              runtime_root.GetClassInfo().property("score").get<int>(runtime_root) == 7 &&
               runtime_target.knowledge().m_pAssetContext->classes().size() == 1,
           "runtime schema and native layout did not compose");
     std::istringstream runtime_inspect(runtime_bytes);
@@ -390,7 +390,7 @@ void inspect_schema_presence() {
           "explicit empty forest metadata mistaken for omitted metadata");
     auto writer = environment();
     auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"InspectionClass", "Inspection Class"}, &CBase::staticClassInfo());
+        CName{"InspectionClass", "Inspection Class"}, &CBase::GetStaticClassInfo());
     cls_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& cls = writer.knowledge().m_pAssetContext->addClass(std::move(cls_ptr), factory());
     auto root_ptr = cls.create();
@@ -404,12 +404,12 @@ void inspect_schema_presence() {
               runtime.m_classLayouts && runtime.m_classLayouts->size() == 3 &&
               reader.knowledge().m_pAssetContext->classes().empty(),
           "inspection installed runtime classes");
-    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    const CSchemaNativeBase bases[] = {{&CBase::GetStaticClassInfo(), factory()}};
     auto supplementary = envelope.withClassLayoutPolicy(TextClassLayoutPolicy::SUPPLEMENTARY)
                              .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
     std::istringstream actual(runtime_out.str());
     auto restored_ptr = supplementary.readTree(actual, codecs, bases, reader);
-    check(restored_ptr->classInfo().property("score").get<int>(*restored_ptr) == 7 &&
+    check(restored_ptr->GetClassInfo().property("score").get<int>(*restored_ptr) == 7 &&
               reader.knowledge().m_pAssetContext->classes().size() == 1,
           "tagged selected declarations failed actual reconstruction");
     const auto bytes = runtime_out.str();
@@ -417,7 +417,7 @@ void inspect_schema_presence() {
         bytes.substr(0, bytes.find('\n') + 1) + bytes.substr(bytes.find("payload\n"));
     std::istringstream known(payload_only);
     auto known_ptr = supplementary.readTree(known, codecs, bases, reader);
-    check(&known_ptr->classInfo() == &restored_ptr->classInfo(),
+    check(&known_ptr->GetClassInfo() == &restored_ptr->GetClassInfo(),
           "missing metadata lost known runtime class");
     auto missing = environment();
     std::istringstream unknown(payload_only);
@@ -552,7 +552,7 @@ LO6RS_END_CLASS()
 void class_layout_mismatch_callback() {
     CSchemaRegistry codecs;
     const auto exact = CTextRuntimeSchemaEnvelope::withSelectedSchema();
-    const auto& cls = CBase::staticClassInfo();
+    const auto& cls = CBase::GetStaticClassInfo();
     const auto profile = [] {
         return CCompatibilityProfile{
             CName{"old", "Old"}, {{"native", "Old Native"}, {"next", "Next"}}, {}};
@@ -574,8 +574,8 @@ void class_layout_mismatch_callback() {
         CObject& recipient = listener;
         const auto callback = [&](const CTextClassLayoutMismatch& event, const CContext& active) {
             recipient.receiveEvent(event);
-            check(event.classInfo().inspectionOnly() && !event.classInfo().constructible() &&
-                      event.classInfo().isA(CEvent::staticClassInfo()),
+            check(event.GetClassInfo().inspectionOnly() && !event.GetClassInfo().constructible() &&
+                      event.GetClassInfo().isA(CEvent::GetStaticClassInfo()),
                   "borrowed mismatch event must remain inspection-only");
             for (const auto* format_ptr :
                  {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
@@ -774,7 +774,7 @@ void on_demand_schema_envelope() {
             .withRuntimeDeclarationPolicy(TextRuntimeDeclarationPolicy::ON_DEMAND);
     auto source = environment();
     auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"DemandParent", "Demand Parent"},
-                                                             &CBase::staticClassInfo());
+                                                             &CBase::GetStaticClassInfo());
     parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& parent =
         source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
@@ -794,7 +794,7 @@ void on_demand_schema_envelope() {
     std::istringstream inspection(forest.str());
     auto declarations = exact.readForestSchema(inspection);
     check(declarations.m_classes.size() == 2, "missing on-demand schema fixture");
-    const auto& base = CBase::staticClassInfo();
+    const auto& base = CBase::GetStaticClassInfo();
     const CSchemaNativeBase bases[] = {{&base, factory()}};
     auto extra = declarations.m_classes.front();
     extra.m_programmatic = "UnusedDemand";
@@ -821,14 +821,14 @@ void on_demand_schema_envelope() {
     std::istringstream input(edited);
     auto restored = envelope.readForest(input, codecs, bases, target);
     check(restored.size() == 2 && target.knowledge().m_pAssetContext->classes().size() == 2 &&
-              restored[1]->classInfo().parent() == &restored[0]->classInfo() &&
-              restored[1]->classInfo().property("score").get<int>(*restored[1]) == 7 &&
-              restored[1]->classInfo().property("flag").get<bool>(*restored[1]),
+              restored[1]->GetClassInfo().parent() == &restored[0]->GetClassInfo() &&
+              restored[1]->GetClassInfo().property("score").get<int>(*restored[1]) == 7 &&
+              restored[1]->GetClassInfo().property("flag").get<bool>(*restored[1]),
           "on-demand schema failed to reuse selected runtime parent");
     // Known definitions need not be installed again on subsequent reads.
     std::istringstream second_input(edited);
     auto repeated = envelope.readForest(second_input, codecs, bases, target);
-    check(&repeated[1]->classInfo() == &restored[1]->classInfo() &&
+    check(&repeated[1]->GetClassInfo() == &restored[1]->GetClassInfo() &&
               target.knowledge().m_pAssetContext->classes().size() == 2,
           "on-demand schema replaced known classes");
     auto failed = environment();
@@ -858,7 +858,7 @@ void on_demand_schema_envelope() {
     std::istringstream graph_input(graph_out.str());
     auto graph = envelope.readGraph(graph_input, codecs, bases, graph_target);
     check(dynamic_cast<CBase&>(graph.root()).m_pNext == &graph.root() &&
-              graph.root().classInfo().property("score").get<int>(graph.root()) == 7 &&
+              graph.root().GetClassInfo().property("score").get<int>(graph.root()) == 7 &&
               graph_target.knowledge().m_pAssetContext->classes().size() == 2,
           "on-demand schema lost graph identity or runtime class");
     graph_root.m_pNext = nullptr;
@@ -920,7 +920,7 @@ void selected_schema_envelope() {
     const auto envelope = CTextRuntimeSchemaEnvelope::withSelectedSchema();
     auto source = environment();
     auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"SelectedParent", "Selected Parent"}, &CBase::staticClassInfo());
+        CName{"SelectedParent", "Selected Parent"}, &CBase::GetStaticClassInfo());
     parent_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& parent =
         source.knowledge().m_pAssetContext->addClass(std::move(parent_ptr), factory());
@@ -935,14 +935,14 @@ void selected_schema_envelope() {
     std::ostringstream before;
     envelope.writeTree(before, *root_ptr, codecs, source);
     auto unused_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Unused", "Unused"},
-                                                             &CBase::staticClassInfo());
+                                                             &CBase::GetStaticClassInfo());
     unused_ptr->addRuntimeProperty({"items", "Items"}, sequence_type(integer_type<int>()));
     const auto& unused =
         source.knowledge().m_pAssetContext->addClass(std::move(unused_ptr), factory());
     std::ostringstream after;
     envelope.writeTree(after, *root_ptr, codecs, source);
     check(before.str() == after.str(), "unrelated runtime declaration changed document");
-    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    const CSchemaNativeBase bases[] = {{&CBase::GetStaticClassInfo(), factory()}};
     std::istringstream inspect(after.str());
     const auto declaration = envelope.readSchema(inspect);
     check(declaration.m_classes.size() == 2 &&
@@ -955,8 +955,8 @@ void selected_schema_envelope() {
     std::istringstream input(after.str());
     auto restored_ptr = envelope.readTree(input, codecs, bases, target);
     check(target.knowledge().m_pAssetContext->classes().size() == 2 &&
-              restored_ptr->classInfo().property("score").get<int>(*restored_ptr) == 7 &&
-              restored_ptr->classInfo().property("flag").get<bool>(*restored_ptr),
+              restored_ptr->GetClassInfo().property("score").get<int>(*restored_ptr) == 7 &&
+              restored_ptr->GetClassInfo().property("flag").get<bool>(*restored_ptr),
           "selected schema failed reconstruction");
     std::ostringstream repeat;
     envelope.writeTree(repeat, *restored_ptr, codecs, target);
@@ -980,7 +980,7 @@ void selected_schema_envelope() {
     std::istringstream declarations_input(declarations_out.str());
     auto declarations_restored_ptr =
         declarations_only.readTree(declarations_input, codecs, bases, declarations_target);
-    check(declarations_restored_ptr->classInfo().property("score").get<int>(
+    check(declarations_restored_ptr->GetClassInfo().property("score").get<int>(
               *declarations_restored_ptr) == 7,
           "declaration-only emission failed reconstruction");
     // The selected runtime type has no portable declaration codec, but the
@@ -998,7 +998,7 @@ void selected_schema_envelope() {
               "explicit omission required unsupported portable codec");
         std::istringstream known_input(known_out.str());
         auto known_ptr = writer.readTree(known_input, codecs, bases, source);
-        check(&known_ptr->classInfo() == &unused, "omitted declaration lost known class identity");
+        check(&known_ptr->GetClassInfo() == &unused, "omitted declaration lost known class identity");
     }
 
     const auto legacy = CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts();
@@ -1095,7 +1095,7 @@ void envelope_modes_rollback() {
     const auto envelope = CTextRuntimeSchemaEnvelope::withClassLayouts();
     auto source = environment();
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"ForestLocal", "Forest Local"}, &CBase::staticClassInfo());
+        CName{"ForestLocal", "Forest Local"}, &CBase::GetStaticClassInfo());
     definition_ptr->addRuntimeProperty({"score", "Score"}, integer_type<int>(0, 10));
     const auto& definition =
         source.knowledge().m_pAssetContext->addClass(std::move(definition_ptr), factory());
@@ -1104,14 +1104,14 @@ void envelope_modes_rollback() {
     CBase native;
     native.m_native = 51;
     const CObject* roots[] = {local_ptr.get(), &native};
-    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    const CSchemaNativeBase bases[] = {{&CBase::GetStaticClassInfo(), factory()}};
     std::ostringstream forest;
     envelope.writeForest(forest, roots, codecs, source);
     auto target = environment();
     std::istringstream forest_in(forest.str());
     auto restored = envelope.readForest(forest_in, codecs, bases, target);
     check(restored.size() == 2 &&
-              restored[0]->classInfo().property("score").get<int>(*restored[0]) == 7 &&
+              restored[0]->GetClassInfo().property("score").get<int>(*restored[0]) == 7 &&
               dynamic_cast<CBase&>(*restored[1]).m_native == 51 &&
               target.knowledge().m_pAssetContext->classes().size() == 1,
           "forest did not publish runtime definitions with its roots");
@@ -1425,7 +1425,7 @@ void type_codecs() {
 void schema_round_trip() {
     auto source = environment();
     auto parent_ptr =
-        std::make_unique<CRuntimeDefinedClass>(CName{"Local", "Local"}, &CBase::staticClassInfo());
+        std::make_unique<CRuntimeDefinedClass>(CName{"Local", "Local"}, &CBase::GetStaticClassInfo());
     parent_ptr->addRuntimeProperty({"signed", "Signed"},
                                    integer_type<std::int64_t>(INT64_MIN, INT64_MAX, INT64_MIN));
     parent_ptr->addRuntimeProperty({"unsigned", "Unsigned"},
@@ -1476,7 +1476,7 @@ void schema_round_trip() {
     std::istringstream wire_stream(wire_bytes);
     wire.readObjectStrict(wire_stream, wire_bytes.size(), loaded_wire);
     check(binary.encodeObject(loaded_wire) == bytes, "compiled Wire changed schema semantics");
-    const CSchemaNativeBase bases[] = {{&CBase::staticClassInfo(), factory()}};
+    const CSchemaNativeBase bases[] = {{&CBase::GetStaticClassInfo(), factory()}};
     auto target = environment();
     install_runtime_schema(loaded_binary, target, codecs, bases);
     const auto& restored = *target.knowledge().m_pAssetContext->classes().at(1);
@@ -1499,7 +1499,7 @@ void schema_round_trip() {
     std::stringstream object_stream;
     write_tree(object_stream, *original_ptr, text, source);
     auto restored_ptr = read_tree(object_stream, text, target);
-    check(&restored_ptr->classInfo() == &restored &&
+    check(&restored_ptr->GetClassInfo() == &restored &&
               restored.property("scale").get<double>(*restored_ptr) == 2.5,
           "reconstructed schema could not load instance");
     check(binary.encodeObject(
@@ -1522,7 +1522,7 @@ void schema_round_trip() {
     auto envelope_root = envelope.readTree(envelope_input, codecs, bases, envelope_target);
     check(envelope_input.peek() == 'f' &&
               envelope_target.knowledge().m_pAssetContext->classes().size() == 2 &&
-              envelope_root->classInfo().property("scale").get<double>(*envelope_root) == 2.5,
+              envelope_root->GetClassInfo().property("scale").get<double>(*envelope_root) == 2.5,
           "Text envelope schema did not drive reconstruction");
     auto failed_target = environment();
     std::istringstream damaged(envelope_bytes.substr(0, envelope_bytes.size() - 2));
@@ -1581,7 +1581,7 @@ void schema_round_trip() {
     const auto edited_root = editable.readTree(edited_input, codecs, bases, edited_target);
     check(edited_input.peek() == 'f' &&
               edited_target.knowledge().m_pAssetContext->classes().size() == 2 &&
-              edited_root->classInfo().property("scale").get<double>(*edited_root) == 2.75,
+              edited_root->GetClassInfo().property("scale").get<double>(*edited_root) == 2.75,
           "manual length-changing edit failed");
     auto editable_failed = environment();
     auto invalid_edit = edited;
@@ -1619,7 +1619,7 @@ void schema_round_trip() {
         auto graph = graph_envelope.readGraph(graph_input, codecs, bases, graph_target);
         auto& graph_root = dynamic_cast<CBase&>(graph.root());
         check(graph.size() == 1 && graph_root.m_pNext == &graph_root &&
-                  graph_root.classInfo().property("scale").get<double>(graph_root) == 2.5 &&
+                  graph_root.GetClassInfo().property("scale").get<double>(graph_root) == 2.5 &&
                   graph_input.peek() == 'f',
               "Text runtime graph lost cycle or extent");
         std::ostringstream graph_reexport;
@@ -1727,7 +1727,7 @@ void schema_round_trip() {
               from_header.knowledge().m_pAssetContext->mode() == CompatibilityMode::TRANSLATED,
           "successful header and payload did not commit together");
     const auto& header_class = *from_header.knowledge().m_pAssetContext->classes().at(1);
-    check(&header_object_ptr->classInfo() == &header_class &&
+    check(&header_object_ptr->GetClassInfo() == &header_class &&
               header_class.property("scale").get<double>(*header_object_ptr) == 2.5,
           "header schema did not drive actual payload reconstruction");
     // A read-start policy may install the same declarations without starting
@@ -1741,7 +1741,7 @@ void schema_round_trip() {
     std::istringstream prepared_input(payload);
     auto prepared_ptr = read_tree(prepared_input, text, prepared);
     check(prepare_calls == 1 && prepared.knowledge().m_pAssetContext->classes().size() == 2 &&
-              &prepared_ptr->classInfo() ==
+              &prepared_ptr->GetClassInfo() ==
                   prepared.knowledge().m_pAssetContext->classes().back().get(),
           "schema installation during preparation failed");
 
@@ -1750,7 +1750,7 @@ void schema_round_trip() {
     std::istringstream existing_input;
     read_asset_document(existing_input, existing, [&](std::istream&, const CContext& active) {
         auto unrelated_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Unrelated", "Unrelated"},
-                                                                    &CBase::staticClassInfo());
+                                                                    &CBase::GetStaticClassInfo());
         const auto& unrelated = active.addCompatibilityClass(std::move(unrelated_ptr), factory());
         auto copy = active;
         rejects([&] { install_runtime_schema(bad_batch, active, codecs, bases); });
@@ -1795,7 +1795,7 @@ void schema_round_trip() {
           "rejected schemas published definitions");
     auto retained_ptr = restored.create();
     target.knowledge().m_pAssetContext.reset();
-    check(&retained_ptr->classInfo() == &restored, "reconstructed definition expired early");
+    check(&retained_ptr->GetClassInfo() == &restored, "reconstructed definition expired early");
 }
 } // namespace
 int main() try {

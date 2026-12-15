@@ -19,7 +19,7 @@ bool mating_ready(const CReproductiveCreature& c) {
 }
 bool compatible(const CReproductiveCreature& a, const CReproductiveCreature& b) {
     return &a != &b && mating_ready(a) && mating_ready(b) && a.m_matingType != b.m_matingType &&
-           a.m_livingType.index() == b.m_livingType.index() && &a.classInfo() == &b.classInfo();
+           a.m_livingType.index() == b.m_livingType.index() && &a.GetClassInfo() == &b.GetClassInfo();
 }
 // Separate phase: both mates have finished moving and aging. Newborns cannot
 // mate in this phase, and cooldown prevents either parent from being reused.
@@ -65,7 +65,7 @@ void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain
             continue;
         require(game.m_nextId < std::numeric_limits<int>::max(), "creature ID exhausted");
         auto child_ptr =
-            std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &a_ptr->classInfo()));
+            std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &a_ptr->GetClassInfo()));
         require(bool(child_ptr), "invalid reproductive creature factory");
         child_ptr->setType(a_ptr->m_livingType.index());
         child_ptr->m_id = game.m_nextId++;

@@ -1310,7 +1310,7 @@ requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatil
 
 Source: [`include/lo6rs/reflection/object_base.hpp:222`](../../include/lo6rs/reflection/object_base.hpp#L222)
 
-Query the declared native inheritance chain, without consulting classInfo().
+Query the declared native inheritance chain, without consulting GetClassInfo().
 
 Null or incompatible pointers return null. A const source stays const.
 

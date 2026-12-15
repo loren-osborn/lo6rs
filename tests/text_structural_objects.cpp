@@ -52,7 +52,7 @@ public:
     }
 };
 CReflectedRecordLayout pointLayout() {
-    CReflectedRecordLayout layout(Point::staticClassInfo());
+    CReflectedRecordLayout layout(Point::GetStaticClassInfo());
     const auto scalar = record_scalar<std::int32_t, CText>();
     layout.textDelimitedFields('(', ')', ',')
         .value("m_x", scalar)
@@ -62,7 +62,7 @@ CReflectedRecordLayout pointLayout() {
 }
 CReflectedRecordLayout lineLayout(const CReflectedRecordLayout& point,
                                   bool emit_points_bool = false) {
-    CReflectedRecordLayout layout(Line::staticClassInfo());
+    CReflectedRecordLayout layout(Line::GetStaticClassInfo());
     layout.textDelimitedFields('(', ')', '-')
         .inlineTextObject<Point>("m_start", point, {"CPoint", emit_points_bool})
         .inlineTextObject<Point>("m_end", point, {"CPoint", emit_points_bool})
@@ -139,7 +139,7 @@ void testExact() {
     read_text_object(layout, stream, named.size(), target, name);
     checkDecorated(target);
     check(stream.get() == '!', "nonseekable consecutive envelopes");
-    CReflectedRecordLayout binary(Point::staticClassInfo());
+    CReflectedRecordLayout binary(Point::GetStaticClassInfo());
     auto scalar = record_scalar<std::int32_t, CWire>();
     binary.sequenceFields<CWire>().value("m_x", scalar).value("m_y", scalar);
     rejects([&] { (void)lineLayout(binary); });
@@ -147,7 +147,7 @@ void testExact() {
 }
 void testEmbeddedCollection() {
     const auto point = pointLayout();
-    CReflectedRecordLayout layout(CPointList::staticClassInfo());
+    CReflectedRecordLayout layout(CPointList::GetStaticClassInfo());
     layout.textDelimitedFields('(', ')', ',')
         .inlineTextObjects<Point>("m_points", text_collection(TextCollectionLayout::COMPACT), point,
                                   {"CPoint", false});
@@ -180,7 +180,7 @@ void testEmbeddedCollection() {
     std::istringstream too_many(bytes);
     rejects([&] { layout.readObject(too_many, bytes.size(), target, limit); });
     check(target.m_points.size() == 2, "collection limit rollback");
-    CReflectedRecordLayout wrong_boundary(CPointList::staticClassInfo());
+    CReflectedRecordLayout wrong_boundary(CPointList::GetStaticClassInfo());
     rejects([&] {
         wrong_boundary.inlineTextObjects<Point>("m_points", counted_collection(varuint_index()),
                                                 point);
@@ -193,7 +193,7 @@ void testDefinition() {
     CSerializationRegistry registry;
     registry.registerClassLayout(Mode::TEXT, point);
     registry.registerClassLayout(Mode::TEXT, layout);
-    CReflectedRecordLayout probe_layout(CFactoryProbe::staticClassInfo());
+    CReflectedRecordLayout probe_layout(CFactoryProbe::GetStaticClassInfo());
     probe_layout.textDelimitedFields('(', ')', ',').value("m_value", record_scalar<int, CText>());
     registry.registerClassLayout(Mode::TEXT, probe_layout);
     Line source{{-3, 4}, {1, -2}};
@@ -204,14 +204,14 @@ void testDefinition() {
           "definition has canonical class name");
     std::istringstream in(bytes + ";!");
     auto restored_ptr = read_text_definition(in, bytes.size(), registry, Mode::TEXT);
-    check(&restored_ptr->classInfo() == &Line::staticClassInfo(),
+    check(&restored_ptr->GetClassInfo() == &Line::GetStaticClassInfo(),
           "factory selects concrete line class");
     checkDecorated(dynamic_cast<const Line&>(*restored_ptr));
     check(in.get() == ';' && in.get() == '!', "definition preserves enclosing delimiter");
     std::istringstream wrong_base(bytes);
     rejects([&] {
         (void)read_text_definition(wrong_base, bytes.size(), registry, Mode::TEXT,
-                                   Point::staticClassInfo());
+                                   Point::GetStaticClassInfo());
     });
     CFactoryProbe probe;
     probe.m_value = 42;
@@ -227,12 +227,12 @@ void testDefinition() {
     policy.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
     rejects([&] {
         (void)read_text_definition(denied, probe_bytes.size(), registry, Mode::TEXT,
-                                   CObject::staticClassInfo(), policy);
+                                   CObject::GetStaticClassInfo(), policy);
     });
     std::istringstream incompatible(probe_bytes);
     rejects([&] {
         (void)read_text_definition(incompatible, probe_bytes.size(), registry, Mode::TEXT,
-                                   Line::staticClassInfo());
+                                   Line::GetStaticClassInfo());
     });
     check(CFactoryProbe::s_constructed == 0,
           "reject missing, unknown or disallowed class before factory");
@@ -246,7 +246,7 @@ void testDefinition() {
     rejects([&] { (void)read_text_definition(bad, bytes.size(), registry, Mode::TEXT); });
     rejects([&] { (void)encode_text_definition(source, registry, Mode::WIRE); });
     CSerializationRegistry ordinary;
-    ordinary.registerOrdinaryClassMode(Mode::TEXT, Line::staticClassInfo());
+    ordinary.registerOrdinaryClassMode(Mode::TEXT, Line::GetStaticClassInfo());
     rejects([&] { (void)encode_text_definition(source, ordinary, Mode::TEXT); });
     std::istringstream ordinary_input(bytes);
     rejects(
@@ -255,14 +255,14 @@ void testDefinition() {
 void testInheritedProfileDefinition() {
     using Mode = DefaultSerializationTypes;
     CSerializationRegistry registry;
-    CReflectedRecordLayout layout(CDerivedFactoryProbe::staticClassInfo());
+    CReflectedRecordLayout layout(CDerivedFactoryProbe::GetStaticClassInfo());
     layout.textDelimitedFields('(', ')', ',').value("m_value", record_scalar<int, CText>());
     registry.registerClassLayout(Mode::TEXT, layout);
     CDerivedFactoryProbe original;
     original.m_value = 17;
     const auto bytes = encode_text_definition(original, registry, Mode::TEXT);
     CContext selected;
-    selected.select(CFactoryProbe::staticClassInfo(), "game");
+    selected.select(CFactoryProbe::GetStaticClassInfo(), "game");
     CFactoryProbe::s_constructed = 0;
     int authorization_calls = 0;
     selected.policy().m_allowGraphClass = [&](const CClassInfo&) {
@@ -272,7 +272,7 @@ void testInheritedProfileDefinition() {
     std::istringstream denied(bytes);
     rejects([&] {
         (void)read_text_definition(denied, bytes.size(), registry, Mode::TEXT,
-                                   CObject::staticClassInfo(), selected);
+                                   CObject::GetStaticClassInfo(), selected);
     });
     check(CFactoryProbe::s_constructed == 0 && authorization_calls == 0,
           "inherited profile reached native definition factory");

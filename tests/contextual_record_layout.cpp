@@ -67,12 +67,12 @@ CContext context(bool second, bool asset) {
     if (asset)
         c.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    c.select(CBase::staticClassInfo(), "shared");
-    c.select(CAsset::staticClassInfo(), second ? "second" : "first");
+    c.select(CBase::GetStaticClassInfo(), "shared");
+    c.select(CAsset::GetStaticClassInfo(), second ? "second" : "first");
     return c;
 }
 void exercise(bool asset) {
-    const auto& cls = CAsset::staticClassInfo();
+    const auto& cls = CAsset::GetStaticClassInfo();
     auto first = context(false, asset);
     auto second = context(true, asset);
     auto first_layout = CReflectedRecordLayout::forContextualClass<CAsset>(first);
@@ -147,8 +147,8 @@ void mixedStringProfile() {
     CContext c;
     c.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    c.select(CNamedAsset::staticClassInfo(), "named");
-    CReflectedRecordLayout layout(CNamedAsset::staticClassInfo(), c);
+    c.select(CNamedAsset::GetStaticClassInfo(), "named");
+    CReflectedRecordLayout layout(CNamedAsset::GetStaticClassInfo(), c);
     layout.value("Label", record_string(length_prefixed_terminated_string(varuint_index())))
         .value("Number", small());
     CNamedAsset source, target;
@@ -184,18 +184,18 @@ void stagedProfileMismatch() {
     CContext c;
     c.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    c.select(CAsset::staticClassInfo(), "first");
-    CReflectedRecordLayout layout(CAsset::staticClassInfo(), c);
+    c.select(CAsset::GetStaticClassInfo(), "first");
+    CReflectedRecordLayout layout(CAsset::GetStaticClassInfo(), c);
     layout.value("X", small()).value("Hidden", small()).value("Vertical", small());
     CAsset target;
     c.policy().m_prepareAssetRead = [](const CContext& options) {
-        options.selectCompatibility(CBase::staticClassInfo(), "shared");
+        options.selectCompatibility(CBase::GetStaticClassInfo(), "shared");
     };
     std::istringstream input(std::string("\x07\x08\x09", 3));
     rejects([&] { layout.readObject(input, 3, target, c); });
     check(target.m_x == 3 && target.m_hidden == 99 && target.m_y == 4);
     check(input.tellg() == std::streampos(0));
-    check(c.selectedProfile(CBase::staticClassInfo()) == nullptr);
+    check(c.selectedProfile(CBase::GetStaticClassInfo()) == nullptr);
 }
 } // namespace
 int main() try {
@@ -204,9 +204,9 @@ int main() try {
     stagedProfileMismatch();
     mixedStringProfile();
     CContext managed;
-    managed.select(CManaged::staticClassInfo(), "managed");
-    rejects([&] { CReflectedRecordLayout plan(CManaged::staticClassInfo(), managed); });
-    rejects([&] { CReflectedRecordLayout plan(CAsset::staticClassInfo(), CContext{}); });
+    managed.select(CManaged::GetStaticClassInfo(), "managed");
+    rejects([&] { CReflectedRecordLayout plan(CManaged::GetStaticClassInfo(), managed); });
+    rejects([&] { CReflectedRecordLayout plan(CAsset::GetStaticClassInfo(), CContext{}); });
     rejects([&] { (void)CReflectedRecordLayout::forContextualClass<CManaged>(managed); });
     rejects([&] { (void)CReflectedRecordLayout::forContextualClass<CAsset>(CContext{}); });
     std::cout << "contextual record layout tests passed\n";

@@ -162,9 +162,9 @@ static void check_overloads() {
     COverloadProbe probe;
     auto token = session.bind(probe);
     auto readonly = session.bind(std::as_const(probe));
-    const auto& cls = probe.classInfo();
+    const auto& cls = probe.GetClassInfo();
     LO6RS_TEST_CHECK(cls.methodOverloads("pick").size() == 2);
-    CClassInfo builder(CName{"OverloadBuilder", "Overload Builder"}, &CObject::staticClassInfo());
+    CClassInfo builder(CName{"OverloadBuilder", "Overload Builder"}, &CObject::GetStaticClassInfo());
     builder.addNativeMethod(CName{"pick", "Pick"},
                             static_cast<int (COverloadProbe::*)(int) const>(&COverloadProbe::pick));
     LO6RS_TEST_THROWS(builder.addNativeMethod(
@@ -199,7 +199,7 @@ static void check_overloads() {
     LO6RS_TEST_CHECK(probe.m_calls == 1);
     COverloadChild child;
     auto child_token = session.bind(child);
-    LO6RS_TEST_CHECK(child.classInfo().methodOverloads("pick").size() == 1);
+    LO6RS_TEST_CHECK(child.GetClassInfo().methodOverloads("pick").size() == 1);
     LO6RS_TEST_CHECK(std::get<double>(session.invoke(child_token, "pick", {true})) == 7);
     LO6RS_TEST_THROWS(session.invoke(child_token, "pick", {56.25}));
 }
@@ -245,7 +245,7 @@ LO6RS_END_CLASS()
 
 static void check_native_only_methods() {
     CNativeProbe probe;
-    const auto& method = probe.classInfo().method("bump");
+    const auto& method = probe.GetClassInfo().method("bump");
     LO6RS_TEST_CHECK(!method.semanticReturnType() && !method.parameters()[0].m_pType);
     LO6RS_TEST_CHECK(method.nativeSignature().m_pReturnType->id() ==
                      ilcpl::type_id<CInvocationPayload>());
@@ -300,7 +300,7 @@ template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, 
 }
 
 static void check_native_signatures() {
-    const auto& cls = CActor::staticClassInfo();
+    const auto& cls = CActor::GetStaticClassInfo();
     const auto& getter = cls.method("get_target");
     const auto& see = cls.method("see");
     const auto& self = cls.method("self");
@@ -324,7 +324,7 @@ static void check_native_signatures() {
                      catalog.find(ilcpl::type_id<CActor>()));
     LO6RS_TEST_CHECK(catalog.find(ilcpl::type_id<CActor*>()) &&
                      catalog.find(ilcpl::type_id<CActor&>()));
-    LO6RS_TEST_CHECK(&CHero::staticClassInfo().method("see").nativeSignature() ==
+    LO6RS_TEST_CHECK(&CHero::GetStaticClassInfo().method("see").nativeSignature() ==
                      &see.nativeSignature());
     const auto constrained_ptr = integer_type<int>(0, 9);
     const auto other_ptr = integer_type<int>(0, 20);

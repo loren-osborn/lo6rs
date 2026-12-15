@@ -40,7 +40,7 @@ int main() {
     auto last = catalog_detail::increment_count_impl(DELETED_REFCOUNT - 2, ctx);
     check(last.hasValue() && last.value() == DELETED_REFCOUNT - 1);
     check(catalog_detail::decrement_count_impl(DELETED_REFCOUNT, ctx).encounteredError());
-    (void)CObject::staticClassInfo();
+    (void)CObject::GetStaticClassInfo();
     CClassResourceList classes;
     auto class_id = classes.findId("lo6rs::CObject");
     check(classes.retainImpl(class_id, ctx).hasValue() && classes.count(class_id) == 1);

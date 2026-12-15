@@ -49,20 +49,20 @@ Source: [`include/lo6rs/fallback_value.hpp:37`](../../include/lo6rs/fallback_val
 
 <a name="classlo6rs_1_1_c_fallback_object_1adf452c8248dd3809a571f896c1c73a77"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CFallbackObject::classInfo() const override
+const CClassInfo & lo6rs::CFallbackObject::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/fallback_value.hpp:38`](../../include/lo6rs/fallback_value.hpp#L38)
 
 <a name="classlo6rs_1_1_c_fallback_object_1a6b1db6d32d239f653b422636c88196bb"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CFallbackObject::staticClassInfo()
+static const CClassInfo & lo6rs::CFallbackObject::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/fallback_value.hpp:31`](../../include/lo6rs/fallback_value.hpp#L31)

@@ -47,7 +47,7 @@ struct CConditional : CObject {
     selectSerialization(unsigned int mode, const CSerializationRegistry&,
                         CSerializationRegistry::Plan plan_ptr) const override {
         if (mode == Mode::BINARY && m_value != 0) {
-            CReflectedRecordLayout layout(staticClassInfo());
+            CReflectedRecordLayout layout(GetStaticClassInfo());
             layout.value("m_value", record_scalar<int, CBinary>());
             return std::make_shared<const CPreparedSerializationPlan>(layout);
         }
@@ -88,12 +88,12 @@ void record_descriptions() {
     check(fields.size() == 2 && fields[0].m_settings.at(0) == "m_x" &&
               fields[0].m_children.at(0).m_settings.at(0) == "little-endian",
           "record evidence does not describe physical fields");
-    CReflectedRecordLayout swapped(Point::staticClassInfo());
+    CReflectedRecordLayout swapped(Point::GetStaticClassInfo());
     swapped.sequenceFields<CBinary>()
         .value("m_y", record_scalar<std::int32_t, CBinary>())
         .value("m_x", record_scalar<std::int32_t, CBinary>());
     check(swapped.binaryDescription() != native, "record order not described");
-    CReflectedRecordLayout unknown(Point::staticClassInfo());
+    CReflectedRecordLayout unknown(Point::GetStaticClassInfo());
     unknown.value("m_x", record_integer<std::int32_t>(little_endian_integer()))
         .value("m_y", record_scalar<std::int32_t, CBinary>());
     check(!unknown.binaryDescription(), "unknown codec advertised as described");
@@ -176,16 +176,16 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     rejects([&] { (void)plan_ptr->encodeObject(source, limited); });
     rejects([&] { (void)read(bytes, bytes.size(), limited); });
     unchanged();
-    registry.registerOrdinaryClassMode(mode, Point::staticClassInfo());
-    registry.registerOrdinaryClassMode(mode, CLine<std::int32_t>::staticClassInfo());
+    registry.registerOrdinaryClassMode(mode, Point::GetStaticClassInfo());
+    registry.registerOrdinaryClassMode(mode, CLine<std::int32_t>::GetStaticClassInfo());
     check(plan_ptr->encodeObject(source, options) == bytes, "registry snapshot changed");
     check(plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)) == original,
           "ordinary application override ignored");
-    registry.removeClassMode(mode, Point::staticClassInfo());
-    registry.registerClassDocument(mode, Point::staticClassInfo(), CDocumentConfiguration::text());
+    registry.removeClassMode(mode, Point::GetStaticClassInfo());
+    registry.registerClassDocument(mode, Point::GetStaticClassInfo(), CDocumentConfiguration::text());
     rejects([&] { (void)plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)); });
-    registry.removeClassMode(mode, Point::staticClassInfo());
-    CReflectedRecordLayout text(Point::staticClassInfo());
+    registry.removeClassMode(mode, Point::GetStaticClassInfo());
+    CReflectedRecordLayout text(Point::GetStaticClassInfo());
     text.sequenceFields<CText>()
         .value("m_x", record_scalar<std::int32_t, CText>())
         .value("m_y", record_scalar<std::int32_t, CText>());
@@ -304,7 +304,7 @@ void dictionary() {
         unchanged();
     }
     // Exact schema reconciliation must reject same-class, different physical order.
-    CReflectedRecordLayout swapped(Point::staticClassInfo());
+    CReflectedRecordLayout swapped(Point::GetStaticClassInfo());
     swapped.sequenceFields<CBinary>()
         .value("m_y", record_scalar<std::int32_t, CBinary>())
         .value("m_x", record_scalar<std::int32_t, CBinary>());
@@ -338,7 +338,7 @@ void dictionary_compounds_and_policy() {
     auto original = plan_ptr->encodeObject(conditional, options);
     // No actual elements are present: the schema must still describe the
     // declared element type and reject an incompatible selection on read.
-    CReflectedRecordLayout qualified(CConditional::staticClassInfo());
+    CReflectedRecordLayout qualified(CConditional::GetStaticClassInfo());
     qualified.value("m_value", record_scalar<int, CBinary>());
     registry.registerClassLayout(Mode::BINARY, qualified);
     const auto selected = registry.binaryInlineContext(Mode::BINARY);
@@ -356,7 +356,7 @@ void dictionary_compounds_and_policy() {
     plan_ptr->readObject(qualified_input, qualified_bytes.size(), result, selected);
     check(result.m_values.size() == 1 && result.m_values[0].m_value == 7,
           "exact class override did not suppress value-dependent policy");
-    CReflectedRecordLayout undescribed(CConditional::staticClassInfo());
+    CReflectedRecordLayout undescribed(CConditional::GetStaticClassInfo());
     undescribed.value("m_value", record_integer<int>(little_endian_integer()));
     registry.replaceClassLayout(Mode::BINARY, undescribed);
     conditional.m_values.clear();
@@ -404,7 +404,7 @@ void traversal(unsigned int mode, bool packed_bool) {
     const auto tree = selected.str();
     check(tree != ordinary.str(), "tree did not select embedded record");
     std::istringstream tree_in(tree + "!");
-    auto result_ptr = plan_ptr->readTree(tree_in, options, CTraversalEnvelope::staticClassInfo());
+    auto result_ptr = plan_ptr->readTree(tree_in, options, CTraversalEnvelope::GetStaticClassInfo());
     verify(dynamic_cast<const CTraversalEnvelope&>(*result_ptr));
     check(tree_in.get() == '!', "tree consumed following byte");
     const Point independent{99, 100};
@@ -426,7 +426,7 @@ void traversal(unsigned int mode, bool packed_bool) {
     check(external_tree.tellg() == 0, "external traversal consumed input");
     auto denied = options;
     denied.policy().m_allowGraphClass = [](const CClassInfo& cls) {
-        return &cls != &CLine<std::int32_t>::staticClassInfo();
+        return &cls != &CLine<std::int32_t>::GetStaticClassInfo();
     };
     std::ostringstream untouched;
     untouched << "prefix";

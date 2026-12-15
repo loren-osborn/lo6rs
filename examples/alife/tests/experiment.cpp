@@ -56,7 +56,7 @@ void test_experiment() {
                 auto options = context();
                 auto allow = options.policy().m_allowGraphClass;
                 options.policy().m_allowGraphClass = [allow](const CClassInfo& cls) {
-                    return &cls == &CArchiveAliasProbe::staticClassInfo() || allow(cls);
+                    return &cls == &CArchiveAliasProbe::GetStaticClassInfo() || allow(cls);
                 };
                 try {
                     write_graph(rejected, probe, *f_ptr, options);

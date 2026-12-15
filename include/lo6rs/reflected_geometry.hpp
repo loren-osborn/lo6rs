@@ -46,8 +46,8 @@ std::unique_ptr<CClassInfo> point_pair_class(std::string_view name, std::string_
     auto builder_ptr =
         std::make_unique<CClassInfo>(CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
                                            std::string(label) + " (" + suffix + ")"},
-                                     &CObject::staticClassInfo());
-    (void)CPoint<T>::staticClassInfo();
+                                     &CObject::GetStaticClassInfo());
+    (void)CPoint<T>::GetStaticClassInfo();
     auto point_ptr = object_type<CPoint<T>>();
     builder_ptr->addProperty(std::move(first), first_ptr, point_ptr);
     builder_ptr->addProperty(std::move(second), second_ptr, point_ptr);
@@ -64,7 +64,7 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
                 std::string_view first, std::string_view second) {
     using namespace serialization;
     const auto child_ptr = registry.selectInlineLayout(CPoint<T>{}, mode);
-    CReflectedRecordLayout layout(Shape::staticClassInfo());
+    CReflectedRecordLayout layout(Shape::GetStaticClassInfo());
     switch (mode) {
     case DefaultSerializationTypes::TEXT:
         layout.sequenceFields<CText>()
@@ -87,12 +87,12 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
 }
 } // namespace detail
 
-template <ReflectedCoordinate T> const CClassInfo& CLine<T>::getClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CLine<T>::GetStaticClassInfo() {
     static const auto info_ptr = detail::point_pair_class<CLine<T>, T>(
         "CLine", "Line", {"m_start", "Start"}, &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
     return *info_ptr;
 }
-template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::getClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CRectangle<T>::GetStaticClassInfo() {
     static const auto info_ptr = detail::point_pair_class<CRectangle<T>, T>(
         "CRectangle", "Rectangle", {"m_first", "First"}, &CRectangle::m_first,
         {"m_second", "Second"}, &CRectangle::m_second);

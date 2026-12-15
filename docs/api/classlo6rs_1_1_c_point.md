@@ -14,7 +14,7 @@ class lo6rs::CPoint
 ```
 
 Reflected Cartesian coordinate pair.
-Equality compares coordinates, not metadata. Register desired specializations during application bootstrap by calling [staticClassInfo()](classlo6rs_1_1_c_point.md#classlo6rs_1_1_c_point_1a7e51d4939abef236ef2c7fb19533b672) before reading a document that names them.
+Equality compares coordinates, not metadata. Register desired specializations during application bootstrap by calling [GetStaticClassInfo()](classlo6rs_1_1_c_point.md#classlo6rs_1_1_c_point_1a7e51d4939abef236ef2c7fb19533b672) before reading a document that names them.
 
 ## Related declarations
 
@@ -84,20 +84,20 @@ Source: [`include/lo6rs/point.hpp:62`](../../include/lo6rs/point.hpp#L62)
 
 <a name="classlo6rs_1_1_c_point_1aa8c81e11af39a23111d7c1e3e0465408"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CPoint< T >::getClassInfo()
+const CClassInfo & lo6rs::CPoint< T >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
 
 <a name="classlo6rs_1_1_c_point_1a7e51d4939abef236ef2c7fb19533b672"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CPoint< T >::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::CPoint< T >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)

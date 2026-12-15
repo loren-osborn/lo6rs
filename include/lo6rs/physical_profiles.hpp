@@ -272,7 +272,7 @@ public:
                     throw CLegacyException("null physical component from definition factory");
                 return Component(std::move(component_ptr));
             }};
-        if (!m_definitionFactories.emplace(&Definition::staticClassInfo(), std::move(factory))
+        if (!m_definitionFactories.emplace(&Definition::GetStaticClassInfo(), std::move(factory))
                  .second)
             throw CLegacyException("duplicate physical component definition factory");
     }
@@ -609,7 +609,7 @@ public:
             if (id.starts_with("lo6rs.") || m_components.contains(id) ||
                 !identities.emplace(id, nodes.size()).second)
                 throw CLegacyException("reserved or duplicate physical component definition identity");
-            const auto factory = m_definitionFactories.find(&definition_ptr->classInfo());
+            const auto factory = m_definitionFactories.find(&definition_ptr->GetClassInfo());
             if (factory == m_definitionFactories.end())
                 throw CLegacyException("unsupported physical component definition class");
             nodes.push_back({definition_ptr.get(), &factory->second, {}, {}});

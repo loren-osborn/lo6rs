@@ -28,20 +28,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_length_string_definition_1aa9c90df48795f17a47c9730ba1edf3a5"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalLengthStringDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalLengthStringDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:127`](../../include/lo6rs/physical/declarations.hpp#L127)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_length_string_definition_1acd58c33435ecb233fbb412c01e7cd88e"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalLengthStringDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalLengthStringDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:127`](../../include/lo6rs/physical/declarations.hpp#L127)

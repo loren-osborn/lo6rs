@@ -15,6 +15,6 @@ LO6RS_PROPERTY_NAMED(m_pValue, "value", "Value", shared_object_type<CBase>());
 LO6RS_END_CLASS()
 int main() {
     auto placeholder_ptr = CBase::lo6rsMakeUnknown();
-    return CHolder::staticClassInfo().properties().size() != 1 ||
+    return CHolder::GetStaticClassInfo().properties().size() != 1 ||
            !dynamic_cast<CBase*>(placeholder_ptr.get());
 }

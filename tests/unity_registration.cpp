@@ -11,8 +11,8 @@ using namespace lo6rs::serialization;
 #include "unity_registration/b.inc"
 
 int main() {
-    const auto& a = CUnityA::staticClassInfo();
-    const auto& b = CUnityB::staticClassInfo();
+    const auto& a = CUnityA::GetStaticClassInfo();
+    const auto& b = CUnityB::GetStaticClassInfo();
     if (&a == &b || a.name().m_programmatic != "CUnityA" || b.name().m_programmatic != "CUnityB")
         throw std::runtime_error("unity class identities differ from declarations");
     CUnityA first;
@@ -24,7 +24,7 @@ int main() {
     const auto first_unknown_ptr = CUnityA::lo6rsMakeUnknown();
     const auto second_unknown_ptr = CUnityB::lo6rsMakeUnknown();
     if (!first_unknown_ptr || !second_unknown_ptr ||
-        &first_unknown_ptr->classInfo() != &CUnityUnknownA::staticClassInfo() ||
-        &second_unknown_ptr->classInfo() != &CUnityUnknownB::staticClassInfo())
+        &first_unknown_ptr->GetClassInfo() != &CUnityUnknownA::GetStaticClassInfo() ||
+        &second_unknown_ptr->GetClassInfo() != &CUnityUnknownB::GetStaticClassInfo())
         throw std::runtime_error("unity unknown factory registration failed");
 }

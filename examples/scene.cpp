@@ -92,10 +92,10 @@ CSerializationOptions scene_context() {
     context.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     context.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     context.policy().m_allowGraphClass = [](const CClassInfo& type) {
-        return &type == &CScene::staticClassInfo() || type.isA(CActor::staticClassInfo());
+        return &type == &CScene::GetStaticClassInfo() || type.isA(CActor::GetStaticClassInfo());
     };
     context.policy().m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
-        return &base == &CActor::staticClassInfo();
+        return &base == &CActor::GetStaticClassInfo();
     };
     return context;
 }
@@ -117,7 +117,7 @@ void move_actor(CActor& actor, CPoint destination) {
     CMoveBackend backend(destination);
     editor::CEditorRegistry registry;
     registry.propertyFor<CMoveBackend>(
-        CActor::staticClassInfo().property("position"),
+        CActor::GetStaticClassInfo().property("position"),
         [](editor::CSession& session, editor::CBackend& ui, const CProperty& property) {
             session.edit(property.name().m_programmatic,
                          static_cast<CMoveBackend&>(ui).m_destination);

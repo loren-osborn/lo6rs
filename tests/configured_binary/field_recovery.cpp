@@ -3,7 +3,7 @@
 void recover_known_tree_fields() {
     const auto& f = default_binary_format();
     CContext future;
-    future.select(CEntry::staticClassInfo(), "future");
+    future.select(CEntry::GetStaticClassInfo(), "future");
     CTreeRoot root;
     root.m_embedded.m_future = "original hidden text";
     root.m_pChild = memory::make_shared<CEntry>();
@@ -83,7 +83,7 @@ void recover_known_graph_fields() {
     a.m_pFutureLink->m_name = "opaque-only target";
     for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
         CContext future;
-        future.select(CEntry::staticClassInfo(), "future-graph");
+        future.select(CEntry::GetStaticClassInfo(), "future-graph");
         future.identityEncoding() = identity;
         auto bytes = graph_bytes(f, a, future);
         CContext preserve;

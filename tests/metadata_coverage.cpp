@@ -99,7 +99,7 @@ int main() {
             }
             check_label(color);
             // Explicit ordinary reflection, not fallback, preserves the extra information.
-            registry.registerOrdinaryClassMode(mode, CColor::staticClassInfo());
+            registry.registerOrdinaryClassMode(mode, CColor::GetStaticClassInfo());
             check(registry.select(color, mode)->metadataCoverage().m_dynamicProperties ==
                   DynamicPropertyCoverage::TAGGED_VOCABULARY);
             const auto full = color.serialize(mode, registry);
@@ -118,7 +118,7 @@ int main() {
                 check(target == color);
                 check_label(target);
             }
-            registry.removeClassMode(mode, CColor::staticClassInfo());
+            registry.removeClassMode(mode, CColor::GetStaticClassInfo());
         }
         // An external class schema does not remove the tagged dynamic section.
         const auto packed_bytes = packed.encodeObject(color);
@@ -127,7 +127,7 @@ int main() {
         packed.readObject(packed_in, packed_bytes.size(), packed_target);
         check(packed_target == color);
         check_label(packed_target);
-        CReflectedRecordLayout bgra(CColor::staticClassInfo());
+        CReflectedRecordLayout bgra(CColor::GetStaticClassInfo());
         check(bgra.metadataCoverage().m_dynamicProperties == DynamicPropertyCoverage::NONE);
         auto byte =
             record_integer<std::uint8_t>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
@@ -135,7 +135,7 @@ int main() {
         registry.registerClassLayout(Mode::WIRE, bgra);
         rejects([&] { (void)color.serialize(Mode::WIRE, registry); });
         const auto child_ptr = registry.selectInlineLayout(CColor{}, Mode::WIRE);
-        CReflectedRecordLayout layout(CPalette::staticClassInfo());
+        CReflectedRecordLayout layout(CPalette::GetStaticClassInfo());
         layout.inlineObject<CColor>("m_color", *child_ptr)
             .inlineObjects<CColor, memory::CAllocator<CColor>>(
                 "m_colors", counted_collection(varuint_index()), *child_ptr);

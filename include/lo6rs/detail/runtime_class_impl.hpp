@@ -94,7 +94,7 @@ public:
 inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_view name,
                                            const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
-    auto* cls_ptr = object_cast<const CRuntimeDefinedClass>(&object.classInfo());
+    auto* cls_ptr = object_cast<const CRuntimeDefinedClass>(&object.GetClassInfo());
     if (!cls_ptr || !cls_ptr->isPublished())
         throw std::invalid_argument("runtime method requires an authoritative runtime object");
     const auto& signature = cls_ptr->method(name);
@@ -151,7 +151,7 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
         const CClassInfo* native_ptr = runtime_ptr;
         while (object_cast<const CRuntimeDefinedClass>(native_ptr))
             native_ptr = native_ptr->parent();
-        if (native_ptr != &Base::staticClassInfo())
+        if (native_ptr != &Base::GetStaticClassInfo())
             throw std::invalid_argument("runtime bridge has an incompatible native base");
         return *runtime_ptr;
     }
@@ -206,7 +206,7 @@ public:
     detail::CNativeClassId nativeExactClass() const noexcept override {
         return detail::native_class_id<CRuntimeDefined>();
     }
-    const CClassInfo& classInfo() const final {
+    const CClassInfo& GetClassInfo() const final {
         return *m_pDescriptor;
     }
 };
@@ -228,14 +228,14 @@ struct CGeneratedSignature<R (C::*)(A...) const> : CGeneratedSignature<R (C::*)(
 template <class MethodPointer>
 void require_generated_signature(const CObject& object, std::string_view key) {
     static_assert(CGeneratedSignature<MethodPointer>::value);
-    if (object.classInfo().method(key).nativeMemberPointerType().id() !=
+    if (object.GetClassInfo().method(key).nativeMemberPointerType().id() !=
         ilcpl::type_id<MethodPointer>())
         throw std::invalid_argument("generated runtime method signature mismatch");
 }
 template <class MethodPointer>
 bool has_generated_implementation(const CObject& object, std::string_view key) {
     require_generated_signature<MethodPointer>(object, key);
-    return lo6rs::detail::require_object_cast<const CRuntimeDefinedClass>(object.classInfo())
+    return lo6rs::detail::require_object_cast<const CRuntimeDefinedClass>(object.GetClassInfo())
         .hasRuntimeImplementation(key);
 }
 template <class R, class MethodPointer>
@@ -369,7 +369,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
         throw std::invalid_argument("runtime class requires a descriptor and parent");
     const auto& native = detail::native_runtime_base(*info_ptr->parent());
     auto factory = native.generatedRuntimeFactory();
-    if (!factory && &native == &CObject::staticClassInfo())
+    if (!factory && &native == &CObject::GetStaticClassInfo())
         factory = [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefinedObject>(cls);
         };

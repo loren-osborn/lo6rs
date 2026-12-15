@@ -170,11 +170,11 @@ public:
     /// Contextual bindings require direct, unmanaged properties; explicit native
     /// shared-owning bindings are also supported for byte-oriented bodies.
     CReflectedRecordLayout(const CClassInfo& cls, const CContext& context);
-    /// Construct a native layout without spelling out staticClassInfo().
+    /// Construct a native layout without spelling out GetStaticClassInfo().
     template <class T>
         requires std::derived_from<T, CObject>
     static CReflectedRecordLayout forClass() {
-        return CReflectedRecordLayout(T::staticClassInfo());
+        return CReflectedRecordLayout(T::GetStaticClassInfo());
     }
     /// Construct a layout using the selected effective fields, never native fallback.
     static CReflectedRecordLayout forContextualClass(const CClassInfo& cls,
@@ -184,7 +184,7 @@ public:
     template <class T>
         requires std::derived_from<T, CObject>
     static CReflectedRecordLayout forContextualClass(const CContext& context) {
-        return forContextualClass(T::staticClassInfo(), context);
+        return forContextualClass(T::GetStaticClassInfo(), context);
     }
     /// Validate completeness and snapshot the builder, retaining descriptor ownership.
     std::shared_ptr<const CReflectedRecordLayout> prepare() const;
@@ -635,7 +635,7 @@ private:
                type.kind() == TypeKind::OBJECT &&
                type.objectReferenceKind() == ObjectReferenceKind::NONE &&
                !type.hasCapability<CListCapability>() &&
-               type.referencedClass() == &T::staticClassInfo();
+               type.referencedClass() == &T::GetStaticClassInfo();
     }
     // Inline bodies replace whole native values. Check the existing value tree
     // before reading so unknown metadata cannot be discarded by replacement.
@@ -780,7 +780,7 @@ private:
     }
     void requireObject(const CObject& object, const CContext& c) const {
         requireComplete();
-        if (&object.classInfo() != m_pClass || object.definitionObject())
+        if (&object.GetClassInfo() != m_pClass || object.definitionObject())
             throw CLegacyException("reflected record class mismatch");
         requireEffectiveDefinition(c);
         if (supplementaryActive(c) && !textFramed())
@@ -1298,7 +1298,7 @@ template <class T>
     requires std::derived_from<T, CObject>
 CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() const {
     auto layout_ptr = prepare();
-    if (!targetClass().constructible() || !targetClass().isA(T::staticClassInfo()) || textFramed())
+    if (!targetClass().constructible() || !targetClass().isA(T::GetStaticClassInfo()) || textFramed())
         throw CLegacyException("shared record body requires a compatible constructible byte-oriented class");
     auto unique = layout_ptr->asUniqueValue();
     auto body = layout_ptr->m_layout.asValue();
@@ -1328,7 +1328,7 @@ CStreamRecordValue<T> CReflectedRecordLayout::asValue() const {
     requireNativePlan();
     if (!m_ownedProperties.empty())
         throw CLegacyException("owning record cannot be embedded by value");
-    if (m_pClass != &T::staticClassInfo())
+    if (m_pClass != &T::GetStaticClassInfo())
         throw CLegacyException("inline record class mismatch");
     auto layout_ptr = prepare();
     auto body = layout_ptr->m_layout.asValue();
@@ -1359,11 +1359,11 @@ CStreamRecordValue<T> CReflectedRecordLayout::asTextValue(CTextKnownClassName id
         throw CLegacyException("Text class name requires a framed native Text body");
     auto body = asValue<T>();
     return {[body, identity](auto& in, T& object, const CContext& c) {
-                identity.read(in.m_stream, T::staticClassInfo(), c);
+                identity.read(in.m_stream, T::GetStaticClassInfo(), c);
                 body.read(in, object, c);
             },
             [body, identity](auto& out, const T& object, const CContext& c) {
-                identity.write(out.m_stream, T::staticClassInfo(), c);
+                identity.write(out.m_stream, T::GetStaticClassInfo(), c);
                 body.write(out, object, c);
             }};
 }

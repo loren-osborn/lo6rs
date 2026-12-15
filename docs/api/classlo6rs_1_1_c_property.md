@@ -30,10 +30,10 @@ Source: [`include/lo6rs/reflection/property.hpp:28`](../../include/lo6rs/reflect
 
 <a name="classlo6rs_1_1_c_property_1a1b876aa911e44a8b3bc802a917ffa9a7"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CProperty::staticClassInfo()
+static const CClassInfo & lo6rs::CProperty::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:69`](../../include/lo6rs/reflection/property.hpp#L69)
@@ -64,10 +64,10 @@ Source: [`include/lo6rs/reflection/property.hpp:72`](../../include/lo6rs/reflect
 
 <a name="classlo6rs_1_1_c_property_1a62ea345ae340b9e2246848a3651776da"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CProperty::classInfo() const override
+const CClassInfo & lo6rs::CProperty::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:73`](../../include/lo6rs/reflection/property.hpp#L73)

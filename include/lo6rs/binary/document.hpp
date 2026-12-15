@@ -337,7 +337,7 @@ public:
             c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
                 detail::context_execution(options).m_pBinaryDocument->writeClass(
-                    body, binary_detail::class_name(object.classInfo(), options), options);
+                    body, binary_detail::class_name(object.GetClassInfo(), options), options);
                 serialization::write_object(body, object, format<CBinary>(), options);
             },
             rootProvenance(object));
@@ -373,7 +373,7 @@ public:
     /// Read independent tree buffers using ordinary tree reconstruction.
     std::shared_ptr<CObject>
     readTreeSections(const CBinarySectionBuffers& buffers, const CContext& c = {},
-                     const CClassInfo& expected = CObject::staticClassInfo()) const {
+                     const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         auto buffer = transport().input(buffers, c.limits().m_maxGraphBytes);
         std::istream in(&buffer);
         return readTree(in, c, expected);
@@ -381,7 +381,7 @@ public:
     /// Read independent forest buffers, using the exact total extent.
     memory::Vector<std::shared_ptr<CObject>>
     readForestSections(const CBinarySectionBuffers& buffers, const CContext& c = {},
-                       const CClassInfo& expected = CObject::staticClassInfo()) const {
+                       const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         auto buffer = transport().input(buffers, c.limits().m_maxGraphBytes);
         std::istream in(&buffer);
         return readTreeSection(in, buffer.size(), c, expected);
@@ -433,7 +433,7 @@ public:
     }
     std::shared_ptr<CObject>
     readTree(std::istream& in, const CContext& input_options = {},
-             const CClassInfo& expected = CObject::staticClassInfo()) const {
+             const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         detail::CAssetReadScope asset_scope(input_options);
         const auto& options = asset_scope.options();
         fresh(options);
@@ -458,7 +458,7 @@ public:
     }
     std::shared_ptr<CObject>
     readTreeStrict(std::istream& in, const CContext& options = {},
-                   const CClassInfo& expected = CObject::staticClassInfo()) const {
+                   const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         return readTree(in, detail::strict_read_options(options), expected);
     }
     /// Encode a forest as one document with shared dictionaries. Empty forests are valid.
@@ -476,7 +476,7 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSection(std::istream& in, std::size_t size, const CContext& input_options = {},
-                    const CClassInfo& expected = CObject::staticClassInfo()) const {
+                    const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         detail::CAssetReadScope asset_scope(input_options);
         const auto& options = asset_scope.options();
         fresh(options);
@@ -509,7 +509,7 @@ public:
     }
     memory::Vector<std::shared_ptr<CObject>>
     readTreeSectionStrict(std::istream& in, std::size_t size, const CContext& options = {},
-                          const CClassInfo& expected = CObject::staticClassInfo()) const {
+                          const CClassInfo& expected = CObject::GetStaticClassInfo()) const {
         return readTreeSection(in, size, detail::strict_read_options(options), expected);
     }
     /// Encode a direct native object body; external identity bindings are caller-owned.
@@ -520,7 +520,7 @@ public:
             [&](auto& body, auto& options) {
                 if (!m_configuration.m_magic.empty())
                     detail::context_execution(options).m_pBinaryDocument->writeClass(
-                        body, binary_detail::class_name(object.classInfo(), options), options);
+                        body, binary_detail::class_name(object.GetClassInfo(), options), options);
                 serialization::write_object(body, object, format<CBinary>(), options);
             },
             rootProvenance(object));
@@ -535,7 +535,7 @@ public:
         fresh(options);
         if (size > options.limits().m_maxGraphBytes)
             throw CLegacyException("object byte limit exceeded");
-        if (object.classInfo().recoveryOnly() ||
+        if (object.GetClassInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName))
             throw CLegacyException(
                 "configured binary direct reconstruction requires an authoritative object class");
@@ -563,7 +563,7 @@ public:
         if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::DIRECT_OBJECT);
         std::istringstream body(std::move(document.m_objects));
-        if (session.readClass(body, c) != binary_detail::class_name(object.classInfo(), c))
+        if (session.readClass(body, c) != binary_detail::class_name(object.GetClassInfo(), c))
             throw CLegacyException("direct binary object class mismatch");
         detail::read_object_checked(
             body, object, format<CBinary>(), c, [&] { binary_detail::require_end(body); },

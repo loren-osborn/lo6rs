@@ -13,10 +13,10 @@ void test_script_species() {
     auto active_context = context();
     require(active_context.policy().m_allowGraphClass(cls) &&
                 active_context.policy().m_allowGraphClass(parent) &&
-                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()) &&
+                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()) &&
                 !active_context.policy().m_loadGraphClass,
             "species document authorization changed");
-    require(cls.parent() == &parent && parent.parent() == &CGeneticCreature::staticClassInfo(),
+    require(cls.parent() == &parent && parent.parent() == &CGeneticCreature::GetStaticClassInfo(),
             "script class hierarchy lost");
     require(&cls.property("threshold") == &parent.property("threshold") &&
                 lo6rs::memory::any_cast<std::string>(cls.metadata("behavior_family").m_value) ==
@@ -30,7 +30,7 @@ void test_script_species() {
     // Evaluate the smart-pointer access outside the polymorphic typeid operands.
     const auto* founder_ptr = founder.get();
     const auto* native_parent_ptr = native_parent.get();
-    require(&founder->classInfo() == &cls && founder->permitsMovement() &&
+    require(&founder->GetClassInfo() == &cls && founder->permitsMovement() &&
                 typeid(*founder_ptr) == typeid(*native_parent_ptr),
             "script founder dispatch failed");
     require(cls.property("threshold").get<int>(*founder) == 25 &&
@@ -60,13 +60,13 @@ void test_script_species() {
         std::istringstream input(encode(*game, *f, false));
         auto restored = decode<CGame>(input, *f, false);
         auto original = std::dynamic_pointer_cast<CGeneticCreature>(restored->m_creatures.front());
-        require(original && &original->classInfo() == &cls && !original->permitsMovement() &&
+        require(original && &original->GetClassInfo() == &cls && !original->permitsMovement() &&
                     encode(*restored, format<CBinary>(), false, true) == initial,
                 "script species round trip failed");
         alife::advance(*restored, 1);
         require(restored->m_creatures.size() >= 2, "script species failed to reproduce");
         auto offspring = std::dynamic_pointer_cast<CGeneticCreature>(restored->m_creatures.back());
-        require(offspring && &offspring->classInfo() == &cls &&
+        require(offspring && &offspring->GetClassInfo() == &cls &&
                     cls.property("threshold").get<int>(*offspring) == 25 &&
                     cls.property("traits").get<Alleles>(*offspring) == Alleles{0, 0} &&
                     cls.property("alert").get<bool>(*offspring) &&

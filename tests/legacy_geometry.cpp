@@ -89,7 +89,7 @@ const std::array plans{std::pair{"text", CDocumentConfiguration::text()},
                        std::pair{"dictionary", CDocumentConfiguration::binary()}};
 CContext legacy_context() {
     CContext context;
-    context.select(CGeometryDocument::staticClassInfo(), "legacy");
+    context.select(CGeometryDocument::GetStaticClassInfo(), "legacy");
     return context;
 }
 void direct_documents() {
@@ -104,10 +104,10 @@ void direct_documents() {
         check_values(target);
         LO6RS_TEST_CHECK(plan.encodeObject(target, context) == bytes);
         // The native schema remains ordinary reflected geometry, not an array-shaped CType.
-        LO6RS_TEST_CHECK(target.classInfo().property("m_point").type().referencedClass() ==
-                         &Point::staticClassInfo());
-        LO6RS_TEST_CHECK(target.classInfo().property("m_polygon").type().referencedClass() ==
-                         &Polygon::staticClassInfo());
+        LO6RS_TEST_CHECK(target.GetClassInfo().property("m_point").type().referencedClass() ==
+                         &Point::GetStaticClassInfo());
+        LO6RS_TEST_CHECK(target.GetClassInfo().property("m_polygon").type().referencedClass() ==
+                         &Polygon::GetStaticClassInfo());
         // Strict native/legacy schema selection is explicit, not an attempted fallback.
         std::istringstream wrong(bytes);
         rejects([&] { plan.readObject(wrong, bytes.size(), target); });
@@ -131,11 +131,11 @@ void tree_and_graph_documents() {
         const auto tree_bytes = fixture(std::string(name) + "-tree.fixture");
         const auto graph_bytes = fixture(std::string(name) + "-graph.fixture");
         std::istringstream tree_input(tree_bytes + "!");
-        auto tree_ptr = plan.readTree(tree_input, context, CGeometryDocument::staticClassInfo());
+        auto tree_ptr = plan.readTree(tree_input, context, CGeometryDocument::GetStaticClassInfo());
         if (std::string_view(name) == "text")
             tree_input >> std::ws;
         LO6RS_TEST_CHECK(tree_input.get() == '!');
-        LO6RS_TEST_CHECK(&tree_ptr->classInfo() == &CGeometryDocument::staticClassInfo());
+        LO6RS_TEST_CHECK(&tree_ptr->GetClassInfo() == &CGeometryDocument::GetStaticClassInfo());
         check_values(dynamic_cast<const CGeometryDocument&>(*tree_ptr));
         std::ostringstream tree_output;
         plan.writeTree(tree_output, *tree_ptr, context);
@@ -145,7 +145,7 @@ void tree_and_graph_documents() {
         if (std::string_view(name) == "text")
             graph_input >> std::ws;
         LO6RS_TEST_CHECK(graph_input.get() == '!');
-        LO6RS_TEST_CHECK(&graph.root().classInfo() == &CGeometryDocument::staticClassInfo());
+        LO6RS_TEST_CHECK(&graph.root().GetClassInfo() == &CGeometryDocument::GetStaticClassInfo());
         check_values(dynamic_cast<const CGeometryDocument&>(graph.root()));
         std::ostringstream graph_output;
         plan.writeGraph(graph_output, graph, context);
@@ -167,7 +167,7 @@ void tree_and_graph_documents() {
 // when the semantic class and application mode are the same.
 template <class F>
 CReflectedRecordLayout legacy_point_layout(CoordinateType minimum, CoordinateType maximum) {
-    CReflectedRecordLayout layout(Point::staticClassInfo());
+    CReflectedRecordLayout layout(Point::GetStaticClassInfo());
     auto coordinate = record_scalar<CoordinateType, F>();
     layout.sequenceFields<F>().value("m_x", coordinate).value("m_y", coordinate);
     layout.checkValues([minimum, maximum](const CReflectedRecordLayout::CValues& values) {
@@ -200,15 +200,15 @@ void check_structural_fixture(Shape& target, const Shape& expected, std::string_
 template <class F> void structural_legacy_bodies(unsigned int mode, std::string_view name) {
     auto signed_point = legacy_point_layout<F>(-10, 10);
     auto bounded_point = legacy_point_layout<F>(0, 10);
-    CReflectedRecordLayout line(Line::staticClassInfo());
+    CReflectedRecordLayout line(Line::GetStaticClassInfo());
     line.sequenceFields<F>()
         .template inlineObject<Point>("m_start", signed_point)
         .template inlineObject<Point>("m_end", signed_point);
-    CReflectedRecordLayout rectangle(Rectangle::staticClassInfo());
+    CReflectedRecordLayout rectangle(Rectangle::GetStaticClassInfo());
     rectangle.sequenceFields<F>()
         .template inlineObject<Point>("m_first", bounded_point)
         .template inlineObject<Point>("m_second", bounded_point);
-    CReflectedRecordLayout polygon(Polygon::staticClassInfo());
+    CReflectedRecordLayout polygon(Polygon::GetStaticClassInfo());
     if constexpr (std::same_as<F, CText>)
         polygon.textListBody<Point>("m_vertices", bounded_point);
     else
@@ -217,7 +217,7 @@ template <class F> void structural_legacy_bodies(unsigned int mode, std::string_
                                                          ? little_endian_index32()
                                                          : varuint_index()),
                                   bounded_point);
-    CReflectedRecordLayout color(CColor::staticClassInfo());
+    CReflectedRecordLayout color(CColor::GetStaticClassInfo());
     const auto channel = record_scalar<std::uint8_t, F>();
     color.sequenceFields<F>()
         .value("m_r", channel)

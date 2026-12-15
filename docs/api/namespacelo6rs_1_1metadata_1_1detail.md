@@ -16,7 +16,7 @@ Source: [`include/lo6rs/metadata.hpp:44`](../../include/lo6rs/metadata.hpp#L44)
 ### NODE\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::metadata::detail::NODE_REGISTRATION = &CNode::staticClassInfo()
+const auto* const lo6rs::metadata::detail::NODE_REGISTRATION = &CNode::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/metadata.hpp:45`](../../include/lo6rs/metadata.hpp#L45)

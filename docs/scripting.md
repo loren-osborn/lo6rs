@@ -387,7 +387,7 @@ using namespace lo6rs::scripting;
 // session_ptr is a shared_ptr<CSession>; resolve is a host-supplied
 // CClassDeclarations::CallableResolver, returning a checked CSession::Callable.
 CClassDeclarations definitions(session_ptr, resolve);
-definitions.allowBase(CNativeDecision::staticClassInfo());
+definitions.allowBase(CNativeDecision::GetStaticClassInfo());
 definitions.allowType<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
     auto type_ptr = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
@@ -483,7 +483,7 @@ For example, a trusted class resolver can capture a weak engine reference:
 ```
 
 `tests/javascript_conformance/runtime_classes.cpp` (`script_class_declarations`) uses this resolver and
-`allowBase(NativeDecision::staticClassInfo())` to exercise the generated
+`allowBase(NativeDecision::GetStaticClassInfo())` to exercise the generated
 native derivative, class-specific dispatch and strict tree reconstruction in
 all ordinary formats. A separate test verifies closure state, copies, errors,
 heap finalization after the last handle, and engine expiry. `callGlobal`

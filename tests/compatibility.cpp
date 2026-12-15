@@ -62,8 +62,8 @@ int main() {
         src.m_pos.m_x = 3;
         src.m_pos.m_y = 4;
         serialization::CContext old;
-        old.select(src.classInfo(), "old");
-        old.select(src.m_pos.classInfo(), "old");
+        old.select(src.GetClassInfo(), "old");
+        old.select(src.m_pos.GetClassInfo(), "old");
         for (auto f_ptr : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, src, *f_ptr, old);
@@ -87,7 +87,7 @@ int main() {
         CPosition invalid_position;
         invalid_position.m_x = 101;
         CCharacter checked;
-        LO6RS_TEST_THROWS(checked.classInfo().property("pos").set(checked, invalid_position));
+        LO6RS_TEST_THROWS(checked.GetClassInfo().property("pos").set(checked, invalid_position));
         LO6RS_TEST_CHECK(checked.m_pos.m_x == 1);
         CCharacter dst;
         dst.m_health = 60;
@@ -99,7 +99,7 @@ int main() {
             invalid, dst, serialization::format<serialization::CText>()));
         LO6RS_TEST_CHECK(dst.m_health == 60 && dst.m_max == 50 && dst.m_pos.m_x == 11);
         serialization::CContext bad;
-        bad.select(CCharacter::staticClassInfo(), "invalid");
+        bad.select(CCharacter::GetStaticClassInfo(), "invalid");
         std::stringstream invalid_setter;
         serialization::write_object(invalid_setter, src,
                                     serialization::format<serialization::CText>(), bad);

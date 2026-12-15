@@ -29,7 +29,7 @@ bool narrow_tree_contract() {
     const lo6rs::CObject* roots[] = {&root, &other};
     auto bytes = encode_tree_section(roots, f);
     std::istringstream in(bytes + "!");
-    auto forest = read_tree_section_strict(in, bytes.size(), f, {}, root.classInfo());
+    auto forest = read_tree_section_strict(in, bytes.size(), f, {}, root.GetClassInfo());
     if (forest.size() != 2 || in.rdbuf()->sgetc() != '!')
         return false;
     const auto& copy = dynamic_cast<const CConsumerTree&>(*forest[0]);

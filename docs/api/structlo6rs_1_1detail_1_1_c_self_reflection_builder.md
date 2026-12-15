@@ -35,10 +35,10 @@ Source: [`include/lo6rs/self_reflection.hpp:28`](../../include/lo6rs/self_reflec
 
 <a name="structlo6rs_1_1detail_1_1_c_self_reflection_builder_1a64faae850bef5de77945a843c4b80f4b"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::classInfo()
+static const CClassInfo & lo6rs::detail::CSelfReflectionBuilder::GetClassInfo()
 ```
 
 Source: [`include/lo6rs/self_reflection.hpp:38`](../../include/lo6rs/self_reflection.hpp#L38)

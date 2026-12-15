@@ -55,7 +55,7 @@ auto small() {
     return record_integer<int>(fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER));
 }
 void exercise(bool asset) {
-    const auto& cls = CAsset::staticClassInfo();
+    const auto& cls = CAsset::GetStaticClassInfo();
     CContext first, second;
     if (asset) {
         first.knowledge().m_pAssetContext =
@@ -63,9 +63,9 @@ void exercise(bool asset) {
         second.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
     }
-    first.select(CBase::staticClassInfo(), "shared");
+    first.select(CBase::GetStaticClassInfo(), "shared");
     first.select(cls, "first");
-    second.select(CBase::staticClassInfo(), "shared");
+    second.select(CBase::GetStaticClassInfo(), "shared");
     second.select(cls, "second");
     CReflectedRecordLayout first_layout(cls, first), second_layout(cls, second);
     first_layout.value("Vertical", small()).value("Horizontal", small());
@@ -169,7 +169,7 @@ void exercise(bool asset) {
     };
     rejects([&] { prepare_external_record_schema(first_key, cls, wrong_plan, evidence, first); });
     rejects([&] {
-        prepare_external_record_schema(first_key, CBase::staticClassInfo(), provider, evidence,
+        prepare_external_record_schema(first_key, CBase::GetStaticClassInfo(), provider, evidence,
                                        first);
     });
     auto incomplete_ptr = memory::make_shared<CReflectedRecordLayout>(cls, first);

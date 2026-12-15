@@ -113,8 +113,8 @@ int main() {
         LO6RS_TEST_CHECK(b.m_health == 83);
         LO6RS_TEST_CHECK(model.execute("list").m_bKeepOpen);
         LO6RS_TEST_CHECK(!model.execute("quit").m_bKeepOpen);
-        LO6RS_TEST_CHECK(s.create("Node", "created").classInfo().name().m_programmatic == "Node");
-        LO6RS_TEST_CHECK(s.selected().classInfo().name().m_human == "Node");
+        LO6RS_TEST_CHECK(s.create("Node", "created").GetClassInfo().name().m_programmatic == "Node");
+        LO6RS_TEST_CHECK(s.selected().GetClassInfo().name().m_human == "Node");
         LO6RS_TEST_CHECK(s.objectNames().size() == 3);
         std::istringstream input("set health 25\nundo\nredo\nquit\n");
         std::ostringstream output;

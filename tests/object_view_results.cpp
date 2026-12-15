@@ -6,7 +6,7 @@
 using namespace lo6rs;
 namespace {
 struct CExample : CObject {
-    const CClassInfo& classInfo() const override { std::abort(); }
+    const CClassInfo& GetClassInfo() const override { std::abort(); }
     CExample() = default;
     explicit CExample(ReflectionAccess access) : CObject(access) {}
     static CExample definition() { return CExample(ReflectionAccess::DEFINITION); }

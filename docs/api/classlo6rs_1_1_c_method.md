@@ -28,10 +28,10 @@ Source: [`include/lo6rs/reflection/method.hpp:12`](../../include/lo6rs/reflectio
 
 <a name="classlo6rs_1_1_c_method_1aecd93635cb8862e86b6178973e303203"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CMethod::staticClassInfo()
+static const CClassInfo & lo6rs::CMethod::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/method.hpp:190`](../../include/lo6rs/reflection/method.hpp#L190)
@@ -184,10 +184,10 @@ Source: [`include/lo6rs/reflection/method.hpp:193`](../../include/lo6rs/reflecti
 
 <a name="classlo6rs_1_1_c_method_1ac0209767c2dfb01208ffeb0606d8ff1e"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CMethod::classInfo() const override
+const CClassInfo & lo6rs::CMethod::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/method.hpp:194`](../../include/lo6rs/reflection/method.hpp#L194)

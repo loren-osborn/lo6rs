@@ -8,12 +8,12 @@ namespace lo6rs::editor {
 inline memory::any CSession::invoke(std::string_view n, const std::vector<memory::any>& args) {
     m_history.requireNoGroup();
     auto& o = inspect();
-    auto& m = o.classInfo().method(n);
+    auto& m = o.GetClassInfo().method(n);
     return readOnly() ? m.invoke(o, args) : m.invoke(selected(), args);
 }
 
 inline std::string CSession::invokeText(std::string_view n, std::istream& input) {
-    auto& m = inspect().classInfo().method(n);
+    auto& m = inspect().GetClassInfo().method(n);
     if (!m.semanticReturnType())
         throw std::invalid_argument("text method editor requires semantic descriptors");
     std::vector<memory::any> args;

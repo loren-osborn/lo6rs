@@ -69,20 +69,20 @@ Source: [`include/lo6rs/text_schema_configuration.hpp:20`](../../include/lo6rs/t
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1ad079d291fa4d8c3d3fc5aceaa4892377"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::getClassInfo()
+const CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1afc08e65ba29355cb9464e0f97d24d94f"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)

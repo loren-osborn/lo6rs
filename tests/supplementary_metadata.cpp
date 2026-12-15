@@ -55,7 +55,7 @@ template <class F> CReflectedRecordLayout layout(unsigned int mode) {
     CSerializationRegistry registry;
     auto point_ptr = registry.selectInlineLayout(Point{}, mode);
     auto polygon_ptr = registry.selectInlineLayout(Polygon{}, mode);
-    CReflectedRecordLayout result(CLevel::staticClassInfo());
+    CReflectedRecordLayout result(CLevel::GetStaticClassInfo());
     result.inlineObject<Point>("m_first", *point_ptr)
         .inlineObject<Point>("m_second", *point_ptr)
         .inlineObjects<Point>("m_points", counted_collection(varuint_index()), *point_ptr)
@@ -139,7 +139,7 @@ template <class F> void exercise(unsigned int mode) {
     }
     rejects([&] { read({replacement.m_primary, replacement.m_supplementary + "!"}); });
     unchanged();
-    const auto cls = Point::staticClassInfo().name().m_programmatic;
+    const auto cls = Point::GetStaticClassInfo().name().m_programmatic;
     auto malformed = [&](std::string_view field, std::optional<std::size_t> index,
                          std::string_view class_name, std::string_view key = "Score",
                          std::string_view tag = "int", int value = 4, bool duplicate = false) {
@@ -181,7 +181,7 @@ template <class F> void exercise(unsigned int mode) {
     rejects([&] { read(bytes, limited); });
     unchanged();
     CContext selected;
-    selected.knowledge().m_profiles.emplace(&Point::staticClassInfo(), "legacy");
+    selected.knowledge().m_profiles.emplace(&Point::GetStaticClassInfo(), "legacy");
     rejects([&] { (void)plan.template encodeSupplemented<F>(source, selected); });
     rejects([&] { read(bytes, selected); });
     unchanged();

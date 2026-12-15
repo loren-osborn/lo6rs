@@ -83,20 +83,20 @@ Source: [`include/lo6rs/reflected_geometry.hpp:35`](../../include/lo6rs/reflecte
 
 <a name="classlo6rs_1_1_c_rectangle_1a38864a12b3dffa7d85cfc97d883b5785"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CRectangle< T >::getClassInfo()
+const CClassInfo & lo6rs::CRectangle< T >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
 
 <a name="classlo6rs_1_1_c_rectangle_1ad6d1ad05519e6bfb02b33afeb078c30d"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CRectangle< T >::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::CRectangle< T >::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)

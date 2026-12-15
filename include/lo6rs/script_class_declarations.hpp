@@ -98,7 +98,7 @@ public:
     }
     void allowBase(const CClassInfo& base) {
         auto factory = base.generatedRuntimeFactory();
-        if (!factory && &base == &CObject::staticClassInfo())
+        if (!factory && &base == &CObject::GetStaticClassInfo())
             factory = [](const CClassInfo& cls) {
                 return std::make_unique<CRuntimeDefinedObject>(cls);
             };
@@ -171,7 +171,7 @@ private:
                     auto active_ptr = weak_ptr.lock();
                     if (!active_ptr)
                         throw std::runtime_error("runtime script session expired");
-                    const auto& signature = receiver.read().classInfo().method(key);
+                    const auto& signature = receiver.read().GetClassInfo().method(key);
                     auto token = active_ptr->bindReceiver(std::move(receiver));
                     return active_ptr->invokeCallable(
                         [&](const Array& values) {

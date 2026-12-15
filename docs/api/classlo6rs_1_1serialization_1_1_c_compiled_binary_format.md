@@ -236,7 +236,7 @@ The application chooses how to retrieve each named buffer; no path is opened.
 ### readTreeSections
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTreeSections(const CBinarySectionBuffers &buffers, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTreeSections(const CBinarySectionBuffers &buffers, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/binary/document.hpp:375`](../../include/lo6rs/binary/document.hpp#L375)
@@ -248,7 +248,7 @@ Read independent tree buffers using ordinary tree reconstruction.
 ### readForestSections
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readForestSections(const CBinarySectionBuffers &buffers, const CContext &c={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readForestSections(const CBinarySectionBuffers &buffers, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/binary/document.hpp:383`](../../include/lo6rs/binary/document.hpp#L383)
@@ -308,7 +308,7 @@ Encode an owning tree, rejecting graph sharing through the tree engine.
 ### readTree
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTree(std::istream &in, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTree(std::istream &in, const CContext &input_options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/binary/document.hpp:435`](../../include/lo6rs/binary/document.hpp#L435)
@@ -318,7 +318,7 @@ Source: [`include/lo6rs/binary/document.hpp:435`](../../include/lo6rs/binary/doc
 ### readTreeStrict
 
 ```cpp
-std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTreeStrict(std::istream &in, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTreeStrict(std::istream &in, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/binary/document.hpp:460`](../../include/lo6rs/binary/document.hpp#L460)
@@ -340,7 +340,7 @@ Encode a forest as one document with shared dictionaries. Empty forests are vali
 ### readTreeSection
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readTreeSection(std::istream &in, std::size_t size, const CContext &input_options={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readTreeSection(std::istream &in, std::size_t size, const CContext &input_options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/binary/document.hpp:478`](../../include/lo6rs/binary/document.hpp#L478)
@@ -350,7 +350,7 @@ Source: [`include/lo6rs/binary/document.hpp:478`](../../include/lo6rs/binary/doc
 ### readTreeSectionStrict
 
 ```cpp
-memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readTreeSectionStrict(std::istream &in, std::size_t size, const CContext &options={}, const CClassInfo &expected=CObject::staticClassInfo()) const
+memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readTreeSectionStrict(std::istream &in, std::size_t size, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
 Source: [`include/lo6rs/binary/document.hpp:511`](../../include/lo6rs/binary/document.hpp#L511)

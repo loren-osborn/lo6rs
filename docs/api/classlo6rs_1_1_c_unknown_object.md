@@ -17,10 +17,10 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:8`](../../include/lo6rs/re
 
 <a name="classlo6rs_1_1_c_unknown_object_1a151bde0cfe275aa8e6665d7d6dd28735"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CUnknownObject::staticClassInfo()
+static const CClassInfo & lo6rs::CUnknownObject::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:10`](../../include/lo6rs/reflection/unknown_object.hpp#L10)
@@ -37,10 +37,10 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:21`](../../include/lo6rs/r
 
 <a name="classlo6rs_1_1_c_unknown_object_1a94bf176f5801ea41a21713ec3a4b45aa"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CUnknownObject::classInfo() const override
+const CClassInfo & lo6rs::CUnknownObject::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:22`](../../include/lo6rs/reflection/unknown_object.hpp#L22)

@@ -21,7 +21,7 @@ CScriptSpeciesHost::CScriptSpeciesHost(const fs::path& script)
                         true})) {
     using namespace scripting;
     auto& declarations = registration_->declarations;
-    declarations.allowBase(CGeneticCreature::staticClassInfo());
+    declarations.allowBase(CGeneticCreature::GetStaticClassInfo());
     allow_behavior_types(declarations);
     declarations.allowType<Alleles>("alleles", [](CSession&, const std::optional<CValue>& v) {
         require(!v, "alleles use the semantic default [0, 0]");

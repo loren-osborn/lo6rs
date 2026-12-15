@@ -33,5 +33,5 @@ int main() {
     (void)serialization::read_tree_permissive<CBase>(input,
                                                      serialization::format<serialization::CText>());
 #endif
-    return CHolder::staticClassInfo().properties().size() != 1;
+    return CHolder::GetStaticClassInfo().properties().size() != 1;
 }

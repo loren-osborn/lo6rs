@@ -69,9 +69,9 @@ void custom_values(CTestEngine& js) {
     const CNativeDecision& native = scripted;
     LO6RS_TEST_CHECK(native.decide(5) == 1 && native.decide(20) == 2);
     LO6RS_TEST_CHECK(
-        lo6rs::memory::any_cast<int>(native.classInfo().method("decide").invoke(native, {5})) == 1);
+        lo6rs::memory::any_cast<int>(native.GetClassInfo().method("decide").invoke(native, {5})) == 1);
     LO6RS_TEST_THROWS(native.decide(101));
     custom.evaluate("decision=function(){return 999;}; void 0;");
     LO6RS_TEST_THROWS(native.decide(5));
-    LO6RS_TEST_CHECK(!scripted.classInfo().constructible());
+    LO6RS_TEST_CHECK(!scripted.GetClassInfo().constructible());
 }

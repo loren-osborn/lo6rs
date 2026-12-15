@@ -134,7 +134,7 @@ public:
     /// Resolve an application override first, then the root object's virtual policy.
     /// A null selection rejects before any document I/O takes place.
     Plan select(const CObject& object, unsigned int mode) const {
-        if (auto override_ptr = lookupClassOverride(mode, object.classInfo()))
+        if (auto override_ptr = lookupClassOverride(mode, object.GetClassInfo()))
             return override_ptr;
         auto plan_ptr = object.selectSerialization(mode, *this, lookup(mode));
         if (!plan_ptr)
@@ -147,7 +147,7 @@ public:
     std::shared_ptr<const CReflectedRecordLayout> selectInlineLayout(const CObject& prototype,
                                                                      unsigned int mode) const {
         auto layout_ptr = select(prototype, mode)->inlineLayout();
-        if (&layout_ptr->targetClass() != &prototype.classInfo())
+        if (&layout_ptr->targetClass() != &prototype.GetClassInfo())
             throw CLegacyException("selected inline body class mismatch");
         return layout_ptr;
     }
@@ -171,7 +171,7 @@ class CRegisteredTextClassBodies final : public CTextClassBodyDispatch {
             return {};
         }
         auto layout_ptr = plan_ptr->inlineLayout();
-        if (!layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.classInfo())
+        if (!layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.GetClassInfo())
             throw CLegacyException("selected class body must be an exact framed native Text layout");
         return layout_ptr;
     }
@@ -232,7 +232,7 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
             return {};
         }
         auto layout_ptr = plan_ptr->inlineLayout();
-        if (layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.classInfo())
+        if (layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.GetClassInfo())
             throw CLegacyException("selected embedded body requires an exact non-Text record layout");
         return layout_ptr;
     }
@@ -254,7 +254,7 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
             throw CLegacyException("dictionary embedded selection requires a document session");
         if (describeLayout(layout_ptr) !=
             lo6rs::serialization::detail::context_execution(c)
-                .m_pBinaryDocument->inlineClassDescription(object.classInfo(), c))
+                .m_pBinaryDocument->inlineClassDescription(object.GetClassInfo(), c))
             throw CLegacyException("embedded selection differs from the class schema prototype");
     }
     static CContext bodyOptions(const CContext& c) {

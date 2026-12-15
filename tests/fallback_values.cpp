@@ -176,7 +176,7 @@ void binary_recovery() {
     historical.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     historical.knowledge().m_pAssetContext->select(
-        CSubject::staticClassInfo(),
+        CSubject::GetStaticClassInfo(),
         CCompatibilityProfile{
             CName{"wide", "Wide"},
             {CSerializedField::adapt<CSubject, std::uint64_t>(

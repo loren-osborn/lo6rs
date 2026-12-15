@@ -37,20 +37,20 @@ Source: [`include/lo6rs/schema_definitions.hpp:18`](../../include/lo6rs/schema_d
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_type_1a9ff9d60279dd23e6e79c375395f4b38d"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::schema::CSchemaType::getClassInfo()
+const CClassInfo & lo6rs::schema::CSchemaType::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:19`](../../include/lo6rs/schema_definitions.hpp#L19)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_type_1a43f6036881ca74df9366b003644a1d49"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaType::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaType::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:19`](../../include/lo6rs/schema_definitions.hpp#L19)

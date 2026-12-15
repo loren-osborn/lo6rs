@@ -30,8 +30,8 @@ void check(bool condition, std::source_location location = std::source_location:
 }
 void test_selection() {
     CCallStackDebugContext ctx;
-    const auto& base = CBase::staticClassInfo();
-    const auto& derived = CDerived::staticClassInfo();
+    const auto& base = CBase::GetStaticClassInfo();
+    const auto& derived = CDerived::GetStaticClassInfo();
     const auto inherited = derived.propertyImpl("value", ctx);
     check(inherited.hasValue() && inherited.value() == base.findProperty("value"));
     check(derived.propertyImpl("missing", ctx).encounteredError());
@@ -68,7 +68,7 @@ void test_selection() {
 }
 void test_asset() {
     CCallStackDebugContext ctx;
-    const auto& base = CBase::staticClassInfo();
+    const auto& base = CBase::GetStaticClassInfo();
     using Mode = CompatibilityMode;
     using Scope = serialization::detail::CAssetReadScope;
     CContext c;
@@ -110,12 +110,12 @@ void test_asset() {
 struct CLocalBridge : CBase {
     const CClassInfo& m_descriptor;
     explicit CLocalBridge(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
-    const CClassInfo& classInfo() const override { return m_descriptor; }
+    const CClassInfo& GetClassInfo() const override { return m_descriptor; }
 };
 void test_contextual_classes() {
     using Mode = CompatibilityMode;
     using Scope = serialization::detail::CAssetReadScope;
-    const auto& base = CBase::staticClassInfo();
+    const auto& base = CBase::GetStaticClassInfo();
     auto definition = [&](std::string_view name, const CClassInfo* parent = nullptr) {
         return std::make_unique<CClassInfo>(CName{name}, parent ? parent : &base);
     };
@@ -158,7 +158,7 @@ void test_contextual_classes() {
     }
     check(c.contextualClasses().size() == 2 && class_registry().size() == registry_count);
     auto instance = child_ptr->create();
-    check(instance && &instance->classInfo() == child_ptr && !parent_owner.expired());
+    check(instance && &instance->GetClassInfo() == child_ptr && !parent_owner.expired());
     auto frozen = asset->tryFreeze();
     check(frozen.hasValue() && frozen.value()->tryAddClass(definition("FrozenRejected"), factory).encounteredError());
     auto other = CAssetContext::tryCreate(Mode::TRANSLATED);

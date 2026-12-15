@@ -26,13 +26,13 @@ public:
                         serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
-template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::getClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CPolygon<T>::GetStaticClassInfo() {
     static const auto info_ptr = [] {
         const std::string suffix(detail::point_coordinate_name<T>());
         auto builder_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::CPolygon<" + suffix + ">", "Polygon (" + suffix + ")"},
-            &CObject::staticClassInfo());
-        (void)Point::staticClassInfo();
+            &CObject::GetStaticClassInfo());
+        (void)Point::GetStaticClassInfo();
         builder_ptr->addProperty({"m_vertices", "Vertices"}, &CPolygon::m_vertices,
                                  variable_list_type(object_type<Point>()));
         builder_ptr->template setFactory<CPolygon>();
@@ -51,7 +51,7 @@ CPolygon<T>::selectSerialization(unsigned int mode,
     if (mode != Mode::TEXT && mode != Mode::BINARY && mode != Mode::WIRE)
         return CObject::selectSerialization(mode, registry, std::move(plan_ptr));
     auto point_ptr = registry.selectInlineLayout(Point{}, mode);
-    CReflectedRecordLayout layout(staticClassInfo());
+    CReflectedRecordLayout layout(GetStaticClassInfo());
     if (mode == Mode::TEXT) {
         layout.template textListBody<Point>("m_vertices", *point_ptr).textDynamicExtension();
     } else {

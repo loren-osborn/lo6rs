@@ -61,7 +61,7 @@ CContext bounded() {
     c.limits().m_maxBlobBytes = 4096;
     c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.policy().m_allowGraphClass = [](const CClassInfo& cl) {
-        return &cl == &CFuzzNode::staticClassInfo() || &cl == &CFuzzRoot::staticClassInfo();
+        return &cl == &CFuzzNode::GetStaticClassInfo() || &cl == &CFuzzRoot::GetStaticClassInfo();
     };
     return c;
 }
@@ -89,11 +89,11 @@ bool exercise(const std::uint8_t* data_ptr, std::size_t size, std::string* failu
     if (mode & 8)
         c.identityEncoding() = ObjectIdentityEncoding::ADDRESS32;
     if (mode & 16)
-        c.select(CFuzzNode::staticClassInfo(), "old");
+        c.select(CFuzzNode::GetStaticClassInfo(), "old");
     if (mode & 32) {
         c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.policy().m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
-            return &base == &CFuzzNode::staticClassInfo();
+            return &base == &CFuzzNode::GetStaticClassInfo();
         };
     }
     try {
@@ -173,7 +173,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
             result.push_back(std::string(1, char(mode)) + recovered);
         }
         auto old = bounded();
-        old.select(CFuzzNode::staticClassInfo(), "old");
+        old.select(CFuzzNode::GetStaticClassInfo(), "old");
         std::ostringstream legacy;
         write_object(legacy, node, *f_ptr, old);
         result.push_back(std::string(1, char(mode | 16)) + legacy.str());
@@ -266,7 +266,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         CFuzzNode node;
         result.push_back(std::string(1, char(SELECTOR)) + f.encodeObject(node, c));
         auto old = c;
-        old.select(CFuzzNode::staticClassInfo(), "old");
+        old.select(CFuzzNode::GetStaticClassInfo(), "old");
         result.push_back(std::string(1, char(SELECTOR | 16)) + f.encodeObject(node, old));
         CFuzzRoot root;
         auto a_ptr = memory::make_shared<CFuzzNode>(), b_ptr = memory::make_shared<CFuzzNode>();
@@ -294,7 +294,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                                     forest.substr(0, forest.size() - 1));
         result.push_back(std::string(1, char(SELECTOR | 32)) + tree.str());
         auto future = c;
-        future.select(CFuzzNode::staticClassInfo(), "future");
+        future.select(CFuzzNode::GetStaticClassInfo(), "future");
         constexpr unsigned RECOVER = SELECTOR | BINARY_RECOVERY_MODE;
         result.push_back(std::string(1, char(RECOVER)) + f.encodeObject(node, future));
         std::ostringstream future_tree;

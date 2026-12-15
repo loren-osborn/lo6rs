@@ -30,7 +30,7 @@ void validate(const CGame& game) {
                     trails_ptr->m_history.m_bytes.size() <=
                         static_cast<std::size_t>(game.m_generation),
                 "invalid trail world raster or history");
-        for (auto ptr : CTrailGame::staticClassInfo().properties())
+        for (auto ptr : CTrailGame::GetStaticClassInfo().properties())
             ptr->type().validate(ptr->address(*trails_ptr));
         int weight = 0;
         for (const auto& row : trails_ptr->m_kernel)
@@ -47,7 +47,7 @@ void validate(const CGame& game) {
                         field.m_palette.m_bytes.size() == 1024,
                     "invalid mating field");
         }
-        for (auto ptr : CReproductiveGame::staticClassInfo().properties())
+        for (auto ptr : CReproductiveGame::GetStaticClassInfo().properties())
             ptr->type().validate(ptr->address(*reproductive_ptr));
         const auto births = static_cast<std::int64_t>(reproductive_ptr->m_clonalBirths) +
                             reproductive_ptr->m_sexualBirths;
@@ -106,12 +106,12 @@ void validate(const CGame& game) {
         if (auto reproductive_ptr = dynamic_cast<const CReproductiveCreature*>(c.get())) {
             require(dynamic_cast<const CReproductiveGame*>(&game) && !hunter(*c),
                     "reproductive grazer outside reproductive world");
-            for (auto property_ptr : CReproductiveCreature::staticClassInfo().properties())
+            for (auto property_ptr : CReproductiveCreature::GetStaticClassInfo().properties())
                 property_ptr->validate(*reproductive_ptr);
         }
         if (auto genetic_ptr = dynamic_cast<const CGeneticCreature*>(c.get())) {
             require(genetic_ptr->m_genome.m_loci.contains("thrift"), "missing thrift locus");
-            for (auto property_ptr : CGenome::staticClassInfo().properties())
+            for (auto property_ptr : CGenome::GetStaticClassInfo().properties())
                 property_ptr->type().validate(property_ptr->address(genetic_ptr->m_genome));
         }
         if (c == tracked_ptr)

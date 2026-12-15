@@ -99,8 +99,8 @@ LO6RS_END_CLASS()
 static void reflected_color() {
     using Mode = DefaultSerializationTypes;
     const CColor color{1, 2, 3, 4};
-    const auto& cls = CColor::staticClassInfo();
-    LO6RS_TEST_CHECK(&color.classInfo() == &cls && cls.properties().size() == 4);
+    const auto& cls = CColor::GetStaticClassInfo();
+    LO6RS_TEST_CHECK(&color.GetClassInfo() == &cls && cls.properties().size() == 4);
     CColor edited;
     cls.property("m_r").set(edited, std::uint8_t(17));
     LO6RS_TEST_CHECK(edited.m_r == 17 && edited.m_a == 255);
@@ -150,7 +150,7 @@ static void reflected_color() {
     decoded.deserialize(in, alternate.size(), BGRA, registry);
     LO6RS_TEST_CHECK(decoded == color);
     // Explicit nested selection uses the exact same class and application policy.
-    CReflectedRecordLayout parent(CPaletteEntry::staticClassInfo());
+    CReflectedRecordLayout parent(CPaletteEntry::GetStaticClassInfo());
     parent.inlineObject<CColor>("m_color", *registry.selectInlineLayout(CColor{}, BGRA));
     CPaletteEntry entry, recovered;
     entry.m_color = color;
@@ -178,9 +178,9 @@ static void reflected_point() {
     using Mode = DefaultSerializationTypes;
     const Point point{-3, 4};
     const CPoint2<std::int32_t> legacy{-3, 4};
-    const auto& cls = Point::staticClassInfo();
-    LO6RS_TEST_CHECK(&point.classInfo() == &cls && cls.properties().size() == 2);
-    LO6RS_TEST_CHECK(&CPoint<double>::staticClassInfo() != &cls);
+    const auto& cls = Point::GetStaticClassInfo();
+    LO6RS_TEST_CHECK(&point.GetClassInfo() == &cls && cls.properties().size() == 2);
+    LO6RS_TEST_CHECK(&CPoint<double>::GetStaticClassInfo() != &cls);
     const CPoint<double> floating{1.25, -0.5};
     const CPoint2<double> legacy_floating{1.25, -0.5};
     for (auto f_ptr : formats()) {
@@ -298,14 +298,14 @@ static void reflected_point_pairs() {
     const CRectangle<T> rect{{-3, 4}, {1, -2}};
     static_assert(std::derived_from<CLine<T>, CObject> &&
                   std::derived_from<CRectangle<T>, CObject>);
-    LO6RS_TEST_CHECK(line.classInfo().property("m_start").type().referencedClass() ==
-                     &Point::staticClassInfo());
-    LO6RS_TEST_CHECK(rect.classInfo().property("m_first").type().kind() == TypeKind::OBJECT);
+    LO6RS_TEST_CHECK(line.GetClassInfo().property("m_start").type().referencedClass() ==
+                     &Point::GetStaticClassInfo());
+    LO6RS_TEST_CHECK(rect.GetClassInfo().property("m_first").type().kind() == TypeKind::OBJECT);
     check_point_pair_defaults(line);
     check_point_pair_defaults(rect);
     CSerializationRegistry registry;
     auto before_ptr = registry.select(line, Mode::WIRE);
-    CReflectedRecordLayout swapped(Point::staticClassInfo());
+    CReflectedRecordLayout swapped(Point::GetStaticClassInfo());
     auto coordinate = record_integer<T>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     swapped.value("m_y", coordinate).value("m_x", coordinate);
     registry.registerClassLayout(Mode::WIRE, swapped);
@@ -359,11 +359,11 @@ static void reflected_point_pairs() {
     LO6RS_TEST_THROWS(decorated_rect.serialize(Mode::WIRE));
     restored.eraseDynamicProperty("Description");
     // No implicit promotion from a selected point document to an inline body.
-    registry.removeClassMode(Mode::WIRE, Point::staticClassInfo());
-    registry.registerOrdinaryClassMode(Mode::WIRE, Point::staticClassInfo());
+    registry.removeClassMode(Mode::WIRE, Point::GetStaticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, Point::GetStaticClassInfo());
     LO6RS_TEST_THROWS(line.serialize(Mode::WIRE, registry));
     // Explicit full reflection for the enclosing line can retain the child's metadata.
-    registry.registerOrdinaryClassMode(Mode::WIRE, CLine<T>::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, CLine<T>::GetStaticClassInfo());
     const auto full = restored.serialize(Mode::WIRE, registry);
     CLine<T> decorated;
     std::istringstream full_in(full);

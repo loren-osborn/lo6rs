@@ -17,7 +17,7 @@ LO6RS_END_CLASS()
 struct CBridge : CBase {
     const CClassInfo& m_descriptor;
     explicit CBridge(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
-    const CClassInfo& classInfo() const override { return m_descriptor; }
+    const CClassInfo& GetClassInfo() const override { return m_descriptor; }
 };
 struct CTrackedDefinition : CClassInfo {
     int& m_destroyed;
@@ -27,7 +27,7 @@ struct CTrackedDefinition : CClassInfo {
 };
 }
 int main() {
-    const auto& cls = CBase::staticClassInfo();
+    const auto& cls = CBase::GetStaticClassInfo();
     CCallStackDebugContext ctx;
     auto required = cls.methodImpl("required", ctx);
     check(required.hasValue() && required.value() == &cls.method("required"));
@@ -70,7 +70,7 @@ int main() {
     check(published.hasValue() && published.value() == next_ptr && next_ptr->isPublished());
     check(class_registry().size() == count + 1);
     auto instance = next_ptr->create();
-    check(instance && &instance->classInfo() == next_ptr);
+    check(instance && &instance->GetClassInfo() == next_ptr);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;

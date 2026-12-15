@@ -75,7 +75,7 @@ int main() {
                          first_ptr->m_pUnknownClass == empty_ptr->m_pUnknownClass);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass != different_ptr->m_pUnknownClass);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass->name() == "Missing A");
-        LO6RS_TEST_CHECK(&first_ptr->m_pUnknownClass->nativeBase() == &CObject::staticClassInfo());
+        LO6RS_TEST_CHECK(&first_ptr->m_pUnknownClass->nativeBase() == &CObject::GetStaticClassInfo());
         auto definition_ptr = first_ptr->m_pUnknownDefinitions;
         LO6RS_TEST_CHECK(definition_ptr == second_ptr->m_pUnknownDefinitions &&
                          definition_ptr == empty_ptr->m_pUnknownDefinitions);
@@ -100,7 +100,7 @@ int main() {
         LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions ==
                          graph.at(5).genericData()->m_pUnknownDefinitions);
         LO6RS_TEST_CHECK(known_ptr->m_pUnknownDefinitions->m_pNativeClass ==
-                         &CSample::staticClassInfo());
+                         &CSample::GetStaticClassInfo());
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
         LO6RS_TEST_CHECK(different_ptr->m_pUnknownDefinitions->m_className ==
@@ -256,7 +256,7 @@ int main() {
         auto data_ptr = std::make_unique<CGenericData>();
         data_ptr->m_properties.emplace_back("Value",
                                             parse_generic_value("42", format<CLegacyText>()));
-        data_ptr->m_properties[0].m_pOverrideNative = CSample::getClassInfo().properties().front();
+        data_ptr->m_properties[0].m_pOverrideNative = CSample::GetStaticClassInfo().properties().front();
         sample.replaceGenericData(std::move(data_ptr));
         auto denied = sample.tryEditGenericProperty(
             "Value", parse_generic_value("43", format<CLegacyText>()));

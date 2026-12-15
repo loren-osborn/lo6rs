@@ -88,7 +88,7 @@ void test_dead_membership() {
     auto dead_ptr = game_ptr->m_creatures.front(); // external owner keeps it alive
     dead_ptr->m_energy = 1;
     auto companion_ptr = std::dynamic_pointer_cast<CEcologicalCreature>(
-        create(false, &CEcologicalCreature::staticClassInfo()));
+        create(false, &CEcologicalCreature::GetStaticClassInfo()));
     companion_ptr->m_id = game_ptr->m_nextId++;
     companion_ptr->m_x = 3;
     companion_ptr->m_y = 3;

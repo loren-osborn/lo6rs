@@ -173,19 +173,19 @@ void declaration_contracts() {
             check(actual[index++]->name().m_programmatic == property,
                   "physical declaration property order changed");
         const auto object_ptr = cls.create();
-        check(object_ptr && &object_ptr->classInfo() == &cls,
+        check(object_ptr && &object_ptr->GetClassInfo() == &cls,
               "physical declaration factory changed");
     };
-    const auto& object = CObject::staticClassInfo();
-    verify(CPhysicalBinding::staticClassInfo(), object, "lo6rs::serialization::CPhysicalBinding",
+    const auto& object = CObject::GetStaticClassInfo();
+    verify(CPhysicalBinding::GetStaticClassInfo(), object, "lo6rs::serialization::CPhysicalBinding",
            {"slot", "component"});
-    verify(CPhysicalProfile::staticClassInfo(), object, "lo6rs::serialization::CPhysicalProfile",
+    verify(CPhysicalProfile::GetStaticClassInfo(), object, "lo6rs::serialization::CPhysicalProfile",
            {"version", "base", "binaryRevision", "bindings", "extraSections", "sectionOrder"});
-    const auto& component = CPhysicalComponentDefinition::staticClassInfo();
+    const auto& component = CPhysicalComponentDefinition::GetStaticClassInfo();
     verify(component, object, "lo6rs::serialization::CPhysicalComponentDefinition", {"id"});
-    verify(CPhysicalFixedIntegerDefinition::staticClassInfo(), component,
+    verify(CPhysicalFixedIntegerDefinition::GetStaticClassInfo(), component,
            "lo6rs::serialization::CPhysicalFixedIntegerDefinition", {"id", "bytes", "order"});
-    verify(CParameterizedPhysicalProfile::staticClassInfo(), object,
+    verify(CParameterizedPhysicalProfile::GetStaticClassInfo(), object,
            "lo6rs::serialization::CParameterizedPhysicalProfile",
            {"version", "profile", "definitions"});
 }

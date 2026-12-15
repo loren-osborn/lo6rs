@@ -123,7 +123,7 @@ const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) 
     cls_ptr->implementMethod(
         "score_n", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
             LO6RS_TEST_CHECK(self.readOnly());
-            return self.read().classInfo().property("extra").get<int>(self.read()) +
+            return self.read().GetClassInfo().property("extra").get<int>(self.read()) +
                    memory::any_cast<int>(args.at(0));
         });
     return register_runtime_class(std::move(cls_ptr));
@@ -138,11 +138,11 @@ void recovery(const CClassInfo& runtime_info) {
     c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.policy().m_allowGraphClass = [](const CClassInfo& info) {
-        return &info == &CHolder::staticClassInfo();
+        return &info == &CHolder::GetStaticClassInfo();
     };
     c.policy().m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
-        return (name == "Missing plain" && &base == &CPlain::staticClassInfo()) ||
-               (name == "Missing behavior" && &base == &CBehavior::staticClassInfo());
+        return (name == "Missing plain" && &base == &CPlain::GetStaticClassInfo()) ||
+               (name == "Missing behavior" && &base == &CBehavior::GetStaticClassInfo());
     };
     for (const auto* f_ptr : {&format<CText>(), &format<CLegacyText>()}) {
         std::ostringstream output;
@@ -207,7 +207,7 @@ int main() {
         const auto count = class_registry().size();
         auto plain_ptr = CPlain::lo6rsMakeUnknown();
         LO6RS_TEST_CHECK(dynamic_cast<CPlain*>(plain_ptr.get()));
-        LO6RS_TEST_CHECK(&plain_ptr->classInfo() == &CPlain::staticClassInfo());
+        LO6RS_TEST_CHECK(&plain_ptr->GetClassInfo() == &CPlain::GetStaticClassInfo());
         auto b_ptr = CBehavior::lo6rsMakeUnknown();
         auto& unknown = dynamic_cast<CBehavior&>(*b_ptr);
         LO6RS_TEST_CHECK(unknown.score() == 4);
@@ -219,17 +219,17 @@ int main() {
         rejects([] { CUnsupported::lo6rsMakeUnknown(); });
         rejects([] { CIncomplete::lo6rsMakeUnknown(); });
         auto missing_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Missing", "Missing"},
-                                                                  &CBehavior::staticClassInfo());
+                                                                  &CBehavior::GetStaticClassInfo());
         rejects([&] { register_runtime_class(std::move(missing_ptr)); });
-        const auto& info = define_runtime("RuntimeBehavior", CBehavior::staticClassInfo());
+        const auto& info = define_runtime("RuntimeBehavior", CBehavior::GetStaticClassInfo());
         auto obj_ptr = info.create();
         auto& runtime = dynamic_cast<CBehavior&>(*obj_ptr);
         LO6RS_TEST_CHECK(runtime.score(3) == 10);
         runtime.adjust(8);
         LO6RS_TEST_CHECK(runtime.score() == 12);
-        LO6RS_TEST_CHECK(&runtime.classInfo() == &info);
+        LO6RS_TEST_CHECK(&runtime.GetClassInfo() == &info);
         recovery(info);
-        const auto& derived_info = define_runtime("RuntimeDerived", CDerived::staticClassInfo());
+        const auto& derived_info = define_runtime("RuntimeDerived", CDerived::GetStaticClassInfo());
         auto d_ptr = derived_info.create();
         auto& derived = dynamic_cast<CDerived&>(*d_ptr);
         LO6RS_TEST_CHECK(derived.score(2) == 9 && derived.bonus() == 2);
@@ -239,18 +239,18 @@ int main() {
         LO6RS_TEST_CHECK(dynamic_cast<CDerived&>(*u_ptr).bonus() == 2);
         rejects([&] { dynamic_cast<CBehavior&>(*u_ptr).score(3); });
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-            CName{"RuntimePlain", "Runtime plain"}, &CPlain::staticClassInfo());
+            CName{"RuntimePlain", "Runtime plain"}, &CPlain::GetStaticClassInfo());
         const auto* pinfo_ptr = &register_runtime_class(std::move(definition_ptr));
         LO6RS_TEST_CHECK(dynamic_cast<CPlain*>(pinfo_ptr->create().get()));
         for (const auto* base_ptr :
-             {&CFinal::staticClassInfo(), &CUnsupported::staticClassInfo(),
-              &CIncomplete::staticClassInfo(), &CUnknownObject::staticClassInfo()}) {
+             {&CFinal::GetStaticClassInfo(), &CUnsupported::GetStaticClassInfo(),
+              &CIncomplete::GetStaticClassInfo(), &CUnknownObject::GetStaticClassInfo()}) {
             auto forbidden_ptr = std::make_unique<CRuntimeDefinedClass>(
                 CName{"RuntimeForbidden", "Runtime forbidden"}, base_ptr);
             rejects([&] { register_runtime_class(std::move(forbidden_ptr)); });
         }
-        LO6RS_TEST_CHECK(CUnknownObject::staticClassInfo().recoveryOnly());
-        rejects([] { CUnknownObject::staticClassInfo().create(); });
+        LO6RS_TEST_CHECK(CUnknownObject::GetStaticClassInfo().recoveryOnly());
+        rejects([] { CUnknownObject::GetStaticClassInfo().create(); });
         editor::CSession session;
         rejects([&] { session.create("lo6rs::CUnknownObject", "forbidden"); });
         std::cout << "generated bridges PASS\n";

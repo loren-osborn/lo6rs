@@ -70,7 +70,7 @@ int run() {
         {
             CCharacter c;
             LO6RS_TEST_CHECK(m.count(0) == 1 && loads == 0);
-            auto& p = c.classInfo().property("model");
+            auto& p = c.GetClassInfo().property("model");
             LO6RS_TEST_CHECK(p.type().targetList() == &m);
             p.set(c, Ref(1));
             LO6RS_TEST_CHECK(c.index() == 1 && c.m_calls == 1 && m.count(0) == 0 &&

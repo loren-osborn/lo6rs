@@ -78,7 +78,7 @@ void test_embedded_alias() {
         for (bool alias_first_bool : {false, true}) {
             CContext c;
             if (alias_first_bool)
-                c.select(CEmbeddedAlias::staticClassInfo(), "alias_first");
+                c.select(CEmbeddedAlias::GetStaticClassInfo(), "alias_first");
             root.m_pAlias = &separate;
             std::stringstream ordinary;
             write_graph(ordinary, root, *f_ptr, c);
@@ -123,7 +123,7 @@ int main() {
             write_graph(again, r, *f_ptr);
             LO6RS_TEST_CHECK(again.str() == bytes);
             CContext legacy;
-            legacy.select(CSpecial::staticClassInfo(), "legacy");
+            legacy.select(CSpecial::GetStaticClassInfo(), "legacy");
             std::stringstream old;
             write_graph(old, root, *f_ptr, legacy);
             if (f_ptr->m_bHumanReadable)
@@ -155,7 +155,7 @@ int main() {
             LO6RS_TEST_THROWS(read_graph(truncated, *f_ptr));
             CContext policy;
             policy.policy().m_allowGraphClass = [](const CClassInfo& cls) {
-                return &cls != &CSpecial::staticClassInfo();
+                return &cls != &CSpecial::GetStaticClassInfo();
             };
             std::stringstream denied(bytes);
             auto constructed = CTestNode::sm_constructions;

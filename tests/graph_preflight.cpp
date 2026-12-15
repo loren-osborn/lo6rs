@@ -103,7 +103,7 @@ static void run(Input mode) {
     LO6RS_TEST_CHECK(in.rdbuf()->sgetc() == '!');
 }
 int main(int argc, char** argv_ptr) try {
-    (void)CPreflightNode::staticClassInfo();
+    (void)CPreflightNode::GetStaticClassInfo();
     for (int i = 0; i <= static_cast<int>(Input::NODE_LIMIT); ++i)
         if (argc == 1 || std::stoi(argv_ptr[1]) == i)
             run(static_cast<Input>(i));

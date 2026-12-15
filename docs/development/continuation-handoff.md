@@ -1135,7 +1135,7 @@ reader application remains out of scope.
 Feature commit `1e76d05` starts from `9d44865` and adds `CPoint<T>`,
 `CLine<T>` and `CRectangle<T>` as ordinary reflected CObjects. Stable class
 names use explicitly named fixed-width coordinate types (and float/double);
-register needed template specializations with `staticClassInfo()` before
+register needed template specializations with `GetStaticClassInfo()` before
 reading a document naming them. Lines/rectangles contain actual points via
 `object_type<CPoint<T>>()`, and their compact default sequence bodies resolve
 endpoint layouts through the caller's registry. A full document plan is not

@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     // Capture individual bodies from the original descriptors as well. These
     // deliberately have no class/identity/document envelope.
     for (const auto* format_ptr : formats()) {
-        for (const auto* property_ptr : source.classInfo().properties()) {
+        for (const auto* property_ptr : source.GetClassInfo().properties()) {
             if (property_ptr->name().m_programmatic == "m_optional" ||
                 property_ptr->name().m_programmatic == "m_points" ||
                 property_ptr->name().m_programmatic == "m_label")

@@ -55,7 +55,7 @@ int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
     auto builder_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"hunter", "Hunter"}, &CObject::staticClassInfo());
+        CName{"hunter", "Hunter"}, &CObject::GetStaticClassInfo());
     builder_ptr->addRuntimeProperty(CName{"aggression", "Aggression"},
                                   integer_type<int>(1, 9, 4));
     const auto* cls_ptr = builder_ptr.get();
@@ -220,7 +220,7 @@ independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
 - For exceptional custom construction or behavior, define e.g. `class Bridge : public
   CRuntimeDefined<Behavior>` and inherit its constructor. Implement the native
   pure virtual methods in that compiled subclass. The nearest non-runtime
-  ancestor of the descriptor must exactly match `Behavior::staticClassInfo()`;
+  ancestor of the descriptor must exactly match `Behavior::GetStaticClassInfo()`;
   a derived runtime descriptor can inherit slots from a published runtime
   parent with the same native base. This does not synthesize a C++ vtable.
 - A runtime class factory must return a runtime bridge with the correct
@@ -338,11 +338,11 @@ LO6RS_END_CLASS()
 
 int main() {
     auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"hunter", "Hunter"}, &CBehavior::staticClassInfo());
+        CName{"hunter", "Hunter"}, &CBehavior::GetStaticClassInfo());
     cls_ptr->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 10, 3));
     cls_ptr->implementMethod("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
-        return lo6rs::memory::any(obj.classInfo().property("factor").get<int>(obj) *
+        return lo6rs::memory::any(obj.GetClassInfo().property("factor").get<int>(obj) *
                         lo6rs::memory::any_cast<int>(args.at(0)));
     });
     const auto* descriptor_ptr = cls_ptr.get();
@@ -407,7 +407,7 @@ execute code, load a library, or interpret a filename supplied by a save file.
 
 The following **exceptional, low-level** example illustrates explicitly supplied compiled storage, not the normal generated bridge workflow. It assumes a reflected native `CBehavior` base and a compiled
 concrete `Bridge : Behavior` that contains an `int weight` member, accepts a
-`const CClassInfo&` in its constructor, and overrides `classInfo()` to return
+`const CClassInfo&` in its constructor, and overrides `GetClassInfo()` to return
 that exact descriptor. See `tests/runtime_classes.cpp` for complete compilable
 producer and consumer code, including a typed abstract base and placeholder.
 
@@ -418,7 +418,7 @@ using namespace lo6rs::serialization;
 const CClassInfo& define_weighted_behavior() {
     auto info_ptr = std::make_unique<CClassInfo>(
         CName{"weightedBehavior", "Weighted Behavior"},
-        &CBehavior::staticClassInfo());
+        &CBehavior::GetStaticClassInfo());
     info_ptr->addProperty(CName{"weight", "Weight"}, &CBridge::m_weight,
                        integer_type<int>(1, 9, 4));
     return register_runtime_class(std::move(info_ptr), [](const CClassInfo& cls) {
@@ -446,7 +446,7 @@ auto graph = read_graph_strict(input, format<CText>(), options);
   appended after its parent; previously issued indices do not move.
 - A null descriptor/factory, absent or unregistered parent, or duplicate name
   in either naming domain is rejected. The factory must return a non-null
-  object whose `classInfo()` reports exactly the published descriptor.
+  object whose `GetClassInfo()` reports exactly the published descriptor.
 - This is trusted host code: the bridge must actually implement its declared
   native base, supply the property storage and initialize that storage. Native
   typed references and property access still use C++ type checks. Descriptor

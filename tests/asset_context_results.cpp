@@ -25,7 +25,7 @@ void check(bool condition, std::source_location location = std::source_location:
 }
 }
 struct CContextObject : CObject {
-    const CClassInfo& classInfo() const override { std::abort(); }
+    const CClassInfo& GetClassInfo() const override { std::abort(); }
 };
 void nesting() {
     CContext context;

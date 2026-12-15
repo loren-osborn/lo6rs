@@ -89,9 +89,9 @@ public:
         if (object.dynamicProperties().empty())
             return;
         for (const auto& value : object.dynamicProperties())
-            if (declared_property_name(object.classInfo(), value.m_key))
+            if (declared_property_name(object.GetClassInfo(), value.m_key))
                 throw CLegacyException("supplementary metadata collides with a declared property");
-        insert(path, std::string(object.classInfo().name().m_programmatic),
+        insert(path, std::string(object.GetClassInfo().name().m_programmatic),
                object.dynamicSnapshot(), c);
     }
     CDynamicPropertyBag take(const SupplementaryPath& path, const CClassInfo& cls) {

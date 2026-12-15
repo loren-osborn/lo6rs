@@ -48,7 +48,7 @@ template <ReflectedCoordinate T> TypedType<T> point_coordinate_type() {
 
 /// Reflected Cartesian coordinate pair. Equality compares coordinates, not metadata.
 /// Register desired specializations during application bootstrap by calling
-/// staticClassInfo() before reading a document that names them.
+/// GetStaticClassInfo() before reading a document that names them.
 template <ReflectedCoordinate T> class CPoint final : public CObject {
 public:
     T m_x{}, m_y{};
@@ -63,12 +63,12 @@ public:
                         serialization::CSerializationRegistry::Plan plan_ptr) const override;
 };
 
-template <ReflectedCoordinate T> const CClassInfo& CPoint<T>::getClassInfo() {
+template <ReflectedCoordinate T> const CClassInfo& CPoint<T>::GetStaticClassInfo() {
     static const auto info_ptr = [] {
         const std::string suffix(detail::point_coordinate_name<T>());
         auto builder_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::CPoint<" + suffix + ">", "Point (" + suffix + ")"},
-            &CObject::staticClassInfo());
+            &CObject::GetStaticClassInfo());
         auto coordinate_ptr = detail::point_coordinate_type<T>();
         builder_ptr->addProperty({"m_x", "X"}, &CPoint::m_x, coordinate_ptr);
         builder_ptr->addProperty({"m_y", "Y"}, &CPoint::m_y, coordinate_ptr);
@@ -83,7 +83,7 @@ template <ReflectedCoordinate T, class F>
 serialization::CSerializationRegistry::Plan point_default_plan() {
     using namespace serialization;
     static const auto plan_ptr = [] {
-        CReflectedRecordLayout layout(CPoint<T>::staticClassInfo());
+        CReflectedRecordLayout layout(CPoint<T>::GetStaticClassInfo());
         auto coordinate = record_scalar<T, F>();
         layout.sequenceFields<F>().value("m_x", coordinate).value("m_y", coordinate);
         if constexpr (std::same_as<F, CText>)

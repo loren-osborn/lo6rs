@@ -10,7 +10,7 @@ namespace alife {
 CSerializationOptions context(bool canonical_bool, bool legacy_level_bool) {
     CSerializationOptions c;
     if (legacy_level_bool)
-        c.select(CTerrainSpec::staticClassInfo(), "legacy");
+        c.select(CTerrainSpec::GetStaticClassInfo(), "legacy");
     c.limits().m_maxCollection = 8192;
     // Inline Text may discover a new creature through an ally map before the
     // population sequence reaches it. Budget for a path through all 140
@@ -30,22 +30,22 @@ CSerializationOptions context(bool canonical_bool, bool legacy_level_bool) {
             return true;
 #endif
         if (g_pBehaviorHost && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
-            t.isA(CCreature::staticClassInfo()) &&
+            t.isA(CCreature::GetStaticClassInfo()) &&
             behavior_definition(t.name().m_programmatic, false))
             return true;
-        return &t == &CLevel::staticClassInfo() || &t == &CWall::staticClassInfo() ||
-               &t == &CFood::staticClassInfo() || &t == &CHazard::staticClassInfo() ||
-               &t == &CFertilityZone::staticClassInfo() || &t == &CSpring::staticClassInfo() ||
-               &t == &CGame::staticClassInfo() || &t == &CTrailGame::staticClassInfo() ||
-               &t == &CReproductiveGame::staticClassInfo() ||
-               &t == &CFounderBroodGame::staticClassInfo() || &t == &CCreature::staticClassInfo() ||
-               &t == &CCooperativeCreature::staticClassInfo() ||
-               &t == &CEcologicalCreature::staticClassInfo() ||
-               &t == &CEvolvingTrailCreature::staticClassInfo() ||
-               &t == &CReproductiveCreature::staticClassInfo() ||
-               &t == &CGeneticCreature::staticClassInfo() || &t == &CGenome::staticClassInfo() ||
-               &t == &CEvolutionExperiment::staticClassInfo() ||
-               &t == &CBookmark::staticClassInfo() || &t == &CTerrainPreview::staticClassInfo();
+        return &t == &CLevel::GetStaticClassInfo() || &t == &CWall::GetStaticClassInfo() ||
+               &t == &CFood::GetStaticClassInfo() || &t == &CHazard::GetStaticClassInfo() ||
+               &t == &CFertilityZone::GetStaticClassInfo() || &t == &CSpring::GetStaticClassInfo() ||
+               &t == &CGame::GetStaticClassInfo() || &t == &CTrailGame::GetStaticClassInfo() ||
+               &t == &CReproductiveGame::GetStaticClassInfo() ||
+               &t == &CFounderBroodGame::GetStaticClassInfo() || &t == &CCreature::GetStaticClassInfo() ||
+               &t == &CCooperativeCreature::GetStaticClassInfo() ||
+               &t == &CEcologicalCreature::GetStaticClassInfo() ||
+               &t == &CEvolvingTrailCreature::GetStaticClassInfo() ||
+               &t == &CReproductiveCreature::GetStaticClassInfo() ||
+               &t == &CGeneticCreature::GetStaticClassInfo() || &t == &CGenome::GetStaticClassInfo() ||
+               &t == &CEvolutionExperiment::GetStaticClassInfo() ||
+               &t == &CBookmark::GetStaticClassInfo() || &t == &CTerrainPreview::GetStaticClassInfo();
     };
     return c;
 }

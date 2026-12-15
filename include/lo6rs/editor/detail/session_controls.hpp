@@ -64,7 +64,7 @@ inline bool CSession::editable(std::string_view name) const {
 }
 
 inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
-    return m_pEditors && !hasSelectedProfile() ? m_pEditors->composites(inspect().classInfo())
+    return m_pEditors && !hasSelectedProfile() ? m_pEditors->composites(inspect().GetClassInfo())
                                                : std::vector<CEditorRegistry::CComposite>{};
 }
 

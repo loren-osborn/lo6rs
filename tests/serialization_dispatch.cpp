@@ -129,7 +129,7 @@ static void dispatch() {
     const auto plan_ptr = registry.select(source, ASSET);
     std::stringstream tree;
     plan_ptr->writeTree(tree, source);
-    auto root_ptr = plan_ptr->readTreeStrict(tree, {}, CDispatchBase::staticClassInfo());
+    auto root_ptr = plan_ptr->readTreeStrict(tree, {}, CDispatchBase::GetStaticClassInfo());
     LO6RS_TEST_CHECK(dynamic_cast<CDispatchBase&>(*root_ptr).m_value == source.m_value);
     CContext restricted;
     restricted.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
@@ -158,7 +158,7 @@ static void dispatch() {
 static void applicationOverrides() {
     CSerializationRegistry registry, independent;
     constexpr auto mode = DefaultSerializationTypes::TEXT;
-    const auto& cls = CDispatchBase::staticClassInfo();
+    const auto& cls = CDispatchBase::GetStaticClassInfo();
     CDispatchBase source, target;
     CDispatchChild child;
     CDispatchGrandchild grandchild;
@@ -175,7 +175,7 @@ static void applicationOverrides() {
     LO6RS_TEST_CHECK(registry.select(grandchild, mode) == registry.lookup(mode));
     rejects([&] { registry.registerClassDocument(mode, cls, CDocumentConfiguration::text()); });
     rejects([&] {
-        registry.replaceClassDocument(mode, child.classInfo(), CDocumentConfiguration::text());
+        registry.replaceClassDocument(mode, child.GetClassInfo(), CDocumentConfiguration::text());
     });
     auto invalid = CStreamConfiguration::native(StreamGrammar::WIRE);
     invalid.m_grammar = static_cast<StreamGrammar>(99);
@@ -203,7 +203,7 @@ static void contextualOverrides() {
     auto make_class = [](CAssetContext& asset) -> const CClassInfo& {
         return asset.addClass(
             std::make_unique<CRuntimeDefinedClass>(CName{"LocalDispatch", "Local Dispatch"},
-                                                   &CDispatchBase::staticClassInfo()),
+                                                   &CDispatchBase::GetStaticClassInfo()),
             [](const CClassInfo& cls) {
                 return std::make_unique<CRuntimeDefined<CDispatchBase>>(cls);
             });
@@ -239,7 +239,7 @@ static void bridges() {
     registry.registerMode(ASSET, CDocumentConfiguration::text());
     registry.registerMode(COMPACT, CDocumentConfiguration::wire());
     auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-        CName{"DispatchRuntime", "Dispatch Runtime"}, &CDispatchBase::staticClassInfo());
+        CName{"DispatchRuntime", "Dispatch Runtime"}, &CDispatchBase::GetStaticClassInfo());
     const auto* info_ptr = &register_runtime_class(std::move(definition_ptr));
     auto source_ptr = info_ptr->create();
     auto target_ptr = info_ptr->create();

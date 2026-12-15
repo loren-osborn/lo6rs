@@ -88,10 +88,10 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:40`](../../include/lo6r
 
 <a name="structlo6rs_1_1_c_parameter_1a54b6952a2f7f4dd2ecc3402eb3a4dfa2"></a>
 
-### classInfo
+### GetClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::CParameter::classInfo() const override
+const CClassInfo & lo6rs::CParameter::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:41`](../../include/lo6rs/reflection/method_parameters.hpp#L41)
@@ -120,10 +120,10 @@ Owned snapshot, preserving the method's established copy contract.
 
 <a name="structlo6rs_1_1_c_parameter_1a4beaa65253b539f2ad7dec89bb0d3331"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const CClassInfo & lo6rs::CParameter::staticClassInfo()
+static const CClassInfo & lo6rs::CParameter::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:37`](../../include/lo6rs/reflection/method_parameters.hpp#L37)

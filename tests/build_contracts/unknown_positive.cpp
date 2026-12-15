@@ -17,7 +17,7 @@ int main() {
         root.m_pTarget->genericProperties().size() != 1)
         return 1;
     auto definition_ptr = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-        lo6rs::CName{"RuntimeSplit", "Runtime Split"}, &split::CBase::staticClassInfo());
+        lo6rs::CName{"RuntimeSplit", "Runtime Split"}, &split::CBase::GetStaticClassInfo());
     definition_ptr->implementMethod(
         "action",
         [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
@@ -28,14 +28,14 @@ int main() {
         return 3;
     // Inherited signatures are neither re-registered nor silently omitted.
     for (auto* native_ptr :
-         {&split::CDerived::staticClassInfo(), &split::CInheritedOnly::staticClassInfo()}) {
-        if (&native_ptr->method("action") != &split::CBase::staticClassInfo().method("action"))
+         {&split::CDerived::GetStaticClassInfo(), &split::CInheritedOnly::GetStaticClassInfo()}) {
+        if (&native_ptr->method("action") != &split::CBase::GetStaticClassInfo().method("action"))
             return 4;
-        const auto expected_baseline = native_ptr == &split::CDerived::staticClassInfo() ? 8 : 3;
+        const auto expected_baseline = native_ptr == &split::CDerived::GetStaticClassInfo() ? 8 : 3;
         auto unknown_ptr = lo6rs::detail::make_unknown(*native_ptr);
         if (dynamic_cast<split::CBase&>(*unknown_ptr).action() != -1 ||
             dynamic_cast<const split::CBase&>(*unknown_ptr).baseline() != expected_baseline ||
-            &unknown_ptr->classInfo() != native_ptr)
+            &unknown_ptr->GetClassInfo() != native_ptr)
             return 5;
         auto child_ptr = std::make_unique<lo6rs::CRuntimeDefinedClass>(
             lo6rs::CName{std::string(native_ptr->name().m_programmatic) + "Runtime",
@@ -46,7 +46,7 @@ int main() {
             [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
                 return 27;
             });
-        if (native_ptr == &split::CDerived::staticClassInfo())
+        if (native_ptr == &split::CDerived::GetStaticClassInfo())
             child_ptr->implementMethod(
                 "bonus",
                 [](lo6rs::CObjectView,
@@ -61,7 +61,7 @@ int main() {
     }
     // A native descriptor must not replace an inherited runtime extension
     // with an ordinary reflected method of the same key.
-    lo6rs::CClassInfo shadow(lo6rs::CName{"Shadow", "Shadow"}, &split::CBase::staticClassInfo());
+    lo6rs::CClassInfo shadow(lo6rs::CName{"Shadow", "Shadow"}, &split::CBase::GetStaticClassInfo());
     shadow.addMethod(lo6rs::CName{"baseline", "Shadow baseline"}, &split::CDerived::baseline,
                      lo6rs::integer_type<int>());
     bool rejected_bool = false;

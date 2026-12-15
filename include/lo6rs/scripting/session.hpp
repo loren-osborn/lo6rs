@@ -28,7 +28,7 @@ class CSession {
 
     const CMethod& selectMethod(const CObjectView& receiver, std::string_view name,
                                 const Array& arguments) const {
-        const auto group = receiver.read().classInfo().methodOverloads(name);
+        const auto group = receiver.read().GetClassInfo().methodOverloads(name);
         if (group.empty())
             throw std::out_of_range("unknown method");
         if (group.size() == 1)
@@ -200,7 +200,7 @@ public:
     CObjectToken bindReceiver(CObjectView receiver) {
         return m_bindings.bind(
             std::move(receiver), [](ilcpl::CObjectRegistry& registry, CObjectView view) {
-                return view.read().classInfo().borrowNativeObject(registry, view);
+                return view.read().GetClassInfo().borrowNativeObject(registry, view);
             });
     }
     CObjectToken bind(CObject& o) {
@@ -272,7 +272,7 @@ public:
     }
     CDescription describe(CObjectToken t) const {
         CDescription d;
-        auto& cls = m_bindings.object(t).classInfo();
+        auto& cls = m_bindings.object(t).GetClassInfo();
         for (auto& p : reflected_properties(m_bindings.view(t)))
             d.m_properties.push_back(p.name());
         for (auto m_ptr : cls.methods())

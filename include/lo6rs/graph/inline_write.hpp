@@ -12,7 +12,7 @@
 namespace lo6rs::serialization::detail {
 inline std::string inline_class_name(const CObject& object, const CFormat& f, const CContext& c,
                                      bool original_bool) {
-    const auto& cls = object.classInfo();
+    const auto& cls = object.GetClassInfo();
     if (auto data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
         if (has_selected_profile(cls, c) || !original_bool ||
             c.unknownClasses() != UnknownClassPolicy::PRESERVE)
@@ -78,7 +78,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             literal(out, opaque_spelling);
         if (!traversal.beginDefinition(*object_ptr, child.limits().m_maxCollection))
             return;
-        if (!object_ptr->classInfo().constructible() &&
+        if (!object_ptr->GetClassInfo().constructible() &&
             !(object_ptr->genericData() && object_ptr->genericData()->m_unknownClassName))
             throw CLegacyException("nonconstructible graph class");
         auto body_context = root_node_bool ? child : child.nested();

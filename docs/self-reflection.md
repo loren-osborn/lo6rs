@@ -34,7 +34,7 @@ document. As with ordinary class startup registration, a bootstrap failure is
 an application configuration error; previously published classes remain
 published. Reserve the `lo6rs::` metaclass names for the library.
 
-The `CClassInfo` metaclass is itself a `CClassInfo`: its `classInfo()` returns
+The `CClassInfo` metaclass is itself a `CClassInfo`: its `GetClassInfo()` returns
 that same singleton. `CProperty`, `CType`, `CMethod` and `CParameter` likewise have permanent
 metaclasses whose parent is the ordinary `CObject` class definition. The
 concrete numeric metaclasses derive reflectively from `CType`.
@@ -50,7 +50,7 @@ For an existing reflected application object:
 
 ```cpp
 using namespace lo6rs;
-const CClassInfo& definition = object.classInfo();
+const CClassInfo& definition = object.GetClassInfo();
 const CProperty& declaration = definition.property("health");
 const CType& semantic_type = declaration.type();
 

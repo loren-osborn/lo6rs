@@ -38,8 +38,8 @@ LO6RS_PROPERTY_NAMED(m_health, "health", "Current Health", integer_type<int>(0, 
 LO6RS_PROFILE("legacy", "Legacy Base", {{"health", "Hit Points"}});
 LO6RS_END_CLASS()
 void reflection_tests() {
-    auto& d = CDerived::staticClassInfo();
-    auto& b = CBase::staticClassInfo();
+    auto& d = CDerived::GetStaticClassInfo();
+    auto& b = CBase::GetStaticClassInfo();
     LO6RS_TEST_CHECK(d.parent() == &b);
     LO6RS_TEST_CHECK(d.isA(b));
     LO6RS_TEST_CHECK(!b.isA(d));
@@ -48,10 +48,10 @@ void reflection_tests() {
     auto classes = class_registry();
     LO6RS_TEST_CHECK(std::find(classes.begin(), classes.end(), &b) <
                      std::find(classes.begin(), classes.end(), &d));
-    LO6RS_TEST_CHECK(&d == &CDerived::staticClassInfo());
+    LO6RS_TEST_CHECK(&d == &CDerived::GetStaticClassInfo());
     CDerived obj;
     CObject& o = obj;
-    LO6RS_TEST_CHECK(&o.classInfo() == &d);
+    LO6RS_TEST_CHECK(&o.GetClassInfo() == &d);
     auto& p = d.property("health");
     LO6RS_TEST_CHECK(p.name().m_human == "Current Health");
     LO6RS_TEST_CHECK(p.type().size() == sizeof(int));
@@ -95,7 +95,7 @@ void serialization_tests() {
         }
     }
     serialization::CContext legacy;
-    legacy.select(CBase::staticClassInfo(), "legacy");
+    legacy.select(CBase::GetStaticClassInfo(), "legacy");
     std::stringstream ss;
     serialization::write_object(ss, src, serialization::format<serialization::CText>(), legacy);
     LO6RS_TEST_CHECK(ss.str().find("Hit Points") != std::string::npos);
@@ -107,7 +107,7 @@ void serialization_tests() {
     LO6RS_TEST_THROWS(
         serialization::read_object(bad, dst, serialization::format<serialization::CText>(), {}));
     LO6RS_TEST_CHECK(dst.m_health == 42);
-    LO6RS_TEST_THROWS(legacy.select(CBase::staticClassInfo(), "missing"));
+    LO6RS_TEST_THROWS(legacy.select(CBase::GetStaticClassInfo(), "missing"));
 }
 int main() {
     try {

@@ -243,7 +243,7 @@ Source: [`include/lo6rs/tree/read_session.hpp:14`](../../include/lo6rs/tree/read
 
 ```cpp
 const auto* const lo6rs::serialization::detail::TEXT_LAYOUT_MISMATCH_REGISTRATION =
-&CTextClassLayoutMismatch::staticClassInfo()
+&CTextClassLayoutMismatch::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:50`](../../include/lo6rs/detail/text_class_layouts.hpp#L50)

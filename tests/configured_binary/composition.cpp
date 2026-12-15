@@ -30,7 +30,7 @@ void composition() {
         LO6RS_TEST_CHECK(inspect(f, bytes).m_sectionOffsets[binary_detail::slot(order.front())] ==
                          44);
         CContext old_schema;
-        old_schema.select(CEntry::staticClassInfo(), "old");
+        old_schema.select(CEntry::GetStaticClassInfo(), "old");
         old_schema.policy().m_unknownFields = UnknownFieldPolicy::IGNORE;
         LO6RS_TEST_THROWS(
             load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload

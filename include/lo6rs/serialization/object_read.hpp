@@ -17,7 +17,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                 const CContext& input_options,
                                 const std::function<void()>& check_end,
                                 const std::function<void()>& finalize = {}) {
-    if (o.definitionObject() || o.classInfo().inspectionOnly())
+    if (o.definitionObject() || o.GetClassInfo().inspectionOnly())
         throw CLegacyException("live metadata definitions are inspection-only");
     CAssetReadScope asset_scope(input_options);
     const auto& options = asset_scope.options();
@@ -35,7 +35,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     const CContext& c = deferred ? *deferred : options;
     if (!c.limits().m_maxDepth)
         throw CLegacyException("object depth limit exceeded");
-    if (!c.classVisible(o.classInfo()) ||
+    if (!c.classVisible(o.GetClassInfo()) ||
         (c.knowledge().m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
          !c.acceptsDiscoveredFields()))
         throw CLegacyException("object class is not available in this asset context");
@@ -50,13 +50,13 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     }
     if (detail::context_execution(c).m_observeObjectLayout)
         detail::context_execution(c).m_observeObjectLayout(o, c);
-    const bool shim_bool = detail::has_selected_profile(o.classInfo(), c);
-    auto fields = detail::fields(o.classInfo(), c);
+    const bool shim_bool = detail::has_selected_profile(o.GetClassInfo(), c);
+    auto fields = detail::fields(o.GetClassInfo(), c);
     auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>()
                            ? detail::context_execution(c).m_pBinaryDocument
                            : nullptr;
-    const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.classInfo(), c) : nullptr;
-    detail::check_dynamic_schema(o.classInfo(), fields);
+    const auto* binary_order_ptr = binary_ptr ? binary_ptr->readOrder(o.GetClassInfo(), c) : nullptr;
+    detail::check_dynamic_schema(o.GetClassInfo(), fields);
     CDynamicPropertyBag dynamic;
     CTranslationSources translated;
     // Prepare in schema order, even when named fields arrive out of order.
@@ -76,7 +76,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         });
     };
     auto stage = [&](const detail::CBoundField& field, std::istream& source) {
-        auto scoped = detail::field_context(f, c, o.classInfo(), field);
+        auto scoped = detail::field_context(f, c, o.GetClassInfo(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto read = [&] {
             if (field.m_pAdapter) {
@@ -188,7 +188,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                   [&](auto& field) { return field.m_name == *key_ptr; });
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
-                if (!shim_bool && asset_override_field(*i, f, c, o.classInfo())) {
+                if (!shim_bool && asset_override_field(*i, f, c, o.GetClassInfo())) {
                     auto raw = f.m_pReadGeneric(s, c);
                     auto probe = value_probe_context(c);
                     std::optional<memory::any> native;
@@ -211,7 +211,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         stage_native(property_ptr, std::move(*native));
                     } else {
                         auto alternate_ptr =
-                            asset_property_alternative(o.classInfo(), *i->m_pProperty, raw, f, c);
+                            asset_property_alternative(o.GetClassInfo(), *i->m_pProperty, raw, f, c);
                         if (!alternate_ptr)
                             throw CLegacyException("no lossless override for field: " + *key_ptr);
                         CGenericProperty override_field(*key_ptr, std::move(raw),
@@ -356,7 +356,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (binary_ptr) {
                 const auto representation =
                     c.acceptsDiscoveredFields()
-                        ? binary_ptr->recoveredField(o.classInfo(), field.m_name)
+                        ? binary_ptr->recoveredField(o.GetClassInfo(), field.m_name)
                         : nullptr;
                 if (representation)
                     recover_value(field.m_name, *representation, field.m_pProperty);
@@ -377,7 +377,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 if (it == fields.end()) {
                     if (field_policy() == UnknownFieldPolicy::PRESERVE) {
                         auto representation = c.acceptsDiscoveredFields()
-                                                  ? binary_ptr->recoveredField(o.classInfo(), name)
+                                                  ? binary_ptr->recoveredField(o.GetClassInfo(), name)
                                                   : nullptr;
                         if (representation)
                             recover_value(name, *representation, nullptr);
@@ -423,7 +423,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
-    for (auto property_ptr : o.classInfo().properties())
+    for (auto property_ptr : o.GetClassInfo().properties())
         snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, o));
     auto previous_ptr =
         o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
@@ -456,13 +456,13 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 policy = c.policy().m_unknownFallback;
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
-                if (!p.m_pOverrideNative && declared_property_name(o.classInfo(), p.m_key))
+                if (!p.m_pOverrideNative && declared_property_name(o.GetClassInfo(), p.m_key))
                     throw CLegacyException("generic property collides with declared property");
                 generic_ptr->m_properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
                 throw CLegacyException("unhandled unknown property: " + std::string(p.m_key));
         }
-        for (auto property_ptr : o.classInfo().properties()) {
+        for (auto property_ptr : o.GetClassInfo().properties()) {
             if (property_ptr->supportsResultOperations()) {
                 const auto valid = property_ptr->validateImpl(o, framing_context);
                 if (valid.encounteredError())

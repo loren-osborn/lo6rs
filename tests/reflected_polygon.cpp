@@ -25,9 +25,9 @@ void defaults() {
     Polygon source({{-3, 4}, {1, -2}});
     const std::vector<CPoint2<std::int32_t>> legacy{{-3, 4}, {1, -2}};
     auto legacy_ptr = polygon_type(integer_type<std::int32_t>());
-    const auto& property = source.classInfo().property("m_vertices");
-    check(property.type().elementType()->referencedClass() == &Point::staticClassInfo());
-    check(&CPolygon<double>::staticClassInfo() != &Polygon::staticClassInfo());
+    const auto& property = source.GetClassInfo().property("m_vertices");
+    check(property.type().elementType()->referencedClass() == &Point::GetStaticClassInfo());
+    check(&CPolygon<double>::GetStaticClassInfo() != &Polygon::GetStaticClassInfo());
     for (auto mode : {Mode::TEXT, Mode::BINARY, Mode::WIRE}) {
         const auto& format_ref = mode == Mode::TEXT     ? format<CText>()
                                  : mode == Mode::BINARY ? format<CBinary>()
@@ -53,7 +53,7 @@ void defaults() {
     }
     CSerializationRegistry registry;
     const auto original_ptr = registry.select(source, Mode::WIRE);
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     const auto coordinate =
         record_integer<std::int32_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER));
     point.value("m_y", coordinate).value("m_x", coordinate);
@@ -65,8 +65,8 @@ void defaults() {
     std::istringstream in(alternate);
     target.deserialize(in, alternate.size(), Mode::WIRE, registry);
     check(target == source);
-    registry.removeClassMode(Mode::WIRE, Point::staticClassInfo());
-    registry.registerOrdinaryClassMode(Mode::WIRE, Point::staticClassInfo());
+    registry.removeClassMode(Mode::WIRE, Point::GetStaticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, Point::GetStaticClassInfo());
     reject([&] { (void)source.serialize(Mode::WIRE, registry); });
 }
 void metadata() {
@@ -88,7 +88,7 @@ void metadata() {
     point_only.m_vertices.at(0).addDynamicProperty("Label", "string", std::string("Corner"));
     reject([&] { (void)point_only.serialize(Mode::WIRE); });
     CSerializationRegistry registry;
-    registry.registerOrdinaryClassMode(Mode::WIRE, Polygon::staticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::WIRE, Polygon::GetStaticClassInfo());
     const auto full = source.serialize(Mode::WIRE, registry);
     Polygon restored;
     std::istringstream full_in(full);

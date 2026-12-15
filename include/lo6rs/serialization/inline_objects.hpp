@@ -26,7 +26,7 @@ struct CCodec<T, F> {
             return;
         if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge) {
             if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge(
-                    s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo}, child))
+                    s, {&v, ObjectEdgeKind::EMBEDDED, &T::GetStaticClassInfo}, child))
                 throw CLegacyException("embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
@@ -47,8 +47,8 @@ struct CCodec<T, F> {
         else {
             if constexpr (std::same_as<F, CText>)
                 if (lo6rs::serialization::detail::context_execution(child).m_pTextClassBodies)
-                    detail::read_known_text_class_name(s, v.classInfo().name().m_programmatic,
-                                                       v.classInfo().name().m_human, child);
+                    detail::read_known_text_class_name(s, v.GetClassInfo().name().m_programmatic,
+                                                       v.GetClassInfo().name().m_human, child);
             read_object(s, v, format<F>(), child);
         }
         return v;
@@ -58,7 +58,7 @@ struct CCodec<T, F> {
 // available for compatibility, including ignore/delegate policies.
 inline void read_object_strict(std::istream& s, CObject& object, const CFormat& f,
                                const CContext& options = {}) {
-    if (object.classInfo().recoveryOnly() ||
+    if (object.GetClassInfo().recoveryOnly() ||
         (object.genericData() && object.genericData()->m_unknownClassName))
         throw CLegacyException("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
@@ -93,14 +93,14 @@ public:
         return true;
     }
     ClassAccessor capClassAccessor() const noexcept {
-        return &T::staticClassInfo;
+        return &T::GetStaticClassInfo;
     }
 
     void validate(const void* ptr) const override {
         auto& object = *static_cast<const T*>(ptr);
         if (!detail::has_exact_native_class<T>(object))
             throw std::invalid_argument("inline object must have exact type");
-        for (auto prop : object.classInfo().properties())
+        for (auto prop : object.GetClassInfo().properties())
             prop->validate(object);
     }
 };

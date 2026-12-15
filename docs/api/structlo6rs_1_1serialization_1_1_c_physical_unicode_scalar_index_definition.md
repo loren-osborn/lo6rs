@@ -28,20 +28,20 @@ Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/phys
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a8b8eb897c7d37ce04c3af690096c6f86"></a>
 
-### getClassInfo
+### GetStaticClassInfo
 
 ```cpp
-const CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::getClassInfo()
+const CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:154`](../../include/lo6rs/physical/declarations.hpp#L154)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1aa7caaadc35fb3b8a3da0884c74fec4a8"></a>
 
-### staticClassInfo
+### GetStaticClassInfo
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::staticClassInfo()
+static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:154`](../../include/lo6rs/physical/declarations.hpp#L154)

@@ -71,7 +71,7 @@ CStreamRecordValue<Pointer> record_binary_object_value(
             }
             const auto it =
                 std::find_if(entries_ptr->begin(), entries_ptr->end(), [&](const auto& entry) {
-                    return &entry.m_pLayout->targetClass() == &value->classInfo();
+                    return &entry.m_pLayout->targetClass() == &value->GetClassInfo();
                 });
             if (it == entries_ptr->end())
                 throw CLegacyException("unapproved binary object class");
@@ -110,7 +110,7 @@ record_binary_shared_object(std::shared_ptr<const CStreamStringCodec> name_ptr,
                             std::vector<CBinaryObjectAlternative> alternatives,
                             bool nullable = false) {
     return detail::record_binary_object_value<std::shared_ptr<T>>(
-        std::move(name_ptr), T::staticClassInfo(), std::move(alternatives), nullable,
+        std::move(name_ptr), T::GetStaticClassInfo(), std::move(alternatives), nullable,
         [](const auto& layout) { return layout.template asSharedValue<T>(); });
 }
 } // namespace lo6rs::serialization

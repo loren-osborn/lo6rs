@@ -70,7 +70,7 @@ std::string save(const CHealth& object, const CContext& options) {
 void modes() {
     auto strict_ptr = std::make_shared<CAssetContext>();
     auto translated_ptr = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    translated_ptr->select(CHealth::staticClassInfo(), "old");
+    translated_ptr->select(CHealth::GetStaticClassInfo(), "old");
     CContext strict, translated;
     strict.knowledge().m_pAssetContext = strict_ptr;
     translated.knowledge().m_pAssetContext = translated_ptr;
@@ -80,7 +80,7 @@ void modes() {
     check(object.m_health == 42 && object.m_label == "old", "translated read");
     check(save(object, translated).find("Old Health") != std::string::npos, "translated write");
     check(save(object, strict).find("Old Health") == std::string::npos, "profile isolation");
-    rejects([&] { strict_ptr->select(CHealth::staticClassInfo(), "old"); });
+    rejects([&] { strict_ptr->select(CHealth::GetStaticClassInfo(), "old"); });
     rejects([&] { strict_ptr->transitionTo(CompatibilityMode::PERMISSIVE); });
     rejects([&] { translated_ptr->transitionTo(CompatibilityMode::STRICT); });
     rejects(
@@ -162,7 +162,7 @@ void local_definitions() {
     strict.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
     auto define = [](CAssetContext& context, int min, int max) -> const CClassInfo& {
         auto definition_ptr = std::make_unique<CRuntimeDefinedClass>(
-            CName{"LocalAsset", "Local Asset"}, &CHealth::staticClassInfo());
+            CName{"LocalAsset", "Local Asset"}, &CHealth::GetStaticClassInfo());
         definition_ptr->addRuntimeProperty(CName{"extra", "Extra"},
                                            integer_type<int>(min, max, min));
         return context.addClass(std::move(definition_ptr), [](const CClassInfo& cls) {
@@ -186,13 +186,13 @@ void local_definitions() {
     rejects([&] { load_tree(strict); });
     rejects([&] { load_tree(second); });
     auto result_ptr = load_tree(first);
-    check(&result_ptr->classInfo() == &a, "wrong contextual descriptor");
+    check(&result_ptr->GetClassInfo() == &a, "wrong contextual descriptor");
     sample_ptr.reset();
     auto owner = a.contextOwner();
     std::weak_ptr<const CClassInfo> weak = owner;
     owner.reset();
     first.knowledge().m_pAssetContext.reset();
-    check(result_ptr->classInfo().property("extra").get<int>(*result_ptr) == 7,
+    check(result_ptr->GetClassInfo().property("extra").get<int>(*result_ptr) == 7,
           "context destruction invalidated retained object");
     check(!weak.expired(), "descriptor lost with context");
     result_ptr.reset();
@@ -212,7 +212,7 @@ void versioned_read() {
              {"label", "Legacy label"}},
             CName{"OldHealth", "Old Health Object"}};
     };
-    writer.knowledge().m_pAssetContext->select(CHealth::staticClassInfo(), profile());
+    writer.knowledge().m_pAssetContext->select(CHealth::GetStaticClassInfo(), profile());
     CHealth sample;
     sample.m_health = 33;
     std::ostringstream data;
@@ -228,8 +228,8 @@ void versioned_read() {
             if (version != 1)
                 throw CLegacyException("unsupported version");
             c.transitionCompatibility(CompatibilityMode::TRANSLATED);
-            if (!c.selectedProfile(CHealth::staticClassInfo()))
-                c.selectCompatibility(CHealth::staticClassInfo(), profile());
+            if (!c.selectedProfile(CHealth::GetStaticClassInfo()))
+                c.selectCompatibility(CHealth::GetStaticClassInfo(), profile());
             return read_tree(input, text_format(), c);
         });
     };
@@ -250,7 +250,7 @@ void versioned_read() {
 void configured_version_notification() {
     const CCompiledBinaryFormat physical(CBinaryConfiguration::dictionary());
     const auto version_codec_ptr = network_index32();
-    const auto& cls = CHealth::staticClassInfo();
+    const auto& cls = CHealth::GetStaticClassInfo();
     const auto profile = [](std::uint64_t version) -> CCompatibilityProfile {
         if (version == 1)
             return {
@@ -596,7 +596,7 @@ void whole_class_translation() {
     CContext options;
     options.knowledge().m_pAssetContext =
         std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-    options.knowledge().m_pAssetContext->select(CHealth::staticClassInfo(), profile);
+    options.knowledge().m_pAssetContext->select(CHealth::GetStaticClassInfo(), profile);
     CHealth original;
     original.m_health = 41;
     original.m_label = "split";
@@ -620,7 +620,7 @@ void whole_class_translation() {
     // Two native edges map to one source edge. The reconstructed native
     // object must still refer to the original shared graph identity twice.
     options.knowledge().m_pAssetContext->select(
-        CHealthLinks::staticClassInfo(),
+        CHealthLinks::GetStaticClassInfo(),
         CCompatibilityProfile{
             CName{"one_edge", "One edge"},
             {CSerializedField::adapt<CLegacyLinks, CHealth*>(
@@ -656,7 +656,7 @@ void binary_overrides() {
     historical.knowledge().m_pAssetContext =
         std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     historical.knowledge().m_pAssetContext->select(
-        CHealth::staticClassInfo(),
+        CHealth::GetStaticClassInfo(),
         CCompatibilityProfile{
             CName{"wide", "Wide"},
             {CSerializedField::adapt<CHealth, std::int32_t>(
@@ -718,7 +718,7 @@ void binary_overrides() {
     bounded.knowledge().m_pAssetContext =
         std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
     bounded.knowledge().m_pAssetContext->select(
-        CHealth::staticClassInfo(),
+        CHealth::GetStaticClassInfo(),
         CCompatibilityProfile{
             CName{"relaxed", "Relaxed"},
             {CSerializedField::adapt<CHealth, std::uint8_t>(
@@ -759,7 +759,7 @@ void transitions() {
     options.policy().m_prepareAssetRead = [](const CContext& c) {
         auto child = c.nested();
         child.transitionCompatibility(CompatibilityMode::TRANSLATED);
-        child.selectCompatibility(CHealth::staticClassInfo(), "old");
+        child.selectCompatibility(CHealth::GetStaticClassInfo(), "old");
         child.transitionCompatibility(CompatibilityMode::PERMISSIVE);
     };
     CHealth object;

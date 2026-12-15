@@ -11,7 +11,7 @@ template <class T>
 class CObjectPointerType final
     : public CCapabilityType<CObjectPointerType<T>, CNativeTypeBase<T*>> {
     using Base = std::remove_const_t<T>;
-    ClassAccessor m_pAccessor = &Base::staticClassInfo;
+    ClassAccessor m_pAccessor = &Base::GetStaticClassInfo;
     bool m_bNullable;
 
 public:
@@ -129,7 +129,7 @@ public:
         return TypeKind::POINTER;
     }
     ClassAccessor capClassAccessor() const noexcept {
-        return &Base::staticClassInfo;
+        return &Base::GetStaticClassInfo;
     }
     bool capNullable() const noexcept {
         return m_bNullable;

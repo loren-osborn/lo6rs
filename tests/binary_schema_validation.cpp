@@ -265,7 +265,7 @@ void external_class_validation() {
     auto graph = load_graph(format, bytes);
     check_graph(graph, a, b);
     CContext reordered;
-    reordered.select(CEntry::staticClassInfo(), "reordered");
+    reordered.select(CEntry::GetStaticClassInfo(), "reordered");
     LO6RS_TEST_THROWS(load_graph(format, bytes, reordered));
     auto broken = bytes;
     broken.at(static_cast<std::size_t>(info.m_sectionOffsets[2]) - 1) ^= 1;

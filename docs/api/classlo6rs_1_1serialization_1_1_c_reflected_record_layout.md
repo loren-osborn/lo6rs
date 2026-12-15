@@ -623,7 +623,7 @@ requires std::derived_from<T, CObject>
 
 Source: [`include/lo6rs/serialization/record_layout.hpp:176`](../../include/lo6rs/serialization/record_layout.hpp#L176)
 
-Construct a native layout without spelling out staticClassInfo().
+Construct a native layout without spelling out GetStaticClassInfo().
 
 <a name="classlo6rs_1_1serialization_1_1_c_reflected_record_layout_1aa0628916a508365cca085f146fc714b0"></a>
 

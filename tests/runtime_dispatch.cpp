@@ -63,7 +63,7 @@ LO6RS_METHOD_NAMED("reference_argument", "Reference argument", &Lo6rsSelf::refer
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
-definition(const char* name_ptr, const CClassInfo& parent = CBehavior::staticClassInfo()) {
+definition(const char* name_ptr, const CClassInfo& parent = CBehavior::GetStaticClassInfo()) {
     return std::make_unique<CRuntimeDefinedClass>(CName{name_ptr, name_ptr}, &parent);
 }
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls_ptr) {
@@ -73,7 +73,7 @@ static int run() {
     try {
         std::cerr << "runtime dispatch: native and runtime registration\n";
         auto calls_ptr = std::make_shared<int>(0);
-        const auto& base = CBehavior::staticClassInfo();
+        const auto& base = CBehavior::GetStaticClassInfo();
         LO6RS_TEST_CHECK(base.method("score").isRuntimeExtensible());
         LO6RS_TEST_CHECK(base.method("score").requiresRuntimeImplementation());
         LO6RS_TEST_CHECK(!base.method("adjust").requiresRuntimeImplementation());
@@ -88,13 +88,13 @@ static int run() {
                 ++*calls_ptr;
                 LO6RS_TEST_CHECK(self.readOnly());
                 rejects([&] { self.get(); });
-                return self.read().classInfo().property("factor").get<int>(self.read()) *
+                return self.read().GetClassInfo().property("factor").get<int>(self.read()) *
                            memory::any_cast<int>(args.at(0)) +
                        memory::any_cast<int>(args.at(1));
             });
         a_ptr->implementMethod(
             "adjust", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
-                self.read().classInfo().property("rank").set(self.get(),
+                self.read().GetClassInfo().property("rank").set(self.get(),
                                                              memory::any_cast<int>(args.at(0)));
                 return {};
             });
@@ -228,7 +228,7 @@ static int run() {
                 auto engine_ptr = weak.lock();
                 if (!engine_ptr)
                     throw std::runtime_error("session expired");
-                const auto& m = self.read().classInfo().method("score");
+                const auto& m = self.read().GetClassInfo().method("score");
                 auto token = engine_ptr->bind(self.read());
                 return engine_ptr->invokeCallable(
                     [&](const scripting::Array& a) -> scripting::CValue {
@@ -250,7 +250,7 @@ static int run() {
                                               1) +
                                ".";
                     },
-                    self.read().classInfo().method("native_score"), args);
+                    self.read().GetClassInfo().method("native_score"), args);
             });
         auto s_ptr = publish(std::move(scripted_ptr))->create();
         LO6RS_TEST_CHECK(dynamic_cast<CBehavior&>(*s_ptr).score(4) == 8);
@@ -264,7 +264,7 @@ static int run() {
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
         std::cerr << "runtime dispatch: method contracts and metadata snapshot\n";
         auto malformed =
-            CClassInfo(CName{"Unpublished", "Unpublished"}, &CBehavior::staticClassInfo());
+            CClassInfo(CName{"Unpublished", "Unpublished"}, &CBehavior::GetStaticClassInfo());
         malformed.addMethod(CName{"reference", "Reference"}, &CBehavior::reference,
                             integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference"); });

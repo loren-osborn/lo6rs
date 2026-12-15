@@ -100,7 +100,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:89`](../../include/lo6r
 ### COLOR\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::detail::COLOR_REGISTRATION = &CColor::staticClassInfo()
+const auto* const lo6rs::detail::COLOR_REGISTRATION = &CColor::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/color.hpp:44`](../../include/lo6rs/color.hpp#L44)
@@ -110,7 +110,7 @@ Source: [`include/lo6rs/color.hpp:44`](../../include/lo6rs/color.hpp#L44)
 ### EVENT\_REGISTRATION
 
 ```cpp
-const auto* const lo6rs::detail::EVENT_REGISTRATION = &CEvent::staticClassInfo()
+const auto* const lo6rs::detail::EVENT_REGISTRATION = &CEvent::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/event.hpp:29`](../../include/lo6rs/event.hpp#L29)
@@ -383,7 +383,7 @@ Source: [`include/lo6rs/reflection/type_capability_bindings.hpp:324`](../../incl
 
 ```cpp
 const auto* const lo6rs::detail::UNKNOWN_OBJECT_REGISTRATION =
-&CUnknownObject::staticClassInfo()
+&CUnknownObject::GetStaticClassInfo()
 ```
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:32`](../../include/lo6rs/reflection/unknown_object.hpp#L32)

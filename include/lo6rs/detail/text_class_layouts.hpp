@@ -34,11 +34,11 @@ struct CTextClassLayoutMismatch : CEvent {
         : m_class(cls), m_stored(stored), m_storedParent(stored_parent),
           m_selectedParent(selected_parent), m_selectedProperties(selected_properties) {}
 };
-inline const CClassInfo& CTextClassLayoutMismatch::getClassInfo() {
+inline const CClassInfo& CTextClassLayoutMismatch::GetStaticClassInfo() {
     static const auto info_ptr = [] {
         auto builder_ptr = std::make_unique<CClassInfo>(
             CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
-            &CEvent::staticClassInfo());
+            &CEvent::GetStaticClassInfo());
         builder_ptr->markInspectionOnly();
         builder_ptr->setNativeObjectType<CTextClassLayoutMismatch>();
         lo6rs::detail::register_native_class(*builder_ptr, true);
@@ -48,7 +48,7 @@ inline const CClassInfo& CTextClassLayoutMismatch::getClassInfo() {
 }
 namespace detail {
 [[maybe_unused]] inline const auto* const TEXT_LAYOUT_MISMATCH_REGISTRATION =
-    &CTextClassLayoutMismatch::staticClassInfo();
+    &CTextClassLayoutMismatch::GetStaticClassInfo();
 }
 /// Synchronous trusted handler; use the active context to stage a shim.
 using TextClassLayoutMismatchHandler =
@@ -353,7 +353,7 @@ public:
     void capture(const CObject& object, const CContext& c) {
         if (object.genericData() && object.genericData()->m_unknownClassName)
             throw CLegacyException("unresolved class has no verified Text layout");
-        (void)visit(object.classInfo(), c, m_maxDepth, true);
+        (void)visit(object.GetClassInfo(), c, m_maxDepth, true);
     }
     void verify(const CClassInfo& cls, const CContext& c) {
         (void)visit(cls, c, m_maxDepth, false);
@@ -375,11 +375,11 @@ public:
     /// its unknown logical class. Do not describe the implementation placeholder.
     static const CClassInfo& supplementaryClass(const CObject& object) {
         if (const auto* data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
-            if (!data_ptr->m_pUnknownBase || !object.classInfo().isA(*data_ptr->m_pUnknownBase))
+            if (!data_ptr->m_pUnknownBase || !object.GetClassInfo().isA(*data_ptr->m_pUnknownBase))
                 throw CLegacyException("invalid recovered Text class base");
             return *data_ptr->m_pUnknownBase;
         }
-        return object.classInfo();
+        return object.GetClassInfo();
     }
     void captureSupplementary(const CObject& object, const CContext& c) {
         (void)visit(supplementaryClass(object), c, m_maxDepth, true);

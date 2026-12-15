@@ -73,7 +73,7 @@ class CReflectedPropertyView {
 
     const CObject& object() const {
         auto& o = m_object.read();
-        if (&o.classInfo() != m_pCls)
+        if (&o.GetClassInfo() != m_pCls)
             throw std::runtime_error("reflected property class changed");
         if (m_pNative &&
             std::any_of(o.genericProperties().begin(), o.genericProperties().end(),
@@ -98,15 +98,15 @@ class CReflectedPropertyView {
         return p;
     }
     CReflectedPropertyView(CObjectView o, const CDynamicProperty& p)
-        : m_object(o), m_pContextOwner(o.read().classInfo().contextOwner()),
-          m_pCls(&o.read().classInfo()), m_pNative(nullptr), m_name(p.m_key, p.m_key),
+        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
+          m_pCls(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(p.m_key, p.m_key),
           m_pInferredType(p.m_value.descriptor()), m_bDynamic(true), m_dynamicTag(p.m_tag) {}
     CReflectedPropertyView(CObjectView o, const CProperty& p)
-        : m_object(o), m_pContextOwner(o.read().classInfo().contextOwner()),
-          m_pCls(&o.read().classInfo()), m_pNative(&p), m_name(p.name()) {}
+        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
+          m_pCls(&o.read().GetClassInfo()), m_pNative(&p), m_name(p.name()) {}
     CReflectedPropertyView(CObjectView o, const serialization::CGenericProperty& p)
-        : m_object(o), m_pContextOwner(o.read().classInfo().contextOwner()),
-          m_pCls(&o.read().classInfo()), m_pNative(nullptr),
+        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
+          m_pCls(&o.read().GetClassInfo()), m_pNative(nullptr),
           m_name(p.m_pOverrideNative ? p.m_pOverrideNative->name() : CName{p.m_key, p.m_key}),
           m_pInferredType(p.m_pPromoted->descriptor()), m_pOverrideNative(p.m_pOverrideNative),
           m_wireName(p.m_key), m_pPopulation(o.read().genericData()->m_pUnknownDefinitions) {}
@@ -116,8 +116,8 @@ class CReflectedPropertyView {
         m_bContextual = true;
     }
     CReflectedPropertyView(CObjectView o, CName name, TypePtr type_ptr, const memory::any& value)
-        : m_object(o), m_pContextOwner(o.read().classInfo().contextOwner()),
-          m_pCls(&o.read().classInfo()), m_pNative(nullptr), m_name(std::move(name)),
+        : m_object(o), m_pContextOwner(o.read().GetClassInfo().contextOwner()),
+          m_pCls(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(std::move(name)),
           m_pInferredType(type_ptr),
           m_pProjection(memory::make_shared<CRuntimeValue>(std::move(type_ptr), value)),
           m_bContextual(true) {}
@@ -246,7 +246,7 @@ public:
 // absent fields remain accessible through the recovery APIs, not as defaults.
 inline std::vector<CReflectedPropertyView> reflected_properties(CObjectView view) {
     auto& o = view.read();
-    auto native = o.classInfo().properties();
+    auto native = o.GetClassInfo().properties();
     std::vector<CReflectedPropertyView> result;
     for (auto property_ptr : native) {
         auto override = std::find_if(
@@ -270,7 +270,7 @@ inline std::vector<CReflectedPropertyView> reflected_properties(CObjectView view
 }
 inline CReflectedPropertyView reflected_property(CObjectView view, std::string_view name) {
     auto& o = view.read();
-    auto native = o.classInfo().properties();
+    auto native = o.GetClassInfo().properties();
     for (auto property_ptr : native)
         if (property_ptr->name().m_programmatic == name) {
             for (const auto& field : o.genericProperties())
@@ -297,7 +297,7 @@ inline CReflectedPropertyView reflected_property(CObjectView view, std::string_v
 inline std::vector<CReflectedPropertyView>
 reflected_properties(CObjectView view, const serialization::CContext& context) {
     const auto& object = view.read();
-    const auto& cls = object.classInfo();
+    const auto& cls = object.GetClassInfo();
     if (!context.classVisible(cls))
         throw serialization::CLegacyException("class is not visible in the reflection context");
     if (!serialization::detail::has_selected_profile(cls, context)) {
@@ -338,8 +338,8 @@ reflected_properties(CObjectView view, const serialization::CContext& context) {
 }
 inline CReflectedPropertyView reflected_property(CObjectView view, std::string_view name,
                                                  const serialization::CContext& context) {
-    if (!serialization::detail::has_selected_profile(view.read().classInfo(), context)) {
-        if (!context.classVisible(view.read().classInfo()))
+    if (!serialization::detail::has_selected_profile(view.read().GetClassInfo(), context)) {
+        if (!context.classVisible(view.read().GetClassInfo()))
             throw serialization::CLegacyException("class is not visible in the reflection context");
         auto result = reflected_property(view, name);
         result.restrictContextualReplacement(context);

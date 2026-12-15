@@ -222,7 +222,7 @@ static void text_layout_and_recovery() {
     LO6RS_TEST_CHECK(label != std::string::npos);
     missing.replace(label, std::string("ProfileNode").size(), "FutureNode");
     CContext recovery;
-    recovery.policy().m_pUnknownRootBase = &CProfileNode::staticClassInfo();
+    recovery.policy().m_pUnknownRootBase = &CProfileNode::GetStaticClassInfo();
     std::istringstream absent(missing);
     auto unknown_graph = compact.readGraphPermissive<CProfileNode>(absent, recovery);
     LO6RS_TEST_CHECK(dynamic_cast<CProfileNode*>(&unknown_graph.root()) &&

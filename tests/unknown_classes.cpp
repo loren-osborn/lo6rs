@@ -108,7 +108,7 @@ int main() {
         CContext specific = preserve;
         specific.policy().m_allowUnknownGraphClass = [](std::string_view name,
                                                         const CClassInfo& base) {
-            return name == "Future Behavior" && &base == &CBehavior::staticClassInfo();
+            return name == "Future Behavior" && &base == &CBehavior::GetStaticClassInfo();
         };
         std::istringstream accepted(text);
         auto accepted_graph = read_graph(accepted, format<CLegacyText>(), specific);
@@ -124,7 +124,7 @@ int main() {
         auto roottext = root.str();
         roottext.replace(roottext.find("Known Behavior"), 14, "Future Behavior");
         std::istringstream ri(roottext);
-        preserve.policy().m_pUnknownRootBase = &CBehavior::staticClassInfo();
+        preserve.policy().m_pUnknownRootBase = &CBehavior::GetStaticClassInfo();
         auto rg = read_graph(ri, format<CLegacyText>(), preserve);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(&rg.root()));
         std::stringstream rr;
@@ -189,7 +189,7 @@ int main() {
                          second_ptr->m_rank == 1);
         auto data_ptr = first_ptr->genericData();
         LO6RS_TEST_CHECK(data_ptr && data_ptr->m_unknownClassName == "Missing" &&
-                         data_ptr->m_pUnknownBase == &CBehavior::staticClassInfo());
+                         data_ptr->m_pUnknownBase == &CBehavior::GetStaticClassInfo());
         LO6RS_TEST_CHECK(data_ptr->m_pUnknownClass &&
                          data_ptr->m_pUnknownClass == second_ptr->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(data_ptr->m_pUnknownDefinitions->m_instanceCount == 2);
@@ -209,13 +209,13 @@ int main() {
         LO6RS_TEST_THROWS(read_nested(tree_denied, tree_text));
         LO6RS_TEST_THROWS(write_nested(*tree_ptr, tree_denied));
         tree_denied.policy().m_allowUnknownGraphClass = [](auto name, auto& base) {
-            return name == "Missing" && &base == &CBehavior::staticClassInfo();
+            return name == "Missing" && &base == &CBehavior::GetStaticClassInfo();
         };
         LO6RS_TEST_CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) ==
                          tree_text);
         std::istringstream tree_root(R"("Missing" { "Rank" = 5; })");
         auto recovered_root_ptr =
-            read_tree(tree_root, format<CText>(), tree_policy, CBehavior::staticClassInfo());
+            read_tree(tree_root, format<CText>(), tree_policy, CBehavior::GetStaticClassInfo());
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior&>(*recovered_root_ptr).m_rank == 5);
         std::ostringstream cross;
         LO6RS_TEST_THROWS(write_tree(cross, *tree_ptr, format<CBinary>(), tree_policy));
@@ -236,7 +236,7 @@ int main() {
         LO6RS_TEST_CHECK(
             dynamic_cast<CMixedWorld&>(*read_nested(tree_policy, mixed)).m_pNarrow->m_rank == 8);
         CContext hint = tree_policy;
-        hint.policy().m_unknownBaseFor = [](auto) { return &CBehavior::staticClassInfo(); };
+        hint.policy().m_unknownBaseFor = [](auto) { return &CBehavior::GetStaticClassInfo(); };
         auto mixed_owner_ptr = read_nested(hint, mixed);
         auto& mixed_world = dynamic_cast<CMixedWorld&>(*mixed_owner_ptr);
         LO6RS_TEST_CHECK(dynamic_cast<CUnknownBehavior*>(mixed_world.m_pBroad.get()));
@@ -244,7 +244,7 @@ int main() {
         LO6RS_TEST_CHECK(mixed_world.m_pBroad->genericData()->m_pUnknownClass ==
                          mixed_world.m_pNarrow->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(write_nested(mixed_world, hint) == mixed);
-        hint.policy().m_unknownBaseFor = [](auto) { return &CObject::staticClassInfo(); };
+        hint.policy().m_unknownBaseFor = [](auto) { return &CObject::GetStaticClassInfo(); };
         LO6RS_TEST_THROWS(read_nested(hint, mixed));
         const std::string forest = R"("Missing" {
     "Weight" = 1;
@@ -255,7 +255,7 @@ int main() {
 )";
         std::istringstream bounded(forest + "tail");
         auto roots = read_tree_section(bounded, forest.size(), format<CText>(), tree_policy,
-                                       CBehavior::staticClassInfo());
+                                       CBehavior::GetStaticClassInfo());
         LO6RS_TEST_CHECK(roots.size() == 2 && roots[0]->genericData()->m_pUnknownClass ==
                                                   roots[1]->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(roots[0]->genericData()->m_pUnknownDefinitions->m_instanceCount == 2);

@@ -139,7 +139,7 @@ int main() {
             LO6RS_TEST_THROWS(read_tree(truncated, f));
         }
         CContext legacy;
-        legacy.select(CItem::staticClassInfo(), "old");
+        legacy.select(CItem::GetStaticClassInfo(), "old");
         CItem item;
         std::stringstream historical;
         write_object(historical, item, f, legacy);
@@ -306,7 +306,7 @@ int main() {
         LO6RS_TEST_THROWS(read_header(malformed));
         CContext denied;
         denied.policy().m_allowGraphClass = [](const CClassInfo& cls) {
-            return &cls != &CItem::staticClassInfo();
+            return &cls != &CItem::GetStaticClassInfo();
         };
         LO6RS_TEST_THROWS(read_header(expected, denied));
         std::ostringstream denied_out;

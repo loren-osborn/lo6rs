@@ -155,9 +155,9 @@ LO6RS_END_CLASS()
 namespace {
 void result_property_contract() {
     CResultPropertyRecord value;
-    const auto& marker = value.classInfo().property("m_marker");
-    const auto& limit = value.classInfo().property("m_limit");
-    const auto& managed = value.classInfo().property("m_managed");
+    const auto& marker = value.GetClassInfo().property("m_marker");
+    const auto& limit = value.GetClassInfo().property("m_limit");
+    const auto& managed = value.GetClassInfo().property("m_managed");
     CCallStackDebugContext ctx;
     check(marker.supportsResultOperations() && limit.supportsResultOperations() &&
           managed.supportsResultOperations(), "native result contract not selected");
@@ -187,7 +187,7 @@ void result_property_contract() {
     CUncheckedRecord wrong_owner;
     check(marker.assignImpl(wrong_owner, memory::any(5), ctx).encounteredError() &&
           wrong_owner.m_marker == 1, "wrong native owner mutated");
-    check(!CConstrainedRecord::staticClassInfo().property("m_limit").supportsResultOperations(),
+    check(!CConstrainedRecord::GetStaticClassInfo().property("m_limit").supportsResultOperations(),
           "legacy callback incorrectly opted in");
     limit.set(value, 8);
     rejects([&] { limit.set(value, 11); });
@@ -247,12 +247,12 @@ void result_property_contract() {
 namespace {
 void assignment_and_editing() {
     CConstrainedGeometry value;
-    const auto& cls = value.classInfo();
+    const auto& cls = value.GetClassInfo();
     const auto& cell = cls.property("m_cell");
     const auto& edge = cls.property("m_edge");
     const auto& limit = cls.property("m_limit");
     check(cell.typeDescriptor() == edge.typeDescriptor(), "constraints changed type identity");
-    check(cell.type().referencedClass() == &Point::staticClassInfo(), "lost reflected class");
+    check(cell.type().referencedClass() == &Point::GetStaticClassInfo(), "lost reflected class");
     check(cell.hasConstraint() && limit.hasConstraint(), "missing property constraint");
     cell.set(value, Point(63, 63));
     edge.set(value, Point(64, 64));
@@ -314,8 +314,8 @@ void serialization_contract() {
         for (bool historical : {false, true}) {
             CContext options, source_options;
             if (historical) {
-                options.select(value.classInfo(), "legacy");
-                source_options.select(source.classInfo(), "legacy");
+                options.select(value.GetClassInfo(), "legacy");
+                source_options.select(source.GetClassInfo(), "legacy");
             }
             std::ostringstream actual, expected;
             write_object(actual, value, *format_ptr, options);
@@ -377,7 +377,7 @@ void serialization_contract() {
 void default_field_binding() {
     CBoundGeometry value;
     COldBoundGeometry source;
-    const auto& property = value.classInfo().property("m_point");
+    const auto& property = value.GetClassInfo().property("m_point");
     check(property.typeDescriptor() == object_type<Point>(),
           "field binding changed semantic identity");
     check(property.hasFieldType() && property.fieldType().kind() == TypeKind::ARRAY,
@@ -404,8 +404,8 @@ void default_field_binding() {
         for (bool renamed : {false, true}) {
             CContext options, old_options;
             if (renamed) {
-                options.select(value.classInfo(), "renamed");
-                old_options.select(source.classInfo(), "renamed");
+                options.select(value.GetClassInfo(), "renamed");
+                old_options.select(source.GetClassInfo(), "renamed");
             }
             std::ostringstream actual, expected;
             write_object(actual, value, *format_ptr, options);
@@ -469,8 +469,8 @@ template <class F> void structural_record() {
         result.template sequenceFields<F>().value("m_marker", scalar).value("m_limit", scalar);
         return result;
     };
-    CPreparedSerializationPlan plan(layout(CConstrainedRecord::staticClassInfo()));
-    CPreparedSerializationPlan source_plan(layout(CUncheckedRecord::staticClassInfo()));
+    CPreparedSerializationPlan plan(layout(CConstrainedRecord::GetStaticClassInfo()));
+    CPreparedSerializationPlan source_plan(layout(CUncheckedRecord::GetStaticClassInfo()));
     CConstrainedRecord value;
     CUncheckedRecord source;
     check(plan.encodeObject(value) == source_plan.encodeObject(source),
@@ -493,7 +493,7 @@ template <class F> void structural_record() {
 
 void registration_errors() {
     CClassInfo builder({"UnpublishedConstraints", "Unpublished constraints"},
-                       &CObject::staticClassInfo());
+                       &CObject::GetStaticClassInfo());
     builder.addProperty({"limit", "Limit"}, &CConstrainedGeometry::m_limit, value_type<int>());
     rejects([&] { builder.addPropertyConstraint<int>("missing", require_limit); });
     rejects([&] { builder.addPropertyConstraint<double>("limit", [](const double&) {}); });
@@ -515,7 +515,7 @@ void registration_errors() {
         [](CConstrainedGeometry& owner, const int& value) { owner.m_limit = value; });
     rejects([&] { builder.addPropertyConstraint<int>("managed", require_limit); });
     CClassInfo derived({"DerivedConstraints", "Derived constraints"},
-                       &CConstrainedGeometry::staticClassInfo());
+                       &CConstrainedGeometry::GetStaticClassInfo());
     rejects([&] { derived.addPropertyConstraint<int>("m_limit", require_limit); });
 }
 } // namespace

@@ -33,7 +33,7 @@ LO6RS_END_CLASS()
 void direct() {
     CSerializationRegistry registry;
     using Mode = DefaultSerializationTypes;
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate)
@@ -84,12 +84,12 @@ void direct() {
     check(restored == source.m_point && restored.dynamicProperties().size() == 1,
           "root reconstruction");
     rejects([&] { (void)point.encodeObject(source.m_point, options); });
-    registry.replaceClassDocument(Mode::TEXT, Point::staticClassInfo(),
+    registry.replaceClassDocument(Mode::TEXT, Point::GetStaticClassInfo(),
                                   CDocumentConfiguration::wire());
     rejects(
         [&] { (void)plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)); });
-    registry.removeClassMode(Mode::TEXT, Point::staticClassInfo());
-    registry.registerOrdinaryClassMode(Mode::TEXT, Point::staticClassInfo());
+    registry.removeClassMode(Mode::TEXT, Point::GetStaticClassInfo());
+    registry.registerOrdinaryClassMode(Mode::TEXT, Point::GetStaticClassInfo());
     check(plan_ptr->encodeObject(source, options) == specialized, "policy snapshot changed");
     check(plan_ptr->encodeObject(source, registry.textDocumentContext(Mode::TEXT)) == original,
           "ordinary override ignored");
@@ -121,7 +121,7 @@ LO6RS_END_CLASS()
 void tree() {
     CSerializationRegistry registry;
     using Mode = DefaultSerializationTypes;
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate)
@@ -154,7 +154,7 @@ void tree() {
         check(child_ptr && *child_ptr == Point(55, 66), "tree factory mismatch");
     };
     std::istringstream in(bytes);
-    auto restored_ptr = plan_ptr->readTree(in, options, CTreeHolder::staticClassInfo());
+    auto restored_ptr = plan_ptr->readTree(in, options, CTreeHolder::GetStaticClassInfo());
     verify(dynamic_cast<const CTreeHolder&>(*restored_ptr));
     auto named = bytes;
     auto pos = named.find("(11, 22)");
@@ -182,7 +182,7 @@ void tree() {
     rejects([&] { (void)plan_ptr->readTree(limited_in, limited); });
     auto denied = options;
     denied.policy().m_allowGraphClass = [](const CClassInfo& cls) {
-        return &cls != &Point::staticClassInfo();
+        return &cls != &Point::GetStaticClassInfo();
     };
     rejects([&] { plan_ptr->writeTree(untouched, source, denied); });
     std::istringstream denied_in(bytes);
@@ -221,7 +221,7 @@ public:
 void graph() {
     CSerializationRegistry registry;
     using Mode = DefaultSerializationTypes;
-    CReflectedRecordLayout point(Point::staticClassInfo());
+    CReflectedRecordLayout point(Point::GetStaticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
     point.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate)
@@ -403,7 +403,7 @@ void collections() {
           "ordinary dynamic reference did not use selected graph definition");
 }
 void prefix() {
-    CReflectedRecordLayout layout(Point::staticClassInfo());
+    CReflectedRecordLayout layout(Point::GetStaticClassInfo());
     auto coordinate = record_scalar<std::int32_t, CText>();
     layout.textDelimitedFields('(', ')', ',')
         .value("m_x", coordinate)
@@ -432,7 +432,7 @@ void prefix() {
     std::istringstream truncated(body.substr(0, body.size() - 1));
     rejects([&] { layout.readTextPrefix(truncated, target); });
     check(target == Point(7, 8), "truncated prefix replaced target");
-    CReflectedRecordLayout binary(Point::staticClassInfo());
+    CReflectedRecordLayout binary(Point::GetStaticClassInfo());
     binary.sequenceFields<CBinary>()
         .value("m_x", record_scalar<std::int32_t, CBinary>())
         .value("m_y", record_scalar<std::int32_t, CBinary>());

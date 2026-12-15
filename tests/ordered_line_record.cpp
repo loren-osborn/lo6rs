@@ -70,8 +70,8 @@ void exercise(bool asset) {
     if (asset)
         context.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    context.select(CAsset::staticClassInfo(), "first");
-    CReflectedRecordLayout layout(CAsset::staticClassInfo(), context);
+    context.select(CAsset::GetStaticClassInfo(), "first");
+    CReflectedRecordLayout layout(CAsset::GetStaticClassInfo(), context);
     auto integer = record_ordered_line(syntax, "Point", record_scalar<int, CText>());
     auto text = record_ordered_line(syntax, "Name", record_remaining_text());
     auto note = record_ordered_optional_line(syntax, "Note", record_remaining_text());
@@ -137,10 +137,10 @@ void exercise(bool asset) {
     if (asset)
         other.knowledge().m_pAssetContext =
             memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
-    other.select(CAsset::staticClassInfo(), "second");
+    other.select(CAsset::GetStaticClassInfo(), "second");
     reject_read(bytes, other);
     reject_read(bytes, CContext{});
-    CReflectedRecordLayout second_layout(CAsset::staticClassInfo(), other);
+    CReflectedRecordLayout second_layout(CAsset::GetStaticClassInfo(), other);
     second_layout.value("Horizontal", integer)
         .value("Vertical", integer)
         .value("Title", text)

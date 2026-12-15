@@ -61,7 +61,7 @@ public:
     }
 };
 void compound_overrides() {
-    const auto& cls = CShape::staticClassInfo();
+    const auto& cls = CShape::GetStaticClassInfo();
     CContext learning, independent, strict;
     learning.knowledge().m_pAssetContext =
         memory::make_shared<CAssetContext>(CompatibilityMode::PERMISSIVE);
@@ -147,7 +147,7 @@ void compound_overrides() {
           "native storage not restored");
 }
 void transactional_registration() {
-    const auto& cls = CShape::staticClassInfo();
+    const auto& cls = CShape::GetStaticClassInfo();
     const auto& property = cls.property("position");
     CContext options;
     options.knowledge().m_pAssetContext = memory::make_shared<CAssetContext>(
@@ -177,7 +177,7 @@ void transactional_registration() {
           "collection limit changed effective value");
 }
 void binary_overrides() {
-    const auto& cls = CShape::staticClassInfo();
+    const auto& cls = CShape::GetStaticClassInfo();
     auto wide_ptr = point_type(integer_type<int>(-100, 100));
     using Choice = std::variant<std::string, int>;
     auto choice_ptr = variant_type(string_type(), integer_type<int>(100, 200));

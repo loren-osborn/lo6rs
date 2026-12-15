@@ -90,22 +90,22 @@ int main() {
         CSword w;
         a.m_pWeapon = &w;
         w.m_pOwner = &a;
-        auto& p = a.classInfo().property("weapon");
+        auto& p = a.GetClassInfo().property("weapon");
         LO6RS_TEST_CHECK(p.type().kind() == TypeKind::POINTER);
-        LO6RS_TEST_CHECK(p.type().classAccessor() == &CWeapon::staticClassInfo);
-        LO6RS_TEST_CHECK(p.type().referencedClass()->isA(CWeapon::staticClassInfo()));
-        auto& ratings = a.classInfo().property("ratings");
+        LO6RS_TEST_CHECK(p.type().classAccessor() == &CWeapon::GetStaticClassInfo);
+        LO6RS_TEST_CHECK(p.type().referencedClass()->isA(CWeapon::GetStaticClassInfo()));
+        auto& ratings = a.GetClassInfo().property("ratings");
         LO6RS_TEST_CHECK(ratings.type().kind() == TypeKind::ARRAY);
         LO6RS_TEST_CHECK(ratings.type().elementType()->equals(*integer_type<int>(0, 10)));
         LO6RS_TEST_THROWS(ratings.set(a, std::array<int, 2>{1, 11}));
         LO6RS_TEST_CHECK(a.m_ratings[1] == 4);
         LO6RS_TEST_CHECK((!array_type<int, 2>(integer_type<int>(0, 10))
                                ->equals(*array_type<int, 2>(integer_type<int>(0, 20)))));
-        auto& bonus = a.classInfo().property("bonus");
+        auto& bonus = a.GetClassInfo().property("bonus");
         LO6RS_TEST_CHECK(bonus.type().kind() == TypeKind::OPTIONAL);
         LO6RS_TEST_THROWS(bonus.set(a, std::optional<int>{8}));
         LO6RS_TEST_CHECK(a.m_bonus == 3);
-        auto& mood = a.classInfo().property("mood");
+        auto& mood = a.GetClassInfo().property("mood");
         LO6RS_TEST_CHECK(mood.type().kind() == TypeKind::ENUMERATION);
         LO6RS_TEST_THROWS(mood.set(a, static_cast<Mood>(2)));
         LO6RS_TEST_CHECK(a.m_mood == Mood::ALERT);

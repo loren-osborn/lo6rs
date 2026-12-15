@@ -123,11 +123,11 @@ struct CErrorContext : CObject {
     static void operator delete(void*, std::align_val_t, void*) noexcept {}
     using Lo6rsParent = CObject;
     LO6RS_DECLARE_NATIVE_CAST(CErrorContext, CObject);
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::error_class<CErrorContext>();
     }
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
 };
 namespace serialization {
@@ -154,11 +154,11 @@ public:
     static void operator delete(void*, std::align_val_t, void*) noexcept {}
     LO6RS_DECLARE_NATIVE_CAST(CError, CObject);
     using Lo6rsParent = CObject;
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return ::lo6rs::detail::error_class<CError>();
     }
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     CError() = default;
     explicit CError(const char* message_ptr) : CError(ErrorCode::UNSPECIFIED, message_ptr) {}

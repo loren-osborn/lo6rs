@@ -23,9 +23,9 @@ inline void require_replaceable_record_value(const CType& type, const void* stor
             throw CLegacyException("repeated object identity in replaced structural tree");
         const auto child = c.nested();
         CObjectMetadataCoverage::fixedFields().requireSupported(*object_ptr);
-        if (object_ptr->definitionObject() || !child.classVisible(object_ptr->classInfo()))
+        if (object_ptr->definitionObject() || !child.classVisible(object_ptr->GetClassInfo()))
             throw CLegacyException("unavailable object in replaced structural tree");
-        for (const auto* property_ptr : object_ptr->classInfo().properties())
+        for (const auto* property_ptr : object_ptr->GetClassInfo().properties())
             require_replaceable_record_value(property_ptr->type(),
                                              property_ptr->address(*object_ptr), child, seen);
     } else if (type.kind() == TypeKind::ARRAY || type.kind() == TypeKind::SEQUENCE ||

@@ -39,7 +39,7 @@ namespace detail {
 template <class T, class Configure>
 const CClassInfo& record_class(CName name, Configure configure) {
     static const auto owner_ptr = [&] {
-        auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::staticClassInfo());
+        auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::GetStaticClassInfo());
         info_ptr->template setFactory<T>();
         configure(*info_ptr);
         lo6rs::detail::register_native_class(*info_ptr, true);
@@ -54,7 +54,7 @@ inline auto presentation_type() {
          {PropertyPresentation::HIDDEN, {"HIDDEN", "Hidden"}}});
 }
 } // namespace detail
-inline const CClassInfo& CSchemaType::getClassInfo() {
+inline const CClassInfo& CSchemaType::GetStaticClassInfo() {
     return detail::record_class<CSchemaType>(
         {"lo6rs::schema::CSchemaType", "Schema Type"}, [](CClassInfo& cls) {
             cls.addProperty({"kind", "Kind"}, &CSchemaType::m_kind, string_type());
@@ -63,8 +63,8 @@ inline const CClassInfo& CSchemaType::getClassInfo() {
                                                        float_type<double>(), string_type())));
         });
 }
-inline const CClassInfo& CSchemaProperty::getClassInfo() {
-    (void)CSchemaType::staticClassInfo();
+inline const CClassInfo& CSchemaProperty::GetStaticClassInfo() {
+    (void)CSchemaType::GetStaticClassInfo();
     return detail::record_class<CSchemaProperty>(
         {"lo6rs::schema::CSchemaProperty", "Schema Property"}, [](CClassInfo& cls) {
             cls.addProperty({"programmatic", "Programmatic"}, &CSchemaProperty::m_programmatic,
@@ -75,8 +75,8 @@ inline const CClassInfo& CSchemaProperty::getClassInfo() {
             cls.addProperty({"type", "Type"}, &CSchemaProperty::m_type, object_type<CSchemaType>());
         });
 }
-inline const CClassInfo& CSchemaClass::getClassInfo() {
-    (void)CSchemaProperty::staticClassInfo();
+inline const CClassInfo& CSchemaClass::GetStaticClassInfo() {
+    (void)CSchemaProperty::GetStaticClassInfo();
     return detail::record_class<CSchemaClass>(
         {"lo6rs::schema::CSchemaClass", "Schema Class"}, [](CClassInfo& cls) {
             cls.addProperty({"programmatic", "Programmatic"}, &CSchemaClass::m_programmatic,
@@ -89,8 +89,8 @@ inline const CClassInfo& CSchemaClass::getClassInfo() {
                             sequence_type(object_type<CSchemaProperty>()));
         });
 }
-inline const CClassInfo& CSchemaDocument::getClassInfo() {
-    (void)CSchemaClass::staticClassInfo();
+inline const CClassInfo& CSchemaDocument::GetStaticClassInfo() {
+    (void)CSchemaClass::GetStaticClassInfo();
     return detail::record_class<CSchemaDocument>(
         {"lo6rs::schema::CSchemaDocument", "Schema Document"}, [](CClassInfo& cls) {
             cls.addProperty({"version", "Version"}, &CSchemaDocument::m_version,
@@ -204,7 +204,7 @@ public:
     /// Include lo6rs/self_reflection.hpp and call initialize_self_reflection()
     /// in the application bootstrap before constructing the registry.
     CSchemaRegistry() {
-        (void)CType::staticClassInfo();
+        (void)CType::GetStaticClassInfo();
         addInteger<std::int8_t>("i8");
         addInteger<std::uint8_t>("u8");
         addInteger<std::int16_t>("i16");
@@ -329,7 +329,7 @@ CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& co
                                           const CSchemaRegistry& codecs, Select select) {
     // Reserve the transport class names before validating declarations, even
     // when this is the first schema operation in the process.
-    (void)CSchemaDocument::staticClassInfo();
+    (void)CSchemaDocument::GetStaticClassInfo();
     CSchemaDocument result;
     for (const auto& cls_ptr : context.classes()) {
         if (!select(*cls_ptr))
@@ -420,7 +420,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         throw CLegacyException("schema requires an asset context and supported version");
     // Use the outer asset read if present; a private class inventory below
     // prevents a caught batch failure from leaking into that transaction.
-    (void)CSchemaDocument::staticClassInfo();
+    (void)CSchemaDocument::GetStaticClassInfo();
     if (document.m_classes.size() > options.limits().m_maxCollection)
         throw CLegacyException("schema class limit exceeded");
     for (std::size_t i = 0; i < bases.size(); ++i) {

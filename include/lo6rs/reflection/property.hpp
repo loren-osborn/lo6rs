@@ -80,12 +80,12 @@ class CProperty : public CObject {
     }
 
 public:
-    static const CClassInfo& staticClassInfo() {
+    static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<CProperty>();
     }
     LO6RS_DECLARE_NATIVE_CAST(CProperty, CObject);
-    const CClassInfo& classInfo() const override {
-        return staticClassInfo();
+    const CClassInfo& GetClassInfo() const override {
+        return GetStaticClassInfo();
     }
     /// An actual stable const subobject, not a computed temporary or writable member.
     template <class C, class T, class Getter>

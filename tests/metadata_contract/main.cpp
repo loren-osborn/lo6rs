@@ -48,14 +48,14 @@ struct CBridge : CNative {
     int m_extra{};
     const CClassInfo* m_pDescriptor;
     explicit CBridge(const CClassInfo& d) : m_pDescriptor(&d) {}
-    const CClassInfo& classInfo() const override {
+    const CClassInfo& GetClassInfo() const override {
         return *m_pDescriptor;
     }
 };
 int main() {
     try {
         LO6RS_TEST_CHECK(provider_calls() == 1);
-        auto& native = CNative::staticClassInfo();
+        auto& native = CNative::GetStaticClassInfo();
         LO6RS_TEST_CHECK(memory::any_cast<int>(native.metadata("version").m_value) == 2);
         LO6RS_TEST_CHECK(native.findMetadata("note") == nullptr);
         LO6RS_TEST_CHECK(memory::any_cast<CTag>(native.metadata("tag").m_value).m_code == 42);
@@ -66,7 +66,7 @@ int main() {
         LO6RS_TEST_CHECK(!memory::any_cast<bool>(native.metadata("enabled").m_value));
         LO6RS_TEST_CHECK(
             memory::any_cast<bool>(native.property("value").metadata("enabled").m_value));
-        LO6RS_TEST_CHECK(CUnknownNative::staticClassInfo().findMetadata("version") == nullptr);
+        LO6RS_TEST_CHECK(CUnknownNative::GetStaticClassInfo().findMetadata("version") == nullptr);
         auto descriptor_ptr = std::make_unique<CClassInfo>(CName{"runtime", "Runtime"}, &native);
         descriptor_ptr->addMetadata("version", 3);
         descriptor_ptr->addMetadata("note", std::string{});

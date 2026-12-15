@@ -216,7 +216,7 @@ int main() {
 #ifdef USE_NCURSES
             editor::CNcursesBackend backend;
             // No terminal is needed to construct an injected backend.
-            if (backend.prompt(item.classInfo().property("value"), "7"))
+            if (backend.prompt(item.GetClassInfo().property("value"), "7"))
                 return 6;
 #endif
         }

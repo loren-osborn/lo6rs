@@ -51,7 +51,7 @@ void testComponent() {
     extension.write(empty, color, {});
     check(empty.str().empty(), "absent extension emits nothing");
     std::istringstream disabled(" + {}");
-    rejects([&] { (void)extension.read(disabled, CColor::staticClassInfo(), {}); });
+    rejects([&] { (void)extension.read(disabled, CColor::GetStaticClassInfo(), {}); });
     configure_dynamic_properties(
         {{"text", string_type()}, {"int", integer_type<int>(0, 10)}, {"other tag", string_type()}});
     color.addDynamicProperty("Label", "text", std::string("Sunset"));
@@ -62,16 +62,16 @@ void testComponent() {
         " + {\n    \"Label\" = \"text\" \"Sunset\";\n    \"Level\" = \"int\" 7;\n}";
     check(out.str() == expected, "canonical named extension grammar");
     std::istringstream in(expected + ";!");
-    const auto bag = extension.read(in, CColor::staticClassInfo(), {});
+    const auto bag = extension.read(in, CColor::GetStaticClassInfo(), {});
     checkLabel(bag);
     check(bag.at("Level").m_value.get<int>() == 7 && in.get() == ';' && in.get() == '!',
           "extension extent and integer value");
     std::istringstream no_suffix(";!");
-    check(extension.read(no_suffix, CColor::staticClassInfo(), {}).empty() &&
+    check(extension.read(no_suffix, CColor::GetStaticClassInfo(), {}).empty() &&
               no_suffix.get() == ';',
           "leave enclosing delimiter untouched");
     std::istringstream eof;
-    check(extension.read(eof, CColor::staticClassInfo(), {}).empty() && eof.good(),
+    check(extension.read(eof, CColor::GetStaticClassInfo(), {}).empty() && eof.good(),
           "optional EOF must not poison stream state");
     for (const std::string malformed :
          {"+", "+[", "+{", "+{\"Label\" = \"missing\" 1;}",
@@ -79,7 +79,7 @@ void testComponent() {
           "+{\"m_r\" = \"int\" 1;}", "+{\"Dynamic Properties\" = \"int\" 1;}",
           "+{\"\" = \"int\" 1;}", "+{\"Level\" = \"int\" 11;}", "+{\"Label\" = \"text\" \"x\"}"}) {
         std::istringstream bad(malformed);
-        rejects([&] { (void)extension.read(bad, CColor::staticClassInfo(), {}); });
+        rejects([&] { (void)extension.read(bad, CColor::GetStaticClassInfo(), {}); });
     }
     CContext limited;
     limited.limits().m_maxCollection = 1;
@@ -88,7 +88,7 @@ void testComponent() {
         extension.write(dest, color, limited);
     });
     std::istringstream excessive(expected);
-    rejects([&] { (void)extension.read(excessive, CColor::staticClassInfo(), limited); });
+    rejects([&] { (void)extension.read(excessive, CColor::GetStaticClassInfo(), limited); });
     limited = {};
     limited.limits().m_maxString = 4;
     rejects([&] {
@@ -96,7 +96,7 @@ void testComponent() {
         extension.write(dest, color, limited);
     });
     std::istringstream oversized(expected);
-    rejects([&] { (void)extension.read(oversized, CColor::staticClassInfo(), limited); });
+    rejects([&] { (void)extension.read(oversized, CColor::GetStaticClassInfo(), limited); });
     limited = {};
     limited.limits().m_maxDepth = 1;
     rejects([&] {
@@ -104,10 +104,10 @@ void testComponent() {
         extension.write(dest, color, limited);
     });
     std::istringstream shallow(expected);
-    rejects([&] { (void)extension.read(shallow, CColor::staticClassInfo(), limited); });
+    rejects([&] { (void)extension.read(shallow, CColor::GetStaticClassInfo(), limited); });
 }
 CReflectedRecordLayout compactColor() {
-    CReflectedRecordLayout layout(CColor::staticClassInfo());
+    CReflectedRecordLayout layout(CColor::GetStaticClassInfo());
     auto byte = record_scalar<std::uint8_t, CText>();
     layout.sequenceFields<CText>()
         .value("m_r", byte)
@@ -122,7 +122,7 @@ void testCallSyntax() {
     source.addDynamicProperty("Level", "int", 7);
     source.addDynamicProperty("Other", "other tag", std::string("quoted)"));
     auto scalar = record_scalar<std::uint8_t, CText>();
-    CReflectedRecordLayout layout(CColor::staticClassInfo());
+    CReflectedRecordLayout layout(CColor::GetStaticClassInfo());
     layout.textDelimitedFields('(', ')', ',')
         .value("m_r", scalar)
         .value("m_g", scalar)
@@ -166,7 +166,7 @@ void testLayout() {
           "metadata coverage follows composed extension");
     rejects([&] { layout.textDynamicExtension(); });
     rejects([&] { layout.sequenceFields<CBinary>(); });
-    CReflectedRecordLayout unframed(CColor::staticClassInfo());
+    CReflectedRecordLayout unframed(CColor::GetStaticClassInfo());
     rejects([&] { unframed.textDynamicExtension(); });
     CColor source{1, 2, 3, 4};
     const auto plain = old_ptr->encodeObject(source);
@@ -217,7 +217,7 @@ void testLayout() {
     rejects([&] { (void)plan_ptr->encodeObject(source); });
 }
 void testManagedRollback() {
-    CReflectedRecordLayout layout(CManagedPair::staticClassInfo());
+    CReflectedRecordLayout layout(CManagedPair::GetStaticClassInfo());
     auto number = record_scalar<int, CText>();
     layout.sequenceFields<CText>()
         .value("m_first", number)

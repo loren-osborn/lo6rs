@@ -81,7 +81,7 @@ public:
             lines.push_back(std::move(row));
         }
         std::string methods = "Methods:";
-        for (auto m_ptr : m_session.inspect().classInfo().methods())
+        for (auto m_ptr : m_session.inspect().GetClassInfo().methods())
             methods += " " + m_ptr->name().m_programmatic;
         lines.push_back(std::move(methods));
         return lines;
