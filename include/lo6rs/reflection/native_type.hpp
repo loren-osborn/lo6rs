@@ -24,6 +24,15 @@ template <class T> T legacy_property_result(CResult<T> result) {
 }
 template <class T> struct CIsVector : std::false_type {};
 template <class T, class A> struct CIsVector<std::vector<T, A>> : std::true_type {};
+// Only known copyable storage families may use the result-native lifetime
+// operations. Custom descriptors must additionally opt in at runtime.
+template <class T> struct CResultNativeStorage
+    : std::bool_constant<serialization::detail::NativeBinaryScalar<T>> {};
+template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
+    : std::bool_constant<!std::same_as<T, bool> && CResultNativeStorage<T>::value &&
+        std::default_initializable<A> &&
+        (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)> {};
+template <class T> struct CResultNativeStorage<std::optional<T>> : CResultNativeStorage<T> {};
 template <class T> struct CIsAssociativeContainer : std::false_type {};
 template <class K, class V, class C, class A>
 struct CIsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
@@ -177,11 +186,14 @@ public:
         return std::monostate{};
     }
     CResult<memory::any> copyValueImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+        if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 if (!ptr)
                     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
-                return memory::any(*static_cast<const T*>(ptr));
+                if constexpr (memory::is_pmr_value<T>)
+                    return memory::any(T(*static_cast<const T*>(ptr), memory::resource()));
+                else
+                    return memory::any(*static_cast<const T*>(ptr));
             }
         }
         return CType::copyValueImpl(ptr, ctx);
@@ -195,14 +207,19 @@ public:
     }
     OperationResult restoreValueImpl(void* ptr, const memory::any& a,
                                      CCallStackDebugContext& ctx) const override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+        if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 if (!ptr)
                     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
                     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
-                *static_cast<T*>(ptr) = *value_ptr;
+                if constexpr (detail::CIsVector<T>::value) {
+                    auto& target = *static_cast<T*>(ptr);
+                    T next(*value_ptr, target.get_allocator());
+                    target.swap(next);
+                } else
+                    *static_cast<T*>(ptr) = *value_ptr;
                 return std::monostate{};
             }
         }
@@ -210,7 +227,7 @@ public:
     }
     OperationResult assignValueImpl(void* ptr, const memory::any& a,
                                     CCallStackDebugContext& ctx) const override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+        if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
@@ -225,7 +242,7 @@ public:
     }
     OperationResult constructOwnedValueImpl(void* ptr, const memory::any& a,
                                             CCallStackDebugContext& ctx) const override {
-        if constexpr (serialization::detail::NativeBinaryScalar<T>) {
+        if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 if (!ptr)
                     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
@@ -235,7 +252,10 @@ public:
                 const auto valid = validateImpl(value_ptr, ctx);
                 if (valid.encounteredError())
                     return valid;
-                std::construct_at(static_cast<T*>(ptr), *value_ptr);
+                if constexpr (memory::is_pmr_value<T>)
+                    std::construct_at(static_cast<T*>(ptr), *value_ptr, memory::resource());
+                else
+                    std::construct_at(static_cast<T*>(ptr), *value_ptr);
                 return std::monostate{};
             }
         }

@@ -2,7 +2,7 @@
  * @brief Variable-length sequence descriptors.
  */
 #pragma once
-#include <lo6rs/reflection/native_type.hpp>
+#include <lo6rs/reflection/collection_results.hpp>
 
 namespace lo6rs {
 template <class T, class A = std::allocator<T>, SemanticKind Semantic = SemanticKind::NONE>
@@ -11,6 +11,28 @@ template <class T, class A = std::allocator<T>, SemanticKind Semantic = Semantic
 class CSequenceType final
     : public CCapabilityType<CSequenceType<T, A, Semantic>, CNativeTypeBase<std::vector<T, A>>> {
     TypedType<T> m_pElement;
+    using Storage = std::vector<T, A>;
+    using Status = CType::OperationResult;
+
+    Status stageRead(std::istream& in, Storage& next, const serialization::CFormat& f,
+                     const serialization::CContext& c, CCallStackDebugContext& ctx) const {
+        if constexpr (detail::CResultNativeStorage<Storage>::value) {
+            const auto status = detail::read_reflected_items<T>(in, *m_pElement, c.limits().m_maxCollection,
+                f, c, ctx, [&](std::size_t count) {
+                    if (count > next.max_size()) return false;
+                    next.reserve(count);
+                    return true;
+                }, [&](T&& value) {
+                    if (next.size() == next.max_size()) return false;
+                    next.emplace_back(std::move(value));
+                    return true;
+                });
+            if (status.encounteredError())
+                return status;
+            return validateImpl(&next, ctx);
+        } else
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "sequence storage not migrated"));
+    }
 
 public:
     explicit CSequenceType(TypedType<T> e) : m_pElement(std::move(e)) {
@@ -71,6 +93,69 @@ public:
     void* capElementAddress(void* ptr, std::size_t i) const {
         return &static_cast<std::vector<T, A>*>(ptr)->at(i);
     }
+    bool supportsResultValueOperations() const noexcept override {
+        return detail::CResultNativeStorage<Storage>::value && m_pElement->supportsResultValueOperations();
+    }
+    bool supportsResultIO(const serialization::CFormat& f,
+                          const serialization::CContext& c) const noexcept override {
+        return supportsResultValueOperations() && serialization::detail::has_result_sequence(f, c) &&
+               m_pElement->supportsResultIO(f, c);
+    }
+    Status validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations() || !ptr)
+            return CNativeTypeBase<Storage>::validateImpl(ptr, ctx);
+        const auto& values = *static_cast<const Storage*>(ptr);
+        return detail::validate_reflected_items(*m_pElement, values.size(),
+            [&](std::size_t i) { return std::addressof(values[i]); }, ctx, false);
+    }
+    Status requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations() || !ptr)
+            return CNativeTypeBase<Storage>::requireReadReplacementImpl(ptr, ctx);
+        const auto& values = *static_cast<const Storage*>(ptr);
+        return detail::validate_reflected_items(*m_pElement, values.size(),
+            [&](std::size_t i) { return std::addressof(values[i]); }, ctx, true);
+    }
+    Status writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultIO(f, c))
+            return CType::writeImpl(out, ptr, f, c, ctx);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+        const auto& values = *static_cast<const Storage*>(ptr);
+        return detail::write_reflected_items(out, *m_pElement, values.size(),
+            [&](std::size_t i) { return std::addressof(values[i]); }, f, c, ctx);
+    }
+    CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<Storage>::value) {
+            if (supportsResultIO(f, c)) {
+                Storage next = [] {
+                    if constexpr (memory::is_pmr_allocator<A, T>) return Storage(memory::resource());
+                    else return Storage{};
+                }();
+                const auto status = stageRead(in, next, f, c, ctx);
+                if (status.encounteredError())
+                    return CResult<memory::any>::propagateFailure(status);
+                return memory::any(std::move(next));
+            }
+        }
+        return CType::readDefaultImpl(in, f, c, ctx);
+    }
+    Status readImpl(std::istream& in, void* ptr, const serialization::CFormat& f,
+          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultIO(f, c))
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "sequence read not migrated"));
+        const auto replace = requireReadReplacementImpl(ptr, ctx);
+        if (replace.encounteredError())
+            return replace;
+        auto& target = *static_cast<Storage*>(ptr);
+        Storage next(target.get_allocator());
+        const auto status = stageRead(in, next, f, c, ctx);
+        if (status.encounteredError())
+            return status;
+        target.swap(next);
+        return std::monostate{};
+    }
     void requireReadReplacement(const void* ptr) const override {
         for (const auto& value : *static_cast<const std::vector<T, A>*>(ptr))
             m_pElement->requireReadReplacement(&value);
@@ -81,6 +166,11 @@ public:
     }
     void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(writeImpl(s, ptr, f, c, ctx));
+            return;
+        }
         auto child = c.sequenceElement();
         validate(ptr);
         auto& v = *static_cast<const std::vector<T, A>*>(ptr);
@@ -97,6 +187,11 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(readImpl(s, ptr, f, c, ctx));
+            return;
+        }
         requireReadReplacement(ptr);
         auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(s, f, c.limits().m_maxCollection, c);

@@ -1,6 +1,8 @@
 #include <lo6rs/reflection/scalar_types.hpp>
 #include <lo6rs/runtime_value.hpp>
 #include <lo6rs/reflection/array.hpp>
+#include <lo6rs/reflection/sequence.hpp>
+#include <lo6rs/reflection/optional.hpp>
 #include <lo6rs/geometry.hpp>
 #include <lo6rs/byte_buffer.hpp>
 #include <lo6rs/cstring.hpp>
@@ -182,6 +184,77 @@ void check_result_scalar_contract() {
 #endif
 }
 
+void check_result_collections() {
+    using namespace serialization;
+    using Storage = std::vector<std::optional<int>>;
+    const auto bounded = integer_type<int>(1, 5, 3);
+    const auto type_ptr = sequence_type(optional_type(bounded));
+    const auto plain_ptr = sequence_type(optional_type(value_type<int>()));
+    const CType& type = *type_ptr;
+    CCallStackDebugContext ctx;
+    const Storage values{2, std::nullopt, 5}, invalid{1, 9};
+    check(type.supportsResultValueOperations());
+    Storage target{3};
+    const auto wrong = type.assignValueImpl(&target, memory::any(invalid), ctx);
+    check(wrong.encounteredError() && wrong.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+    check(target == Storage{3});
+    check(type.assignValueImpl(&target, memory::any(values), ctx).hasValue() && target == values);
+    check(type.restoreValueImpl(&target, memory::any(invalid), ctx).hasValue() && target == invalid);
+    const auto snapshot = type.copyValueImpl(&target, ctx);
+    check(snapshot.hasValue() && memory::any_cast<Storage>(snapshot.value()) == invalid);
+    check(!sequence_type(make_type<CCustomDefault>(3))->supportsResultValueOperations());
+    for (auto format_ptr : formats()) {
+        CContext c;
+        check(type.supportsResultIO(*format_ptr, c));
+        std::stringstream bytes, golden;
+        check(type.writeImpl(bytes, &values, *format_ptr, c, ctx).hasValue());
+        const auto output = bytes.str();
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *format_ptr, golden, values, c);
+        check(output == golden.str());
+        check(type.readImpl(bytes, &target, *format_ptr, c, ctx).hasValue() && target == values);
+        std::stringstream invalid_bytes;
+        check(plain_ptr->writeImpl(invalid_bytes, &invalid, *format_ptr, c, ctx).hasValue());
+        const auto rejected = type.readImpl(invalid_bytes, &target, *format_ptr, c, ctx);
+        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        check(rejected.describeError().find("read collection element 1") != std::string::npos);
+        check(target == values);
+        std::stringstream no_output;
+        check(type.writeImpl(no_output, &invalid, *format_ptr, c, ctx).encounteredError());
+        check(no_output.str().empty());
+        for (std::size_t n = 0; n < output.size(); ++n) {
+            std::stringstream truncated(output.substr(0, n));
+            check(type.readImpl(truncated, &target, *format_ptr, c, ctx).encounteredError());
+            check(target == values);
+        }
+        CContext limited;
+        limited.limits().m_maxCollection = 1;
+        std::stringstream excess(output);
+        check(type.readImpl(excess, &target, *format_ptr, limited, ctx).encounteredError());
+        check(target == values);
+        CContext shallow;
+        shallow.limits().m_maxDepth = 1;
+        std::stringstream shallow_bytes(output);
+        check(type.readImpl(shallow_bytes, &target, *format_ptr, shallow, ctx).encounteredError());
+        check(target == values);
+        std::pmr::monotonic_buffer_resource resource;
+        const auto pmr = sequence_type<int, std::pmr::polymorphic_allocator<int>>(bounded);
+        const std::pmr::vector<int> pmr_source{1, 5};
+        std::pmr::vector<int> pmr_target(&resource);
+        std::stringstream pmr_bytes;
+        check(pmr->writeImpl(pmr_bytes, &pmr_source, *format_ptr, c, ctx).hasValue());
+        check(pmr->readImpl(pmr_bytes, &pmr_target, *format_ptr, c, ctx).hasValue());
+        check(pmr_target == pmr_source && pmr_target.get_allocator().resource() == &resource);
+        const auto optional = optional_type(bounded);
+        const std::vector<int> two{1, 2};
+        auto vector_ptr = sequence_type(bounded);
+        std::stringstream two_bytes;
+        check(vector_ptr->writeImpl(two_bytes, &two, *format_ptr, c, ctx).hasValue());
+        std::optional<int> optional_target{3};
+        check(optional->readImpl(two_bytes, &optional_target, *format_ptr, c, ctx).encounteredError());
+        check(optional_target == 3);
+    }
+}
+
 void check_native_assignment() {
     const auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->supportsDirectNativeAssignment());
@@ -209,6 +282,7 @@ int main() try {
     check_exact_descriptor_contract();
     check_native_assignment();
     check_result_scalar_contract();
+    check_result_collections();
     auto type_ptr = integer_type<int>(1, 5, 3);
     check(type_ptr->definitionObject());
     // The optional metaclasses are not registered merely by creating a type.
