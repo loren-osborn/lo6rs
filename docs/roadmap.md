@@ -6,10 +6,12 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 09](design-migration/sprint-09.md)
-connects built-in native Text and erased collection framing to the result
-contract. Reflected property operations, remaining erased format operations,
-and the reflected diagnostic bootstrap are still active priorities. The
+**Latest migration checkpoint:** [sprint 10](design-migration/sprint-10.md)
+connects Text and erased field framing to reflected traversal, and begins
+the virtual CType result migration for native scalar and supported semantic
+sequence/optional descriptors. Remaining property and erased format operations,
+transactional object publication and the reflected diagnostic bootstrap remain
+active priorities. The
 [continuation handoff](development/exception-migration-continuation.md) retains
 all earlier release and consumer requirements.
 

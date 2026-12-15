@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 09
+# Continuation prompt — LO6RS exception migration after sprint 10
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,11 +8,12 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-09-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-10-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 08
-`c16afa719e2650c038cc1f0410c588e2d7ac8d72` (also sprint 07 `7d7c705a`). The sprint 09 report identifies the implementation commits and
-qualification. Do not reset to GitHub, replay earlier commits, use a stale
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 09
+`73f97d4a78d45d4622c8cce9b40fe9825f82d739` (also sprint 08
+`c16afa719e2650c038cc1f0410c588e2d7ac8d72`). The sprint 10 report identifies
+the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
 
@@ -20,7 +21,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-09.md` (earlier sprint reports remain authoritative history).
+  `sprint-10.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -38,20 +39,25 @@ consumer research out of the public repository.
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional
    native RTTI checks removed; local umbrella no-RTTI probes pass). The full
-   core still does **not** compile with compiler exceptions disabled. Native Binary/Wire/Text/LegacyText collection codecs and the erased
-   collection framing table now share result implementations. They are not a
-   substitute for reflected property operations or the remaining erased field,
-   tree, graph and generic format contracts. Do not count conditionally excluded legacy functionality
-   as migrated.
-2. Move immediately beyond the erased collection-framing boundary: migrate
-   remaining Text/legacy field grammar and erased format operations, and
-   reflected collection/optional/array/variant dispatch through the virtual
-   `CType` validation,
-   construction, copy, read/write, assignment and restoration contracts. Use
-   active diagnostic context rather than converting results to old exceptions.
-   Preserve custom-format grammar and extension semantics. Eliminate legacy
-   wrappers once their consumers are migrated. Keep existing behaviors and
-   persisted formats, including configured/mixed streams.
+   core still does **not** compile with compiler exceptions disabled. Native
+   collection and ordinary field framing, and initial semantic CType
+   operations, now share result implementations. They are not a substitute
+   for full object transactions, remaining descriptor families, or the erased
+   tree, graph and generic format contracts. Do not count conditionally excluded
+   legacy functionality as migrated.
+2. Extend the now-implemented virtual CType result contract directly through
+   the remaining semantic descriptors and actual property/transaction consumers.
+   Sprint 10 connected Text/legacy field grammar and erased field/retained
+   layout operations to existing reflected traversal; scalar and supported
+   nested vector/optional descriptors implement the initial virtual operations.
+   Migrate reflected arrays (preserve per-element restore guarantees), strings,
+   remaining scalar/enumeration and variant/associative families, object/list
+   references, and default/boxed/direct-native/owned-lifetime operations not yet
+   migrated. Do not bypass managed setters or independent property constraints.
+   Make reflected object staging/commit and recovery result-native, and remove
+   transitional adapters as the consuming paths migrate. Remaining erased
+   generic/tree/graph/envelope contracts need the same treatment. Preserve
+   configured and custom formats and avoid new duplicate convenience APIs.
 3. Resolve reflected-error bootstrapping in parallel as a concrete compile/link
    experiment, not another open-ended design review. `CError` still extends
    `std::runtime_error`; `CObject` derives from `CAllocated` and entails provider

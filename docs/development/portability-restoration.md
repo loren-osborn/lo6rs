@@ -680,3 +680,17 @@ incomplete-CObject header conflicts; no production base or provider contract
 was changed. See [sprint 09](../design-migration/sprint-09.md) for the exact
 qualification and [handoff](exception-migration-continuation.md) for remaining
 work.
+
+
+### Sprint 10 follow-up
+
+Native Text/LegacyText field grammar and the erased ordinary field/retained
+layout contract now have independently usable result operations. Initial
+virtual CType result implementations cover supported native scalars and
+semantic vector/optional traversal, including staged reads. Existing reflected
+callers use them through temporary exception boundaries. The full umbrella
+still fails with compiler exceptions disabled, now first at legacy Text
+facade adapters (rather than the old field grammar implementation). Other
+legacy headers remain to migrate. RTTI-disabled umbrella syntax is qualified
+locally. See [sprint 10](../design-migration/sprint-10.md) for exact scope and
+qualification; the reflected CError bootstrap conflict is unchanged.

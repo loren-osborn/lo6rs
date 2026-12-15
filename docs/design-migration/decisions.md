@@ -203,3 +203,16 @@ or replace the approved reflected-error destination. Keep all provider and
 header probes; either design a boundary that retains their substantive
 independence or obtain an explicit, justified revision to incompatible
 contracts. The [sprint 09 report](sprint-09.md) records the evidence.
+
+
+## Sprint 10 implementation evidence (not a new owner decision)
+
+The initial virtual property result interface explicitly opts in concrete
+storage/semantic descriptors and queries I/O support per format/context. It
+stages scalar and supported vector/optional reads, retains native range checks,
+and separates validated assignment from restoration of saved state. The
+ordinary reflected object consumer still has legacy transactional boundaries.
+This is partial Q06 implementation evidence, not a general guarantee about
+arbitrary custom setters, object identity replacement, allocation failure or
+failed rollback. The sprint 09 reflected-error bootstrap constraints remain
+unchanged. See [sprint 10](sprint-10.md).

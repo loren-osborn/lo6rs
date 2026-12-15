@@ -308,3 +308,33 @@ legacy-only descriptors without invoking throwing callbacks. Existing custom
 formats continue to work through temporary legacy dispatch. Reflective
 `CType` read/write/validation and remaining format hooks are not migrated.
 See [sprint 09](design-migration/sprint-09.md).
+
+
+## Sprint 10: field grammar and first reflected result operations
+
+Include `lo6rs/formats/text_fields.hpp` or `lo6rs/formats/field_dispatch.hpp`
+for independent result field framing, without completing `CObject` or pulling
+in the application format configuration. `CFormat::m_pResultFields` and
+`CFieldResultCodec` are borrowed, complete ordinary-framing contracts with
+optional named-field and retained-layout hooks. Custom format definitions can
+explicitly supply `fieldResultCodec()`; update or clear this table if changing
+the grammar of a copied descriptor. The old facade methods remain temporary
+adapters. Persisted built-in field spelling and framing are intended unchanged.
+
+Rebuild clients deriving `CType`: the result operations extend its virtual
+interface. Query `supportsResultValueOperations()` and `supportsResultIO(f,c)`;
+implement the relevant result operations for an explicitly opted-in custom
+descriptor. The initial production descriptors implement native scalar,
+semantic bounded scalar, and nested vector/optional operations with supported
+scalar leaves. Pass the existing diagnostic context; only at an independent
+entry point construct a new return-mode context. Direct native storage must
+still have the correct live type and alignment. Explicit owned construction
+requires suitable uninitialized storage. Deserialization stages replacement;
+restore deliberately does not enforce the new-value semantic constraint.
+
+Legacy callers retain their original signatures and exception types for the
+migrated range and boxed-type errors. Result APIs retain the complete
+structured diagnostic instead. Do not interpret these additions as a fully
+exception-independent `CType`, `CProperty` or object/graph layer. No general
+rollback of external I/O, application callbacks or allocation failures is
+introduced. See [sprint 10](design-migration/sprint-10.md).

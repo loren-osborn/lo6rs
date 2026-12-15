@@ -602,3 +602,47 @@ guarantees cannot both be kept with that direct base change. The existing
 allocation/metadata and header contracts remain intact in production. See the
 [sprint 09 report](design-migration/sprint-09.md) for the observed link failures
 and the explicit unresolved boundary; no new owner decision is implied.
+
+
+## Sprint 10: field framing and semantic CType results
+
+`CFieldResultCodec` contains eight required ordinary field-framing callbacks,
+optional named/preserved header callbacks and optional `CNamedFieldResultLayoutCodec`.
+Its required callbacks and any installed retained-layout table must outlive
+`CFormat`. Exact built-ins use native result grammar; custom formats can
+provide their own explicit `fieldResultCodec()`. A copied descriptor whose
+physical grammar changes must replace or clear the corresponding result table.
+Legacy-only custom formats do not silently acquire the built-in grammar.
+
+`CType::supportsResultValueOperations()` and `supportsResultIO(format, context)`
+are explicit opt-in queries. A legacy descriptor does not implicitly acquire
+native semantics just because its storage type matches a built-in. The initial
+virtual operations accept an active `CCallStackDebugContext&` and return
+`CResult`: `validateImpl`, `copyValueImpl`, `constructOwnedValueImpl`,
+`assignValueImpl`, `restoreValueImpl`, `requireReadReplacementImpl`,
+`readDefaultImpl`, `readValueImpl`, `readImpl` and `writeImpl`. Unsupported
+operations report a source-site failure rather than invoke old callbacks.
+The caller still owns the native storage lifetime, alignment and type contract;
+null storage and mismatched boxed types are diagnosed on the supported paths.
+
+Supported native scalar types include bool and the native integer/IEEE floating
+families. Bounded descriptors validate semantic bounds; a successful result
+read yields a validated replacement, not the descriptor's configured semantic
+default. Copy and restoration may preserve previously invalid native state;
+assignment and construction validate before publishing. Result sequence and
+optional descriptors recurse through their element descriptors; native
+collection codecs alone are not a substitute for semantic validation. Direct
+vector reads stage with the target allocator and swap after successful framing
+and validation. Stream input/output prefixes and allocation/user callback
+failures retain their existing separate contracts.
+
+The ordinary reflected field traversal selects the result contract where
+supported, then still crosses the old object-transaction exception boundary.
+Legacy catches for `std::out_of_range` and `memory::bad_any_cast` are maintained
+by the temporary property adapter; the optional new exception mode instead
+reports at the original failure site. The full core is not yet compiler-
+exception-independent. Arrays, other semantic families, boxed/default/native
+lifetime hooks not listed above, managed setters, property constraints, graph
+and object publication, and generic/tree/graph format hooks still need migration.
+No change to the CError bootstrap contracts or Q06 rollback guarantees was made.
+See [sprint 10](design-migration/sprint-10.md).
