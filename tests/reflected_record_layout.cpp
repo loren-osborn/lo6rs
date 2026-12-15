@@ -385,6 +385,19 @@ void nestedBodies() {
     other.value("m_x", coordinate_codec());
     rejects([&] { wrong.inlineObject<CCoordinates>("m_point", other); });
     rejects([&] { wrong.inlineObject<CCoordinates>("m_marker", *child_ptr); });
+    // Failure after installing the private inline/supplementary callbacks must
+    // not leave a callback for the wrongly typed property in the finished plan.
+    wrong.inlineObject<CCoordinates>("m_point", *child_ptr)
+        .inlineObjects<CCoordinates>("m_points", counted_collection(varuint_index()), *child_ptr)
+        .value("m_marker", record_integer<std::uint8_t>(
+                               fixed_width_integer(1, StreamByteOrder::BIG_ENDIAN_ORDER)));
+    check(wrong.encodeObject(source) == golden);
+    std::istringstream repaired(golden);
+    CEnvelope repaired_target;
+    wrong.readObject(repaired, golden.size(), repaired_target);
+    check(repaired_target.m_point.m_x == source.m_point.m_x &&
+          repaired_target.m_points.size() == source.m_points.size() &&
+          repaired_target.m_marker == source.m_marker);
     // An incoming replacement must not silently discard retained child metadata.
     target.m_point.replaceGenericData(std::make_unique<CGenericData>());
     std::istringstream retained(golden);

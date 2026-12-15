@@ -183,6 +183,13 @@ void testBindings() {
             [](const std::uint8_t& n) { return record_bytes<>(n); });
     });
     layout.arrayElement<std::string, 3>("m_payloads", 2, raw);
+    // A failure after the split group exists must not mark an element bound
+    // or remove the successful earlier binding.
+    rejects([&] {
+        layout.arrayElementFrom<std::string, 3>(
+            "m_payloads", 1, std::tuple{absent},
+            [](const std::uint8_t& n) { return record_bytes<>(n); });
+    });
     rejects([&] { layout.arrayElement<std::string, 3>("m_payloads", 2, raw); });
     rejects([&] { layout.value("m_payloads", codec); });
     layout.value("m_indices", codec);

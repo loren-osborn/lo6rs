@@ -19,6 +19,28 @@
 
 namespace lo6rs::serialization {
 namespace detail {
+// Restore append-only builder bookkeeping on any exit before publication.
+// These vectors contain nothrow-destructible entries; shrinking never allocates.
+// Unlike a catch/rethrow pair this also works for early result returns.
+template <class Vector> class CRecordAppendCheckpoint {
+    Vector& m_vector;
+    std::size_t m_size;
+    bool m_bCommitted = false;
+
+public:
+    explicit CRecordAppendCheckpoint(Vector& vector) noexcept
+        : m_vector(vector), m_size(vector.size()) {
+        static_assert(std::is_nothrow_destructible_v<typename Vector::value_type>);
+    }
+    CRecordAppendCheckpoint(const CRecordAppendCheckpoint&) = delete;
+    CRecordAppendCheckpoint& operator=(const CRecordAppendCheckpoint&) = delete;
+    ~CRecordAppendCheckpoint() noexcept {
+        if (!m_bCommitted)
+            while (m_vector.size() > m_size)
+                m_vector.pop_back();
+    }
+    void commit() noexcept { m_bCommitted = true; }
+};
 // All embedded value bindings require the same native construction/copy contract.
 // Owning factory bodies deliberately do not require a copyable concrete object.
 template <class T>
@@ -576,13 +598,10 @@ private:
             throw CLegacyException("unsupported reflected record property binding");
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
             throw CLegacyException("duplicate reflected record property binding");
+        detail::CRecordAppendCheckpoint checkpoint(m_properties);
         m_properties.push_back(&property);
-        try {
-            action(CAccess<T>{&property});
-        } catch (...) {
-            m_properties.pop_back();
-            throw;
-        }
+        action(CAccess<T>{&property});
+        checkpoint.commit();
         return *this;
     }
     template <class T, class Bind>
@@ -610,20 +629,14 @@ private:
         }
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
             throw CLegacyException("reflected record array already bound as a whole");
+        detail::CRecordAppendCheckpoint property_checkpoint(m_properties);
+        detail::CRecordAppendCheckpoint array_checkpoint(m_arrayBindings);
         m_properties.push_back(&property);
-        try {
-            m_arrayBindings.push_back({&property, memory::Vector<std::uint8_t>(N, 0)});
-            try {
-                action(access);
-            } catch (...) {
-                m_arrayBindings.pop_back();
-                throw;
-            }
-        } catch (...) {
-            m_properties.pop_back();
-            throw;
-        }
+        m_arrayBindings.push_back({&property, memory::Vector<std::uint8_t>(N, 0)});
+        action(access);
         m_arrayBindings.back().m_bound[index] = 1;
+        array_checkpoint.commit();
+        property_checkpoint.commit();
         return *this;
     }
     static std::string arrayFieldName(std::string_view name, std::size_t index) {
@@ -645,6 +658,8 @@ private:
         requireNativePlan();
         const auto* property_ptr = &resolveProperty(name);
         auto child_ptr = child.prepare();
+        detail::CRecordAppendCheckpoint inline_checkpoint(m_inlineChecks);
+        detail::CRecordAppendCheckpoint supplementary_checkpoint(m_supplementaryBindings);
         m_inlineChecks.push_back([property_ptr, child_ptr](const CObject& object, const CContext& c,
                                                            bool check_values_bool) {
             auto visit = [&](const CObject& value) {
@@ -663,21 +678,13 @@ private:
                 for (const auto& element : value)
                     visit(element);
         });
-        try {
-            m_supplementaryBindings.push_back(supplementaryBinding<T>(property_ptr, child_ptr));
-        } catch (...) {
-            m_inlineChecks.pop_back();
-            throw;
-        }
-        try {
-            return bindChecked<T>(name, std::move(matches), [&](auto access) {
-                m_layout.value(std::string(name), access, std::move(codec));
-            });
-        } catch (...) {
-            m_supplementaryBindings.pop_back();
-            m_inlineChecks.pop_back();
-            throw;
-        }
+        m_supplementaryBindings.push_back(supplementaryBinding<T>(property_ptr, child_ptr));
+        bindChecked<T>(name, std::move(matches), [&](auto access) {
+            m_layout.value(std::string(name), access, std::move(codec));
+        });
+        supplementary_checkpoint.commit();
+        inline_checkpoint.commit();
+        return *this;
     }
     // The vector's semantic shape and native storage must agree regardless of
     // whether its elements have Text class-name envelopes.
@@ -759,15 +766,13 @@ private:
         const auto* property_ptr = &resolveProperty(name);
         if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
             throw CLegacyException("owning record requires a direct native property");
+        detail::CRecordAppendCheckpoint checkpoint(m_ownedProperties);
         m_ownedProperties.push_back(property_ptr);
-        try {
-            return bindChecked<T>(name, std::move(matches), [&](auto access) {
-                m_layout.value(std::string(name), access, std::move(codec));
-            });
-        } catch (...) {
-            m_ownedProperties.pop_back();
-            throw;
-        }
+        bindChecked<T>(name, std::move(matches), [&](auto access) {
+            m_layout.value(std::string(name), access, std::move(codec));
+        });
+        checkpoint.commit();
+        return *this;
     }
     void requireComplete() const {
         requireDirectOwnedFields();
@@ -1089,15 +1094,11 @@ CReflectedRecordLayout& CReflectedRecordLayout::bitFields(StreamBitOrder order,
             return record_bit_group<CRecord>(order, final_padding, std::move(bound)...);
         },
         std::move(members));
-    const auto previous = m_properties.size();
+    detail::CRecordAppendCheckpoint checkpoint(m_properties);
     m_properties.insert(m_properties.end(), properties.begin(), properties.end());
-    try {
-        m_layout.value("bit group", [](auto& record) -> auto& { return record; }, std::move(codec));
-        m_bPackedFields = true;
-    } catch (...) {
-        m_properties.resize(previous);
-        throw;
-    }
+    m_layout.value("bit group", [](auto& record) -> auto& { return record; }, std::move(codec));
+    m_bPackedFields = true;
+    checkpoint.commit();
     return *this;
 }
 
@@ -1141,39 +1142,37 @@ CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
     if (names_ptr->hasManagedSetter() || names_ptr->isRuntime() ||
         objects_ptr->hasManagedSetter() || objects_ptr->isRuntime())
         throw CLegacyException("named owning slots require direct native properties");
+    detail::CRecordAppendCheckpoint checkpoint(m_ownedProperties);
     m_ownedProperties.push_back(objects_ptr);
-    try {
-        return bindChecked<Names>(
-            names, detail::CRecordBinding<Names>::matches, [&](auto name_access) {
-                bindChecked<Objects>(
-                    objects,
-                    [](const CType& type) {
-                        return sequence_type(shared_object_type<T>())->equals(type);
-                    },
-                    [&](auto object_access) {
-                        CStreamRecordValue<CRecord> combined{
-                            [codec, name_access, object_access](auto& in, CRecord& record,
-                                                                const CContext& c) {
-                                Slots slots;
-                                codec.read(in, slots, c);
-                                detail::unpack_named_shared_slots(slots, name_access(record),
-                                                                  object_access(record), c);
-                            },
-                            [codec, name_access, object_access](auto& out, const CRecord& record,
-                                                                const CContext& c) {
-                                auto slots = detail::pack_named_shared_slots(
-                                    name_access(record), object_access(record), c);
-                                codec.write(out, slots, c);
-                            }};
-                        m_layout.value(
-                            std::string(objects), [](auto& record) -> auto& { return record; },
-                            std::move(combined));
-                    });
-            });
-    } catch (...) {
-        m_ownedProperties.pop_back();
-        throw;
-    }
+    bindChecked<Names>(
+        names, detail::CRecordBinding<Names>::matches, [&](auto name_access) {
+            bindChecked<Objects>(
+                objects,
+                [](const CType& type) {
+                    return sequence_type(shared_object_type<T>())->equals(type);
+                },
+                [&](auto object_access) {
+                    CStreamRecordValue<CRecord> combined{
+                        [codec, name_access, object_access](auto& in, CRecord& record,
+                                                            const CContext& c) {
+                            Slots slots;
+                            codec.read(in, slots, c);
+                            detail::unpack_named_shared_slots(slots, name_access(record),
+                                                              object_access(record), c);
+                        },
+                        [codec, name_access, object_access](auto& out, const CRecord& record,
+                                                            const CContext& c) {
+                            auto slots = detail::pack_named_shared_slots(
+                                name_access(record), object_access(record), c);
+                            codec.write(out, slots, c);
+                        }};
+                    m_layout.value(
+                        std::string(objects), [](auto& record) -> auto& { return record; },
+                        std::move(combined));
+                });
+        });
+    checkpoint.commit();
+    return *this;
 }
 
 template <class T, std::size_t N>
