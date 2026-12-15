@@ -107,8 +107,71 @@ void test_asset() {
     check(frozen.hasValue());
     check(frozen.value()->trySelect(base, "old").encounteredError());
 }
+struct CLocalBridge : CBase {
+    const CClassInfo& m_descriptor;
+    explicit CLocalBridge(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
+    const CClassInfo& classInfo() const override { return m_descriptor; }
+};
+void test_contextual_classes() {
+    using Mode = CompatibilityMode;
+    using Scope = serialization::detail::CAssetReadScope;
+    const auto& base = CBase::staticClassInfo();
+    auto definition = [&](std::string_view name, const CClassInfo* parent = nullptr) {
+        return std::make_unique<CClassInfo>(CName{name}, parent ? parent : &base);
+    };
+    auto factory = [](const CClassInfo& descriptor) { return std::make_unique<CLocalBridge>(descriptor); };
+    const auto registry_count = class_registry().size();
+    auto created = CAssetContext::tryCreate(Mode::STRICT, Mode::TRANSLATED);
+    check(created.hasValue());
+    auto asset = created.value();
+    CContext c;
+    c.knowledge().m_pAssetContext = asset;
+    check(asset->tryAddClass(definition("StrictRejected"), factory).encounteredError());
+    check(c.tryAddCompatibilityClass(definition("InactiveRejected"), factory).encounteredError());
+    {
+        auto scope = Scope::tryBegin(c);
+        check(scope.hasValue());
+        const auto& active = scope.value()->options();
+        check(active.tryTransitionCompatibility(Mode::TRANSLATED).hasValue());
+        auto pending = active.tryAddCompatibilityClass(definition("DiscardedClass"), factory);
+        check(pending.hasValue() && active.contextualClasses().size() == 1 && c.contextualClasses().empty());
+        check(asset->tryAddClass(definition("BusyRejected"), factory).encounteredError());
+    }
+    check(c.contextualClasses().empty() && asset->mode() == Mode::STRICT);
+    check(asset->tryTransitionTo(Mode::TRANSLATED).hasValue());
+    const CClassInfo* child_ptr = nullptr;
+    std::weak_ptr<const CClassInfo> parent_owner;
+    {
+        auto scope = Scope::tryBegin(c);
+        check(scope.hasValue());
+        const auto& active = scope.value()->options();
+        auto parent = active.tryAddCompatibilityClass(definition("LocalParent"), factory);
+        check(parent.hasValue());
+        parent_owner = parent.value()->contextOwner();
+        auto duplicate = active.tryAddCompatibilityClass(definition("LocalParent"), factory);
+        check(duplicate.encounteredError() && duplicate.getError()->code() == ErrorCode::DUPLICATE_CLASS_NAME);
+        auto child = active.tryAddCompatibilityClass(definition("LocalChild", parent.value()), factory);
+        check(child.hasValue());
+        child_ptr = child.value();
+        check(child_ptr->parent() == parent.value() && c.contextualClasses().empty());
+        scope.value()->commit();
+    }
+    check(c.contextualClasses().size() == 2 && class_registry().size() == registry_count);
+    auto instance = child_ptr->create();
+    check(instance && &instance->classInfo() == child_ptr && !parent_owner.expired());
+    auto frozen = asset->tryFreeze();
+    check(frozen.hasValue() && frozen.value()->tryAddClass(definition("FrozenRejected"), factory).encounteredError());
+    auto other = CAssetContext::tryCreate(Mode::TRANSLATED);
+    check(other.hasValue());
+    auto invisible = other.value()->tryAddClass(definition("InvisibleParent", child_ptr), factory);
+    check(invisible.encounteredError());
+    auto independent = other.value()->tryAddClass(definition("LocalParent"), factory);
+    check(independent.hasValue() && independent.value() != child_ptr->parent());
+}
+
 }
 int main() {
     test_selection();
     test_asset();
+    test_contextual_classes();
 }

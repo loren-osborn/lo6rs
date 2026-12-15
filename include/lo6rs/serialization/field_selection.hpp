@@ -79,22 +79,34 @@ inline void CAssetContext::select(const CClassInfo& cls, CCompatibilityProfile p
     detail::legacy_profile_status(trySelect(cls, std::move(profile)));
 }
 #endif
-inline const CClassInfo&
-CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
-                        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
-    if (state.m_mode == CompatibilityMode::STRICT || !info_ptr || !factory ||
-        info_ptr->isPublished() || info_ptr->nativeDefinition() || info_ptr->recoveryOnly() ||
-        info_ptr->inspectionOnly() || !info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
-        info_ptr->parent()->inspectionOnly() || !visible(state, *info_ptr->parent()))
-        throw CLegacyException("invalid contextual runtime definition or parent");
-    for (const auto& other_ptr : state.m_classes)
-        if (other_ptr->name().m_programmatic == info_ptr->name().m_programmatic ||
-            other_ptr->name().m_human == info_ptr->name().m_human)
-            throw CLegacyException("duplicate contextual class name");
-    validate_metadata(info_ptr->m_metadata, MetadataTarget::CLASS_DEFINITION,
-                      info_ptr->name().m_programmatic, true);
-    info_ptr->validatePropertyMetadata(true);
-    info_ptr->validateRuntimeDefinition();
+inline CResult<const CClassInfo*> CAssetContext::addClassImpl(CState& state,
+    std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory,
+    CCallStackDebugContext& ctx, bool allow_legacy_bool) {
+    using Result = CResult<const CClassInfo*>;
+    CCallStackDebugContext::CFrame frame(ctx, {"publish contextual class", {}, {},
+        info_ptr ? std::string(info_ptr->name().m_programmatic) : std::string{}});
+    auto check_definition = [&]() -> CResult<std::monostate> {
+        if (state.m_mode == CompatibilityMode::STRICT || !info_ptr || !factory ||
+            info_ptr->isPublished() || info_ptr->nativeDefinition() || info_ptr->recoveryOnly() ||
+            info_ptr->inspectionOnly() || !info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
+            info_ptr->parent()->inspectionOnly() || !visible(state, *info_ptr->parent()))
+            LO6RS_FAIL(ctx, CError("invalid contextual runtime definition or parent"));
+        for (const auto& other_ptr : state.m_classes)
+            if (other_ptr->name().m_programmatic == info_ptr->name().m_programmatic ||
+                other_ptr->name().m_human == info_ptr->name().m_human)
+                LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_CLASS_NAME, "duplicate contextual class name"));
+        return std::monostate{};
+    };
+    auto valid = check_definition();
+    if (valid.encounteredError())
+        return Result::propagateFailure(valid);
+    auto staged = info_ptr->preparePublicationImpl(true, ctx, allow_legacy_bool);
+    if (staged.encounteredError())
+        return Result::propagateFailure(staged);
+    const auto rechecked = check_definition();
+    if (rechecked.encounteredError())
+        return Result::propagateFailure(rechecked);
     auto owner_ptr = memory::share(std::move(info_ptr));
     owner_ptr->m_pLocalOwner = owner_ptr;
     for (const auto& parent_ptr : state.m_classes)
@@ -104,17 +116,45 @@ CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
     owner_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] {
         return factory(*descriptor_ptr);
     };
+    owner_ptr->publishMetadata(lo6rs::detail::take_fresh_success(std::move(staged)));
     state.m_classes.push_back(owner_ptr);
     owner_ptr->m_bPublished = true;
-    return *owner_ptr;
+    return descriptor_ptr;
 }
-inline const CClassInfo&
-CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
-                        std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+inline CResult<const CClassInfo*> CAssetContext::tryAddClass(std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+    CCallStackDebugContext ctx;
+    const auto idle = checkIdle(ctx);
+    if (idle.encounteredError()) return CResult<const CClassInfo*>::propagateFailure(idle);
+    const auto writable = checkMutable(ctx);
+    if (writable.encounteredError()) return CResult<const CClassInfo*>::propagateFailure(writable);
+    return addClassImpl(*m_pState, std::move(info_ptr), std::move(factory), ctx, false);
+}
+#if LO6RS_HAS_EXCEPTIONS
+namespace detail {
+inline const CClassInfo& legacy_contextual_class(CResult<const CClassInfo*> result) {
+    if (const auto* error_ptr = result.getError()) {
+        // Legacy metadata and runtime-definition validation had distinct
+        // invalid_argument catches. Context/visibility failures remain legacy I/O errors.
+        if (error_ptr->code() != ErrorCode::DUPLICATE_CLASS_NAME &&
+            error_ptr->code() != ErrorCode::UNSPECIFIED)
+            throw std::invalid_argument(result.describeError());
+    }
+    return *legacy_result_value(std::move(result));
+}
+}
+inline const CClassInfo& CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
+    CCallStackDebugContext ctx;
+    return detail::legacy_contextual_class(addClassImpl(state, std::move(info_ptr), std::move(factory), ctx, true));
+}
+inline const CClassInfo& CAssetContext::addClass(std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
     requireIdle();
     requireMutable();
     return addClass(*m_pState, std::move(info_ptr), std::move(factory));
 }
+#endif
 inline CResult<std::monostate> CContext::selectCompatibilityImpl(const CClassInfo& cls, std::string name,
         CCallStackDebugContext& ctx) const {
     if (!hasActiveAssetRead())
@@ -147,13 +187,30 @@ inline void CContext::selectCompatibility(const CClassInfo& cls, CCompatibilityP
     detail::legacy_profile_status(trySelectCompatibility(cls, std::move(profile)));
 }
 #endif
+inline CResult<const CClassInfo*> CContext::addCompatibilityClassImpl(
+    std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory,
+    CCallStackDebugContext& ctx, bool allow_legacy_bool) const {
+    if (!hasActiveAssetRead())
+        LO6RS_FAIL(ctx, CError("compatibility changes require an active asset read"));
+    const auto writable = knowledge().m_pAssetContext->checkMutable(ctx);
+    if (writable.encounteredError())
+        return CResult<const CClassInfo*>::propagateFailure(writable);
+    return CAssetContext::addClassImpl(*m_assetReadState.m_pState, std::move(info_ptr),
+                                     std::move(factory), ctx, allow_legacy_bool);
+}
+inline CResult<const CClassInfo*> CContext::tryAddCompatibilityClass(
+    std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
+    CCallStackDebugContext ctx;
+    return addCompatibilityClassImpl(std::move(info_ptr), std::move(factory), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
 inline const CClassInfo& CContext::addCompatibilityClass(
     std::unique_ptr<CClassInfo> info_ptr,
     std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) const {
-    requireAssetRead();
-    knowledge().m_pAssetContext->requireMutable();
-    return CAssetContext::addClass(*m_assetReadState.m_pState, std::move(info_ptr),
-                                   std::move(factory));
+    CCallStackDebugContext ctx;
+    return detail::legacy_contextual_class(addCompatibilityClassImpl(std::move(info_ptr), std::move(factory), ctx, true));
 }
 inline const CClassInfo& detail::CAssetClassBatch::addClass(
     std::unique_ptr<CClassInfo> info_ptr,
@@ -162,6 +219,7 @@ inline const CClassInfo& detail::CAssetClassBatch::addClass(
         throw CLegacyException("asset class batch already committed");
     return CAssetContext::addClass(m_staged, std::move(info_ptr), std::move(factory));
 }
+#endif
 inline bool CContext::classVisible(const CClassInfo& cls) const {
     if (!knowledge().m_pAssetContext)
         return true;

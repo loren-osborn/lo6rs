@@ -140,8 +140,12 @@ class CAssetContext {
     }
     static CResult<std::monostate> selectProfileImpl(CState&, const CClassInfo&, CCompatibilityProfile, CCallStackDebugContext&);
     static CResult<std::monostate> selectProfileImpl(CState&, const CClassInfo&, std::string, CCallStackDebugContext&);
+    static CResult<const CClassInfo*> addClassImpl(CState&, std::unique_ptr<CClassInfo>,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>, CCallStackDebugContext&, bool);
+#if LO6RS_HAS_EXCEPTIONS
     static const CClassInfo& addClass(CState&, std::unique_ptr<CClassInfo>,
-                                      std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+#endif
     static bool visible(const CState&, const CClassInfo&);
     static void allowOverride(CState&, const CClassInfo&, std::string_view,
                               std::shared_ptr<const CType>);
@@ -205,8 +209,12 @@ public:
     [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, CCompatibilityProfile);
     /// Publish a runtime definition in this environment only. The descriptor
     /// and its parent remain alive while any constructed instance needs them.
+    [[nodiscard]] CResult<const CClassInfo*> tryAddClass(std::unique_ptr<CClassInfo>,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+#if LO6RS_HAS_EXCEPTIONS
     const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
                                std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
+#endif
     /// Bind a concrete, owned catalog (including its tag) to this environment.
     /// Bindings are fixed; a different source uses a different context.
     template <class List> [[nodiscard]] CResult<std::monostate> tryBindCatalog(std::shared_ptr<List> list_ptr) {

@@ -64,16 +64,6 @@ inline CResult<MetadataValues> prepare_metadata_impl(
     return staged;
 }
 } // namespace detail
-#if LO6RS_HAS_EXCEPTIONS
-inline void validate_metadata(MetadataValues& values, MetadataTarget target, std::string_view owner,
-                              bool require_keys_bool = true) {
-    CCallStackDebugContext ctx;
-    auto result = detail::prepare_metadata_impl(metadata_schema(), values, target, owner, require_keys_bool, ctx, true);
-    if (result.encounteredError())
-        throw std::invalid_argument(result.describeError());
-    values = detail::take_fresh_success(std::move(result));
-}
-#endif
 
 namespace detail {
 #if LO6RS_HAS_EXCEPTIONS
@@ -133,13 +123,6 @@ class CClassInfo : public CObject {
         for (std::size_t i = 0; i < m_properties.size(); ++i)
             m_properties[i].m_metadata.swap(staged.m_propertyValues[i]);
     }
-    void validatePropertyMetadata(bool require_keys_bool) {
-        for (auto& property : m_properties)
-            validate_metadata(property.m_metadata, MetadataTarget::PROPERTY,
-                              std::string(m_name.m_programmatic) +
-                                  "::" + std::string(property.name().m_programmatic),
-                              require_keys_bool);
-    }
     void requireUnpublished() const {
         if (m_bPublished)
             throw std::logic_error("class definition already published");
@@ -173,14 +156,6 @@ class CClassInfo : public CObject {
     virtual CResult<std::monostate> validateRuntimeDefinitionImpl(CCallStackDebugContext&) const {
         return std::monostate{};
     }
-#if LO6RS_HAS_EXCEPTIONS
-    void validateRuntimeDefinition() const {
-        CCallStackDebugContext ctx;
-        auto result = validateRuntimeDefinitionImpl(ctx);
-        if (result.encounteredError())
-            throw std::invalid_argument(result.getError()->what());
-    }
-#endif
 
 protected:
     template <class T>

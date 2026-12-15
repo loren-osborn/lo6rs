@@ -288,9 +288,16 @@ public:
     void selectCompatibility(const CClassInfo&, std::string) const;
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
 #endif
+    CResult<const CClassInfo*> addCompatibilityClassImpl(std::unique_ptr<CClassInfo>,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>, CCallStackDebugContext&,
+        bool allow_legacy_bool = false) const;
+    [[nodiscard]] CResult<const CClassInfo*> tryAddCompatibilityClass(std::unique_ptr<CClassInfo>,
+        std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
+#if LO6RS_HAS_EXCEPTIONS
     const CClassInfo&
         addCompatibilityClass(std::unique_ptr<CClassInfo>,
                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
+#endif
     CResult<const CCompatibilityProfile*> selectedProfileImpl(const CClassInfo&, CCallStackDebugContext&) const;
 #if LO6RS_HAS_EXCEPTIONS
     const CCompatibilityProfile* selectedProfile(const CClassInfo&) const;
