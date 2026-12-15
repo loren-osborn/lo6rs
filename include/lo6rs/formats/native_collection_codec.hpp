@@ -1,5 +1,5 @@
 /** @file
- * @brief Result-native Binary/Wire collection values, including configured framing.
+ * @brief Result-native built-in collection values, including configured framing.
  */
 #pragma once
 #include <lo6rs/formats/native_scalar_codec.hpp>
@@ -14,7 +14,7 @@ namespace detail {
 // Only choose this path when the element itself implements the result contract.
 // Legacy/custom formats and legacy-only element codecs retain their grammar.
 template <class T, class F>
-concept NativeResultSequenceElement = NativeCountedSequence<F> &&
+concept NativeResultSequenceElement = NativeSequence<F> &&
     requires(std::ostream& out, std::istream& in, const T& value, const CContext& c,
              CCallStackDebugContext& context) {
         { CCodec<T, F>::writeImpl(out, value, c, context) } -> std::same_as<CResult<std::monostate>>;
@@ -36,17 +36,17 @@ CResult<std::monostate> write_native_sequence_impl(std::ostream& out, std::span<
     std::size_t index = 0;
     for (const auto& value : values) {
         CCallStackDebugContext::CFrame item_frame(context, {"write collection element " + std::to_string(index)});
-        auto begin = sequence_item_begin_impl(out, c, index++, context);
+        auto begin = sequence_item_begin_impl<F>(out, c, index++, context);
         if (begin.encounteredError())
             return begin;
         auto payload = CCodec<T, F>::writeImpl(out, value, child, context);
         if (payload.encounteredError())
             return payload;
-        auto end = sequence_item_end_impl(out, c, context);
+        auto end = sequence_item_end_impl<F>(out, c, context);
         if (end.encounteredError())
             return end;
     }
-    return sequence_end_impl(out, c, context);
+    return sequence_end_impl<F>(out, c, context);
 }
 
 template <class T, class F> requires NativeResultSequenceElement<T, F>

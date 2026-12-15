@@ -453,6 +453,10 @@ template <class F> void nativeCollectionResults() {
     std::ostringstream out;
     check(Vector::tryWrite(out, expected, field).hasValue());
     const auto bytes = out.str();
+    if constexpr (std::same_as<F, CText>)
+        check(bytes == "[\n    -5;\n    20;\n    7;\n]");
+    else if constexpr (std::same_as<F, CLegacyText>)
+        check(bytes == "[3;-5;20;7;]");
     std::istringstream in(bytes + "x");
     const auto read = Vector::tryRead(in, field);
     check(read.hasValue() && read.value() == expected && in.peek() == 'x');
@@ -467,7 +471,12 @@ template <class F> void nativeCollectionResults() {
     check(Vector::tryWrite(rejected, expected, limited).encounteredError() && rejected.str().empty());
     std::istringstream excess(bytes);
     check(Vector::tryRead(excess, limited).encounteredError());
-    check(excess.tellg() == (std::same_as<F, CBinary> ? 4 : 1));
+    if constexpr (std::same_as<F, CText>)
+        check(excess.peek() == '7');
+    else if constexpr (std::same_as<F, CLegacyText>)
+        check(excess.tellg() == 3);
+    else
+        check(excess.tellg() == (std::same_as<F, CBinary> ? 4 : 1));
     CContext shallow = field;
     shallow.limits().m_maxDepth = 1;
     std::istringstream depth(bytes);
@@ -507,7 +516,12 @@ template <class F> void nativeCollectionResults() {
     auto pmr = PmrVector::tryRead(pmr_in, field);
     check(pmr.hasValue() && pmr.value().get_allocator().resource() == memory::resource());
     check(std::equal(pmr.value().begin(), pmr.value().end(), expected.begin(), expected.end()));
-    const auto marked_result = tryMarkedCollection('[', '+', ']');
+    const auto marked_result = [] {
+        if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
+            return tryTextCollection(TextCollectionLayout::COMPACT);
+        else
+            return tryMarkedCollection('[', '+', ']');
+    }();
     check(marked_result.hasValue());
     auto marked = marked_result.value();
     CContext configured = field;
@@ -519,18 +533,25 @@ template <class F> void nativeCollectionResults() {
     check(decoded.hasValue() && decoded.value() == std::vector<std::int32_t>{93, 1});
     configured.limits().m_maxCollection = 1;
     std::istringstream extra(marked_out.str());
-    check(Vector::tryRead(extra, configured).encounteredError() && extra.peek() == '+');
+    check(Vector::tryRead(extra, configured).encounteredError());
+    if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
+        check(extra.peek() == '1');
+    else
+        check(extra.peek() == '+');
     std::istringstream truncated(marked_out.str().substr(0, marked_out.str().size() - 1));
     configured.limits().m_maxCollection = 3;
     check(Vector::tryRead(truncated, configured).encounteredError());
 #if LO6RS_ENABLE_EXCEPTIONS
-    std::istringstream bad(bytes.substr(0, bytes.size() - 1));
+    auto malformed = bytes.substr(0, bytes.size() - 1);
+    if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
+        malformed[malformed.find('7')] = 'x';
+    std::istringstream bad(malformed);
     auto failure = Vector::tryRead(bad, field);
     check(failure.encounteredError() && failure.describeError().find("read collection element 2") != std::string::npos);
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
     try {
-        std::istringstream broken(bytes.substr(0, bytes.size() - 1));
+        std::istringstream broken(malformed);
         (void)Vector::readImpl(broken, field, throwing);
     } catch (const CSpecificException<CError>& error) {
         caught = error.describe() == failure.describeError();
@@ -541,6 +562,8 @@ template <class F> void nativeCollectionResults() {
 int main() {
     nativeCollectionResults<CBinary>();
     nativeCollectionResults<CWire>();
+    nativeCollectionResults<CText>();
+    nativeCollectionResults<CLegacyText>();
     configuredCollectionResults();
     textEvidenceResults();
     nativeScalarResults<CBinary>();

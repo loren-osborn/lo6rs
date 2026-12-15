@@ -66,36 +66,30 @@ struct CText : CLegacyText {
             &fieldWrite};
         return codec;
     }
-    static void sequenceBeginWrite(std::ostream& s, std::size_t) {
-        detail::put(s, '[');
-        ++s.iword(depthSlot());
-        s.iword(emptySlot()) = 1;
+    static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().beginWriteImpl(s, n, CContext{}, context));
     }
     static void sequenceItemBeginWrite(std::ostream& s) {
-        s.iword(emptySlot()) = 0;
-        line(s);
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().itemBeginWriteImpl(s, CContext{}, 0, context));
     }
     static void sequenceItemWrite(std::ostream& s) {
-        s.iword(emptySlot()) = 0;
-        detail::put(s, ';');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().itemEndWriteImpl(s, CContext{}, context));
     }
     static void sequenceEndWrite(std::ostream& s) {
-        --s.iword(depthSlot());
-        if (!s.iword(emptySlot()))
-            line(s);
-        detail::put(s, ']');
-        s.iword(emptySlot()) = 0;
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().endWriteImpl(s, CContext{}, context));
     }
     // The count is unused whenever sequence_has_item is present.
     static std::size_t sequenceBeginRead(std::istream& s) {
-        detail::expect(s, '[');
-        return 0;
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().beginReadImpl(s, CContext{}, context)).value_or(0);
     }
     static bool sequenceHasItem(std::istream& s) {
-        s >> std::ws;
-        if (s.peek() == EOF)
-            throw CError("truncated sequence");
-        return s.peek() != ']';
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().hasItemImpl(s, CContext{}, context));
     }
     static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
         if (name.size() > c.limits().m_maxString)

@@ -4,8 +4,11 @@
 #pragma once
 #include <lo6rs/formats/descriptor.hpp>
 #include <lo6rs/formats/binary.hpp>
+#include <lo6rs/formats/text_sequence.hpp>
 
 namespace lo6rs::serialization {
+struct CText;
+struct CLegacyText;
 namespace detail {
 // A cursor accommodates both counted and terminator-framed formats. Check the
 // limit before decoding each item, including for streams that cannot seek.
@@ -44,12 +47,16 @@ public:
         auto* collection_ptr = context_execution(c).m_pStreamCollections;
         if (!collection_ptr)
             LO6RS_FAIL(context, CError("missing configured collection codec"));
-        auto count = collection_ptr->beginReadImpl(in, c, context);
+        return createPolicyImpl(in, limit, c, *collection_ptr, context);
+    }
+    static CResult<CSequenceReader> createPolicyImpl(std::istream& in, std::size_t limit,
+        const CContext& c, const CStreamCollectionAccess& policy, CCallStackDebugContext& context) {
+        auto count = policy.beginReadImpl(in, c, context);
         if (count.encounteredError())
             return CResult<CSequenceReader>::propagateFailure(count);
         if (count.value() && *count.value() > limit)
             LO6RS_FAIL(context, CError("collection limit exceeded"));
-        return CSequenceReader(in, limit, count.value(), &c, collection_ptr);
+        return CSequenceReader(in, limit, count.value(), &c, &policy);
     }
 #if LO6RS_HAS_EXCEPTIONS
     static CResult<CSequenceReader> createLegacyImpl(std::istream& in, std::size_t limit,
@@ -141,59 +148,76 @@ public:
 #endif
 };
 
-/// Native counted framing and configured collection overrides share one cursor.
-/// Other static and type-erased format hooks remain legacy until migrated;
-/// their callbacks can still throw. Result-native callers must use these factories.
+/// Built-in framing is result-native, with an explicit configured override.
 template <class F> concept NativeCountedSequence = std::same_as<F, CBinary> || std::same_as<F, CWire>;
-template <NativeCountedSequence F>
+template <class F> concept NativeTextSequence = std::same_as<F, CText> || std::same_as<F, CLegacyText>;
+template <class F> concept NativeSequence = NativeCountedSequence<F> || NativeTextSequence<F>;
+template <NativeSequence F>
+const CStreamCollectionAccess* sequence_policy(const CContext& c) {
+    if (auto* policy_ptr = context_execution(c).m_pStreamCollections)
+        return policy_ptr;
+    if constexpr (NativeTextSequence<F>)
+        return &CNativeTextSequence<std::same_as<F, CLegacyText>>::instance();
+    return nullptr;
+}
+template <NativeSequence F>
 CResult<CSequenceReader> sequence_reader_impl(std::istream& in, std::size_t limit,
                                               const CContext& c, CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"sequence opening"});
-    if (context_execution(c).m_pStreamCollections)
-        return CSequenceReader::createConfiguredImpl(in, limit, c, context);
-    auto* document_ptr = context_execution(c).m_pBinaryDocument;
-    const auto count = std::same_as<F, CBinary> && document_ptr
-                           ? document_ptr->readCountImpl(in, context)
-                           : F::sequenceBeginReadImpl(in, context);
-    if (count.encounteredError())
-        return CResult<CSequenceReader>::propagateFailure(count);
-    return CSequenceReader::createCountedImpl(in, limit, count.value(), context);
+    if (auto* policy_ptr = sequence_policy<F>(c))
+        return CSequenceReader::createPolicyImpl(in, limit, c, *policy_ptr, context);
+    if constexpr (NativeCountedSequence<F>) {
+        auto* document_ptr = context_execution(c).m_pBinaryDocument;
+        const auto count = std::same_as<F, CBinary> && document_ptr
+                               ? document_ptr->readCountImpl(in, context)
+                               : F::sequenceBeginReadImpl(in, context);
+        if (count.encounteredError())
+            return CResult<CSequenceReader>::propagateFailure(count);
+        return CSequenceReader::createCountedImpl(in, limit, count.value(), context);
+    } else
+        LO6RS_FAIL(context, CError("missing native Text collection policy"));
 }
-template <NativeCountedSequence F>
+template <NativeSequence F>
 CResult<std::monostate> sequence_begin_impl(std::ostream& out, std::size_t count,
                                            const CContext& c, CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"sequence opening"});
     if (count > c.limits().m_maxCollection)
         LO6RS_FAIL(context, CError("collection limit exceeded"));
-    if (const auto* collection_ptr = context_execution(c).m_pStreamCollections)
-        return collection_ptr->beginWriteImpl(out, count, c, context);
-    if constexpr (std::same_as<F, CBinary>)
-        if (auto* document_ptr = context_execution(c).m_pBinaryDocument)
-            return document_ptr->writeCountImpl(out, count, context);
-    return F::sequenceBeginWriteImpl(out, count, context);
+    if (const auto* policy_ptr = sequence_policy<F>(c))
+        return policy_ptr->beginWriteImpl(out, count, c, context);
+    if constexpr (NativeCountedSequence<F>) {
+        if constexpr (std::same_as<F, CBinary>)
+            if (auto* document_ptr = context_execution(c).m_pBinaryDocument)
+                return document_ptr->writeCountImpl(out, count, context);
+        return F::sequenceBeginWriteImpl(out, count, context);
+    } else
+        LO6RS_FAIL(context, CError("missing native Text collection policy"));
 }
-inline CResult<std::monostate> sequence_item_begin_impl(std::ostream& out, const CContext& c,
+template <NativeSequence F>
+CResult<std::monostate> sequence_item_begin_impl(std::ostream& out, const CContext& c,
     std::size_t index, CCallStackDebugContext& context) {
-    if (const auto* collection_ptr = context_execution(c).m_pStreamCollections)
-        return collection_ptr->itemBeginWriteImpl(out, c, index, context);
+    if (const auto* policy_ptr = sequence_policy<F>(c))
+        return policy_ptr->itemBeginWriteImpl(out, c, index, context);
     return std::monostate{};
 }
-inline CResult<std::monostate> sequence_item_end_impl(std::ostream& out, const CContext& c,
-                                                     CCallStackDebugContext& context) {
-    if (const auto* collection_ptr = context_execution(c).m_pStreamCollections)
-        return collection_ptr->itemEndWriteImpl(out, c, context);
+template <NativeSequence F>
+CResult<std::monostate> sequence_item_end_impl(std::ostream& out, const CContext& c,
+                                              CCallStackDebugContext& context) {
+    if (const auto* policy_ptr = sequence_policy<F>(c))
+        return policy_ptr->itemEndWriteImpl(out, c, context);
     return std::monostate{};
 }
-inline CResult<std::monostate> sequence_end_impl(std::ostream& out, const CContext& c,
-                                                CCallStackDebugContext& context) {
-    if (const auto* collection_ptr = context_execution(c).m_pStreamCollections)
-        return collection_ptr->endWriteImpl(out, c, context);
+template <NativeSequence F>
+CResult<std::monostate> sequence_end_impl(std::ostream& out, const CContext& c,
+                                         CCallStackDebugContext& context) {
+    if (const auto* policy_ptr = sequence_policy<F>(c))
+        return policy_ptr->endWriteImpl(out, c, context);
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const CContext& c) {
     CCallStackDebugContext context;
-    if constexpr (NativeCountedSequence<F>)
+    if constexpr (NativeSequence<F>)
         (void)legacy_result_value(sequence_begin_impl<F>(out, count, c, context));
     else if (auto* collection_ptr = context_execution(c).m_pStreamCollections)
         (void)legacy_result_value(collection_ptr->beginWriteImpl(out, count, c, context));
@@ -214,7 +238,7 @@ template <class F> std::size_t sequence_count(std::istream& in, const CContext& 
 template <class F>
 CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CContext& c) {
     CCallStackDebugContext context;
-    if constexpr (NativeCountedSequence<F>)
+    if constexpr (NativeSequence<F>)
         return legacy_result_value(sequence_reader_impl<F>(in, limit, c, context));
     if (context_execution(c).m_pStreamCollections)
         return legacy_result_value(CSequenceReader::createConfiguredImpl(in, limit, c, context));
@@ -233,6 +257,11 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {
+    if constexpr (NativeSequence<F>) {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(sequence_item_begin_impl<F>(out, c, index, context));
+        return;
+    }
     if (detail::context_execution(c).m_pStreamCollections) {
         detail::context_execution(c).m_pStreamCollections->itemBeginWrite(out, c, index);
         return;
@@ -243,12 +272,22 @@ void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index
         F::sequenceItemPrefixWrite(out, c, index);
 }
 template <class F> void sequence_item_end(std::ostream& out, const CContext& c) {
+    if constexpr (NativeSequence<F>) {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(sequence_item_end_impl<F>(out, c, context));
+        return;
+    }
     if (detail::context_execution(c).m_pStreamCollections)
         detail::context_execution(c).m_pStreamCollections->itemEndWrite(out, c);
     else
         F::sequenceItemWrite(out);
 }
 template <class F> void sequence_end(std::ostream& out, const CContext& c) {
+    if constexpr (NativeSequence<F>) {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(sequence_end_impl<F>(out, c, context));
+        return;
+    }
     if (detail::context_execution(c).m_pStreamCollections)
         detail::context_execution(c).m_pStreamCollections->endWrite(out, c);
     else

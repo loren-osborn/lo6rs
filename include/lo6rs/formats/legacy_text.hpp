@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/text_evidence.hpp>
+#include <lo6rs/formats/text_sequence.hpp>
 #include <locale>
 
 namespace lo6rs::serialization {
@@ -189,27 +190,28 @@ struct CLegacyText {
         return stringReadInto(s, max, std::string{});
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
-        detail::put(s, '[');
-        detail::number_write(s, n);
-        detail::put(s, ';');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().beginWriteImpl(s, n, CContext{}, context));
     }
     static void sequenceItemWrite(std::ostream& s) {
-        detail::put(s, ';');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().itemEndWriteImpl(s, CContext{}, context));
     }
     static void sequenceEndWrite(std::ostream& s) {
-        detail::put(s, ']');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().endWriteImpl(s, CContext{}, context));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
-        detail::expect(s, '[');
-        auto n = detail::number_read<std::size_t>(s);
-        detail::expect(s, ';');
-        return n;
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().beginReadImpl(s, CContext{}, context)).value_or(0);
     }
     static void sequenceItemRead(std::istream& s) {
-        detail::expect(s, ';');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().itemEndReadImpl(s, CContext{}, context));
     }
     static void sequenceEndRead(std::istream& s) {
-        detail::expect(s, ']');
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().endReadImpl(s, CContext{}, context));
     }
 };
 } // namespace lo6rs::serialization
