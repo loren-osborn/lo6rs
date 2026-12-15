@@ -128,7 +128,7 @@ void check_result_scalar_contract() {
     int target = 3;
     const auto invalid = type.assignValueImpl(&target, memory::any(9), ctx);
     check(invalid.encounteredError() && invalid.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
-    check(invalid.context() && invalid.context()->m_frame.m_operation == "property transaction");
+    check(invalid.context() && invalid.context()->m_operation == "property transaction");
     check(target == 3);
     const auto wrong = type.assignValueImpl(&target, memory::any(4.0), ctx);
     check(wrong.encounteredError() && wrong.getError()->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE);

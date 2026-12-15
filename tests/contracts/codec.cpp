@@ -4,10 +4,13 @@
 // Primitive codecs must not require the native reflection system.
 namespace lo6rs {
 class CObject;
+class CClassInfo;
 } // namespace lo6rs
 template <class T>
 concept Complete = requires { sizeof(T); };
-static_assert(!Complete<lo6rs::CObject>);
+static_assert(Complete<lo6rs::CObject>);
+static_assert(Complete<lo6rs::CError>);
+static_assert(!Complete<lo6rs::CClassInfo>);
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 template <class F, class T> std::string encode(const T& v, const CContext& c = {}) {
@@ -273,13 +276,13 @@ LO6RS_TEST_FORMAT_CASE(string_failure_propagates_context, CStringFailurePropagat
         LO6RS_TEST_CHECK(failure.code() == ErrorCode::UNEXPECTED_END_OF_INPUT);
         LO6RS_TEST_CHECK(failure.context() != nullptr);
         if constexpr (std::same_as<F, CText>) {
-            LO6RS_TEST_CHECK(failure.context()->m_frame.m_operation == "quoted string body");
-            LO6RS_TEST_CHECK(failure.context()->m_frame.m_bytesConsumed == 3);
+            LO6RS_TEST_CHECK(failure.context()->m_operation == "quoted string body");
+            LO6RS_TEST_CHECK(failure.context()->m_bytesConsumed == 3);
         } else {
-            LO6RS_TEST_CHECK(failure.context()->m_frame.m_operation ==
+            LO6RS_TEST_CHECK(failure.context()->m_operation ==
                              (std::same_as<F, CBinary> ? "Binary string" : "Wire string"));
             LO6RS_TEST_CHECK(failure.context()->m_pInner != nullptr);
-            LO6RS_TEST_CHECK(failure.context()->m_pInner->m_frame.m_bytesConsumed == 2);
+            LO6RS_TEST_CHECK(failure.context()->m_pInner->m_bytesConsumed == 2);
         }
         return;
     }

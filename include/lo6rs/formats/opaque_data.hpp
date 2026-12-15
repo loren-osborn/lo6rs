@@ -105,6 +105,18 @@ struct COpaqueStreamProvenance {
 /// Retained recovery evidence for one native object; not a replacement native schema.
 /// Document-local provenance may constrain which profile or identity context can re-export it.
 struct CGenericData : memory::CAllocated {
+    // Keep the provider-dependent payload lifetime out of the empty CObject
+    // destructor and copy path. The concrete storage is allocated only when
+    // opaque data is attached.
+    CGenericData() = default;
+    CGenericData(const CGenericData&) = default;
+    CGenericData(CGenericData&&) = default;
+    CGenericData& operator=(const CGenericData&) = default;
+    CGenericData& operator=(CGenericData&&) = default;
+    virtual ~CGenericData() = default;
+    [[nodiscard]] virtual std::unique_ptr<CGenericData> clone() const {
+        return std::make_unique<CGenericData>(*this);
+    }
     memory::String m_format;
     std::optional<memory::String> m_unknownClassName;
     memory::Vector<CGenericProperty> m_properties;

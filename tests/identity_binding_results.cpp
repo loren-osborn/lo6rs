@@ -27,7 +27,7 @@ int main() {
           bindings.m_constObjects.at("second") == &second && bindings.m_objectIds.size() == 2);
     auto rejects = [](const CResult<std::monostate>& failure) {
         check(failure.encounteredError() && failure.getError()->code() == ErrorCode::INVALID_OBJECT_IDENTITY);
-        check(failure.context()->m_frame.m_operation == "bind object identity");
+        check(failure.context()->m_operation == "bind object identity");
     };
     rejects(bindings.tryBind("", third));
     rejects(bindings.tryBind("first", third));

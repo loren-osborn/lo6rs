@@ -78,7 +78,7 @@ template <class Derived, class T> struct CNativeCollectionEntryPoints {
         return Derived::readImpl(in, c, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
-    // Existing reflected consumers still catch CError. Remove after migration.
+    // Existing reflected consumers still catch CLegacyException. Remove after migration.
     static void write(std::ostream& out, const T& value, const CContext& c) {
         (void)legacy_result_value(tryWrite(out, value, c));
     }

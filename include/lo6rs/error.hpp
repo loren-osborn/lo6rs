@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/config.hpp>
+#include <lo6rs/reflection/object_base.hpp>
 #include <cstddef>
 #include <exception>
 #include <memory>
@@ -68,27 +69,95 @@ struct CErrorFrame {
     std::string m_fieldName{};
     std::string m_className{};
 };
-/// Immutable, shared diagnostic context, outermost operation first.
-struct CErrorContext {
-    CErrorFrame m_frame;
+namespace detail {
+struct CErrorReflectionBuilder;
+// Installed by the full reflection layer, before descriptor queries. Narrow
+// diagnostics never query these accessors merely to report a failure.
+template <class T> inline constinit const CClassInfo& (*g_pErrorClassAccessor)() = nullptr;
+template <class T> const CClassInfo& error_class() {
+    if (const auto accessor = g_pErrorClassAccessor<T>)
+        return accessor();
+#if LO6RS_HAS_EXCEPTIONS
+    throw std::logic_error("initialize error reflection before querying diagnostic classes");
+#else
+    std::terminate();
+#endif
+}
+} // namespace detail
+/// Immutable, shared diagnostic context, outermost operation first. Only
+/// captured frames are reflected objects; live stack frames remain lightweight.
+struct CErrorContext : CObject {
+    std::string m_operation;
+    std::optional<std::size_t> m_bytesConsumed;
+    std::string m_fieldName;
+    std::string m_className;
     std::shared_ptr<const CErrorContext> m_pInner;
+
+    CErrorContext() = default;
+    CErrorContext(CErrorFrame frame, std::shared_ptr<const CErrorContext> inner_ptr = {})
+        : m_operation(std::move(frame.m_operation)), m_bytesConsumed(frame.m_bytesConsumed),
+          m_fieldName(std::move(frame.m_fieldName)), m_className(std::move(frame.m_className)),
+          m_pInner(std::move(inner_ptr)) {}
+    [[nodiscard]] CErrorFrame frame() const {
+        return {m_operation, m_bytesConsumed, m_fieldName, m_className};
+    }
+    // Diagnostics preserve the original ordinary global heap contract.
+    // No application allocation provider is needed to report a narrow failure.
+    static void* operator new(std::size_t n) { return ::operator new(n); }
+    static void operator delete(void* ptr) noexcept { ::operator delete(ptr); }
+    static void* operator new(std::size_t n, std::align_val_t align) { return ::operator new(n, align); }
+    static void operator delete(void* ptr, std::align_val_t align) noexcept { ::operator delete(ptr, align); }
+    static void* operator new(std::size_t, void* ptr) noexcept { return ptr; }
+    static void operator delete(void*, void*) noexcept {}
+    static void* operator new(std::size_t, std::align_val_t, void* ptr) noexcept { return ptr; }
+    static void operator delete(void*, std::align_val_t, void*) noexcept {}
+    using Lo6rsParent = CObject;
+    LO6RS_DECLARE_NATIVE_CAST(CErrorContext, CObject);
+    static const CClassInfo& staticClassInfo() {
+        return detail::error_class<CErrorContext>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
 };
 namespace serialization {
 /// Diagnostic value, independent of the C++ exception hierarchy.
 /// Constructing and returning this value does not require compiler exception support.
-struct CError {
+struct CError : CObject {
 private:
     std::string m_message;
     ErrorCode m_code = ErrorCode::UNSPECIFIED;
     std::shared_ptr<const CErrorContext> m_pContext;
-    const std::shared_ptr<const CError> m_pCause;
+    std::shared_ptr<const CError> m_pCause;
+    friend struct ::lo6rs::detail::CErrorReflectionBuilder;
 
 public:
+    // Diagnostics preserve the original ordinary global heap contract.
+    // No application allocation provider is needed to report a narrow failure.
+    static void* operator new(std::size_t n) { return ::operator new(n); }
+    static void operator delete(void* ptr) noexcept { ::operator delete(ptr); }
+    static void* operator new(std::size_t n, std::align_val_t align) { return ::operator new(n, align); }
+    static void operator delete(void* ptr, std::align_val_t align) noexcept { ::operator delete(ptr, align); }
+    static void* operator new(std::size_t, void* ptr) noexcept { return ptr; }
+    static void operator delete(void*, void*) noexcept {}
+    static void* operator new(std::size_t, std::align_val_t, void* ptr) noexcept { return ptr; }
+    static void operator delete(void*, std::align_val_t, void*) noexcept {}
+    LO6RS_DECLARE_NATIVE_CAST(CError, CObject);
+    using Lo6rsParent = CObject;
+    static const CClassInfo& staticClassInfo() {
+        return ::lo6rs::detail::error_class<CError>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
+    CError() = default;
     explicit CError(const char* message_ptr) : CError(ErrorCode::UNSPECIFIED, message_ptr) {}
     explicit CError(const std::string& message) : CError(ErrorCode::UNSPECIFIED, message) {}
     CError(const CError&) = default;
     CError(CError&&) noexcept = default;
-    virtual ~CError() = default;
+    CError& operator=(const CError&) = delete;
+    CError& operator=(CError&&) = delete;
+    ~CError() override = default;
     [[nodiscard]] virtual const char* what() const noexcept {
         return m_message.c_str();
     }
@@ -151,7 +220,7 @@ public:
                 context_ptr = error_ptr->context();
             }
             for (auto* ptr = context_ptr; ptr; ptr = ptr->m_pInner.get()) {
-                const auto& frame = ptr->m_frame;
+                const auto& frame = *ptr;
                 result += frame.m_operation;
                 if (!frame.m_className.empty())
                     result += " [class: " + frame.m_className + "]";

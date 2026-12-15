@@ -28,7 +28,7 @@ void exact_evidence() {
     auto invalid = tryWriteExactFloat(out, std::numeric_limits<double>::infinity());
     check(invalid.encounteredError() && out.str().empty());
     check(invalid.getError()->code() == ErrorCode::INVALID_EXACT_NUMERIC_EVIDENCE);
-    check(invalid.context()->m_frame.m_operation == "exact numeric evidence");
+    check(invalid.context()->m_operation == "exact numeric evidence");
     check(tryWriteExactFloat(out, std::numeric_limits<float>::quiet_NaN()).encounteredError());
     CCallStackDebugContext context;
     out.iword(serialization::detail::exact_numeric_evidence_slot()) = 1;

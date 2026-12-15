@@ -13,6 +13,15 @@ namespace lo6rs::serialization {
 /// Structured evidence for a complete invalid Binary/Wire Boolean byte.
 struct CInvalidBooleanError : CError {
     unsigned char m_stored;
+    using Lo6rsParent = CError;
+    LO6RS_DECLARE_NATIVE_CAST(CInvalidBooleanError, CError);
+    static const CClassInfo& staticClassInfo() {
+        return ::lo6rs::detail::error_class<CInvalidBooleanError>();
+    }
+    const CClassInfo& classInfo() const override {
+        return staticClassInfo();
+    }
+    CInvalidBooleanError() : CInvalidBooleanError(2) {}
     explicit CInvalidBooleanError(unsigned char stored)
         : CError(ErrorCode::INVALID_BOOLEAN, "invalid boolean"), m_stored(stored) {}
 };

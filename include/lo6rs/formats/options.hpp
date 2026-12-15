@@ -134,7 +134,7 @@ public:
         return m_bindings.tryBind(std::move(id), object);
     }
 #if LO6RS_HAS_EXCEPTIONS
-    // Legacy context callers still catch CError. Remove after their migration.
+    // Legacy context callers still catch CLegacyException. Remove after their migration.
     void bind(std::string id, CObject& object) {
         (void)detail::legacy_result_value(tryBind(std::move(id), object));
     }

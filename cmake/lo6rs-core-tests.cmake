@@ -10,6 +10,7 @@ if(lo6rs_testing)
 
   # Larger suites use separate fixture translation units but one test executable.
   lo6rs_test(lo6rs_tests tests/main.cpp)
+  lo6rs_test(lo6rs_error_reflection_tests tests/error_reflection.cpp)
   lo6rs_test(lo6rs_configured_binary_tests tests/configured_binary.cpp)
   target_sources(lo6rs_configured_binary_tests PRIVATE
     tests/configured_binary/bounded_recovery.cpp
@@ -33,11 +34,11 @@ if(lo6rs_testing)
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/class_metadata_codec.cpp"
     "lo6rs/binary/class_metadata_codec.hpp" ""
-    "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_header_probe(lo6rs_binary_schema_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/reader_knowledge.cpp"
     "lo6rs/binary/reader_knowledge.hpp" ""
-    "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_test(lo6rs_resource_mapping_validation_tests tests/resource_mapping_validation.cpp)
   lo6rs_header_probe(lo6rs_resource_mapping_validation_tests
     "${CMAKE_CURRENT_BINARY_DIR}/binary-header-tests/resource_mapping_validation.cpp"
@@ -93,10 +94,12 @@ if(lo6rs_testing)
       set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
     # The physical layer may select a format inventory, but must not depend on
-    # native object definitions or reflection.
+    # full class metadata or registration. Pure policies still avoid CObject.
     set(reflection_guard "")
-    if(component MATCHES "^(policies|layouts|header|configuration|plan|io|string_dictionary|document_transport)$")
+    if(component STREQUAL "policies")
       set(reflection_guard "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    elseif(component MATCHES "^(layouts|header|configuration|plan|io|string_dictionary|document_transport)$")
+      set(reflection_guard "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
     lo6rs_header_probe(lo6rs_configured_binary_tests "${probe}" "lo6rs/binary/${component}.hpp" "${registry_guard}" "${reflection_guard}")
   endforeach()
@@ -166,13 +169,13 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_named_record_slot_tests tests/named_record_slots.cpp)
   lo6rs_header_probe(lo6rs_named_record_slot_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_named_slots.cpp"
-    "lo6rs/stream/record_named_slots.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/record_named_slots.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_header_probe(lo6rs_owned_record_value_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/record_ownership.cpp"
     "lo6rs/serialization/record_ownership.hpp" "" "")
   lo6rs_header_probe(lo6rs_recursive_record_value_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/recursive_record_values.cpp"
-    "lo6rs/stream/recursive_record_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/recursive_record_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_test(lo6rs_mixed_record_strings_tests tests/mixed_record_strings.cpp)
   lo6rs_test(lo6rs_ordered_line_tests tests/ordered_lines.cpp)
   lo6rs_test(lo6rs_ordered_line_record_tests tests/ordered_line_record.cpp)
@@ -186,19 +189,19 @@ if(lo6rs_testing)
     "lo6rs/serialization/ordered_object_values.hpp" "" "")
   lo6rs_header_probe(lo6rs_ordered_line_record_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/ordered_line_values.cpp"
-    "lo6rs/stream/ordered_line_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/ordered_line_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_header_probe(lo6rs_ordered_line_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/ordered_lines.cpp"
-    "lo6rs/stream/ordered_lines.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/ordered_lines.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_header_probe(lo6rs_stream_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_locals.cpp"
-    "lo6rs/stream/record_locals.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/record_locals.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_header_probe(lo6rs_stream_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_values.cpp"
-    "lo6rs/stream/record_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/record_values.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_header_probe(lo6rs_stream_record_layout_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/record_layout.cpp"
-    "lo6rs/stream/record_layout.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/stream/record_layout.hpp" "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_test(lo6rs_base64_payload_tests tests/base64_payload.cpp)
   lo6rs_header_probe(lo6rs_base64_payload_tests
     "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/base64.cpp"
@@ -217,11 +220,11 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_binary_inline_bodies_tests tests/binary_inline_bodies.cpp)
   lo6rs_header_probe(lo6rs_binary_inline_bodies_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/binary_inline_dispatch.cpp"
-    "lo6rs/serialization/binary_inline_dispatch.hpp" "" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/serialization/binary_inline_dispatch.hpp" "" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_test(lo6rs_text_document_bodies_tests tests/text_document_bodies.cpp)
   lo6rs_header_probe(lo6rs_text_document_bodies_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/text_body_dispatch.cpp"
-    "lo6rs/serialization/text_body_dispatch.hpp" "" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    "lo6rs/serialization/text_body_dispatch.hpp" "" "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
   lo6rs_test(lo6rs_structural_lists_tests tests/structural_lists.cpp)
   lo6rs_header_probe(lo6rs_text_structural_objects_tests
     "${CMAKE_CURRENT_BINARY_DIR}/serialization-header-tests/text_object.cpp"
@@ -387,14 +390,14 @@ if(lo6rs_testing)
     endif()
     set(check "")
     if(component STREQUAL "type_capabilities")
-      set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+      set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     elseif(component MATCHES "^(type|type_capability_bindings|native_type|scalar_types|dynamic_properties|object_base|native_pointer|array|sequence|associative|optional|variant|enumeration)$")
       # CType now derives from the lightweight object base. The value-only
       # boundary is the absence of CClassInfo/registry and metadata-provider use.
       set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
     if(component STREQUAL "object_base")
-      # CError must eventually derive from CObject. Keep diagnostic and recovered
+      # CError derives from CObject. Keep diagnostic and recovered
       # definition types incomplete at the object base boundary.
       string(APPEND check "namespace lo6rs::serialization { struct CError; }\nstatic_assert(!Complete<lo6rs::serialization::CError>);\nstatic_assert(!Complete<lo6rs::CUnknownClass>);\nstatic_assert(!Complete<lo6rs::CUnknownPropertySet>);\n")
     endif()
@@ -480,7 +483,7 @@ if(lo6rs_testing)
     endif()
     set(check "")
     if(component STREQUAL "value")
-      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     elseif(component STREQUAL "detail/numeric_conversion")
       set(check "template<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
     endif()
@@ -524,7 +527,7 @@ if(lo6rs_testing)
       if(component MATCHES "^(lists/base|resources/(index|index_codec|list|detail/(operations|cycle_collection)))$")
         set(check "namespace lo6rs { class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
       else()
-        set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+        set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(Complete<lo6rs::CObject>);\nstatic_assert(Complete<lo6rs::CError>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
       endif()
     endif()
     lo6rs_header_probe(lo6rs_catalogs_tests "${probe}" "lo6rs/${component}.hpp" "${guard}" "${check}")

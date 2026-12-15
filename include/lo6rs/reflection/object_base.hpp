@@ -114,9 +114,7 @@ public:
     }
     CObject(const CObject& other)
         : std::enable_shared_from_this<CObject>(), m_pContextClass(other.m_pContextClass),
-          m_pGeneric(other.m_pGeneric
-                         ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
-                         : nullptr),
+          m_pGeneric(other.m_pGeneric ? other.m_pGeneric->clone() : nullptr),
           m_pDynamic(other.m_pDynamic ? other.m_pDynamic->clone() : nullptr),
           m_bDefinitionObject(other.m_bDefinitionObject) {}
     CObject(CObject&& other) noexcept
@@ -124,9 +122,7 @@ public:
           m_pDynamic(std::move(other.m_pDynamic)), m_bDefinitionObject(other.m_bDefinitionObject) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
-            auto next_generic_ptr =
-                other.m_pGeneric ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
-                                 : nullptr;
+            auto next_generic_ptr = other.m_pGeneric ? other.m_pGeneric->clone() : nullptr;
             auto next_dynamic_ptr = other.m_pDynamic ? other.m_pDynamic->clone() : nullptr;
             m_pGeneric = std::move(next_generic_ptr);
             m_pDynamic = std::move(next_dynamic_ptr);

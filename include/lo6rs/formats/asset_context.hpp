@@ -190,7 +190,7 @@ public:
         return transitionToImpl(mode, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
-    // Existing consumers still catch the legacy CError. Remove on call-chain migration.
+    // Existing consumers still catch CLegacyException. Remove on call-chain migration.
     void transitionTo(CompatibilityMode mode) {
         (void)detail::legacy_result_value(tryTransitionTo(mode));
     }

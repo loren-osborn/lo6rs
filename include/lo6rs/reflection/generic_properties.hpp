@@ -76,7 +76,7 @@ inline void legacy_edit_generic_property(CObject& object, std::string_view key,
     case ErrorCode::UNKNOWN_PROPERTY:
         throw std::out_of_range(result.getError()->what());
     default:
-        throw *result.getError();
+        throw CLegacyException(result.shareError(), result.shareContext());
     }
 }
 inline void legacy_replace_generic_property(CObject& object, serialization::CGenericProperty value) {

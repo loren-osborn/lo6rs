@@ -7,6 +7,7 @@
 #pragma once
 #include <lo6rs/config.hpp>
 #include <lo6rs/memory/any.hpp>
+#include <atomic>
 #include <cstddef>
 #include <concepts>
 #include <cstring>
@@ -156,16 +157,41 @@ template <class T, class... A> UniquePtr<T> make_unique(A&&... a) {
     return UniquePtr<T>(ptr);
 }
 
+namespace detail {
+// The deleting destructor of an abstract base may be emitted even when no
+// provider-backed object is ever allocated. Bind the *explicit* deallocator
+// from the matching class allocation path, not from the destructor's vtable.
+// There is no fallback provider; ordinary new still requires both symbols.
+using ClassDeallocator = void (*)(void*, std::size_t, std::size_t) noexcept;
+inline constinit std::atomic<ClassDeallocator> g_pClassDeallocator{nullptr};
+inline void bind_class_deallocator() noexcept {
+    static const bool bound = [] {
+        g_pClassDeallocator.store(&memory::deallocate, std::memory_order_release);
+        return true;
+    }();
+    (void)bound;
+}
+inline void deallocate_class(void* ptr, std::size_t bytes, std::size_t alignment) noexcept {
+    if (!ptr)
+        return;
+    const auto deallocate_ptr = g_pClassDeallocator.load(std::memory_order_acquire);
+    if (!deallocate_ptr)
+        std::terminate();
+    deallocate_ptr(ptr, bytes, alignment);
+}
+} // namespace detail
+
 // For types that must retain std::unique_ptr<T>'s ordinary deletion contract.
 // Ordinary sized deletion supplies the size, including after constructor failure.
 // Over-aligned constructor failure instead requires unsized aligned delete;
 // retain the allocation size in a prefix so the provider receives a matched pair.
 struct CAllocated {
     static void* operator new(std::size_t n) {
+        detail::bind_class_deallocator();
         return memory::allocate(n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }
     static void operator delete(void* p_ptr, std::size_t n) noexcept {
-        memory::deallocate(p_ptr, n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
+        detail::deallocate_class(p_ptr, n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }
     static void* operator new(std::size_t n, std::align_val_t a) {
         auto alignment = static_cast<std::size_t>(a);
@@ -177,6 +203,7 @@ struct CAllocated {
 #endif
         }
         auto bytes = n + alignment;
+        detail::bind_class_deallocator();
         auto base_ptr = static_cast<std::byte*>(memory::allocate(bytes, alignment));
         std::memcpy(base_ptr, &bytes, sizeof(bytes));
         return base_ptr + alignment;
@@ -188,7 +215,7 @@ struct CAllocated {
         auto base_ptr = static_cast<std::byte*>(p_ptr) - alignment;
         std::size_t bytes;
         std::memcpy(&bytes, base_ptr, sizeof(bytes));
-        memory::deallocate(base_ptr, bytes, alignment);
+        detail::deallocate_class(base_ptr, bytes, alignment);
     }
     static void* operator new(std::size_t, void* p_ptr) noexcept {
         return p_ptr;

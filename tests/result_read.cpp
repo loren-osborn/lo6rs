@@ -34,6 +34,8 @@ template <class S> concept HasThrowingBinaryScalarWrite = requires(S& stream) { 
 template <class S> concept HasThrowingWireScalarWrite = requires(S& stream) { writeWireScalar(stream, 1); };
 template <class S> concept HasThrowingAddressIdentity = requires(S id) { parseAddressIdentity32(id); };
 template <class S> concept HasThrowingVersionAuthorization = requires(S evidence) { authorizeBinaryVersion(evidence); };
+static_assert(std::derived_from<lo6rs::CError, lo6rs::CObject>);
+static_assert(std::derived_from<lo6rs::CErrorContext, lo6rs::CObject>);
 static_assert(HasThrowingBinaryScalarRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingWireScalarRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingBinaryScalarWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
@@ -377,11 +379,11 @@ void version_resolution() {
           "version error lost class identity");
 }
 // Access a frame only after validating that the expected error exists.
-const CErrorFrame& frame(const CErrorContext* ptr, std::string_view operation,
+CErrorFrame frame(const CErrorContext* ptr, std::string_view operation,
                          std::optional<std::size_t> bytes = {}) {
-    check(ptr && ptr->m_frame.m_operation == operation && ptr->m_frame.m_bytesConsumed == bytes,
+    check(ptr && ptr->m_operation == operation && ptr->m_bytesConsumed == bytes,
           "incorrect error context");
-    return ptr->m_frame;
+    return ptr->frame();
 }
 // A non-seekable sink that deliberately fails after an exact byte budget.
 class CLimitedOutput final : public std::streambuf {
@@ -568,7 +570,7 @@ void scalar_composition_diagnostics() {
     frame(result.context()->m_pInner.get(), "varint", 1);
     auto rejected = lo6rs::serialization::detail::authorize_binary_version_impl({"Example", 1, 2}, {}, context);
     frame(rejected.context(), "caller");
-    check(rejected.context()->m_pInner->m_frame.m_className == "Example", "lost version class");
+    check(rejected.context()->m_pInner->m_className == "Example", "lost version class");
     auto identity = lo6rs::serialization::detail::parse_address_identity_impl("01", context);
     frame(identity.context(), "caller");
 #if LO6RS_ENABLE_EXCEPTIONS
@@ -993,9 +995,9 @@ void text_name_results() {
     std::istringstream malformed(R"("\q!)");
     const auto failure = tryReadRequiredTextName(malformed, 10);
     error(failure, ErrorCode::INVALID_TEXT_ESCAPE);
-    check(failure.context() && failure.context()->m_frame.m_operation == "Text name" &&
+    check(failure.context() && failure.context()->m_operation == "Text name" &&
               failure.context()->m_pInner &&
-              failure.context()->m_pInner->m_frame.m_operation == "quoted string body",
+              failure.context()->m_pInner->m_operation == "quoted string body",
           "Text name lost quoted-string diagnostic context");
     value(tryReadByte(malformed), '!');
     std::istringstream truncated("\"abc");
@@ -1441,7 +1443,7 @@ void source_site_reporting() {
     const auto outcome = [&] {
         CCallStackDebugContext::CFrame outer(context, {"outer", {}, {}, "Object"});
         const auto result = prepared_failure(context, calls);
-        check(context.snapshot()->m_frame.m_operation == "outer" &&
+        check(context.snapshot()->m_operation == "outer" &&
                   !context.snapshot()->m_pInner,
               "inner scope was not removed");
         return result;
@@ -1458,8 +1460,8 @@ void source_site_reporting() {
         CCallStackDebugContext::CFrame frame(context, {"mutable frame", 1});
         const auto snapshot = context.snapshot();
         frame.setBytesConsumed(2);
-        check(snapshot->m_frame.m_bytesConsumed == 1 &&
-                  context.snapshot()->m_frame.m_bytesConsumed == 2,
+        check(snapshot->m_bytesConsumed == 1 &&
+                  context.snapshot()->m_bytesConsumed == 2,
               "captured frame was not immutable");
     }
     std::istringstream delimiters("  ;!");
@@ -1531,7 +1533,7 @@ void source_site_reporting() {
         (void)readBinaryBoolean(invalid, {}, "Enabled");
     } catch (const CSpecificException<CInvalidBooleanError>& exception) {
         typed = exception.error().m_stored == 7 &&
-                exception.error().context()->m_frame.m_fieldName == "Enabled";
+                exception.error().context()->m_fieldName == "Enabled";
     }
     check(typed, "Boolean error lost its concrete evidence");
     std::istringstream repaired("\x07");
@@ -1583,7 +1585,7 @@ void propagation_storage_contract() {
             LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);
             check(context.propagation() == ErrorPropagation::RETURN_ERROR,
                   "nested return scope changed mode");
-            check(context.snapshot()->m_frame.m_operation == "outer",
+            check(context.snapshot()->m_operation == "outer",
                   "return scope lost diagnostic frame");
         }
         check(context.propagation() == ErrorPropagation::RETURN_ERROR,
@@ -1610,7 +1612,7 @@ void propagation_storage_contract() {
     // This identifier intentionally has no declaration: the macro must erase it.
     LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(nonexistent_context);
 #endif
-    check(context.snapshot()->m_frame.m_operation == "outer",
+    check(context.snapshot()->m_operation == "outer",
           "return scope changed diagnostic context on exit");
 }
 void causal_diagnostics() {

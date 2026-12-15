@@ -42,7 +42,7 @@ void unknown_definitions() {
     check(budget.hasValue() && budget.value() == 0);
     auto rejected = tryCheckMetadataCaptureBudget(values, limits, 9);
     error(rejected, ErrorCode::METADATA_CAPTURE_LIMIT);
-    check(rejected.context()->m_pInner->m_frame.m_fieldName == "two");
+    check(rejected.context()->m_pInner->m_fieldName == "two");
     limits.m_maxString = 2;
     error(tryCheckMetadataCaptureBudget(values, limits, 10), ErrorCode::METADATA_CAPTURE_LIMIT);
     limits.m_maxString = 3;
@@ -77,7 +77,7 @@ void retained_edits() {
     CEditProbe object;
     auto absent = object.tryEditGenericProperty("Missing", {});
     error(absent, ErrorCode::UNKNOWN_PROPERTY);
-    check(absent.context()->m_frame.m_fieldName == "Missing" && !object.genericData());
+    check(absent.context()->m_fieldName == "Missing" && !object.genericData());
     auto data_ptr = std::make_unique<CGenericData>();
     CGenericValue old_value;
     old_value.m_spelling = "42";
@@ -97,7 +97,18 @@ void retained_edits() {
     auto guarded = std::make_unique<CGenericData>(*object.genericData());
     guarded->m_pStreamProvenance = std::make_shared<COpaqueStreamProvenance>();
     object.replaceGenericData(std::move(guarded));
-    error(object.tryEditGenericProperty("Value", next), ErrorCode::OPAQUE_CONTEXT_RESTRICTED);
+    const auto restricted = object.tryEditGenericProperty("Value", next);
+    error(restricted, ErrorCode::OPAQUE_CONTEXT_RESTRICTED);
+#if LO6RS_HAS_EXCEPTIONS
+    bool legacy_caught = false;
+    try {
+        lo6rs::detail::legacy_edit_generic_property(object, "Value", next);
+    } catch (const CLegacyException& exception) {
+        legacy_caught = exception.code() == ErrorCode::OPAQUE_CONTEXT_RESTRICTED &&
+                        exception.describe() == restricted.describeError();
+    }
+    check(legacy_caught);
+#endif
     check(object.genericProperties().front() == source);
     auto overridden = std::make_unique<CGenericData>(*object.genericData());
     overridden->m_pStreamProvenance.reset();
@@ -168,7 +179,7 @@ int main() {
     try { (void)CMetadataSchema::create({cls, cls}); }
     catch (const CException& e) {
         caught = e.error().code() == ErrorCode::DUPLICATE_METADATA_DEFINITION &&
-                 e.error().context() && e.error().context()->m_frame.m_operation == "metadata schema";
+                 e.error().context() && e.error().context()->m_operation == "metadata schema";
     }
     check(caught);
     caught = false;
