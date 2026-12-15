@@ -15,8 +15,8 @@
 
 namespace lo6rs::detail {
 struct CSelfReflectionBuilder {
-    template <class T> static std::unique_ptr<CClassInfo> begin(CName name) {
-        auto info_ptr = std::make_unique<CClassInfo>(std::move(name), &CObject::GetStaticClassInfo());
+    template <class T> static std::unique_ptr<CNormalClassInfo> begin(CNormalClassInfo** self_ptr, CName name) {
+        auto info_ptr = std::make_unique<CNormalClassInfo>(self_ptr, std::move(name), &CObject::GetStaticClassInfo);
         info_ptr->markInspectionOnly();
         info_ptr->setNativeObjectType<T>();
         // This describes the definition object, not the mutability of an
@@ -36,50 +36,60 @@ struct CSelfReflectionBuilder {
             [](const T& descriptor) -> const memory::String& { return descriptor.m_name.m_human; });
     }
     static const CClassInfo& GetClassInfo() {
-        static const auto info_ptr = [] {
-            auto result_ptr = begin<CClassInfo>({"lo6rs::CClassInfo", "Class Definition"});
-            names<CClassInfo>(*result_ptr);
-            result_ptr->addReadOnlyProperty<CClassInfo>(
-                CName{"parent", "Parent"}, object_pointer_type<const CClassInfo>(),
-                [](const CClassInfo& cls) -> const CClassInfo* const& { return cls.m_pParent; });
-            result_ptr->addReadOnlyProperty<CClassInfo>(
-                CName{"published", "Published"}, boolean_type(),
-                [](const CClassInfo& cls) -> const bool& { return cls.m_bPublished; });
-            result_ptr->addMethod({"properties", "Properties"}, &CClassInfo::properties,
-                                  sequence_type(object_pointer_type<const CProperty>(false)));
-            result_ptr->addMethod({"methods", "Methods"}, &CClassInfo::methods,
-                                  sequence_type(object_pointer_type<const CMethod>(false)));
-            result_ptr->addMethod({"constructible", "Constructible"}, &CClassInfo::constructible,
-                                  boolean_type());
-            result_ptr->addMethod({"nativeDefinition", "Native Definition"},
-                                  &CClassInfo::nativeDefinition, boolean_type());
-            register_native_class(*result_ptr, true);
-            return result_ptr;
-        }();
+        std::lock_guard lock(native_class_build_mutex());
+        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static CNormalClassInfo* info_ptr = nullptr;
+        if (info_ptr)
+            return *info_ptr;
+        CNativeClassBuildGuard guard{info_ptr};
+        auto result_ptr = begin<CClassInfo>(&info_ptr, {"lo6rs::CClassInfo", "Class Definition"});
+        names<CClassInfo>(*result_ptr);
+        result_ptr->addReadOnlyProperty<CClassInfo>(
+            CName{"parent", "Parent"}, object_pointer_type<const CClassInfo>(),
+            [](const CClassInfo& cls) -> const CClassInfo* const& { return cls.m_pParent; });
+        result_ptr->addReadOnlyProperty<CClassInfo>(
+            CName{"published", "Published"}, boolean_type(),
+            [](const CClassInfo& cls) -> const bool& { return cls.m_bPublished; });
+        result_ptr->addMethod({"properties", "Properties"}, &CClassInfo::properties,
+                              sequence_type(object_pointer_type<const CProperty>(false)));
+        result_ptr->addMethod({"methods", "Methods"}, &CClassInfo::methods,
+                              sequence_type(object_pointer_type<const CMethod>(false)));
+        result_ptr->addMethod({"constructible", "Constructible"}, &CClassInfo::constructible,
+                              boolean_type());
+        result_ptr->addMethod({"nativeDefinition", "Native Definition"},
+                              &CClassInfo::nativeDefinition, boolean_type());
+        register_native_class(*result_ptr, true);
+        owner_ptr = std::move(result_ptr);
+        guard.m_bComplete = true;
         return *info_ptr;
     }
     static const CClassInfo& propertyInfo() {
-        static const auto info_ptr = [] {
-            auto result_ptr = begin<CProperty>({"lo6rs::CProperty", "Property Definition"});
-            names<CProperty>(*result_ptr);
-            result_ptr->addReadOnlyProperty<CProperty>(
-                CName{"type", "Type"}, shared_object_type<const CType>(false),
-                [](const CProperty& property) -> const TypePtr& { return property.m_pType; });
-            result_ptr->addReadOnlyProperty<CProperty>(
-                CName{"runtime", "Runtime"}, boolean_type(),
-                [](const CProperty& property) -> const bool& { return property.m_bRuntime; });
-            result_ptr->addReadOnlyProperty<CProperty>(
-                CName{"presentation", "Presentation"},
-                enum_type<PropertyPresentation>(
-                    {{PropertyPresentation::NORMAL, {"NORMAL", "Normal"}},
-                     {PropertyPresentation::NON_EDITABLE, {"NON_EDITABLE", "Non-editable"}},
-                     {PropertyPresentation::HIDDEN, {"HIDDEN", "Hidden"}}}),
-                [](const CProperty& property) -> const PropertyPresentation& {
-                    return property.m_presentation;
-                });
-            register_native_class(*result_ptr, true);
-            return result_ptr;
-        }();
+        std::lock_guard lock(native_class_build_mutex());
+        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static CNormalClassInfo* info_ptr = nullptr;
+        if (info_ptr)
+            return *info_ptr;
+        CNativeClassBuildGuard guard{info_ptr};
+        auto result_ptr = begin<CProperty>(&info_ptr, {"lo6rs::CProperty", "Property Definition"});
+        names<CProperty>(*result_ptr);
+        result_ptr->addReadOnlyProperty<CProperty>(
+            CName{"type", "Type"}, shared_object_type<const CType>(false),
+            [](const CProperty& property) -> const TypePtr& { return property.m_pType; });
+        result_ptr->addReadOnlyProperty<CProperty>(
+            CName{"runtime", "Runtime"}, boolean_type(),
+            [](const CProperty& property) -> const bool& { return property.m_bRuntime; });
+        result_ptr->addReadOnlyProperty<CProperty>(
+            CName{"presentation", "Presentation"},
+            enum_type<PropertyPresentation>(
+                {{PropertyPresentation::NORMAL, {"NORMAL", "Normal"}},
+                 {PropertyPresentation::NON_EDITABLE, {"NON_EDITABLE", "Non-editable"}},
+                 {PropertyPresentation::HIDDEN, {"HIDDEN", "Hidden"}}}),
+            [](const CProperty& property) -> const PropertyPresentation& {
+                return property.m_presentation;
+            });
+        register_native_class(*result_ptr, true);
+        owner_ptr = std::move(result_ptr);
+        guard.m_bComplete = true;
         return *info_ptr;
     }
     static TypedType<Passing> passingType() {
@@ -89,123 +99,138 @@ struct CSelfReflectionBuilder {
              {Passing::CONST_REFERENCE, {"CONST_REFERENCE", "Const Reference"}}});
     }
     static const CClassInfo& methodInfo() {
-        static const auto info_ptr = [] {
-            auto result_ptr = begin<CMethod>({"lo6rs::CMethod", "Method Definition"});
-            names<CMethod>(*result_ptr);
-            result_ptr->addReadOnlyProperty<CMethod>(
-                {"returnType", "Return Type"}, shared_object_type<const CType>(),
-                [](const CMethod& method) -> const TypePtr& { return method.m_pResult; });
-            result_ptr->addReadOnlyProperty<CMethod>(
-                {"returnPassing", "Return Passing"}, passingType(),
-                [](const CMethod& method) -> const Passing& { return method.m_resultPassing; });
-            result_ptr->addMethod({"parameters", "Parameters"}, &CMethod::parameterDefinitions,
-                                  sequence_type(object_pointer_type<const CParameter>(false)));
-            result_ptr->addMethod({"isConst", "Const Receiver"}, &CMethod::isConst, boolean_type());
-            result_ptr->addMethod({"runtimeExtensible", "Runtime Extensible"},
-                                  &CMethod::isRuntimeExtensible, boolean_type());
-            result_ptr->addMethod(
-                {"requiresRuntimeImplementation", "Requires Runtime Implementation"},
-                &CMethod::requiresRuntimeImplementation, boolean_type());
-            result_ptr->addMethod({"requiredParameters", "Required Parameters"},
-                                  &CMethod::requiredParameters, integer_type<std::size_t>());
-            register_native_class(*result_ptr, true);
-            return result_ptr;
-        }();
+        std::lock_guard lock(native_class_build_mutex());
+        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static CNormalClassInfo* info_ptr = nullptr;
+        if (info_ptr)
+            return *info_ptr;
+        CNativeClassBuildGuard guard{info_ptr};
+        auto result_ptr = begin<CMethod>(&info_ptr, {"lo6rs::CMethod", "Method Definition"});
+        names<CMethod>(*result_ptr);
+        result_ptr->addReadOnlyProperty<CMethod>(
+            {"returnType", "Return Type"}, shared_object_type<const CType>(),
+            [](const CMethod& method) -> const TypePtr& { return method.m_pResult; });
+        result_ptr->addReadOnlyProperty<CMethod>(
+            {"returnPassing", "Return Passing"}, passingType(),
+            [](const CMethod& method) -> const Passing& { return method.m_resultPassing; });
+        result_ptr->addMethod({"parameters", "Parameters"}, &CMethod::parameterDefinitions,
+                              sequence_type(object_pointer_type<const CParameter>(false)));
+        result_ptr->addMethod({"isConst", "Const Receiver"}, &CMethod::isConst, boolean_type());
+        result_ptr->addMethod({"runtimeExtensible", "Runtime Extensible"},
+                              &CMethod::isRuntimeExtensible, boolean_type());
+        result_ptr->addMethod(
+            {"requiresRuntimeImplementation", "Requires Runtime Implementation"},
+            &CMethod::requiresRuntimeImplementation, boolean_type());
+        result_ptr->addMethod({"requiredParameters", "Required Parameters"},
+                              &CMethod::requiredParameters, integer_type<std::size_t>());
+        register_native_class(*result_ptr, true);
+        owner_ptr = std::move(result_ptr);
+        guard.m_bComplete = true;
         return *info_ptr;
     }
     static const CClassInfo& parameterInfo() {
-        static const auto info_ptr = [] {
-            auto result_ptr = begin<CParameter>({"lo6rs::CParameter", "Parameter Definition"});
-            result_ptr->addReadOnlyProperty<CParameter>(
-                {"name", "Name"}, value_type<memory::String>(),
-                [](const CParameter& parameter) -> const memory::String& {
-                    return parameter.m_internalName;
-                });
-            result_ptr->addReadOnlyProperty<CParameter>(
-                {"type", "Type"}, shared_object_type<const CType>(),
-                [](const CParameter& parameter) -> const TypePtr& { return parameter.m_pType; });
-            result_ptr->addReadOnlyProperty<CParameter>(
-                {"passing", "Passing"}, passingType(),
-                [](const CParameter& parameter) -> const Passing& { return parameter.m_passing; });
-            result_ptr->addMethod({"hasDefault", "Has Default"}, &CParameter::hasDefault,
-                                  boolean_type());
-            result_ptr->addNativeMethod({"defaultArgument", "Default Argument"},
-                                        &CParameter::defaultArgument);
-            register_native_class(*result_ptr, true);
-            return result_ptr;
-        }();
+        std::lock_guard lock(native_class_build_mutex());
+        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static CNormalClassInfo* info_ptr = nullptr;
+        if (info_ptr)
+            return *info_ptr;
+        CNativeClassBuildGuard guard{info_ptr};
+        auto result_ptr = begin<CParameter>(&info_ptr, {"lo6rs::CParameter", "Parameter Definition"});
+        result_ptr->addReadOnlyProperty<CParameter>(
+            {"name", "Name"}, value_type<memory::String>(),
+            [](const CParameter& parameter) -> const memory::String& {
+                return parameter.m_internalName;
+            });
+        result_ptr->addReadOnlyProperty<CParameter>(
+            {"type", "Type"}, shared_object_type<const CType>(),
+            [](const CParameter& parameter) -> const TypePtr& { return parameter.m_pType; });
+        result_ptr->addReadOnlyProperty<CParameter>(
+            {"passing", "Passing"}, passingType(),
+            [](const CParameter& parameter) -> const Passing& { return parameter.m_passing; });
+        result_ptr->addMethod({"hasDefault", "Has Default"}, &CParameter::hasDefault,
+                              boolean_type());
+        result_ptr->addNativeMethod({"defaultArgument", "Default Argument"},
+                                    &CParameter::defaultArgument);
+        register_native_class(*result_ptr, true);
+        owner_ptr = std::move(result_ptr);
+        guard.m_bComplete = true;
         return *info_ptr;
     }
     static const CClassInfo& typeInfo() {
-        static const auto info_ptr = [] {
-            auto result_ptr = begin<CType>({"lo6rs::CType", "Semantic Type"});
-            auto kinds_ptr =
-                enum_type<TypeKind>({{TypeKind::VALUE, {"VALUE", "Value"}},
-                                     {TypeKind::INTEGER, {"INTEGER", "Integer"}},
-                                     {TypeKind::FLOATING, {"FLOATING", "Floating"}},
-                                     {TypeKind::POINTER, {"POINTER", "Pointer"}},
-                                     {TypeKind::REFERENCE, {"REFERENCE", "Reference"}},
-                                     {TypeKind::ARRAY, {"ARRAY", "Array"}},
-                                     {TypeKind::SEQUENCE, {"SEQUENCE", "Sequence"}},
-                                     {TypeKind::LIST_ITEM, {"LIST_ITEM", "List Item"}},
-                                     {TypeKind::OBJECT, {"OBJECT", "Object"}},
-                                     {TypeKind::OPTIONAL, {"OPTIONAL", "Optional"}},
-                                     {TypeKind::ENUMERATION, {"ENUMERATION", "Enumeration"}},
-                                     {TypeKind::VOID_TYPE, {"VOID_TYPE", "Void"}},
-                                     {TypeKind::BITFIELD, {"BITFIELD", "Bitfield"}},
-                                     {TypeKind::ASSOCIATIVE, {"ASSOCIATIVE", "Associative"}},
-                                     {TypeKind::BLOB, {"BLOB", "Blob"}},
-                                     {TypeKind::IMAGE, {"IMAGE", "Image"}},
-                                     {TypeKind::VARIANT, {"VARIANT", "Variant"}}});
-            auto semantics_ptr = enum_type<SemanticKind>(
-                {{SemanticKind::NONE, {"NONE", "None"}},
-                 {SemanticKind::POINT, {"POINT", "Point"}},
-                 {SemanticKind::LINE, {"LINE", "Line"}},
-                 {SemanticKind::RECTANGLE, {"RECTANGLE", "Rectangle"}},
-                 {SemanticKind::POLYGON, {"POLYGON", "Polygon"}},
-                 {SemanticKind::COLOR, {"COLOR", "Color"}},
-                 {SemanticKind::LOCALIZED_STRING, {"LOCALIZED_STRING", "Localized String"}}});
-            auto size_ptr = integer_type<std::size_t>();
-            auto child_ptr = object_pointer_type<const CType>();
-            result_ptr->addMethod({"kind", "Kind"}, &CType::kind, kinds_ptr);
-            result_ptr->addMethod({"semanticKind", "Semantic Kind"}, &CType::semanticKind,
-                                  semantics_ptr);
-            result_ptr->addMethod({"size", "Native Size"}, &CType::size, size_ptr);
-            result_ptr->addMethod({"alignment", "Native Alignment"}, &CType::alignment, size_ptr);
-            result_ptr->addMethod({"nullable", "Nullable"}, &CType::nullable, boolean_type());
-            result_ptr->addMethod({"fixedExtent", "Fixed Extent"}, &CType::fixedExtent,
-                                  optional_type(size_ptr));
-            result_ptr->addMethod({"referencedClass", "Referenced Class"}, &CType::referencedClass,
-                                  object_pointer_type<const CClassInfo>());
-            result_ptr->addMethod({"pointeeConst", "Const Pointee"}, &CType::pointeeConst,
-                                  boolean_type());
-            result_ptr->addMethod({"orderedKeys", "Ordered Keys"}, &CType::orderedKeys,
-                                  boolean_type());
-            result_ptr->addMethod({"objectReferenceKind", "Object Reference Kind"},
-                                  &CType::objectReferenceKind,
-                                  enum_type<ObjectReferenceKind>(
-                                      {{ObjectReferenceKind::NONE, {"NONE", "None"}},
-                                       {ObjectReferenceKind::BORROWED, {"BORROWED", "Borrowed"}},
-                                       {ObjectReferenceKind::SHARED, {"SHARED", "Shared"}},
-                                       {ObjectReferenceKind::WEAK, {"WEAK", "Weak"}}}));
-            result_ptr->addNativeMethod({"choices", "Enumeration Choices"}, &CType::choices);
-            result_ptr->addNativeMethod({"bitfieldMembers", "Bitfield Members"},
-                                        &CType::bitfieldMembers);
-            result_ptr->addMethod({"elementType", "Element Type"}, &CType::elementType, child_ptr);
-            result_ptr->addMethod({"keyType", "Key Type"}, &CType::keyType, child_ptr);
-            result_ptr->addMethod({"mappedType", "Mapped Type"}, &CType::mappedType, child_ptr);
-            result_ptr->addMethod({"alternativeCount", "Alternative Count"},
-                                  &CType::alternativeCount, size_ptr);
-            result_ptr->addMethod({"alternativeType", "Alternative Type"}, &CType::alternativeType,
-                                  child_ptr, size_ptr);
-            result_ptr->addMethod({"supportsOwnedValue", "Supports Owned Value"},
-                                  &CType::supportsOwnedValue, boolean_type());
-            // Preserve the existing native long-double bounds view. Concrete
-            // numeric metaclasses below expose exact native limits as well.
-            result_ptr->addNativeMethod({"numericBounds", "Numeric Bounds"}, &CType::numericBounds);
-            register_native_class(*result_ptr, true);
-            return result_ptr;
-        }();
+        std::lock_guard lock(native_class_build_mutex());
+        static std::unique_ptr<CNormalClassInfo> owner_ptr;
+        static CNormalClassInfo* info_ptr = nullptr;
+        if (info_ptr)
+            return *info_ptr;
+        CNativeClassBuildGuard guard{info_ptr};
+        auto result_ptr = begin<CType>(&info_ptr, {"lo6rs::CType", "Semantic Type"});
+        auto kinds_ptr =
+            enum_type<TypeKind>({{TypeKind::VALUE, {"VALUE", "Value"}},
+                                 {TypeKind::INTEGER, {"INTEGER", "Integer"}},
+                                 {TypeKind::FLOATING, {"FLOATING", "Floating"}},
+                                 {TypeKind::POINTER, {"POINTER", "Pointer"}},
+                                 {TypeKind::REFERENCE, {"REFERENCE", "Reference"}},
+                                 {TypeKind::ARRAY, {"ARRAY", "Array"}},
+                                 {TypeKind::SEQUENCE, {"SEQUENCE", "Sequence"}},
+                                 {TypeKind::LIST_ITEM, {"LIST_ITEM", "List Item"}},
+                                 {TypeKind::OBJECT, {"OBJECT", "Object"}},
+                                 {TypeKind::OPTIONAL, {"OPTIONAL", "Optional"}},
+                                 {TypeKind::ENUMERATION, {"ENUMERATION", "Enumeration"}},
+                                 {TypeKind::VOID_TYPE, {"VOID_TYPE", "Void"}},
+                                 {TypeKind::BITFIELD, {"BITFIELD", "Bitfield"}},
+                                 {TypeKind::ASSOCIATIVE, {"ASSOCIATIVE", "Associative"}},
+                                 {TypeKind::BLOB, {"BLOB", "Blob"}},
+                                 {TypeKind::IMAGE, {"IMAGE", "Image"}},
+                                 {TypeKind::VARIANT, {"VARIANT", "Variant"}}});
+        auto semantics_ptr = enum_type<SemanticKind>(
+            {{SemanticKind::NONE, {"NONE", "None"}},
+             {SemanticKind::POINT, {"POINT", "Point"}},
+             {SemanticKind::LINE, {"LINE", "Line"}},
+             {SemanticKind::RECTANGLE, {"RECTANGLE", "Rectangle"}},
+             {SemanticKind::POLYGON, {"POLYGON", "Polygon"}},
+             {SemanticKind::COLOR, {"COLOR", "Color"}},
+             {SemanticKind::LOCALIZED_STRING, {"LOCALIZED_STRING", "Localized String"}}});
+        auto size_ptr = integer_type<std::size_t>();
+        auto child_ptr = object_pointer_type<const CType>();
+        result_ptr->addMethod({"kind", "Kind"}, &CType::kind, kinds_ptr);
+        result_ptr->addMethod({"semanticKind", "Semantic Kind"}, &CType::semanticKind,
+                              semantics_ptr);
+        result_ptr->addMethod({"size", "Native Size"}, &CType::size, size_ptr);
+        result_ptr->addMethod({"alignment", "Native Alignment"}, &CType::alignment, size_ptr);
+        result_ptr->addMethod({"nullable", "Nullable"}, &CType::nullable, boolean_type());
+        result_ptr->addMethod({"fixedExtent", "Fixed Extent"}, &CType::fixedExtent,
+                              optional_type(size_ptr));
+        result_ptr->addMethod({"referencedClass", "Referenced Class"}, &CType::referencedClass,
+                              object_pointer_type<const CClassInfo>());
+        result_ptr->addMethod({"pointeeConst", "Const Pointee"}, &CType::pointeeConst,
+                              boolean_type());
+        result_ptr->addMethod({"orderedKeys", "Ordered Keys"}, &CType::orderedKeys,
+                              boolean_type());
+        result_ptr->addMethod({"objectReferenceKind", "Object Reference Kind"},
+                              &CType::objectReferenceKind,
+                              enum_type<ObjectReferenceKind>(
+                                  {{ObjectReferenceKind::NONE, {"NONE", "None"}},
+                                   {ObjectReferenceKind::BORROWED, {"BORROWED", "Borrowed"}},
+                                   {ObjectReferenceKind::SHARED, {"SHARED", "Shared"}},
+                                   {ObjectReferenceKind::WEAK, {"WEAK", "Weak"}}}));
+        result_ptr->addNativeMethod({"choices", "Enumeration Choices"}, &CType::choices);
+        result_ptr->addNativeMethod({"bitfieldMembers", "Bitfield Members"},
+                                    &CType::bitfieldMembers);
+        result_ptr->addMethod({"elementType", "Element Type"}, &CType::elementType, child_ptr);
+        result_ptr->addMethod({"keyType", "Key Type"}, &CType::keyType, child_ptr);
+        result_ptr->addMethod({"mappedType", "Mapped Type"}, &CType::mappedType, child_ptr);
+        result_ptr->addMethod({"alternativeCount", "Alternative Count"},
+                              &CType::alternativeCount, size_ptr);
+        result_ptr->addMethod({"alternativeType", "Alternative Type"}, &CType::alternativeType,
+                              child_ptr, size_ptr);
+        result_ptr->addMethod({"supportsOwnedValue", "Supports Owned Value"},
+                              &CType::supportsOwnedValue, boolean_type());
+        // Preserve the existing native long-double bounds view. Concrete
+        // numeric metaclasses below expose exact native limits as well.
+        result_ptr->addNativeMethod({"numericBounds", "Numeric Bounds"}, &CType::numericBounds);
+        register_native_class(*result_ptr, true);
+        owner_ptr = std::move(result_ptr);
+        guard.m_bComplete = true;
         return *info_ptr;
     }
 };
