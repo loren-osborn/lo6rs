@@ -93,8 +93,11 @@ static void run(Input mode) {
     try {
         auto graph = read_graph(in, format<CInlinePreflight>(), c);
         LO6RS_TEST_CHECK(graph.size() == 1 && graph.identity(0) == "1");
-    } catch (const CLegacyException&) {
+    } catch (const CLegacyException& error) {
         rejected_bool = true;
+        // Even legacy physical callbacks return their successfully staged
+        // records to the same native graph population preflight.
+        LO6RS_TEST_CHECK(error.context() && error.context()->m_operation == "prepare graph population");
     }
     LO6RS_TEST_CHECK(rejected_bool == (mode != Input::VALID));
     LO6RS_TEST_CHECK(CPreflightNode::sm_constructed == (mode == Input::VALID ? 1 : 0));
@@ -108,6 +111,21 @@ int main(int argc, char** argv_ptr) try {
         if (argc == 1 || std::stoi(argv_ptr[1]) == i)
             run(static_cast<Input>(i));
     if (argc == 1) {
+        // A real inline grammar failure retains the envelope and outer
+        // population frames, before loader, authorization or construction.
+        std::istringstream invalid("\"Preflight Node\" 0x00000001 {");
+        CContext rejected;
+        rejected.policy().m_loadGraphClass = [](std::string_view, const CFormat&) { std::abort(); };
+        rejected.policy().m_allowGraphClass = [](const CClassInfo&) -> bool { std::abort(); };
+        bool caught = false;
+        const auto before = CPreflightNode::sm_constructed;
+        try { (void)read_graph(invalid, format<CText>(), rejected); }
+        catch (const CLegacyException& error) {
+            caught = true;
+            LO6RS_TEST_CHECK(error.context() && error.context()->m_operation == "prepare graph population" &&
+                error.context()->m_pInner && error.context()->m_pInner->m_operation == "read inline graph envelope");
+        }
+        LO6RS_TEST_CHECK(caught && CPreflightNode::sm_constructed == before);
         CPreflightNode node;
         std::ostringstream out;
         write_graph(out, node, format<CText>());

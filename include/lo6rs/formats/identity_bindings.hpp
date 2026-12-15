@@ -19,13 +19,21 @@ public:
     std::function<std::string(const CObject&)> m_discoverObject;
     std::function<CObject*(std::string_view, const CClassInfo&)> m_resolveObject;
 
+    [[nodiscard]] CResult<std::monostate> bindImpl(std::string id, CObject& obj,
+        CCallStackDebugContext& ctx) {
+        return bindIdentity(std::move(id), obj, m_objects, ctx);
+    }
+    [[nodiscard]] CResult<std::monostate> bindImpl(std::string id, const CObject& obj,
+        CCallStackDebugContext& ctx) {
+        return bindIdentity(std::move(id), obj, m_constObjects, ctx);
+    }
     [[nodiscard]] CResult<std::monostate> tryBind(std::string id, CObject& obj) {
         CCallStackDebugContext context;
-        return bindIdentity(std::move(id), obj, m_objects, context);
+        return bindImpl(std::move(id), obj, context);
     }
     [[nodiscard]] CResult<std::monostate> tryBind(std::string id, const CObject& obj) {
         CCallStackDebugContext context;
-        return bindIdentity(std::move(id), obj, m_constObjects, context);
+        return bindImpl(std::move(id), obj, context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
     void bind(std::string id, CObject& obj) {

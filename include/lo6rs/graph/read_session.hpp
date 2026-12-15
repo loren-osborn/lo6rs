@@ -136,33 +136,66 @@ class CGraphReadSession {
                 read_object(stream, value, m_format, child);
             };
     }
-    void install(std::size_t i, std::shared_ptr<CObject> object_ptr) {
+    // Capture and bind a candidate before publishing it into the session's
+    // population. Legacy custom descriptors still use their snapshot contract.
+    CResult<std::monostate> installImpl(std::size_t i, std::shared_ptr<CObject> object_ptr,
+        CCallStackDebugContext& ctx) {
+        using Status = CResult<std::monostate>;
+        auto& node = *object_ptr;
+        CCallStackDebugContext::CFrame frame(ctx, {"capture initial graph state", {},
+            m_result.m_identities[i], std::string(node.GetClassInfo().name().m_programmatic)});
+        memory::Vector<CSnapshot> snapshots;
+        for (auto property_ptr : node.GetClassInfo().properties()) {
+            if (property_ptr->supportsResultOperations()) {
+                auto captured = ::lo6rs::detail::CPropertySnapshot::captureImpl(*property_ptr, node, ctx);
+                if (captured.encounteredError()) return Status::propagateFailure(captured);
+                snapshots.push_back({&node, ::lo6rs::detail::take_fresh_success(std::move(captured))});
+            } else
+                snapshots.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, node)});
+        }
+        // Reserve before binding so moving the staged snapshots does not allocate.
+        if (snapshots.size() > m_initial.max_size() - m_initial.size())
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph snapshot count overflow"));
+        const auto required = m_initial.size() + snapshots.size();
+        if (required > m_initial.capacity()) {
+            const auto capacity = m_initial.capacity();
+            const auto growth = std::min(m_initial.max_size() - capacity, std::max(capacity, std::size_t{1}));
+            m_initial.reserve(std::max(required, capacity + growth));
+        }
+        const auto bound = m_context.bindings().bindImpl(m_result.m_identities[i], node, ctx);
+        if (bound.encounteredError()) return bound;
         m_result.m_nodes[i] = std::move(object_ptr);
-        auto& node = m_result.at(i);
-        for (auto property_ptr : node.GetClassInfo().properties())
-            m_initial.push_back(
-                {&node, ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, node)});
-        m_context.bind(m_result.m_identities[i], node);
+        for (auto& snapshot : snapshots)
+            m_initial.push_back(std::move(snapshot));
+        return std::monostate{};
     }
-    void constructKnown(const memory::Vector<const CClassInfo*>& classes) {
+    CResult<std::monostate> constructKnownImpl(const memory::Vector<const CClassInfo*>& classes,
+        CCallStackDebugContext& ctx) {
+        using Status = CResult<std::monostate>;
         for (std::size_t i = 0; i < size(); ++i) {
             if (!classes[i])
                 continue;
-            if (!m_format.m_pGraphConstructRead) {
-                install(i, memory::share(classes[i]->create()));
-                continue;
-            }
-            // Factories run after class/identity authorization, before references
+            CCallStackDebugContext::CFrame frame(ctx, {"construct graph node", {}, m_result.m_identities[i], m_names[i]});
+            // Factories run after all class/identity authorization, before references
             // are decoded. Retain only the unread suffix for the reflected body.
-            std::istringstream parameters(m_records[i].m_body);
-            auto object_ptr = construct_document_object(parameters, *classes[i],
-                                                        m_format.m_pGraphConstructRead, m_context);
-            const auto position = parameters.tellg();
-            if (position < 0 || static_cast<std::size_t>(position) > m_records[i].m_body.size())
-                throw CLegacyException("invalid graph construction parameter boundary");
-            m_records[i].m_body.erase(0, static_cast<std::size_t>(position));
-            install(i, memory::share(std::move(object_ptr)));
+            auto created = [&]() -> CResult<std::unique_ptr<CObject>> {
+                if (!m_format.m_pGraphConstructRead)
+                    return classes[i]->createImpl(ctx);
+                std::istringstream parameters(m_records[i].m_body);
+                auto object = construct_document_object_impl(parameters, *classes[i],
+                                                            m_format.m_pGraphConstructRead, m_context, ctx);
+                if (object.encounteredError()) return object;
+                const auto position = parameters.tellg();
+                if (position < 0 || static_cast<std::size_t>(position) > m_records[i].m_body.size())
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "invalid graph construction parameter boundary"));
+                m_records[i].m_body.erase(0, static_cast<std::size_t>(position));
+                return object;
+            }();
+            if (created.encounteredError()) return Status::propagateFailure(created);
+            const auto installed = installImpl(i, memory::share(::lo6rs::detail::take_fresh_success(std::move(created))), ctx);
+            if (installed.encounteredError()) return installed;
         }
+        return std::monostate{};
     }
     CObject* placeholder(std::size_t i, const CClassInfo& expected) {
         if (m_result.m_nodes[i]) {
@@ -181,7 +214,9 @@ class CGraphReadSession {
             throw CLegacyException("incompatible unknown base hint");
         if (!allow_unknown_class(m_names[i], *base_ptr, m_context))
             throw CLegacyException("rejected unknown graph class: " + m_names[i]);
-        install(i, construct_unknown_object(m_names[i], *base_ptr, m_format, m_context));
+        CCallStackDebugContext ctx;
+        (void)::lo6rs::detail::legacy_property_result(installImpl(i,
+            construct_unknown_object(m_names[i], *base_ptr, m_format, m_context), ctx));
         return m_result.m_nodes[i].get();
     }
     void installRelationshipServices() {
@@ -347,21 +382,41 @@ class CGraphReadSession {
     CGraphReadSession(const CGraphReadSession&) = delete;
     CGraphReadSession& operator=(const CGraphReadSession&) = delete;
 
+    CResult<std::monostate> preparePopulationImpl(std::istream& in, std::istream& source,
+        const CLimitedInput& bounded, CCallStackDebugContext& ctx) {
+        using Status = CResult<std::monostate>;
+        CCallStackDebugContext::CFrame frame(ctx, {"prepare graph population"});
+        auto records = read_graph_records_impl(in, m_format, m_context, m_plan, ctx);
+        if (records.encounteredError()) return Status::propagateFailure(records);
+        m_records = ::lo6rs::detail::take_fresh_success(std::move(records));
+        if (detail::context_execution(m_context).m_pTextClassBodies) {
+            const auto boundary = require_text_extension_boundary_impl(source, bounded.remaining(), ctx);
+            if (boundary.encounteredError()) return boundary;
+        }
+        const auto indexed = indexRecords(ctx);
+        if (indexed.encounteredError()) return indexed;
+        installInlineServices();
+        // No serialized body has mutated a native object at this stage.
+        const auto classes = authorize_graph_classes_impl(m_names, m_format, m_context, ctx);
+        if (classes.encounteredError()) return Status::propagateFailure(classes);
+        m_bUnresolvedClasses = std::find(classes.value().begin(), classes.value().end(), nullptr) != classes.value().end();
+        return constructKnownImpl(classes.value(), ctx);
+    }
     CObjectGraph read(std::istream& source) {
         if (!source)
             throw CLegacyException("graph input stream is invalid");
         CLimitedInput bounded(source.rdbuf(), m_context.limits().m_maxGraphBytes);
         std::istream in(&bounded);
-        m_records = read_graph_records(in, m_format, m_context, m_plan);
-        if (detail::context_execution(m_context).m_pTextClassBodies)
-            require_text_extension_boundary(source, bounded.remaining());
         CCallStackDebugContext ctx;
-        (void)legacy_result_value(indexRecords(ctx));
-        installInlineServices();
-        // No serialized body has mutated a native object at this stage.
-        const auto classes = legacy_result_value(authorize_graph_classes_impl(m_names, m_format, m_context, ctx));
-        m_bUnresolvedClasses = std::find(classes.begin(), classes.end(), nullptr) != classes.end();
-        constructKnown(classes);
+        // Legacy graph entry point retains its historical factory exception categories.
+        const auto prepared = preparePopulationImpl(in, source, bounded, ctx);
+        if (prepared.encounteredError()) {
+            if (prepared.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+                throw std::invalid_argument(prepared.describeError());
+            if (prepared.getError()->code() == ErrorCode::INVALID_OBJECT_FACTORY_RESULT)
+                throw std::logic_error(prepared.describeError());
+            (void)::lo6rs::detail::legacy_property_result(prepared);
+        }
         installRelationshipServices();
         try {
             if (!m_bUnresolvedClasses && !m_plan.stagedBodies())
