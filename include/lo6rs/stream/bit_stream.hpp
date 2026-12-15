@@ -15,8 +15,9 @@ namespace lo6rs::serialization {
  * until finish(). No seeking, implicit alignment or destructor publication.
  * Validation errors do not change state. I/O failure is terminal: previously
  * emitted bytes cannot be rolled back, and position is not a retry offset.
- * Exceptions enabled on the underlying stream propagate; the cursor remains
- * terminal. finish() emits final padding but does not flush the host stream.
+ * Anticipated ios_base::failure at cursor I/O is reported as IO_FAILURE;
+ * unrelated application exceptions are not intercepted. finish() emits final
+ * padding but does not flush the host stream.
  */
 class CStreamBitWriter final : private stream_detail::CBitCursorState {
     std::ostream& m_out;
@@ -25,7 +26,13 @@ class CStreamBitWriter final : private stream_detail::CBitCursorState {
 
     StreamBitError emit() {
         m_error = StreamBitError::IO_FAILURE;
+#if LO6RS_HAS_EXCEPTIONS
+        try {
+            m_out.put(static_cast<char>(m_octet));
+        } catch (const std::ios_base::failure&) { return m_error; }
+#else
         m_out.put(static_cast<char>(m_octet));
+#endif
         if (m_out) {
             m_octet = 0;
             m_error = StreamBitError::NONE;
@@ -74,8 +81,13 @@ public:
         while (!bytes.empty()) {
             const auto count = std::min(bytes.size(), std::size_t{4096});
             m_error = StreamBitError::IO_FAILURE;
-            m_out.write(reinterpret_cast<const char*>(bytes.data()),
-                        static_cast<std::streamsize>(count));
+#if LO6RS_HAS_EXCEPTIONS
+            try {
+                m_out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(count));
+            } catch (const std::ios_base::failure&) { return m_error; }
+#else
+            m_out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(count));
+#endif
             if (!m_out)
                 return m_error;
             m_error = StreamBitError::NONE;
@@ -142,8 +154,9 @@ public:
  * No seeking or read-ahead beyond the current physical octet. Validation
  * failures leave position and output unchanged. Transport failure is terminal;
  * a failed bit read preserves its output value, while an aligned byte transfer
- * may have filled part of the caller's span. Stream exceptions propagate with
- * terminal cursor state. The host must discard the failed enclosing operation.
+ * may have filled part of the caller's span. Anticipated ios_base::failure
+ * at cursor I/O is reported as IO_FAILURE. The host must discard the failed
+ * enclosing operation.
  */
 class CStreamBitReader final : private stream_detail::CBitCursorState {
     std::istream& m_in;
@@ -151,7 +164,13 @@ class CStreamBitReader final : private stream_detail::CBitCursorState {
 
     StreamBitError fetch() {
         m_error = StreamBitError::IO_FAILURE;
-        const auto byte = m_in.get();
+        int byte;
+#if LO6RS_HAS_EXCEPTIONS
+        try { byte = m_in.get(); }
+        catch (const std::ios_base::failure&) { return m_error; }
+#else
+        byte = m_in.get();
+#endif
         if (m_in) {
             m_octet = static_cast<unsigned char>(byte);
             m_error = StreamBitError::NONE;
@@ -200,7 +219,13 @@ public:
         while (!bytes.empty()) {
             const auto count = std::min(bytes.size(), std::size_t{4096});
             m_error = StreamBitError::IO_FAILURE;
+#if LO6RS_HAS_EXCEPTIONS
+            try {
+                m_in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(count));
+            } catch (const std::ios_base::failure&) { return m_error; }
+#else
             m_in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(count));
+#endif
             if (!m_in)
                 return m_error;
             m_error = StreamBitError::NONE;
