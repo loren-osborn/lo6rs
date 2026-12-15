@@ -30,18 +30,23 @@ class CRuntimeDefinedClass final : public CClassInfo {
 
     friend memory::any dispatch_runtime_method(CObjectView, std::string_view,
                                                const std::vector<memory::any>&);
-    void validateRuntimeDefinition() const override {
+    CResult<std::monostate> validateRuntimeDefinitionImpl(CCallStackDebugContext& ctx) const override {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
         if (parent())
-            for (const auto* method_ptr : parent()->methods())
-                if (method_ptr->isRuntimeExtensible() &&
-                    &this->method(method_ptr->name().m_programmatic) != method_ptr)
-                    throw std::invalid_argument("runtime class shadows native override contract");
+            for (const auto* method_ptr : parent()->methods()) {
+                if (!method_ptr->isRuntimeExtensible())
+                    continue;
+                const auto group = methodOverloads(method_ptr->name().m_programmatic);
+                if (group.size() != 1 || group.front() != method_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                                           "runtime class shadows native override contract"));
+            }
         for (const auto* method_ptr : methods())
             if (method_ptr->requiresRuntimeImplementation() && !findImplementation(*method_ptr))
-                throw std::invalid_argument("missing required runtime method: " +
-                                            std::string(method_ptr->name().m_programmatic));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                    "missing required runtime method: " + std::string(method_ptr->name().m_programmatic)));
+        return std::monostate{};
     }
     void validateRuntimeInstance(CObject& object) const override {
         if (!detail::CObjectCastAccess::runtimeProperties(object))

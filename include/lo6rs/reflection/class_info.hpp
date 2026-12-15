@@ -96,7 +96,17 @@ class CClassInfo : public CObject {
     detail::UnknownMaker m_pGeneratedUnknown = nullptr;
     RuntimeClassFactory m_generatedRuntime;
     virtual void validateRuntimeInstance(CObject&) const {}
-    virtual void validateRuntimeDefinition() const {}
+    virtual CResult<std::monostate> validateRuntimeDefinitionImpl(CCallStackDebugContext&) const {
+        return std::monostate{};
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    void validateRuntimeDefinition() const {
+        CCallStackDebugContext ctx;
+        auto result = validateRuntimeDefinitionImpl(ctx);
+        if (result.encounteredError())
+            throw std::invalid_argument(result.getError()->what());
+    }
+#endif
 
 protected:
     template <class T>
@@ -349,15 +359,30 @@ public:
         std::erase_if(group, [&](auto ptr) { return ptr->name().m_programmatic != n; });
         return group;
     }
-    /// Legacy descriptor lookup requires an unambiguous single signature.
-    const CMethod& method(std::string_view n) const {
+    /// Checked lookup requires an unambiguous single signature.
+    CResult<const CMethod*> methodImpl(std::string_view n, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"lookup method", {}, std::string(n),
+                                                   std::string(m_name.m_programmatic)});
         const auto group = methodOverloads(n);
         if (group.empty())
-            throw std::out_of_range("unknown method");
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_METHOD, "unknown method"));
         if (group.size() != 1)
-            throw std::invalid_argument("ambiguous method name; inspect methodOverloads");
-        return *group.front();
+            LO6RS_FAIL(ctx, CError(ErrorCode::AMBIGUOUS_METHOD,
+                                    "ambiguous method name; inspect methodOverloads"));
+        return group.front();
     }
+#if LO6RS_HAS_EXCEPTIONS
+    const CMethod& method(std::string_view n) const {
+        CCallStackDebugContext ctx;
+        auto result = methodImpl(n, ctx);
+        if (auto* error_ptr = result.getError()) {
+            if (error_ptr->code() == ErrorCode::UNKNOWN_METHOD)
+                throw std::out_of_range(error_ptr->what());
+            throw std::invalid_argument(error_ptr->what());
+        }
+        return *result.value();
+    }
+#endif
     // Method descriptor addresses are stable once published; runtime bindings
     // refer to these exact descriptors rather than duplicating their signatures.
     void markRuntimeExtensible(std::string_view name, RuntimeOverride policy) {

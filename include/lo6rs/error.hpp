@@ -63,7 +63,10 @@ enum class ErrorCode {
     DUPLICATE_ASSOCIATIVE_KEY,
     INVALID_COMPATIBILITY_PROFILE,
     UNKNOWN_COMPATIBILITY_PROFILE,
-    CLASS_DEFINITION_PUBLISHED
+    CLASS_DEFINITION_PUBLISHED,
+    UNKNOWN_METHOD,
+    AMBIGUOUS_METHOD,
+    INVALID_RUNTIME_DEFINITION
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.
