@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sequence.hpp>
+#include <lo6rs/formats/native_collection_codec.hpp>
 #include <lo6rs/formats/value_codecs.hpp>
 #include <array>
 #include <vector>
@@ -11,7 +12,7 @@
 
 namespace lo6rs::serialization {
 template <class T, std::size_t N, class F>
-    requires SerializableIn<T, F>
+    requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>)
 struct CCodec<std::array<T, N>, F> {
     static void write(std::ostream& s, const std::array<T, N>& v, const CContext& c) {
         auto child = c.sequenceElement();
@@ -47,7 +48,7 @@ struct CCodec<std::array<T, N>, F> {
     }
 };
 template <class T, class A, class F>
-    requires SerializableIn<T, F> && (!std::same_as<T, bool>) && std::default_initializable<A> &&
+    requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>) && (!std::same_as<T, bool>) && std::default_initializable<A> &&
              (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 struct CCodec<std::vector<T, A>, F> {
     static void write(std::ostream& s, const std::vector<T, A>& v, const CContext& c) {
@@ -83,7 +84,7 @@ struct CCodec<std::vector<T, A>, F> {
     }
 };
 template <class T, class F>
-    requires SerializableIn<T, F>
+    requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>)
 struct CCodec<std::optional<T>, F> {
     static void write(std::ostream& s, const std::optional<T>& v, const CContext& c) {
         auto child = c.sequenceElement();

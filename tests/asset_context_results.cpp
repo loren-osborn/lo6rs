@@ -2,6 +2,7 @@
 #include <lo6rs/formats/native_scalar_codec.hpp>
 #include <lo6rs/formats/text_evidence.hpp>
 #include <lo6rs/stream/collections.hpp>
+#include <lo6rs/formats/native_collection_codec.hpp>
 #include <sstream>
 #include <lo6rs/binary/string_dictionary.hpp>
 #include <lo6rs/binary/digest_io.hpp>
@@ -443,7 +444,103 @@ void configuredCollectionResults() {
     check(caught);
 #endif
 }
+template <class F> void nativeCollectionResults() {
+    CContext c;
+    c.limits().m_maxCollection = 3;
+    const auto field = c.atField({nullptr, nullptr, nullptr, "samples", 0});
+    using Vector = CCodec<std::vector<std::int32_t>, F>;
+    const std::vector<std::int32_t> expected{-5, 20, 7};
+    std::ostringstream out;
+    check(Vector::tryWrite(out, expected, field).hasValue());
+    const auto bytes = out.str();
+    std::istringstream in(bytes + "x");
+    const auto read = Vector::tryRead(in, field);
+    check(read.hasValue() && read.value() == expected && in.peek() == 'x');
+    for (std::size_t i = 0; i < bytes.size(); ++i) {
+        std::istringstream truncated(bytes.substr(0, i));
+        auto result = Vector::tryRead(truncated, field);
+        check(result.encounteredError() && result.describeError().find("samples") != std::string::npos);
+    }
+    CContext limited = field;
+    limited.limits().m_maxCollection = 2;
+    std::ostringstream rejected;
+    check(Vector::tryWrite(rejected, expected, limited).encounteredError() && rejected.str().empty());
+    std::istringstream excess(bytes);
+    check(Vector::tryRead(excess, limited).encounteredError());
+    check(excess.tellg() == (std::same_as<F, CBinary> ? 4 : 1));
+    CContext shallow = field;
+    shallow.limits().m_maxDepth = 1;
+    std::istringstream depth(bytes);
+    check(Vector::tryRead(depth, shallow).encounteredError() && depth.tellg() == 0);
+    using Array = CCodec<std::array<std::int32_t, 3>, F>;
+    std::istringstream arr(bytes);
+    auto fixed = Array::tryRead(arr, field);
+    check(fixed.hasValue() && fixed.value() == std::array<std::int32_t, 3>{-5, 20, 7});
+    std::ostringstream arr_out;
+    check(Array::tryWrite(arr_out, {-5, 20, 7}, field).hasValue() && arr_out.str() == bytes);
+    using SmallArray = CCodec<std::array<std::int32_t, 2>, F>;
+    std::istringstream too_many(bytes);
+    check(SmallArray::tryRead(too_many, field).encounteredError());
+    std::ostringstream two;
+    check(Vector::tryWrite(two, {1, 2}, field).hasValue());
+    std::istringstream too_few(two.str());
+    check(Array::tryRead(too_few, field).encounteredError());
+    using Optional = CCodec<std::optional<std::int32_t>, F>;
+    for (auto value : {std::optional<std::int32_t>{}, std::optional<std::int32_t>{12}}) {
+        std::ostringstream encoded;
+        check(Optional::tryWrite(encoded, value, field).hasValue());
+        std::istringstream decoded(encoded.str());
+        auto result = Optional::tryRead(decoded, field);
+        check(result.hasValue() && result.value() == value);
+    }
+    std::istringstream bad_optional(two.str());
+    check(Optional::tryRead(bad_optional, field).encounteredError());
+    using Nested = CCodec<std::vector<std::optional<std::int32_t>>, F>;
+    const std::vector<std::optional<std::int32_t>> nested{2, std::nullopt, -7};
+    std::ostringstream nested_out;
+    check(Nested::tryWrite(nested_out, nested, field).hasValue());
+    std::istringstream nested_in(nested_out.str());
+    auto nested_result = Nested::tryRead(nested_in, field);
+    check(nested_result.hasValue() && nested_result.value() == nested);
+    using PmrVector = CCodec<std::pmr::vector<std::int32_t>, F>;
+    std::istringstream pmr_in(bytes);
+    auto pmr = PmrVector::tryRead(pmr_in, field);
+    check(pmr.hasValue() && pmr.value().get_allocator().resource() == memory::resource());
+    check(std::equal(pmr.value().begin(), pmr.value().end(), expected.begin(), expected.end()));
+    const auto marked_result = tryMarkedCollection('[', '+', ']');
+    check(marked_result.hasValue());
+    auto marked = marked_result.value();
+    CContext configured = field;
+    serialization::detail::context_execution(configured).m_pStreamCollections = marked.get();
+    std::ostringstream marked_out;
+    check(Vector::tryWrite(marked_out, {93, 1}, configured).hasValue());
+    std::istringstream marked_in(marked_out.str());
+    auto decoded = Vector::tryRead(marked_in, configured);
+    check(decoded.hasValue() && decoded.value() == std::vector<std::int32_t>{93, 1});
+    configured.limits().m_maxCollection = 1;
+    std::istringstream extra(marked_out.str());
+    check(Vector::tryRead(extra, configured).encounteredError() && extra.peek() == '+');
+    std::istringstream truncated(marked_out.str().substr(0, marked_out.str().size() - 1));
+    configured.limits().m_maxCollection = 3;
+    check(Vector::tryRead(truncated, configured).encounteredError());
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream bad(bytes.substr(0, bytes.size() - 1));
+    auto failure = Vector::tryRead(bad, field);
+    check(failure.encounteredError() && failure.describeError().find("read collection element 2") != std::string::npos);
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    bool caught = false;
+    try {
+        std::istringstream broken(bytes.substr(0, bytes.size() - 1));
+        (void)Vector::readImpl(broken, field, throwing);
+    } catch (const CSpecificException<CError>& error) {
+        caught = error.describe() == failure.describeError();
+    }
+    check(caught);
+#endif
+}
 int main() {
+    nativeCollectionResults<CBinary>();
+    nativeCollectionResults<CWire>();
     configuredCollectionResults();
     textEvidenceResults();
     nativeScalarResults<CBinary>();

@@ -172,6 +172,9 @@ if(lo6rs_testing)
       lo6rs_header_probe(${result_target}
         "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-collections.cpp"
         "lo6rs/stream/collections.hpp" "" "")
+      lo6rs_header_probe(${result_target}
+        "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-native_collection_codec.cpp"
+        "lo6rs/formats/native_collection_codec.hpp" "" "")
     endif()
   endforeach()
   lo6rs_test(lo6rs_identity_binding_result_tests tests/identity_binding_results.cpp)

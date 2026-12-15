@@ -421,8 +421,7 @@ public:
         return child;
     }
     /// Enter a nested sequence element, retaining its field identity.
-    [[nodiscard]] CResult<CContext> trySequenceElement() const {
-        CCallStackDebugContext context;
+    CResult<CContext> sequenceElementImpl(CCallStackDebugContext& context) const {
         CCallStackDebugContext::CFrame frame(context, {"enter sequence element"});
         auto result = nestedImpl(context);
         if (result.encounteredError())
@@ -430,6 +429,10 @@ public:
         auto child = lo6rs::detail::take_fresh_success(std::move(result));
         ++child.m_execution.m_field.m_sequenceDepth;
         return child;
+    }
+    [[nodiscard]] CResult<CContext> trySequenceElement() const {
+        CCallStackDebugContext context;
+        return sequenceElementImpl(context);
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Unmigrated codecs still use these legacy value-returning helpers.
