@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/associative.hpp>
 #include <lo6rs/formats/envelope.hpp>
+#include <lo6rs/formats/result_dispatch.hpp>
 #include <tuple>
 
 // Optional header must define lo6rs::serialization::ConfiguredFormats as a tuple of format types.
@@ -28,13 +29,37 @@ inline const auto& formats() {
     return f;
 }
 namespace detail {
-inline void check_format(const CFormat& f) {
+inline CResult<std::monostate> check_format_impl(const CFormat& f, CCallStackDebugContext& ctx) {
     for (auto format_ptr : formats())
         if (format_ptr == &f)
-            return;
-    throw CLegacyException("format not configured");
+            return std::monostate{};
+    LO6RS_FAIL(ctx, CError("format not configured"));
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline void check_format(const CFormat& f) {
+    CCallStackDebugContext ctx;
+    (void)legacy_result_value(check_format_impl(f, ctx));
+}
+#endif
 } // namespace detail
+/// Result-native raw value dispatch through the configured format inventory.
+template <class T>
+CResult<std::monostate> write_dispatch_impl(const CFormat& f, std::ostream& out, const T& value,
+    const CContext& c, CCallStackDebugContext& ctx) {
+    auto checked = detail::check_format_impl(f, ctx);
+    if (checked.encounteredError())
+        return checked;
+    return detail::write_result_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, value, c, ctx);
+}
+template <class T>
+CResult<T> read_dispatch_impl(const CFormat& f, std::istream& in, const CContext& c,
+    CCallStackDebugContext& ctx) {
+    auto checked = detail::check_format_impl(f, ctx);
+    if (checked.encounteredError())
+        return CResult<T>::propagateFailure(checked);
+    return detail::read_result_dispatch<T>(static_cast<ConfiguredFormats*>(nullptr), f, in, c, ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
 template <class T, class... F>
 void write_dispatch(std::tuple<F...>*, const CFormat& f, std::ostream& s, const T& v,
                     const CContext& c) {
@@ -55,4 +80,5 @@ T read_dispatch(std::tuple<F...>*, const CFormat& f, std::istream& s, const CCon
         throw CLegacyException("format not configured");
     return std::move(*result);
 }
+#endif // LO6RS_HAS_EXCEPTIONS
 } // namespace lo6rs::serialization

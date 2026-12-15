@@ -38,6 +38,7 @@ CResult<std::string> read_object_identity_impl(std::istream& s, const CContext& 
     }
     return CCodec<std::string, F>::readImpl(s, c, context);
 }
+#if LO6RS_HAS_EXCEPTIONS
 template <class F>
 void write_object_identity(std::ostream& s, const std::string& id, const CContext& c) {
     if constexpr (native_scalar_format<F>) {
@@ -62,8 +63,29 @@ template <class F> std::string read_object_identity(std::istream& s, const CCont
     } else
         return CCodec<std::string, F>::read(s, c);
 }
+#endif
 } // namespace detail
 namespace detail {
+inline CResult<std::monostate> table_count_write_impl(std::ostream& out, const CFormat& f,
+    std::size_t count, const CContext& c, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"write envelope table count"});
+    if (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)
+        return context_execution(c).m_pBinaryDocument->writeCountImpl(out, count, ctx);
+    if (f.m_pResultTableCount)
+        return f.m_pResultTableCount->m_pWrite(out, count, ctx);
+    LO6RS_FAIL(ctx, CError("format has no result-native envelope table count"));
+}
+inline CResult<std::size_t> table_count_read_impl(std::istream& in, const CFormat& f,
+    const CContext& c, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"read envelope table count"});
+    if (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)
+        return context_execution(c).m_pBinaryDocument->readCountImpl(in, ctx);
+    if (f.m_pResultTableCount)
+        return f.m_pResultTableCount->m_pRead(in, ctx);
+    LO6RS_FAIL(ctx, CError("format has no result-native envelope table count"));
+}
+#if LO6RS_HAS_EXCEPTIONS
+
 inline bool tree_headers(const CFormat& f) {
     return (f.m_pTreeClassContextWrite && f.m_pTreeClassContextRead) ||
            (f.m_pTreeClassWrite && f.m_pTreeClassRead);
@@ -87,15 +109,19 @@ inline std::string tree_header_read(std::istream& in, const CFormat& f,
 }
 inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t count,
                               const CContext& c) {
-    if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
-        detail::context_execution(c).m_pBinaryDocument->writeCount(out, count);
-    else
+    if (f.m_pResultTableCount || (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {
+        CCallStackDebugContext ctx;
+        (void)legacy_result_value(table_count_write_impl(out, f, count, c, ctx));
+    } else
         f.m_pSequenceBeginWrite(out, count);
 }
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
-    return f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument
-               ? detail::context_execution(c).m_pBinaryDocument->readCount(in)
-               : f.m_pSequenceBeginRead(in);
+    if (f.m_pResultTableCount || (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {
+        CCallStackDebugContext ctx;
+        return legacy_result_value(table_count_read_impl(in, f, c, ctx));
+    }
+    return f.m_pSequenceBeginRead(in);
 }
+#endif // LO6RS_HAS_EXCEPTIONS
 } // namespace detail
 } // namespace lo6rs::serialization

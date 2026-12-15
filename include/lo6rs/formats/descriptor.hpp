@@ -78,6 +78,12 @@ struct CTreeResultCodec {
     CResult<std::monostate> (*m_pSectionSeparatorRead)(std::istream&, const CContext&,
                                                      CCallStackDebugContext&){};
 };
+/// Envelope table opening is distinct from configurable property collections.
+/// The callbacks retain the format's ordinary count representation.
+struct CTableCountResultCodec {
+    CResult<std::monostate> (*m_pWrite)(std::ostream&, std::size_t, CCallStackDebugContext&);
+    CResult<std::size_t> (*m_pRead)(std::istream&, CCallStackDebugContext&);
+};
 /// Type-erased physical grammar contract for reflected traversal and native dispatch.
 /// Required callbacks describe ordinary field/sequence framing; null optional
 /// callbacks mean the format does not expose the corresponding capability.
@@ -180,5 +186,6 @@ struct CFormat {
     const CGenericResultCodec* m_pResultGeneric{};
     const CInlineGraphResultCodec* m_pResultInlineGraph{};
     const CTreeResultCodec* m_pResultTree{};
+    const CTableCountResultCodec* m_pResultTableCount{};
 };
 } // namespace lo6rs::serialization

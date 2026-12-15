@@ -258,6 +258,26 @@ template <class F> const CFormat& format() {
             result.m_pResultSequence = &detail::native_sequence_result_codec<F>();
         else if constexpr (requires { { F::sequenceResultCodec() } -> std::same_as<const CSequenceResultCodec&>; })
             result.m_pResultSequence = &F::sequenceResultCodec();
+        if constexpr (detail::NativeCountedSequence<F>) {
+            static const CTableCountResultCodec table{&F::sequenceBeginWriteImpl, &F::sequenceBeginReadImpl};
+            result.m_pResultTableCount = &table;
+        } else if constexpr (detail::NativeTextSequence<F>) {
+            // Ordinary Text opening deliberately ignores property-specific configuration.
+            static const CTableCountResultCodec table{
+                [](std::ostream& out, std::size_t n, CCallStackDebugContext& ctx) {
+                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().beginWriteImpl(
+                        out, n, CContext{}, ctx);
+                },
+                [](std::istream& in, CCallStackDebugContext& ctx) -> CResult<std::size_t> {
+                    auto count = detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().beginReadImpl(
+                        in, CContext{}, ctx);
+                    if (count.encounteredError())
+                        return CResult<std::size_t>::propagateFailure(count);
+                    return count.value().value_or(0);
+                }};
+            result.m_pResultTableCount = &table;
+        } else if constexpr (requires { { F::tableCountResultCodec() } -> std::same_as<const CTableCountResultCodec&>; })
+            result.m_pResultTableCount = &F::tableCountResultCodec();
         if constexpr (detail::NativeFieldFormat<F>)
             result.m_pResultFields = &detail::native_field_result_codec<F>();
         else if constexpr (requires { { F::fieldResultCodec() } -> std::same_as<const CFieldResultCodec&>; })
