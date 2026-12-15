@@ -75,8 +75,8 @@ struct CNumericCapability {
 };
 struct CEnumerationCapability {
     std::vector<CName> (*m_pChoices)(const CType&) = nullptr;
-    std::string (*m_pEnumName)(const CType&, const memory::any&) = nullptr;
-    memory::any (*m_pEnumValue)(const CType&, std::string_view) = nullptr;
+    CResult<std::string> (*m_pEnumNameImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pEnumValueImpl)(const CType&, std::string_view, CCallStackDebugContext&) = nullptr;
 };
 struct CBitfieldCapability {
     std::span<const CBitfieldMember> (*m_pBitfieldMembers)(const CType&) noexcept = nullptr;
@@ -200,8 +200,8 @@ concept NumericDescriptor = requires(const D& descriptor) {
 template <class D>
 concept EnumerationDescriptor = requires(const D& descriptor) {
     { descriptor.capChoices() } -> std::same_as<std::vector<CName>>;
-    { descriptor.capEnumName(std::declval<const memory::any&>()) } -> std::same_as<std::string>;
-    { descriptor.capEnumValue(std::declval<std::string_view>()) } -> std::same_as<memory::any>;
+    { descriptor.capEnumNameImpl(std::declval<const memory::any&>(), std::declval<CCallStackDebugContext&>()) } -> std::same_as<CResult<std::string>>;
+    { descriptor.capEnumValueImpl(std::declval<std::string_view>(), std::declval<CCallStackDebugContext&>()) } -> std::same_as<CResult<memory::any>>;
 };
 template <class D>
 concept BitfieldDescriptor = requires(const D& descriptor) {

@@ -383,16 +383,42 @@ public:
             return ops_ptr->m_pCompose(*this, values);
         throw std::logic_error("not a collection");
     }
+    /// Convert between boxed enum values and canonical programmatic names.
+    CResult<std::string> enumNameImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumNameImpl)
+            return ops_ptr->m_pEnumNameImpl(*this, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "not an enumeration"));
+    }
+    CResult<memory::any> enumValueImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumValueImpl)
+            return ops_ptr->m_pEnumValueImpl(*this, name, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "not an enumeration"));
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary source-compatible adapters for legacy layout/editor/script consumers.
     std::string enumName(const memory::any& value) const {
-        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumName)
-            return ops_ptr->m_pEnumName(*this, value);
-        throw std::logic_error("not an enumeration");
+        CCallStackDebugContext ctx;
+        auto result = enumNameImpl(value, ctx);
+        if (auto* error_ptr = result.getError()) {
+            if (error_ptr->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE)
+                throw memory::bad_any_cast();
+            if (error_ptr->code() == ErrorCode::UNSUPPORTED_PROPERTY_OPERATION)
+                throw std::logic_error(error_ptr->what());
+            throw std::out_of_range(error_ptr->what());
+        }
+        return result.value();
     }
     memory::any enumValue(std::string_view name) const {
-        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumValue)
-            return ops_ptr->m_pEnumValue(*this, name);
-        throw std::logic_error("not an enumeration");
+        CCallStackDebugContext ctx;
+        auto result = enumValueImpl(name, ctx);
+        if (auto* error_ptr = result.getError()) {
+            if (error_ptr->code() == ErrorCode::UNSUPPORTED_PROPERTY_OPERATION)
+                throw std::logic_error(error_ptr->what());
+            throw std::out_of_range(error_ptr->what());
+        }
+        return result.value();
     }
+#endif
     std::size_t elementCount(const void* storage_ptr) const {
         if (auto* ops_ptr = capability<CCollectionCapability>();
             ops_ptr && ops_ptr->m_pElementCount)

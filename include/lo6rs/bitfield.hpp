@@ -116,8 +116,9 @@ class CBitfieldField {
         // Reject declarations whose default or any enumerator cannot fit.
         (void)m_encode(type->defaultValue());
         if constexpr (EnumerationDescriptor<D>) {
+            CCallStackDebugContext ctx;
             for (auto& choice : type->capChoices())
-                (void)m_encode(type->capEnumValue(choice.m_programmatic));
+                (void)m_encode(detail::legacy_property_result(type->capEnumValueImpl(choice.m_programmatic, ctx)));
         } else if constexpr (!PackedFieldDescriptor<D>) {
             for (auto& choice : type->choices())
                 (void)m_encode(type->enumValue(choice.m_programmatic));

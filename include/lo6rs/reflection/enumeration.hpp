@@ -51,14 +51,20 @@ public:
             n.push_back(name);
         return n;
     }
-    std::string capEnumName(const memory::any& a) const {
-        return std::string(nameOf(memory::any_cast<T>(a)).m_programmatic);
+    CResult<std::string> capEnumNameImpl(const memory::any& a, CCallStackDebugContext& ctx) const {
+        const auto* value_ptr = memory::any_cast<T>(&a);
+        if (!value_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed enumeration type"));
+        for (const auto& [value, name] : m_choices)
+            if (value == *value_ptr)
+                return std::string(name.m_programmatic);
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid enum value"));
     }
-    memory::any capEnumValue(std::string_view n) const {
-        for (auto& [v, name] : m_choices)
+    CResult<memory::any> capEnumValueImpl(std::string_view n, CCallStackDebugContext& ctx) const {
+        for (const auto& [value, name] : m_choices)
             if (name.m_programmatic == n)
-                return v;
-        throw std::out_of_range("unknown enumeration name");
+                return memory::any(value);
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown enumeration name"));
     }
     // Encoded enum values (not ordinals) are canonical, including shifted
     // bitfield values and negative enumerators. Decode through declared choices

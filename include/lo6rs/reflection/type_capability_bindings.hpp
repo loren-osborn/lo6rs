@@ -77,15 +77,15 @@ template <class D> constexpr const CNumericCapability* bind_numeric_capability_p
 template <class D> constexpr CEnumerationCapability bind_enumeration_capability() {
     CEnumerationCapability result;
     LO6RS_BIND_OPERATION(m_pChoices, capChoices);
-    LO6RS_BIND_OPERATION(m_pEnumName, capEnumName);
-    LO6RS_BIND_OPERATION(m_pEnumValue, capEnumValue);
+    LO6RS_BIND_OPERATION(m_pEnumNameImpl, capEnumNameImpl);
+    LO6RS_BIND_OPERATION(m_pEnumValueImpl, capEnumValueImpl);
     return result;
 }
 template <class D>
 inline constexpr auto bind_enumeration_capability_table = bind_enumeration_capability<D>();
 template <class D> constexpr const CEnumerationCapability* bind_enumeration_capability_pointer() {
     constexpr auto& table = bind_enumeration_capability_table<D>;
-    if constexpr (table.m_pChoices || table.m_pEnumName || table.m_pEnumValue)
+    if constexpr (table.m_pChoices || table.m_pEnumNameImpl || table.m_pEnumValueImpl)
         return &table;
     else
         return nullptr;
