@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/binary/scalar_description.hpp>
+#include <lo6rs/binary/configuration.hpp>
 #include <lo6rs/binary/class_metadata_codec.hpp>
 #include <lo6rs/binary/recovery.hpp>
 #include <lo6rs/binary/io.hpp>
@@ -51,7 +52,8 @@ class CClassDictionary {
         return m_values.readString(in, c, role);
     }
     CClassMetadataCodec classMetadata() const noexcept {
-        return {m_configuration, m_index, m_values};
+        return {m_index, m_values, m_configuration.m_pClassIndexComponent.get(),
+                m_configuration.m_pClassStringComponent.get()};
     }
     memory::Vector<CBinaryPropertyLayout> ownFields(const CClassInfo& cls, const CContext& c) {
         auto selected = detail::fields(cls, c);
@@ -144,16 +146,8 @@ class CClassDictionary {
         }
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
-        const auto metadata = classMetadata();
-        metadata.writeString(m_classOut, entry.m_name, c, StreamStringRole::CLASS_NAME);
-        metadata.index().write(m_classOut, entry.m_parent ? *entry.m_parent + 1 : 0);
-        metadata.index().write(m_classOut, entry.m_properties.size());
-        for (auto& p : entry.m_properties) {
-            metadata.writeString(m_classOut, p.m_name, c, StreamStringRole::SCHEMA);
-            metadata.writeType(m_classOut, p.m_type, c, c.limits().m_maxDepth);
-        }
-        if (!m_classOut)
-            throw CLegacyException("binary class dictionary byte limit exceeded");
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(classMetadata().writeClassImpl(m_classOut, entry, c, ctx));
     }
     std::size_t registerClass(const CClassInfo& cls, const CContext& c, std::size_t depth,
                               const CRecoveryProvenance* recovery_ptr) {
@@ -502,23 +496,11 @@ public:
         }
         if (m_configuration.m_externalClasses)
             installExternalClasses(c, dynamic_enabled_bool);
+        CCallStackDebugContext ctx;
         for (std::size_t i = 0; i < n; ++i) {
-            auto name = metadata.readString(in, c, StreamStringRole::CLASS_NAME);
-            auto parent = metadata.index().read(in);
-            if (name.empty() || parent > i)
-                throw CLegacyException("invalid binary class definition");
-            (void)m_classIds.append(name, c.limits().m_maxCollection);
-            CBinaryClassLayout cls{std::move(name),
-                                   parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
-                                   {}};
-            auto size = read_dictionary_count(in, metadata.index(), c);
-            for (std::size_t j = 0; j < size; ++j) {
-                auto field = metadata.readString(in, c, StreamStringRole::SCHEMA);
-                if (field.empty() || (dynamic_enabled_bool && field == DYNAMIC_SECTION_NAME))
-                    throw CLegacyException("invalid binary field name");
-                cls.m_properties.push_back(
-                    {std::move(field), metadata.readType(in, c, c.limits().m_maxDepth)});
-            }
+            auto cls = detail::legacy_result_value(metadata.readClassImpl(in, i, c,
+                dynamic_enabled_bool ? std::string_view(DYNAMIC_SECTION_NAME) : std::string_view{}, ctx));
+            (void)m_classIds.append(cls.m_name, c.limits().m_maxCollection);
             m_classes.push_back(std::move(cls));
             memory::Vector<const CBinaryPropertyLayout*> flattened;
             flatten(i, flattened, c, c.limits().m_maxDepth);

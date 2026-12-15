@@ -19,11 +19,15 @@ CResult<std::monostate> write_type_layout_impl(std::ostream& out, const CBinaryT
         return status;
     if (const auto status = count.writeImpl(out, type.m_settings.size(), ctx); status.encounteredError())
         return status;
+    if (!out)
+        LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "binary type description count write failed"));
     for (const auto& setting : type.m_settings)
         if (const auto status = write_text(out, setting); status.encounteredError())
             return status;
     if (const auto status = count.writeImpl(out, type.m_children.size(), ctx); status.encounteredError())
         return status;
+    if (!out)
+        LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "binary type description count write failed"));
     for (const auto& child : type.m_children)
         if (const auto status = write_type_layout_impl(out, child, count, c, depth - 1, write_text, ctx);
             status.encounteredError())
@@ -48,6 +52,8 @@ CResult<CBinaryTypeLayout> read_type_layout_impl(std::istream& in, const CStream
     const auto settings = read_dictionary_count_impl(in, count, c, ctx);
     if (settings.encounteredError())
         return Result::propagateFailure(settings);
+    if (!in)
+        LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "invalid binary type settings count"));
     for (std::size_t i = 0; i < settings.value(); ++i) {
         auto setting = read_text(in);
         if (setting.encounteredError())
@@ -57,6 +63,8 @@ CResult<CBinaryTypeLayout> read_type_layout_impl(std::istream& in, const CStream
     const auto children = read_dictionary_count_impl(in, count, c, ctx);
     if (children.encounteredError())
         return Result::propagateFailure(children);
+    if (!in)
+        LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "invalid binary type children count"));
     for (std::size_t i = 0; i < children.value(); ++i) {
         auto child = read_type_layout_impl(in, count, c, depth - 1, read_text, ctx);
         if (child.encounteredError())
