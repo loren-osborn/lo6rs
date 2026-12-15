@@ -162,3 +162,5 @@ not a completion percentage. Include actual commit IDs, test commands/results,
 known limitations, and next actionable priorities. Return a full main Git
 bundle (independent clone/fsck/ancestry verified), commit-preserving and combined
 patches, and verification logs. Keep the working tree clean; no remote push.
+
+Sprint 13 checkpoint: see [reflected strings and enumerations](../design-migration/sprint-13.md). Continue with session string contracts and complete object/format call chains; full exception-disabled core remains blocked.
