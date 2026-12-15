@@ -154,23 +154,36 @@ public:
         CCallStackDebugContext::CFrame frame(context, {"configured Binary collection count"});
         return m_collection.readImpl(in, context);
     }
-    void writeReference(std::ostream& out, std::string_view id, const CContext& c) override {
-        if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC)
-            putIndex(out, detail::address_identity(id));
-        else if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
-            CCodec<std::uint32_t, CBinary>::write(out, detail::address_identity(id), c);
-        else
-            writeString(out, id, c);
-    }
-    std::string readReference(std::istream& in, const CContext& c) override {
+    CResult<std::monostate> writeReferenceImpl(std::ostream& out, std::string_view id,
+        const CContext& c, CCallStackDebugContext& context) override {
+        CCallStackDebugContext::CFrame frame(context, {"write Binary object identity"});
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC ||
             c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
-            auto n = m_configuration.m_references == BinaryReferenceEncoding::NUMERIC
-                         ? getIndex(in)
-                         : CCodec<std::uint32_t, CBinary>::read(in, c);
-            return n ? std::to_string(n) : std::string{};
+            const auto n = detail::parse_address_identity_impl(id, context);
+            if (n.encounteredError())
+                return CResult<std::monostate>::propagateFailure(n);
+            if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC)
+                return m_index.writeImpl(out, n.value(), context);
+            return CCodec<std::uint32_t, CBinary>::writeImpl(out, n.value(), c, context);
         }
-        return readString(in, c);
+        return writeStringImpl(out, id, c, context);
+    }
+    CResult<std::string> readReferenceImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext& context) override {
+        CCallStackDebugContext::CFrame frame(context, {"read Binary object identity"});
+        if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC) {
+            const auto n = m_index.readImpl(in, context);
+            if (n.encounteredError())
+                return CResult<std::string>::propagateFailure(n);
+            return n.value() ? std::to_string(n.value()) : std::string{};
+        }
+        if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
+            const auto n = CCodec<std::uint32_t, CBinary>::readImpl(in, c, context);
+            if (n.encounteredError())
+                return CResult<std::string>::propagateFailure(n);
+            return n.value() ? std::to_string(n.value()) : std::string{};
+        }
+        return readStringImpl(in, c, context);
     }
     CResult<std::monostate> writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
         CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) override {

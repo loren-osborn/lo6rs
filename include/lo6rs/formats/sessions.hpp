@@ -213,8 +213,20 @@ public:
         return detail::legacy_result_value(readCountImpl(in, context));
     }
 #endif
-    virtual void writeReference(std::ostream&, std::string_view, const CContext&) = 0;
-    virtual std::string readReference(std::istream&, const CContext&) = 0;
+    virtual CResult<std::monostate> writeReferenceImpl(std::ostream&, std::string_view, const CContext&,
+        CCallStackDebugContext&) = 0;
+    virtual CResult<std::string> readReferenceImpl(std::istream&, const CContext&,
+        CCallStackDebugContext&) = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    void writeReference(std::ostream& out, std::string_view id, const CContext& c) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(writeReferenceImpl(out, id, c, context));
+    }
+    std::string readReference(std::istream& in, const CContext& c) {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readReferenceImpl(in, c, context));
+    }
+#endif
     virtual bool requiresDocumentEnd() const noexcept = 0;
     virtual CResult<std::monostate> writeStringImpl(std::ostream&, std::string_view, const CContext&,
         CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) = 0;

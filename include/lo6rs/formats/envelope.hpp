@@ -8,14 +8,42 @@
 
 namespace lo6rs::serialization {
 namespace detail {
+// Built-in formats share the native identity path. Custom graph hooks keep
+// their original contract until custom-format dispatch is migrated.
+template <class F> requires native_scalar_format<F>
+CResult<std::monostate> write_object_identity_impl(std::ostream& s, const std::string& id,
+    const CContext& c, CCallStackDebugContext& context) {
+    if constexpr (std::same_as<F, CBinary>)
+        if (context_execution(c).m_pBinaryDocument)
+            return context_execution(c).m_pBinaryDocument->writeReferenceImpl(s, id, c, context);
+    if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
+        const auto n = parse_address_identity_impl(id, context);
+        if (n.encounteredError())
+            return CResult<std::monostate>::propagateFailure(n);
+        return CCodec<std::uint32_t, F>::writeImpl(s, n.value(), c, context);
+    }
+    return CCodec<std::string, F>::writeImpl(s, id, c, context);
+}
+template <class F> requires native_scalar_format<F>
+CResult<std::string> read_object_identity_impl(std::istream& s, const CContext& c,
+    CCallStackDebugContext& context) {
+    if constexpr (std::same_as<F, CBinary>)
+        if (context_execution(c).m_pBinaryDocument)
+            return context_execution(c).m_pBinaryDocument->readReferenceImpl(s, c, context);
+    if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
+        const auto n = CCodec<std::uint32_t, F>::readImpl(s, c, context);
+        if (n.encounteredError())
+            return CResult<std::string>::propagateFailure(n);
+        return n.value() ? std::to_string(n.value()) : std::string{};
+    }
+    return CCodec<std::string, F>::readImpl(s, c, context);
+}
 template <class F>
 void write_object_identity(std::ostream& s, const std::string& id, const CContext& c) {
-    if constexpr (std::same_as<F, CBinary>)
-        if (detail::context_execution(c).m_pBinaryDocument) {
-            detail::context_execution(c).m_pBinaryDocument->writeReference(s, id, c);
-            return;
-        }
-    if constexpr (requires { F::graphReferenceWrite(s, std::string_view(id), c); }) {
+    if constexpr (native_scalar_format<F>) {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(write_object_identity_impl<F>(s, id, c, context));
+    } else if constexpr (requires { F::graphReferenceWrite(s, std::string_view(id), c); }) {
         F::graphReferenceWrite(s, std::string_view(id), c);
     } else if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
         CCodec<std::uint32_t, F>::write(s, address_identity(id), c);
@@ -23,10 +51,10 @@ void write_object_identity(std::ostream& s, const std::string& id, const CContex
         CCodec<std::string, F>::write(s, id, c);
 }
 template <class F> std::string read_object_identity(std::istream& s, const CContext& c) {
-    if constexpr (std::same_as<F, CBinary>)
-        if (detail::context_execution(c).m_pBinaryDocument)
-            return detail::context_execution(c).m_pBinaryDocument->readReference(s, c);
-    if constexpr (requires { F::graphReferenceRead(s, c); })
+    if constexpr (native_scalar_format<F>) {
+        CCallStackDebugContext context;
+        return legacy_result_value(read_object_identity_impl<F>(s, c, context));
+    } else if constexpr (requires { F::graphReferenceRead(s, c); })
         return F::graphReferenceRead(s, c);
     else if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
         auto n = CCodec<std::uint32_t, F>::read(s, c);

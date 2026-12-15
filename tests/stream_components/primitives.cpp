@@ -29,6 +29,48 @@ void primitive_validation() {
     }
     // Native results preserve framing and reject invalid payloads without a carrier.
     CContext native_context;
+    // Exercise the physical identity dispatcher both with and without a
+    // configured document; null, malformed address and truncated input.
+    for (auto encoding : {BinaryReferenceEncoding::NUMERIC, BinaryReferenceEncoding::LEGACY_STRING}) {
+        auto configuration = CBinaryConfiguration::packed();
+        configuration.m_references = encoding;
+        CCompiledStreamValues identity_plan(binary_detail::value_configuration(configuration),
+            StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+        const auto layout = binary_detail::section_layout(configuration, identity_plan);
+        const auto index = little_endian_index32();
+        const auto framing = positional_field();
+        CContext identity_context;
+        binary_detail::CSession document(configuration, identity_plan, layout, *index, *index,
+            *framing, StreamDirection::WRITE, identity_context);
+        for (bool configured : {false, true}) {
+            lo6rs::serialization::detail::context_execution(identity_context).m_pBinaryDocument =
+                configured ? &document : nullptr;
+            for (auto mode : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
+                identity_context.identityEncoding() = mode;
+                CCallStackDebugContext identity_ctx;
+                using lo6rs::serialization::detail::write_object_identity_impl;
+                using lo6rs::serialization::detail::read_object_identity_impl;
+                const bool numeric = mode == ObjectIdentityEncoding::ADDRESS32 ||
+                    (configured && encoding == BinaryReferenceEncoding::NUMERIC);
+                std::stringstream bytes;
+                LO6RS_TEST_CHECK(write_object_identity_impl<CBinary>(bytes, "42", identity_context, identity_ctx).hasValue());
+                LO6RS_TEST_CHECK(write_object_identity_impl<CBinary>(bytes, "", identity_context, identity_ctx).hasValue());
+                LO6RS_TEST_CHECK(bytes.str() == (numeric ? std::string("\x2a\0\0\0\0\0\0\0", 8)
+                    : std::string("\x02\0\0\0" "42\0\0\0\0", 10)));
+                const auto id = read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx);
+                LO6RS_TEST_CHECK(id.hasValue() && id.value() == "42");
+                const auto null_id = read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx);
+                LO6RS_TEST_CHECK(null_id.hasValue() && null_id.value().empty());
+                LO6RS_TEST_CHECK(read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx).encounteredError());
+                if (numeric) {
+                    std::stringstream malformed;
+                    const auto invalid = write_object_identity_impl<CBinary>(malformed, "042", identity_context, identity_ctx);
+                    LO6RS_TEST_CHECK(invalid.encounteredError() && malformed.str().empty());
+                }
+            }
+        }
+    }
+
     for (const auto& codec : {quoted_string(), terminated_string(),
                               length_prefixed_string(network_index32()),
                               length_prefixed_terminated_string(varuint_index()),
