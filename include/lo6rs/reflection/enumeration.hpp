@@ -97,7 +97,8 @@ public:
         const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
         if (!f.m_bHumanReadable && !f.m_bNamedEnumerations)
             return CNativeTypeBase<T>::readDefaultImpl(in, f, c, ctx);
-        const auto name = serialization::detail::read_string_result(in, std::string{}, f, c, ctx);
+        const auto name = serialization::detail::read_string_result(in, std::string{}, f, c, ctx,
+            serialization::StreamStringRole::ENUM_NAME);
         if (name.encounteredError())
             return CResult<memory::any>::propagateFailure(name);
         for (const auto& choice : m_choices)
@@ -115,7 +116,8 @@ public:
         for (const auto& choice : m_choices)
             if (choice.first == *static_cast<const T*>(ptr))
                 return serialization::detail::write_string_result(out,
-                    f.m_bHumanReadable ? choice.second.m_human : choice.second.m_programmatic, f, c, ctx);
+                    f.m_bHumanReadable ? choice.second.m_human : choice.second.m_programmatic, f, c, ctx,
+                    serialization::StreamStringRole::ENUM_NAME);
         LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid enum value"));
     }
     void validate(const void* ptr) const override {

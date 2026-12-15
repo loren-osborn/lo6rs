@@ -91,12 +91,19 @@ public:
         if (m_bNeedsPool && pool_available != StreamPoolAvailability::AVAILABLE)
             throw CLegacyException("string codec requires missing dictionary");
     }
-    const CStreamStringCodec& string(StreamStringRole role) const {
+    CResult<const CStreamStringCodec*> stringImpl(StreamStringRole role,
+        CCallStackDebugContext& context) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_strings.size())
-            throw CLegacyException("invalid stream string role");
-        return *m_strings[i];
+            LO6RS_FAIL(context, CError("invalid stream string role"));
+        return m_strings[i].get();
     }
+#if LO6RS_HAS_EXCEPTIONS
+    const CStreamStringCodec& string(StreamStringRole role) const {
+        CCallStackDebugContext context;
+        return *detail::legacy_result_value(stringImpl(role, context));
+    }
+#endif
     const CStreamIntegerCodec& integer() const noexcept {
         return *m_pIntegers;
     }
@@ -232,19 +239,34 @@ public:
             LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "stream Boolean read failed"));
         return std::optional<bool>{value.value()};
     }
-    void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                     StreamStringRole role = StreamStringRole::VALUE) const override {
+    CResult<std::monostate> writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
+        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) const override {
+        CCallStackDebugContext::CFrame frame(context, {"configured string output", {}, std::string(c.field().m_name)});
         if (value.size() > c.limits().m_maxString)
-            throw CLegacyException("stream string limit exceeded");
-        m_values.string(role).write(out, value, c, m_services);
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+        const auto codec = m_values.stringImpl(role, context);
+        if (codec.encounteredError())
+            return CResult<std::monostate>::propagateFailure(codec);
+        const auto status = codec.value()->writeImpl(out, value, c, m_services, context);
+        if (status.encounteredError())
+            return status;
         if (!out)
-            throw CLegacyException("stream string write failed");
+            LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "stream string write failed"));
+        return std::monostate{};
     }
-    std::string readString(std::istream& in, const CContext& c,
-                           StreamStringRole role = StreamStringRole::VALUE) const override {
-        auto value = m_values.string(role).read(in, c, m_services);
-        if (value.size() > c.limits().m_maxString || in.bad() || in.fail())
-            throw CLegacyException("invalid or excessive stream string");
+    CResult<std::string> readStringImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) const override {
+        CCallStackDebugContext::CFrame frame(context, {"configured string", {}, std::string(c.field().m_name)});
+        const auto codec = m_values.stringImpl(role, context);
+        if (codec.encounteredError())
+            return CResult<std::string>::propagateFailure(codec);
+        auto value = codec.value()->readImpl(in, c, m_services, context);
+        if (value.encounteredError())
+            return value;
+        if (value.value().size() > c.limits().m_maxString)
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+        if (in.bad() || in.fail())
+            LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "invalid stream string"));
         return value;
     }
 };

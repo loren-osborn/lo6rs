@@ -78,6 +78,57 @@ void primitive_validation() {
     LO6RS_TEST_THROWS(session.readString(bad, c));
     std::istringstream invalid("\"0g\"");
     LO6RS_TEST_THROWS(session.readString(invalid, c));
+    // Erased/native descriptor dispatch must use the configured representation,
+    // including its role bindings, and must not retry native framing on error.
+    auto role_config = CStreamValueConfiguration::packed();
+    role_config.bindString(StreamStringRole::VALUE, terminated_string());
+    role_config.bindString(StreamStringRole::ENUM_NAME, length_prefixed_string(network_index32()));
+    const CCompiledStreamValues role_plan(role_config, StreamDocumentKind::BINARY,
+                                          StreamPoolAvailability::ABSENT);
+    const CStreamValueSession role_session(role_plan);
+    CContext configured;
+    lo6rs::serialization::detail::context_execution(configured).m_pStreamValues = &role_session;
+    CCallStackDebugContext ctx;
+    CCallStackDebugContext::CFrame frame(ctx, {"outer configured string"});
+    std::stringstream role_bytes;
+    LO6RS_TEST_CHECK(role_session.writeStringImpl(role_bytes, "abc", configured, ctx,
+                                                   StreamStringRole::ENUM_NAME).hasValue());
+    LO6RS_TEST_CHECK(role_bytes.str() == std::string("\0\0\0\3abc", 7));
+    const auto role_read = role_session.readStringImpl(role_bytes, configured, ctx, StreamStringRole::ENUM_NAME);
+    LO6RS_TEST_CHECK(role_read.hasValue() && role_read.value() == "abc");
+    const auto bad_role = static_cast<StreamStringRole>(99);
+    const auto invalid_role = role_session.readStringImpl(role_bytes, configured, ctx, bad_role);
+    LO6RS_TEST_CHECK(invalid_role.encounteredError() && invalid_role.describeError().find("outer configured string") != std::string::npos);
+    auto type_ptr = value_type<std::string>();
+    const auto& binary = format<CBinary>();
+    LO6RS_TEST_CHECK(type_ptr->supportsResultIO(binary, configured));
+    std::stringstream native_bytes;
+    const std::string source = "abc";
+    LO6RS_TEST_CHECK(type_ptr->writeImpl(native_bytes, &source, binary, configured, ctx).hasValue());
+    LO6RS_TEST_CHECK(native_bytes.str() == std::string("abc\0", 4));
+    std::string destination = "old";
+    LO6RS_TEST_CHECK(type_ptr->readImpl(native_bytes, &destination, binary, configured, ctx).hasValue() && destination == source);
+    std::istringstream broken("no terminator");
+    const auto failed_read = type_ptr->readImpl(broken, &destination, binary, configured, ctx);
+    LO6RS_TEST_CHECK(failed_read.encounteredError() && destination == source &&
+        failed_read.describeError().find("configured string") != std::string::npos);
+    std::pmr::monotonic_buffer_resource allocator;
+    std::pmr::string managed("old", &allocator);
+    auto managed_ptr = value_type<std::pmr::string>();
+    std::istringstream managed_bytes(std::string("abc\0", 4));
+    LO6RS_TEST_CHECK(managed_ptr->readImpl(managed_bytes, &managed, binary, configured, ctx).hasValue());
+    LO6RS_TEST_CHECK(managed == "abc" && managed.get_allocator().resource() == &allocator);
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing_ctx(ErrorPropagation::THROW_EXCEPTION);
+    std::istringstream throwing_bytes("bad");
+    bool caught_bool = false;
+    try {
+        (void)type_ptr->readImpl(throwing_bytes, &destination, binary, configured, throwing_ctx);
+    } catch (const CSpecificException<CError>& exception) {
+        caught_bool = exception.error().code() == ErrorCode::UNEXPECTED_END_OF_INPUT;
+    }
+    LO6RS_TEST_CHECK(caught_bool && destination == source);
+#endif
     auto n_ptr = network_index32();
     std::stringstream index;
     n_ptr->write(index, 0x01020304);

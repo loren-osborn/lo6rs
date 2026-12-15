@@ -172,13 +172,13 @@ public:
         }
         return readString(in, c);
     }
-    void writeString(std::ostream& out, std::string_view value, const CContext& c,
-                     StreamStringRole role = StreamStringRole::VALUE) override {
-        m_values.writeString(out, value, c, role);
+    CResult<std::monostate> writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
+        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) override {
+        return m_values.writeStringImpl(out, value, c, context, role);
     }
-    std::string readString(std::istream& in, const CContext& c,
-                           StreamStringRole role = StreamStringRole::VALUE) override {
-        return m_values.readString(in, c, role);
+    CResult<std::string> readStringImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) override {
+        return m_values.readStringImpl(in, c, context, role);
     }
     void writeResourceName(std::ostream& out, std::string_view catalog, std::string_view name,
                            const CContext& c) override {

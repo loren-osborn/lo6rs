@@ -80,10 +80,22 @@ public:
         return detail::legacy_result_value(readBooleanImpl(in, context));
     }
 #endif
-    virtual void writeString(std::ostream&, std::string_view, const CContext&,
-                             StreamStringRole = StreamStringRole::VALUE) const = 0;
-    virtual std::string readString(std::istream&, const CContext&,
-                                   StreamStringRole = StreamStringRole::VALUE) const = 0;
+    virtual CResult<std::monostate> writeStringImpl(std::ostream&, std::string_view, const CContext&,
+        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) const = 0;
+    virtual CResult<std::string> readStringImpl(std::istream&, const CContext&,
+        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) const = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    void writeString(std::ostream& out, std::string_view value, const CContext& c,
+                     StreamStringRole role = StreamStringRole::VALUE) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(writeStringImpl(out, value, c, context, role));
+    }
+    std::string readString(std::istream& in, const CContext& c,
+                           StreamStringRole role = StreamStringRole::VALUE) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readStringImpl(in, c, context, role));
+    }
+#endif
     virtual bool preservesOpaqueValues() const noexcept = 0;
 };
 // Property collection structure is distinct from graph table cardinality.
@@ -204,10 +216,23 @@ public:
     virtual void writeReference(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readReference(std::istream&, const CContext&) = 0;
     virtual bool requiresDocumentEnd() const noexcept = 0;
-    virtual void writeString(std::ostream&, std::string_view, const CContext&,
-                             StreamStringRole = StreamStringRole::VALUE) = 0;
-    virtual std::string readString(std::istream&, const CContext&,
-                                   StreamStringRole = StreamStringRole::VALUE) = 0;
+    virtual CResult<std::monostate> writeStringImpl(std::ostream&, std::string_view, const CContext&,
+        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) = 0;
+    virtual CResult<std::string> readStringImpl(std::istream&, const CContext&,
+        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    void writeString(std::ostream& out, std::string_view value, const CContext& c,
+                     StreamStringRole role = StreamStringRole::VALUE) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(writeStringImpl(out, value, c, context, role));
+    }
+    std::string readString(std::istream& in, const CContext& c,
+                           StreamStringRole role = StreamStringRole::VALUE) {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readStringImpl(in, c, context, role));
+    }
+#endif
+#if LO6RS_HAS_EXCEPTIONS
     /// Catalog-aware resource references retain the named representation by default.
     virtual void writeResourceName(std::ostream& out, std::string_view, std::string_view name,
                                    const CContext& c) {
@@ -216,6 +241,7 @@ public:
     virtual std::string readResourceName(std::istream& in, std::string_view, const CContext& c) {
         return readString(in, c, StreamStringRole::RESOURCE_NAME);
     }
+#endif
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readClass(std::istream&, const CContext&) = 0;
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;

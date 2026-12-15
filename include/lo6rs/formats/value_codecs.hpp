@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/text.hpp>
 #include <lo6rs/formats/native_scalar_codec.hpp>
+#include <lo6rs/formats/string_result_dispatch.hpp>
 
 namespace lo6rs::serialization {
 /// Nonnull only for storage types whose bare native reader must always reject.
@@ -23,30 +24,33 @@ struct CCodec<T, F> {
     }
 };
 template <class F> struct CCodec<std::string, F> {
+    static CResult<std::monostate> writeImpl(std::ostream& s, const std::string& v, const CContext& c,
+        CCallStackDebugContext& context) requires native_scalar_format<F> {
+        return detail::write_native_string_result(s, v, ilcpl::type_id<F>(), c, context);
+    }
+    static CResult<std::string> readImpl(std::istream& s, const CContext& c,
+        CCallStackDebugContext& context) requires native_scalar_format<F> {
+        return detail::read_native_string_result(s, std::string{}, ilcpl::type_id<F>(), c, context);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     static void write(std::ostream& s, const std::string& v, const CContext& c) {
-        if (v.size() > c.limits().m_maxString)
-            throw CLegacyException("string limit exceeded");
-        if constexpr (stream_value_format<F>)
-            if (detail::context_execution(c).m_pStreamValues) {
-                detail::context_execution(c).m_pStreamValues->writeString(s, v, c);
-                return;
-            }
-        if constexpr (std::same_as<F, CBinary>)
-            if (detail::context_execution(c).m_pBinaryDocument) {
-                detail::context_execution(c).m_pBinaryDocument->writeString(s, v, c);
-                return;
-            }
-        F::stringWrite(s, v);
+        if constexpr (native_scalar_format<F>) {
+            CCallStackDebugContext context;
+            (void)detail::legacy_result_value(writeImpl(s, v, c, context));
+        } else {
+            if (v.size() > c.limits().m_maxString)
+                throw CLegacyException("string limit exceeded");
+            F::stringWrite(s, v);
+        }
     }
     static std::string read(std::istream& s, const CContext& c) {
-        if constexpr (stream_value_format<F>)
-            if (detail::context_execution(c).m_pStreamValues)
-                return detail::context_execution(c).m_pStreamValues->readString(s, c);
-        if constexpr (std::same_as<F, CBinary>)
-            if (detail::context_execution(c).m_pBinaryDocument)
-                return detail::context_execution(c).m_pBinaryDocument->readString(s, c);
-        return F::stringRead(s, c.limits().m_maxString);
+        if constexpr (native_scalar_format<F>) {
+            CCallStackDebugContext context;
+            return detail::legacy_result_value(readImpl(s, c, context));
+        } else
+            return F::stringRead(s, c.limits().m_maxString);
     }
+#endif
 };
 // Built-ins fill managed storage directly. Custom formats retain their existing
 // native string codec, including explicit specializations.
@@ -55,48 +59,37 @@ template <class A, class F>
              std::same_as<A, std::pmr::polymorphic_allocator<char>>)
 struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
     using S = std::basic_string<char, std::char_traits<char>, A>;
-    static constexpr bool BUILTIN = std::same_as<F, CText> || std::same_as<F, CLegacyText> ||
-                                    std::same_as<F, CBinary> || std::same_as<F, CWire>;
-    static void write(std::ostream& s, const S& v, const CContext& c) {
-        if (v.size() > c.limits().m_maxString)
-            throw CLegacyException("string limit exceeded");
-        if constexpr (stream_value_format<F>)
-            if (detail::context_execution(c).m_pStreamValues) {
-                detail::context_execution(c).m_pStreamValues->writeString(s, v, c);
-                return;
-            }
-        if constexpr (std::same_as<F, CBinary>)
-            if (detail::context_execution(c).m_pBinaryDocument) {
-                detail::context_execution(c).m_pBinaryDocument->writeString(s, v, c);
-                return;
-            }
-        if constexpr (BUILTIN)
-            F::stringWrite(s, v);
+    static S emptyString() {
+        if constexpr (std::same_as<A, std::pmr::polymorphic_allocator<char>>)
+            return S(memory::resource());
         else
+            return S{};
+    }
+    static CResult<std::monostate> writeImpl(std::ostream& s, const S& v, const CContext& c,
+        CCallStackDebugContext& context) requires native_scalar_format<F> {
+        return detail::write_native_string_result(s, v, ilcpl::type_id<F>(), c, context);
+    }
+    static CResult<S> readImpl(std::istream& s, const CContext& c,
+        CCallStackDebugContext& context) requires native_scalar_format<F> {
+        return detail::read_native_string_result(s, emptyString(), ilcpl::type_id<F>(), c, context);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    static void write(std::ostream& s, const S& v, const CContext& c) {
+        if constexpr (native_scalar_format<F>) {
+            CCallStackDebugContext context;
+            (void)detail::legacy_result_value(writeImpl(s, v, c, context));
+        } else {
+            if (v.size() > c.limits().m_maxString)
+                throw CLegacyException("string limit exceeded");
             CCodec<std::string, F>::write(s, std::string(v), c);
+        }
     }
     static S read(std::istream& s, const CContext& c) {
-        S result = [] {
-            if constexpr (std::same_as<A, std::pmr::polymorphic_allocator<char>>)
-                return S(memory::resource());
-            else
-                return S{};
-        }();
-        if constexpr (stream_value_format<F>)
-            if (detail::context_execution(c).m_pStreamValues) {
-                auto v = detail::context_execution(c).m_pStreamValues->readString(s, c);
-                result.assign(v.data(), v.size());
-                return result;
-            }
-        if constexpr (std::same_as<F, CBinary>)
-            if (detail::context_execution(c).m_pBinaryDocument) {
-                auto v = detail::context_execution(c).m_pBinaryDocument->readString(s, c);
-                result.assign(v.data(), v.size());
-                return result;
-            }
-        if constexpr (BUILTIN)
-            return F::stringReadInto(s, c.limits().m_maxString, std::move(result));
-        else {
+        if constexpr (native_scalar_format<F>) {
+            CCallStackDebugContext context;
+            return detail::legacy_result_value(readImpl(s, c, context));
+        } else {
+            auto result = emptyString();
             auto native = CCodec<std::string, F>::read(s, c);
             if (native.size() > c.limits().m_maxString)
                 throw CLegacyException("string limit exceeded");
@@ -104,6 +97,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
             return result;
         }
     }
+#endif
 };
 template <class T, class F>
 concept SerializableIn = requires(std::ostream& o, std::istream& i, const T& t, const CContext& c) {
