@@ -5,7 +5,7 @@
 #include <lo6rs/binary/class_dictionary.hpp>
 #include <lo6rs/binary/digest_io.hpp>
 #include <lo6rs/binary/schema_fingerprints.hpp>
-#include <lo6rs/binary/string_dictionary.hpp>
+#include <lo6rs/binary/string_section.hpp>
 #include <lo6rs/binary/plan.hpp>
 
 namespace lo6rs::serialization::binary_detail {
@@ -28,62 +28,24 @@ class CSession final : public CBinaryDocumentSession {
     bool m_bCapturedOpaque = false;
     std::optional<CDigestEvidence> m_stringDictionaryEvidence;
 
-    void installExternalStrings(const CContext& c) {
+    CResult<std::monostate> installExternalStringsImpl(const CContext& c, CCallStackDebugContext& ctx) {
         auto entries = m_configuration.m_externalStrings(c);
         if (!entries)
-            throw CLegacyException("external string dictionary unavailable");
-        m_strings.installFixed(*entries, c);
-    }
-    std::string stringFingerprintInput(const CContext& c) const {
-        return canonical_string_dictionary(m_strings.snapshot(),
-                                           {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
+            LO6RS_FAIL(ctx, CError("external string dictionary unavailable"));
+        return m_strings.installFixedImpl(*entries, c, ctx);
     }
     std::string encodeStringSection(const CContext& c) const {
-        if (!m_configuration.m_externalStrings && !m_configuration.m_pStringEntryComponent)
-            return m_strings.encodeStrings(c);
-        std::stringbuf buffer;
-        auto remaining = c.limits().m_maxGraphBytes;
-        detail::CLimitedOutput bounded(&buffer, remaining);
-        std::ostream out(&bounded);
-        if (m_configuration.m_externalStrings)
-            write_digest_evidence(out, *m_configuration.m_pStringDictionaryDigest,
-                                  stringFingerprintInput(c), c);
-        else {
-            const auto entries = m_strings.snapshot();
-            m_configuration.m_pStringCountComponent->write(out, entries.size());
-            for (const auto& entry : entries)
-                m_configuration.m_pStringEntryComponent->write(out, entry, c, {});
-        }
-        if (!out)
-            throw CLegacyException("binary string section write failed");
-        return std::move(buffer).str();
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(encode_string_section_impl(m_strings,
+            m_configuration.m_pStringCountComponent.get(), m_configuration.m_pStringEntryComponent.get(),
+            m_configuration.m_pStringDictionaryDigest.get(), c, ctx));
     }
     void decodeStringSection(const std::string& bytes, const CContext& c) {
-        if (m_configuration.m_pStringEntryComponent) {
-            std::istringstream in(bytes);
-            const auto n = read_dictionary_count(in, *m_configuration.m_pStringCountComponent, c);
-            memory::Vector<std::string> entries;
-            auto remaining = c.limits().m_maxGraphBytes;
-            for (std::size_t i = 0; i < n; ++i) {
-                auto entry = m_configuration.m_pStringEntryComponent->read(in, c, {});
-                if (!in || entry.size() > c.limits().m_maxString || entry.size() > remaining)
-                    throw CLegacyException("counted string dictionary entry limit exceeded");
-                remaining -= entry.size();
-                entries.push_back(std::move(entry));
-            }
-            require_end(in);
-            m_strings.installFixed(entries, c);
-            return;
-        }
-        if (!m_configuration.m_externalStrings) {
-            m_strings.decodeStrings(bytes, c);
-            return;
-        }
-        installExternalStrings(c);
-        std::istringstream in(bytes);
-        m_stringDictionaryEvidence = read_verified_digest(
-            in, *m_configuration.m_pStringDictionaryDigest, stringFingerprintInput(c), c);
-        require_end(in);
+        CCallStackDebugContext ctx;
+        auto entries = m_configuration.m_externalStrings ? m_configuration.m_externalStrings(c) : std::nullopt;
+        m_stringDictionaryEvidence = detail::legacy_result_value(decode_string_section_impl(m_strings, bytes,
+            m_configuration.m_pStringCountComponent.get(), m_configuration.m_pStringEntryComponent.get(),
+            m_configuration.m_pStringDictionaryDigest.get(), entries ? &*entries : nullptr, c, ctx));
     }
 
     const CRecoveryProvenance* writingRecovery() const noexcept {
@@ -101,8 +63,10 @@ public:
                    {f.usesStringDictionary() ? &m_strings : nullptr, &m_index, &m_extraStates}),
           m_classes(f, index, framing, m_values, limits) {
         if (direction == StreamDirection::WRITE) {
-            if (f.m_externalStrings)
-                installExternalStrings(limits);
+            if (f.m_externalStrings) {
+                CCallStackDebugContext ctx;
+                (void)detail::legacy_result_value(installExternalStringsImpl(limits, ctx));
+            }
             m_classes.prepareExternalWrite(limits);
         }
         for (std::size_t i = 0; i < f.m_extraSections.size(); ++i) {
