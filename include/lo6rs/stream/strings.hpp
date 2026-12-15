@@ -137,12 +137,18 @@ public:
 class CLengthString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
 
-public:
     explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr)
-        : m_pLength(std::move(length_ptr)) {
-        if (!m_pLength)
-            throw CLegacyException("missing string length codec");
-        require_stream_index_boundary(m_pLength->boundaryContract());
+        : m_pLength(std::move(length_ptr)) {}
+public:
+    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
+            std::shared_ptr<const CStreamIndexCodec> length_ptr, CCallStackDebugContext& ctx) {
+        using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
+        if (!length_ptr)
+            LO6RS_FAIL(ctx, CError("missing string length codec"));
+        const auto valid = require_index_boundary_impl(length_ptr->boundaryContract(), ctx);
+        if (valid.encounteredError())
+            return Result::propagateFailure(valid);
+        return std::shared_ptr<const CStreamStringCodec>(new CLengthString(std::move(length_ptr)));
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
@@ -185,15 +191,21 @@ class CLengthTerminatedString final : public CStreamStringCodec {
         return std::monostate{};
     }
 
+    CLengthTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr, EmbeddedNulPolicy policy)
+        : m_pLength(std::move(length_ptr)), m_policy(policy) {}
 public:
-    CLengthTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
-                            EmbeddedNulPolicy policy)
-        : m_pLength(std::move(length_ptr)), m_policy(policy) {
-        if (!m_pLength)
-            throw CLegacyException("missing string length codec");
-        require_stream_index_boundary(m_pLength->boundaryContract());
+    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
+            std::shared_ptr<const CStreamIndexCodec> length_ptr, EmbeddedNulPolicy policy,
+            CCallStackDebugContext& ctx) {
+        using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
+        if (!length_ptr)
+            LO6RS_FAIL(ctx, CError("missing string length codec"));
+        const auto valid = require_index_boundary_impl(length_ptr->boundaryContract(), ctx);
+        if (valid.encounteredError())
+            return Result::propagateFailure(valid);
         if (policy != EmbeddedNulPolicy::REJECT && policy != EmbeddedNulPolicy::ALLOW)
-            throw CLegacyException("invalid embedded NUL policy");
+            LO6RS_FAIL(ctx, CError("invalid embedded NUL policy"));
+        return std::shared_ptr<const CStreamStringCodec>(new CLengthTerminatedString(std::move(length_ptr), policy));
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
@@ -289,11 +301,14 @@ public:
 class CHexString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamStringCodec> m_pInner;
 
-public:
     explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner_ptr)
-        : m_pInner(std::move(inner_ptr)) {
-        if (!m_pInner)
-            throw CLegacyException("missing inner stream string codec");
+        : m_pInner(std::move(inner_ptr)) {}
+public:
+    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
+            std::shared_ptr<const CStreamStringCodec> inner_ptr, CCallStackDebugContext& ctx) {
+        if (!inner_ptr)
+            LO6RS_FAIL(ctx, CError("missing inner stream string codec"));
+        return std::shared_ptr<const CStreamStringCodec>(new CHexString(std::move(inner_ptr)));
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
@@ -373,24 +388,40 @@ inline std::shared_ptr<const CStreamStringCodec> terminated_string() {
     static const auto v_ptr = std::make_shared<stream_detail::CTerminatedString>();
     return v_ptr;
 }
+/// Checked factories for configurable string encodings.
+inline auto tryLengthPrefixedString(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CLengthString::createImpl(std::move(length_ptr), ctx);
+}
+/// Byte count excludes the mandatory trailing NUL. Embedded NULs require opt-in.
+inline auto tryLengthPrefixedTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+        EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CLengthTerminatedString::createImpl(std::move(length_ptr), policy, ctx);
+}
+inline auto tryHexTextString(std::shared_ptr<const CStreamStringCodec> inner_ptr) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CHexString::createImpl(std::move(inner_ptr), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
-    return std::make_shared<stream_detail::CLengthString>(std::move(length_ptr));
+    return detail::legacy_result_value(tryLengthPrefixedString(std::move(length_ptr)));
 }
-/// Encode a byte count excluding a mandatory trailing NUL. The count codec is
-/// independent; embedded NULs are rejected by default or explicitly allowed.
-/// String and total byte budgets apply before allocating the payload on read.
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_terminated_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                                   EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
-    return std::make_shared<stream_detail::CLengthTerminatedString>(std::move(length_ptr), policy);
+    return detail::legacy_result_value(tryLengthPrefixedTerminatedString(std::move(length_ptr), policy));
 }
+#endif
 inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {
     static const auto v_ptr = std::make_shared<stream_detail::CPooledString>();
     return v_ptr;
 }
+#if LO6RS_HAS_EXCEPTIONS
 inline std::shared_ptr<const CStreamStringCodec>
 hex_text_string(std::shared_ptr<const CStreamStringCodec> inner_ptr) {
-    return std::make_shared<stream_detail::CHexString>(std::move(inner_ptr));
+    return detail::legacy_result_value(tryHexTextString(std::move(inner_ptr)));
 }
+#endif
 } // namespace lo6rs::serialization
