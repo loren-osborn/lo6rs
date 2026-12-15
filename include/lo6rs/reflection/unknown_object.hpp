@@ -58,7 +58,10 @@ template <class Base> void require_unknown_factory() {
         }
     }
 }
-inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
+/// Resolve the registered recovery factory without requiring native exceptions.
+[[nodiscard]] inline CResult<std::unique_ptr<CObject>> make_unknown_impl(
+    const CClassInfo& base, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"construct unknown placeholder", {}, {}, std::string(base.name().m_programmatic)});
     if (&base == &CObject::GetStaticClassInfo())
         return CObject::lo6rsMakeUnknown();
     for (auto [accessor, factory] : unknown_factories())
@@ -66,8 +69,17 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
             return factory();
     if (auto factory_ptr = base.generatedUnknownFactory())
         return factory_ptr();
-    throw serialization::CLegacyException("no compatible unknown-object factory: " +
-                                std::string(base.name().m_programmatic));
+    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                          "no compatible unknown-object factory: " + std::string(base.name().m_programmatic)));
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
+    CCallStackDebugContext ctx;
+    auto result = make_unknown_impl(base, ctx);
+    if (result.encounteredError())
+        throw serialization::CLegacyException(result.shareError(), result.shareContext());
+    return take_fresh_success(std::move(result));
+}
+#endif
 } // namespace detail
 } // namespace lo6rs

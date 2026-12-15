@@ -56,15 +56,21 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
 
 /// Create a compatible placeholder and attach the original serialized class evidence.
 /// The caller must first authorize the missing class and choose its native base.
-inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
-                                                         const CClassInfo& base, const CFormat& f,
-                                                         const CContext& c) {
+[[nodiscard]] inline CResult<std::shared_ptr<CObject>> construct_unknown_object_impl(
+    std::string_view name, const CClassInfo& base, const CFormat& f,
+    const CContext& c, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"recover document object", {}, {}, std::string(name)});
     if (has_selected_profile(base, c))
-        throw CLegacyException("selected class profile cannot reconstruct an unknown class");
-    auto object_ptr = ::lo6rs::detail::make_unknown(base);
+        LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
+                              "selected class profile cannot reconstruct an unknown class"));
+    auto result = ::lo6rs::detail::make_unknown_impl(base, ctx);
+    if (result.encounteredError())
+        return CResult<std::shared_ptr<CObject>>::propagateFailure(result);
+    auto object_ptr = ::lo6rs::detail::take_fresh_success(std::move(result));
     if (!object_ptr || !object_ptr->GetClassInfo().isA(base) ||
         has_selected_profile(object_ptr->GetClassInfo(), c))
-        throw CLegacyException("rejected unknown placeholder: " + std::string(name));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                              "rejected unknown placeholder: " + std::string(name)));
     auto data_ptr = std::make_unique<CGenericData>();
     data_ptr->m_format = f.m_id;
     data_ptr->m_unknownClassName = name;
@@ -72,4 +78,12 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
     object_ptr->replaceGenericData(std::move(data_ptr));
     return memory::share(std::move(object_ptr));
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
+                                                         const CClassInfo& base, const CFormat& f,
+                                                         const CContext& c) {
+    CCallStackDebugContext ctx;
+    return legacy_result_value(construct_unknown_object_impl(name, base, f, c, ctx));
+}
+#endif
 } // namespace lo6rs::serialization::detail

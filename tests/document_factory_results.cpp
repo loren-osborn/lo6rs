@@ -1,4 +1,5 @@
 #include <lo6rs/detail/object_construction.hpp>
+#include <lo6rs/detail/unknown_class_policy.hpp>
 #include <lo6rs/reflection/macros.hpp>
 #include <lo6rs/self_reflection.hpp>
 #include <cstdlib>
@@ -22,6 +23,12 @@ std::unique_ptr<CObject> read_parameter(std::istream& in, const CClassInfo&, con
     return ptr;
 }
 std::unique_ptr<CObject> null_factory(std::istream&, const CClassInfo&, const CContext&) { return {}; }
+int recovery_mode = 0;
+std::unique_ptr<CObject> recovery_factory() {
+    if (recovery_mode == 0) return {};
+    if (recovery_mode == 1) return std::make_unique<CUnknownObject>();
+    return std::make_unique<CParameterObject>();
+}
 std::unique_ptr<CObject> wrong_factory(std::istream&, const CClassInfo&, const CContext&) { return std::make_unique<CUnknownObject>(); }
 }
 int main() {
@@ -54,6 +61,36 @@ int main() {
         catch (const CLegacyException& error) { caught = error.code() == ErrorCode::INVALID_DOCUMENT_CONSTRUCTION; }
         check(caught && CParameterObject::alive == 0);
     }
+    const CFormat format{ilcpl::type_id<int>(), "test", "test", false};
+    using lo6rs::serialization::detail::construct_unknown_object_impl;
+    using lo6rs::serialization::detail::narrow_unknown_base_impl;
+    const CClassInfo* base_ptr = &CObject::GetStaticClassInfo();
+    const auto refused = narrow_unknown_base_impl(base_ptr, true, cls, "constraint: ", "Missing", ctx);
+    check(refused.encounteredError() && refused.getError()->code() == ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
+    check(base_ptr == &CObject::GetStaticClassInfo());
+    const auto narrowed = narrow_unknown_base_impl(base_ptr, false, cls, "constraint: ", "Missing", ctx);
+    check(narrowed.hasValue() && narrowed.value() && base_ptr == &cls);
+    const auto unchanged = narrow_unknown_base_impl(base_ptr, false, CObject::GetStaticClassInfo(), "constraint: ", "Missing", ctx);
+    check(unchanged.hasValue() && !unchanged.value() && base_ptr == &cls);
+    const auto incompatible = narrow_unknown_base_impl(base_ptr, false, CUnknownObject::GetStaticClassInfo(), "constraint: ", "Missing", ctx);
+    check(incompatible.encounteredError() && base_ptr == &cls);
+    const auto absent = construct_unknown_object_impl("Missing", CUnknownObject::GetStaticClassInfo(), format, options, ctx);
+    check(absent.encounteredError() && absent.getError()->code() == ErrorCode::INVALID_OBJECT_FACTORY_RESULT);
+    auto& factories = lo6rs::detail::unknown_factories();
+    factories.emplace_back(&CParameterObject::GetStaticClassInfo, &recovery_factory);
+    for (recovery_mode = 0; recovery_mode != 3; ++recovery_mode) {
+        const auto result = construct_unknown_object_impl("Missing", cls, format, options, ctx);
+        if (recovery_mode < 2) {
+            check(result.encounteredError() && result.getError()->code() == ErrorCode::INVALID_OBJECT_FACTORY_RESULT);
+            check(CParameterObject::alive == 0);
+        } else {
+            check(result.hasValue() && CParameterObject::alive == 1);
+            const auto* data_ptr = result.value()->genericData();
+            check(data_ptr && data_ptr->m_unknownClassName == "Missing" && data_ptr->m_pUnknownBase == &cls);
+        }
+    }
+    factories.pop_back();
+    check(CParameterObject::alive == 0);
     std::istringstream in;
     const auto rejected = construct_document_object_impl(in, CClassInfo::GetStaticClassInfo(), nullptr, options, ctx);
     check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::INVALID_DOCUMENT_CONSTRUCTION);
