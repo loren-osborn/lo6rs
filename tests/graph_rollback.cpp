@@ -13,8 +13,12 @@ struct CRollbackNode : CObject {
     static inline int sm_living = 0;
     static inline int sm_failedRestores = 0;
     static inline bool sm_bBlockRestore = false;
+    static inline bool sm_bBlockResultRestore = false;
+    static inline int sm_failedResultRestores = 0;
+    static inline std::shared_ptr<const CError> sm_pFirstResultFailure;
     std::shared_ptr<CRollbackNode> m_pNext;
     int m_marker = 0;
+    int m_resultMarker = 0;
     CRollbackNode() {
         ++sm_living;
     }
@@ -35,6 +39,21 @@ builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::m_mar
                                         throw std::runtime_error("injected restoration failure");
                                     }
                                     node.m_marker = value;
+                                });
+builder_ptr->addManagedProperty(CName{"resultMarker", "Result Marker"}, &CRollbackNode::m_resultMarker,
+                                integer_type<int>(), [](CRollbackNode& node, const int& value,
+                                    CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+                                    if (CRollbackNode::sm_bBlockResultRestore && node.m_resultMarker == 1 &&
+                                        value == 0) {
+                                        ++CRollbackNode::sm_failedResultRestores;
+                                        CResult<std::monostate> failure = lo6rs::detail::prepare_failure(ctx,
+                                            CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "injected result restoration failure"));
+                                        if (!CRollbackNode::sm_pFirstResultFailure)
+                                            CRollbackNode::sm_pFirstResultFailure = failure.shareError();
+                                        return failure;
+                                    }
+                                    node.m_resultMarker = value;
+                                    return std::monostate{};
                                 });
 LO6RS_END_CLASS()
 
@@ -269,6 +288,7 @@ int main() try {
         a_ptr->m_pNext = b_ptr;
         b_ptr->m_pNext = a_ptr;
         a_ptr->m_marker = b_ptr->m_marker = 1;
+        a_ptr->m_resultMarker = b_ptr->m_resultMarker = 1;
         std::ostringstream out;
         write_graph(out, *a_ptr, format<CLegacyText>());
         bytes = out.str();
@@ -288,15 +308,26 @@ int main() try {
     auto end = bytes.find_last_not_of(" \t\r\n");
     LO6RS_TEST_CHECK(end != std::string::npos && bytes[end] == '}');
     bytes.erase(end);
-    for (bool fail_restore_bool : {false, true}) {
+    for (int mode : {0, 1, 2, 3}) {
+        const bool fail_restore_bool = (mode & 1) != 0;
+        const bool fail_result_bool = (mode & 2) != 0;
         CRollbackNode::sm_bBlockRestore = fail_restore_bool;
+        CRollbackNode::sm_bBlockResultRestore = fail_result_bool;
+        CRollbackNode::sm_failedRestores = 0;
+        CRollbackNode::sm_failedResultRestores = 0;
+        CRollbackNode::sm_pFirstResultFailure.reset();
         bool rejected_bool = false;
         try {
             std::istringstream in(bytes);
             (void)read_graph(in, format<CLegacyText>());
         } catch (const CLegacyException& e) {
             rejected_bool = true;
-            if (fail_restore_bool) {
+            if (fail_result_bool) {
+                LO6RS_TEST_CHECK(e.shareError()->shareCause() == CRollbackNode::sm_pFirstResultFailure);
+                LO6RS_TEST_CHECK(e.shareError()->cause()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+                LO6RS_TEST_CHECK(std::string_view(e.what()).find("rollback graph population") != std::string_view::npos);
+            }
+            if (fail_restore_bool || fail_result_bool) {
                 LO6RS_TEST_CHECK(std::string_view(e.what()).find("graph rollback failed") !=
                                  std::string_view::npos);
                 bool nested_bool = false;
@@ -310,6 +341,7 @@ int main() try {
         }
         LO6RS_TEST_CHECK(rejected_bool && CRollbackNode::sm_living == 0);
         LO6RS_TEST_CHECK(CRollbackNode::sm_failedRestores == (fail_restore_bool ? 2 : 0));
+        LO6RS_TEST_CHECK(CRollbackNode::sm_failedResultRestores == (fail_result_bool ? 2 : 0));
     }
     std::cout << "graph rollback PASS\n";
 } catch (const std::exception& e) {

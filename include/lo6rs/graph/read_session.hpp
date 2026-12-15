@@ -357,22 +357,34 @@ class CGraphReadSession {
             throw CLegacyException("trailing configured binary object data");
         m_result.finalizeUnknownDefinitions(m_format, m_context);
     }
-    void rollback() {
-        // Continue restoring independent properties even if a native setter
-        // fails. In particular, later snapshots may break owning graph cycles.
-        bool failed_bool = false;
+    // Restore every independent snapshot even after a failure, including
+    // the owning edges that may otherwise retain an unpublished cycle.
+    CResult<std::monostate> rollbackImpl(CCallStackDebugContext& ctx) {
+        using Status = CResult<std::monostate>;
+        LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
+        CCallStackDebugContext::CFrame frame(ctx, {"rollback graph population"});
+        std::optional<Status> first_failure;
         for (auto& node : m_result.m_nodes)
             if (node)
                 node->replaceDynamicData(nullptr);
         for (auto i = m_initial.rbegin(); i != m_initial.rend(); ++i) {
             try {
-                i->m_field.restore(*i->m_pObject);
+                if (i->m_field.m_pProperty->supportsResultOperations()) {
+                    const auto restored = i->m_field.restoreImpl(*i->m_pObject, ctx);
+                    if (restored.encounteredError() && !first_failure)
+                        first_failure.emplace(restored);
+                } else
+                    i->m_field.restore(*i->m_pObject);
             } catch (...) {
-                failed_bool = true;
+                // Compatibility with legacy application setters: preserve
+                // cleanup of the other snapshots even when one throws.
+                if (!first_failure)
+                    first_failure.emplace(::lo6rs::detail::prepare_failure(ctx, CError("native assignment threw")));
             }
         }
-        if (failed_bool)
-            std::throw_with_nested(CLegacyException("graph rollback failed: native assignment threw"));
+        if (first_failure)
+            return *first_failure;
+        return std::monostate{};
     }
 
     CGraphReadSession(const CFormat& format, const CContext& options, CGraphOperationPlan plan)
@@ -425,7 +437,10 @@ class CGraphReadSession {
                 readStagedBodies(in);
             finishDocument(in, source);
         } catch (...) {
-            rollback();
+            const auto restored = rollbackImpl(ctx);
+            if (restored.encounteredError())
+                std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
+                    "graph rollback failed: " + restored.describeError(), restored.shareError()));
             throw;
         }
         return std::move(m_result);
