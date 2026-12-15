@@ -17,14 +17,27 @@ class CBitUnsignedCodec final {
     unsigned m_width;
     StreamValueBitOrder m_order;
 
+    struct CUnchecked {};
+    CBitUnsignedCodec(CUnchecked, unsigned width, StreamValueBitOrder order) noexcept
+        : m_width(width), m_order(order) {}
 public:
-    CBitUnsignedCodec(unsigned width, StreamValueBitOrder order) : m_width(width), m_order(order) {
+    static CResult<CBitUnsignedCodec> createImpl(unsigned width, StreamValueBitOrder order,
+                                                CCallStackDebugContext& ctx) {
         if (!width || width > 64)
-            throw CLegacyException("invalid fixed bit integer width");
+            LO6RS_FAIL(ctx, CError("invalid fixed bit integer width"));
         if (order != StreamValueBitOrder::MOST_SIGNIFICANT_FIRST &&
             order != StreamValueBitOrder::LEAST_SIGNIFICANT_FIRST)
-            throw CLegacyException("invalid fixed bit integer order");
+            LO6RS_FAIL(ctx, CError("invalid fixed bit integer order"));
+        return CBitUnsignedCodec(CUnchecked{}, width, order);
     }
+    [[nodiscard]] static CResult<CBitUnsignedCodec> tryCreate(unsigned width, StreamValueBitOrder order) {
+        CCallStackDebugContext ctx;
+        return createImpl(width, order, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    CBitUnsignedCodec(unsigned width, StreamValueBitOrder order)
+        : CBitUnsignedCodec(detail::legacy_result_value(tryCreate(width, order))) {}
+#endif
     StreamRepresentation representation() const noexcept {
         return StreamRepresentation::BINARY_ONLY;
     }
@@ -53,75 +66,82 @@ public:
     }
 };
 
-/** Run an existing byte writer within an explicitly known aligned byte extent.
- * Stage exactly byte_count bytes before publishing them to the cursor. No
- * implicit alignment, rounding, padding or length prefix is added. Reject
- * invalid cursor state before calling the continuation. On failure, cursor
- * and bytes are unchanged. The synchronous continuation must not reenter the
- * cursor, mutate its backing storage, retain the stream or suppress I/O errors.
+/** Stage exactly byte_count bytes before publishing to an aligned cursor.
+ * No implicit alignment, padding or prefix. On callback or validation failure,
+ * cursor and bytes are unchanged. Transport failure on a stream may be partial.
  */
-inline void write_aligned_payload(CBitWriter& writer, std::size_t byte_count,
-                                  const std::function<void(std::ostream&)>& write) {
+template <class Writer>
+    requires(std::same_as<Writer, CBitWriter> || std::same_as<Writer, CStreamBitWriter>)
+FieldStatus write_aligned_payload_impl(Writer& writer, std::size_t byte_count,
+                                      const FieldWriter& write, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"aligned bit payload write"});
     if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
-        throw CLegacyException("invalid aligned byte write extent");
+        LO6RS_FAIL(ctx, CError("invalid aligned byte write extent"));
     CContext limit;
     limit.limits().m_maxGraphBytes = byte_count;
-    const auto bytes = stream_detail::stage_payload(limit, write);
-    if (bytes.size() != byte_count)
-        throw CLegacyException("aligned byte write extent mismatch");
-    if (writer.writeBytes(std::as_bytes(std::span(bytes))) != StreamBitError::NONE)
-        throw CLegacyException("aligned byte write failed");
+    const auto bytes = stream_detail::stage_payload_impl(limit, write, ctx);
+    if (bytes.encounteredError())
+        return FieldStatus::propagateFailure(bytes);
+    if (bytes.value().size() != byte_count)
+        LO6RS_FAIL(ctx, CError("aligned byte write extent mismatch"));
+    if (writer.writeBytes(std::as_bytes(std::span(bytes.value()))) != StreamBitError::NONE)
+        LO6RS_FAIL(ctx, CError("aligned byte write failed"));
+    return std::monostate{};
 }
 
-/** Run an existing byte reader within an explicitly known aligned byte extent.
- * Stage the bounded bytes without consuming them; advance the cursor only if
- * the continuation succeeds and consumes the complete extent. The continuation
- * must not reenter the cursor, mutate backing storage, retain the stream or
- * suppress I/O errors. It must stage its own semantic effects if rollback of
- * those effects is required. No padding or length prefix is consumed here.
+/** Memory cursor: peek without consuming, then advance only after the decoder
+ * succeeds and consumes the complete extent. Semantic effects are the caller's
+ * transaction. The continuation must not reenter or retain the cursor/stream.
  */
-inline void read_aligned_payload(CBitReader& reader, std::size_t byte_count,
-                                 const std::function<void(std::istream&)>& read) {
+inline FieldStatus read_aligned_payload_impl(CBitReader& reader, std::size_t byte_count,
+                                            const FieldReader& read, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"aligned bit payload read"});
     std::span<const std::byte> bytes;
     if (reader.peekBytes(byte_count, bytes) != StreamBitError::NONE)
-        throw CLegacyException("invalid aligned byte read extent");
+        LO6RS_FAIL(ctx, CError("invalid aligned byte read extent"));
     std::string staged;
     if (!bytes.empty())
         staged.assign(reinterpret_cast<const char*>(bytes.data()), bytes.size());
     std::istringstream input(std::move(staged));
-    stream_detail::read_payload(input, byte_count, read);
+    const auto result = stream_detail::read_payload_impl(input, byte_count, read, ctx);
+    if (result.encounteredError())
+        return result;
     if (reader.skipBits(byte_count * 8) != StreamBitError::NONE)
-        throw CLegacyException("aligned byte read failed");
+        LO6RS_FAIL(ctx, CError("aligned byte read failed"));
+    return std::monostate{};
 }
-/** Stage an aligned byte codec's bounded field before publishing to a stream.
- * Validation or callback failure emits nothing; a transport failure may be
- * partial and requires abandoning the enclosing operation.
+/** Sequential cursor: consume the bounded extent before invoking the decoder.
+ * Callback failure cannot rewind the stream. Abandon the enclosing operation.
  */
-inline void write_aligned_payload(CStreamBitWriter& writer, std::size_t byte_count,
-                                  const std::function<void(std::ostream&)>& write) {
-    if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
-        throw CLegacyException("invalid aligned byte write extent");
-    CContext limit;
-    limit.limits().m_maxGraphBytes = byte_count;
-    const auto bytes = stream_detail::stage_payload(limit, write);
-    if (bytes.size() != byte_count)
-        throw CLegacyException("aligned byte write extent mismatch");
-    if (writer.writeBytes(std::as_bytes(std::span(bytes))) != StreamBitError::NONE)
-        throw CLegacyException("aligned byte write failed");
-}
-
-/** Consume a bounded aligned byte field before invoking an existing byte codec.
- * Unlike the memory cursor bridge, failed callbacks cannot rewind the stream.
- * The caller must abandon or roll back the enclosing semantic operation.
- */
-inline void read_aligned_payload(CStreamBitReader& reader, std::size_t byte_count,
-                                 const std::function<void(std::istream&)>& read) {
-    if (reader.byteReadStatus(byte_count) != StreamBitError::NONE)
-        throw CLegacyException("invalid aligned byte read extent");
+inline FieldStatus read_aligned_payload_impl(CStreamBitReader& reader, std::size_t byte_count,
+                                            const FieldReader& read, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"aligned streaming payload read"});
+    if (reader.byteReadStatus(byte_count) != StreamBitError::NONE || byte_count > std::string{}.max_size())
+        LO6RS_FAIL(ctx, CError("invalid aligned byte read extent"));
     std::string staged(byte_count, '\0');
     if (reader.readBytes(std::as_writable_bytes(std::span(staged))) != StreamBitError::NONE)
-        throw CLegacyException("aligned byte read failed");
+        LO6RS_FAIL(ctx, CError("aligned byte read failed"));
     std::istringstream input(std::move(staged));
-    stream_detail::read_payload(input, byte_count, read);
+    return stream_detail::read_payload_impl(input, byte_count, read, ctx);
 }
+#if LO6RS_HAS_EXCEPTIONS
+// Temporary adapters for callbacks that still return void. Both cursor kinds
+// use the same staged implementation as their result-native counterparts.
+template <class Writer>
+    requires(std::same_as<Writer, CBitWriter> || std::same_as<Writer, CStreamBitWriter>)
+void write_aligned_payload(Writer& writer, std::size_t byte_count,
+                           const std::function<void(std::ostream&)>& write) {
+    CCallStackDebugContext ctx;
+    (void)detail::legacy_result_value(write_aligned_payload_impl(writer, byte_count,
+        [&](std::ostream& out) -> FieldStatus { write(out); return std::monostate{}; }, ctx));
+}
+template <class Reader>
+    requires(std::same_as<Reader, CBitReader> || std::same_as<Reader, CStreamBitReader>)
+void read_aligned_payload(Reader& reader, std::size_t byte_count,
+                          const std::function<void(std::istream&)>& read) {
+    CCallStackDebugContext ctx;
+    (void)detail::legacy_result_value(read_aligned_payload_impl(reader, byte_count,
+        [&](std::istream& in) -> FieldStatus { read(in); return std::monostate{}; }, ctx));
+}
+#endif
 } // namespace lo6rs::serialization

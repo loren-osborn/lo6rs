@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/stream/bit_cursor.hpp>
+#include <lo6rs/config.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <algorithm>
 #include <istream>
@@ -36,7 +37,12 @@ public:
     using stream_detail::CBitCursorState::position;
     using stream_detail::CBitCursorState::remaining;
     CStreamBitWriter(std::ostream& out, std::size_t limit, StreamBitOrder order) noexcept
-        : CBitCursorState(limit / 8 + (limit % 8 != 0 ? 1u : 0u), limit, order), m_out(out) {}
+        : CBitCursorState(limit / 8 + (limit % 8 != 0 ? 1u : 0u), limit, order), m_out(out) {
+#if !LO6RS_HAS_EXCEPTIONS
+        if (m_out.exceptions() != std::ios_base::goodbit)
+            m_error = StreamBitError::IO_FAILURE;
+#endif
+    }
 
     /// Write at most 64 significant bits; no implicit padding.
     StreamBitError writeBits(std::uint64_t value, unsigned width, StreamValueBitOrder order) {
@@ -160,7 +166,12 @@ public:
     using stream_detail::CBitCursorState::position;
     using stream_detail::CBitCursorState::remaining;
     CStreamBitReader(std::istream& in, std::size_t extent, StreamBitOrder order) noexcept
-        : CBitCursorState(extent / 8 + (extent % 8 != 0 ? 1u : 0u), extent, order), m_in(in) {}
+        : CBitCursorState(extent / 8 + (extent % 8 != 0 ? 1u : 0u), extent, order), m_in(in) {
+#if !LO6RS_HAS_EXCEPTIONS
+        if (m_in.exceptions() != std::ios_base::goodbit)
+            m_error = StreamBitError::IO_FAILURE;
+#endif
+    }
 
     /// Decode at most 64 bits; publish the result only on success.
     StreamBitError readBits(std::uint64_t& value, unsigned width, StreamValueBitOrder order) {
