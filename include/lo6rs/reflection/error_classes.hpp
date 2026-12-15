@@ -26,20 +26,22 @@ struct CErrorReflectionBuilder {
         return *info_ptr;
     }
     template <class T, class Next>
-    static void checkAcyclic(const T& object, const std::shared_ptr<const T>& next_ptr, Next next) {
+    static CType::OperationResult checkAcyclicImpl(const T& object,
+            const std::shared_ptr<const T>& next_ptr, Next next, CCallStackDebugContext& ctx) {
         const T* slow_ptr = next_ptr.get();
         const T* fast_ptr = slow_ptr;
         while (slow_ptr) {
             if (slow_ptr == &object)
-                throw std::invalid_argument("cyclic diagnostic chain");
+                LO6RS_FAIL(ctx, CError(ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN, "cyclic diagnostic chain"));
             slow_ptr = next(*slow_ptr);
             if (fast_ptr)
                 fast_ptr = next(*fast_ptr);
             if (fast_ptr)
                 fast_ptr = next(*fast_ptr);
             if (slow_ptr && slow_ptr == fast_ptr)
-                throw std::invalid_argument("cyclic diagnostic chain");
+                LO6RS_FAIL(ctx, CError(ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN, "cyclic diagnostic chain"));
         }
+        return std::monostate{};
     }
     static TypedType<ErrorCode> codeType() {
         return enum_type<ErrorCode>({
@@ -96,6 +98,7 @@ struct CErrorReflectionBuilder {
             {ErrorCode::DUPLICATE_CLASS_NAME, {"DUPLICATE_CLASS_NAME", "DUPLICATE_CLASS_NAME"}},
             {ErrorCode::RESOURCE_RETENTION_OVERFLOW, {"RESOURCE_RETENTION_OVERFLOW", "RESOURCE_RETENTION_OVERFLOW"}},
             {ErrorCode::INVALID_RESOURCE_OPERATION, {"INVALID_RESOURCE_OPERATION", "INVALID_RESOURCE_OPERATION"}},
+            {ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN, {"CYCLIC_DIAGNOSTIC_CHAIN", "CYCLIC_DIAGNOSTIC_CHAIN"}},
         });
     }
     static const CClassInfo& contextInfo() {
@@ -115,11 +118,15 @@ struct CErrorReflectionBuilder {
                     std::terminate();
                 info.addManagedProperty({"inner", "Inner Context"}, &CErrorContext::m_pInner,
                     std::move(inner_type), [](CErrorContext& object,
-                                              const std::shared_ptr<const CErrorContext>& next_ptr) {
-                        checkAcyclic(object, next_ptr, [](const CErrorContext& context) {
+                                              const std::shared_ptr<const CErrorContext>& next_ptr,
+                                              CCallStackDebugContext& ctx) -> CType::OperationResult {
+                        const auto checked = checkAcyclicImpl(object, next_ptr, [](const CErrorContext& context) {
                             return context.m_pInner.get();
-                        });
+                        }, ctx);
+                        if (checked.encounteredError())
+                            return checked;
                         object.m_pInner = next_ptr;
+                        return std::monostate{};
                     });
             });
     }
@@ -134,9 +141,14 @@ struct CErrorReflectionBuilder {
                 if (cause_type->referencedClass() != &info)
                     std::terminate();
                 info.addManagedProperty({"cause", "Cause"}, &CError::m_pCause,
-                    std::move(cause_type), [](CError& error, const std::shared_ptr<const CError>& cause_ptr) {
-                        checkAcyclic(error, cause_ptr, [](const CError& cause) { return cause.cause(); });
+                    std::move(cause_type), [](CError& error, const std::shared_ptr<const CError>& cause_ptr,
+                                             CCallStackDebugContext& ctx) -> CType::OperationResult {
+                        const auto checked = checkAcyclicImpl(error, cause_ptr,
+                            [](const CError& cause) { return cause.cause(); }, ctx);
+                        if (checked.encounteredError())
+                            return checked;
                         error.m_pCause = cause_ptr;
+                        return std::monostate{};
                     });
             });
     }

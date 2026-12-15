@@ -87,6 +87,16 @@ int main() {
     // A shared cause cannot be its own descendant. Reject before mutation.
     auto first_ptr = std::make_shared<CError>("first");
     auto second_ptr = std::make_shared<CError>(ErrorCode::INPUT_FAILURE, "second", first_ptr);
+    CCallStackDebugContext ctx;
+    const auto rejected_cause = info.property("cause").assignImpl(
+        *first_ptr, memory::any(std::shared_ptr<const CError>(second_ptr)), ctx);
+    check(rejected_cause.encounteredError() &&
+              rejected_cause.getError()->code() == ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN &&
+              !first_ptr->cause(), "result-native cause validation lost diagnostic or mutated destination");
+    const auto accepted_cause = info.property("cause").assignImpl(
+        *second_ptr, memory::any(std::shared_ptr<const CError>{}), ctx);
+    check(!accepted_cause.encounteredError() && !second_ptr->cause(), "valid cause clearing failed");
+    second_ptr = std::make_shared<CError>(ErrorCode::INPUT_FAILURE, "second", first_ptr);
     bool rejected_bool = false;
     try {
         info.property("cause").set(*first_ptr, std::shared_ptr<const CError>(second_ptr));
@@ -95,6 +105,11 @@ int main() {
     }
     check(rejected_bool && !first_ptr->cause(), "cyclic cause was accepted");
     auto context_ptr = std::make_shared<CErrorContext>(CErrorFrame{"first"});
+    const auto rejected_inner = CErrorContext::GetStaticClassInfo().property("inner").assignImpl(
+        *context_ptr, memory::any(std::shared_ptr<const CErrorContext>(context_ptr)), ctx);
+    check(rejected_inner.encounteredError() &&
+              rejected_inner.getError()->code() == ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN &&
+              !context_ptr->m_pInner, "result-native context cycle validation failed");
     rejected_bool = false;
     try {
         CErrorContext::GetStaticClassInfo().property("inner").set(

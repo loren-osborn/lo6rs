@@ -20,7 +20,8 @@ template <class T> T legacy_property_result(CResult<T> result) {
     if (const auto* error_ptr = result.getError()) {
         if (error_ptr->code() == ErrorCode::PROPERTY_RANGE_VIOLATION)
             throw std::out_of_range(error_ptr->what());
-        if (error_ptr->code() == ErrorCode::DUPLICATE_ASSOCIATIVE_KEY)
+        if (error_ptr->code() == ErrorCode::DUPLICATE_ASSOCIATIVE_KEY ||
+            error_ptr->code() == ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN)
             throw std::invalid_argument(error_ptr->what());
         if (error_ptr->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE)
             throw memory::bad_any_cast();
