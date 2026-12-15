@@ -67,7 +67,9 @@ enum class ErrorCode {
     UNKNOWN_METHOD,
     AMBIGUOUS_METHOD,
     INVALID_RUNTIME_DEFINITION,
-    DUPLICATE_CLASS_NAME
+    DUPLICATE_CLASS_NAME,
+    RESOURCE_RETENTION_OVERFLOW,
+    INVALID_RESOURCE_OPERATION
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

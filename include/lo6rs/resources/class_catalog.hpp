@@ -94,17 +94,37 @@ public:
         check(i);
         return true;
     }
-    void retain(std::int32_t i) override {
-        catalog_detail::check_dependency(*this);
-        check(i);
-        auto next = catalog_detail::increment_count(count(i));
+    bool supportsResultRetention() const noexcept override { return true; }
+    CResult<std::monostate> retainImpl(std::int32_t i, CCallStackDebugContext& ctx) override {
+        const auto dependency = catalog_detail::check_dependency_impl(*this, ctx);
+        if (dependency.encounteredError())
+            return dependency;
+        if (!validId(i))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid class index"));
+        const auto next = catalog_detail::increment_count_impl(count(i), ctx);
+        if (next.encounteredError())
+            return CResult<std::monostate>::propagateFailure(next);
         if (m_counts.size() < size())
             m_counts.resize(size());
-        m_counts[i] = next;
+        m_counts[i] = next.value();
+        return std::monostate{};
+    }
+    CResult<std::monostate> releaseImpl(std::int32_t i, CCallStackDebugContext& ctx) override {
+        if (!validId(i))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid class index"));
+        const auto next = catalog_detail::decrement_count_impl(count(i), ctx);
+        if (next.encounteredError())
+            return CResult<std::monostate>::propagateFailure(next);
+        m_counts[i] = next.value();
+        return std::monostate{};
+    }
+    void retain(std::int32_t i) override {
+        CCallStackDebugContext ctx;
+        (void)catalog_detail::legacy_retention_result(retainImpl(i, ctx));
     }
     void release(std::int32_t i) override {
-        auto next = catalog_detail::decrement_count(count(i));
-        m_counts[i] = next;
+        CCallStackDebugContext ctx;
+        (void)catalog_detail::legacy_retention_result(releaseImpl(i, ctx));
     }
     const CClassInfo& get(std::int32_t i) const {
         catalog_detail::check_dependency(*this);

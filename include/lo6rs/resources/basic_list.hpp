@@ -239,14 +239,27 @@ public:
     bool deleted(std::int32_t i) const {
         return slot(i).m_count == DELETED_REFCOUNT;
     }
+    CResult<const CName*> itemNameImpl(std::int32_t i, CCallStackDebugContext& ctx) const override {
+        if (!validId(i))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid resource index"));
+        return &m_entries[static_cast<std::size_t>(i)]->m_name;
+    }
     const CName& itemName(std::int32_t i) const override {
-        return live(i).m_name;
+        CCallStackDebugContext ctx;
+        return *catalog_detail::legacy_retention_result(itemNameImpl(i, ctx));
+    }
+    CResult<std::int32_t> findIdImpl(std::string_view s, bool human_bool,
+        CCallStackDebugContext& ctx) const override {
+        const auto id = m_names.findImpl(s, human_bool, ctx);
+        if (id.encounteredError())
+            return id;
+        if (!validId(id.value()))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown resource name"));
+        return id;
     }
     std::int32_t findId(std::string_view s, bool human_bool = false) const override {
-        auto id = m_names.find(s, human_bool);
-        if (!validId(id))
-            throw std::out_of_range("unknown resource name");
-        return id;
+        CCallStackDebugContext ctx;
+        return catalog_detail::legacy_retention_result(findIdImpl(s, human_bool, ctx));
     }
     std::int32_t findCanonicalId(std::string_view name) const {
         return findId(name, true);
@@ -330,18 +343,41 @@ public:
         e.m_load = {};
         e.m_count = DELETED_REFCOUNT;
     }
-    void retain(std::int32_t i) override {
-        catalog_detail::check_dependency(*this);
-        auto& e = live(i);
+    bool supportsResultRetention() const noexcept override { return true; }
+    CResult<std::monostate> retainImpl(std::int32_t i, CCallStackDebugContext& ctx) override {
+        const auto dependency = catalog_detail::check_dependency_impl(*this, ctx);
+        if (dependency.encounteredError())
+            return dependency;
+        if (!validId(i))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid resource index"));
+        auto& e = *m_entries[static_cast<std::size_t>(i)];
         if (e.m_bPurging || m_bPurging)
-            throw std::logic_error("retain during purge");
-        e.m_count = catalog_detail::increment_count(e.m_count);
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION, "retain during purge"));
+        const auto next = catalog_detail::increment_count_impl(e.m_count, ctx);
+        if (next.encounteredError())
+            return CResult<std::monostate>::propagateFailure(next);
+        e.m_count = next.value();
         updateCandidate(i);
+        return std::monostate{};
+    }
+    CResult<std::monostate> releaseImpl(std::int32_t i, CCallStackDebugContext& ctx) override {
+        if (!validId(i))
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid resource index"));
+        auto& e = *m_entries[static_cast<std::size_t>(i)];
+        const auto next = catalog_detail::decrement_count_impl(e.m_count, ctx);
+        if (next.encounteredError())
+            return CResult<std::monostate>::propagateFailure(next);
+        e.m_count = next.value();
+        updateCandidate(i);
+        return std::monostate{};
+    }
+    void retain(std::int32_t i) override {
+        CCallStackDebugContext ctx;
+        (void)catalog_detail::legacy_retention_result(retainImpl(i, ctx));
     }
     void release(std::int32_t i) override {
-        auto& e = live(i);
-        e.m_count = catalog_detail::decrement_count(e.m_count);
-        updateCandidate(i);
+        CCallStackDebugContext ctx;
+        (void)catalog_detail::legacy_retention_result(releaseImpl(i, ctx));
     }
     T& get(std::int32_t i) {
         return loadResource(i);

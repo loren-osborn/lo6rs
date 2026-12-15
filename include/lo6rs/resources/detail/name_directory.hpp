@@ -25,12 +25,20 @@ public:
     bool containsAlias(std::string_view name) const {
         return m_programmatic.contains(name);
     }
-    std::int32_t find(std::string_view name, bool human_bool) const {
+    CResult<std::int32_t> findImpl(std::string_view name, bool human_bool,
+        CCallStackDebugContext& ctx) const {
         const auto& domain = human_bool ? m_human : m_programmatic;
         auto i = domain.find(name);
         if (i == domain.end())
-            throw std::out_of_range("unknown resource name");
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown resource name"));
         return i->second;
+    }
+    std::int32_t find(std::string_view name, bool human_bool) const {
+        CCallStackDebugContext ctx;
+        auto result = findImpl(name, human_bool, ctx);
+        if (result.encounteredError())
+            throw std::out_of_range(result.describeError());
+        return result.value();
     }
     const std::vector<std::int32_t>& order() const noexcept {
         return m_order;

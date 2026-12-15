@@ -37,6 +37,13 @@ public:
     }
     virtual std::uint32_t count(std::int32_t) const = 0;
     virtual bool resident(std::int32_t) const = 0;
+    virtual bool supportsResultRetention() const noexcept { return false; }
+    virtual CResult<std::monostate> retainImpl(std::int32_t, CCallStackDebugContext& ctx) {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource retention not migrated"));
+    }
+    virtual CResult<std::monostate> releaseImpl(std::int32_t, CCallStackDebugContext& ctx) {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource release not migrated"));
+    }
     virtual void retain(std::int32_t) = 0;
     virtual void release(std::int32_t) = 0;
     virtual void preload(std::int32_t) = 0;
