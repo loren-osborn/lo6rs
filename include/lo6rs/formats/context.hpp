@@ -19,7 +19,9 @@ struct CTextSyntax {
         return m_objectOpen == '{' && m_objectClose == '}' && m_collectionOpen == '[' &&
                m_collectionClose == ']' && m_assignment == '=' && m_separator == ';';
     }
-    void validate() const {
+    [[nodiscard]] CResult<std::monostate> tryValidate() const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"validate text syntax"});
         const bool native_pairs_bool = m_objectOpen == '{' && m_objectClose == '}' &&
                                        m_collectionOpen == '[' && m_collectionClose == ']';
         const bool exchanged_pairs_bool = m_objectOpen == '[' && m_objectClose == ']' &&
@@ -28,8 +30,14 @@ struct CTextSyntax {
             (m_assignment != '=' && m_assignment != ':') ||
             (m_separator != ';' && m_separator != ',') || m_indentation.size() > 32 ||
             m_indentation.find_first_not_of(" \t") != std::string::npos)
-            throw CError("invalid text syntax");
+            LO6RS_FAIL(context, CError("invalid text syntax"));
+        return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void validate() const {
+        (void)detail::legacy_result_value(tryValidate());
+    }
+#endif
 };
 /// Native relationship presented by an object codec, independent of topology.
 enum class ObjectEdgeKind { BORROWED, SHARED, WEAK, EMBEDDED };
@@ -201,17 +209,26 @@ public:
     }
 
     /// Internal structural tree identity claim. This is not a graph reference.
-    void claimRecordObject(const CObject& object, bool required = false) const {
+    [[nodiscard]] CResult<std::monostate> tryClaimRecordObject(const CObject& object,
+                                                              bool required = false) const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"claim structural tree identity"});
         if (!m_pRecordTreeWrite) {
             if (required)
-                throw CError("owning record body requires a structural tree write scope");
-            return;
+                LO6RS_FAIL(context, CError("owning record body requires a structural tree write scope"));
+            return std::monostate{};
         }
         if (!m_pRecordTreeWrite->m_bActive)
-            throw CError("expired structural tree write scope");
+            LO6RS_FAIL(context, CError("expired structural tree write scope"));
         if (!m_pRecordTreeWrite->m_seen.insert(&object).second)
-            throw CError("repeated object identity in structural tree");
+            LO6RS_FAIL(context, CError("repeated object identity in structural tree"));
+        return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void claimRecordObject(const CObject& object, bool required = false) const {
+        (void)detail::legacy_result_value(tryClaimRecordObject(object, required));
+    }
+#endif
 
     /// True only while this context participates in a live asset read.
     bool hasActiveAssetRead() const noexcept {
@@ -263,11 +280,13 @@ public:
         (void)detail::legacy_result_value(tryTransitionCompatibility(mode));
     }
 #endif
+#if LO6RS_HAS_EXCEPTIONS
     void selectCompatibility(const CClassInfo& cls, std::string profile) const {
         requireAssetRead();
         knowledge().m_pAssetContext->requireMutable();
         CAssetContext::selectProfile(*m_assetReadState.m_pState, cls, std::move(profile));
     }
+#endif
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
     const CClassInfo&
         addCompatibilityClass(std::unique_ptr<CClassInfo>,
@@ -357,25 +376,20 @@ public:
         child.m_execution.m_field = location;
         return child;
     }
-    /// Copy the policies for a nested value; throw Error when depth is exhausted.
-    CContext nested() const {
-        if (limits().m_maxDepth < 2)
-            throw CError("serialization depth limit exceeded");
-        auto child = *this;
-        --child.limits().m_maxDepth;
-        return child;
+    /// Copy the policies for a nested value; report exhaustion before copying.
+    [[nodiscard]] CResult<CContext> tryNested() const {
+        CCallStackDebugContext context;
+        return nestedImpl(context);
     }
-    /// Start an independent physical document using the parent's semantic policies
-    /// and asset transaction, if any. Dictionaries, object identities, traversal,
-    /// lexical state and format-private data are not inherited. An enclosing read
-    /// must propagate failures to roll back shared asset knowledge.
-    CContext nestedDocumentInheritingKnowledge() const {
-        if (m_assetReadState.m_pState)
-            requireAssetRead();
+    /// Start an independent physical document with inherited semantic knowledge.
+    [[nodiscard]] CResult<CContext> tryNestedDocumentInheritingKnowledge() const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"enter nested document with inherited knowledge"});
+        if (m_assetReadState.m_pState && !hasActiveAssetRead())
+            LO6RS_FAIL(context, CError("compatibility changes require an active asset read"));
         if (limits().m_maxDepth < 2)
-            throw CError("serialization depth limit exceeded");
-        // Inherit only the named semantic inputs. Every new execution member
-        // starts empty, without a manual reset list.
+            LO6RS_FAIL(context, CError("serialization depth limit exceeded"));
+        // Every execution member starts empty, without a manual reset list.
         CSerializationOptions options;
         options.limits() = limits();
         --options.limits().m_maxDepth;
@@ -385,15 +399,16 @@ public:
         child.m_assetReadState = m_assetReadState;
         return child;
     }
-    /// Start a child using independently supplied reusable options. It cannot
-    /// receive a live CContext, even accidentally. Parent limits remain binding.
-    CContext nestedDocumentIsolated(const CSerializationOptions& options = {}) const {
+    /// Start a child using independent reusable options; parent limits remain binding.
+    [[nodiscard]] CResult<CContext> tryNestedDocumentIsolated(const CSerializationOptions& options = {}) const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"enter isolated nested document"});
         if (limits().m_maxDepth < 2 || !options.limits().m_maxDepth)
-            throw CError("serialization depth limit exceeded");
+            LO6RS_FAIL(context, CError("serialization depth limit exceeded"));
         if (!options.bindings().empty() ||
             (knowledge().m_pAssetContext &&
              knowledge().m_pAssetContext == options.knowledge().m_pAssetContext))
-            throw CError("isolated nested document requires independent options");
+            LO6RS_FAIL(context, CError("isolated nested document requires independent options"));
         CContext child(options);
         child.limits().m_maxDepth = std::min(limits().m_maxDepth - 1, options.limits().m_maxDepth);
         child.limits().m_maxString = std::min(limits().m_maxString, options.limits().m_maxString);
@@ -405,12 +420,28 @@ public:
             std::min(limits().m_maxBlobBytes, options.limits().m_maxBlobBytes);
         return child;
     }
-    /// Enter a nested sequence element, retaining the field identity and incrementing depth.
-    CContext sequenceElement() const {
-        auto child = nested();
+    /// Enter a nested sequence element, retaining its field identity.
+    [[nodiscard]] CResult<CContext> trySequenceElement() const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"enter sequence element"});
+        auto result = nestedImpl(context);
+        if (result.encounteredError())
+            return CResult<CContext>::propagateFailure(result);
+        auto child = lo6rs::detail::take_fresh_success(std::move(result));
         ++child.m_execution.m_field.m_sequenceDepth;
         return child;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    // Unmigrated codecs still use these legacy value-returning helpers.
+    CContext nested() const { return detail::legacy_result_value(tryNested()); }
+    CContext nestedDocumentInheritingKnowledge() const {
+        return detail::legacy_result_value(tryNestedDocumentInheritingKnowledge());
+    }
+    CContext nestedDocumentIsolated(const CSerializationOptions& options = {}) const {
+        return detail::legacy_result_value(tryNestedDocumentIsolated(options));
+    }
+    CContext sequenceElement() const { return detail::legacy_result_value(trySequenceElement()); }
+#endif
     void select(const CClassInfo&, std::string);
     /// Bind a borrowed mutable object under a unique, nonempty identity.
     /// Both maps are updated atomically with respect to exceptions.
@@ -433,10 +464,20 @@ public:
 private:
     friend class detail::CAssetReadScope;
     friend class detail::CAssetClassBatch;
+    CResult<CContext> nestedImpl(CCallStackDebugContext& context) const {
+        CCallStackDebugContext::CFrame frame(context, {"enter nested value"});
+        if (limits().m_maxDepth < 2)
+            LO6RS_FAIL(context, CError("serialization depth limit exceeded"));
+        auto child = *this;
+        --child.limits().m_maxDepth;
+        return child;
+    }
+#if LO6RS_HAS_EXCEPTIONS
     void requireAssetRead() const {
         if (!hasActiveAssetRead())
             throw CError("compatibility changes require an active asset read");
     }
+#endif
 };
 namespace detail {
 inline CContextExecution& context_execution(CContext& context) noexcept {
@@ -445,6 +486,7 @@ inline CContextExecution& context_execution(CContext& context) noexcept {
 inline const CContextExecution& context_execution(const CContext& context) noexcept {
     return context.m_execution;
 }
+#if LO6RS_HAS_EXCEPTIONS
 /// A class-only savepoint. Build a batch against a private class inventory,
 /// retaining existing definitions so parent/duplicate checks work normally.
 /// Commit only that inventory, preserving the enclosing transaction object,
@@ -553,5 +595,6 @@ private:
         }
     }
 };
+#endif
 } // namespace detail
 } // namespace lo6rs::serialization

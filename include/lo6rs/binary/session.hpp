@@ -278,10 +278,11 @@ public:
                                                 std::string_view name) const override {
         return m_classes.recoveredField(cls, name);
     }
-    void noteTypedRecovery() override {
+    CResult<std::monostate> noteTypedRecoveryImpl(CCallStackDebugContext& context) override {
         if (!m_pRecovery || writingRecovery())
-            throw CError("typed binary recovery unavailable");
+            LO6RS_FAIL(context, CError("typed binary recovery unavailable"));
         m_bCapturedOpaque = true;
+        return std::monostate{};
     }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writingRecovery())
