@@ -46,9 +46,9 @@ macOS/Windows; native platform qualification still outstanding):
 
 ```sh
 cmake --list-presets
-cmake --preset ninja-clang-debug-results-nortti
-cmake --build --preset ninja-clang-debug-results-nortti --target lo6rs_development_core_probe --parallel 1
-ctest --preset ninja-clang-debug-results-nortti --output-on-failure
+cmake --preset ninja-clang-debug-err_as_val_only-nortti
+cmake --build --preset ninja-clang-debug-err_as_val_only-nortti --target lo6rs_development_core_probe --parallel 1
+ctest --preset ninja-clang-debug-err_as_val_only-nortti --output-on-failure
 cmake --preset ninja-gcc-debug-noexcept-nortti
 cmake --build --preset ninja-gcc-debug-noexcept-nortti --target lo6rs_development_core_probe --parallel 1
 cmake --preset ninja-clang-debug-exceptions-rtti

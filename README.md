@@ -80,14 +80,14 @@ and the [core-only CMake integration](https://github.com/loren-osborn/lo6rs/blob
 MSVC currently defaults to the Boost.Any workaround described below.
 
 ```sh
-cmake --preset ninja-gcc-debug-results-rtti
-cmake --build --preset ninja-gcc-debug-results-rtti
-ctest --preset ninja-gcc-debug-results-rtti
-./build/ninja-gcc-debug-results-rtti/lo6rs_catalog_demo
+cmake --preset ninja-gcc-debug-err_as_val_only-rtti
+cmake --build --preset ninja-gcc-debug-err_as_val_only-rtti
+ctest --preset ninja-gcc-debug-err_as_val_only-rtti
+./build/ninja-gcc-debug-err_as_val_only-rtti/lo6rs_catalog_demo
 ```
 
-On macOS choose `ninja-appleclang-debug-results-rtti`; on Windows choose
-`ninja-msvc-debug-results-rtti` in Developer PowerShell, or the native Visual
+On macOS choose `ninja-appleclang-debug-err_as_val_only-rtti`; on Windows choose
+`ninja-msvc-debug-err_as_val_only-rtti` in Developer PowerShell, or the native Visual
 Studio generator preset. The shared CMake presets isolate different compilers,
 build types, exception and RTTI modes. `make test PRESET=...` is an optional
 Unix launcher. See the [IDE setup guide](docs/ide-setup.md) for VS, VS Code,

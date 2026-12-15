@@ -6,6 +6,10 @@ Sprint 27 alternative bundle). Independently cloned and checked with `git fsck -
 
 ## Build-system commit
 
+Historical qualification below uses the original `results-*` preset names.
+The follow-up naming-only commit replaces those with `err_as_val_only-*`;
+compiler settings are unchanged (see [build guide](../build.md)).
+
 `9b0aff17` adds CMake schema-2 presets (minimum CMake 3.20 unchanged), 50
 visible configure presets and 62 build/test presets each. Compiler exception
 support, optional LO6RS exception propagation and compiler RTTI are distinct.

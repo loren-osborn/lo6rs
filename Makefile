@@ -11,9 +11,9 @@ GIT ?= git
 # Otherwise use the same named preset as IDEs and native CMake.
 ifeq ($(origin BUILD_DIR)$(origin CONFIG),undefinedundefined)
   ifeq ($(shell uname -s),Darwin)
-    PRESET ?= ninja-appleclang-debug-results-rtti
+    PRESET ?= ninja-appleclang-debug-err_as_val_only-rtti
   else
-    PRESET ?= ninja-gcc-debug-results-rtti
+    PRESET ?= ninja-gcc-debug-err_as_val_only-rtti
   endif
 endif
 ifneq ($(strip $(PRESET)),)
@@ -137,7 +137,7 @@ help:
 	  '  make doxygen-markdown Regenerate GitHub-readable reference in docs/api.' \
 	  '' \
 	  'Useful variables:' \
-	  '  PRESET=name              Shared CMake configure preset (default Ninja results-rtti).' \
+	  '  PRESET=name              Shared CMake configure preset (default Ninja err_as_val_only-rtti).' \
 	  '  BUILD_DIR=build[/name]   Build directory (must stay under build/).' \
 	  '  CONFIG=Debug|Release     CMake build type. Default: Debug.' \
 	  '  JOBS=N                   Parallel build jobs, including nested CTest builds. Default: 2.' \

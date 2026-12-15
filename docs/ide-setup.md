@@ -15,8 +15,8 @@ presets encode the build type; for VS, Xcode and Ninja Multi-Config append
 `-debug` or `-release` to the **build/test** preset, not the configure preset.
 The directory is `build/<configure-preset>`. IDEs should open the same source
 root and keep distinct binary directories per toolchain and compiler mode.
-Use `results-rtti` for general development while the core is being migrated;
-`results-nortti` tests native RTTI independence, `noexcept-nortti` exposes
+Use `err_as_val_only-rtti` for general development while the core is being migrated;
+`err_as_val_only-nortti` tests native RTTI independence, `noexcept-nortti` exposes
 remaining actual compiler-exception blockers, and `exceptions-rtti` enables
 optional source-site propagation. These are different from IDE debugger modes.
 Build the `lo6rs_development_features` and `lo6rs_compiler_features_*` targets
@@ -28,9 +28,9 @@ expected to pass; do not exclude the failing core targets to make it appear gree
 
 | Environment | Recommended workflow |
 |---|---|
-| Visual Studio | Open the repository with **File > Open > Folder** and use CMake Presets to select a `ninja-msvc-*`, `ninja-clangcl-*`, or `vs2022-msvc-x64-*` configuration, with the appropriate installed compiler environment. Alternatively configure `vs2022-msvc-x64-results-rtti`, then open the generated `lo6rs.sln` in that build tree. For VS 2019 use `vs-msvc-x64-*`. Select Debug/Release in the IDE; build and debug individual test executable targets. |
+| Visual Studio | Open the repository with **File > Open > Folder** and use CMake Presets to select a `ninja-msvc-*`, `ninja-clangcl-*`, or `vs2022-msvc-x64-*` configuration, with the appropriate installed compiler environment. Alternatively configure `vs2022-msvc-x64-err_as_val_only-rtti`, then open the generated `lo6rs.sln` in that build tree. For VS 2019 use `vs-msvc-x64-*`. Select Debug/Release in the IDE; build and debug individual test executable targets. |
 | VS Code | Install Microsoft's C/C++ and CMake Tools (or clangd for code analysis). Open the folder; use CMake: Select Configure Preset, Select Build Preset, Select Test Preset, Build, Run Tests and Debug. Select the test executable as the launch/debug target. Do not duplicate CMake flags in `c_cpp_properties.json`. |
-| Xcode | Install Xcode and command-line tools, configure `xcode-appleclang-results-rtti`, open `build/xcode-appleclang-results-rtti/lo6rs.xcodeproj`. Choose a target/scheme and Debug or Release. Use the matching CTest preset for suites; no handwritten Xcode project. |
+| Xcode | Install Xcode and command-line tools, configure `xcode-appleclang-err_as_val_only-rtti`, open `build/xcode-appleclang-err_as_val_only-rtti/lo6rs.xcodeproj`. Choose a target/scheme and Debug or Release. Use the matching CTest preset for suites; no handwritten Xcode project. |
 | Qt Creator | Open `CMakeLists.txt`, import CMake presets when prompted or import an existing build, select a kit with matching compiler, debugger and CMake generator. Qt itself is not required; leave `LO6RS_WITH_QT` off unless developing the Qt adapter. |
 | CLion | Open the CMake source root. Enable/import the preset-based CMake profiles, associate each with the correct local toolchain/environment and use its imported binary directory. Select a profile and run/debug a test target or CTest. Do not reuse a default profile directory for multiple modes. |
 | KDevelop | Open/import the existing `CMakeLists.txt` as a CMake project; select the matching compiler, generator and existing binary directory (or a new distinct directory); use the project's CMake build and launch targets. A separate KDevelop project generator is not required. |
@@ -51,7 +51,7 @@ named build directories.
 ## Other editors and optional legacy generators
 
 Ninja and Makefiles export `compile_commands.json` in the selected build tree.
-For clangd, use `clangd --compile-commands-dir=build/ninja-clang-debug-results-rtti`
+For clangd, use `clangd --compile-commands-dir=build/ninja-clang-debug-err_as_val_only-rtti`
 or configure the equivalent local editor setting. Vim/Neovim, Emacs, Kate,
 Sublime Text, CodeLite and other editors can use clangd/compilation databases
 plus external CMake build/test commands. Select a single-config build for an

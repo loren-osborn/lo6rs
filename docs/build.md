@@ -120,26 +120,26 @@ Choose a supported compiler/generator. The VS 2022 generator requires CMake
 3.21 or later; the VS 2019 generator remains available on the 3.20 baseline.
 
 ```sh
-cmake --preset ninja-gcc-debug-results-rtti
-cmake --build --preset ninja-gcc-debug-results-rtti --parallel 2
-ctest --preset ninja-gcc-debug-results-rtti
+cmake --preset ninja-gcc-debug-err_as_val_only-rtti
+cmake --build --preset ninja-gcc-debug-err_as_val_only-rtti --parallel 2
+ctest --preset ninja-gcc-debug-err_as_val_only-rtti
 cmake --preset ninja-gcc-debug-noexcept-nortti
 cmake --build --preset ninja-gcc-debug-noexcept-nortti --target lo6rs_development_features lo6rs_compiler_features_000
 ctest --preset ninja-gcc-debug-noexcept-nortti -R 'lo6rs_development_features|lo6rs_compiler_features_000'
 ```
 
-Use `ninja-appleclang-debug-results-rtti` on macOS, or
-`ninja-msvc-debug-results-rtti`/`ninja-clangcl-debug-results-rtti` from a matching
+Use `ninja-appleclang-debug-err_as_val_only-rtti` on macOS, or
+`ninja-msvc-debug-err_as_val_only-rtti`/`ninja-clangcl-debug-err_as_val_only-rtti` from a matching
 Windows Developer PowerShell with Ninja and the selected compiler installed.
 For native IDE generators:
 
 ```sh
-cmake --preset vs2022-msvc-x64-results-rtti
-cmake --build --preset vs2022-msvc-x64-results-rtti-debug
-ctest --preset vs2022-msvc-x64-results-rtti-debug
-cmake --preset xcode-appleclang-results-rtti
-cmake --build --preset xcode-appleclang-results-rtti-release
-ctest --preset xcode-appleclang-results-rtti-release
+cmake --preset vs2022-msvc-x64-err_as_val_only-rtti
+cmake --build --preset vs2022-msvc-x64-err_as_val_only-rtti-debug
+ctest --preset vs2022-msvc-x64-err_as_val_only-rtti-debug
+cmake --preset xcode-appleclang-err_as_val_only-rtti
+cmake --build --preset xcode-appleclang-err_as_val_only-rtti-release
+ctest --preset xcode-appleclang-err_as_val_only-rtti-release
 ```
 
 These are separate platform examples, not commands to run on every host. Ninja
@@ -151,10 +151,24 @@ See the [IDE guide](ide-setup.md) for generated projects and editor setup.
 |---|---|---|---|
 | `noexcept-nortti` | OFF | OFF | OFF |
 | `noexcept-rtti` | OFF | OFF | ON |
-| `results-nortti` | ON | OFF | OFF |
-| `results-rtti` | ON | OFF | ON |
+| `err_as_val_only-nortti` | ON | OFF | OFF |
+| `err_as_val_only-rtti` | ON | OFF | ON |
 | `exceptions-nortti` | ON | ON | OFF |
 | `exceptions-rtti` | ON | ON | ON |
+
+The `err_as_val_only` name means LO6RS reports errors as values rather than
+optionally propagating native exceptions; compiler exceptions remain enabled.
+It replaces the original `results` preset suffix. Existing `results-*` build
+trees are not deleted or moved. To reuse an existing tree, configure with the
+new preset and explicitly pass its original directory via `-B`, then build
+and test using that directory rather than the new build/test preset names.
+For example:
+
+```sh
+cmake --preset ninja-gcc-debug-err_as_val_only-rtti -B build/ninja-gcc-debug-results-rtti
+cmake --build build/ninja-gcc-debug-results-rtti
+ctest --test-dir build/ninja-gcc-debug-results-rtti
+```
 
 The standalone cache variables `LO6RS_COMPILER_EXCEPTIONS`,
 `LO6RS_NATIVE_EXCEPTION_PROPAGATION` and `LO6RS_COMPILER_RTTI` must all be
@@ -189,7 +203,7 @@ preset when retaining its compiler/generator/mode/type:
   "configurePresets": [
     {
       "name": "local-gcc-debug-coverage",
-      "inherits": "ninja-gcc-debug-results-rtti",
+      "inherits": "ninja-gcc-debug-err_as_val_only-rtti",
       "cacheVariables": {"LO6RS_ENABLE_COVERAGE": "ON"}
     }
   ],
@@ -199,7 +213,7 @@ preset when retaining its compiler/generator/mode/type:
 ```
 
 The inherited directory expression uses the new preset name. For a different
-build type, inherit hidden `ninja`, `gcc`, a mode base such as `results-rtti`,
+build type, inherit hidden `ninja`, `gcc`, a mode base such as `err_as_val_only-rtti`,
 and `dev-base`, then specify `CMAKE_BUILD_TYPE` (e.g. `RelWithDebInfo`). Set
 `CMAKE_TOOLCHAIN_FILE` or architecture in a distinct local preset. Do not
 materially change a shared preset through `-D` overrides. Alternatively use an
@@ -241,7 +255,7 @@ make distclean-preview # list all ignored untracked artifacts to remove
 make distclean   # remove ignored untracked files, including every build cache
 ```
 
-The launcher does not compile C++ or implement a second dependency graph. CMake remains the build-system authority. By default the launcher selects `ninja-gcc-debug-results-rtti` on Linux or `ninja-appleclang-debug-results-rtti` on macOS. `PRESET=name` selects a shared or local named preset using the standard `build/<name>` directory. Explicit `BUILD_DIR` or `CONFIG` without `PRESET` selects the legacy direct-CMake workflow; a CONFIG-only invocation uses `build/legacy-<CONFIG>`. The launcher rejects paths outside the relative `build/` tree and `..` components; this is a convenience check, not a sandbox for arbitrary command-line arguments or filesystem symlinks.
+The launcher does not compile C++ or implement a second dependency graph. CMake remains the build-system authority. By default the launcher selects `ninja-gcc-debug-err_as_val_only-rtti` on Linux or `ninja-appleclang-debug-err_as_val_only-rtti` on macOS. `PRESET=name` selects a shared or local named preset using the standard `build/<name>` directory. Explicit `BUILD_DIR` or `CONFIG` without `PRESET` selects the legacy direct-CMake workflow; a CONFIG-only invocation uses `build/legacy-<CONFIG>`. The launcher rejects paths outside the relative `build/` tree and `..` components; this is a convenience check, not a sandbox for arbitrary command-line arguments or filesystem symlinks.
 
 ```sh
 make test BUILD_DIR=build/gcc CONFIG=Debug JOBS=2 \
@@ -266,7 +280,7 @@ make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
 | `GIT` | `git`; executable for the repository-wide cleanup targets |
 | `PREFIX` | `$HOME/.local`; explicit install destination for headers and CMake metadata |
 
-Use `make test PRESET=ninja-gcc-debug-results-rtti` or `make test PRESET=ninja-gcc-debug-exceptions-rtti` to switch trees. `make clean PRESET=...` cleans only that tree. CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a fresh configuration of only one profile, remove its generated build directory yourself. For a repository-wide reset, use `make distclean` from the Git checkout root. It runs `git clean -fdX`: all ignored untracked files and directories, including every ignored build profile, local excludes and global Git ignore rules, are eligible for deletion. Tracked files (including local modifications), ordinary untracked files outside ignored directories, and nested Git repositories are preserved. `BUILD_DIR` does not restrict this target. It requires Git and refuses to run outside a checkout root; it does not require CMake.
+Use `make test PRESET=ninja-gcc-debug-err_as_val_only-rtti` or `make test PRESET=ninja-gcc-debug-exceptions-rtti` to switch trees. `make clean PRESET=...` cleans only that tree. CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a fresh configuration of only one profile, remove its generated build directory yourself. For a repository-wide reset, use `make distclean` from the Git checkout root. It runs `git clean -fdX`: all ignored untracked files and directories, including every ignored build profile, local excludes and global Git ignore rules, are eligible for deletion. Tracked files (including local modifications), ordinary untracked files outside ignored directories, and nested Git repositories are preserved. `BUILD_DIR` does not restrict this target. It requires Git and refuses to run outside a checkout root; it does not require CMake.
 
 **Warning:** ignored `*.bundle` and `*.gitbundle` files inside the checkout are also deleted. Keep backups outside the checkout and inspect `make distclean-preview` (`git clean -ndX`) before running it. A source archive without Git metadata must use ordinary CMake cleanup or manually remove its generated build directories. GNU Make is not required for a native CMake consumer. Optional API reference
 commands (`make doxygen`, `make doxygen-markdown`) are documented in the
