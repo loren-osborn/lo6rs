@@ -255,6 +255,14 @@ public:
             return valid;
         return restoreValueImpl(ptr, value, ctx);
     }
+    BoxedResult copyBoxedImpl(const memory::any& value, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::copyBoxedImpl(value, ctx);
+        const auto* ptr = memory::any_cast<Storage>(&value);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed variant type"));
+        return copyValueImpl(ptr, ctx);
+    }
     Status constructOwnedValueImpl(void* ptr, const memory::any& value, CCallStackDebugContext& ctx) const override {
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null variant storage"));

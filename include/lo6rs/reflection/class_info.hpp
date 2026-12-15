@@ -10,33 +10,70 @@
 #include <ilcpl/object_handles.hpp>
 
 namespace lo6rs {
-// Validate only completed descriptors; values remain distinguishable from absence.
-inline void validate_metadata(MetadataValues& values, MetadataTarget target, std::string_view owner,
-                              bool require_keys_bool = true) {
-    const auto& schema = metadata_schema();
-    for (auto& value : values) {
-        auto definition_ptr = schema.find(value.m_key, target);
+// Normalize metadata into a fresh vector. No supplied value or type binding is
+// changed before all keys, constraints and copies have succeeded.
+namespace detail {
+inline CResult<MetadataValues> prepare_metadata_impl(
+    const CMetadataSchema& schema, const MetadataValues& values, MetadataTarget target,
+    std::string_view owner, bool require_keys_bool, CCallStackDebugContext& ctx,
+    [[maybe_unused]] bool allow_legacy_bool = false) {
+    MetadataValues staged;
+    staged.reserve(values.size());
+    for (const auto& value : values) {
         const auto prefix = std::string(owner) + " metadata '" + std::string(value.m_key) + "': ";
+        CCallStackDebugContext::CFrame frame(ctx, {"validate metadata", {}, std::string(value.m_key),
+                                                   std::string(owner)});
+        const auto* definition_ptr = schema.find(value.m_key, target);
         if (!definition_ptr)
-            throw std::invalid_argument(prefix + "undeclared key or wrong target");
-        try {
-            definition_ptr->m_pType->validateBoxed(value.m_value);
-            value.m_value = definition_ptr->m_pType->copyBoxed(value.m_value);
-            value.m_pType = definition_ptr->m_pType;
-        } catch (const std::bad_alloc&) {
-            throw;
-        } catch (const std::exception& error) {
-            throw std::invalid_argument(prefix + error.what());
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION, prefix + "undeclared key or wrong target"));
+        if (find_metadata_value(staged, value.m_key))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, prefix + "duplicate key"));
+        const auto& type = *definition_ptr->m_pType;
+#if LO6RS_HAS_EXCEPTIONS
+        // Legacy application descriptors are explicitly selected only by
+        // migration-era publication entry points. Never retry a failed result.
+        if (allow_legacy_bool && !type.supportsResultValueOperations()) {
+            try {
+                type.validateBoxed(value.m_value);
+                staged.push_back({value.m_key, type.copyBoxed(value.m_value), definition_ptr->m_pType});
+            } catch (const std::bad_alloc&) {
+                throw;
+            } catch (const std::exception& error) {
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION, prefix + error.what()));
+            }
+            continue;
         }
+#endif
+        const auto valid = type.validateBoxedImpl(value.m_value, ctx);
+        if (valid.encounteredError())
+            return CResult<MetadataValues>::propagateFailure(valid);
+        auto copied = type.copyBoxedImpl(value.m_value, ctx);
+        if (copied.encounteredError())
+            return CResult<MetadataValues>::propagateFailure(copied);
+        staged.push_back({value.m_key, take_fresh_success(std::move(copied)), definition_ptr->m_pType});
     }
     for (const auto& definition : schema.definitions())
         if (require_keys_bool && definition.m_bRequired &&
             metadata_applies(definition.m_target, target) &&
-            !find_metadata_value(values, definition.m_name.m_programmatic))
-            throw std::invalid_argument(std::string(owner) + " metadata '" +
-                                        std::string(definition.m_name.m_programmatic) +
-                                        "': required key missing");
+            !find_metadata_value(staged, definition.m_name.m_programmatic)) {
+            CCallStackDebugContext::CFrame frame(ctx, {"validate metadata", {},
+                std::string(definition.m_name.m_programmatic), std::string(owner)});
+            LO6RS_FAIL(ctx, CError(ErrorCode::MISSING_METADATA_VALUE, std::string(owner) + " metadata '" +
+                std::string(definition.m_name.m_programmatic) + "': required key missing"));
+        }
+    return staged;
 }
+} // namespace detail
+#if LO6RS_HAS_EXCEPTIONS
+inline void validate_metadata(MetadataValues& values, MetadataTarget target, std::string_view owner,
+                              bool require_keys_bool = true) {
+    CCallStackDebugContext ctx;
+    auto result = detail::prepare_metadata_impl(metadata_schema(), values, target, owner, require_keys_bool, ctx, true);
+    if (result.encounteredError())
+        throw std::invalid_argument(result.describeError());
+    values = detail::take_fresh_success(std::move(result));
+}
+#endif
 
 namespace detail {
 inline void register_class(CClassInfo&, bool internal_bool = false);

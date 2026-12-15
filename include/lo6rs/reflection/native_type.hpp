@@ -248,6 +248,17 @@ public:
         }
         return CType::copyValueImpl(ptr, ctx);
     }
+    CResult<memory::any> copyBoxedImpl(const memory::any& value, CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<T>::value) {
+            if (supportsResultValueOperations()) {
+                const auto* ptr = memory::any_cast<T>(&value);
+                if (!ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                return copyValueImpl(ptr, ctx);
+            }
+        }
+        return CType::copyBoxedImpl(value, ctx);
+    }
     OperationResult requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations())
             return CType::requireReadReplacementImpl(ptr, ctx);

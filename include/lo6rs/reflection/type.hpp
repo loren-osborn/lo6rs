@@ -533,6 +533,10 @@ public:
     virtual CResult<memory::any> copyValueImpl(const void*, CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "copy not migrated"));
     }
+    /// Snapshot a boxed value using the descriptor's allocator/lifetime contract.
+    virtual CResult<memory::any> copyBoxedImpl(const memory::any&, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed copy not migrated"));
+    }
     /// A semantic default is explicitly supplied by each migrated descriptor.
     /// Never infer it from native storage identity or a legacy default hook.
     virtual CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const {
