@@ -36,6 +36,7 @@ public:
         return BindResult::SUCCESS;
     }
 
+#if LO6RS_HAS_EXCEPTIONS
     // Transitional throwing adapter for existing callers.
     template <class List> void bind(std::shared_ptr<List> list_ptr) {
         switch (tryBind(std::move(list_ptr))) {
@@ -47,6 +48,7 @@ public:
             throw std::invalid_argument("asset catalog type already bound");
         }
     }
+#endif
     template <class List> std::shared_ptr<List> find() const {
         auto i = position<List>();
         return i == m_catalogs.end() ? nullptr : std::static_pointer_cast<List>(i->second);

@@ -244,15 +244,25 @@ public:
                                                 : UnknownClassPolicy::REJECT)
                    : policy().m_unknownClasses;
     }
-    void transitionCompatibility(CompatibilityMode mode) const {
-        requireAssetRead();
-        knowledge().m_pAssetContext->requireMutable();
+    [[nodiscard]] CResult<std::monostate> tryTransitionCompatibility(CompatibilityMode mode) const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"transition active compatibility mode"});
+        if (!hasActiveAssetRead())
+            LO6RS_FAIL(context, CError("compatibility changes require an active asset read"));
+        auto writable = knowledge().m_pAssetContext->checkMutable(context);
+        if (writable.encounteredError())
+            return writable;
         if (mode == CompatibilityMode::PERMISSIVE && m_execution.m_pStreamValues &&
             !m_execution.m_pBinaryDocument && !m_execution.m_pStreamValues->preservesOpaqueValues())
-            throw CError("configured representation cannot preserve unknown values");
-        CAssetContext::transition(*m_assetReadState.m_pState,
-                                  knowledge().m_pAssetContext->ceiling(), mode);
+            LO6RS_FAIL(context, CError("configured representation cannot preserve unknown values"));
+        return CAssetContext::transitionImpl(*m_assetReadState.m_pState,
+                                            knowledge().m_pAssetContext->ceiling(), mode, context);
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void transitionCompatibility(CompatibilityMode mode) const {
+        (void)detail::legacy_result_value(tryTransitionCompatibility(mode));
+    }
+#endif
     void selectCompatibility(const CClassInfo& cls, std::string profile) const {
         requireAssetRead();
         knowledge().m_pAssetContext->requireMutable();
@@ -279,11 +289,21 @@ public:
         return knowledge().m_pAssetContext ? knowledge().m_pAssetContext->catalog<List>() : nullptr;
     }
     /// Stage catalog selection with version/profile discovery.
-    template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) const {
-        requireAssetRead();
-        knowledge().m_pAssetContext->requireMutable();
-        m_assetReadState.m_pState->m_catalogs.bind(std::move(list_ptr));
+    template <class List> [[nodiscard]] CResult<std::monostate> tryBindCatalog(std::shared_ptr<List> list_ptr) const {
+        CCallStackDebugContext context;
+        CCallStackDebugContext::CFrame frame(context, {"bind active asset catalog"});
+        if (!hasActiveAssetRead())
+            LO6RS_FAIL(context, CError("compatibility changes require an active asset read"));
+        auto writable = knowledge().m_pAssetContext->checkMutable(context);
+        if (writable.encounteredError())
+            return writable;
+        return CAssetContext::bindCatalogTo(*m_assetReadState.m_pState, std::move(list_ptr), context);
     }
+#if LO6RS_HAS_EXCEPTIONS
+    template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) const {
+        (void)detail::legacy_result_value(tryBindCatalog(std::move(list_ptr)));
+    }
+#endif
     /// Stage a contextual alternate descriptor with the active read transaction.
     void allowPropertyOverride(const CClassInfo&, std::string_view,
                                std::shared_ptr<const CType>) const;

@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/opaque.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <lo6rs/formats/catalog_bindings.hpp>
 #include <memory>
 #include <vector>
@@ -41,14 +42,101 @@ class CAssetContext {
     bool m_bReading = false;
     bool m_bFrozen = false;
 
-    void requireMutable() const {
-        if (m_bFrozen)
-            throw CError("frozen compatibility context cannot change definitions");
+    static bool validMode(CompatibilityMode mode, CompatibilityMode ceiling) noexcept {
+        return mode >= CompatibilityMode::STRICT && mode <= ceiling &&
+               ceiling <= CompatibilityMode::PERMISSIVE;
     }
-    static void transition(CState& state, CompatibilityMode ceiling, CompatibilityMode mode) {
+    CResult<std::monostate> checkMutable(CCallStackDebugContext& context) const {
+        if (m_bFrozen)
+            LO6RS_FAIL(context, CError("frozen compatibility context cannot change definitions"));
+        return std::monostate{};
+    }
+    CResult<std::monostate> checkIdle(CCallStackDebugContext& context) const {
+        if (m_bReading)
+            LO6RS_FAIL(context, CError("asset context has an active read"));
+        return std::monostate{};
+    }
+    static CResult<std::monostate> transitionImpl(CState& state, CompatibilityMode ceiling,
+                                                CompatibilityMode mode,
+                                                CCallStackDebugContext& context) {
         if (mode < state.m_mode || mode > ceiling)
-            throw CError("unauthorized compatibility mode transition");
+            LO6RS_FAIL(context, CError("unauthorized compatibility mode transition"));
         state.m_mode = mode;
+        return std::monostate{};
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary adapters for the unmigrated profile/definition operations.
+    void requireMutable() const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(checkMutable(context));
+    }
+    void requireIdle() const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(checkIdle(context));
+    }
+#endif
+    class CValidatedMode {
+        friend class CAssetContext;
+        CompatibilityMode m_mode, m_ceiling;
+        CValidatedMode(CompatibilityMode mode, CompatibilityMode ceiling) noexcept
+            : m_mode(mode), m_ceiling(ceiling) {}
+    };
+    static CResult<std::shared_ptr<CAssetContext>> createImpl(
+        CompatibilityMode mode, CompatibilityMode ceiling, std::size_t max_observations,
+        CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"create asset context"});
+        if (!validMode(mode, ceiling))
+            LO6RS_FAIL(context, CError("invalid compatibility mode or ceiling"));
+        return memory::make_shared<CAssetContext>(CValidatedMode{mode, ceiling}, max_observations);
+    }
+    CResult<std::monostate> transitionToImpl(CompatibilityMode mode,
+                                            CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"transition compatibility mode"});
+        auto idle = checkIdle(context);
+        if (idle.encounteredError())
+            return idle;
+        auto writable = checkMutable(context);
+        if (writable.encounteredError())
+            return writable;
+        return transitionImpl(*m_pState, m_ceiling, mode, context);
+    }
+    template <class List>
+    CResult<std::monostate> bindCatalogImpl(std::shared_ptr<List> list_ptr,
+                                           CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"bind asset catalog"});
+        auto idle = checkIdle(context);
+        if (idle.encounteredError())
+            return idle;
+        auto writable = checkMutable(context);
+        if (writable.encounteredError())
+            return writable;
+        return bindCatalogTo(*m_pState, std::move(list_ptr), context);
+    }
+    template <class List>
+    static CResult<std::monostate> bindCatalogTo(CState& state, std::shared_ptr<List> list_ptr,
+                                                CCallStackDebugContext& context) {
+        using Status = detail::CCatalogBindings::BindResult;
+        switch (state.m_catalogs.tryBind(std::move(list_ptr))) {
+        case Status::SUCCESS:
+            return std::monostate{};
+        case Status::NULL_CATALOG:
+            LO6RS_FAIL(context, CError("null asset catalog"));
+        case Status::DUPLICATE_TYPE:
+            LO6RS_FAIL(context, CError("asset catalog type already bound"));
+        }
+        std::terminate();
+    }
+    CResult<std::shared_ptr<CAssetContext>> freezeImpl(CCallStackDebugContext& context) const {
+        CCallStackDebugContext::CFrame frame(context, {"freeze asset context"});
+        auto idle = checkIdle(context);
+        if (idle.encounteredError())
+            return CResult<std::shared_ptr<CAssetContext>>::propagateFailure(idle);
+        auto frozen_ptr = memory::make_shared<CAssetContext>(
+            CValidatedMode{CompatibilityMode::TRANSLATED, CompatibilityMode::TRANSLATED}, 4096);
+        frozen_ptr->m_pState = memory::make_shared<CState>(*m_pState);
+        frozen_ptr->m_pState->m_mode = CompatibilityMode::TRANSLATED;
+        frozen_ptr->m_bFrozen = true;
+        return frozen_ptr;
     }
     static void selectProfile(CState&, const CClassInfo&, CCompatibilityProfile);
     static void selectProfile(CState&, const CClassInfo&, std::string);
@@ -57,22 +145,38 @@ class CAssetContext {
     static bool visible(const CState&, const CClassInfo&);
     static void allowOverride(CState&, const CClassInfo&, std::string_view,
                               std::shared_ptr<const CType>);
-    void requireIdle() const {
-        if (m_bReading)
-            throw CError("asset context has an active read");
-    }
-
 public:
-    explicit CAssetContext(CompatibilityMode mode = CompatibilityMode::STRICT)
-        : CAssetContext(mode, mode) {}
+    // The private token is issued only after validation. Public for allocate_shared.
+    CAssetContext(CValidatedMode modes, std::size_t max_observations)
+        : m_ceiling(modes.m_ceiling), m_maxObservations(max_observations),
+          m_pState(memory::make_shared<CState>(CState{modes.m_mode, {}, {}, {}, 0, {}, {}})) {}
+    CAssetContext() : CAssetContext(CValidatedMode{CompatibilityMode::STRICT,
+                                                 CompatibilityMode::STRICT}, 4096) {}
+#if LO6RS_HAS_EXCEPTIONS
+    // Transitional constructor for existing callers. Prefer tryCreate().
+    explicit CAssetContext(CompatibilityMode mode) : CAssetContext(mode, mode) {}
     CAssetContext(CompatibilityMode mode, CompatibilityMode ceiling,
                   std::size_t max_observations = 4096)
-        : m_ceiling(ceiling), m_maxObservations(max_observations),
-          m_pState(memory::make_shared<CState>(CState{mode, {}, {}, {}, 0, {}, {}})) {
-        if (mode < CompatibilityMode::STRICT || mode > ceiling ||
-            ceiling > CompatibilityMode::PERMISSIVE)
+        : CAssetContext(CValidatedMode{mode, ceiling}, max_observations) {
+        if (!validMode(mode, ceiling))
             throw std::invalid_argument("invalid compatibility mode or ceiling");
     }
+#endif
+    [[nodiscard]] static CResult<std::shared_ptr<CAssetContext>> tryCreate(
+        CompatibilityMode mode, CompatibilityMode ceiling, std::size_t max_observations = 4096) {
+        CCallStackDebugContext context;
+        return createImpl(mode, ceiling, max_observations, context);
+    }
+    [[nodiscard]] static CResult<std::shared_ptr<CAssetContext>> tryCreate(CompatibilityMode mode) {
+        return tryCreate(mode, mode);
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    static std::shared_ptr<CAssetContext> create(CompatibilityMode mode, CompatibilityMode ceiling,
+                                                 std::size_t max_observations = 4096) {
+        CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
+        return lo6rs::detail::take_fresh_success(createImpl(mode, ceiling, max_observations, context));
+    }
+#endif
     CAssetContext(const CAssetContext&) = delete;
     CAssetContext& operator=(const CAssetContext&) = delete;
     CompatibilityMode mode() const noexcept {
@@ -81,16 +185,21 @@ public:
     CompatibilityMode ceiling() const noexcept {
         return m_ceiling;
     }
+    [[nodiscard]] CResult<std::monostate> tryTransitionTo(CompatibilityMode mode) {
+        CCallStackDebugContext context;
+        return transitionToImpl(mode, context);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Existing consumers still catch the legacy CError. Remove on call-chain migration.
     void transitionTo(CompatibilityMode mode) {
-        requireIdle();
-        requireMutable();
-        transition(*m_pState, m_ceiling, mode);
+        (void)detail::legacy_result_value(tryTransitionTo(mode));
     }
     void select(const CClassInfo& cls, std::string profile) {
         requireIdle();
         requireMutable();
         selectProfile(*m_pState, cls, std::move(profile));
     }
+#endif
     /// Install a context-specific bidirectional field/class migration without
     /// altering the compiled CClassInfo or its registered profiles.
     void select(const CClassInfo&, CCompatibilityProfile);
@@ -100,11 +209,15 @@ public:
                                std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
     /// Bind a concrete, owned catalog (including its tag) to this environment.
     /// Bindings are fixed; a different source uses a different context.
-    template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) {
-        requireIdle();
-        requireMutable();
-        m_pState->m_catalogs.bind(std::move(list_ptr));
+    template <class List> [[nodiscard]] CResult<std::monostate> tryBindCatalog(std::shared_ptr<List> list_ptr) {
+        CCallStackDebugContext context;
+        return bindCatalogImpl(std::move(list_ptr), context);
     }
+#if LO6RS_HAS_EXCEPTIONS
+    template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) {
+        (void)detail::legacy_result_value(tryBindCatalog(std::move(list_ptr)));
+    }
+#endif
     template <class List> std::shared_ptr<List> catalog() const {
         return m_pState->m_catalogs.find<List>();
     }
@@ -113,14 +226,15 @@ public:
     void allowPropertyOverride(const CClassInfo&, std::string_view, std::shared_ptr<const CType>);
     /// Create a non-learning compatibility snapshot. Definitions remain shared
     /// and immutable; future observations in this bubble do not change it.
-    std::shared_ptr<CAssetContext> freeze() const {
-        requireIdle();
-        auto frozen_ptr = memory::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
-        frozen_ptr->m_pState = memory::make_shared<CState>(*m_pState);
-        frozen_ptr->m_pState->m_mode = CompatibilityMode::TRANSLATED;
-        frozen_ptr->m_bFrozen = true;
-        return frozen_ptr;
+    [[nodiscard]] CResult<std::shared_ptr<CAssetContext>> tryFreeze() const {
+        CCallStackDebugContext context;
+        return freezeImpl(context);
     }
+#if LO6RS_HAS_EXCEPTIONS
+    std::shared_ptr<CAssetContext> freeze() const {
+        return detail::legacy_result_value(tryFreeze());
+    }
+#endif
     bool frozen() const noexcept {
         return m_bFrozen;
     }

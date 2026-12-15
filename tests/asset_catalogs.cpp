@@ -91,6 +91,16 @@ void check_catalog_binding_types() {
     check(bindings.tryBind(catalog_ptr) == Result::DUPLICATE_TYPE);
     rejects([&] { bindings.bind(catalog_ptr); });
     check(bindings.find<Catalog>() == catalog_ptr && bindings.find<NamedList>() == names_ptr);
+    CAssetContext asset;
+    check(asset.tryBindCatalog(std::shared_ptr<Catalog>{}).encounteredError());
+    check(asset.tryBindCatalog(catalog_ptr).hasValue());
+    check(asset.tryBindCatalog(make_catalog(2, false)).encounteredError());
+    check(asset.catalog<Catalog>() == catalog_ptr);
+    auto frozen = asset.tryFreeze();
+    check(frozen.hasValue() && frozen.value()->catalog<Catalog>() == catalog_ptr);
+    check(frozen.value()->tryBindCatalog(names_ptr).encounteredError());
+    check(!frozen.value()->catalog<NamedList>());
+
 }
 void check_named_lists() {
     auto a_ptr = std::make_shared<NamedList>(CName{"names", "Names"}, value_type<std::string>(),
