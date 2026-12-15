@@ -11,11 +11,11 @@ namespace lo6rs::serialization {
 enum class DeflateWrapper { RAW, ZLIB, GZIP };
 
 namespace stream_detail {
-class CDeflateTransform final : public CByteTransform {
+class CDeflateTransform final : public CNativeByteTransform {
     int m_windowBits, m_level;
     std::optional<std::size_t> m_expectedDecodedBytes;
 
-    static int window_bits(DeflateWrapper wrapper) {
+    static CResult<int> window_bits(DeflateWrapper wrapper, CCallStackDebugContext& ctx) {
         switch (wrapper) {
         case DeflateWrapper::RAW:
             return -MAX_WBITS;
@@ -24,7 +24,7 @@ class CDeflateTransform final : public CByteTransform {
         case DeflateWrapper::GZIP:
             return MAX_WBITS + 16;
         }
-        throw CLegacyException("invalid DEFLATE wrapper");
+        LO6RS_FAIL(ctx, CError("invalid DEFLATE wrapper"));
     }
     struct CEnd {
         z_stream& m_stream;
@@ -36,15 +36,15 @@ class CDeflateTransform final : public CByteTransform {
                 (void)inflateEnd(&m_stream);
         }
     };
-    std::size_t apply(std::string_view bytes, std::ostream& out, bool forward) const {
+    CResult<std::size_t> apply(std::string_view bytes, std::ostream& out, bool forward, CCallStackDebugContext& ctx) const {
         if (forward && m_expectedDecodedBytes && bytes.size() != *m_expectedDecodedBytes)
-            throw CLegacyException("DEFLATE decoded extent mismatch");
+            LO6RS_FAIL(ctx, CError("DEFLATE decoded extent mismatch"));
         z_stream stream{};
         const auto initialized = forward ? deflateInit2(&stream, m_level, Z_DEFLATED, m_windowBits,
                                                         8, Z_DEFAULT_STRATEGY)
                                          : inflateInit2(&stream, m_windowBits);
         if (initialized != Z_OK)
-            throw CLegacyException("DEFLATE initialization failed");
+            LO6RS_FAIL(ctx, CError("DEFLATE initialization failed"));
         const CEnd cleanup{stream, forward};
         std::size_t assigned = 0, produced = 0;
         std::array<Bytef, 4096> buffer{};
@@ -67,40 +67,44 @@ class CDeflateTransform final : public CByteTransform {
                         : inflate(&stream, Z_NO_FLUSH);
             const auto count = buffer.size() - stream.avail_out;
             if (status != Z_OK && status != Z_STREAM_END)
-                throw CLegacyException("invalid or incomplete DEFLATE stream");
+                LO6RS_FAIL(ctx, CError("invalid or incomplete DEFLATE stream"));
             if (count > std::numeric_limits<std::size_t>::max() - produced ||
                 (!forward && m_expectedDecodedBytes && count > *m_expectedDecodedBytes - produced))
-                throw CLegacyException("DEFLATE decoded extent exceeded");
+                LO6RS_FAIL(ctx, CError("DEFLATE decoded extent exceeded"));
             produced += count;
-            out.write(reinterpret_cast<const char*>(buffer.data()),
-                      static_cast<std::streamsize>(count));
-            if (!out)
-                throw CLegacyException("DEFLATE output budget exceeded");
+            const auto written = detail::write_bytes_impl(out,
+                std::string_view(reinterpret_cast<const char*>(buffer.data()), count), ctx);
+            if (written.encounteredError())
+                return CResult<std::size_t>::propagateFailure(written);
             if (status == Z_STREAM_END) {
                 if (assigned != bytes.size() || stream.avail_in)
-                    throw CLegacyException("trailing bytes after DEFLATE stream");
+                    LO6RS_FAIL(ctx, CError("trailing bytes after DEFLATE stream"));
                 if (!forward && m_expectedDecodedBytes && produced != *m_expectedDecodedBytes)
-                    throw CLegacyException("DEFLATE decoded extent mismatch");
+                    LO6RS_FAIL(ctx, CError("DEFLATE decoded extent mismatch"));
                 return bytes.size();
             }
             if (before == stream.avail_in && !count)
-                throw CLegacyException("DEFLATE made no progress");
+                LO6RS_FAIL(ctx, CError("DEFLATE made no progress"));
         }
     }
 
+    CDeflateTransform(int window, int level, std::optional<std::size_t> expected_decoded_bytes)
+        : m_windowBits(window), m_level(level), m_expectedDecodedBytes(expected_decoded_bytes) {}
 public:
-    CDeflateTransform(DeflateWrapper wrapper, int level,
-                      std::optional<std::size_t> expected_decoded_bytes)
-        : m_windowBits(window_bits(wrapper)), m_level(level),
-          m_expectedDecodedBytes(expected_decoded_bytes) {
+    static CResult<std::shared_ptr<const CByteTransform>> createImpl(DeflateWrapper wrapper, int level,
+        std::optional<std::size_t> expected_decoded_bytes, CCallStackDebugContext& ctx) {
+        const auto window = window_bits(wrapper, ctx);
+        if (window.encounteredError())
+            return CResult<std::shared_ptr<const CByteTransform>>::propagateFailure(window);
         if (level < Z_DEFAULT_COMPRESSION || level > Z_BEST_COMPRESSION)
-            throw CLegacyException("invalid DEFLATE compression level");
+            LO6RS_FAIL(ctx, CError("invalid DEFLATE compression level"));
+        return std::shared_ptr<const CByteTransform>(new CDeflateTransform(window.value(), level, expected_decoded_bytes));
     }
-    std::size_t encode(std::string_view bytes, std::ostream& out) const override {
-        return apply(bytes, out, true);
+    CResult<std::size_t> encodeImpl(std::string_view bytes, std::ostream& out, CCallStackDebugContext& ctx) const override {
+        return apply(bytes, out, true, ctx);
     }
-    std::size_t decode(std::string_view bytes, std::ostream& out) const override {
-        return apply(bytes, out, false);
+    CResult<std::size_t> decodeImpl(std::string_view bytes, std::ostream& out, CCallStackDebugContext& ctx) const override {
+        return apply(bytes, out, false, ctx);
     }
 };
 } // namespace stream_detail
@@ -110,10 +114,15 @@ public:
  * are deliberately unsupported. Encoded bytes need not be reproducible
  * across backend releases. The caller supplies independent pipeline limits.
  */
-inline std::shared_ptr<const CByteTransform>
-deflate_transform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
-                  std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
-    return std::make_shared<stream_detail::CDeflateTransform>(wrapper, level,
-                                                              expected_decoded_bytes);
+inline auto tryDeflateTransform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
+    std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CDeflateTransform::createImpl(wrapper, level, expected_decoded_bytes, ctx);
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline std::shared_ptr<const CByteTransform> deflate_transform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
+    std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
+    return detail::legacy_result_value(tryDeflateTransform(wrapper, level, expected_decoded_bytes));
+}
+#endif
 } // namespace lo6rs::serialization
