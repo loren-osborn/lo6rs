@@ -15,6 +15,9 @@ namespace detail {
 // Legacy/custom formats and legacy-only element codecs retain their grammar.
 template <class T, class F>
 concept NativeResultSequenceElement = NativeSequence<F> &&
+    // Direct-only codecs cannot replace legacy collection codecs that still
+    // dispatch document-local traversal. Remove this marker when traversal migrates.
+    (!requires { CCodec<T, F>::RESULT_DIRECT_BINDINGS_ONLY; }) &&
     requires(std::ostream& out, std::istream& in, const T& value, const CContext& c,
              CCallStackDebugContext& context) {
         { CCodec<T, F>::writeImpl(out, value, c, context) } -> std::same_as<CResult<std::monostate>>;

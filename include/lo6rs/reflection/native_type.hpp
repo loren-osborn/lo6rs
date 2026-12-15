@@ -35,12 +35,19 @@ template <class T> inline constexpr bool result_native_scalar =
     serialization::detail::NativeBinaryScalar<T> || std::is_enum_v<T> || result_native_string<T>;
 template <class T> struct CResultNativeStorage
     : std::bool_constant<result_native_scalar<T>> {};
+template <class T> struct CResultNativeObjectReference : std::false_type {};
 template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-struct CResultNativeStorage<T*> : std::true_type {};
+struct CResultNativeObjectReference<T*> : std::true_type {};
 template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-struct CResultNativeStorage<std::shared_ptr<T>> : std::true_type {};
+struct CResultNativeObjectReference<std::shared_ptr<T>> : std::true_type {};
 template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-struct CResultNativeStorage<std::weak_ptr<T>> : std::true_type {};
+struct CResultNativeObjectReference<std::weak_ptr<T>> : std::true_type {};
+template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<T*> : CResultNativeObjectReference<T*> {};
+template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<std::shared_ptr<T>> : CResultNativeObjectReference<std::shared_ptr<T>> {};
+template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<std::weak_ptr<T>> : CResultNativeObjectReference<std::weak_ptr<T>> {};
 template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
     : std::bool_constant<!std::same_as<T, bool> && CResultNativeStorage<T>::value &&
         std::default_initializable<A> &&
@@ -201,7 +208,11 @@ public:
                           const serialization::CContext& c) const noexcept override {
         if constexpr (detail::result_native_string<T>)
             return supportsResultValueOperations() && serialization::detail::supports_string_result(f, c);
-        if constexpr (detail::result_native_scalar<T> && serialization::FullySerializable<T>)
+        if constexpr (detail::CResultNativeObjectReference<T>::value)
+            if (c.hasTraversalServices())
+                return false; // Document-local legacy traversal must retain its own codec path.
+        if constexpr ((detail::result_native_scalar<T> || detail::CResultNativeObjectReference<T>::value) &&
+                      serialization::FullySerializable<T>)
             return supportsResultValueOperations() && serialization::detail::supports_result_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f);
         return false;
@@ -303,7 +314,8 @@ public:
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
           const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
-        if constexpr (detail::result_native_scalar<T> && serialization::FullySerializable<T>) {
+        if constexpr ((detail::result_native_scalar<T> || detail::CResultNativeObjectReference<T>::value) &&
+                      serialization::FullySerializable<T>) {
             if (supportsResultIO(f, c)) {
                 CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar read", {}, std::string(c.field().m_name)});
                 auto value = [&] {
@@ -328,7 +340,8 @@ public:
     }
     OperationResult writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
           const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
-        if constexpr (detail::result_native_scalar<T> && serialization::FullySerializable<T>) {
+        if constexpr ((detail::result_native_scalar<T> || detail::CResultNativeObjectReference<T>::value) &&
+                      serialization::FullySerializable<T>) {
             if (supportsResultIO(f, c)) {
                 CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar write", {}, std::string(c.field().m_name)});
                 const auto valid = validateImpl(ptr, ctx);

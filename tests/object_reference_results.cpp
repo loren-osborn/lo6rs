@@ -4,6 +4,7 @@
 #include <source_location>
 
 using namespace lo6rs;
+using namespace lo6rs::serialization;
 namespace {
 struct CNode : CObject { LO6RS_DECLARE_CLASS(CNode, CObject); };
 struct COther : CObject { LO6RS_DECLARE_CLASS(COther, CObject); };
@@ -11,6 +12,69 @@ LO6RS_BEGIN_CLASS_NAMED(CNode, "ReferenceNode", "Reference Node") LO6RS_END_CLAS
 LO6RS_BEGIN_CLASS_NAMED(COther, "ReferenceOther", "Reference Other") LO6RS_END_CLASS()
 void check(bool condition, std::source_location location = std::source_location::current()) {
     if (!condition) { std::fprintf(stderr, "failed at %u\n", location.line()); std::abort(); }
+}
+void test_direct() {
+    CCallStackDebugContext ctx;
+    auto owner = std::make_shared<CNode>();
+    CNode stack;
+    COther other;
+    const CNode constant;
+    CContext c;
+    check(c.tryBind("1", *owner).hasValue());
+    check(c.tryBind("2", stack).hasValue());
+    check(c.tryBind("3", other).hasValue());
+    check(c.tryBind("4", constant).hasValue());
+    auto raw = object_pointer_type<CNode>(false);
+    auto const_raw = object_pointer_type<const CNode>();
+    auto shared = shared_object_type<CNode>(false);
+    auto weak = weak_object_type<CNode>();
+    const auto write_id = [&](const CFormat& f, const std::string& id) {
+        std::ostringstream bytes;
+        check(write_dispatch_impl(f, bytes, id, c, ctx).hasValue());
+        return bytes.str();
+    };
+    for (auto f : formats()) {
+        check(raw->supportsResultIO(*f, c) && shared->supportsResultIO(*f, c) && weak->supportsResultIO(*f, c));
+        auto* raw_ptr = owner.get();
+        std::ostringstream bytes, legacy;
+        check(raw->writeImpl(bytes, &raw_ptr, *f, c, ctx).hasValue());
+        raw->write(legacy, &raw_ptr, *f, c);
+        check(bytes.str() == write_id(*f, "1") && bytes.str() == legacy.str());
+        CNode* destination_ptr = &stack;
+        std::istringstream input(bytes.str());
+        check(raw->readImpl(input, &destination_ptr, *f, c, ctx).hasValue() && destination_ptr == owner.get());
+        for (auto invalid : {"", "3", "4", "unknown"}) {
+            std::istringstream bad(write_id(*f, invalid));
+            check(raw->readImpl(bad, &destination_ptr, *f, c, ctx).encounteredError() && destination_ptr == owner.get());
+        }
+        std::istringstream const_input(write_id(*f, "4"));
+        const CNode* const_ptr = nullptr;
+        check(const_raw->readImpl(const_input, &const_ptr, *f, c, ctx).hasValue() && const_ptr == &constant);
+        std::istringstream shared_input(bytes.str());
+        std::shared_ptr<CNode> shared_ptr;
+        check(shared->readImpl(shared_input, &shared_ptr, *f, c, ctx).hasValue() && shared_ptr == owner);
+        std::istringstream no_owner(write_id(*f, "2"));
+        check(shared->readImpl(no_owner, &shared_ptr, *f, c, ctx).encounteredError() && shared_ptr == owner);
+        const auto count = owner.use_count();
+        std::istringstream weak_input(bytes.str());
+        std::weak_ptr<CNode> observed;
+        check(weak->readImpl(weak_input, &observed, *f, c, ctx).hasValue() && observed.lock() == owner);
+        check(owner.use_count() == count);
+        std::istringstream null_input(write_id(*f, ""));
+        check(weak->readImpl(null_input, &observed, *f, c, ctx).hasValue() && observed.expired());
+        auto unregistered = std::make_shared<CNode>();
+        auto* unregistered_ptr = unregistered.get();
+        std::ostringstream rejected;
+        check(raw->writeImpl(rejected, &unregistered_ptr, *f, c, ctx).encounteredError() && rejected.str().empty());
+        auto traversal = c;
+        traversal.bindings().m_discoverObject = [](const CObject&) { return "external"; };
+        check(!raw->supportsResultIO(*f, traversal));
+        check(write_dispatch_impl(*f, rejected, raw_ptr, traversal, ctx).encounteredError() && rejected.str().empty());
+        // Legacy collection traversal must not select a direct-only raw codec.
+        std::ostringstream legacy_collection;
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, legacy_collection, std::vector<CNode*>{raw_ptr, unregistered_ptr}, traversal);
+        check(!legacy_collection.str().empty());
+    }
 }
 void test() {
     CCallStackDebugContext ctx;
@@ -71,4 +135,4 @@ void test() {
 #endif
 }
 }
-int main() { test(); }
+int main() { test(); test_direct(); }
