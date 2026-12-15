@@ -69,6 +69,26 @@ int main() {
     catch (const CException& e) { caught = e.error().code() == ErrorCode::INVALID_RESOURCE_OPERATION; }
     check(caught && ref.index() == a && list.count(a) == 1 && list.count(b) == 0);
 #endif
+    // The legacy callback boundary shares the same staged-retention cleanup.
+    // A rejected or reentrant change must leave the stack reusable and preserve
+    // the exact exception, not only its category.
+    const auto failure = std::make_exception_ptr(std::logic_error("legacy rejection"));
+    auto legacy_reject = [&](const auto& old_ref, auto old, auto next) {
+        check(old_ref.index() == a && old == a && next == b && list.count(b) == 1);
+        std::rethrow_exception(failure);
+    };
+    const auto legacy_failed = ref.trySet(b, legacy_reject);
+    check(!legacy_failed.m_bSuccess && legacy_failed.m_error == failure);
+    check(ref.index() == a && list.count(a) == 1 && list.count(b) == 0);
+    auto legacy_accept = [](const auto&, auto, auto) {};
+    const auto legacy_reentered = ref.trySet(b, [&](const auto&, auto, auto) {
+        const auto inner = ref.trySet(-1, legacy_accept);
+        check(!inner.m_bSuccess && inner.m_error);
+        std::rethrow_exception(inner.m_error);
+    });
+    check(!legacy_reentered.m_bSuccess && ref.index() == a && list.count(b) == 0);
+    check(ref.trySet(b, legacy_accept).m_bSuccess && ref.index() == b && list.count(b) == 1);
+    check(ref.trySet(a, legacy_accept).m_bSuccess && ref.index() == a && list.count(b) == 0);
     check(ref.setImpl(b, accept, ctx).hasValue() && ref.index() == b && list.count(b) == 1 && list.count(a) == 0);
     const auto local_ref = Ref::createImpl(local_a, local, ctx);
     check(local_ref.hasValue() && local->count(local_a) == 1);

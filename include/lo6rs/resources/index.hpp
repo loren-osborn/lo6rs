@@ -41,7 +41,9 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
             if (list_ptr->releaseImpl(i, ctx).encounteredError())
                 std::terminate();
         } else {
-            try { list_ptr->release(i); } catch (...) { std::terminate(); }
+            // The noexcept ownership boundary already terminates on a legacy
+            // release failure; no catch/rethrow machinery is required.
+            list_ptr->release(i);
         }
     }
     void release() noexcept { releaseOwned(m_pList, m_index); }
@@ -73,6 +75,19 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
         static thread_local memory::Vector<const CResourceIndex*> active_indices;
         return active_indices;
     }
+    // Both result and legacy setters stage exactly one counted reference.
+    // Rollback releases it before leaving the active-setter stack.
+    struct CTransaction {
+        memory::Vector<const CResourceIndex*>& m_active;
+        List* m_pNext;
+        std::int32_t m_next;
+        bool m_bRetained = false;
+        ~CTransaction() noexcept {
+            if (m_bRetained)
+                releaseOwned(m_pNext, m_next);
+            m_active.pop_back();
+        }
+    };
     CResourceIndex(std::int32_t i, std::shared_ptr<List> owner_ptr, List* list_ptr)
         : m_pOwner(std::move(owner_ptr)), m_pList(list_ptr) {
         if (m_pOwner)
@@ -87,7 +102,6 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
                               List* next_list_ptr, Callback&& callback) noexcept {
         const auto old = m_index;
         auto& active_indices = activeSetters();
-        bool retained_bool = false, entered_bool = false;
         try {
             if (next != NULL_RESOURCE_INDEX && !next_list_ptr)
                 next_list_ptr = &Accessor();
@@ -109,31 +123,21 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
                 active_indices.end())
                 throw std::logic_error("reentrant resource setter");
             active_indices.push_back(this);
-            entered_bool = true;
+            CTransaction transaction{active_indices, next_list_ptr, next};
             if (old != NULL_RESOURCE_INDEX && (!m_pList->validId(old) || !m_pList->count(old)))
                 throw std::logic_error("invalid old resource retention");
             retain(next_list_ptr, next);
-            retained_bool = next != NULL_RESOURCE_INDEX;
+            transaction.m_bRetained = next != NULL_RESOURCE_INDEX;
             std::invoke(std::forward<Callback>(callback), std::as_const(*this), old, next);
             if (old != NULL_RESOURCE_INDEX)
                 m_pList->release(old);
             m_index = next;
             m_pList = next_list_ptr;
             m_pOwner = std::move(next_owner_ptr);
-            active_indices.pop_back();
+            transaction.m_bRetained = false;
             return {m_index, true, {}};
         } catch (...) {
-            auto error = std::current_exception();
-            if (retained_bool) {
-                try {
-                    next_list_ptr->release(next);
-                } catch (...) {
-                    std::terminate();
-                }
-            }
-            if (entered_bool)
-                active_indices.pop_back();
-            return {old, false, error};
+            return {old, false, std::current_exception()};
         }
     }
 
@@ -162,17 +166,7 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
         if (std::find(active_indices.begin(), active_indices.end(), this) != active_indices.end())
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION, "reentrant resource setter"));
         active_indices.push_back(this);
-        struct CTransaction {
-            memory::Vector<const CResourceIndex*>& m_active;
-            List* m_pNext;
-            std::int32_t m_next;
-            bool m_bRetained = false;
-            ~CTransaction() {
-                if (m_bRetained)
-                    releaseOwned(m_pNext, m_next);
-                m_active.pop_back();
-            }
-        } transaction{active_indices, next_list_ptr, next};
+        CTransaction transaction{active_indices, next_list_ptr, next};
         const auto retained = retainChecked(next_list_ptr, next, ctx);
         if (retained.encounteredError())
             return CResult<std::int32_t>::propagateFailure(retained);
