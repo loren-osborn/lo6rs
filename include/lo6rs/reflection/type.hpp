@@ -374,6 +374,42 @@ public:
             return ops_ptr->m_pAlternativeCount(*this);
         return 0;
     }
+    CResult<const CType*> alternativeTypeImpl(std::size_t index,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeTypeImpl)
+            return ops_ptr->m_pAlternativeTypeImpl(*this, index, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+    }
+    CResult<std::size_t> activeAlternativeImpl(const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pActiveAlternativeImpl)
+            return ops_ptr->m_pActiveAlternativeImpl(*this, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+    }
+    CResult<std::size_t> alternativeIndexImpl(const void* storage_ptr,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeIndexImpl)
+            return ops_ptr->m_pAlternativeIndexImpl(*this, storage_ptr, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+    }
+    CResult<memory::any> alternativeValueImpl(const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeValueImpl)
+            return ops_ptr->m_pAlternativeValueImpl(*this, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+    }
+    CResult<memory::any> composeAlternativeImpl(std::size_t index, const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pComposeAlternativeImpl)
+            return ops_ptr->m_pComposeAlternativeImpl(*this, index, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+    }
+    CResult<void*> alternativeAddressImpl(void* storage_ptr,
+        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeAddressImpl)
+            return ops_ptr->m_pAlternativeAddressImpl(*this, storage_ptr, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+    }
     const CType* alternativeType(std::size_t index) const {
         if (auto* ops_ptr = capability<CVariantCapability>())
             return ops_ptr->m_pAlternativeType(*this, index);

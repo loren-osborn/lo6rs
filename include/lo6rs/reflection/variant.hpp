@@ -38,7 +38,7 @@ class CVariantType final
         if constexpr (I + 1 < COUNT)
             return atIndexImpl<I + 1>(index, std::forward<F>(action), ctx);
         else
-            LO6RS_FAIL(ctx, CError("invalid variant alternative"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid variant alternative"));
     }
     static std::size_t checkedIndex(const Storage& value) {
         if (value.valueless_by_exception())
@@ -90,6 +90,60 @@ public:
     }
     std::size_t capAlternativeCount() const noexcept {
         return COUNT;
+    }
+    CResult<const CType*> capAlternativeTypeImpl(std::size_t index, CCallStackDebugContext& ctx) const {
+        return atIndexImpl(index, [&](auto i) -> CResult<const CType*> {
+            return std::get<i>(m_types).get();
+        }, ctx);
+    }
+    CResult<std::size_t> capAlternativeIndexImpl(const void* storage_ptr, CCallStackDebugContext& ctx) const {
+        if (!storage_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null variant storage"));
+        const auto& native = *static_cast<const Storage*>(storage_ptr);
+        if (native.valueless_by_exception())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "valueless native variant"));
+        return native.index();
+    }
+    CResult<std::size_t> capActiveAlternativeImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
+        const auto* native_ptr = memory::any_cast<Storage>(&value);
+        if (!native_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed variant type"));
+        return capAlternativeIndexImpl(native_ptr, ctx);
+    }
+    BoxedResult capAlternativeValueImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
+        const auto index = capActiveAlternativeImpl(value, ctx);
+        if (index.encounteredError())
+            return BoxedResult::propagateFailure(index);
+        const auto& native = *memory::any_cast<Storage>(&value);
+        return atIndexImpl(index.value(), [&](auto i) {
+            CCallStackDebugContext::CFrame frame(ctx, {"copy variant alternative " + std::to_string(i)});
+            return std::get<i>(m_types)->copyValueImpl(&std::get<i>(native), ctx);
+        }, ctx);
+    }
+    BoxedResult capComposeAlternativeImpl(std::size_t index, const memory::any& value,
+        CCallStackDebugContext& ctx) const {
+        return atIndexImpl(index, [&](auto i) -> BoxedResult {
+            CCallStackDebugContext::CFrame frame(ctx, {"compose variant alternative " + std::to_string(i)});
+            using A = std::variant_alternative_t<i, Storage>;
+            const auto& type = *std::get<i>(m_types);
+            const auto valid = type.validateBoxedImpl(value, ctx);
+            if (valid.encounteredError())
+                return BoxedResult::propagateFailure(valid);
+            const auto* ptr = memory::any_cast<A>(&value);
+            if (!ptr)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed variant alternative"));
+            auto copied = type.copyValueImpl(ptr, ctx);
+            if (copied.encounteredError())
+                return copied;
+            return makeAlternative<i>(std::move(copied), ctx);
+        }, ctx);
+    }
+    CResult<void*> capAlternativeAddressImpl(void* storage_ptr, CCallStackDebugContext& ctx) const {
+        const auto index = capAlternativeIndexImpl(storage_ptr, ctx);
+        if (index.encounteredError())
+            return CResult<void*>::propagateFailure(index);
+        auto& native = *static_cast<Storage*>(storage_ptr);
+        return atIndexImpl(index.value(), [&](auto i) -> CResult<void*> { return &std::get<i>(native); }, ctx);
     }
     const CType* capAlternativeType(std::size_t index) const {
         return atIndex(index, [&](auto i) -> const CType* { return std::get<i>(m_types).get(); });
@@ -164,10 +218,11 @@ public:
             return CType::copyValueImpl(ptr, ctx);
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null variant storage"));
+        const auto index = capAlternativeIndexImpl(ptr, ctx);
+        if (index.encounteredError())
+            return BoxedResult::propagateFailure(index);
         const auto& native = *static_cast<const Storage*>(ptr);
-        if (native.valueless_by_exception())
-            LO6RS_FAIL(ctx, CError("valueless native variant"));
-        return atIndexImpl(native.index(), [&](auto i) -> BoxedResult {
+        return atIndexImpl(index.value(), [&](auto i) -> BoxedResult {
             CCallStackDebugContext::CFrame frame(ctx, {"copy variant alternative " + std::to_string(i)});
             auto boxed = std::get<i>(m_types)->copyValueImpl(&std::get<i>(native), ctx);
             if (boxed.encounteredError())
@@ -278,7 +333,7 @@ public:
         if (index.encounteredError())
             return BoxedResult::propagateFailure(index);
         if (index.value() >= COUNT)
-            LO6RS_FAIL(ctx, CError("invalid variant alternative"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid variant alternative"));
         auto payload = read_framed_item_impl(sequence, [&](const auto& nested) {
             return atIndexImpl(index.value(), [&](auto i) {
                 return std::get<i>(m_types)->readDefaultImpl(in, f, nested, ctx);
@@ -329,10 +384,7 @@ public:
         auto value = std::get<0>(m_types)->defaultValueImpl(ctx);
         if (value.encounteredError())
             return value;
-        const auto valid = std::get<0>(m_types)->validateBoxedImpl(value.value(), ctx);
-        if (valid.encounteredError())
-            return BoxedResult::propagateFailure(valid);
-        return makeAlternative<0>(std::move(value), ctx);
+        return capComposeAlternativeImpl(0, value.value(), ctx);
     }
     memory::any copyValue(const void* storage_ptr) const override {
         return snapshot(*static_cast<const Storage*>(storage_ptr));

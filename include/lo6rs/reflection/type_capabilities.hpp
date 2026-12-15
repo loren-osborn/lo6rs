@@ -149,6 +149,12 @@ struct CVariantCapability {
     memory::any (*m_pAlternativeValue)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pComposeAlternative)(const CType&, std::size_t, const memory::any&) = nullptr;
     void* (*m_pAlternativeAddress)(const CType&, void*) = nullptr;
+    CResult<const CType*> (*m_pAlternativeTypeImpl)(const CType&, std::size_t, CCallStackDebugContext&) = nullptr;
+    CResult<std::size_t> (*m_pActiveAlternativeImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<std::size_t> (*m_pAlternativeIndexImpl)(const CType&, const void*, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pAlternativeValueImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pComposeAlternativeImpl)(const CType&, std::size_t, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<void*> (*m_pAlternativeAddressImpl)(const CType&, void*, CCallStackDebugContext&) = nullptr;
 };
 struct CResourceTraversalCapability {
     void (*m_pVisitResourceReferences)(const CType&, const void*,

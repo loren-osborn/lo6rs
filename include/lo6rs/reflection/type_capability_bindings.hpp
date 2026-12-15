@@ -278,6 +278,12 @@ template <class D> constexpr CVariantCapability bind_variant_capability() {
     LO6RS_BIND_OPERATION(m_pAlternativeValue, capAlternativeValue);
     LO6RS_BIND_OPERATION(m_pComposeAlternative, capComposeAlternative);
     LO6RS_BIND_OPERATION(m_pAlternativeAddress, capAlternativeAddress);
+    LO6RS_BIND_OPERATION(m_pAlternativeTypeImpl, capAlternativeTypeImpl);
+    LO6RS_BIND_OPERATION(m_pActiveAlternativeImpl, capActiveAlternativeImpl);
+    LO6RS_BIND_OPERATION(m_pAlternativeIndexImpl, capAlternativeIndexImpl);
+    LO6RS_BIND_OPERATION(m_pAlternativeValueImpl, capAlternativeValueImpl);
+    LO6RS_BIND_OPERATION(m_pComposeAlternativeImpl, capComposeAlternativeImpl);
+    LO6RS_BIND_OPERATION(m_pAlternativeAddressImpl, capAlternativeAddressImpl);
     return result;
 }
 template <class D>
