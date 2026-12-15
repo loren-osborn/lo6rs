@@ -1,35 +1,47 @@
 #include <lo6rs/stream/fields.hpp>
-#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <source_location>
 #include <sstream>
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 
+namespace {
+void check(bool condition, std::source_location loc = std::source_location::current()) {
+    if (!condition) {
+        std::fprintf(stderr, "failed at %u\n", static_cast<unsigned>(loc.line()));
+        std::abort();
+    }
+}
+} // namespace
+
+
 static void roundtrip(const CStreamFieldCodec& frame, std::string_view raw, std::string_view encoded) {
     CCallStackDebugContext ctx;
     CContext c;
     std::ostringstream out;
-    assert(tryWriteFramedValue(frame, out, c, [&](auto& payload) {
+    check(tryWriteFramedValue(frame, out, c, [&](auto& payload) {
         return serialization::detail::write_bytes_impl(payload, raw, ctx);
     }).hasValue());
-    assert(out.str() == encoded);
+    check(out.str() == encoded);
     std::istringstream in(out.str() + "!");
-    assert(tryReadFramedValue(frame, in, c, [&](auto& payload) -> FieldStatus {
+    check(tryReadFramedValue(frame, in, c, [&](auto& payload) -> FieldStatus {
         const auto value = serialization::detail::read_sized_string_impl(payload, raw.size(), raw.size(), std::string{}, ctx);
-        assert(value.hasValue() && value.value() == raw);
+        check(value.hasValue() && value.value() == raw);
         return std::monostate{};
     }).hasValue());
-    assert(in.get() == '!');
+    check(in.get() == '!');
     std::istringstream skip(out.str() + "!");
-    assert(trySkipFramedValue(frame, skip, c).hasValue());
-    assert(skip.get() == '!');
+    check(trySkipFramedValue(frame, skip, c).hasValue());
+    check(skip.get() == '!');
 }
 int main() {
-    assert(tryLengthFramedField(nullptr).encounteredError());
-    assert(tryLengthFramedField(varuint_index(), true).encounteredError());
-    assert(tryFixedByteField(0).encounteredError());
-    assert(tryTerminatorField('x', 'x').encounteredError());
-    assert(tryDelimitedField({'[', ']', '\\', {{']', 'x'}, {'a', 'x'}}}).encounteredError());
+    check(tryLengthFramedField(nullptr).encounteredError());
+    check(tryLengthFramedField(varuint_index(), true).encounteredError());
+    check(tryFixedByteField(0).encounteredError());
+    check(tryTerminatorField('x', 'x').encounteredError());
+    check(tryDelimitedField({'[', ']', '\\', {{']', 'x'}, {'a', 'x'}}}).encounteredError());
     const auto fixed_result = tryFixedByteField(3);
     const auto fixed = fixed_result.value();
     const auto length_result = tryLengthFramedField(varuint_index());
@@ -53,25 +65,25 @@ int main() {
         expected = status.shareError();
         return status;
     }, ctx);
-    assert(failure.getError() == expected.get() && out.str().empty());
+    check(failure.getError() == expected.get() && out.str().empty());
     auto short_write = tryWriteFramedValue(*fixed, out, c, [](auto& payload) -> FieldStatus { payload << 'a'; return std::monostate{}; });
-    assert(short_write.encounteredError() && out.str().empty());
+    check(short_write.encounteredError() && out.str().empty());
     c.limits().m_maxGraphBytes = 2;
     auto limit = tryWriteFramedValue(*length, out, c, [](auto& payload) -> FieldStatus { payload << "abc"; return std::monostate{}; });
-    assert(limit.encounteredError() && out.str().empty());
+    check(limit.encounteredError() && out.str().empty());
     c.limits().m_maxGraphBytes = 128;
     std::istringstream malformed("[a\\z]");
     bool called = false;
-    assert(tryReadFramedValue(*escaped, malformed, c, [&](auto&) -> FieldStatus { called = true; return std::monostate{}; }).encounteredError());
-    assert(!called);
+    check(tryReadFramedValue(*escaped, malformed, c, [&](auto&) -> FieldStatus { called = true; return std::monostate{}; }).encounteredError());
+    check(!called);
     std::istringstream truncated("\x03" "ab");
-    assert(trySkipFramedValue(*length, truncated, c).encounteredError());
+    check(trySkipFramedValue(*length, truncated, c).encounteredError());
     std::istringstream bad_prefix(std::string("\x02\0\0\0", 4));
-    assert(trySkipFramedValue(*inclusive, bad_prefix, c).encounteredError());
+    check(trySkipFramedValue(*inclusive, bad_prefix, c).encounteredError());
     std::istringstream unread("\x03" "abc!");
-    assert(tryReadFramedValue(*length, unread, c, [](auto&) -> FieldStatus { return std::monostate{}; }).encounteredError());
+    check(tryReadFramedValue(*length, unread, c, [](auto&) -> FieldStatus { return std::monostate{}; }).encounteredError());
     std::istringstream bad;
-    assert(trySkipFramedValue(*positional_field(), bad, c).encounteredError());
+    check(trySkipFramedValue(*positional_field(), bad, c).encounteredError());
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
@@ -80,6 +92,6 @@ int main() {
     } catch (const CSpecificException<CError>& error) {
         caught = std::string_view(error.what()).find("extent mismatch") != std::string_view::npos;
     }
-    assert(caught);
+    check(caught);
 #endif
 }
