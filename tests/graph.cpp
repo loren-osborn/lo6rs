@@ -93,8 +93,52 @@ void test_embedded_alias() {
         }
     }
 }
+void test_result_preflight() {
+    using namespace lo6rs::serialization::detail;
+    CCallStackDebugContext ctx;
+    CContext c;
+    const auto& f = format<CLegacyText>();
+    const CGraphOperationPlan plan{GraphEnvelope::FORMAT_RECORDS, ObjectIdentityEncoding::SEQUENTIAL};
+    memory::Vector<CInlineGraphRecord> records;
+    auto empty = validate_graph_records_impl(records, c, plan, ctx);
+    LO6RS_TEST_CHECK(empty.encounteredError() && empty.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
+    records.push_back({{"Graph Node", "1"}, "{}"});
+    LO6RS_TEST_CHECK(!validate_graph_records_impl(records, c, plan, ctx).encounteredError());
+    c.limits().m_maxGraphBytes = 1;
+    auto oversized = validate_graph_records_impl(records, c, plan, ctx);
+    LO6RS_TEST_CHECK(oversized.encounteredError() && oversized.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
+    c = CContext{};
+    const auto constructed = CTestNode::sm_constructions;
+    memory::Vector<std::string> names{"Graph Node", "Missing graph class"};
+    unsigned requests = 0;
+    c.policy().m_loadGraphClass = [&](std::string_view name, const CFormat&) {
+        LO6RS_TEST_CHECK(name == "Missing graph class");
+        ++requests;
+    };
+    auto missing = authorize_graph_classes_impl(names, f, c, ctx);
+    LO6RS_TEST_CHECK(missing.encounteredError() && missing.getError()->code() == ErrorCode::UNKNOWN_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(missing.getError()->describe().find("Missing graph class") != std::string::npos);
+    LO6RS_TEST_CHECK(requests == 1 && CTestNode::sm_constructions == constructed);
+    c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    auto preserved = authorize_graph_classes_impl(names, f, c, ctx);
+    LO6RS_TEST_CHECK(!preserved.encounteredError() && preserved.value()[0] == &CTestNode::GetStaticClassInfo() && !preserved.value()[1]);
+    c.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
+    auto denied = authorize_graph_classes_impl(names, f, c, ctx);
+    LO6RS_TEST_CHECK(denied.encounteredError() && denied.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(CTestNode::sm_constructions == constructed);
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    try {
+        (void)authorize_graph_classes_impl(names, f, c, throwing);
+        LO6RS_TEST_CHECK(false);
+    } catch (const CException& error) {
+        LO6RS_TEST_CHECK(error.error().code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    }
+#endif
+}
 int main() {
     try {
+        test_result_preflight();
         test_embedded_alias();
         CTestNode root;
         CSpecial child;

@@ -70,7 +70,10 @@ enum class ErrorCode {
     DUPLICATE_CLASS_NAME,
     RESOURCE_RETENTION_OVERFLOW,
     INVALID_RESOURCE_OPERATION,
-    CYCLIC_DIAGNOSTIC_CHAIN
+    CYCLIC_DIAGNOSTIC_CHAIN,
+    INVALID_GRAPH_ENVELOPE,
+    UNKNOWN_GRAPH_CLASS,
+    REJECTED_GRAPH_CLASS
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

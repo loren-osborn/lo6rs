@@ -10,6 +10,37 @@
 #include <exception>
 
 namespace lo6rs::serialization::detail {
+inline CResult<memory::Vector<const CClassInfo*>> authorize_graph_classes_impl(
+    const memory::Vector<std::string>& names, const CFormat& f, const CContext& c,
+    CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"authorize graph classes"});
+    if (c.policy().m_loadGraphClass) {
+        memory::UnorderedSet<std::string> requested;
+        for (auto& name : names)
+            if (!graph_class(name, f, c) && requested.insert(name).second)
+                c.policy().m_loadGraphClass(name, f);
+    }
+    // Resolve again after registration (including aliases introduced by a loader).
+    // Validate every known class before invoking any native factory.
+    // Unknown placeholders are authorized after inference.
+    memory::Vector<const CClassInfo*> classes(names.size());
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        CCallStackDebugContext::CFrame class_frame(ctx, {"authorize graph class", {}, {}, names[i]});
+        auto cls_ptr = graph_class(names[i], f, c);
+        classes[i] = cls_ptr;
+        if (cls_ptr) {
+            if (!cls_ptr->constructible() || (c.policy().m_allowGraphClass &&
+                                              !c.policy().m_allowGraphClass(*cls_ptr)))
+                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS, "nonconstructible or rejected graph class: " + names[i]));
+        } else {
+            if (c.unknownClasses() != UnknownClassPolicy::PRESERVE ||
+                !f.m_pReadGeneric || f.m_pGraphConstructRead ||
+                f.m_pGraphBodyRead)
+                LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_GRAPH_CLASS, "unknown graph class: " + names[i]));
+        }
+    }
+    return classes;
+}
 /// One synchronous reconstruction. Nested Context copies borrow this session;
 /// no callback or unpublished population may escape the operation.
 class CGraphReadSession {
@@ -32,7 +63,8 @@ class CGraphReadSession {
     std::size_t size() const noexcept {
         return m_records.size();
     }
-    void indexRecords() {
+    CResult<std::monostate> indexRecords(CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"index graph records"});
         m_result.m_nodes.resize(size());
         m_result.m_encoding = m_context.identityEncoding();
         if (m_context.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED)
@@ -44,16 +76,19 @@ class CGraphReadSession {
             auto& id = m_result.m_identities[i];
             id = std::move(m_records[i].m_reference.m_identity);
             if (m_plan.inlineDefinitions() ||
-                m_context.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
-                (void)address_identity(id);
-            else if (m_context.identityEncoding() == ObjectIdentityEncoding::SEQUENTIAL &&
+                m_context.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
+                auto parsed = parse_address_identity_impl(id, ctx);
+                if (parsed.encounteredError())
+                    return CResult<std::monostate>::propagateFailure(parsed);
+            } else if (m_context.identityEncoding() == ObjectIdentityEncoding::SEQUENTIAL &&
                      id != graph_id(i))
-                throw CLegacyException("noncanonical sequential graph identity");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "noncanonical sequential graph identity"));
         }
         for (std::size_t i = 0; i < size(); ++i)
             if (m_result.m_identities[i].empty() ||
                 !m_indices.emplace(m_result.m_identities[i], i).second)
-                throw CLegacyException("duplicate or zero graph identity");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "duplicate or zero graph identity"));
+        return std::monostate{};
     }
     void authorizeEmbedded(const CObject& value, const CContext& child) const {
         const auto& cls = value.GetClassInfo();
@@ -92,34 +127,6 @@ class CGraphReadSession {
                     throw CLegacyException("incompatible embedded graph class");
                 read_object(stream, value, m_format, child);
             };
-    }
-    memory::Vector<const CClassInfo*> authorizeClasses() {
-        if (m_context.policy().m_loadGraphClass) {
-            memory::UnorderedSet<std::string> requested;
-            for (auto& name : m_names)
-                if (!graph_class(name, m_format, m_context) && requested.insert(name).second)
-                    m_context.policy().m_loadGraphClass(name, m_format);
-        }
-        // Resolve again after registration (including aliases introduced by a loader).
-        // Validate every known class before invoking any native factory.
-        // Unknown placeholders are authorized after inference.
-        memory::Vector<const CClassInfo*> classes(size());
-        for (std::size_t i = 0; i < size(); ++i) {
-            auto cls_ptr = graph_class(m_names[i], m_format, m_context);
-            classes[i] = cls_ptr;
-            if (cls_ptr) {
-                if (!cls_ptr->constructible() || (m_context.policy().m_allowGraphClass &&
-                                                  !m_context.policy().m_allowGraphClass(*cls_ptr)))
-                    throw CLegacyException("nonconstructible or rejected graph class: " + m_names[i]);
-            } else {
-                if (m_context.unknownClasses() != UnknownClassPolicy::PRESERVE ||
-                    !m_format.m_pReadGeneric || m_format.m_pGraphConstructRead ||
-                    m_format.m_pGraphBodyRead)
-                    throw CLegacyException("unknown graph class: " + m_names[i]);
-                m_bUnresolvedClasses = true;
-            }
-        }
-        return classes;
     }
     void install(std::size_t i, std::shared_ptr<CObject> object_ptr) {
         m_result.m_nodes[i] = std::move(object_ptr);
@@ -340,10 +347,12 @@ class CGraphReadSession {
         m_records = read_graph_records(in, m_format, m_context, m_plan);
         if (detail::context_execution(m_context).m_pTextClassBodies)
             require_text_extension_boundary(source, bounded.remaining());
-        indexRecords();
+        CCallStackDebugContext ctx;
+        (void)legacy_result_value(indexRecords(ctx));
         installInlineServices();
         // No serialized body has mutated a native object at this stage.
-        const auto classes = authorizeClasses();
+        const auto classes = legacy_result_value(authorize_graph_classes_impl(m_names, m_format, m_context, ctx));
+        m_bUnresolvedClasses = std::find(classes.begin(), classes.end(), nullptr) != classes.end();
         constructKnown(classes);
         installRelationshipServices();
         try {
