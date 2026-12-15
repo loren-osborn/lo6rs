@@ -380,9 +380,9 @@ public:
     /// its unknown logical class. Do not describe the implementation placeholder.
     static const CClassInfo& supplementaryClass(const CObject& object) {
         if (const auto* data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
-            if (!data_ptr->m_pUnknownBase || !object.GetClassInfo().isA(*data_ptr->m_pUnknownBase))
+            if (!data_ptr->m_unknownBase.get() || !object.GetClassInfo().isA(*data_ptr->m_unknownBase.get()))
                 throw CLegacyException("invalid recovered Text class base");
-            return *data_ptr->m_pUnknownBase;
+            return *data_ptr->m_unknownBase.get();
         }
         return object.GetClassInfo();
     }

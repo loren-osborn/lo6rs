@@ -74,7 +74,7 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
     auto data_ptr = std::make_unique<CGenericData>();
     data_ptr->m_format = f.m_id;
     data_ptr->m_unknownClassName = name;
-    data_ptr->m_pUnknownBase = &base;
+    data_ptr->m_unknownBase = CClassReference(&base);
     object_ptr->replaceGenericData(std::move(data_ptr));
     return memory::share(std::move(object_ptr));
 }

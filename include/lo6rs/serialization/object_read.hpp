@@ -109,7 +109,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     };
     auto unknown_class =
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
-    auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
+    auto unknown_base = o.genericData() ? o.genericData()->m_unknownBase : CClassReference{};
     if (shim_bool && unknown_class)
         throw CLegacyException("selected class profile cannot reconstruct an unknown class");
     if (!f.m_pNextField &&
@@ -256,7 +256,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             generic_ptr->m_opaqueContext = opaque_context_key(f, c);
             generic_ptr->m_bGraphIdentityContext = c.hasReadIdentityContext();
             generic_ptr->m_unknownClassName = unknown_class;
-            generic_ptr->m_pUnknownBase = unknown_base_ptr;
+            generic_ptr->m_unknownBase = std::move(unknown_base);
             generic_ptr->m_order = std::move(order);
             generic_ptr->m_layout = std::move(layout);
             generic_ptr->m_schema = field_schema(fields);

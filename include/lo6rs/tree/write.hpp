@@ -42,7 +42,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             throw CLegacyException("graph opaque data requires original graph identity context");
         if (auto data_ptr = object_ptr->genericData(); data_ptr && data_ptr->m_unknownClassName) {
             auto& name = *data_ptr->m_unknownClassName;
-            auto base_ptr = data_ptr->m_pUnknownBase;
+            auto base_ptr = data_ptr->m_unknownBase.get();
             if (detail::has_selected_profile(cls, child) ||
                 child.unknownClasses() != UnknownClassPolicy::PRESERVE ||
                 !detail::recoverable_tree_class(f) || data_ptr->m_format != f.m_id || !base_ptr ||

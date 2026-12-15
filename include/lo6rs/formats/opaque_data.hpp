@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/memory.hpp>
+#include <lo6rs/reflection/class_reference.hpp>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -121,8 +122,8 @@ struct CGenericData : memory::CAllocated {
     std::optional<memory::String> m_unknownClassName;
     memory::Vector<CGenericProperty> m_properties;
     memory::Vector<memory::String> m_schema, m_order;
-    // Non-owning program-lifetime descriptor of the inferred placeholder base.
-    const CClassInfo* m_pUnknownBase = nullptr;
+    // Native bases retain an accessor; contextual definitions retain their owner.
+    CClassReference m_unknownBase;
     std::optional<CObjectLayout> m_layout;
     // Consumer-defined physical schema/dictionary identity for opaque bytes.
     std::optional<memory::String> m_opaqueContext;

@@ -81,7 +81,7 @@ static void check_recovery_factory(bool graph_bool) {
             check(&object.GetClassInfo() == &CRecoveryBase::GetStaticClassInfo(),
                   "incorrect placeholder class");
             check(data_ptr && data_ptr->m_unknownClassName == "Missing Recovery" &&
-                      data_ptr->m_pUnknownBase == &CRecoveryBase::GetStaticClassInfo(),
+                      data_ptr->m_unknownBase.get() == &CRecoveryBase::GetStaticClassInfo(),
                   "missing original class evidence");
         };
         auto read = [&] {

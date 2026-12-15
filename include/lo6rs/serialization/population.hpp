@@ -117,7 +117,7 @@ class CUnknownPopulationBuilder {
             if (!data_ptr)
                 continue;
             const auto* native_ptr =
-                data_ptr->m_unknownClassName ? data_ptr->m_pUnknownBase : &node->GetClassInfo();
+                data_ptr->m_unknownClassName ? data_ptr->m_unknownBase.get() : &node->GetClassInfo();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
                 if (data_ptr->m_unknownClassName) {
                     auto [it, fresh] =

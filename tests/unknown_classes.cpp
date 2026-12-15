@@ -189,7 +189,7 @@ int main() {
                          second_ptr->m_rank == 1);
         auto data_ptr = first_ptr->genericData();
         LO6RS_TEST_CHECK(data_ptr && data_ptr->m_unknownClassName == "Missing" &&
-                         data_ptr->m_pUnknownBase == &CBehavior::GetStaticClassInfo());
+                         data_ptr->m_unknownBase.get() == &CBehavior::GetStaticClassInfo());
         LO6RS_TEST_CHECK(data_ptr->m_pUnknownClass &&
                          data_ptr->m_pUnknownClass == second_ptr->genericData()->m_pUnknownClass);
         LO6RS_TEST_CHECK(data_ptr->m_pUnknownDefinitions->m_instanceCount == 2);

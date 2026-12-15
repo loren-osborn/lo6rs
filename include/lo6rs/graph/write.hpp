@@ -98,7 +98,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
                 if (data_ptr->m_format != f.m_id)
                     throw CLegacyException("unknown object requires original format");
                 name = *data_ptr->m_unknownClassName;
-                auto& base = data_ptr->m_pUnknownBase ? *data_ptr->m_pUnknownBase
+                auto& base = data_ptr->m_unknownBase.get() ? *data_ptr->m_unknownBase.get()
                                                       : (cls.parent() ? *cls.parent() : cls);
                 if (!detail::allow_unknown_class(name, base, c))
                     throw CLegacyException("rejected unknown class");

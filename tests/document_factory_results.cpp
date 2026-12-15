@@ -86,7 +86,10 @@ int main() {
         } else {
             check(result.hasValue() && CParameterObject::alive == 1);
             const auto* data_ptr = result.value()->genericData();
-            check(data_ptr && data_ptr->m_unknownClassName == "Missing" && data_ptr->m_pUnknownBase == &cls);
+            check(data_ptr && data_ptr->m_unknownClassName == "Missing" && data_ptr->m_unknownBase.get() == &cls);
+            check(data_ptr->m_unknownBase.accessor() == &CParameterObject::GetStaticClassInfo);
+            const auto copy = data_ptr->clone();
+            check(copy->m_unknownBase.accessor() == data_ptr->m_unknownBase.accessor());
         }
     }
     factories.pop_back();

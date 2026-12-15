@@ -17,7 +17,7 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
         if (has_selected_profile(cls, c) || !original_bool ||
             c.unknownClasses() != UnknownClassPolicy::PRESERVE)
             throw CLegacyException("unresolved class requires original graph preservation");
-        auto& base = data_ptr->m_pUnknownBase ? *data_ptr->m_pUnknownBase : cls;
+        auto& base = data_ptr->m_unknownBase.get() ? *data_ptr->m_unknownBase.get() : cls;
         if (!allow_unknown_class(*data_ptr->m_unknownClassName, base, c))
             throw CLegacyException("rejected unknown graph class");
         return std::string(*data_ptr->m_unknownClassName);

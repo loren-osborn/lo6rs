@@ -13,7 +13,7 @@ void unknown_classes() {
     auto unknown_ptr = std::dynamic_pointer_cast<CUnknownLeaf>(recovered_ptr->m_children[1]);
     LO6RS_TEST_CHECK(unknown_ptr && unknown_ptr->m_value == 2);
     LO6RS_TEST_CHECK(unknown_ptr->genericData()->m_unknownClassName == "Missing" &&
-                     unknown_ptr->genericData()->m_pUnknownBase == &CLeaf::GetStaticClassInfo());
+                     unknown_ptr->genericData()->m_unknownBase.get() == &CLeaf::GetStaticClassInfo());
     LO6RS_TEST_CHECK(unknown_ptr->genericProperties().size() == 1 &&
                      unknown_ptr->genericProperties()[0].m_key == "Label");
     std::ostringstream recovered_out;
