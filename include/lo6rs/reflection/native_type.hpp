@@ -40,6 +40,17 @@ template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
 template <class T> struct CResultNativeStorage<std::optional<T>> : CResultNativeStorage<T> {};
 template <class T, std::size_t N> struct CResultNativeStorage<std::array<T, N>>
     : std::bool_constant<CResultNativeStorage<T>::value && std::is_nothrow_copy_assignable_v<T>> {};
+template <class K, class V, class C, class A>
+struct CResultNativeStorage<std::map<K, V, C, A>>
+    : std::bool_constant<CResultNativeStorage<K>::value && CResultNativeStorage<V>::value &&
+        serialization::detail::AssociativeAllocator<A, K, V> &&
+        (std::same_as<C, std::less<K>> || std::same_as<C, std::less<>>)> {};
+template <class K, class V, class H, class E, class A>
+struct CResultNativeStorage<std::unordered_map<K, V, H, E, A>>
+    : std::bool_constant<CResultNativeStorage<K>::value && CResultNativeStorage<V>::value &&
+        serialization::detail::AssociativeAllocator<A, K, V> &&
+        std::is_empty_v<H> && std::default_initializable<H> &&
+        (std::same_as<E, std::equal_to<K>> || std::same_as<E, std::equal_to<>>)> {};
 template <class T> struct CIsAssociativeContainer : std::false_type {};
 template <class K, class V, class C, class A>
 struct CIsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
@@ -234,7 +245,8 @@ public:
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
                     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
-                if constexpr (detail::CIsVector<T>::value || detail::result_native_string<T>) {
+                if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
+                              detail::result_native_string<T>) {
                     auto& target = *static_cast<T*>(ptr);
                     T next(*value_ptr, target.get_allocator());
                     target.swap(next);

@@ -18,6 +18,51 @@ class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNati
         else
             return native;
     }
+    using Status = CType::OperationResult;
+    using BoxedResult = CResult<memory::any>;
+    Status checkEntries(const void* ptr, CCallStackDebugContext& ctx, bool replacement_bool) const {
+        if (!supportsResultValueOperations())
+            return replacement_bool ? CType::requireReadReplacementImpl(ptr, ctx) : CType::validateImpl(ptr, ctx);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null associative storage"));
+        std::size_t index = 0;
+        for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
+            CCallStackDebugContext::CFrame frame(ctx, {"associative entry " + std::to_string(index++)});
+            {
+                CCallStackDebugContext::CFrame field(ctx, {"associative key"});
+                auto valid = replacement_bool ? m_pKey->requireReadReplacementImpl(&key, ctx)
+                                              : m_pKey->validateImpl(&key, ctx);
+                if (valid.encounteredError())
+                    return valid;
+            }
+            CCallStackDebugContext::CFrame field(ctx, {"associative value"});
+            auto valid = replacement_bool ? m_pMapped->requireReadReplacementImpl(&value, ctx)
+                                          : m_pMapped->validateImpl(&value, ctx);
+            if (valid.encounteredError())
+                return valid;
+        }
+        return std::monostate{};
+    }
+    Status stageRead(std::istream& in, M& next, const serialization::CFormat& f,
+                     const serialization::CContext& c, CCallStackDebugContext& ctx) const {
+        auto status = serialization::detail::read_associative_impl(in, f, c,
+            [&](const auto& child) { return m_pKey->readDefaultImpl(in, f, child, ctx); },
+            [&](const auto& child) { return m_pMapped->readDefaultImpl(in, f, child, ctx); },
+            [&](memory::any key, memory::any value) -> Status {
+                auto* key_ptr = memory::any_cast<K>(&key);
+                auto* value_ptr = memory::any_cast<V>(&value);
+                if (!key_ptr || !value_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong decoded associative type"));
+                if (next.size() == next.max_size())
+                    LO6RS_FAIL(ctx, CError("associative allocation extent exceeded"));
+                if (!next.emplace(std::move(*key_ptr), std::move(*value_ptr)).second)
+                    LO6RS_FAIL(ctx, CError("duplicate associative key"));
+                return std::monostate{};
+            }, ctx);
+        if (status.encounteredError())
+            return status;
+        return validateImpl(&next, ctx);
+    }
 
 public:
     CAssociativeType(TypedType<K> key, TypedType<V> mapped)
@@ -45,13 +90,86 @@ public:
         return map_ptr && m_pKey->equals(*map_ptr->m_pKey) &&
                m_pMapped->equals(*map_ptr->m_pMapped);
     }
+    bool supportsResultValueOperations() const noexcept override {
+        return detail::CResultNativeStorage<M>::value && m_pKey->supportsResultValueOperations() &&
+               m_pMapped->supportsResultValueOperations();
+    }
+    bool supportsResultIO(const serialization::CFormat& f,
+                          const serialization::CContext& c) const noexcept override {
+        return supportsResultValueOperations() && serialization::detail::has_result_sequence(f, c) &&
+               m_pKey->supportsResultIO(f, c) && m_pMapped->supportsResultIO(f, c);
+    }
+    Status validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        return checkEntries(ptr, ctx, false);
+    }
+    Status requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+        return checkEntries(ptr, ctx, true);
+    }
+    Status writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
+                     const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if (!supportsResultIO(f, c))
+            return CType::writeImpl(out, ptr, f, c, ctx);
+        auto valid = validateImpl(ptr, ctx);
+        if (valid.encounteredError())
+            return valid;
+        return serialization::detail::write_associative_impl(out, *static_cast<const M*>(ptr), f, c,
+            [&](const K& key, const auto& child) { return m_pKey->writeImpl(out, &key, f, child, ctx); },
+            [&](const V& value, const auto& child) { return m_pMapped->writeImpl(out, &value, f, child, ctx); }, ctx);
+    }
+    BoxedResult readDefaultImpl(std::istream& in, const serialization::CFormat& f,
+                                const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<M>::value) {
+            if (supportsResultIO(f, c)) {
+                auto next = serialization::detail::make_associative<M>();
+                auto status = stageRead(in, next, f, c, ctx);
+                if (status.encounteredError())
+                    return BoxedResult::propagateFailure(status);
+                return memory::any(std::move(next));
+            }
+        }
+        return CType::readDefaultImpl(in, f, c, ctx);
+    }
+    BoxedResult readValueImpl(std::istream& in, const void* ptr, const serialization::CFormat& f,
+                              const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if (ptr)
+            return CType::readValueImpl(in, ptr, f, c, ctx);
+        return readDefaultImpl(in, f, c, ctx);
+    }
+    Status readImpl(std::istream& in, void* ptr, const serialization::CFormat& f,
+                    const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<M>::value) {
+            if (supportsResultIO(f, c)) {
+                auto replace = requireReadReplacementImpl(ptr, ctx);
+                if (replace.encounteredError())
+                    return replace;
+                auto& target = *static_cast<M*>(ptr);
+                M next(target.get_allocator());
+                auto status = stageRead(in, next, f, c, ctx);
+                if (status.encounteredError())
+                    return status;
+                target.swap(next);
+                return std::monostate{};
+            }
+        }
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "associative read not migrated"));
+    }
     void requireReadReplacement(const void* ptr) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(requireReadReplacementImpl(ptr, ctx));
+            return;
+        }
         for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
             m_pKey->requireReadReplacement(&key);
             m_pMapped->requireReadReplacement(&value);
         }
     }
     void validate(const void* ptr) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(validateImpl(ptr, ctx));
+            return;
+        }
         for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
             m_pKey->validate(&key);
             m_pMapped->validate(&value);
@@ -123,12 +241,22 @@ public:
         return memory::any(std::move(result));
     }
     void restoreValue(void* ptr, const memory::any& value) const override {
+        if (supportsResultValueOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(this->restoreValueImpl(ptr, value, ctx));
+            return;
+        }
         auto& target = *static_cast<M*>(ptr);
         M next(memory::any_cast<const M&>(value), target.get_allocator());
         target.swap(next);
     }
     void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(writeImpl(s, ptr, f, c, ctx));
+            return;
+        }
         validate(ptr);
         serialization::detail::write_associative(
             s, *static_cast<const M*>(ptr), f, c,
@@ -137,6 +265,11 @@ public:
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
+        if (supportsResultIO(f, c)) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(readImpl(s, ptr, f, c, ctx));
+            return;
+        }
         requireReadReplacement(ptr);
         auto& target = *static_cast<M*>(ptr);
         M next(target.get_allocator());
