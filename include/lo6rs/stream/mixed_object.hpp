@@ -108,18 +108,20 @@ public:
     CMixedObjectValues(const CCompiledStreamValues& values, const CBitBooleanCodec& booleans,
                        std::istream& in, CBitReader& reader)
         : CStreamValueSession(values), m_booleans(booleans), m_pStream(&in), m_pReader(&reader) {}
-    bool writeBoolean(std::ostream& out, bool value) const override {
+    CResult<bool> writeBooleanImpl(std::ostream& out, bool value,
+                                   CCallStackDebugContext& context) const override {
         if (&out != m_pStream || !m_pWriter || !out ||
             m_booleans.write(*m_pWriter, value) != StreamBitError::NONE)
-            throw CError("mixed object bit Boolean write failed");
+            LO6RS_FAIL(context, CError("mixed object bit Boolean write failed"));
         return true;
     }
-    std::optional<bool> readBoolean(std::istream& in) const override {
+    CResult<std::optional<bool>> readBooleanImpl(std::istream& in,
+                                                   CCallStackDebugContext& context) const override {
         bool value = false;
         if (&in != m_pStream || !m_pReader || !in ||
             m_booleans.read(*m_pReader, value) != StreamBitError::NONE)
-            throw CError("mixed object bit Boolean read failed");
-        return value;
+            LO6RS_FAIL(context, CError("mixed object bit Boolean read failed"));
+        return std::optional<bool>(value);
     }
 };
 // Stage a single traversal, since the bit extent is only known after writing.

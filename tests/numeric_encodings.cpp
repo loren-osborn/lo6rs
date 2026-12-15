@@ -368,6 +368,46 @@ void boolean_patterns() {
     CCodec<bool, CText>::write(legacy_out, true, {});
     check(native_out.str() == legacy_out.str(), "native Boolean default changed");
 }
+void session_result_contracts() {
+    auto config = CStreamValueConfiguration::wire();
+    config.m_pFloatingBits = little_endian_integer();
+    config.m_pBooleans = integer_boolean(little_endian_integer(), 1, 7, 9);
+    const CCompiledStreamValues values(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+    const CStreamValueSession session(values);
+    const CStreamValueAccess& access = session;
+    lo6rs::CCallStackDebugContext context;
+    lo6rs::CCallStackDebugContext::CFrame frame(context, {"outer operation"});
+    std::ostringstream out;
+    auto written = access.writeIntegerImpl(out, 0xffff, {2, SIGNED}, context);
+    check(written.hasValue() && out.str() == std::string("\1", 1), "result integer representation");
+    const auto bool_written = access.writeBooleanImpl(out, false, context);
+    check(bool_written.hasValue() && bool_written.value(), "configured Boolean not handled");
+    const auto float_written = access.writeFloatingBitsImpl(out, UINT32_C(0x80000000), 4, context);
+    check(float_written.hasValue() && float_written.value(), "configured float not handled");
+    std::istringstream in(out.str() + "!");
+    auto integer = access.readIntegerImpl(in, {2, SIGNED}, context);
+    check(integer.hasValue() && integer.value() == 0xffff, "result integer read");
+    auto boolean = access.readBooleanImpl(in, context);
+    check(boolean.hasValue() && boolean.value() == std::optional<bool>{false}, "result Boolean read");
+    auto floating = access.readFloatingBitsImpl(in, 4, context);
+    check(floating.hasValue() && floating.value() == UINT32_C(0x80000000) && in.peek() == '!', "result float read");
+    std::istringstream truncated("\x80");
+    const auto failed = access.readIntegerImpl(truncated, {4, UNSIGNED}, context);
+    check(failed.encounteredError() && failed.describeError().find("outer operation") != std::string::npos &&
+              failed.describeError().find("configured integer") != std::string::npos,
+          "session lost diagnostic context");
+    const auto before = out.str();
+    check(access.writeFloatingBitsImpl(out, UINT64_MAX, 4, context).encounteredError() && out.str() == before,
+          "invalid configured float emitted output");
+    config.m_pBooleans.reset();
+    config.m_pFloatingBits.reset();
+    const CCompiledStreamValues native(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+    const CStreamValueSession native_session(native);
+    const auto unhandled = native_session.readBooleanImpl(in, context);
+    const auto unhandled_float = native_session.readFloatingBitsImpl(in, 4, context);
+    check(unhandled.hasValue() && !unhandled.value() && unhandled_float.hasValue() && !unhandled_float.value() &&
+              in.peek() == '!', "absent override must not consume input");
+}
 void floating_bits() {
     auto configuration = CStreamValueConfiguration::wire();
     configuration.m_pFloatingBits = fixed_width_integer(8, BE);
@@ -447,6 +487,7 @@ int main() {
         bit_floating();
         fixed_bytes();
         floating_bits();
+        session_result_contracts();
         boolean_patterns();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

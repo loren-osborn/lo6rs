@@ -37,23 +37,49 @@ enum class StreamStringRole { VALUE, CLASS_NAME, SCHEMA, ENUM_NAME, RESOURCE_NAM
 class CStreamValueAccess {
 public:
     virtual ~CStreamValueAccess() = default;
-    virtual void writeInteger(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
-    virtual std::uint64_t readInteger(std::istream&, CStreamIntegerShape) const = 0;
+    virtual CResult<std::monostate> writeIntegerImpl(std::ostream&, std::uint64_t,
+        CStreamIntegerShape, CCallStackDebugContext&) const = 0;
+    virtual CResult<std::uint64_t> readIntegerImpl(std::istream&, CStreamIntegerShape,
+        CCallStackDebugContext&) const = 0;
     /// Optional IEEE bit-pattern encoding. False/nullopt leaves the stream
     /// untouched and selects the native format's floating representation.
-    virtual bool writeFloatingBits(std::ostream&, std::uint64_t, unsigned) const {
-        return false;
-    }
-    virtual std::optional<std::uint64_t> readFloatingBits(std::istream&, unsigned) const {
-        return std::nullopt;
-    }
+    virtual CResult<bool> writeFloatingBitsImpl(std::ostream&, std::uint64_t, unsigned,
+        CCallStackDebugContext&) const { return false; }
+    virtual CResult<std::optional<std::uint64_t>> readFloatingBitsImpl(std::istream&, unsigned,
+        CCallStackDebugContext&) const { return std::optional<std::uint64_t>{}; }
     /// Optional Boolean binding; absent hooks leave the stream untouched.
-    virtual bool writeBoolean(std::ostream&, bool) const {
-        return false;
+    virtual CResult<bool> writeBooleanImpl(std::ostream&, bool,
+        CCallStackDebugContext&) const { return false; }
+    virtual CResult<std::optional<bool>> readBooleanImpl(std::istream&,
+        CCallStackDebugContext&) const { return std::optional<bool>{}; }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary wrappers for the old format dispatch. New callers pass the
+    // active context to the virtual Impl functions, never catch/rethrow here.
+    void writeInteger(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(writeIntegerImpl(out, bits, shape, context));
     }
-    virtual std::optional<bool> readBoolean(std::istream&) const {
-        return std::nullopt;
+    std::uint64_t readInteger(std::istream& in, CStreamIntegerShape shape) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readIntegerImpl(in, shape, context));
     }
+    bool writeFloatingBits(std::ostream& out, std::uint64_t bits, unsigned bytes) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(writeFloatingBitsImpl(out, bits, bytes, context));
+    }
+    std::optional<std::uint64_t> readFloatingBits(std::istream& in, unsigned bytes) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readFloatingBitsImpl(in, bytes, context));
+    }
+    bool writeBoolean(std::ostream& out, bool value) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(writeBooleanImpl(out, value, context));
+    }
+    std::optional<bool> readBoolean(std::istream& in) const {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readBooleanImpl(in, context));
+    }
+#endif
     virtual void writeString(std::ostream&, std::string_view, const CContext&,
                              StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual std::string readString(std::istream&, const CContext&,
@@ -113,8 +139,19 @@ class CBinaryDocumentSession {
 public:
     virtual ~CBinaryDocumentSession() = default;
     virtual BinaryIntegerEncoding integerEncoding() const noexcept = 0;
-    virtual void writeCount(std::ostream&, std::size_t) = 0;
-    virtual std::size_t readCount(std::istream&) = 0;
+    virtual CResult<std::monostate> writeCountImpl(std::ostream&, std::size_t,
+                                                  CCallStackDebugContext&) = 0;
+    virtual CResult<std::size_t> readCountImpl(std::istream&, CCallStackDebugContext&) = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    void writeCount(std::ostream& out, std::size_t count) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(writeCountImpl(out, count, context));
+    }
+    std::size_t readCount(std::istream& in) {
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(readCountImpl(in, context));
+    }
+#endif
     virtual void writeReference(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string readReference(std::istream&, const CContext&) = 0;
     virtual bool requiresDocumentEnd() const noexcept = 0;

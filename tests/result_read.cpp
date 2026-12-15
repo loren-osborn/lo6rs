@@ -1,3 +1,4 @@
+#include <lo6rs/stream/booleans.hpp>
 #include <lo6rs/stream/integers.hpp>
 #include <lo6rs/stream/unicode_index.hpp>
 #include <lo6rs/formats/binary_scalar.hpp>
@@ -111,6 +112,27 @@ template <class T> void error(const CResult<T>& result, ErrorCode code) {
     const auto* error_ptr = result.getError();
     check(error_ptr && error_ptr->code() == code && error_ptr->what()[0],
           "incorrect structured failure");
+}
+void virtual_boolean_results() {
+    auto created = tryCreateIntegerBoolean(little_endian_integer(), 2, 0x1234, 0xabcd);
+    check(created.hasValue(), "valid Boolean codec rejected");
+    const auto& codec = *created.value();
+    std::ostringstream out;
+    check(codec.tryWrite(out, false).hasValue() && codec.tryWrite(out, true).hasValue() &&
+              out.str() == std::string("\x34\x12\xcd\xab", 4), "Boolean representation changed");
+    std::istringstream in(out.str() + "!");
+    value(codec.tryRead(in), false);
+    value(codec.tryRead(in), true);
+    check(in.peek() == '!', "Boolean crossed boundary");
+    std::istringstream bad(std::string("\0\0!", 3));
+    error(codec.tryRead(bad), ErrorCode::INVALID_BOOLEAN);
+    check(bad.peek() == '!', "invalid Boolean crossed boundary");
+    std::istringstream truncated("\x34");
+    error(codec.tryRead(truncated), ErrorCode::UNEXPECTED_END_OF_INPUT);
+    check(tryCreateIntegerBoolean(nullptr, 1, 0, 1).encounteredError(), "null Boolean codec");
+    check(tryCreateIntegerBoolean(little_endian_integer(), 1, 1, 1).encounteredError(), "duplicate Boolean patterns");
+    check(tryCreateIntegerBoolean(little_endian_integer(), 1, 0, 256).encounteredError(), "oversized Boolean pattern");
+    check(tryCreateIntegerBoolean(little_endian_integer(), 3, 0, 1).encounteredError(), "invalid Boolean width");
 }
 void virtual_integer_results() {
     const auto codecs = {little_endian_integer(), zigzag_integer(), decimal_integer(),
@@ -1813,6 +1835,7 @@ int main(int argc, char** argv) {
     stream_index_results();
     unicode_scalar_results();
     virtual_integer_results();
+    virtual_boolean_results();
     text_output_results();
     quoted_results();
     text_name_results();

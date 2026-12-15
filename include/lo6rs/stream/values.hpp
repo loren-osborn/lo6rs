@@ -138,64 +138,99 @@ public:
     bool preservesOpaqueValues() const noexcept override {
         return m_opaque == StreamOpaquePolicy::PRESERVE_COMPATIBLE;
     }
-    void writeInteger(std::ostream& out, std::uint64_t bits,
-                      CStreamIntegerShape shape) const override {
-        if (bits > stream_detail::integer_max(shape))
-            throw CError("stream integer width exceeded");
-        m_values.integer().write(out, bits, shape);
+    CResult<std::monostate> writeIntegerImpl(std::ostream& out, std::uint64_t bits,
+        CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+        CCallStackDebugContext::CFrame frame(context, {"configured integer output"});
+        const auto max = stream_detail::integer_max_impl(shape, context);
+        if (max.encounteredError())
+            return CResult<std::monostate>::propagateFailure(max);
+        if (bits > max.value())
+            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
+        const auto status = m_values.integer().writeImpl(out, bits, shape, context);
+        if (status.encounteredError())
+            return status;
         if (!out)
-            throw CError("stream integer write failed");
+            LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "stream integer write failed"));
+        return std::monostate{};
     }
-    std::uint64_t readInteger(std::istream& in, CStreamIntegerShape shape) const override {
-        auto max = stream_detail::integer_max(shape);
-        auto bits = m_values.integer().read(in, shape);
-        if (bits > max || !in)
-            throw CError("invalid stream integer");
-        return bits;
+    CResult<std::uint64_t> readIntegerImpl(std::istream& in, CStreamIntegerShape shape,
+        CCallStackDebugContext& context) const override {
+        CCallStackDebugContext::CFrame frame(context, {"configured integer"});
+        const auto max = stream_detail::integer_max_impl(shape, context);
+        if (max.encounteredError())
+            return max;
+        const auto bits = m_values.integer().readImpl(in, shape, context);
+        if (bits.encounteredError())
+            return bits;
+        if (bits.value() > max.value() || !in)
+            LO6RS_FAIL(context, CError("invalid stream integer"));
+        return bits.value();
     }
-    bool writeFloatingBits(std::ostream& out, std::uint64_t bits, unsigned bytes) const override {
+    CResult<bool> writeFloatingBitsImpl(std::ostream& out, std::uint64_t bits, unsigned bytes,
+        CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.floatingBits();
         if (!codec_ptr)
             return false;
+        CCallStackDebugContext::CFrame frame(context, {"configured floating bits output"});
         if (bytes != 4 && bytes != 8)
-            throw CError("invalid floating storage width");
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid floating storage width"));
         const CStreamIntegerShape shape{bytes, StreamSignedness::UNSIGNED_VALUE};
-        if (bits > stream_detail::integer_max(shape))
-            throw CError("stream floating bit width exceeded");
-        codec_ptr->write(out, bits, shape);
+        const auto max = stream_detail::integer_max_impl(shape, context);
+        if (max.encounteredError())
+            return CResult<bool>::propagateFailure(max);
+        if (bits > max.value())
+            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream floating bit width exceeded"));
+        const auto status = codec_ptr->writeImpl(out, bits, shape, context);
+        if (status.encounteredError())
+            return CResult<bool>::propagateFailure(status);
         if (!out)
-            throw CError("stream floating write failed");
+            LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "stream floating write failed"));
         return true;
     }
-    std::optional<std::uint64_t> readFloatingBits(std::istream& in, unsigned bytes) const override {
+    CResult<std::optional<std::uint64_t>> readFloatingBitsImpl(std::istream& in, unsigned bytes,
+        CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.floatingBits();
         if (!codec_ptr)
-            return std::nullopt;
+            return std::optional<std::uint64_t>{};
+        CCallStackDebugContext::CFrame frame(context, {"configured floating bits"});
         if (bytes != 4 && bytes != 8)
-            throw CError("invalid floating storage width");
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid floating storage width"));
         const CStreamIntegerShape shape{bytes, StreamSignedness::UNSIGNED_VALUE};
-        const auto bits = codec_ptr->read(in, shape);
-        if (bits > stream_detail::integer_max(shape) || !in)
-            throw CError("invalid stream floating bits");
-        return bits;
+        const auto max = stream_detail::integer_max_impl(shape, context);
+        if (max.encounteredError())
+            return CResult<std::optional<std::uint64_t>>::propagateFailure(max);
+        const auto bits = codec_ptr->readImpl(in, shape, context);
+        if (bits.encounteredError())
+            return CResult<std::optional<std::uint64_t>>::propagateFailure(bits);
+        if (bits.value() > max.value() || !in)
+            LO6RS_FAIL(context, CError("invalid stream floating bits"));
+        return std::optional<std::uint64_t>{bits.value()};
     }
-    bool writeBoolean(std::ostream& out, bool value) const override {
+    CResult<bool> writeBooleanImpl(std::ostream& out, bool value,
+        CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.boolean();
         if (!codec_ptr)
             return false;
-        codec_ptr->write(out, value);
+        CCallStackDebugContext::CFrame frame(context, {"configured Boolean output"});
+        const auto status = codec_ptr->writeImpl(out, value, context);
+        if (status.encounteredError())
+            return CResult<bool>::propagateFailure(status);
         if (!out)
-            throw CError("stream Boolean write failed");
+            LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "stream Boolean write failed"));
         return true;
     }
-    std::optional<bool> readBoolean(std::istream& in) const override {
+    CResult<std::optional<bool>> readBooleanImpl(std::istream& in,
+        CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.boolean();
         if (!codec_ptr)
-            return std::nullopt;
-        const bool value = codec_ptr->read(in);
+            return std::optional<bool>{};
+        CCallStackDebugContext::CFrame frame(context, {"configured Boolean"});
+        const auto value = codec_ptr->readImpl(in, context);
+        if (value.encounteredError())
+            return CResult<std::optional<bool>>::propagateFailure(value);
         if (!in)
-            throw CError("stream Boolean read failed");
-        return value;
+            LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "stream Boolean read failed"));
+        return std::optional<bool>{value.value()};
     }
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) const override {

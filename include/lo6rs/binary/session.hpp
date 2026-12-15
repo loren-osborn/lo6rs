@@ -144,11 +144,15 @@ public:
     bool requiresDocumentEnd() const noexcept override {
         return !m_configuration.m_magic.empty();
     }
-    void writeCount(std::ostream& out, std::size_t n) override {
-        m_collection.write(out, n);
+    CResult<std::monostate> writeCountImpl(std::ostream& out, std::size_t n,
+                                           CCallStackDebugContext& context) override {
+        CCallStackDebugContext::CFrame frame(context, {"configured Binary collection count output"});
+        return m_collection.writeImpl(out, n, context);
     }
-    std::size_t readCount(std::istream& in) override {
-        return m_collection.read(in);
+    CResult<std::size_t> readCountImpl(std::istream& in,
+                                       CCallStackDebugContext& context) override {
+        CCallStackDebugContext::CFrame frame(context, {"configured Binary collection count"});
+        return m_collection.readImpl(in, context);
     }
     void writeReference(std::ostream& out, std::string_view id, const CContext& c) override {
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC)
