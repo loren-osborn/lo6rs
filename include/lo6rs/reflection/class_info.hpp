@@ -504,7 +504,7 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!type_ptr || property.isRuntime() || property.readOnly() || property.m_setter ||
+            if (!type_ptr || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
                 property.hasFieldType() || type_ptr->nativeType() != property.type().nativeType())
                 throw std::invalid_argument("invalid native property field type");
             property.m_pFieldType = std::move(type_ptr);
@@ -519,7 +519,7 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!type_ptr || property.isRuntime() || property.readOnly() || property.m_setter ||
+            if (!type_ptr || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
                 property.m_pInteractionType ||
                 type_ptr->nativeType() != property.type().nativeType())
                 throw std::invalid_argument("invalid native property interaction type");
@@ -539,7 +539,7 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!constraint || property.isRuntime() || property.readOnly() || property.m_setter ||
+            if (!constraint || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
                 property.hasConstraint() ||
                 property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
                 throw std::invalid_argument("invalid native property constraint");
@@ -548,6 +548,30 @@ public:
             };
             property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
                 return std::addressof(memory::any_cast<const T&>(value));
+            };
+            return;
+        }
+        throw std::out_of_range("no own property for constraint");
+    }
+    /// Result-native property-local constraint, using the active diagnostic context.
+    template <class T, class Callback>
+        requires std::same_as<T, std::remove_cvref_t<T>> &&
+                 std::is_invocable_r_v<CType::OperationResult, const Callback&, const T&,
+                                       CCallStackDebugContext&>
+    void addPropertyConstraint(std::string_view name, Callback callback) {
+        requireUnpublished();
+        std::function<CType::OperationResult(const T&, CCallStackDebugContext&)> constraint(
+            std::move(callback));
+        for (auto& property : m_properties) {
+            if (property.name().m_programmatic != name)
+                continue;
+            if (!constraint || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
+                property.hasConstraint() || property.type().nativeType() != ilcpl::type_id<T>())
+                throw std::invalid_argument("invalid native property constraint");
+            property.m_resultConstraint = [constraint = std::move(constraint)](const void* ptr,
+                    CCallStackDebugContext& ctx) { return constraint(*static_cast<const T*>(ptr), ctx); };
+            property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
+                return memory::any_cast<T>(&value);
             };
             return;
         }
@@ -562,7 +586,10 @@ public:
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
-        static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
+        static_assert(std::is_copy_constructible_v<T> &&
+                          (std::is_invocable_v<Setter, C&, const T&> ||
+                           std::is_invocable_r_v<CType::OperationResult, const Setter&, C&, const T&,
+                                                 CCallStackDebugContext&>),
                       "managed property requires copy snapshots and a typed setter");
         for (auto ptr : properties())
             if (ptr->name().m_programmatic == n.m_programmatic || ptr->name().m_human == n.m_human)

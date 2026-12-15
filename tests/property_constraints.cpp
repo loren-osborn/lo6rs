@@ -126,6 +126,104 @@ LO6RS_PROPERTY(m_marker, "Marker", integer_type<int>());
 LO6RS_PROPERTY(m_limit, "Limit", integer_type<int>());
 LO6RS_END_CLASS()
 
+struct CResultPropertyRecord : CObject {
+    int m_marker = 1, m_limit = 2, m_managed = 3;
+    unsigned m_assignments = 0;
+    LO6RS_DECLARE_CLASS(CResultPropertyRecord, CObject);
+};
+LO6RS_BEGIN_CLASS(CResultPropertyRecord, "Result property record")
+LO6RS_PROPERTY(m_marker, "Marker", integer_type<int>(0, 10));
+LO6RS_PROPERTY(m_limit, "Limit", integer_type<int>(0, 20));
+LO6RS_PROPERTY_CONSTRAINT(m_limit, [](const int& value, CCallStackDebugContext& ctx) -> CType::OperationResult {
+    if (value > 10)
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "result property constraint"));
+    return std::monostate{};
+});
+builder_ptr->addManagedProperty(CName{"m_managed", "Managed"}, &Lo6rsSelf::m_managed,
+    integer_type<int>(0, 20), [](Lo6rsSelf& owner, const int& value, CCallStackDebugContext& ctx) -> CType::OperationResult {
+        if (value == 13)
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "result setter rejected"));
+        owner.m_managed = value;
+        ++owner.m_assignments;
+        return std::monostate{};
+    });
+LO6RS_END_CLASS()
+
+namespace {
+void result_property_contract() {
+    CResultPropertyRecord value;
+    const auto& marker = value.classInfo().property("m_marker");
+    const auto& limit = value.classInfo().property("m_limit");
+    const auto& managed = value.classInfo().property("m_managed");
+    CCallStackDebugContext ctx;
+    check(marker.supportsResultOperations() && limit.supportsResultOperations() &&
+          managed.supportsResultOperations(), "native result contract not selected");
+    check(limit.hasConstraint() && managed.hasManagedSetter(), "result callback metadata lost");
+    const auto rejected = limit.assignImpl(value, memory::any(11), ctx);
+    check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION &&
+          rejected.context() && rejected.context()->m_fieldName == "m_limit", "constraint diagnostic lost");
+    check(value.m_limit == 2, "result constraint mutated property");
+    check(limit.assignImpl(value, memory::any(7), ctx).hasValue() && value.m_limit == 7,
+          "valid result constraint rejected");
+    check(limit.assignImpl(value, memory::any(7.0), ctx).encounteredError() && value.m_limit == 7,
+          "boxed type mismatch mutated property");
+    check(limit.restoreImpl(value, memory::any(11), ctx).hasValue() && value.m_limit == 11,
+          "restore must preserve invalid old value");
+    check(limit.validateImpl(value, ctx).encounteredError(), "invalid native storage accepted");
+    const auto snapshot = limit.copyImpl(value, ctx);
+    check(snapshot.hasValue() && memory::any_cast<int>(snapshot.value()) == 11, "snapshot validated old value");
+    check(managed.assignImpl(value, memory::any(13), ctx).encounteredError() &&
+          value.m_managed == 3 && value.m_assignments == 0, "managed setter failure published value");
+    check(managed.assignImpl(value, memory::any(21), ctx).encounteredError() &&
+          value.m_assignments == 0, "semantic descriptor was bypassed");
+    check(managed.assignImpl(value, memory::any(4), ctx).hasValue() && value.m_managed == 4 &&
+          value.m_assignments == 1, "managed result setter was bypassed");
+    check(managed.restoreImpl(value, memory::any(3), ctx).hasValue() && value.m_managed == 3 &&
+          value.m_assignments == 2, "managed restoration bypassed setter");
+    check(managed.restoreImpl(value, memory::any(13), ctx).encounteredError(), "restore failure hidden");
+    CUncheckedRecord wrong_owner;
+    check(marker.assignImpl(wrong_owner, memory::any(5), ctx).encounteredError() &&
+          wrong_owner.m_marker == 1, "wrong native owner mutated");
+    check(!CConstrainedRecord::staticClassInfo().property("m_limit").supportsResultOperations(),
+          "legacy callback incorrectly opted in");
+    limit.set(value, 8);
+    rejects([&] { limit.set(value, 11); });
+    check(value.m_limit == 8, "legacy direct setter bypassed result constraint");
+    for (const auto* format_ptr : formats()) {
+        CContext c;
+        CResultPropertyRecord source;
+        source.m_marker = 9;
+        source.m_limit = 10;
+        source.m_managed = 7;
+        std::stringstream good;
+        write_object(good, source, *format_ptr, c);
+        read_object(good, value, *format_ptr, c);
+        check(value.m_marker == 9 && value.m_limit == 10 && value.m_managed == 7,
+              "result property object read failed");
+        // Valid physical/semantic bytes can still be rejected by a managed setter.
+        source.m_marker = 5;
+        source.m_limit = 6;
+        source.m_managed = 13;
+        std::stringstream bad;
+        write_object(bad, source, *format_ptr, c);
+        rejects([&] { read_object(bad, value, *format_ptr, c); });
+        check(value.m_marker == 9 && value.m_limit == 10 && value.m_managed == 7,
+              "result setter rejection did not roll back earlier native fields");
+    }
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    bool caught = false;
+    try {
+        (void)limit.assignImpl(value, memory::any(11), throwing);
+    } catch (const CSpecificException<CError>& error) {
+        caught = error.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION &&
+                 error.context() && error.context()->m_fieldName == "m_limit";
+    }
+    check(caught, "source-site throwing result callback lost diagnostic");
+#endif
+}
+} // namespace
+
 namespace {
 void assignment_and_editing() {
     CConstrainedGeometry value;
@@ -404,6 +502,7 @@ void registration_errors() {
 
 int main() {
     try {
+        result_property_contract();
         assignment_and_editing();
         serialization_contract();
         default_field_binding();

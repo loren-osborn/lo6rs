@@ -187,6 +187,17 @@ public:
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
         return std::monostate{};
     }
+    OperationResult validateBoxedImpl(const memory::any& a, CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<T>::value) {
+            if (supportsResultValueOperations()) {
+                const auto* ptr = memory::any_cast<T>(&a);
+                if (!ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                return validateImpl(ptr, ctx);
+            }
+        }
+        return CType::validateBoxedImpl(a, ctx);
+    }
     CResult<memory::any> copyValueImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {

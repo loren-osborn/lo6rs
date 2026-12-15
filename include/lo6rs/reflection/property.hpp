@@ -35,14 +35,28 @@ class CProperty : public CObject {
     std::function<void*(CObject&)> m_mutable;
     std::function<const void*(const CObject&)> m_constAddress;
     std::function<void(CObject&, const memory::any&)> m_setter;
+    using Status = CType::OperationResult;
+    std::function<Status(CObject&, const memory::any&, CCallStackDebugContext&)> m_resultSetter;
     // Native-property constraint, independent of the reusable CType and its codecs.
     std::function<void(const void*)> m_constraint;
+    std::function<Status(const void*, CCallStackDebugContext&)> m_resultConstraint;
     const void* (*m_pConstraintAddress)(const memory::any&) = nullptr;
     bool m_bRuntime = false;
 
     void validateConstraintBoxed(const memory::any& value) const {
-        if (m_constraint)
-            m_constraint(m_pConstraintAddress(value));
+        if (hasConstraint()) {
+            const auto* ptr = m_pConstraintAddress(value);
+            if (!ptr)
+                throw memory::bad_any_cast();
+            validateConstraintNative(ptr);
+        }
+    }
+    void validateConstraintNative(const void* ptr) const {
+        if (m_resultConstraint) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(m_resultConstraint(ptr, ctx));
+        } else if (m_constraint)
+            m_constraint(ptr);
     }
     CProperty(CName name, TypePtr type_ptr, PropertyPresentation presentation)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)),
@@ -94,10 +108,12 @@ public:
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type)),
           m_presentation(presentation), m_mutable([member_ptr](CObject& obj) -> void* {
-              return std::addressof(lo6rs::detail::require_object_cast<C>(obj).*member_ptr);
+              auto* owner_ptr = object_cast<C>(&obj);
+              return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
           }),
           m_constAddress([member_ptr](const CObject& obj) -> const void* {
-              return std::addressof(lo6rs::detail::require_object_cast<const C>(obj).*member_ptr);
+              const auto* owner_ptr = object_cast<const C>(&obj);
+              return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
           }) {
         m_name.validate();
         if (!m_pType)
@@ -111,31 +127,127 @@ public:
     CProperty(CName name, T C::* member_ptr, TypedType<T> type, Setter setter,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CProperty(std::move(name), member_ptr, std::move(type), presentation) {
-        m_setter = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
-            std::invoke(setter, lo6rs::detail::require_object_cast<C>(obj),
-                        memory::any_cast<const T&>(value));
-        };
+        if constexpr (std::is_invocable_r_v<Status, const Setter&, C&, const T&, CCallStackDebugContext&>) {
+            m_resultSetter = [setter = std::move(setter)](CObject& obj, const memory::any& value,
+                                                          CCallStackDebugContext& ctx) -> Status {
+                auto* owner_ptr = object_cast<C>(&obj);
+                if (!owner_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
+                const auto* value_ptr = memory::any_cast<T>(&value);
+                if (!value_ptr)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                return std::invoke(setter, *owner_ptr, *value_ptr, ctx);
+            };
+        } else {
+            m_setter = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
+                std::invoke(setter, lo6rs::detail::require_object_cast<C>(obj),
+                            memory::any_cast<const T&>(value));
+            };
+        }
     }
     /// Whether assignment invokes an application-managed setter.
     bool hasManagedSetter() const noexcept {
-        return bool(m_setter);
+        return bool(m_setter) || bool(m_resultSetter);
     }
     /// True when this native property has an additional application constraint.
     bool hasConstraint() const noexcept {
-        return bool(m_constraint);
+        return bool(m_constraint) || bool(m_resultConstraint);
+    }
+    /// Result contract for writable native members with migrated semantic
+    /// descriptors and callbacks. Runtime slots and legacy callbacks do not opt in.
+    bool supportsResultOperations() const noexcept {
+        return !m_bRuntime && !readOnly() && !m_setter && !m_constraint &&
+               m_pType->supportsResultValueOperations();
+    }
+    CResult<const void*> addressImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
+        if (m_bRuntime || readOnly())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property address not migrated"));
+        const auto* ptr = m_constAddress(obj);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
+        return ptr;
+    }
+    CResult<void*> addressImpl(CObject& obj, CCallStackDebugContext& ctx) const {
+        if (m_bRuntime || readOnly())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property address not migrated"));
+        auto* ptr = m_mutable(obj);
+        if (!ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
+        return ptr;
+    }
+    CResult<memory::any> copyImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"copy property", {}, std::string(m_name.m_programmatic)});
+        if (!supportsResultOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property copy not migrated"));
+        const auto storage = addressImpl(obj, ctx);
+        if (storage.encounteredError())
+            return CResult<memory::any>::propagateFailure(storage);
+        return m_pType->copyValueImpl(storage.value(), ctx);
+    }
+    Status validateImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"validate property", {}, std::string(m_name.m_programmatic)});
+        if (!supportsResultOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property validation not migrated"));
+        const auto storage = addressImpl(obj, ctx);
+        if (storage.encounteredError())
+            return Status::propagateFailure(storage);
+        const auto valid = m_pType->validateImpl(storage.value(), ctx);
+        if (valid.encounteredError())
+            return valid;
+        return m_resultConstraint ? m_resultConstraint(storage.value(), ctx) : Status(std::monostate{});
+    }
+    Status assignImpl(CObject& obj, const memory::any& value, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"assign property", {}, std::string(m_name.m_programmatic)});
+        if (!supportsResultOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property assignment not migrated"));
+        const auto storage = addressImpl(obj, ctx);
+        if (storage.encounteredError())
+            return Status::propagateFailure(storage);
+        if (m_resultConstraint) {
+            const auto* ptr = m_pConstraintAddress(value);
+            if (!ptr)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+            const auto valid = m_resultConstraint(ptr, ctx);
+            if (valid.encounteredError())
+                return valid;
+        }
+        if (m_resultSetter) {
+            const auto valid = m_pType->validateBoxedImpl(value, ctx);
+            if (valid.encounteredError())
+                return valid;
+            return m_resultSetter(obj, value, ctx);
+        }
+        return m_pType->assignValueImpl(storage.value(), value, ctx);
+    }
+    Status restoreImpl(CObject& obj, const memory::any& value, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"restore property", {}, std::string(m_name.m_programmatic)});
+        if (!supportsResultOperations())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property restoration not migrated"));
+        const auto storage = addressImpl(obj, ctx);
+        if (storage.encounteredError())
+            return Status::propagateFailure(storage);
+        // Rollback is not a new semantic assignment. The managed setter still
+        // owns its retention and replacement semantics and can report failure.
+        if (m_resultSetter)
+            return m_resultSetter(obj, value, ctx);
+        return m_pType->restoreValueImpl(storage.value(), value, ctx);
     }
     /// Check only the property-local constraint on initialized native storage.
     /// Codecs continue to validate their own representation independently.
     void validateConstraint(const CObject& obj) const {
-        if (m_constraint)
-            m_constraint(address(obj));
+        if (hasConstraint())
+            validateConstraintNative(address(obj));
     }
     /// Validate initialized storage using both the CType and property policy.
     void validate(const CObject& obj) const {
         const auto* ptr = address(obj);
+        if (supportsResultOperations()) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(validateImpl(obj, ctx));
+            return;
+        }
         m_pType->validate(ptr);
-        if (m_constraint)
-            m_constraint(ptr);
+        validateConstraintNative(ptr);
     }
     /// Validate a proposed boxed value without changing live storage.
     void validateBoxed(const memory::any& value) const {
@@ -143,14 +255,34 @@ public:
         validateConstraintBoxed(value);
     }
     void assign(CObject& obj, const memory::any& value) const {
+        if (supportsResultOperations()) {
+            // Preserve the old bad_cast contract for invalid legacy owners.
+            (void)address(obj);
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(assignImpl(obj, value, ctx));
+            return;
+        }
         validateConstraintBoxed(value);
-        if (m_setter)
+        if (m_resultSetter) {
+            m_pType->validateBoxed(value);
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(m_resultSetter(obj, value, ctx));
+        } else if (m_setter)
             m_setter(obj, value);
         else
             m_pType->assignValue(address(obj), value);
     }
     void restore(CObject& obj, const memory::any& value) const {
-        if (m_setter)
+        if (supportsResultOperations()) {
+            (void)address(obj);
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(restoreImpl(obj, value, ctx));
+            return;
+        }
+        if (m_resultSetter) {
+            CCallStackDebugContext ctx;
+            (void)detail::legacy_property_result(m_resultSetter(obj, value, ctx));
+        } else if (m_setter)
             m_setter(obj, value);
         else
             m_pType->restoreValue(address(obj), value);
@@ -206,16 +338,24 @@ public:
     void* address(CObject& obj) const {
         if (readOnly())
             throw std::invalid_argument("read-only reflected property");
-        if (!m_bRuntime)
-            return m_mutable(obj);
+        if (!m_bRuntime) {
+            auto* ptr = m_mutable(obj);
+            if (!ptr)
+                throw std::bad_cast();
+            return ptr;
+        }
         auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
         if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);
     }
     const void* address(const CObject& obj) const {
-        if (!m_bRuntime)
-            return m_constAddress(obj);
+        if (!m_bRuntime) {
+            const auto* ptr = m_constAddress(obj);
+            if (!ptr)
+                throw std::bad_cast();
+            return ptr;
+        }
         auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
         if (!storage_ptr)
             throw std::invalid_argument("object has no runtime property storage");
@@ -233,11 +373,10 @@ public:
         if (m_pType->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
             throw std::invalid_argument("property native type mismatch");
         if constexpr (std::is_same_v<T, std::decay_t<T>> && !std::is_same_v<T, memory::any>) {
-            if (!m_setter && m_pType->supportsDirectNativeAssignment()) {
+            if (!hasManagedSetter() && m_pType->supportsDirectNativeAssignment()) {
                 auto* destination_ptr = address(obj);
                 if (destination_ptr != std::addressof(value)) {
-                    if (m_constraint)
-                        m_constraint(std::addressof(value));
+                    validateConstraintNative(std::addressof(value));
                     m_pType->assignNativeValue(destination_ptr, std::addressof(value));
                     return;
                 }

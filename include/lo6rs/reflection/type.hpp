@@ -375,6 +375,9 @@ public:
     virtual OperationResult validateImpl(const void*, CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "validation not migrated"));
     }
+    virtual OperationResult validateBoxedImpl(const memory::any&, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed validation not migrated"));
+    }
     virtual CResult<memory::any> copyValueImpl(const void*, CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "copy not migrated"));
     }

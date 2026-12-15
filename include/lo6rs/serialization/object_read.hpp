@@ -83,7 +83,12 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     ? ::lo6rs::detail::legacy_property_result(field.type().readValueImpl(
                           source, ptr->address(o), f, field_options, framing_context))
                     : field.type().readValue(source, ptr->address(o), f, field_options);
-                staged.push_back([ptr, &o, v = std::move(v)] { ptr->assign(o, v); });
+                staged.push_back([ptr, &o, &framing_context, v = std::move(v)] {
+                    if (ptr->supportsResultOperations())
+                        (void)::lo6rs::detail::legacy_property_result(ptr->assignImpl(o, v, framing_context));
+                    else
+                        ptr->assign(o, v);
+                });
             }
         };
         if (f.m_pFieldPayloadRead) {
@@ -438,8 +443,12 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             } else if (policy != UnknownFieldPolicy::IGNORE)
                 throw CLegacyException("unhandled unknown property: " + std::string(p.m_key));
         }
-        for (auto property_ptr : o.classInfo().properties())
-            property_ptr->validate(o);
+        for (auto property_ptr : o.classInfo().properties()) {
+            if (property_ptr->supportsResultOperations())
+                (void)::lo6rs::detail::legacy_property_result(property_ptr->validateImpl(o, framing_context));
+            else
+                property_ptr->validate(o);
+        }
         if (generic_ptr && generic_ptr->m_properties.empty() && !generic_ptr->m_unknownClassName)
             generic_ptr.reset();
         o.replaceGenericData(std::move(generic_ptr));

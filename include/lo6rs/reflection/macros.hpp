@@ -85,7 +85,8 @@ public:                                                                         
 /// The descriptor controls reflected operations, not direct C++ assignment.
 #define LO6RS_PROPERTY(MEMBER, HUMAN, ...) LO6RS_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, __VA_ARGS__)
 /// Attach a property-local validator to a previously declared native member.
-/// The callback takes a const reference to the native value and throws on rejection.
+/// The result callback takes a const native value reference and active diagnostic
+/// context; the legacy one-argument callback throws on rejection.
 #define LO6RS_PROPERTY_CONSTRAINT(MEMBER, ...)                                                     \
     builder_ptr->addPropertyConstraint<decltype(Lo6rsSelf::MEMBER)>(#MEMBER, (__VA_ARGS__))
 /// Bind an ordinary reflected field's physical codec without changing its semantic type.

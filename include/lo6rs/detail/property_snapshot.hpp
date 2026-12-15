@@ -8,6 +8,11 @@ namespace lo6rs::detail {
 /// Capture the actual native value, including owning resource or object handles.
 /// The descriptor and source object are borrowed only for the copy operation.
 inline memory::any copy_property_value(const CProperty& property, CObject& object) {
+    if (property.supportsResultOperations()) {
+        (void)property.address(object);
+        CCallStackDebugContext ctx;
+        return legacy_property_result(property.copyImpl(object, ctx));
+    }
     return property.type().copyValue(property.address(object));
 }
 
