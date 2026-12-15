@@ -155,19 +155,22 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
             throw std::invalid_argument("runtime bridge has an incompatible native base");
         return *runtime_ptr;
     }
-    const CSlot& slot(const CProperty& property) const {
-        for (const auto& value : m_slots)
-            if (value.m_pProperty == &property)
-                return value;
-        throw std::invalid_argument("runtime property does not belong to object layout");
+    CResult<const void*> runtimeAddressImpl(const CProperty& property,
+                                            CCallStackDebugContext& ctx) const override {
+        for (const auto& slot : m_slots)
+            if (slot.m_pProperty == &property)
+                return slot.m_value.addressImpl(ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                               "runtime property does not belong to object layout"));
     }
-    void* runtimeAddress(const CProperty& property) override {
-        // The native value is owned by this non-const instance. Ordinary
-        // CProperty assignment/restore uses the descriptor's native contract.
-        return const_cast<void*>(slot(property).m_value.address());
-    }
-    const void* runtimeAddress(const CProperty& property) const override {
-        return slot(property).m_value.address();
+    CResult<void*> runtimeAddressImpl(const CProperty& property,
+                                      CCallStackDebugContext& ctx) override {
+        // The native value belongs to this non-const instance. Return the
+        // same checked address as the const slot lookup, without a second path.
+        auto storage = std::as_const(*this).runtimeAddressImpl(property, ctx);
+        if (storage.encounteredError())
+            return CResult<void*>::propagateFailure(storage);
+        return const_cast<void*>(storage.value());
     }
 
 protected:

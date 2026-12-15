@@ -12,8 +12,8 @@ namespace detail {
 // is identified by its published property descriptor, not its name or offset.
 class CRuntimePropertyAccess {
     friend class ::lo6rs::CProperty;
-    virtual void* runtimeAddress(const CProperty&) = 0;
-    virtual const void* runtimeAddress(const CProperty&) const = 0;
+    virtual CResult<void*> runtimeAddressImpl(const CProperty&, CCallStackDebugContext&) = 0;
+    virtual CResult<const void*> runtimeAddressImpl(const CProperty&, CCallStackDebugContext&) const = 0;
 
 protected:
     virtual ~CRuntimePropertyAccess() = default;
@@ -154,22 +154,34 @@ public:
         return bool(m_constraint) || bool(m_resultConstraint);
     }
     /// Result contract for writable native members with migrated semantic
-    /// descriptors and callbacks. Runtime slots and legacy callbacks do not opt in.
+    /// descriptors and callbacks, including authoritative runtime slots.
     bool supportsResultOperations() const noexcept {
-        return !m_bRuntime && !readOnly() && !m_setter && !m_constraint &&
+        return !readOnly() && !m_setter && !m_constraint &&
                m_pType->supportsResultValueOperations();
     }
     CResult<const void*> addressImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
-        if (m_bRuntime || readOnly())
+        if (readOnly())
             LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property address not migrated"));
+        if (m_bRuntime) {
+            const auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
+            if (!storage_ptr)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "object has no runtime property storage"));
+            return storage_ptr->runtimeAddressImpl(*this, ctx);
+        }
         const auto* ptr = m_constAddress(obj);
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
         return ptr;
     }
     CResult<void*> addressImpl(CObject& obj, CCallStackDebugContext& ctx) const {
-        if (m_bRuntime || readOnly())
+        if (readOnly())
             LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property address not migrated"));
+        if (m_bRuntime) {
+            auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
+            if (!storage_ptr)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "object has no runtime property storage"));
+            return storage_ptr->runtimeAddressImpl(*this, ctx);
+        }
         auto* ptr = m_mutable(obj);
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
@@ -344,10 +356,11 @@ public:
                 throw std::bad_cast();
             return ptr;
         }
-        auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
-        if (!storage_ptr)
-            throw std::invalid_argument("object has no runtime property storage");
-        return storage_ptr->runtimeAddress(*this);
+        CCallStackDebugContext ctx;
+        auto result = addressImpl(obj, ctx);
+        if (result.encounteredError())
+            throw std::invalid_argument(result.getError()->what());
+        return result.value();
     }
     const void* address(const CObject& obj) const {
         if (!m_bRuntime) {
@@ -356,10 +369,11 @@ public:
                 throw std::bad_cast();
             return ptr;
         }
-        auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
-        if (!storage_ptr)
-            throw std::invalid_argument("object has no runtime property storage");
-        return storage_ptr->runtimeAddress(*this);
+        CCallStackDebugContext ctx;
+        auto result = addressImpl(obj, ctx);
+        if (result.encounteredError())
+            throw std::invalid_argument(result.getError()->what());
+        return result.value();
     }
     Status resetImpl(CObject& obj, CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"reset property", {}, std::string(m_name.m_programmatic)});
