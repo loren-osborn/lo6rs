@@ -12,11 +12,14 @@ class CRuntimeValue {
     TypePtr m_pType;
     void* m_pStorage = nullptr;
 
+    struct CUninitialized {};
+    CRuntimeValue(CUninitialized, TypePtr type) noexcept : m_pType(std::move(type)) {}
+
     static void check(const TypePtr& type) {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
     }
-    template <class Construct> void initializeWith(Construct construct) {
+    auto allocateStorage() const {
         // Retain raw storage until construction starts a native lifetime.
         // Destruction of an unconstructed value is never permitted, regardless
         // of whether the eventual failure is a result or a C++ exception.
@@ -25,10 +28,24 @@ class CRuntimeValue {
         auto release_storage = [size, alignment](void* ptr) noexcept {
             memory::deallocate(ptr, size, alignment);
         };
-        std::unique_ptr<void, decltype(release_storage)> storage_ptr(
+        return std::unique_ptr<void, decltype(release_storage)>(
             memory::allocate(size, alignment), release_storage);
+    }
+    template <class Construct> void initializeWith(Construct construct) {
+        auto storage_ptr = allocateStorage();
         construct(storage_ptr.get());
         m_pStorage = storage_ptr.release();
+    }
+    template <class Construct> CType::OperationResult initializeWithImpl(
+        const Construct& construct, CCallStackDebugContext& ctx) {
+        if (!detail::valid_owned_value_layout(m_pType))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "unsupported runtime value layout"));
+        auto storage_ptr = allocateStorage();
+        auto status = construct(storage_ptr.get());
+        if (status.encounteredError())
+            return status;
+        m_pStorage = storage_ptr.release();
+        return std::monostate{};
     }
     void initialize(const memory::any& value) {
         initializeWith([&](void* ptr) { m_pType->constructOwnedValue(ptr, value); });
@@ -41,6 +58,53 @@ class CRuntimeValue {
     }
 
 public:
+    /// Create privately and publish only after the descriptor starts a lifetime.
+    /// The descriptor must support native results; allocation exhaustion remains
+    /// governed by the application provider contract.
+    static CResult<CRuntimeValue> createImpl(TypePtr type, const memory::any& value,
+                                            CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"construct runtime value"});
+        CRuntimeValue next(CUninitialized{}, std::move(type));
+        const auto status = next.initializeWithImpl([&](void* ptr) {
+            return next.m_pType->constructOwnedValueImpl(ptr, value, ctx);
+        }, ctx);
+        if (status.encounteredError())
+            return CResult<CRuntimeValue>::propagateFailure(status);
+        return next;
+    }
+    /// Copy an owned value using semantic snapshots, not raw byte copies.
+    CResult<CRuntimeValue> copyImpl(CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"copy runtime value"});
+        if (!m_pStorage)
+            return CRuntimeValue(CUninitialized{}, m_pType);
+        auto boxed = boxedImpl(ctx);
+        if (boxed.encounteredError())
+            return CResult<CRuntimeValue>::propagateFailure(boxed);
+        return createImpl(m_pType, boxed.value(), ctx);
+    }
+    CResult<const void*> addressImpl(CCallStackDebugContext& ctx) const {
+        if (!m_pStorage)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty runtime value"));
+        return static_cast<const void*>(m_pStorage);
+    }
+    CResult<memory::any> boxedImpl(CCallStackDebugContext& ctx) const {
+        auto address = addressImpl(ctx);
+        if (address.encounteredError())
+            return CResult<memory::any>::propagateFailure(address);
+        return m_pType->copyValueImpl(address.value(), ctx);
+    }
+    /// On failure the original lifetime, descriptor and value are unchanged.
+    CType::OperationResult assignImpl(const memory::any& value, CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"replace runtime value"});
+        if (!m_pStorage)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty runtime value"));
+        auto next = createImpl(m_pType, value, ctx);
+        if (next.encounteredError())
+            return CType::OperationResult::propagateFailure(next);
+        auto staged = detail::take_fresh_success(std::move(next));
+        swap(staged);
+        return std::monostate{};
+    }
     explicit CRuntimeValue(TypePtr type_ptr) : m_pType(std::move(type_ptr)) {
         check(m_pType);
         initializeWith([&](void* ptr) { m_pType->constructDefaultOwnedValue(ptr); });
