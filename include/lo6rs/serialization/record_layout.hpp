@@ -31,14 +31,14 @@ concept RecordInlineAllocator =
 
 // Published native/global descriptors are permanent; contextual definitions
 // must be retained by every prepared binding that borrows their properties.
-inline std::shared_ptr<const CClassInfo> retain_serialization_class(const CClassInfo& cls) {
+inline CClassReference retain_serialization_class(const CClassInfo& cls) {
     if (!cls.isPublished() || cls.inspectionOnly() || cls.recoveryOnly())
         throw CLegacyException("serialization layout requires an authoritative published class");
     auto owner_ptr = cls.contextOwner();
     const auto& registered = class_registry();
     if (!owner_ptr && std::find(registered.begin(), registered.end(), &cls) == registered.end())
         throw CLegacyException("serialization layout requires an owned class definition");
-    return owner_ptr;
+    return CClassReference(&cls);
 }
 // Fixed arrays do not propagate allocators to their elements. Construct the
 // staging elements with the same provider as an ordinary reflected value.
@@ -189,7 +189,7 @@ public:
     /// Validate completeness and snapshot the builder, retaining descriptor ownership.
     std::shared_ptr<const CReflectedRecordLayout> prepare() const;
     const CClassInfo& targetClass() const noexcept {
-        return *m_pClass;
+        return *m_class.get();
     }
     /// Preflight the class and profile selection without constructing an object
     /// or reading bytes. Execution repeats this check on its actual options.
@@ -441,8 +441,7 @@ private:
         const CProperty* m_pProperty;
         memory::Vector<std::uint8_t> m_bound;
     };
-    std::shared_ptr<const CClassInfo> m_pOwner;
-    const CClassInfo* m_pClass;
+    CClassReference m_class;
     std::shared_ptr<const CFieldSelection> m_pSelection;
     CStreamRecordLayout<CRecord> m_layout;
     memory::Vector<const CProperty*> m_properties;
@@ -545,7 +544,7 @@ private:
     void applySupplementary(CObject& object, CPath& path, CInventory& inventory) const {
         if (!object.dynamicProperties().empty())
             throw CLegacyException("primary structural body already contains dynamic metadata");
-        object.setDynamicProperties(inventory.take(path, *m_pClass));
+        object.setDynamicProperties(inventory.take(path, *m_class.get()));
         for (const auto& binding : m_supplementaryBindings)
             binding.m_apply(nullptr, &object, path, inventory);
     }
@@ -560,10 +559,10 @@ private:
                 "a complete Text list body cannot acquire additional physical fields or framing");
     }
     const CProperty& resolveProperty(std::string_view name) const {
-        return resolveProperty(*m_pClass, m_pSelection.get(), name);
+        return resolveProperty(*m_class.get(), m_pSelection.get(), name);
     }
     std::size_t requiredPropertyCount() const {
-        return m_pSelection ? m_pSelection->m_fields.size() : m_pClass->properties().size();
+        return m_pSelection ? m_pSelection->m_fields.size() : m_class.get()->properties().size();
     }
     void requireNativePlan() const {
         if (m_pSelection)
@@ -729,7 +728,7 @@ private:
             check(object, c, check_values_bool);
     }
     void validateValues(const CRecord& record) const {
-        const CValues values(*m_pClass, record, m_pSelection.get());
+        const CValues values(*m_class.get(), record, m_pSelection.get());
         for (const auto& check : m_checks)
             check(values);
     }
@@ -780,7 +779,7 @@ private:
     }
     void requireObject(const CObject& object, const CContext& c) const {
         requireComplete();
-        if (&object.GetClassInfo() != m_pClass || object.definitionObject())
+        if (&object.GetClassInfo() != m_class.get() || object.definitionObject())
             throw CLegacyException("reflected record class mismatch");
         requireEffectiveDefinition(c);
         if (supplementaryActive(c) && !textFramed())
@@ -835,7 +834,7 @@ private:
                 snapshots.push_back(
                     ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
         } else {
-            for (auto property_ptr : m_pClass->properties())
+            for (auto property_ptr : m_class.get()->properties())
                 snapshots.push_back(
                     ::lo6rs::detail::CPropertySnapshot::capture(*property_ptr, object));
         }
@@ -878,7 +877,7 @@ private:
 // can be read independently of the staging and execution machinery.
 
 inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls)
-    : m_pOwner(detail::retain_serialization_class(cls)), m_pClass(&cls) {
+    : m_class(detail::retain_serialization_class(cls)) {
     m_properties.reserve(cls.properties().size());
 }
 
@@ -910,8 +909,8 @@ inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c
                          detail::context_execution(c).m_bStructuralTextDocumentBody ||
                          detail::context_execution(c).m_observeStructuralEmbedded))
         throw CLegacyException("contextual record requires independent effective class options");
-    if (!c.classVisible(*m_pClass) || (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
-                                                    : detail::has_selected_profile(*m_pClass, c)))
+    if (!c.classVisible(*m_class.get()) || (m_pSelection ? !m_pSelection->matches(*m_class.get(), c)
+                                                    : detail::has_selected_profile(*m_class.get(), c)))
         throw CLegacyException("reflected record requires its prepared effective class definition");
 }
 
@@ -923,7 +922,7 @@ inline std::optional<CBinaryTypeLayout> CReflectedRecordLayout::binaryDescriptio
     if (!body)
         return {};
     return CBinaryTypeLayout{
-        "reflected-record", {std::string(m_pClass->name().m_programmatic)}, {std::move(*body)}};
+        "reflected-record", {std::string(m_class.get()->name().m_programmatic)}, {std::move(*body)}};
 }
 
 template <class F> CReflectedRecordLayout& CReflectedRecordLayout::sequenceFields() {
@@ -957,8 +956,8 @@ CReflectedRecordLayout::textDynamicExtension(TextDynamicValueSyntax syntax) {
         throw CLegacyException("dynamic extension requires a single framed native Text suffix");
     const CTextDynamicExtension extension(syntax);
     CStreamRecordValue<CRecord> codec{
-        [cls_ptr = m_pClass, extension](auto& in, CRecord& record, const CContext& c) {
-            record.m_dynamic = extension.read(in.m_stream, *cls_ptr, c);
+        [class_ref = m_class, extension](auto& in, CRecord& record, const CContext& c) {
+            record.m_dynamic = extension.read(in.m_stream, *class_ref.get(), c);
         },
         [extension](auto& out, const CRecord& record, const CContext& c) {
             extension.write(out.m_stream, *record.m_pSource, c);
@@ -1001,9 +1000,9 @@ CReflectedRecordLayout& CReflectedRecordLayout::bitFields(StreamBitOrder order,
         if constexpr (requires { field.m_factory; }) {
             return bit_member_from(
                 std::move(field.m_name), CAccess<V>{&property},
-                [factory = std::move(field.m_factory), cls_ptr = m_pClass,
+                [factory = std::move(field.m_factory), class_ref = m_class,
                  selection_ptr = m_pSelection](const CRecord& record, const CContext& c) {
-                    const CValues values(*cls_ptr, record, selection_ptr.get());
+                    const CValues values(*class_ref.get(), record, selection_ptr.get());
                     return std::invoke(factory, values, c);
                 });
         } else {
@@ -1188,7 +1187,7 @@ template <class T>
 CReflectedRecordLayout&
 CReflectedRecordLayout::textListBody(std::string_view name, const CReflectedRecordLayout& child,
                                      CTextKnownClassName identity, TextCollectionLayout layout) {
-    if (!m_layout.emptyUnframed() || m_pClass->properties().size() != 1)
+    if (!m_layout.emptyUnframed() || m_class.get()->properties().size() != 1)
         throw CLegacyException("complete Text list body requires one property and an empty unframed layout");
     inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
     m_bTextBody = true;
@@ -1202,9 +1201,9 @@ CReflectedRecordLayout& CReflectedRecordLayout::local(std::string name, CStreamR
     requireAdditionalFields();
     static_assert(std::same_as<std::invoke_result_t<const Derive&, const CValues&>, T>);
     m_layout.local(std::move(name), std::move(key), std::move(codec),
-                   [cls_ptr = m_pClass, selection_ptr = m_pSelection,
+                   [class_ref = m_class, selection_ptr = m_pSelection,
                     derive = std::move(derive)](const CRecord& record) {
-                       const CValues values(*cls_ptr, record, selection_ptr.get());
+                       const CValues values(*class_ref.get(), record, selection_ptr.get());
                        return std::invoke(derive, values);
                    });
     return *this;
@@ -1328,7 +1327,7 @@ CStreamRecordValue<T> CReflectedRecordLayout::asValue() const {
     requireNativePlan();
     if (!m_ownedProperties.empty())
         throw CLegacyException("owning record cannot be embedded by value");
-    if (m_pClass != &T::GetStaticClassInfo())
+    if (m_class.get() != &T::GetStaticClassInfo())
         throw CLegacyException("inline record class mismatch");
     auto layout_ptr = prepare();
     auto body = layout_ptr->m_layout.asValue();
@@ -1413,7 +1412,7 @@ void CReflectedRecordLayout::readSupplemented(std::istream& in, std::size_t size
     auto inventory = CInventory::decode<F>(supplementary, supplementary_size, c);
     const auto expected = inventory.template encode<F>(c, supplementary_size);
     CPath path;
-    record.m_dynamic = inventory.take(path, *m_pClass);
+    record.m_dynamic = inventory.take(path, *m_class.get());
     for (const auto& binding : m_supplementaryBindings)
         binding.m_apply(&record, nullptr, path, inventory);
     inventory.requireConsumed();

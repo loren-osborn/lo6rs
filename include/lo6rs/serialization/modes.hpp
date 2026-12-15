@@ -17,17 +17,20 @@ public:
 private:
     std::map<unsigned int, Plan> m_modes;
     struct CClassOverride {
-        // Context-local definitions are not process-lifetime native descriptors.
-        std::shared_ptr<const CClassInfo> m_pOwner;
         Plan m_pPlan;
     };
-    using ClassOverrides = std::map<const CClassInfo*, CClassOverride>;
+    struct CClassReferenceLess {
+        bool operator()(const CClassReference& left, const CClassReference& right) const {
+            return std::less<const CClassInfo*>{}(left.get(), right.get());
+        }
+    };
+    using ClassOverrides = std::map<CClassReference, CClassOverride, CClassReferenceLess>;
     std::map<unsigned int, ClassOverrides> m_classOverrides;
 
     void insertClassMode(unsigned int mode, const CClassInfo& cls, Plan plan_ptr) {
-        auto owner_ptr = detail::retain_serialization_class(cls);
+        auto class_ref = detail::retain_serialization_class(cls);
         if (!m_classOverrides[mode]
-                 .emplace(&cls, CClassOverride{std::move(owner_ptr), std::move(plan_ptr)})
+                 .emplace(std::move(class_ref), CClassOverride{std::move(plan_ptr)})
                  .second)
             throw CLegacyException("duplicate class serialization override");
     }
@@ -35,7 +38,7 @@ private:
         (void)lookup(mode);
         auto modes = m_classOverrides.find(mode);
         if (modes != m_classOverrides.end()) {
-            auto entry = modes->second.find(&cls);
+            auto entry = modes->second.find(CClassReference(&cls));
             if (entry != modes->second.end())
                 return entry->second;
         }
@@ -82,7 +85,7 @@ public:
         const auto modes = m_classOverrides.find(mode);
         if (modes == m_classOverrides.end())
             return {};
-        const auto entry = modes->second.find(&cls);
+        const auto entry = modes->second.find(CClassReference(&cls));
         return entry == modes->second.end() ? Plan{} : entry->second.m_pPlan;
     }
     // Choose the representation explicitly; none of these changes the class itself.
@@ -125,7 +128,7 @@ public:
     void removeClassMode(unsigned int mode, const CClassInfo& cls) {
         (void)requireClassMode(mode, cls);
         auto modes = m_classOverrides.find(mode);
-        modes->second.erase(&cls);
+        modes->second.erase(CClassReference(&cls));
         if (modes->second.empty())
             m_classOverrides.erase(modes);
     }
