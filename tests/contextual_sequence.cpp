@@ -65,6 +65,11 @@ LO6RS_END_CLASS()
 int main() {
     try {
         const auto& f = format<CContextualSequence>();
+        LO6RS_TEST_CHECK(!f.m_pResultSequence);
+        LO6RS_TEST_CHECK(format<CBinary>().m_pResultSequence);
+        LO6RS_TEST_CHECK(format<CWire>().m_pResultSequence);
+        LO6RS_TEST_CHECK(format<CText>().m_pResultSequence);
+        LO6RS_TEST_CHECK(format<CLegacyText>().m_pResultSequence);
         CRecord source;
         std::ostringstream out;
         write_tree(out, source, f);

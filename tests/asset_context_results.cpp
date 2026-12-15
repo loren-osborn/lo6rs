@@ -8,11 +8,18 @@
 #include <lo6rs/binary/digest_io.hpp>
 #include <lo6rs/reflection/object_base.hpp>
 #include <cstdlib>
+#include <cstdio>
+#include <source_location>
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
-void check(bool condition) { if (!condition) std::abort(); }
+void check(bool condition, std::source_location location = std::source_location::current()) {
+    if (!condition) {
+        std::fprintf(stderr, "Check failed at %s:%u\n", location.file_name(), location.line());
+        std::abort();
+    }
+}
 }
 struct CContextObject : CObject {
     const CClassInfo& classInfo() const override { std::abort(); }
@@ -559,7 +566,79 @@ template <class F> void nativeCollectionResults() {
     check(caught);
 #endif
 }
+template <class F> void erasedCollectionResults() {
+    using namespace serialization::detail;
+    CFormat format{ilcpl::type_id<F>(), "test", "test", false,
+                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    CContext c;
+    CCallStackDebugContext context;
+    std::istringstream unsupported("untouched");
+    std::ostringstream rejected;
+    check(sequence_reader_impl(unsupported, format, 2, c, context).encounteredError());
+    check(unsupported.peek() == 'u');
+    check(sequence_begin_impl(rejected, format, 2, c, context).encounteredError());
+    check(sequence_item_begin_impl(rejected, format, c, 0, context).encounteredError());
+    check(sequence_item_end_impl(rejected, format, c, context).encounteredError());
+    check(sequence_end_impl(rejected, format, c, context).encounteredError());
+    check(rejected.str().empty());
+    format.m_pResultSequence = &native_sequence_result_codec<F>();
+    const std::vector<int> values{7, -2};
+    auto exercise = [&] {
+        std::ostringstream out, expected;
+        check(CCodec<std::vector<int>, F>::tryWrite(expected, values, c).hasValue());
+        check(sequence_begin_impl(out, format, values.size(), c, context).hasValue());
+        for (std::size_t i = 0; i < values.size(); ++i) {
+            check(sequence_item_begin_impl(out, format, c, i, context).hasValue());
+            check(CCodec<int, F>::tryWrite(out, values[i], c).hasValue());
+            check(sequence_item_end_impl(out, format, c, context).hasValue());
+        }
+        check(sequence_end_impl(out, format, c, context).hasValue());
+        check(out.str() == expected.str());
+        std::istringstream in(out.str());
+        auto opened = sequence_reader_impl(in, format, values.size(), c, context);
+        check(opened.hasValue());
+        auto cursor = ::lo6rs::detail::take_fresh_success(std::move(opened));
+        for (int value : values) {
+            auto more = cursor.nextImpl(context);
+            check(more.hasValue() && more.value());
+            check(cursor.beginItemImpl(context).hasValue());
+            auto decoded = CCodec<int, F>::tryRead(in, c);
+            check(decoded.hasValue() && decoded.value() == value);
+            check(cursor.itemImpl(context).hasValue());
+        }
+        check(cursor.finishImpl(context).hasValue());
+        check(in.peek() == EOF);
+        std::istringstream limited(out.str());
+        auto small = sequence_reader_impl(limited, format, 0, c, context);
+        if (small.hasValue()) {
+            auto limited_cursor = ::lo6rs::detail::take_fresh_success(std::move(small));
+            check(limited_cursor.nextImpl(context).encounteredError());
+        }
+        c.limits().m_maxCollection = 1;
+        std::ostringstream excessive;
+        check(sequence_begin_impl(excessive, format, 2, c, context).encounteredError());
+        check(excessive.str().empty());
+        c.limits().m_maxCollection = 10;
+    };
+    exercise();
+    auto configured = [] {
+        if constexpr (NativeTextSequence<F>)
+            return tryTextCollection(TextCollectionLayout::COMPACT);
+        else
+            return tryMarkedCollection('[', '+', ']');
+    }();
+    check(configured.hasValue());
+    context_execution(c).m_pStreamCollections = configured.value().get();
+    exercise();
+    format.m_pResultSequence = nullptr;
+    exercise();
+}
 int main() {
+    erasedCollectionResults<CBinary>();
+    erasedCollectionResults<CWire>();
+    erasedCollectionResults<CText>();
+    erasedCollectionResults<CLegacyText>();
     nativeCollectionResults<CBinary>();
     nativeCollectionResults<CWire>();
     nativeCollectionResults<CText>();

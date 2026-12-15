@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/value_codecs.hpp>
 #include <lo6rs/formats/descriptor.hpp>
+#include <lo6rs/formats/sequence.hpp>
 
 namespace lo6rs::serialization {
 /// Return the program-lifetime descriptor for a native format policy.
@@ -241,6 +242,8 @@ template <class F> const CFormat& format() {
             result.m_pCandidateValueEquivalent = &F::candidateValueEquivalent;
         else if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
             result.m_pCandidateValueEquivalent = &detail::text_candidate_equivalent;
+        if constexpr (detail::NativeSequence<F>)
+            result.m_pResultSequence = &detail::native_sequence_result_codec<F>();
         return result;
     }();
     return descriptor;

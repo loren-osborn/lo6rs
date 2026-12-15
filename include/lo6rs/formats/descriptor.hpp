@@ -6,6 +6,20 @@
 #include <ilcpl/type_identity.hpp>
 
 namespace lo6rs::serialization {
+namespace detail { class CSequenceReader; }
+/// Complete result-native collection framing contract. All callbacks are
+/// required; a descriptor without this contract can still use an explicitly
+/// configured CStreamCollectionAccess, or the legacy exception-only path.
+struct CSequenceResultCodec {
+    CResult<detail::CSequenceReader> (*m_pRead)(std::istream&, std::size_t, const CContext&,
+                                               CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pBegin)(std::ostream&, std::size_t, const CContext&,
+                                      CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pItemBegin)(std::ostream&, const CContext&, std::size_t,
+                                          CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pItemEnd)(std::ostream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pEnd)(std::ostream&, const CContext&, CCallStackDebugContext&);
+};
 /// Type-erased physical grammar contract for reflected traversal and native dispatch.
 /// Required callbacks describe ordinary field/sequence framing; null optional
 /// callbacks mean the format does not expose the corresponding capability.
@@ -103,5 +117,6 @@ struct CFormat {
     // native value directly. Without this opt-in, inference is unavailable.
     bool (*m_pCandidateValueEquivalent)(const CRuntimeValue&, std::string_view, std::string_view,
                                         const CContext&){};
+    const CSequenceResultCodec* m_pResultSequence{};
 };
 } // namespace lo6rs::serialization
