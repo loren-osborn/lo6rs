@@ -465,3 +465,13 @@ validates read/write bindings without converting returned failures to throws.
 Do not select direct-only reference codecs in the presence of traversal services;
 legacy tree and graph reconstruction are not migrated. See
 [sprint 19](design-migration/sprint-19.md).
+
+## Sprint 20: checked views, bit framing and profiles
+
+Prefer `tryRead`/`tryGet` for `CObjectView` and the checked bit-codec/frame
+construction and result operations. Checked profile lookup and selection are
+now available, including `trySelect` and active `trySelectCompatibility`; a
+selected profile is still exclusive. Incomplete custom profile adapters are
+rejected. Legacy throwing accessors remain on exception-capable builds during
+consumer migration. Full core exception independence is not yet qualified; see
+[sprint 20](design-migration/sprint-20.md).

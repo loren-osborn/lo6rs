@@ -6,14 +6,12 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 19](design-migration/sprint-19.md)
-adds result-native built-in byte transforms, planar rearrangement, optional
-DEFLATE, checksums and indentation; borrowed/shared/weak direct object-reference
-validation, storage and identity I/O also migrate. Legacy traversal services,
-section I/O and enclosing document transactions still require migration. The
-first compiler-exception-disabled core failures remain in `reflection/type.hpp`.
-Metadata, resource references, compatibility, transactions and higher-level
-consumers remain incomplete.
+**Latest migration checkpoint:** [sprint 20](design-migration/sprint-20.md)
+adds checked object views, bit-codec and bit-length framing results, and native
+compatibility profile validation, selection and field resolution. The first
+compiler-exception-disabled core failure remains in `reflection/type.hpp`.
+Metadata, resource references, document services, compatibility translation,
+transactions and higher-level consumers remain incomplete.
 The [continuation handoff](development/exception-migration-continuation.md)
 retains all earlier release and consumer requirements.
 

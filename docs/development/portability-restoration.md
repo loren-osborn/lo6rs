@@ -794,3 +794,11 @@ qualification. The full umbrella continues to pass local RTTI-disabled syntax
 qualification, but both compiler-exception-disabled configurations still fail
 at legacy reflection capability contracts. See
 [sprint 19](../design-migration/sprint-19.md).
+
+## Sprint 20: checked views, bit framing and profile selection
+
+The isolated object-view and bit-frame/component result tests run with compiler
+exceptions and RTTI disabled. The profile selection path uses native results but
+remains in the exception-dependent reflection layer. Full umbrella RTTI-disabled
+syntax passes; both actual exception-disabled combinations still fail in
+`reflection/type.hpp`. See [sprint 20](../design-migration/sprint-20.md).

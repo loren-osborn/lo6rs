@@ -308,3 +308,10 @@ traversal behavior by refusing direct-only dispatch in a legacy traversal contex
 This is a migration boundary, not a new restriction on supported graph/tree
 serialization. Full-core exception independence remains outstanding; see
 [sprint 19](sprint-19.md).
+
+### Sprint 20 implementation evidence (not new owner decisions)
+
+Checked views, bit framing and compatibility profile selection use the existing
+result contract. Staged profile selection is not whole-class translation; no
+change to application authority or the source-site error policy. See
+[sprint 20](sprint-20.md) for tested behavior and remaining dependencies.

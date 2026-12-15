@@ -812,3 +812,16 @@ I/O use structured results, including nullability, class compatibility, const
 bindings and shared ownership failures. Tree/graph traversal callbacks retain
 legacy contracts; direct identity codecs do not silently bypass those callbacks.
 See [sprint 19](design-migration/sprint-19.md) for qualification and limitations.
+
+## Checked views, bit framing and compatibility selection (sprint 20)
+
+`CObjectView::tryRead` and `tryGet` return checked borrowed pointers.
+`CBitUnsignedCodec::tryCreate`, the aligned payload result helpers and
+`CBitLengthFrame` result operations accept the existing source-site context.
+Staged bit writes publish only after successful staging; streaming writes are
+not rollback operations. Anticipated stream I/O exceptions are now reported as
+bit cursor I/O status; arbitrary application callback exceptions are not
+converted. `CClassInfo` checked profile lookup/validation and `CContext`/
+`CAssetContext` profile selection propagate diagnostics and preserve staged
+transaction semantics. Legacy custom translation callbacks remain. See
+[sprint 20](design-migration/sprint-20.md) for qualification and limitations.
