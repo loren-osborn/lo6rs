@@ -61,3 +61,7 @@ immediate engineering objective.
 - [Sprint 34](sprint-34.md): try/catch-first structural append cleanup, resource rollback and speculative field recovery.
 
 - [Sprint 35](sprint-35.md): native editor snapshots, history replay and shared reflected transaction rollback; 22 remaining rejected try sites.
+
+
+- [Sprint 36](sprint-36.md): result-native terminal operand parsing and rendering,
+  graph reconstruction rollback; five previously rejected try locations removed.

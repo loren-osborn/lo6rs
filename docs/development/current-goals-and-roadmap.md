@@ -9,7 +9,7 @@ objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
 Owner now recommends starting with the highest concentration of `try`/`catch` boundaries, then active `throw` diagnostics.
-See [exception migration sprint 35](../design-migration/sprint-35.md) for the
+See [exception migration sprint 36](../design-migration/sprint-36.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -475,3 +475,14 @@ publication use result-native failure handling. The full scan now identifies
 [sprint 35](../design-migration/sprint-35.md) and [blockers](exception-migration-blockers.md).
 Prioritize command model, graph read session, stream layout and bit record
 values next. Preserve Q11.06 and full acceptance scope.
+
+
+## Sprint 36 — graph reconstruction and terminal command outcomes
+
+Graph population and completion use the shared transaction rollback contract.
+Terminal command operand grammar and native field/composite rendering use
+results; legacy session action/lookup/codec interfaces are still transitional.
+See [sprint 36](../design-migration/sprint-36.md) and
+[blockers](exception-migration-blockers.md). Prioritize stream record layout
+and bit-record values next, without losing the foundation and virtual contract
+critical path.

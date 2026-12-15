@@ -627,3 +627,14 @@ outcomes and independently restore failed transactions. Legacy public session
 interfaces remain; rollback failures preserve additional diagnostic evidence.
 Direct object and structural readers share a result-driven publication helper;
 legacy callback compatibility is centralized. See [sprint 35](design-migration/sprint-35.md).
+
+
+## Sprint 36
+
+Graph reconstruction now consumes an internal result outcome under a validated
+plan. Legacy public graph reconstruction preserves historical nested rollback
+exceptions, while native failure propagation retains the primary diagnostic.
+Terminal commands parse ordinary invalid operands without exceptions and
+render supported fields using native descriptor results; legacy descriptor and
+session actions retain their compatibility boundary. No format or provider
+linkage change. See [sprint 36](design-migration/sprint-36.md).
