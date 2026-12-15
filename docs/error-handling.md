@@ -861,3 +861,11 @@ hooks remain an implementation gap, not an intended result contract. Reflected
 causal/context chain cycle rejection now uses `CYCLIC_DIAGNOSTIC_CHAIN` and
 result-native managed setters; legacy property wrappers retain their existing
 invalid-argument behavior. See [sprint 23](design-migration/sprint-23.md).
+
+### Graph preflight (sprint 24)
+
+Record-envelope validation, graph identity indexing and class authorization
+now share result-native implementations. Invalid envelopes, unknown classes
+and rejected classes have structured error codes. The outer legacy reader
+still adapts these results; complete graph transactions are not yet native
+result paths. See [sprint 24](design-migration/sprint-24.md).

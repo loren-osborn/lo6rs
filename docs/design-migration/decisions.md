@@ -347,3 +347,11 @@ Runtime classes retain lifetime-aware identity. This supersedes the earlier
 special bootstrap mechanism; its implementation is still incomplete. See
 [sprint 23](sprint-23.md) for completed changes and unresolved linkage/provider
 constraints.
+
+### Implementation checkpoint — sprint 24
+
+The owner decision above is unchanged. [Sprint 24](sprint-24.md) extends
+accessor-backed bindings and normal constructor publication to registered
+concrete descriptors. Their temporary hook and explicit registration are not
+new architectural exceptions or approved final behavior. The narrow header
+and metadata/provider boundary remains unresolved.

@@ -829,3 +829,12 @@ registry storage are implemented. Remaining special descriptor and diagnostic
 hooks require resolution of the narrow-header linkage/provider boundary, not
 a termination substitute. Strict full-core no-RTTI syntax passes, but both
 exception-disabled probes fail. See [sprint 23](../design-migration/sprint-23.md).
+
+## Sprint 24: persistent class bindings and graph preflight
+
+See [sprint 24](../design-migration/sprint-24.md). Editor/layout/profile class
+bindings now retain CClassReference values, and concrete descriptor registration
+uses CNormalClassInfo with rollback. Narrow asset-context results pass with both
+compiler features disabled. Special metadata hooks remain; resolving their
+linkage and allocation-provider dependency without weakening ordinary identity
+invariants is still a prerequisite for the full core.

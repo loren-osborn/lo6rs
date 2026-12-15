@@ -515,3 +515,14 @@ identity access is unchanged. The old explicit self-reflection hooks remain
 transitionally necessary; do not assume the prerequisite is complete.
 `CYCLIC_DIAGNOSTIC_CHAIN` is appended to the diagnostic codes. See
 [sprint 23](design-migration/sprint-23.md).
+
+## Sprint 24: persistent class bindings
+
+`CComposite::m_pOwner` becomes `m_owner` (`CClassReference`); resolve it with
+`.get()`. `CSerializationPolicy::m_pUnknownRootBase` becomes `m_unknownRootBase`
+(`CClassReference`), assigned e.g. `CClassReference(&CMyClass::GetStaticClassInfo)`.
+`CSerializationKnowledge::m_profiles` uses `CClassReference` keys; prefer the
+existing checked profile selection API rather than editing the map directly.
+For ordinary classes, the reference retains the accessor; contextual runtime
+classes retain their available shared owner. No serialized name or format
+change is intended. See [sprint 24](design-migration/sprint-24.md).

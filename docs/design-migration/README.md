@@ -42,3 +42,5 @@ Current work: source-site exception migration, authorized by the owner. Topics 0
 Current implementation checkpoint: [sprint 23](sprint-23.md), building on [sprint 22](sprint-22.md) and
 [sprint 21](sprint-21.md). Complete exception independence remains the
 immediate engineering objective.
+
+- [Sprint 24](sprint-24.md): accessor-backed editor, layout and contextual class bindings; concrete descriptor publication and graph preflight.

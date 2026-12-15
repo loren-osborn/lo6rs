@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 23
+# Continuation prompt — LO6RS exception migration after sprint 24
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-23-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-24-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 22
-`33d4e03d5da0da72763b24ed9ca9309d04e9aac8`. The sprint 23 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 23
+`7af980a0e76c67c6fe588d3aeeb01143f8d8aef8`. The sprint 24 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-23.md` (earlier sprint reports remain authoritative history).
+  `sprint-24.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -46,7 +46,11 @@ corrections are implemented in part, but the special descriptor/error hooks and
 narrow-header linkage/provider boundary remain unresolved. Finish this correction
 and the persistent pointer audit before further capability migration; do not
 introduce a fallible class-identity API or replace missing metadata with
-termination. See [sprint 23](../design-migration/sprint-23.md).
+termination. See [sprint 23](../design-migration/sprint-23.md) and the
+[sprint 24 checkpoint](../design-migration/sprint-24.md). The latter converts
+editor/layout/profile bindings and concrete descriptor construction, plus graph
+preflight; it does not remove the bootstrap hooks. Prioritize the actual
+metadata construction/linkage boundary, then convert complete consuming chains.
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional
