@@ -48,6 +48,36 @@ struct CFieldResultCodec {
     CResult<std::monostate> (*m_pPreservedHeader)(std::ostream&, std::string_view, std::string_view, const CContext&, CCallStackDebugContext&){};
     const CNamedFieldResultLayoutCodec* m_pLayout{};
 };
+/// Complete result-native opaque value contract. The same captured lexical
+/// bytes are used by the ordinary parser and graph-aware replay.
+struct CGenericResultCodec {
+    CResult<CGenericValue> (*m_pRead)(std::istream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pWrite)(std::ostream&, const CGenericValue&, const CContext&,
+                                       CCallStackDebugContext&);
+    CResult<bool> (*m_pComplete)(std::istream&, CCallStackDebugContext&);
+    CResult<bool> (*m_pCandidateEquivalent)(const CRuntimeValue&, std::string_view, std::string_view,
+                                           const CContext&, CCallStackDebugContext&){};
+};
+/// Result-native physical inline graph discovery and references (not native
+/// object reconstruction or publication).
+struct CInlineGraphResultCodec {
+    CResult<std::monostate> (*m_pWriteReference)(std::ostream&, const CInlineGraphReference&,
+                                                const CContext&, CCallStackDebugContext&);
+    CResult<CInlineGraphReference> (*m_pReadReference)(std::istream&, const CContext&,
+                                                      CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pDefinitionSeparator)(std::ostream&, CCallStackDebugContext&);
+    CResult<memory::Vector<CInlineGraphRecord>> (*m_pReadDocument)(std::istream&, const CContext&,
+                                                                  CCallStackDebugContext&);
+};
+/// Result-native physical tree class headers, with optional document delimiters.
+struct CTreeResultCodec {
+    CResult<std::monostate> (*m_pClassWrite)(std::ostream&, std::string_view, const CContext&,
+                                            CCallStackDebugContext&);
+    CResult<std::string> (*m_pClassRead)(std::istream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFinishWrite)(std::ostream&, const CContext&, CCallStackDebugContext&){};
+    CResult<std::monostate> (*m_pSectionSeparatorRead)(std::istream&, const CContext&,
+                                                     CCallStackDebugContext&){};
+};
 /// Type-erased physical grammar contract for reflected traversal and native dispatch.
 /// Required callbacks describe ordinary field/sequence framing; null optional
 /// callbacks mean the format does not expose the corresponding capability.
@@ -56,20 +86,20 @@ struct CFormat {
     ilcpl::CTypeId m_type;
     std::string_view m_id, m_label;
     bool m_bHumanReadable;
-    void (*m_pBeginWrite)(std::ostream&);
-    void (*m_pEndWrite)(std::ostream&);
-    void (*m_pFieldWrite)(std::ostream&, std::string_view);
-    void (*m_pFieldEndWrite)(std::ostream&);
-    void (*m_pBeginRead)(std::istream&);
-    void (*m_pEndRead)(std::istream&);
-    void (*m_pFieldRead)(std::istream&, std::string_view);
-    void (*m_pFieldEndRead)(std::istream&);
-    void (*m_pSequenceBeginWrite)(std::ostream&, std::size_t);
-    void (*m_pSequenceItemWrite)(std::ostream&);
-    void (*m_pSequenceEndWrite)(std::ostream&);
-    std::size_t (*m_pSequenceBeginRead)(std::istream&);
-    void (*m_pSequenceItemRead)(std::istream&);
-    void (*m_pSequenceEndRead)(std::istream&);
+    void (*m_pBeginWrite)(std::ostream&){};
+    void (*m_pEndWrite)(std::ostream&){};
+    void (*m_pFieldWrite)(std::ostream&, std::string_view){};
+    void (*m_pFieldEndWrite)(std::ostream&){};
+    void (*m_pBeginRead)(std::istream&){};
+    void (*m_pEndRead)(std::istream&){};
+    void (*m_pFieldRead)(std::istream&, std::string_view){};
+    void (*m_pFieldEndRead)(std::istream&){};
+    void (*m_pSequenceBeginWrite)(std::ostream&, std::size_t){};
+    void (*m_pSequenceItemWrite)(std::ostream&){};
+    void (*m_pSequenceEndWrite)(std::ostream&){};
+    std::size_t (*m_pSequenceBeginRead)(std::istream&){};
+    void (*m_pSequenceItemRead)(std::istream&){};
+    void (*m_pSequenceEndRead)(std::istream&){};
     std::optional<std::string> (*m_pNextField)(std::istream&, const CContext&){};
     CGenericValue (*m_pReadGeneric)(std::istream&, const CContext&){};
     void (*m_pWriteGeneric)(std::ostream&, const CGenericValue&, const CContext&){};
@@ -147,5 +177,8 @@ struct CFormat {
                                         const CContext&){};
     const CSequenceResultCodec* m_pResultSequence{};
     const CFieldResultCodec* m_pResultFields{};
+    const CGenericResultCodec* m_pResultGeneric{};
+    const CInlineGraphResultCodec* m_pResultInlineGraph{};
+    const CTreeResultCodec* m_pResultTree{};
 };
 } // namespace lo6rs::serialization

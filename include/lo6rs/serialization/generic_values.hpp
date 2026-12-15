@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/formats/generic_dispatch.hpp>
 #include <lo6rs/fallback_value.hpp>
 #include <lo6rs/formats/registry.hpp>
 
@@ -36,6 +37,10 @@ inline void require_opaque_context(const CGenericData& data, const CFormat& f, c
 inline CGenericValue parse_generic_value(std::string_view value, const CFormat& f,
                                          const CContext& c = {}) {
     detail::check_format(f);
+    if (f.m_pResultGeneric && f.m_pResultFields) {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(detail::parse_generic_value_impl(value, f, c, ctx));
+    }
     if (!f.m_pReadGeneric || !f.m_pWriteGeneric)
         throw CLegacyException("generic fields unavailable for format");
     if (value.size() > c.limits().m_maxString)

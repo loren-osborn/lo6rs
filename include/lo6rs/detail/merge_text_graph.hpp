@@ -13,16 +13,7 @@ inline const CInlineGraphFraming& CText::inlineGraphCodec() {
     return codec;
 }
 inline void CText::writeGeneric(std::ostream& out, const CGenericValue& value, const CContext& c) {
-    if (!detail::context_execution(c).m_writeOpaqueGraphReference) {
-        CLegacyText::writeGeneric(out, value, c);
-        return;
-    }
-    // Retain existing generic-value validation, then expand only reserved
-    // class/address pairs through the graph's identity-aware writer.
-    std::ostringstream checked;
-    CLegacyText::writeGeneric(checked, value, c);
-    std::istringstream in(checked.str());
     CCallStackDebugContext ctx;
-    (void)detail::legacy_result_value(detail::CMergeGraphScanner(in, c, false).opaqueImpl(out, ctx));
+    (void)detail::legacy_result_value(writeGenericImpl(out, value, c, ctx));
 }
 } // namespace lo6rs::serialization

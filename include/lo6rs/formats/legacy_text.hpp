@@ -13,6 +13,40 @@ struct CLegacyText {
     static constexpr bool HUMAN_READABLE = true;
     // Generic values can be read at both named-field and sequence-item boundaries.
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
+    static CResult<CGenericValue> readGenericImpl(std::istream& in, const CContext& c,
+                                                  CCallStackDebugContext& ctx) {
+        return detail::CGenericParser(in, c).parseImpl(ctx);
+    }
+    static CResult<std::monostate> writeGenericImpl(std::ostream& out, const CGenericValue& value,
+        const CContext& c, CCallStackDebugContext& ctx) {
+        using Status = CResult<std::monostate>;
+        CCallStackDebugContext::CFrame frame(ctx, {"write opaque Text value"});
+        auto text = value.render();
+        if (text.size() > c.limits().m_maxString)
+            LO6RS_FAIL(ctx, CError("opaque value byte limit exceeded"));
+        std::istringstream check(text + ";");
+        auto parsed = readGenericImpl(check, c, ctx);
+        if (parsed.encounteredError())
+            return Status::propagateFailure(parsed);
+        auto end = detail::CNativeTextFields<true>::fieldEndRead(check, CContext{}, ctx);
+        if (end.encounteredError())
+            return end;
+        if (check.rdbuf()->sgetc() != EOF)
+            LO6RS_FAIL(ctx, CError("invalid opaque value"));
+        return detail::write_bytes_impl(out, text, ctx);
+    }
+    static CResult<bool> completeGenericValueImpl(std::istream& in, CCallStackDebugContext& ctx) {
+        if (!detail::input_configuration_supported(in))
+            LO6RS_FAIL(ctx, detail::byte_read_error(in));
+        if (in.fail())
+            return false;
+        if (!in.eof() && !detail::skip_text_whitespace(in))
+            return false;
+        return !in.bad() && in.rdbuf()->sgetc() == EOF;
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary exception-only static facade. Native field/sequence tables and
+    // native payload operations remain available without compiler exceptions.
     static void beginWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(detail::CNativeTextFields<true>::beginWrite(s, CContext{}, context));
@@ -93,25 +127,16 @@ struct CLegacyText {
         return codec;
     }
     static CGenericValue readGeneric(std::istream& s, const CContext& c) {
-        return detail::CGenericParser(s, c).parse();
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(readGenericImpl(s, c, ctx));
     }
     static bool completeGenericValue(std::istream& s) {
-        if (s.fail())
-            return false;
-        if (!s.eof())
-            s >> std::ws;
-        return !s.bad() && s.rdbuf()->sgetc() == EOF;
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(completeGenericValueImpl(s, ctx));
     }
     static void writeGeneric(std::ostream& s, const CGenericValue& value, const CContext& c) {
-        auto text = value.render();
-        if (text.size() > c.limits().m_maxString)
-            throw CLegacyException("opaque value byte limit exceeded");
-        std::istringstream check(text + ";");
-        (void)readGeneric(check, c);
-        fieldEndRead(check);
-        if (check.peek() != EOF)
-            throw CLegacyException("invalid opaque value");
-        detail::literal(s, text);
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(writeGenericImpl(s, value, c, ctx));
     }
     template <class T> static void scalarWrite(std::ostream& s, T v) {
         if constexpr (std::same_as<T, bool>)
@@ -158,5 +183,6 @@ struct CLegacyText {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(detail::CNativeTextSequence<true>::instance().endReadImpl(s, CContext{}, context));
     }
+#endif
 };
 } // namespace lo6rs::serialization

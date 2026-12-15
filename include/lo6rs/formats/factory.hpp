@@ -14,6 +14,7 @@ namespace lo6rs::serialization {
 /// @tparam F Static native format policy with the required framing operations.
 template <class F> const CFormat& format() {
     static const CFormat descriptor = [] {
+#if LO6RS_HAS_EXCEPTIONS
         CFormat result{ilcpl::type_id<F>(),
                        F::ID,
                        F::LABEL,
@@ -243,12 +244,64 @@ template <class F> const CFormat& format() {
             result.m_pCandidateValueEquivalent = &F::candidateValueEquivalent;
         else if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
             result.m_pCandidateValueEquivalent = &detail::text_candidate_equivalent;
+#else
+        // Legacy callbacks have exception-only signatures; do not install them
+        // in compiler-disabled builds. Native result contracts below are the
+        // actual operational format descriptor, not placeholder callbacks.
+        CFormat result{ilcpl::type_id<F>(), F::ID, F::LABEL, F::HUMAN_READABLE};
+        if constexpr (requires { F::NAMED_ENUMERATIONS; })
+            result.m_bNamedEnumerations = F::NAMED_ENUMERATIONS;
+        if constexpr (requires { F::GENERIC_REFERENCE_SCAN; })
+            result.m_bGenericReferenceScan = F::GENERIC_REFERENCE_SCAN;
+#endif
         if constexpr (detail::NativeSequence<F>)
             result.m_pResultSequence = &detail::native_sequence_result_codec<F>();
+        else if constexpr (requires { { F::sequenceResultCodec() } -> std::same_as<const CSequenceResultCodec&>; })
+            result.m_pResultSequence = &F::sequenceResultCodec();
         if constexpr (detail::NativeFieldFormat<F>)
             result.m_pResultFields = &detail::native_field_result_codec<F>();
         else if constexpr (requires { { F::fieldResultCodec() } -> std::same_as<const CFieldResultCodec&>; })
             result.m_pResultFields = &F::fieldResultCodec();
+        if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>) {
+            static const CGenericResultCodec generic{&F::readGenericImpl, &F::writeGenericImpl,
+                &F::completeGenericValueImpl,
+                [](const CRuntimeValue&, std::string_view a, std::string_view b, const CContext& c,
+                   CCallStackDebugContext& ctx) {
+                    return detail::text_candidate_equivalent_impl(a, b, c, ctx);
+                }};
+            result.m_pResultGeneric = &generic;
+        } else if constexpr (requires { { F::genericResultCodec() } -> std::same_as<const CGenericResultCodec&>; })
+            result.m_pResultGeneric = &F::genericResultCodec();
+        if constexpr (std::same_as<F, CText>) {
+            static const CInlineGraphResultCodec graph{&detail::merge_reference_write_impl,
+                &detail::merge_reference_read_impl,
+                [](std::ostream& out, CCallStackDebugContext& ctx) {
+                    return detail::write_byte_impl(out, ' ', ctx);
+                },
+                [](std::istream& in, const CContext& c, CCallStackDebugContext& ctx) {
+                    return detail::CMergeGraphScanner(in, c, true).documentImpl(ctx);
+                }};
+            result.m_pResultInlineGraph = &graph;
+            static const CTreeResultCodec tree{&F::treeClassWriteImpl, &F::treeClassReadImpl,
+                &F::treeFinishWriteImpl, &F::treeSectionSeparatorReadImpl};
+            result.m_pResultTree = &tree;
+        } else if constexpr (std::same_as<F, CBinary> || std::same_as<F, CWire>) {
+            static const CTreeResultCodec tree{
+                [](std::ostream& out, std::string_view name, const CContext& c, CCallStackDebugContext& ctx) {
+                    return CCodec<std::string, F>::writeImpl(out, std::string(name), c, ctx);
+                },
+                &CCodec<std::string, F>::readImpl};
+            result.m_pResultTree = &tree;
+        } else if constexpr (requires { { F::treeResultCodec() } -> std::same_as<const CTreeResultCodec&>; })
+            result.m_pResultTree = &F::treeResultCodec();
+        if constexpr (requires { { F::inlineGraphResultCodec() } -> std::same_as<const CInlineGraphResultCodec&>; })
+            result.m_pResultInlineGraph = &F::inlineGraphResultCodec();
+#if !LO6RS_HAS_EXCEPTIONS
+        static_assert(detail::NativeFieldFormat<F> || requires { F::fieldResultCodec(); },
+                      "compiler-disabled formats require a result-native field grammar");
+        static_assert(detail::NativeSequence<F> || requires { F::sequenceResultCodec(); },
+                      "compiler-disabled formats require a result-native collection grammar");
+#endif
         return result;
     }();
     return descriptor;

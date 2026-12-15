@@ -5,6 +5,7 @@
 #include <lo6rs/formats/identity.hpp>
 #include <lo6rs/formats/legacy_text.hpp>
 #include <lo6rs/formats/text_layout.hpp>
+#include <lo6rs/formats/text_graph_scan.hpp>
 
 namespace lo6rs::serialization {
 // Merge-friendly default text grammar. Count-free sequences
@@ -15,6 +16,43 @@ struct CText : CLegacyText {
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
     static int depthSlot() { return detail::text_depth_slot(); }
     static int emptySlot() { return detail::text_empty_slot(); }
+    static CResult<std::monostate> treeClassWriteImpl(std::ostream& out, std::string_view name,
+        const CContext& c, CCallStackDebugContext& ctx) {
+        if (name.size() > c.limits().m_maxString)
+            LO6RS_FAIL(ctx, CError("tree class name limit exceeded"));
+        auto status = detail::write_quoted_string_impl(out, name, ctx);
+        if (status.encounteredError() || name.empty())
+            return status;
+        return detail::write_byte_impl(out, ' ', ctx);
+    }
+    static CResult<std::string> treeClassReadImpl(std::istream& in, const CContext& c,
+        CCallStackDebugContext& ctx) {
+        return detail::read_quoted_string_impl(in, c.limits().m_maxString, std::string{}, ctx);
+    }
+    static CResult<std::monostate> treeFinishWriteImpl(std::ostream& out, const CContext&,
+        CCallStackDebugContext& ctx) {
+        return detail::write_byte_impl(out, '\n', ctx);
+    }
+    static CResult<std::monostate> treeSectionSeparatorReadImpl(std::istream& in, const CContext&,
+        CCallStackDebugContext& ctx) {
+        if (!detail::input_configuration_supported(in) || in.fail() ||
+            (!in.eof() && !detail::skip_text_whitespace(in)))
+            LO6RS_FAIL(ctx, detail::byte_read_error(in));
+        return std::monostate{};
+    }
+    static CResult<std::monostate> writeGenericImpl(std::ostream& out, const CGenericValue& value,
+        const CContext& c, CCallStackDebugContext& ctx) {
+        if (!detail::context_execution(c).m_writeOpaqueGraphReference)
+            return CLegacyText::writeGenericImpl(out, value, c, ctx);
+        // Validate before replaying any reserved class/address pairs.
+        std::ostringstream checked;
+        auto status = CLegacyText::writeGenericImpl(checked, value, c, ctx);
+        if (status.encounteredError())
+            return status;
+        std::istringstream in(checked.str());
+        return detail::CMergeGraphScanner(in, c, false).opaqueImpl(out, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     static void line(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(detail::text_line_impl(s, "    ", s.iword(depthSlot()), context));
@@ -89,24 +127,26 @@ struct CText : CLegacyText {
         return detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().hasItemImpl(s, CContext{}, context));
     }
     static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
-        if (name.size() > c.limits().m_maxString)
-            throw CLegacyException("tree class name limit exceeded");
-        stringWrite(s, name);
-        if (!name.empty())
-            detail::put(s, ' ');
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(treeClassWriteImpl(s, name, c, ctx));
     }
     static std::string treeClassRead(std::istream& s, const CContext& c) {
-        return stringRead(s, c.limits().m_maxString);
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(treeClassReadImpl(s, c, ctx));
     }
     static void treeFinishWrite(std::ostream& s) {
-        detail::put(s, '\n');
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(treeFinishWriteImpl(s, CContext{}, ctx));
     }
     static void treeSectionSeparatorRead(std::istream& s) {
-        s >> std::ws;
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(treeSectionSeparatorReadImpl(s, CContext{}, ctx));
     }
     static const CInlineGraphFraming& inlineGraphCodec();
     static void writeGeneric(std::ostream&, const CGenericValue&, const CContext&);
+#endif
 };
+#if LO6RS_HAS_EXCEPTIONS
 namespace detail {
 inline void text_line(std::ostream& s, const CContext& c) {
     CCallStackDebugContext context;
@@ -130,6 +170,9 @@ inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CC
     return legacy_result_value(CNativeTextFields<false>::nextHeader(in, c, context));
 }
 } // namespace detail
+#endif
 } // namespace lo6rs::serialization
 
+#if LO6RS_HAS_EXCEPTIONS
 #include <lo6rs/detail/merge_text_graph.hpp>
+#endif

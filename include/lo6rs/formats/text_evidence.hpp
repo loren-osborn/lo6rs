@@ -123,10 +123,6 @@ public:
         CCallStackDebugContext context;
         return parseImpl(context);
     }
-#if LO6RS_HAS_EXCEPTIONS
-    // Temporary adapter for the legacy type-erased format contract.
-    CGenericValue parse() { return legacy_result_value(tryParse()); }
-#endif
 };
 // Compare the *values* of decimal tokens without parsing them as floats.
 // Normalize sign, significant digits and base-ten exponent. Negative zero
