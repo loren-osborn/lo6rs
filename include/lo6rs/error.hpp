@@ -74,7 +74,8 @@ enum class ErrorCode {
     INVALID_GRAPH_ENVELOPE,
     UNKNOWN_GRAPH_CLASS,
     REJECTED_GRAPH_CLASS,
-    INVALID_OBJECT_FACTORY_RESULT
+    INVALID_OBJECT_FACTORY_RESULT,
+    INVALID_DOCUMENT_CONSTRUCTION
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.
