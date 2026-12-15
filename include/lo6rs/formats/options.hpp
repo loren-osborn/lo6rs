@@ -42,6 +42,11 @@ struct CSerializationPolicy {
     /// Trusted read-start callback, after the transaction begins. A format can
     /// also call transitionCompatibility/selectCompatibility in its header hooks.
     std::function<void(const CContext&)> m_prepareAssetRead;
+    /// Result-first read-start callback. Runs inside the staged transaction and
+    /// may report failure using the supplied active diagnostic context.
+    /// Do not install both this and the transitional void callback.
+    std::function<CResult<std::monostate>(const CContext&, CCallStackDebugContext&)>
+        m_tryPrepareAssetRead;
     /// Authorize missing or reordered known Binary fields independently of
     /// unknown-field recovery. Permissive mode already grants this permission.
     /// This never relaxes an exact physical schema contract.

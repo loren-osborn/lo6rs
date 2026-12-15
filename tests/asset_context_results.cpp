@@ -45,8 +45,74 @@ void nesting() {
     syntax.m_indentation = "  ";
     check(syntax.tryValidate().hasValue());
 }
+void transactions() {
+    using Mode = CompatibilityMode;
+    using Scope = serialization::detail::CAssetReadScope;
+    CContext context;
+    auto created = CAssetContext::tryCreate(Mode::STRICT, Mode::PERMISSIVE);
+    check(created.hasValue());
+    auto asset_ptr = created.value();
+    context.knowledge().m_pAssetContext = asset_ptr;
+    int calls = 0;
+    context.policy().m_tryPrepareAssetRead = [&](const CContext& active, CCallStackDebugContext& debug)
+        -> CResult<std::monostate> {
+        ++calls;
+        check(active.hasActiveAssetRead());
+        check(active.tryTransitionCompatibility(Mode::TRANSLATED).hasValue());
+        LO6RS_FAIL(debug, CError("reject preparation"));
+    };
+    auto failed = Scope::tryBegin(context);
+    check(failed.encounteredError() && failed.describeError().find("begin asset read transaction") != std::string::npos);
+    check(calls == 1 && asset_ptr->mode() == Mode::STRICT);
+    check(asset_ptr->tryFreeze().hasValue()); // active-read lock was released
+    context.policy().m_tryPrepareAssetRead = [&](const CContext& active, CCallStackDebugContext&)
+        -> CResult<std::monostate> {
+        ++calls;
+        return active.tryTransitionCompatibility(Mode::TRANSLATED);
+    };
+    std::optional<CContext> expired;
+    {
+        auto scope = Scope::tryBegin(context);
+        check(scope.hasValue() && scope.value()->ownsTransaction());
+        const auto& active = scope.value()->options();
+        check(active.compatibilityMode() == Mode::TRANSLATED && asset_ptr->mode() == Mode::STRICT);
+        check(asset_ptr->tryTransitionTo(Mode::PERMISSIVE).encounteredError());
+        check(asset_ptr->tryFreeze().encounteredError());
+        check(Scope::tryBegin(context).encounteredError());
+        {
+            auto nested = Scope::tryBegin(active);
+            check(nested.hasValue() && !nested.value()->ownsTransaction());
+            check(nested.value()->options().tryTransitionCompatibility(Mode::PERMISSIVE).hasValue());
+            nested.value()->commit(); // nested commit cannot publish parent state
+        }
+        check(calls == 2 && asset_ptr->mode() == Mode::STRICT);
+        expired = active;
+        scope.value()->commit();
+        check(asset_ptr->mode() == Mode::PERMISSIVE);
+    }
+    check(expired && !expired->hasActiveAssetRead());
+    check(Scope::tryBegin(*expired).encounteredError());
+    check(expired->tryNestedDocumentInheritingKnowledge().encounteredError());
+    context.policy().m_tryPrepareAssetRead = {};
+    context.policy().m_prepareAssetRead = [](const CContext&) {};
+    check(Scope::tryBegin(context).encounteredError());
+    context.policy().m_prepareAssetRead = {};
+    context.policy().m_unknownFields = UnknownFieldPolicy::PRESERVE;
+    check(Scope::tryBegin(context).encounteredError());
+    context.policy().m_unknownFields = UnknownFieldPolicy::REJECT;
+#if LO6RS_HAS_EXCEPTIONS
+    context.policy().m_prepareAssetRead = [](const CContext&) { throw std::runtime_error("foreign failure"); };
+    bool caught = false;
+    try { Scope scope(context); }
+    catch (const std::runtime_error&) { caught = true; }
+    check(caught && asset_ptr->tryFreeze().hasValue());
+#endif
+    context.policy().m_prepareAssetRead = {};
+    check(Scope::tryBegin(context).hasValue());
+}
 int main() {
     nesting();
+    transactions();
     using Mode = CompatibilityMode;
     CAssetContext strict;
     check(strict.tryTransitionTo(Mode::PERMISSIVE).encounteredError());

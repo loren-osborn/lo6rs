@@ -526,32 +526,45 @@ public:
         m_bCommitted = true;
     }
 };
+#endif // legacy class-only savepoint
 /// The outermost operation owns one working state; nested reads borrow it.
+/// Borrowed options and thread-local construction catalog selection require
+/// synchronous, properly nested lifetimes, including for result-owned scopes.
 class CAssetReadScope {
     const CContext& m_original;
     std::optional<CContext> m_context;
     bool m_bOwner = false;
     std::optional<CCatalogScope> m_catalogScope;
+    struct CUninitialized {};
 
-public:
-    explicit CAssetReadScope(const CContext& options) : m_original(options) {
+    CAssetReadScope(const CContext& options, CUninitialized) : m_original(options) {}
+
+    CResult<std::monostate> initialize(CCallStackDebugContext& context, bool allow_legacy) {
+        CCallStackDebugContext::CFrame frame(context, {"begin asset read transaction"});
+        const auto& options = m_original;
         if (!options.knowledge().m_pAssetContext) {
             m_catalogScope.emplace(nullptr);
-            return;
+            return std::monostate{};
         }
         if (options.m_assetReadState.m_pState) {
-            options.requireAssetRead();
+            if (!options.hasActiveAssetRead())
+                LO6RS_FAIL(context, CError("compatibility changes require an active asset read"));
             m_catalogScope.emplace(&options.m_assetReadState.m_pState->m_catalogs);
-            return;
+            return std::monostate{};
         }
         auto& bubble = *options.knowledge().m_pAssetContext;
-        bubble.requireIdle();
+        auto idle = bubble.checkIdle(context);
+        if (idle.encounteredError())
+            return idle;
         if (!options.knowledge().m_profiles.empty() ||
             options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
             options.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
             options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
             options.policy().m_loadGraphClass)
-            throw CError("legacy global recovery/profile policy conflicts with asset context");
+            LO6RS_FAIL(context, CError("legacy global recovery/profile policy conflicts with asset context"));
+        if (options.policy().m_prepareAssetRead &&
+            (!allow_legacy || options.policy().m_tryPrepareAssetRead))
+            LO6RS_FAIL(context, CError("asset read requires a single compatible preparation callback"));
         m_context = options;
         m_context->m_assetReadState.m_pState =
             memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
@@ -559,28 +572,56 @@ public:
         m_catalogScope.emplace(&m_context->m_assetReadState.m_pState->m_catalogs);
         bubble.m_bReading = true;
         m_bOwner = true;
-        try {
-            if (options.policy().m_prepareAssetRead)
-                options.policy().m_prepareAssetRead(*m_context);
-        } catch (...) {
-            close();
-            throw;
+        // This also covers exceptions from application code during legacy
+        // construction, when the scope object's destructor cannot run.
+        struct CInitRollback {
+            CAssetReadScope& m_scope;
+            bool m_bInitialized = false;
+            ~CInitRollback() {
+                if (!m_bInitialized)
+                    m_scope.close();
+            }
+        } rollback{*this};
+        if (options.policy().m_tryPrepareAssetRead) {
+            auto result = options.policy().m_tryPrepareAssetRead(*m_context, context);
+            if (result.encounteredError())
+                return result;
+        } else if (options.policy().m_prepareAssetRead) {
+            options.policy().m_prepareAssetRead(*m_context);
         }
+        rollback.m_bInitialized = true;
+        return std::monostate{};
     }
-    // This scope borrows its argument. In particular, do not bind an implicit
-    // options-to-context temporary whose lifetime ends before this scope.
+
+public:
+    /// Prepare a scoped transaction without requiring compiler exceptions.
+    /// The returned owner must remain on the originating thread and outlive
+    /// all nested scopes. A failed preparation never publishes staged state.
+    [[nodiscard]] static CResult<std::unique_ptr<CAssetReadScope>> tryBegin(const CContext& options) {
+        CCallStackDebugContext context;
+        auto scope_ptr = std::unique_ptr<CAssetReadScope>(new CAssetReadScope(options, CUninitialized{}));
+        auto result = scope_ptr->initialize(context, false);
+        if (result.encounteredError())
+            return CResult<std::unique_ptr<CAssetReadScope>>::propagateFailure(result);
+        return scope_ptr;
+    }
+    static CResult<std::unique_ptr<CAssetReadScope>> tryBegin(CContext&&) = delete;
+#if LO6RS_HAS_EXCEPTIONS
+    // Transitional stack-owned entry point for the existing document readers.
+    explicit CAssetReadScope(const CContext& options) : m_original(options) {
+        CCallStackDebugContext context;
+        (void)detail::legacy_result_value(initialize(context, true));
+    }
+#endif
+    // This scope borrows its argument, never an options-to-context temporary.
     CAssetReadScope(CContext&&) = delete;
     CAssetReadScope(const CAssetReadScope&) = delete;
     CAssetReadScope& operator=(const CAssetReadScope&) = delete;
-    ~CAssetReadScope() {
-        close();
-    }
+    ~CAssetReadScope() { close(); }
     const CContext& options() const noexcept {
         return m_context ? *m_context : m_original;
     }
-    bool ownsTransaction() const noexcept {
-        return m_bOwner;
-    }
+    bool ownsTransaction() const noexcept { return m_bOwner; }
     void commit() noexcept {
         if (m_bOwner)
             m_context->knowledge().m_pAssetContext->m_pState = m_context->m_assetReadState.m_pState;
@@ -595,6 +636,5 @@ private:
         }
     }
 };
-#endif
 } // namespace detail
 } // namespace lo6rs::serialization
