@@ -111,6 +111,14 @@ int main() {
         LO6RS_TEST_CHECK(b.m_health == 81);
         LO6RS_TEST_CHECK(model.execute("call increment 2").m_message == "83");
         LO6RS_TEST_CHECK(b.m_health == 83);
+        const auto before = b.m_health;
+        for (const auto* bad_ptr : {"set", "set \"health", "set \"health\\q\" 3", "edit health",
+                                   "follow other -1", "set health 101"}) {
+            const auto failure = model.execute(bad_ptr);
+            LO6RS_TEST_CHECK(failure.m_bKeepOpen && failure.m_message.starts_with("Error:"));
+            LO6RS_TEST_CHECK(b.m_health == before);
+        }
+        LO6RS_TEST_CHECK(model.execute("set \"health\" 83").m_message.empty());
         LO6RS_TEST_CHECK(model.execute("list").m_bKeepOpen);
         LO6RS_TEST_CHECK(!model.execute("quit").m_bKeepOpen);
         LO6RS_TEST_CHECK(s.create("Node", "created").GetClassInfo().name().m_programmatic == "Node");
@@ -131,6 +139,11 @@ int main() {
         CFragileNode fragile;
         CSession fs;
         fs.select(fragile);
+        {
+            CCallStackDebugContext ctx;
+            const auto value = fs.textImpl("data", ctx);
+            LO6RS_TEST_CHECK(value.hasValue() && value.value() == "1");
+        }
         LO6RS_TEST_THROWS(fs.edit("data", CFragile{13}));
         LO6RS_TEST_CHECK(fragile.m_data.m_value == 1);
         LO6RS_TEST_CHECK(!fs.undo());

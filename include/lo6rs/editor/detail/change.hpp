@@ -41,7 +41,7 @@ template <class T> struct CEditAttempt {
 #if LO6RS_HAS_EXCEPTIONS
 // Only call this at a legacy callback/descriptor boundary. Never use it to
 // turn a native result operation into a throwing operation and back again.
-template <class T, class Operation>
+template <class T, bool CaptureNonStandard = true, class Operation>
 CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& operation) {
     try {
         return CEditAttempt<T>(CResult<T>(std::invoke(std::forward<Operation>(operation))));
@@ -57,6 +57,8 @@ CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& ope
         attempt.m_pLegacy = std::current_exception();
         return attempt;
     } catch (...) {
+        if constexpr (!CaptureNonStandard)
+            throw;
         auto diagnostic = ::lo6rs::detail::prepare_failure(ctx, CError("legacy editor callback failed"));
         CEditAttempt<T> attempt{static_cast<CResult<T>>(diagnostic)};
         attempt.m_pLegacy = std::current_exception();

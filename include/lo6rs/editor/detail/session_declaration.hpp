@@ -47,6 +47,8 @@ class CSession {
     void requireEditable(const CProperty& p, bool composite_bool = false) const;
     CEditorRegistry::CComposite compositeNamed(std::string_view name) const;
     static void requireEnd(std::istream& in);
+    CResult<std::string> renderTextImpl(const CType& type, const void* address_ptr,
+                                        CCallStackDebugContext& ctx) const;
     /// Stage a complete native-property snapshot before assignment.
     void commit(const CProperty& p, memory::any next, bool composite_bool = false);
     /// Dispatch a reflected edit to native, dynamic or inferred storage.
@@ -128,6 +130,9 @@ public:
     void renameDynamic(std::string_view key, std::string_view replacement);
     void eraseDynamic(std::string_view key);
     std::string text(std::string_view n) const;
+    // Result rendering for terminal presentation. Lookup and custom legacy
+    // codecs remain transitional; native codec failures are not thrown.
+    CResult<std::string> textImpl(std::string_view n, CCallStackDebugContext& ctx) const;
     void edit(std::string_view n, memory::any next);
     /// Decode one complete property value in the selected readable format, then commit.
     void editText(std::string_view n, std::string_view value);
@@ -167,6 +172,8 @@ public:
     bool editable(std::string_view name) const;
     std::vector<CEditorRegistry::CComposite> composites() const;
     std::vector<std::string> compositeText(std::string_view name) const;
+    CResult<std::vector<std::string>> compositeTextImpl(std::string_view name,
+                                                       CCallStackDebugContext& ctx) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
     void editComposite(std::string_view name, const std::vector<memory::any>& values,
                        const std::function<void()>& validate = {});

@@ -79,6 +79,47 @@ inline std::vector<std::string> CSession::compositeText(std::string_view name) c
     return result;
 }
 
+inline CResult<std::vector<std::string>> CSession::compositeTextImpl(
+    std::string_view name, CCallStackDebugContext& ctx) const {
+    using Result = CResult<std::vector<std::string>>;
+    CCallStackDebugContext::CFrame frame(ctx, {"render editor composite", {}, std::string(name)});
+#if LO6RS_HAS_EXCEPTIONS
+    const auto composite = internal::legacy_edit_attempt<CEditorRegistry::CComposite, false>(ctx, [&] {
+        return compositeNamed(name);
+    });
+    if (composite.m_result.encounteredError())
+        return Result::propagateFailure(composite.m_result);
+    const auto& components = composite.m_result.value().m_components;
+#else
+    const auto composite = compositeNamed(name);
+    const auto& components = composite.m_components;
+#endif
+    const auto object = m_selected.readImpl(ctx);
+    if (object.encounteredError())
+        return Result::propagateFailure(object);
+    std::vector<std::string> values;
+    for (auto component_ptr : components) {
+        CCallStackDebugContext::CFrame component_frame(ctx,
+            {"render composite component", {}, std::string(component_ptr->name().m_programmatic)});
+        const auto storage = [&]() -> CResult<const void*> {
+#if LO6RS_HAS_EXCEPTIONS
+            if (component_ptr->readOnly())
+                return internal::legacy_edit_attempt<const void*, false>(ctx, [&] {
+                    return component_ptr->address(*object.value());
+                }).m_result;
+#endif
+            return component_ptr->addressImpl(*object.value(), ctx);
+        }();
+        if (storage.encounteredError())
+            return Result::propagateFailure(storage);
+        const auto value = renderTextImpl(component_ptr->interactionType(), storage.value(), ctx);
+        if (value.encounteredError())
+            return Result::propagateFailure(value);
+        values.push_back(value.value());
+    }
+    return values;
+}
+
 inline void CSession::editComposite(std::string_view name, const std::vector<memory::any>& values,
                                     const std::function<void()>& validate) {
     auto c = compositeNamed(name);

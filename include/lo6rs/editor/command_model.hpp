@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/editor/session.hpp>
-#include <charconv>
+#include <lo6rs/editor/detail/command_syntax.hpp>
 
 namespace lo6rs::editor {
 // Shared semantic commands. A terminal backend can expose the command model;
@@ -16,25 +16,6 @@ struct CCommandResult {
 class CCommandModel {
     CSession& m_session;
     CBackend* m_pBackend;
-    static std::size_t indexToken(std::string_view token) {
-        std::size_t index{};
-        auto r = std::from_chars(token.data(), token.data() + token.size(), index);
-        if (r.ec != std::errc{} || r.ptr != token.data() + token.size())
-            throw std::invalid_argument("invalid path index");
-        return index;
-    }
-    static std::vector<std::size_t> pathToken(std::string_view token) {
-        std::vector<std::size_t> path;
-        if (token == ".")
-            return path;
-        while (true) {
-            auto slash = token.find('/');
-            path.push_back(indexToken(token.substr(0, slash)));
-            if (slash == std::string_view::npos)
-                return path;
-            token.remove_prefix(slash + 1);
-        }
-    }
 
 public:
     explicit CCommandModel(CSession& s, CBackend* backend_ptr = nullptr)
@@ -44,11 +25,9 @@ public:
         for (auto& f : m_session.fields()) {
             std::string line = std::string(f.m_name.m_programmatic) + " (" +
                                std::string(f.m_name.m_human) + ") = ";
-            try {
-                line += m_session.text(f.m_name.m_programmatic);
-            } catch (const std::exception&) {
-                line += "<unavailable>";
-            }
+            CCallStackDebugContext ctx;
+            const auto value = m_session.textImpl(f.m_name.m_programmatic, ctx);
+            line += value.hasValue() ? value.value() : "<unavailable>";
             if (f.m_presentation == PropertyPresentation::NON_EDITABLE)
                 line += " [non-editable]";
             if (f.m_bInferred)
@@ -58,12 +37,13 @@ public:
         for (auto& c : m_session.composites()) {
             std::string line =
                 std::string(c.m_name.m_programmatic) + " (" + std::string(c.m_name.m_human) + ") =";
-            try {
-                for (auto& value : m_session.compositeText(c.m_name.m_programmatic))
+            CCallStackDebugContext ctx;
+            const auto values = m_session.compositeTextImpl(c.m_name.m_programmatic, ctx);
+            if (values.hasValue())
+                for (auto& value : values.value())
                     line += " " + value;
-            } catch (const std::exception&) {
+            else
                 line += " <unavailable>";
-            }
             lines.push_back(std::move(line));
         }
         for (auto& field : m_session.genericFields())
@@ -92,109 +72,140 @@ public:
         "PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | "
         "select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | "
         "quit";
-    CCommandResult execute(std::string_view line) {
-        try {
-            std::istringstream cmd{std::string(line)};
-            std::string op, n;
-            cmd >> op;
-            auto read_field_name = [&] {
+private:
+    static CCommandResult commandError(std::string_view message) {
+        return {true, "Error: " + std::string(message)};
+    }
+    CCommandResult executeImpl(std::string_view line, CCallStackDebugContext& ctx) {
+        std::istringstream cmd{std::string(line)};
+        std::string op, n;
+        cmd >> op;
+        auto read_field_name = [&]() -> CResult<std::monostate> {
+            const auto name = internal::command_field_name_impl(cmd, ctx);
+            if (name.encounteredError())
+                return CResult<std::monostate>::propagateFailure(name);
+            n = name.value();
+            return std::monostate{};
+        };
+        if (op == "quit")
+            return {false, {}};
+        if (op == "edit-composite") {
+            cmd >> n;
+            if (!m_pBackend)
+                return commandError("no interactive editor backend");
+            m_session.editCompositeInteractively(n, *m_pBackend);
+        } else if (op == "set-composite") {
+            cmd >> n;
+            m_session.editCompositeText(n, cmd);
+        } else if (op == "set") {
+            const auto name = read_field_name();
+            if (name.encounteredError())
+                return commandError(name.getError()->what());
+            std::string value;
+            std::getline(cmd >> std::ws, value);
+            m_session.editText(n, value);
+        } else if (op == "set-generic" || op == "add-generic" || op == "erase-generic") {
+            const auto name = read_field_name();
+            if (name.encounteredError())
+                return commandError(name.getError()->what());
+            if (op == "erase-generic") {
                 cmd >> std::ws;
-                if (cmd.peek() == '"')
-                    n = serialization::detail::quoted_read(cmd, 4096);
-                else if (!(cmd >> n))
-                    throw std::invalid_argument("missing property name");
-            };
-            if (op == "quit")
-                return {false, {}};
-            if (op == "edit-composite") {
-                cmd >> n;
-                if (!m_pBackend)
-                    throw std::logic_error("no interactive editor backend");
-                m_session.editCompositeInteractively(n, *m_pBackend);
-            } else if (op == "set-composite") {
-                cmd >> n;
-                m_session.editCompositeText(n, cmd);
-            } else if (op == "set") {
-                read_field_name();
+                if (cmd.peek() != EOF)
+                    return commandError("trailing erase input");
+                m_session.eraseGeneric(n);
+            } else {
                 std::string value;
                 std::getline(cmd >> std::ws, value);
-                m_session.editText(n, value);
-            } else if (op == "set-generic" || op == "add-generic" || op == "erase-generic") {
-                read_field_name();
-                if (op == "erase-generic") {
+                if (op == "add-generic")
+                    m_session.addGenericText(std::move(n), value);
+                else
+                    m_session.editGenericText(n, value);
+            }
+        } else if (op == "set-at" || op == "insert-at" || op == "erase-at") {
+            std::string path, index, value;
+            const auto name = read_field_name();
+            if (name.encounteredError())
+                return commandError(name.getError()->what());
+            if (!(cmd >> path))
+                return commandError("missing collection path");
+            const auto indices = internal::command_path_impl(path, ctx);
+            if (indices.encounteredError())
+                return commandError(indices.getError()->what());
+            if (op == "set-at") {
+                std::getline(cmd >> std::ws, value);
+                m_session.editPathText(n, indices.value(), value);
+            } else {
+                if (!(cmd >> index))
+                    return commandError("missing collection index");
+                const auto i = internal::command_index_impl(index, ctx);
+                if (i.encounteredError())
+                    return commandError(i.getError()->what());
+                if (op == "insert-at") {
+                    std::getline(cmd >> std::ws, value);
+                    m_session.insertPathText(n, indices.value(), i.value(), value);
+                } else {
                     cmd >> std::ws;
                     if (cmd.peek() != EOF)
-                        throw std::invalid_argument("trailing erase input");
-                    m_session.eraseGeneric(n);
-                } else {
-                    std::string value;
-                    std::getline(cmd >> std::ws, value);
-                    if (op == "add-generic")
-                        m_session.addGenericText(std::move(n), value);
-                    else
-                        m_session.editGenericText(n, value);
+                        return commandError("trailing erase input");
+                    m_session.erasePath(n, indices.value(), i.value());
                 }
-            } else if (op == "set-at" || op == "insert-at" || op == "erase-at") {
-                std::string path, index, value;
-                read_field_name();
-                if (!(cmd >> path))
-                    throw std::invalid_argument("missing collection path");
-                auto indices = pathToken(path);
-                if (op == "set-at") {
-                    std::getline(cmd >> std::ws, value);
-                    m_session.editPathText(n, indices, value);
-                } else {
-                    if (!(cmd >> index))
-                        throw std::invalid_argument("missing collection index");
-                    auto i = indexToken(index);
-                    if (op == "insert-at") {
-                        std::getline(cmd >> std::ws, value);
-                        m_session.insertPathText(n, indices, i, value);
-                    } else {
-                        cmd >> std::ws;
-                        if (cmd.peek() != EOF)
-                            throw std::invalid_argument("trailing erase input");
-                        m_session.erasePath(n, indices, i);
-                    }
-                }
-            } else if (op == "edit") {
-                read_field_name();
-                if (!m_pBackend)
-                    throw std::logic_error("no interactive editor backend");
-                m_session.editInteractively(n, *m_pBackend);
-            } else if (op == "follow") {
-                cmd >> n;
-                std::vector<std::size_t> path;
-                for (std::string token; cmd >> token;) {
-                    path.push_back(indexToken(token));
-                }
-                m_session.followPath(n, path);
-            } else if (op == "select") {
-                cmd >> n;
-                m_session.select(n);
-            } else if (op == "create") {
-                std::string id;
-                cmd >> n >> id;
-                m_session.create(n, id);
-            } else if (op == "duplicate") {
-                cmd >> n;
-                m_session.duplicate(n);
-            } else if (op == "call") {
-                cmd >> n;
-                return {true, m_session.invokeText(n, cmd)};
-            } else if (op == "back")
-                m_session.back();
-            else if (op == "undo")
-                m_session.undo();
-            else if (op == "redo")
-                m_session.redo();
-            else if (op == "list" || op.empty()) {
-            } else
-                return {true, "Unknown command"};
-            return {true, {}};
-        } catch (const std::exception& e) {
-            return {true, std::string("Error: ") + e.what()};
-        }
+            }
+        } else if (op == "edit") {
+            const auto name = read_field_name();
+            if (name.encounteredError())
+                return commandError(name.getError()->what());
+            if (!m_pBackend)
+                return commandError("no interactive editor backend");
+            m_session.editInteractively(n, *m_pBackend);
+        } else if (op == "follow") {
+            cmd >> n;
+            std::vector<std::size_t> path;
+            for (std::string token; cmd >> token;) {
+                const auto index = internal::command_index_impl(token, ctx);
+                if (index.encounteredError())
+                    return commandError(index.getError()->what());
+                path.push_back(index.value());
+            }
+            m_session.followPath(n, path);
+        } else if (op == "select") {
+            cmd >> n;
+            m_session.select(n);
+        } else if (op == "create") {
+            std::string id;
+            cmd >> n >> id;
+            m_session.create(n, id);
+        } else if (op == "duplicate") {
+            cmd >> n;
+            m_session.duplicate(n);
+        } else if (op == "call") {
+            cmd >> n;
+            return {true, m_session.invokeText(n, cmd)};
+        } else if (op == "back")
+            m_session.back();
+        else if (op == "undo")
+            m_session.undo();
+        else if (op == "redo")
+            m_session.redo();
+        else if (op == "list" || op.empty()) {
+        } else
+            return {true, "Unknown command"};
+        return {true, {}};
+    }
+
+public:
+    CCommandResult execute(std::string_view line) {
+        CCallStackDebugContext ctx;
+#if LO6RS_HAS_EXCEPTIONS
+        // Remaining session action APIs are legacy. Parse errors and native
+        // result rendering no longer travel through this boundary.
+        const auto attempt = internal::legacy_edit_attempt<CCommandResult, false>(ctx, [&] {
+            return executeImpl(line, ctx);
+        });
+        return attempt.m_result.hasValue() ? attempt.m_result.value()
+                                           : commandError(attempt.m_result.getError()->what());
+#else
+        return executeImpl(line, ctx);
+#endif
     }
 };
 } // namespace lo6rs::editor

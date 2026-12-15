@@ -102,6 +102,27 @@ int run() try {
     LO6RS_TEST_CHECK(sample.m_x == 2 && sample.m_y == 3);
     LO6RS_TEST_CHECK(!commands.execute("set x 9").m_message.empty());
     LO6RS_TEST_CHECK(s.compositeText("position") == std::vector<std::string>({"2", "3"}));
+    {
+        CCallStackDebugContext ctx;
+        const auto field = s.textImpl("normal", ctx);
+        LO6RS_TEST_CHECK(field.hasValue() && field.value() == "4");
+        const auto hidden = s.textImpl("x", ctx);
+        LO6RS_TEST_CHECK(hidden.encounteredError());
+        const auto composite = s.compositeTextImpl("position", ctx);
+        LO6RS_TEST_CHECK(composite.hasValue() && composite.value() == std::vector<std::string>({"2", "3"}));
+        LO6RS_TEST_CHECK(s.compositeTextImpl("missing", ctx).encounteredError());
+        // An externally invalid native component is not serialized, and the
+        // presentation rejects the entire composite rather than a partial row.
+        sample.m_y = 99;
+        const auto unavailable = s.compositeTextImpl("position", ctx);
+        LO6RS_TEST_CHECK(unavailable.encounteredError() &&
+            unavailable.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        const auto rows = commands.rows();
+        LO6RS_TEST_CHECK(std::any_of(rows.begin(), rows.end(), [](const auto& row) {
+            return row.starts_with("position ") && row.ends_with("= <unavailable>");
+        }));
+        sample.m_y = 3;
+    }
     CTestBackend backend;
     LO6RS_TEST_CHECK(!s.editCompositeInteractively("custom", backend) && sample.m_x == 2 &&
                      sample.m_y == 3);

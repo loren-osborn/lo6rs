@@ -60,7 +60,10 @@ int run() {
                          g.m_rows[2] == Row({9, 10}));
         auto before = g.m_rows;
         for (auto bad_ptr :
-             {"set-at rows 0//1 5", "set-at rows 0/1 6 trailing", "insert-at rows 1 -1 4",
+             {"set-at rows 0//1 5", "set-at rows 0/ 5", "set-at rows /0 5",
+              "set-at rows 999999999999999999999999999999 5", "set-at rows",
+              "insert-at rows 0", "erase-at rows", "set-at", "set \"",
+              "set-at rows 0/1 6 trailing", "insert-at rows 1 -1 4",
               "erase-at rows 0 9", "erase-at rows 0 0 trailing", "insert-at rows 0 0 12",
               "set-at rows 0/0/0 4"}) {
             LO6RS_TEST_CHECK(commands.execute(bad_ptr).m_message.starts_with("Error:"));
