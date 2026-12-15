@@ -66,7 +66,8 @@ enum class ErrorCode {
     CLASS_DEFINITION_PUBLISHED,
     UNKNOWN_METHOD,
     AMBIGUOUS_METHOD,
-    INVALID_RUNTIME_DEFINITION
+    INVALID_RUNTIME_DEFINITION,
+    DUPLICATE_CLASS_NAME
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

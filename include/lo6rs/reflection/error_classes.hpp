@@ -94,6 +94,7 @@ struct CErrorReflectionBuilder {
             {ErrorCode::UNKNOWN_METHOD, {"UNKNOWN_METHOD", "UNKNOWN_METHOD"}},
             {ErrorCode::AMBIGUOUS_METHOD, {"AMBIGUOUS_METHOD", "AMBIGUOUS_METHOD"}},
             {ErrorCode::INVALID_RUNTIME_DEFINITION, {"INVALID_RUNTIME_DEFINITION", "INVALID_RUNTIME_DEFINITION"}},
+            {ErrorCode::DUPLICATE_CLASS_NAME, {"DUPLICATE_CLASS_NAME", "DUPLICATE_CLASS_NAME"}},
         });
     }
     static const CClassInfo& contextInfo() {

@@ -11,26 +11,50 @@ inline memory::Vector<const CClassInfo*>& registry() {
     static memory::Vector<const CClassInfo*> value;
     return value;
 }
-inline void register_class(CClassInfo& info, bool internal_bool) {
-    for (auto class_ptr : registry()) {
-        if (class_ptr == &info)
-            return;
-        if (class_ptr->name().m_programmatic == info.name().m_programmatic ||
-            class_ptr->name().m_human == info.name().m_human)
-            throw std::invalid_argument("duplicate class name");
-    }
+inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool internal_bool,
+    CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
+    CCallStackDebugContext::CFrame frame(ctx, {"publish class", {}, {}, std::string(info.name().m_programmatic)});
+    auto check_names = [&]() -> CResult<bool> {
+        for (auto class_ptr : registry()) {
+            if (class_ptr == &info)
+                return false; // already registered: idempotent native registration
+            if (class_ptr->name().m_programmatic == info.name().m_programmatic ||
+                class_ptr->name().m_human == info.name().m_human)
+                LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_CLASS_NAME, "duplicate class name"));
+        }
+        if (info.isPublished())
+            LO6RS_FAIL(ctx, CError(ErrorCode::CLASS_DEFINITION_PUBLISHED, "class definition already published"));
+        return true;
+    };
+    auto names = check_names();
+    if (names.encounteredError())
+        return CResult<std::monostate>::propagateFailure(names);
+    if (!names.value())
+        return std::monostate{};
     // Even internal-only reflection requires an explicit provider. Internal
     // machinery has no application-defined metadata obligations.
-    (void)metadata_schema();
-    validate_metadata(info.m_metadata, MetadataTarget::CLASS_DEFINITION, info.name().m_programmatic,
-                      !internal_bool);
-    info.validatePropertyMetadata(!internal_bool);
-    info.validateRuntimeDefinition();
+    auto staged = info.preparePublicationImpl(!internal_bool, ctx, allow_legacy_bool);
+    if (staged.encounteredError())
+        return CResult<std::monostate>::propagateFailure(staged);
+    // Application metadata descriptors may re-enter the registry during validation.
+    const auto rechecked = check_names();
+    if (rechecked.encounteredError())
+        return CResult<std::monostate>::propagateFailure(rechecked);
+    if (!rechecked.value())
+        return std::monostate{};
     registry().push_back(&info);
+    info.publishMetadata(take_fresh_success(std::move(staged)));
     info.m_bPublished = true;
+    return std::monostate{};
+}
+#if LO6RS_HAS_EXCEPTIONS
+inline void register_class(CClassInfo& info, bool internal_bool) {
+    CCallStackDebugContext ctx;
+    const auto result = register_class_impl(info, internal_bool, ctx, true);
+    if (result.encounteredError())
+        throw std::invalid_argument(result.describeError());
 }
 inline void register_native_class(CClassInfo& info, bool internal_bool = false) {
-#if LO6RS_HAS_EXCEPTIONS
     try {
         register_class(info, internal_bool);
     } catch (const std::exception& e) {
@@ -38,23 +62,21 @@ inline void register_native_class(CClassInfo& info, bool internal_bool = false) 
                      info.name().m_programmatic.c_str(), e.what());
         throw;
     }
-#else
-    register_class(info, internal_bool);
-#endif
 }
+#endif
 } // namespace detail
-/// Transfer ownership of a fully built descriptor to the permanent class registry.
-/// Native bridge code is responsible for implementing its declared C++ base.
-/// Registration is append-only and, like other registry operations, single-threaded.
-inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info_ptr,
-                                                RuntimeClassFactory factory) {
-    if (!info_ptr || !factory || info_ptr->inspectionOnly())
-        throw std::invalid_argument("runtime class requires a descriptor and factory");
-    auto& registry = detail::registry();
+namespace detail {
+// Transfer ownership before publication and remove this exact owner on any
+// failed validation, including reentrant registration of another class.
+inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CClassInfo> info_ptr,
+    RuntimeClassFactory factory, CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
+    if (!info_ptr || !factory || info_ptr->inspectionOnly() || info_ptr->isPublished())
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime class requires an unpublished descriptor and factory"));
+    const auto& registered = registry();
     if (!info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
         info_ptr->parent()->inspectionOnly() ||
-        std::find(registry.begin(), registry.end(), info_ptr->parent()) == registry.end())
-        throw std::invalid_argument("runtime class requires a registered parent");
+        std::find(registered.begin(), registered.end(), info_ptr->parent()) == registered.end())
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime class requires a registered parent"));
     auto* descriptor_ptr = info_ptr.get();
     info_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] {
         return factory(*descriptor_ptr); // CClassInfo::create validates the result.
@@ -75,10 +97,30 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
         owned.erase(found);
     };
     std::unique_ptr<CClassInfo, decltype(rollback)> guard(descriptor_ptr, rollback);
-    detail::register_class(*descriptor_ptr);
+    auto status = register_class_impl(*descriptor_ptr, false, ctx, allow_legacy_bool);
+    if (status.encounteredError())
+        return CResult<const CClassInfo*>::propagateFailure(status);
     (void)guard.release();
-    return *descriptor_ptr;
+    return descriptor_ptr;
 }
+} // namespace detail
+/// Transfer an unpublished runtime class to the permanent registry. The
+/// supplied factory is retained, not called until an instance is requested.
+[[nodiscard]] inline CResult<const CClassInfo*> try_register_runtime_class(
+    std::unique_ptr<CClassInfo> info_ptr, RuntimeClassFactory factory) {
+    CCallStackDebugContext ctx;
+    return detail::register_runtime_class_impl(std::move(info_ptr), std::move(factory), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
+inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info_ptr,
+                                                RuntimeClassFactory factory) {
+    CCallStackDebugContext ctx;
+    const auto result = detail::register_runtime_class_impl(std::move(info_ptr), std::move(factory), ctx, true);
+    if (result.encounteredError())
+        throw std::invalid_argument(result.describeError());
+    return *result.value();
+}
+#endif
 
 namespace detail {
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base);

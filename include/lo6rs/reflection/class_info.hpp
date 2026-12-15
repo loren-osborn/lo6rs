@@ -76,26 +76,63 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
 #endif
 
 namespace detail {
+#if LO6RS_HAS_EXCEPTIONS
 inline void register_class(CClassInfo&, bool internal_bool = false);
+#endif
+inline CResult<std::monostate> register_class_impl(CClassInfo&, bool, CCallStackDebugContext&, bool);
+inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CClassInfo>,
+    RuntimeClassFactory, CCallStackDebugContext&, bool);
 }
 /** A native or authoritative runtime class definition.
  * Build before publication; inherited descriptors remain owned by their
  * declaring classes. Factories and metadata are executable-local bindings.
  */
 class CClassInfo : public CObject {
-    friend void detail::register_class(CClassInfo&, bool);
+    friend CResult<std::monostate> detail::register_class_impl(CClassInfo&, bool,
+        CCallStackDebugContext&, bool);
+    friend CResult<const CClassInfo*> detail::register_runtime_class_impl(std::unique_ptr<CClassInfo>,
+        RuntimeClassFactory, CCallStackDebugContext&, bool);
     friend struct detail::CSelfReflectionBuilder;
     friend class serialization::CAssetContext;
     // Context-local class descriptors are retained by their instances and
     // by their derived descriptors. The factory itself must not form a cycle.
     std::weak_ptr<const CClassInfo> m_pLocalOwner;
     std::shared_ptr<const CClassInfo> m_pLocalParent;
-    friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
-                                                    RuntimeClassFactory);
     MetadataValues m_metadata;
     bool m_bPublished = false;
     bool m_bRecoveryOnly = false;
     bool m_bInspectionOnly = false;
+    struct CPublicationMetadata {
+        MetadataValues m_classValues;
+        std::vector<MetadataValues> m_propertyValues;
+    };
+    CResult<CPublicationMetadata> preparePublicationImpl(bool require_keys_bool,
+        CCallStackDebugContext& ctx, bool allow_legacy_bool) const {
+        const auto& schema = metadata_schema();
+        auto class_values = detail::prepare_metadata_impl(schema, m_metadata,
+            MetadataTarget::CLASS_DEFINITION, m_name.m_programmatic, require_keys_bool, ctx, allow_legacy_bool);
+        if (class_values.encounteredError())
+            return CResult<CPublicationMetadata>::propagateFailure(class_values);
+        CPublicationMetadata staged{detail::take_fresh_success(std::move(class_values)), {}};
+        staged.m_propertyValues.reserve(m_properties.size());
+        for (const auto& property : m_properties) {
+            auto values = detail::prepare_metadata_impl(schema, property.m_metadata,
+                MetadataTarget::PROPERTY, std::string(m_name.m_programmatic) + "::" +
+                std::string(property.name().m_programmatic), require_keys_bool, ctx, allow_legacy_bool);
+            if (values.encounteredError())
+                return CResult<CPublicationMetadata>::propagateFailure(values);
+            staged.m_propertyValues.push_back(detail::take_fresh_success(std::move(values)));
+        }
+        const auto runtime = validateRuntimeDefinitionImpl(ctx);
+        if (runtime.encounteredError())
+            return CResult<CPublicationMetadata>::propagateFailure(runtime);
+        return staged;
+    }
+    void publishMetadata(CPublicationMetadata staged) noexcept {
+        m_metadata.swap(staged.m_classValues);
+        for (std::size_t i = 0; i < m_properties.size(); ++i)
+            m_properties[i].m_metadata.swap(staged.m_propertyValues[i]);
+    }
     void validatePropertyMetadata(bool require_keys_bool) {
         for (auto& property : m_properties)
             validate_metadata(property.m_metadata, MetadataTarget::PROPERTY,

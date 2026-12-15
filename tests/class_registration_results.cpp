@@ -14,6 +14,17 @@ LO6RS_METHOD_NAMED("get", "Get", static_cast<int (CBase::*)() const>(&CBase::get
 LO6RS_METHOD_NAMED("get", "Get", static_cast<int (CBase::*)(int) const>(&CBase::get), integer_type<int>(), integer_type<int>());
 LO6RS_METHOD(required, "Required", integer_type<int>());
 LO6RS_END_CLASS()
+struct CBridge : CBase {
+    const CClassInfo& m_descriptor;
+    explicit CBridge(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
+    const CClassInfo& classInfo() const override { return m_descriptor; }
+};
+struct CTrackedDefinition : CClassInfo {
+    int& m_destroyed;
+    CTrackedDefinition(CName name, const CClassInfo* parent, int& destroyed)
+        : CClassInfo(std::move(name), parent), m_destroyed(destroyed) {}
+    ~CTrackedDefinition() override { ++m_destroyed; }
+};
 }
 int main() {
     const auto& cls = CBase::staticClassInfo();
@@ -36,6 +47,30 @@ int main() {
     try { (void)register_runtime_class(std::move(pending), [](const CClassInfo&) { return std::make_unique<CBase>(); }); }
     catch (const std::invalid_argument& error) { rejected = std::string_view(error.what()).find("missing required runtime method") != std::string_view::npos; }
     check(rejected && class_registry().size() == count);
+    auto factory = [](const CClassInfo& descriptor) { return std::make_unique<CBridge>(descriptor); };
+    int destroyed = 0;
+    auto rejected_parent = try_register_runtime_class(
+        std::make_unique<CTrackedDefinition>(CName{"BadParent"}, nullptr, destroyed), factory);
+    check(rejected_parent.encounteredError() && rejected_parent.getError()->code() == ErrorCode::INVALID_RUNTIME_DEFINITION);
+    check(destroyed == 1 && class_registry().size() == count);
+    auto rejected_factory = try_register_runtime_class(
+        std::make_unique<CTrackedDefinition>(CName{"BadFactory"}, &cls, destroyed), {});
+    check(rejected_factory.encounteredError() && destroyed == 2 && class_registry().size() == count);
+    auto missing_required = try_register_runtime_class(
+        std::make_unique<CRuntimeDefinedClass>(CName{"MissingRequired"}, &base), factory);
+    check(missing_required.encounteredError() && missing_required.getError()->code() == ErrorCode::INVALID_RUNTIME_DEFINITION);
+    check(class_registry().size() == count);
+    auto duplicate = try_register_runtime_class(
+        std::make_unique<CTrackedDefinition>(cls.name(), &cls, destroyed), factory);
+    check(duplicate.encounteredError() && duplicate.getError()->code() == ErrorCode::DUPLICATE_CLASS_NAME);
+    check(destroyed == 3 && class_registry().size() == count);
+    auto next = std::make_unique<CClassInfo>(CName{"SuccessfulRegistration"}, &cls);
+    auto* next_ptr = next.get();
+    auto published = try_register_runtime_class(std::move(next), factory);
+    check(published.hasValue() && published.value() == next_ptr && next_ptr->isPublished());
+    check(class_registry().size() == count + 1);
+    auto instance = next_ptr->create();
+    check(instance && &instance->classInfo() == next_ptr);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
