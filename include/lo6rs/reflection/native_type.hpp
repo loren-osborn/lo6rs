@@ -35,6 +35,12 @@ template <class T> inline constexpr bool result_native_scalar =
     serialization::detail::NativeBinaryScalar<T> || std::is_enum_v<T> || result_native_string<T>;
 template <class T> struct CResultNativeStorage
     : std::bool_constant<result_native_scalar<T>> {};
+template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<T*> : std::true_type {};
+template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<std::shared_ptr<T>> : std::true_type {};
+template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<std::weak_ptr<T>> : std::true_type {};
 template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
     : std::bool_constant<!std::same_as<T, bool> && CResultNativeStorage<T>::value &&
         std::default_initializable<A> &&

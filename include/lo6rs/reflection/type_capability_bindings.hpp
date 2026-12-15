@@ -194,6 +194,8 @@ template <class D> constexpr CObjectCapability bind_object_capability() {
     LO6RS_BIND_NOEXCEPT_OPERATION(m_pCanFollowUnboundObject, capCanFollowUnboundObject);
     LO6RS_BIND_OPERATION(m_pObjectFromValue, capObjectFromValue);
     LO6RS_BIND_OPERATION(m_pObjectValue, capObjectValue);
+    LO6RS_BIND_OPERATION(m_pObjectFromValueImpl, capObjectFromValueImpl);
+    LO6RS_BIND_OPERATION(m_pObjectValueImpl, capObjectValueImpl);
     return result;
 }
 template <class D> inline constexpr auto bind_object_capability_table = bind_object_capability<D>();
@@ -201,7 +203,7 @@ template <class D> constexpr const CObjectCapability* bind_object_capability_poi
     constexpr auto& table = bind_object_capability_table<D>;
     if constexpr (table.m_pObjectReferenceKind || table.m_pClassAccessor || table.m_pObjectTarget ||
                   table.m_pCanFollowUnboundObject || table.m_pObjectFromValue ||
-                  table.m_pObjectValue)
+                  table.m_pObjectValue || table.m_pObjectFromValueImpl || table.m_pObjectValueImpl)
         return &table;
     else
         return nullptr;

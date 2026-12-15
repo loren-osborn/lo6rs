@@ -295,6 +295,18 @@ public:
             return ops_ptr->m_pCanFollowUnboundObject(*this);
         return false;
     }
+    /// Checked reference inspection; null is a successful null observation.
+    CResult<const CObject*> objectFromValueImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectFromValueImpl)
+            return ops_ptr->m_pObjectFromValueImpl(*this, value, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native object reference inspection"));
+    }
+    /// Compose a borrowed, shared or weak value without manufacturing ownership.
+    CResult<memory::any> objectValueImpl(const CObject* object_ptr, bool read_only_bool, CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectValueImpl)
+            return ops_ptr->m_pObjectValueImpl(*this, object_ptr, read_only_bool, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native object reference composition"));
+    }
     const CObject* objectFromValue(const memory::any& value) const {
         if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectFromValue)
             return ops_ptr->m_pObjectFromValue(*this, value);

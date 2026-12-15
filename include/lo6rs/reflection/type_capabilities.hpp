@@ -129,6 +129,8 @@ struct CObjectCapability {
     bool (*m_pCanFollowUnboundObject)(const CType&) noexcept = nullptr;
     const CObject* (*m_pObjectFromValue)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pObjectValue)(const CType&, const CObject*, bool) = nullptr;
+    CResult<const CObject*> (*m_pObjectFromValueImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pObjectValueImpl)(const CType&, const CObject*, bool, CCallStackDebugContext&) = nullptr;
 };
 struct CListCapability {
     const CListBase* (*m_pTargetList)(const CType&) = nullptr;
