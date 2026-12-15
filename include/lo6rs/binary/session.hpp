@@ -86,12 +86,6 @@ class CSession final : public CBinaryDocumentSession {
         require_end(in);
     }
 
-    void putIndex(std::ostream& s, std::size_t n) const {
-        m_index.write(s, n);
-    }
-    std::size_t getIndex(std::istream& s) const {
-        return m_index.read(s);
-    }
     const CRecoveryProvenance* writingRecovery() const noexcept {
         return m_direction == StreamDirection::WRITE ? m_pRecovery.get() : nullptr;
     }
@@ -193,32 +187,61 @@ public:
         CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) override {
         return m_values.readStringImpl(in, c, context, role);
     }
+    bool supportsResultResourceNames() const noexcept override { return true; }
+    CResult<std::monostate> writeResourceNameImpl(std::ostream& out, std::string_view catalog,
+        std::string_view name, const CContext& c, CCallStackDebugContext& ctx) override {
+        CCallStackDebugContext::CFrame frame(ctx, {"write Binary resource identity", {}, std::string(catalog)});
+        auto found = m_resourceSections.find(catalog);
+        if (found == m_resourceSections.end())
+            return writeStringImpl(out, name, c, ctx, StreamStringRole::RESOURCE_NAME);
+        if (name.size() > c.limits().m_maxString)
+            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "resource name limit exceeded"));
+        const auto state = m_extraStates.atImpl(found->second, ctx);
+        if (state.encounteredError())
+            return CResult<std::monostate>::propagateFailure(state);
+        const auto code = state.value()->resourceCodeImpl(name, ctx);
+        if (code.encounteredError())
+            return CResult<std::monostate>::propagateFailure(code);
+        const auto status = m_index.writeImpl(out, code.value(), ctx);
+        if (status.encounteredError())
+            return status;
+        if (!out)
+            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "resource index write failed"));
+        return std::monostate{};
+    }
+    CResult<std::string> readResourceNameImpl(std::istream& in, std::string_view catalog,
+        const CContext& c, CCallStackDebugContext& ctx) override {
+        CCallStackDebugContext::CFrame frame(ctx, {"read Binary resource identity", {}, std::string(catalog)});
+        auto found = m_resourceSections.find(catalog);
+        if (found == m_resourceSections.end())
+            return readStringImpl(in, c, ctx, StreamStringRole::RESOURCE_NAME);
+        const auto state = m_extraStates.atImpl(found->second, ctx);
+        if (state.encounteredError())
+            return CResult<std::string>::propagateFailure(state);
+        const auto code = m_index.readImpl(in, ctx);
+        if (code.encounteredError())
+            return CResult<std::string>::propagateFailure(code);
+        if (!in)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "resource index read failed"));
+        auto name = state.value()->resourceNameImpl(code.value(), ctx);
+        if (name.encounteredError())
+            return name;
+        if (name.value().size() > c.limits().m_maxString)
+            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "resource name limit exceeded"));
+        return name;
+    }
+#if LO6RS_HAS_EXCEPTIONS
     void writeResourceName(std::ostream& out, std::string_view catalog, std::string_view name,
                            const CContext& c) override {
-        auto found = m_resourceSections.find(catalog);
-        if (found == m_resourceSections.end()) {
-            writeString(out, name, c, StreamStringRole::RESOURCE_NAME);
-            return;
-        }
-        if (name.size() > c.limits().m_maxString)
-            throw CLegacyException("resource name limit exceeded");
-        putIndex(out, m_extraStates.at(found->second).resourceCode(name));
-        if (!out)
-            throw CLegacyException("resource index write failed");
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(writeResourceNameImpl(out, catalog, name, c, ctx));
     }
     std::string readResourceName(std::istream& in, std::string_view catalog,
                                  const CContext& c) override {
-        auto found = m_resourceSections.find(catalog);
-        if (found == m_resourceSections.end())
-            return readString(in, c, StreamStringRole::RESOURCE_NAME);
-        auto code = getIndex(in);
-        if (!in)
-            throw CLegacyException("resource index read failed");
-        auto name = m_extraStates.at(found->second).resourceName(code);
-        if (name.size() > c.limits().m_maxString)
-            throw CLegacyException("resource name limit exceeded");
-        return name;
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(readResourceNameImpl(in, catalog, c, ctx));
     }
+#endif
     void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
         m_classes.writeClass(out, name, c, writingRecovery());
     }

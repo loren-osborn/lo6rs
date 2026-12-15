@@ -244,6 +244,22 @@ public:
         return detail::legacy_result_value(readStringImpl(in, c, context, role));
     }
 #endif
+    /// Native callers must not bypass a legacy catalog-specific override.
+    virtual bool supportsResultResourceNames() const noexcept { return false; }
+    /// Native implementations may use the ordinary resource-name string role.
+    virtual CResult<std::monostate> writeResourceNameImpl(std::ostream& out,
+        [[maybe_unused]] std::string_view catalog, std::string_view name, const CContext& c,
+        CCallStackDebugContext& ctx) {
+        if (!supportsResultResourceNames())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource-name session not migrated"));
+        return writeStringImpl(out, name, c, ctx, StreamStringRole::RESOURCE_NAME);
+    }
+    virtual CResult<std::string> readResourceNameImpl(std::istream& in,
+        [[maybe_unused]] std::string_view catalog, const CContext& c, CCallStackDebugContext& ctx) {
+        if (!supportsResultResourceNames())
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource-name session not migrated"));
+        return readStringImpl(in, c, ctx, StreamStringRole::RESOURCE_NAME);
+    }
 #if LO6RS_HAS_EXCEPTIONS
     /// Catalog-aware resource references retain the named representation by default.
     virtual void writeResourceName(std::ostream& out, std::string_view, std::string_view name,

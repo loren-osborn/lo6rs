@@ -37,22 +37,34 @@ public:
                 throw CLegacyException("duplicate indexed resource identity");
     }
     /// Empty name is the null reference, never a present mapping entry.
-    std::size_t codeFor(std::string_view name) const {
+    CResult<std::size_t> codeForImpl(std::string_view name, CCallStackDebugContext& ctx) const {
         if (name.empty())
-            return 0;
+            return std::size_t{0};
         auto found = m_codes.find(name);
         if (found == m_codes.end())
-            throw CLegacyException("resource identity absent from indexed mapping");
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                "resource identity absent from indexed mapping"));
         return found->second;
     }
     /// Returned view borrows this immutable snapshot.
-    std::string_view nameFor(std::size_t code) const {
+    CResult<std::string_view> nameForImpl(std::size_t code, CCallStackDebugContext& ctx) const {
         if (!code)
-            return {};
+            return std::string_view{};
         if (code > m_entries.size() || !m_entries[code - 1])
-            throw CLegacyException("invalid indexed resource reference");
-        return *m_entries[code - 1];
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                "invalid indexed resource reference"));
+        return std::string_view(*m_entries[code - 1]);
     }
+#if LO6RS_HAS_EXCEPTIONS
+    std::size_t codeFor(std::string_view name) const {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(codeForImpl(name, ctx));
+    }
+    std::string_view nameFor(std::size_t code) const {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(nameForImpl(code, ctx));
+    }
+#endif
     const std::string& fingerprintInput() const noexcept {
         return m_fingerprintInput;
     }
@@ -156,12 +168,31 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
             (void)read_verified_digest(in, *m_pDigest, candidate.fingerprintInput(), c);
             m_mapping.emplace(std::move(candidate));
         }
+        CResult<std::size_t> resourceCodeImpl(std::string_view name,
+            CCallStackDebugContext& ctx) const override {
+            if (!m_mapping)
+                LO6RS_FAIL(ctx, CError("indexed resource mapping not yet available"));
+            return m_mapping->codeForImpl(name, ctx);
+        }
+        CResult<std::string> resourceNameImpl(std::size_t code,
+            CCallStackDebugContext& ctx) const override {
+            if (!m_mapping)
+                LO6RS_FAIL(ctx, CError("indexed resource mapping not yet available"));
+            const auto name = m_mapping->nameForImpl(code, ctx);
+            if (name.encounteredError())
+                return CResult<std::string>::propagateFailure(name);
+            return std::string(name.value());
+        }
+#if LO6RS_HAS_EXCEPTIONS
         std::size_t resourceCode(std::string_view name) const override {
-            return mapping().codeFor(name);
+            CCallStackDebugContext ctx;
+            return detail::legacy_result_value(resourceCodeImpl(name, ctx));
         }
         std::string resourceName(std::size_t code) const override {
-            return std::string(mapping().nameFor(code));
+            CCallStackDebugContext ctx;
+            return detail::legacy_result_value(resourceNameImpl(code, ctx));
         }
+#endif
     };
 
 public:
