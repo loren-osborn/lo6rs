@@ -88,27 +88,6 @@ CResult<std::monostate> write_associative_impl(std::ostream& out, const M& value
     }
     return sequence_end_impl(out, f, c, ctx);
 }
-template <class Reader>
-auto read_associative_item_impl(CSequenceReader& pair, Reader read, const CContext& item,
-    const char* operation, const char* missing, CCallStackDebugContext& ctx) -> decltype(read(item)) {
-    using Result = decltype(read(item));
-    CCallStackDebugContext::CFrame frame(ctx, {operation});
-    auto more = pair.nextImpl(ctx);
-    if (more.encounteredError())
-        return Result::propagateFailure(more);
-    if (!more.value())
-        LO6RS_FAIL(ctx, CError(missing));
-    auto begin = pair.beginItemImpl(ctx);
-    if (begin.encounteredError())
-        return Result::propagateFailure(begin);
-    auto payload = read(item);
-    if (payload.encounteredError())
-        return payload;
-    auto end = pair.itemImpl(ctx);
-    if (end.encounteredError())
-        return Result::propagateFailure(end);
-    return payload;
-}
 template <class KeyReader, class ValueReader, class Insert>
 CResult<std::monostate> read_associative_impl(std::istream& in, const CFormat& f, const CContext& c,
     KeyReader key, ValueReader value, Insert insert, CCallStackDebugContext& ctx) {
@@ -141,10 +120,10 @@ CResult<std::monostate> read_associative_impl(std::istream& in, const CFormat& f
         if (pair_opened.encounteredError())
             return Status::propagateFailure(pair_opened);
         auto pair = ::lo6rs::detail::take_fresh_success(std::move(pair_opened));
-        auto k = read_associative_item_impl(pair, key, item.value(), "read associative key", "missing associative key", ctx);
+        auto k = read_framed_item_impl(pair, key, item.value(), "read associative key", "missing associative key", ctx);
         if (k.encounteredError())
             return Status::propagateFailure(k);
-        auto v = read_associative_item_impl(pair, value, item.value(), "read associative value", "missing associative value", ctx);
+        auto v = read_framed_item_impl(pair, value, item.value(), "read associative value", "missing associative value", ctx);
         if (v.encounteredError())
             return Status::propagateFailure(v);
         auto pair_end = pair.finishImpl(ctx);

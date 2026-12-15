@@ -224,6 +224,11 @@ if(lo6rs_testing)
     target_sources(lo6rs_native_variant_result_disabled_tests PRIVATE tests/memory/default.cpp)
     target_compile_options(lo6rs_native_variant_result_disabled_tests PRIVATE -fno-rtti -fno-exceptions)
   endif()
+  # Reflection still contains legacy throwing contracts; do not advertise a
+  # compiler-exceptions-disabled target until those contracts have migrated.
+  lo6rs_test(lo6rs_semantic_variant_result_tests tests/semantic_variant_results.cpp)
+  target_sources(lo6rs_semantic_variant_result_tests PRIVATE tests/memory/default.cpp)
+  target_compile_definitions(lo6rs_semantic_variant_result_tests PRIVATE LO6RS_ENABLE_EXCEPTIONS=1)
   lo6rs_test(lo6rs_native_associative_result_tests tests/native_associative_results.cpp)
   target_sources(lo6rs_native_associative_result_tests PRIVATE tests/memory/default.cpp)
   target_compile_definitions(lo6rs_native_associative_result_tests PRIVATE LO6RS_ENABLE_EXCEPTIONS=1)

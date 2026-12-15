@@ -222,6 +222,27 @@ template <NativeSequence F> const CSequenceResultCodec& native_sequence_result_c
         sequence_item_end_impl<F>, sequence_end_impl<F>};
     return codec;
 }
+template <class Reader>
+auto read_framed_item_impl(CSequenceReader& pair, Reader read, const CContext& item,
+    const char* operation, const char* missing, CCallStackDebugContext& ctx) -> decltype(read(item)) {
+    using Result = decltype(read(item));
+    CCallStackDebugContext::CFrame frame(ctx, {operation});
+    auto more = pair.nextImpl(ctx);
+    if (more.encounteredError())
+        return Result::propagateFailure(more);
+    if (!more.value())
+        LO6RS_FAIL(ctx, CError(missing));
+    auto begin = pair.beginItemImpl(ctx);
+    if (begin.encounteredError())
+        return Result::propagateFailure(begin);
+    auto payload = read(item);
+    if (payload.encounteredError())
+        return payload;
+    auto end = pair.itemImpl(ctx);
+    if (end.encounteredError())
+        return Result::propagateFailure(end);
+    return payload;
+}
 inline bool has_result_sequence(const CFormat& f, const CContext& c) {
     return context_execution(c).m_pStreamCollections || f.m_pResultSequence;
 }
