@@ -28,10 +28,10 @@ class CClassDictionary {
     memory::Map<std::string, CDigestEvidence> m_classDescriptionEvidence;
     memory::Map<std::string, CDigestEvidence> m_externalEvidence;
     CStreamDictionary<std::string> m_classIds;
-    memory::UnorderedMap<const CClassInfo*, std::size_t> m_registered;
-    memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> m_plans;
+    memory::UnorderedMap<CClassReference, std::size_t, CClassReferenceHash> m_registered;
+    memory::UnorderedMap<CClassReference, memory::Vector<std::string>, CClassReferenceHash> m_plans;
     using RecoveryPlan = memory::Map<std::string, CBinaryRecoveredField>;
-    memory::UnorderedMap<const CClassInfo*, RecoveryPlan> m_recoveryPlans;
+    memory::UnorderedMap<CClassReference, RecoveryPlan, CClassReferenceHash> m_recoveryPlans;
     std::stringbuf m_classBuffer;
     std::size_t m_classRemaining;
     detail::CLimitedOutput m_classLimit;
@@ -159,7 +159,7 @@ class CClassDictionary {
                               const CRecoveryProvenance* recovery_ptr) {
         if (!depth)
             throw CLegacyException("binary class inheritance depth exceeded");
-        if (auto i = m_registered.find(&cls); i != m_registered.end())
+        if (auto i = m_registered.find(CClassReference(&cls)); i != m_registered.end())
             return i->second;
         std::optional<std::size_t> parent;
         if (cls.parent())
@@ -170,7 +170,7 @@ class CClassDictionary {
             if (m_classes[*existing].m_parent != parent)
                 throw CLegacyException("retained binary class parent mismatch");
             (void)readOrder(cls, c, recovery_ptr, StreamDirection::WRITE);
-            m_registered.emplace(&cls, *existing);
+            m_registered.emplace(CClassReference(&cls), *existing);
             return *existing;
         }
         if (m_configuration.m_externalClasses) {
@@ -178,7 +178,7 @@ class CClassDictionary {
             if (!id || m_classes[*id].m_parent != parent ||
                 m_classes[*id].m_properties != ownFields(cls, c))
                 throw CLegacyException("external indexed class layout mismatch: " + name);
-            m_registered.emplace(&cls, *id);
+            m_registered.emplace(CClassReference(&cls), *id);
             return *id;
         }
         if (name.empty() || m_classIds.find(name) || m_classes.size() >= c.limits().m_maxCollection)
@@ -186,7 +186,7 @@ class CClassDictionary {
         auto id = m_classes.size();
         m_classes.push_back({name, parent, ownFields(cls, c)});
         (void)m_classIds.append(name, c.limits().m_maxCollection);
-        m_registered.emplace(&cls, id);
+        m_registered.emplace(CClassReference(&cls), id);
         emitClass(m_classes.back(), c);
         return id;
     }
@@ -283,7 +283,7 @@ public:
     }
     const CBinaryRecoveredField* recoveredField(const CClassInfo& cls,
                                                 std::string_view name) const {
-        if (auto plan = m_recoveryPlans.find(&cls); plan != m_recoveryPlans.end()) {
+        if (auto plan = m_recoveryPlans.find(CClassReference(&cls)); plan != m_recoveryPlans.end()) {
             auto i = plan->second.find(std::string(name));
             if (i != plan->second.end())
                 return &i->second;
@@ -300,7 +300,7 @@ public:
                 verifyExternalClass(cls, c);
             return nullptr;
         }
-        if (auto i = m_plans.find(&cls); i != m_plans.end())
+        if (auto i = m_plans.find(CClassReference(&cls)); i != m_plans.end())
             return &i->second;
         auto name = class_name(cls, c);
         auto found = m_classIds.find(name);
@@ -423,8 +423,8 @@ public:
             if (!c.policy().m_authorizeBinarySchemaMismatch({name, actual, expected}))
                 throw CLegacyException("application rejected binary class schema mismatch: " + name);
         }
-        m_recoveryPlans.emplace(&cls, std::move(recovery_plan));
-        auto [i, inserted] = m_plans.emplace(&cls, std::move(order));
+        m_recoveryPlans.emplace(CClassReference(&cls), std::move(recovery_plan));
+        auto [i, inserted] = m_plans.emplace(CClassReference(&cls), std::move(order));
         (void)inserted;
         return &i->second;
     }

@@ -18,7 +18,7 @@ private:
         std::function<void(CRuntimeDefinedClass&, CName, CSession&, const std::optional<CValue>&)>;
     std::weak_ptr<CSession> m_pSession;
     CallableResolver m_resolve;
-    memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> m_bases;
+    memory::UnorderedMap<CClassReference, RuntimeClassFactory, CClassReferenceHash> m_bases;
     memory::UnorderedMap<std::string, PropertyFactory> m_types;
 
     static const Array& array(const CValue& value) {
@@ -93,7 +93,7 @@ public:
         if (!base.isPublished() || base.recoveryOnly() ||
             object_cast<const CRuntimeDefinedClass>(&base) || !factory)
             throw std::invalid_argument("expected published native base and bridge factory");
-        if (!m_bases.emplace(&base, std::move(factory)).second)
+        if (!m_bases.emplace(CClassReference(&base), std::move(factory)).second)
             throw std::invalid_argument("duplicate declaration base");
     }
     void allowBase(const CClassInfo& base) {
@@ -189,7 +189,7 @@ private:
         auto native_ptr = &base;
         while (object_cast<const CRuntimeDefinedClass>(native_ptr))
             native_ptr = native_ptr->parent();
-        auto factory = m_bases.find(native_ptr);
+        auto factory = m_bases.find(CClassReference(native_ptr));
         if (factory == m_bases.end())
             throw std::invalid_argument("native declaration base not exposed");
         auto bridge = factory->second;

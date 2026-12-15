@@ -97,7 +97,7 @@ private:
                                 const CDefinitionDependencies&)>
             m_construct;
     };
-    memory::Map<const CClassInfo*, CDefinitionFactory> m_definitionFactories;
+    memory::Map<CClassReference, CDefinitionFactory, CClassReferenceLess> m_definitionFactories;
 
     static void validateId(std::string_view id) {
         if (id.empty() || !std::all_of(id.begin(), id.end(), [](char ch) {
@@ -272,7 +272,7 @@ public:
                     throw CLegacyException("null physical component from definition factory");
                 return Component(std::move(component_ptr));
             }};
-        if (!m_definitionFactories.emplace(&Definition::GetStaticClassInfo(), std::move(factory))
+        if (!m_definitionFactories.emplace(CClassReference(&Definition::GetStaticClassInfo), std::move(factory))
                  .second)
             throw CLegacyException("duplicate physical component definition factory");
     }

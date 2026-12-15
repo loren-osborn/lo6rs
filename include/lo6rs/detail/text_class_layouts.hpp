@@ -207,14 +207,15 @@ inline void extend_text_type_shape(const CType& type, CBinaryTypeLayout& shape,
 class CTextClassLayouts {
     memory::Vector<CBinaryClassLayout> m_entries;
     memory::Map<std::string, std::size_t, std::less<>> m_indices;
-    memory::Set<const CClassInfo*> m_capturedClasses;
+    memory::Set<CClassReference, CClassReferenceLess> m_capturedClasses;
     const std::size_t m_maxDepth;
     const TextLayoutEvidence m_evidence;
     TextClassLayoutMismatchPolicy m_mismatchPolicy = TextClassLayoutMismatchPolicy::REQUIRE_MATCH;
     TextClassLayoutMismatchHandler m_mismatchHandler;
     // A host acceptance is specific to the compared effective layout, not a
     // wildcard waiver for later changes to the same class.
-    memory::Map<const CClassInfo*, std::pair<std::string, memory::Vector<CBinaryPropertyLayout>>>
+    memory::Map<CClassReference, std::pair<std::string, memory::Vector<CBinaryPropertyLayout>>,
+                CClassReferenceLess>
         m_accepted;
 
     static std::string name(const CClassInfo& cls, const CContext& c) {
@@ -281,7 +282,7 @@ class CTextClassLayouts {
                 return;
             if (action == TextClassLayoutMismatchAction::ACCEPT && !has_selected_profile(cls, c)) {
                 m_accepted.insert_or_assign(
-                    &cls, std::make_pair(std::move(parent), std::move(properties)));
+                    CClassReference(&cls), std::make_pair(std::move(parent), std::move(properties)));
                 return;
             }
         }
@@ -316,7 +317,7 @@ class CTextClassLayouts {
         const auto index = m_entries.size();
         m_entries.push_back({class_name, parent, std::move(properties)});
         m_indices.emplace(class_name, index);
-        m_capturedClasses.insert(&cls);
+        m_capturedClasses.insert(CClassReference(&cls));
         return index;
     }
 
@@ -350,7 +351,7 @@ public:
             if (!m_capturedClasses.contains(cls_ptr)) {
                 if (m_capturedClasses.size() >= c.limits().m_maxCollection)
                     throw CLegacyException("Text class selection count exceeded");
-                m_capturedClasses.insert(cls_ptr);
+                m_capturedClasses.insert(CClassReference(cls_ptr));
             }
         }
     }

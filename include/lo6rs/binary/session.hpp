@@ -23,7 +23,7 @@ class CSession final : public CBinaryDocumentSession {
     CStringDictionary m_strings;
     CStreamValueSession m_values;
     CClassDictionary m_classes;
-    memory::UnorderedMap<const CClassInfo*, std::optional<CBinaryTypeLayout>> m_inlineDescriptions;
+    memory::UnorderedMap<CClassReference, std::optional<CBinaryTypeLayout>, CClassReferenceHash> m_inlineDescriptions;
     std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
     bool m_bCapturedOpaque = false;
     std::optional<CDigestEvidence> m_stringDictionaryEvidence;
@@ -260,12 +260,12 @@ public:
              detail::graph_class(cls.name().m_programmatic, format<CBinary>(), c) != &cls ||
              (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
             throw CLegacyException("unregistered or rejected embedded schema class");
-        if (auto entry = m_inlineDescriptions.find(&cls); entry != m_inlineDescriptions.end())
+        if (auto entry = m_inlineDescriptions.find(CClassReference(&cls)); entry != m_inlineDescriptions.end())
             return entry->second;
         if (m_inlineDescriptions.size() >= c.limits().m_maxCollection)
             throw CLegacyException("embedded class schema count exceeded");
         auto description = detail::context_execution(c).m_pBinaryInlineBodies->describeClass(cls);
-        return m_inlineDescriptions.emplace(&cls, std::move(description)).first->second;
+        return m_inlineDescriptions.emplace(CClassReference(&cls), std::move(description)).first->second;
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
         m_classes.registerObject(cls, c, writingRecovery());
