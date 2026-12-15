@@ -1,5 +1,6 @@
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/formats/native_scalar_codec.hpp>
+#include <lo6rs/formats/text_evidence.hpp>
 #include <sstream>
 #include <lo6rs/binary/string_dictionary.hpp>
 #include <lo6rs/binary/digest_io.hpp>
@@ -299,7 +300,62 @@ template <class F> void nativeBinaryContainers() {
     check(F::sequenceBeginReadImpl(truncated, debug).hasValue());
     check(F::stringReadIntoImpl(truncated, 5, std::string{}, debug).encounteredError());
 }
+void textEvidenceResults() {
+    CContext c;
+    CCallStackDebugContext debug;
+    CCallStackDebugContext::CFrame outer(debug, {"outer evidence"});
+    const std::string value = R"({[1, "a\"b", (2)]})";
+    std::istringstream in(value + ";tail");
+    auto parsed = serialization::detail::CGenericParser(in, c).parseImpl(debug);
+    check(parsed.hasValue() && parsed.value().render() == value && in.peek() == ';');
+    for (std::size_t i = 0; i <= value.size(); ++i) {
+        std::istringstream truncated(value.substr(0, i));
+        auto result = serialization::detail::CGenericParser(truncated, c).parseImpl(debug);
+        check(result.encounteredError() && result.describeError().find("outer evidence") != std::string::npos);
+    }
+    for (const auto* invalid : {";", "[1};", "\"abc\\"}) {
+        std::istringstream bad(invalid);
+        check(serialization::detail::CGenericParser(bad, c).tryParse().encounteredError());
+    }
+    for (int i = 0; i < 3; ++i) {
+        CContext limited;
+        if (i == 0) limited.limits().m_maxString = value.size() - 1;
+        if (i == 1) limited.limits().m_maxCollection = 1;
+        if (i == 2) limited.limits().m_maxDepth = 1;
+        std::istringstream bounded(value + ";");
+        check(serialization::detail::CGenericParser(bounded, limited).tryParse().encounteredError());
+    }
+    auto compare = [&](std::string_view a, std::string_view b) {
+        return serialization::detail::text_candidate_equivalent_impl(a, b, c, debug);
+    };
+    auto equal = compare(R"([1.0, "a"])", R"([1e0,"\x61"])");
+    check(equal.hasValue() && equal.value());
+    auto mismatch = compare("-0", "0");
+    check(mismatch.hasValue() && !mismatch.value());
+    check(compare("\"unterminated", "\"a\"").encounteredError());
+    check(compare("\"\\q\"", "\"a\"").encounteredError());
+#if LO6RS_HAS_EXCEPTIONS
+    std::istringstream masked("[1");
+    masked.exceptions(std::ios::eofbit | std::ios::failbit);
+    check(serialization::detail::CGenericParser(masked, c).tryParse().encounteredError());
+#endif
+#if LO6RS_ENABLE_EXCEPTIONS
+    std::istringstream broken("[1");
+    auto expected = serialization::detail::CGenericParser(broken, c).parseImpl(debug);
+    bool caught = false;
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    CCallStackDebugContext::CFrame same(throwing, {"outer evidence"});
+    try {
+        std::istringstream bad("[1");
+        (void)serialization::detail::CGenericParser(bad, c).parseImpl(throwing);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == expected.describeError();
+    }
+    check(caught);
+#endif
+}
 int main() {
+    textEvidenceResults();
     nativeScalarResults<CBinary>();
     nativeScalarResults<CWire>();
     nativeScalarResults<CText>();

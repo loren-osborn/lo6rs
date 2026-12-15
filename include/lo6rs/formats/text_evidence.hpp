@@ -11,61 +11,94 @@ class CGenericParser {
     std::istream& m_in;
     const CContext& m_context;
     std::size_t m_bytes{}, m_nodes{};
-    char take() {
+    CResult<char> take(CCallStackDebugContext& context) {
         if (m_bytes >= m_context.limits().m_maxString)
-            throw CError("opaque value byte limit exceeded");
-        ++m_bytes;
-        return get(m_in);
+            LO6RS_FAIL(context, CError("opaque value byte limit exceeded"));
+        auto result = read_byte_impl(m_in, context);
+        if (result.hasValue())
+            ++m_bytes;
+        return result;
     }
-    CGenericValue node(CGenericValue::Kind kind) {
+    CResult<CGenericValue> node(CGenericValue::Kind kind, CCallStackDebugContext& context) {
         if (m_nodes >= m_context.limits().m_maxCollection)
-            throw CError("opaque value node limit exceeded");
+            LO6RS_FAIL(context, CError("opaque value node limit exceeded"));
         ++m_nodes;
-        return {kind, {}, {}};
+        return CGenericValue{kind, {}, {}};
     }
-    CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {
+    CResult<CGenericValue> group(CGenericValue::Kind kind, char close, std::size_t depth,
+                                CCallStackDebugContext& context) {
+        using Result = CResult<CGenericValue>;
         if (depth >= m_context.limits().m_maxDepth)
-            throw CError("opaque value depth limit exceeded");
-        auto result = node(kind);
+            LO6RS_FAIL(context, CError("opaque value depth limit exceeded"));
+        auto created = node(kind, context);
+        if (created.encounteredError())
+            return created;
+        auto result = ::lo6rs::detail::take_fresh_success(std::move(created));
         while (true) {
-            int ch = m_in.peek();
+            int ch{};
+            if (!peek_text_token(m_in, ch))
+                LO6RS_FAIL(context, byte_read_error(m_in));
             if (ch == EOF)
-                throw CError("truncated opaque value");
+                LO6RS_FAIL(context, CError("truncated opaque value"));
             if (ch == close) {
-                if (close != ';')
-                    take();
+                if (close != ';') {
+                    auto consumed = take(context);
+                    if (consumed.encounteredError())
+                        return Result::propagateFailure(consumed);
+                }
                 return result;
             }
             if (ch == '}' || ch == ']' || ch == ')')
-                throw CError("mismatched opaque delimiter");
+                LO6RS_FAIL(context, CError("mismatched opaque delimiter"));
             if (ch == '{' || ch == '[' || ch == '(') {
-                take();
-                result.m_children.push_back(group(ch == '{'   ? CGenericValue::Kind::OBJECT
-                                                  : ch == '[' ? CGenericValue::Kind::SEQUENCE
-                                                              : CGenericValue::Kind::GROUP,
-                                                  ch == '{'   ? '}'
-                                                  : ch == '[' ? ']'
-                                                              : ')',
-                                                  depth + 1));
-            } else if (ch == '"') {
-                auto q = node(CGenericValue::Kind::QUOTED);
-                q.m_spelling += take();
-                for (;;) {
-                    auto c = take();
-                    q.m_spelling += c;
-                    if (c == '"')
-                        break;
-                    if (c == '\\')
-                        q.m_spelling += take();
-                }
-                result.m_children.push_back(std::move(q));
+                auto consumed = take(context);
+                if (consumed.encounteredError())
+                    return Result::propagateFailure(consumed);
+                auto child = group(ch == '{'   ? CGenericValue::Kind::OBJECT
+                                   : ch == '[' ? CGenericValue::Kind::SEQUENCE
+                                               : CGenericValue::Kind::GROUP,
+                                   ch == '{' ? '}' : ch == '[' ? ']' : ')', depth + 1, context);
+                if (child.encounteredError())
+                    return child;
+                result.m_children.push_back(::lo6rs::detail::take_fresh_success(std::move(child)));
             } else {
-                auto text = node(CGenericValue::Kind::FRAGMENT);
-                do {
-                    text.m_spelling += take();
-                    ch = m_in.peek();
-                } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
-                         ch != '}' && ch != ']' && ch != ')' && ch != '"');
+                auto child = node(ch == '"' ? CGenericValue::Kind::QUOTED
+                                            : CGenericValue::Kind::FRAGMENT, context);
+                if (child.encounteredError())
+                    return child;
+                auto text = ::lo6rs::detail::take_fresh_success(std::move(child));
+                auto append = [&]() -> CResult<char> {
+                    auto consumed = take(context);
+                    if (consumed.hasValue())
+                        text.m_spelling += consumed.value();
+                    return consumed;
+                };
+                if (ch == '"') {
+                    auto opening = append();
+                    if (opening.encounteredError())
+                        return Result::propagateFailure(opening);
+                    for (;;) {
+                        auto c = append();
+                        if (c.encounteredError())
+                            return Result::propagateFailure(c);
+                        if (c.value() == '"')
+                            break;
+                        if (c.value() == '\\') {
+                            auto escaped = append();
+                            if (escaped.encounteredError())
+                                return Result::propagateFailure(escaped);
+                        }
+                    }
+                } else {
+                    do {
+                        auto c = append();
+                        if (c.encounteredError())
+                            return Result::propagateFailure(c);
+                        if (!peek_text_token(m_in, ch))
+                            LO6RS_FAIL(context, byte_read_error(m_in));
+                    } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
+                             ch != '}' && ch != ']' && ch != ')' && ch != '"');
+                }
                 result.m_children.push_back(std::move(text));
             }
         }
@@ -73,13 +106,27 @@ class CGenericParser {
 
 public:
     CGenericParser(std::istream& in, const CContext& context) : m_in(in), m_context(context) {}
-    CGenericValue parse() {
-        m_in >> std::ws;
-        auto v = group(CGenericValue::Kind::VALUE, ';', 0);
-        if (v.m_children.empty())
-            throw CError("empty opaque value");
+    /// Capture one opaque value without consuming its terminating semicolon.
+    /// No partial token tree is published; input is not rewound on failure.
+    CResult<CGenericValue> parseImpl(CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context, {"opaque Text value"});
+        if (!skip_text_whitespace(m_in))
+            LO6RS_FAIL(context, byte_read_error(m_in));
+        auto v = group(CGenericValue::Kind::VALUE, ';', 0, context);
+        if (v.encounteredError())
+            return v;
+        if (v.value().m_children.empty())
+            LO6RS_FAIL(context, CError("empty opaque value"));
         return v;
     }
+    [[nodiscard]] CResult<CGenericValue> tryParse() {
+        CCallStackDebugContext context;
+        return parseImpl(context);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary adapter for the legacy type-erased format contract.
+    CGenericValue parse() { return legacy_result_value(tryParse()); }
+#endif
 };
 // Compare the *values* of decimal tokens without parsing them as floats.
 // Normalize sign, significant digits and base-ten exponent. Negative zero
@@ -154,11 +201,12 @@ inline bool evidence_space(char ch) {
 inline bool evidence_delimiter(char ch) {
     return std::string_view("{}[]();,=").find(ch) != std::string_view::npos;
 }
-inline std::string_view next_evidence_token(std::string_view& text) {
+inline CResult<std::string_view> next_evidence_token_impl(std::string_view& text,
+                                                         CCallStackDebugContext& context) {
     while (!text.empty() && evidence_space(text.front()))
         text.remove_prefix(1);
     if (text.empty())
-        return {};
+        return std::string_view{};
     std::size_t end = 1;
     if (text.front() == '"') {
         while (end < text.size()) {
@@ -171,7 +219,7 @@ inline std::string_view next_evidence_token(std::string_view& text) {
             if (ch == '\\' && end < text.size())
                 ++end;
         }
-        throw CError("unterminated candidate evidence string");
+        LO6RS_FAIL(context, CError("unterminated candidate evidence string"));
     }
     if (!evidence_delimiter(text.front()))
         while (end < text.size() && !evidence_space(text[end]) && !evidence_delimiter(text[end]) &&
@@ -181,18 +229,33 @@ inline std::string_view next_evidence_token(std::string_view& text) {
     text.remove_prefix(end);
     return token;
 }
-inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view original,
-                                      std::string_view witness, const CContext& c) {
+/// Exact token/value comparison; a mismatch is a successful false result.
+/// Unterminated tokens and failed quoted decoding are diagnostic failures.
+inline CResult<bool> text_candidate_equivalent_impl(std::string_view original,
+                                                   std::string_view witness, const CContext& c,
+                                                   CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context, {"compare Text evidence"});
     for (;;) {
-        auto a = next_evidence_token(original), b = next_evidence_token(witness);
+        auto left_token = next_evidence_token_impl(original, context);
+        if (left_token.encounteredError())
+            return CResult<bool>::propagateFailure(left_token);
+        auto right_token = next_evidence_token_impl(witness, context);
+        if (right_token.encounteredError())
+            return CResult<bool>::propagateFailure(right_token);
+        auto a = left_token.value(), b = right_token.value();
         if (a.empty() || b.empty())
             return a.empty() && b.empty();
         if (a == b)
             continue;
         if (a.front() == '"' && b.front() == '"') {
             std::istringstream left{std::string(a)}, right{std::string(b)};
-            if (quoted_read(left, c.limits().m_maxString) ==
-                quoted_read(right, c.limits().m_maxString))
+            auto x = read_quoted_string_impl(left, c.limits().m_maxString, std::string{}, context);
+            if (x.encounteredError())
+                return CResult<bool>::propagateFailure(x);
+            auto y = read_quoted_string_impl(right, c.limits().m_maxString, std::string{}, context);
+            if (y.encounteredError())
+                return CResult<bool>::propagateFailure(y);
+            if (x.value() == y.value())
                 continue;
         } else {
             auto x = decimal_evidence(a), y = decimal_evidence(b);
@@ -202,4 +265,11 @@ inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view ori
         return false;
     }
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view original,
+                                      std::string_view witness, const CContext& c) {
+    CCallStackDebugContext context;
+    return legacy_result_value(text_candidate_equivalent_impl(original, witness, c, context));
+}
+#endif
 } // namespace lo6rs::serialization::detail
