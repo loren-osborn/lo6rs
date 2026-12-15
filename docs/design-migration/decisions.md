@@ -443,3 +443,10 @@ Owner prioritizes try/catch concentrations. Append-only and retained-index
 rollback use scope cleanup; speculative native reads distinguish nonmatches
 from operational failures. Legacy custom codecs retain an adapter. Q11.06
 remains unresolved; see [sprint 34](sprint-34.md).
+
+## Sprint 35 implementation evidence
+
+Owner continues try/catch-first prioritization. Editor history restores independent
+changes even after failed restoration and retains primary/restoration failures.
+Shared reflected publication preserves source-site throwing and native results.
+Q11.06 remains open; see [sprint 35](sprint-35.md).

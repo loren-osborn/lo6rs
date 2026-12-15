@@ -59,3 +59,5 @@ immediate engineering objective.
 - [Sprint 33](sprint-33.md): concentration-driven structural record publication, ordered-line grammar, Binary class dictionary and planning/header migration; [remaining blocker inventory](../development/exception-migration-blockers.md).
 
 - [Sprint 34](sprint-34.md): try/catch-first structural append cleanup, resource rollback and speculative field recovery.
+
+- [Sprint 35](sprint-35.md): native editor snapshots, history replay and shared reflected transaction rollback; 22 remaining rejected try sites.

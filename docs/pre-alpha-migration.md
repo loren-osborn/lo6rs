@@ -619,3 +619,11 @@ format version or linkage change. Supported speculative decoders distinguish
 nonmatches from operational result errors. Unmigrated custom codecs retain
 legacy behavior; evidence witness and outer transactions remain transitional.
 See [sprint 34](design-migration/sprint-34.md).
+
+## Sprint 35
+
+Internal editor snapshot/assignment and history replay now propagate failure
+outcomes and independently restore failed transactions. Legacy public session
+interfaces remain; rollback failures preserve additional diagnostic evidence.
+Direct object and structural readers share a result-driven publication helper;
+legacy callback compatibility is centralized. See [sprint 35](design-migration/sprint-35.md).

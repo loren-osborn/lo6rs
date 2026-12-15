@@ -342,3 +342,6 @@ approve a new mandatory linked foundation. See [sprint 33](sprint-33.md).
 
 Sprint 34 retains Q11.06 without modification; try/catch prioritization is
 not approval of new linkage. See [sprint 34](sprint-34.md).
+
+Sprint 35 retains Q11.06 and the existing narrow linkage contract. See
+[sprint 35](sprint-35.md).

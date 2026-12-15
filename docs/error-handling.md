@@ -971,3 +971,17 @@ optionals; operational errors preserve their diagnostics. UNSPECIFIED is a
 transitional nonmatch for older result codecs and requires finer classification.
 Legacy custom codecs use a compiler-enabled adapter. Evidence witness and outer
 transactions remain transitional.
+
+## Sprint 35 — editor and reflected transaction rollback
+
+Supported editor changes use native property snapshots and assignment results.
+Failed undo/redo retains the history entry; independent changes restore even
+when another restoration fails. The internal editor failure tree preserves both
+primary and restoration evidence, including legacy exception pointers.
+Direct/structural publication uses one shared result-driven rollback operation;
+native compound errors retain the primary cause and restoration description
+under the existing single-cause CError contract. Legacy compound failures retain
+the restoration diagnostic and nested original exception. Rollback runs in
+return mode, preserving source-site throwing when selected. Graph snapshot
+restoration shares the same helper. Legacy public/custom callback adapters remain
+transitional; full exception-disabled reflection is not yet qualified.

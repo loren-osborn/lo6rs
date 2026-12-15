@@ -9,7 +9,7 @@ objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
 Owner now recommends starting with the highest concentration of `try`/`catch` boundaries, then active `throw` diagnostics.
-See [exception migration sprint 34](../design-migration/sprint-34.md) and
+See [exception migration sprint 35](../design-migration/sprint-35.md) and
 the [remaining blocker inventory](exception-migration-blockers.md) for the
 current implementation and qualification.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)

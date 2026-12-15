@@ -934,3 +934,11 @@ Neighboring narrow asset-context result suite passes GCC/Clang in enabled,
 passive and actual-disabled modes. Changed reflected layout, resource and
 recovery paths are qualified only in compiler-enabled modes. See
 [sprint 34](../design-migration/sprint-34.md). No Q11.06 linkage change.
+
+## Sprint 35 qualification
+
+The shared narrow rollback operation runs with compiler exceptions and RTTI
+disabled on GCC and Clang, including sanitizer qualification. The full disabled
+umbrella remains red at reflection/type.hpp:30 (960 throw, 22 try locations).
+Editor and reflected transaction integration is not yet disabled-qualified.
+See [sprint 35](../design-migration/sprint-35.md). No Q11.06 linkage change.

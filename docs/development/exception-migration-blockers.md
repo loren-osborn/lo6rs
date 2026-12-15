@@ -1,57 +1,56 @@
-# Exception migration: remaining work inventory (sprint 34)
+# Exception migration: remaining work inventory (sprint 35)
 
 This is a dependency-ordered engineering inventory, not a release scope reduction
-or completion percentage. See [sprint 34](../design-migration/sprint-34.md),
+or completion percentage. See [sprint 35](../design-migration/sprint-35.md),
 [design decisions](../design-migration/decisions.md) and the [full roadmap](../roadmap.md).
-Measured at implementation commit `b67fa408`.
+
+Measured at implementation commit `06ddc3df`.
 
 ## Compiler evidence
 
 Clang 17, C++20, Linux, strict warnings, full `lo6rs/lo6rs.hpp` umbrella,
 `-fno-exceptions -fno-rtti -ferror-limit=0 -fsyntax-only`: fails first at
 `reflection/type.hpp:30`. Full no-RTTI umbrella with compiler exceptions passes.
-Same parser as sprint 33:
+Same parser as sprint 34:
 
-| Metric | Sprint 33 | Sprint 34 |
+| Metric | Sprint 34 | Sprint 35 |
 |---|---:|---:|
-| Affected headers | 124 | 124 |
-| Unique header/line error locations | 1606 | 1578 |
-| Distinct header/line/message combinations | 2157 | 2127 |
-| Disabled throw sites | 982 | 972 |
-| Disabled try sites | 49 | 35 |
+| Affected headers | 124 | 123 |
+| Unique header/line error locations | 1578 | 1550 |
+| Distinct header/line/message combinations | 2127 | 2096 |
+| Disabled throw sites | 972 | 960 |
+| Disabled try sites | 35 | 22 |
 
 Dependency cascades, template expansion and uninstantiated code limit these
 counts. Clang diagnoses try locations, not each associated catch clause.
 The full transcript, parser and per-header TSV accompany delivery.
 
-| Targeted header | Sprint 33 throw / try | Sprint 34 throw / try |
+| Targeted header | Sprint 34 throw / try | Sprint 35 throw / try |
 |---|---:|---:|
-| `serialization/record_layout.hpp` | 69 / 10 | 61 / 2 |
-| `serialization/object_read.hpp` | 11 / 7 | 9 / 4 |
-| `resources/index.hpp` | 5 / 3 | 5 / 1 |
-| `serialization/recovery_candidates.hpp` | 0 / 2 | 0 / 1 |
+| `editor/detail/history.hpp` | 7 / 4 | 3 / 0 |
+| `editor/detail/change.hpp` | 3 / 2 | 0 / 0 |
+| `serialization/object_read.hpp` | 9 / 4 | 5 / 0 |
+| `serialization/record_layout.hpp` | 61 / 2 | 60 / 0 |
+| `graph/read_session.hpp` | 11 / 3 | 11 / 2 |
 
-Eight builder and two resource cleanup handlers removed outright; three
-speculative read handlers replaced by results; one legacy candidate decoding
-handler isolated to compiler-enabled builds. The native path does not call it.
-The remaining witness encoding/proof still has legacy handling. No claim of
-actual-disabled reflected operation qualification.
+The 13 rejected try locations disappear from editor change/history, direct
+object and structural record publication, and shared graph snapshot restoration.
+Three guarded compatibility handlers remain in the shared helpers: legacy
+editor callbacks, legacy snapshot restore, and legacy/optional source-site
+publication exceptions. Native failure paths do not require these handlers.
+This is not a claim of actual-disabled reflected operation qualification.
 
 ## Remaining try/catch priorities
 
-Owner now prioritizes `try`/`catch` concentrations first. All remaining headers
-with rejected try sites:
+Owner continues to prioritize `try`/`catch` concentrations first. All remaining
+headers with rejected try sites:
 
 | Header (relative to `include/lo6rs/`) | Try lines | Throw lines |
 |---|---:|---:|
-| `serialization/object_read.hpp` | 4 | 9 |
-| `editor/detail/history.hpp` | 4 | 7 |
-| `graph/read_session.hpp` | 3 | 11 |
 | `editor/command_model.hpp` | 3 | 8 |
-| `serialization/record_layout.hpp` | 2 | 61 |
 | `stream/record_layout.hpp` | 2 | 23 |
+| `graph/read_session.hpp` | 2 | 11 |
 | `stream/bit_record_values.hpp` | 2 | 10 |
-| `editor/detail/change.hpp` | 2 | 3 |
 | `binary/document_transport.hpp` | 1 | 21 |
 | `serialization/supplementary_metadata.hpp` | 1 | 18 |
 | `resources/basic_list.hpp` | 1 | 17 |
@@ -70,7 +69,7 @@ Largest direct throw concentrations (secondary priority):
 
 | Header | Throw lines | Try lines |
 |---|---:|---:|
-| `serialization/record_layout.hpp` | 61 | 2 |
+| `serialization/record_layout.hpp` | 60 | 0 |
 | `reflection/class_info.hpp` | 37 | 0 |
 | `stream/record_values.hpp` | 32 | 0 |
 | `reflection/native_type.hpp` | 29 | 0 |
@@ -110,7 +109,10 @@ Largest direct throw concentrations (secondary priority):
    retention, purge, catalogs and collection ownership must propagate results.
    Distinguish unsupported capabilities from operational errors; preserve
    independent validation and diagnostic source-site propagation.
-3. **Reflected object/graph/tree transactions.** Sprint 32 connects ordinary
+3. **Reflected object/graph/tree transactions.** Sprint 35 shares result-native
+   publication and snapshot restoration across direct and structural readers;
+   graph rollback uses the same snapshot operation. The legacy outer graph
+   adapter and remaining result-incomplete callback contracts still need migration. Sprint 32 connects ordinary
    staged native body results and graph scheduling/completion to rollback.
    Sprint 34 connects speculative Text/Binary candidate reads to native results,
    preserving nonmatch versus operational failure. Remaining `object_read.hpp` paths include `CAssetReadScope`, class-body
@@ -141,7 +143,10 @@ Largest direct throw concentrations (secondary priority):
    layout, partial irreversible I/O documentation, source context, and
    custom format extension points. Prioritize connected transactions over
    adding stand-alone helpers.
-5. **Editing, resources, scripting and remaining adapters.** Migrate editor
+5. **Editing, resources, scripting and remaining adapters.** Sprint 35 connects
+   editor snapshots, managed assignments and history replay to result-driven
+   rollback, retaining primary/restoration failure evidence. The public editor
+   session and command APIs remain transitional. Migrate remaining editor
    paths/history and transaction consumers, runtime and script sessions,
    native function invocation/argument conversion, optional script-language
    bridges and resource/catalog/VFS boundaries. Preserve native language
@@ -168,10 +173,9 @@ Largest direct throw concentrations (secondary priority):
    game-specific data out of the public repo. Do not confuse narrow compiler
    qualification with complete application acceptance.
 
-The next sprint should prioritize editor history and object read (4 try sites
-each), then editor command model and graph read session (3 each). Use scope
-cleanup for append-only bookkeeping and migrate real result callbacks for
-fallible rollback, preserving both errors and independent recovery. Do not
-merely relocate catches or hide operational features. Keep foundational
-metadata and consuming virtual contracts on the critical path. Q11.06 remains
-open; continued development alone does not approve new linkage.
+Next prioritize editor command model (3 try sites), then graph read session,
+stream record layout and bit record values (2 each). Follow with the
+single-site headers, and continue the high-density throw/capability work.
+Preserve actual operational paths, independent rollback and both diagnostics;
+remove legacy adapters as their consumers migrate. Q11.06 remains open;
+continued development alone does not approve new linkage.

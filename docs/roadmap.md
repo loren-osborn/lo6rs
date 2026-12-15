@@ -6,9 +6,9 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 34](design-migration/sprint-34.md)
-removes append-only builder and retained-index rollback handlers and migrates
-speculative Text/Binary candidate decoding. The owner recommends prioritizing
+**Latest migration checkpoint:** [sprint 35](design-migration/sprint-35.md)
+connects editor change/history and reflected publication/rollback to native
+results. The compiler scan reports 22 try and 960 throw locations. The owner recommends prioritizing
 the highest concentrations of `try`/`catch` boundaries. The [remaining blocker inventory](development/exception-migration-blockers.md)
 records full compiler-disabled diagnostics and dependency-ordered work. The
 foundation linkage decision and full disabled core remain unresolved. The
