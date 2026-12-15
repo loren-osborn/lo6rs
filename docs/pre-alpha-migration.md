@@ -427,3 +427,15 @@ immutable replacement to be applied through the existing property assignment
 contract. Existing throwing interfaces remain transitional, including custom
 legacy-only children and editor consumers. These changes do not establish
 compiler-exception-disabled reflection. See [sprint 16](design-migration/sprint-16.md).
+
+## Sprint 17: runtime values, dynamic sections and collection access
+
+Result-native callers may construct, copy or reset supported owned values
+using `CRuntimeValue` result operations; semantic defaults are provided by
+`CType::defaultValueImpl`. Dynamic bag editing and supported dynamic section
+framing now propagate structured failures before publication. The erased
+variant and collection APIs have result access/composition counterparts, and
+nested collection edit-path helpers can use them. Legacy constructors,
+custom descriptors and outer object/editor transactions still retain their
+existing contracts; these additions are transitional and do not imply full
+exception-disabled reflection. See [sprint 17](design-migration/sprint-17.md).

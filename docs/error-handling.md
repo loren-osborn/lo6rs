@@ -768,3 +768,20 @@ retain their diagnostic context. Unsupported result-native capabilities report
 an error, not a silent fallback to a legacy throwing operation. Legacy entry
 points still support custom/legacy-only descriptors, and the editor/session
 consumers have not yet migrated. See [sprint 16](design-migration/sprint-16.md).
+
+## Runtime values, dynamic sections and collection access (sprint 17)
+
+`CRuntimeValue::createImpl`, `createDefaultImpl`, `copyImpl`, `assignImpl` and
+`resetImpl` use the descriptor's result contracts and release unconstructed
+storage on failure. Replacement is staged before swapping ownership. Allocation
+exhaustion remains subject to the provider contract. `CType::defaultValueImpl`,
+`constructDefaultOwnedValueImpl`, `copyConstructOwnedValueImpl`, and
+`resetValueImpl` preserve semantic defaults rather than assuming zero storage.
+Unsupported legacy-only descriptors return a structured error on these paths.
+Supported dynamic property section reads stage a bag without publishing it;
+result-native object bag edits validate against declared and recovered fields
+before replacement. Existing custom/legacy codecs retain their legacy paths.
+Erased variant and collection operations provide checked access and immutable
+boxed composition; nested collection-path helpers propagate results. The full
+editor transaction, object/graph transactions and metadata preconditions are
+not yet result-native. See [sprint 17](design-migration/sprint-17.md).

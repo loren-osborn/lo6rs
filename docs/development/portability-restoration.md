@@ -763,3 +763,14 @@ registry/erased format tests continue to run with actual `-fno-exceptions
 -fno-rtti`; the full core still fails at legacy metadata/capability throws in
 `reflection/type.hpp`. Do not count the new result overloads as removal of
 those compiler dependencies. See [sprint 16](../design-migration/sprint-16.md).
+
+## Sprint 17: owned values and dynamic properties
+
+Runtime value construction, copy, assignment and semantic defaults now have
+native result paths; supported dynamic sections and staged bag edits consume
+those operations. Erased variant/collection capabilities and nested edit-path
+helpers also propagate native results. These reflection paths still depend on
+headers containing legacy throwing contracts: actual exception-disabled
+full-core compilation remains blocked. Do not interpret optional native
+propagation being disabled as compiler exception independence. See
+[sprint 17](../design-migration/sprint-17.md) for qualification and limitations.

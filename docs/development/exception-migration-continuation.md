@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 16
+# Continuation prompt — LO6RS exception migration after sprint 17
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-16-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-17-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 15
-`cd4f15a4c587a6936e4386a0627da142815fd62b`. The sprint 16 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 16
+`772fe9c9cf9b8fc426a4e0db2a68b0bcaf08e2ca`. The sprint 17 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-16.md` (earlier sprint reports remain authoritative history).
+  `sprint-17.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -45,7 +45,10 @@ consumer research out of the public repository.
    to `reflection/type.hpp` capability/metadata contracts. Sprint 16 connects
    native variant/map framing to supported semantic descriptors, adds packed/named
    bitfield result codecs, and migrates erased bitfield and associative edit
-   operations. The first full-core compilation failures remain in that header
+   operations. Sprint 17 adds result-native runtime value lifetime and defaults,
+   dynamic section framing and staged bag publication, and erased variant and
+   collection operations with nested edit-path helpers. The first full-core
+   compilation failures remain in that header
    while legacy interfaces and their consumers coexist. These results are not a substitute
    for full object transactions, remaining descriptor families, or the erased
    tree, graph and generic format contracts. Do not count conditionally excluded
@@ -59,16 +62,18 @@ consumer research out of the public repository.
    property validation, copy, assignment, restoration, independent constraints
    and managed setters. The object apply/rollback phase now propagates native
    property failures as values, adapting only at its remaining legacy boundary.
-   Migrate parsing, snapshot capture, custom staging, translated/unknown/dynamic
-   operations and publication to result contracts. Migrate remaining fixed arrays (preserve per-element
-   restore guarantees), remaining scalar/enumeration and variant/associative
-   capabilities (especially variant composition/access and legacy-only child
-   descriptors), object/list references, and default/boxed/direct-native/owned-
-   lifetime operations not yet migrated. Supported semantic variants, maps and
-   bitfields now have native validation and staging (sprint 16). Convert actual
-   consumers of the new capabilities; editor sessions and other callers still
-   use the legacy contract. Do not bypass managed setters or independent property
-   constraints.
+   Finish parsing, snapshot capture, custom staging, translated/unknown/dynamic
+   operations and publication in the outer object transaction. Supported dynamic
+   section codecs and bag edits now have result chains, but legacy custom types
+   and enclosing object/graph publication still use mixed contracts. Sprint 17
+   provides result-native default/copy construction, reset, erased variant and
+   collection capabilities and nested edit-path helpers. Convert the existing
+   session/history consumers and remaining custom descriptor families; do not
+   add another duplicate layer. Prioritize removing mandatory legacy throws from
+   metadata/registration, enum, object/list references and lifetime contracts,
+   then the actual graph/transaction/configured services that depend on them.
+   Preserve per-element restore guarantees, managed setters and independent
+   property constraints.
    Make reflected object staging/commit and recovery result-native, and remove
    transitional adapters as the consuming paths migrate. Remaining erased
    generic/tree/graph/envelope contracts need the same treatment. Preserve
