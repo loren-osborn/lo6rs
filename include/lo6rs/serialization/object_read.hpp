@@ -111,7 +111,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     memory::Vector<CGenericProperty> unknown;
     const bool configured_text_bool =
         f.m_type == ilcpl::type_id<CText>() && detail::context_execution(c).m_pStreamTextSyntax;
-    if (configured_text_bool)
+    CCallStackDebugContext framing_context;
+    if (f.m_pResultFields)
+        (void)detail::legacy_result_value(detail::object_begin_read_impl(s, f, c, framing_context));
+    else if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectOpen);
     else
         f.m_pBeginRead(s);
@@ -120,6 +123,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         memory::Vector<memory::String> order;
         memory::UnorderedMap<std::string, bool> keys;
         auto next_header = [&]() -> std::optional<CFieldHeader> {
+            if (f.m_pResultFields && f.m_pResultFields->m_pNextHeader)
+                return detail::legacy_result_value(detail::object_next_header_impl(s, f, c, framing_context));
             if (configured_text_bool)
                 return detail::text_object_header(s, c);
             if (f.m_pNextFieldHeader)
@@ -138,7 +143,11 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         for (;;) {
             std::string prefix;
             if (layout) {
-                prefix = f.m_pFieldLayout->m_pReadSpace(s, layout_budget);
+                const auto* result_layout_ptr = f.m_pResultFields ? f.m_pResultFields->m_pLayout : nullptr;
+                if (result_layout_ptr)
+                    prefix = detail::legacy_result_value(result_layout_ptr->m_pReadSpace(s, layout_budget, framing_context));
+                else
+                    prefix = f.m_pFieldLayout->m_pReadSpace(s, layout_budget);
                 layout_budget -= prefix.size();
             }
             auto header = next_header();
@@ -218,7 +227,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                     unknown.push_back(std::move(retained));
                 }
             }
-            if (configured_text_bool)
+            if (f.m_pResultFields)
+                (void)detail::legacy_result_value(detail::object_field_end_read_impl(s, f, c, framing_context));
+            else if (configured_text_bool)
                 detail::expect(s, detail::text_syntax(c).m_separator);
             else
                 f.m_pFieldEndRead(s);
@@ -327,7 +338,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             unknown.push_back(std::move(retained));
         };
         auto read_field = [&](const detail::CBoundField& field) {
-            f.m_pFieldRead(s, field.m_name);
+            if (f.m_pResultFields)
+                (void)detail::legacy_result_value(detail::object_field_read_impl(s, f, field.m_name, c, framing_context));
+            else
+                f.m_pFieldRead(s, field.m_name);
             if (binary_ptr) {
                 const auto representation =
                     c.acceptsDiscoveredFields()
@@ -340,7 +354,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                             [&](std::istream& source) { stage(field, source); });
             } else
                 stage(field, s);
-            f.m_pFieldEndRead(s);
+            if (f.m_pResultFields)
+                (void)detail::legacy_result_value(detail::object_field_end_read_impl(s, f, c, framing_context));
+            else
+                f.m_pFieldEndRead(s);
         };
         if (binary_order_ptr) {
             for (auto& name : *binary_order_ptr) {
@@ -366,17 +383,25 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             for (auto& field : fields)
                 read_field(field);
         if (dynamic_property_schema()) {
-            f.m_pFieldRead(s, DYNAMIC_SECTION_NAME);
+            if (f.m_pResultFields)
+                (void)detail::legacy_result_value(detail::object_field_read_impl(s, f, DYNAMIC_SECTION_NAME, c, framing_context));
+            else
+                f.m_pFieldRead(s, DYNAMIC_SECTION_NAME);
             if (binary_ptr)
                 binary_ptr->readPayload(s, c, [&](std::istream& source) {
                     dynamic = detail::read_dynamic_section(source, f, c);
                 });
             else
                 dynamic = detail::read_dynamic_section(s, f, c);
-            f.m_pFieldEndRead(s);
+            if (f.m_pResultFields)
+                (void)detail::legacy_result_value(detail::object_field_end_read_impl(s, f, c, framing_context));
+            else
+                f.m_pFieldEndRead(s);
         }
     }
-    if (configured_text_bool)
+    if (f.m_pResultFields)
+        (void)detail::legacy_result_value(detail::object_end_read_impl(s, f, c, framing_context));
+    else if (configured_text_bool)
         detail::expect(s, detail::text_syntax(c).m_objectClose);
     else
         f.m_pEndRead(s);

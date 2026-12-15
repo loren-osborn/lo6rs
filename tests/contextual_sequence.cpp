@@ -66,6 +66,11 @@ int main() {
     try {
         const auto& f = format<CContextualSequence>();
         LO6RS_TEST_CHECK(!f.m_pResultSequence);
+        LO6RS_TEST_CHECK(!f.m_pResultFields);
+        LO6RS_TEST_CHECK(format<CBinary>().m_pResultFields);
+        LO6RS_TEST_CHECK(format<CWire>().m_pResultFields);
+        LO6RS_TEST_CHECK(format<CText>().m_pResultFields);
+        LO6RS_TEST_CHECK(format<CLegacyText>().m_pResultFields);
         LO6RS_TEST_CHECK(format<CBinary>().m_pResultSequence);
         LO6RS_TEST_CHECK(format<CWire>().m_pResultSequence);
         LO6RS_TEST_CHECK(format<CText>().m_pResultSequence);

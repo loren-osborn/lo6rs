@@ -238,5 +238,54 @@ template <bool Legacy> struct CNativeTextFields {
                 LO6RS_FAIL(ctx, CError("invalid preserved field spacing"));
         return write_bytes_impl(out, space, ctx);
     }
+    // Layout replay is fixed native grammar, even when a surrounding context
+    // also supplies a lexical vocabulary. The captured layout owns its tokens.
+    static Status layoutBegin(std::ostream& out, CCallStackDebugContext& ctx) {
+        if constexpr (Legacy)
+            return write_byte_impl(out, '{', ctx);
+        else
+            return beginWrite(out, CContext{}, ctx);
+    }
+    static Status layoutField(std::ostream& out, std::string_view name, std::string_view space,
+                              std::string_view spelling, const CContext& c,
+                              CCallStackDebugContext& ctx) {
+        if (!spelling.empty()) {
+            auto valid = validateHeader(name, spelling, c, ctx);
+            if (valid.encounteredError())
+                return valid;
+        }
+        auto leading = writeSpace(out, space, c, ctx);
+        if (leading.encounteredError())
+            return leading;
+        if (spelling.empty())
+            return keyWrite(out, name, CContext{}, ctx);
+        return write_bytes_impl(out, spelling, ctx);
+    }
+    static Status layoutFieldEnd(std::ostream& out, CCallStackDebugContext& ctx) {
+        return write_byte_impl(out, ';', ctx);
+    }
+    static Status layoutEnd(std::ostream& out, std::string_view closing, const CContext& c,
+                            CCallStackDebugContext& ctx) {
+        if constexpr (!Legacy) {
+            if (out.iword(text_depth_slot()) <= 0)
+                LO6RS_FAIL(ctx, CError("invalid Text indentation depth"));
+        }
+        auto space = writeSpace(out, closing, c, ctx);
+        if (space.encounteredError())
+            return space;
+        if constexpr (Legacy)
+            return write_bytes_impl(out, "}\n", ctx);
+        else {
+            auto end = write_byte_impl(out, '}', ctx);
+            if (end.hasValue())
+                --out.iword(text_depth_slot());
+            return end;
+        }
+    }
+    static Status layoutNewField(std::ostream& out, std::string_view name,
+                                 CCallStackDebugContext& ctx) {
+        return fieldWrite(out, name, CContext{}, ctx);
+    }
+
 };
 } // namespace lo6rs::serialization::detail

@@ -5,6 +5,7 @@
 #include <lo6rs/formats/value_codecs.hpp>
 #include <lo6rs/formats/descriptor.hpp>
 #include <lo6rs/formats/sequence.hpp>
+#include <lo6rs/formats/field_dispatch.hpp>
 
 namespace lo6rs::serialization {
 /// Return the program-lifetime descriptor for a native format policy.
@@ -244,6 +245,10 @@ template <class F> const CFormat& format() {
             result.m_pCandidateValueEquivalent = &detail::text_candidate_equivalent;
         if constexpr (detail::NativeSequence<F>)
             result.m_pResultSequence = &detail::native_sequence_result_codec<F>();
+        if constexpr (detail::NativeFieldFormat<F>)
+            result.m_pResultFields = &detail::native_field_result_codec<F>();
+        else if constexpr (requires { { F::fieldResultCodec() } -> std::same_as<const CFieldResultCodec&>; })
+            result.m_pResultFields = &F::fieldResultCodec();
         return result;
     }();
     return descriptor;

@@ -144,21 +144,36 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                      f.m_pFieldLayout
                                  ? &*generic_ptr->m_layout
                                  : nullptr;
+    // Temporary adapter: the result framing table is shared with the new
+    // traversal contract; this legacy object operation still throws.
+    CCallStackDebugContext framing_context;
+    const auto* result_layout_ptr = f.m_pResultFields ? f.m_pResultFields->m_pLayout : nullptr;
     auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque_bool) {
         if (layout_ptr) {
             auto it = layout_ptr->m_fields.find(memory::String(name));
             if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField &&
                 spelling.empty()) {
-                f.m_pFieldLayout->m_pNewField(s, name);
+                if (result_layout_ptr && result_layout_ptr->m_pNewField)
+                    (void)detail::legacy_result_value(result_layout_ptr->m_pNewField(s, name, framing_context));
+                else
+                    f.m_pFieldLayout->m_pNewField(s, name);
                 return;
             }
             auto prefix = it == layout_ptr->m_fields.end() ? std::string_view("\n  ")
                                                            : std::string_view(it->second.m_prefix);
             if (!opaque_bool && it != layout_ptr->m_fields.end())
                 spelling = it->second.m_header;
-            f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
-        } else if (opaque_bool && f.m_pWritePreservedHeader && !spelling.empty())
-            f.m_pWritePreservedHeader(s, name, spelling, c);
+            if (result_layout_ptr)
+                (void)detail::legacy_result_value(result_layout_ptr->m_pField(s, name, prefix, spelling, c, framing_context));
+            else
+                f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
+        } else if (opaque_bool && f.m_pWritePreservedHeader && !spelling.empty()) {
+            if (f.m_pResultFields && f.m_pResultFields->m_pPreservedHeader)
+                (void)detail::legacy_result_value(detail::object_preserved_header_impl(s, f, name, spelling, c, framing_context));
+            else
+                f.m_pWritePreservedHeader(s, name, spelling, c);
+        } else if (f.m_pResultFields)
+            (void)detail::legacy_result_value(detail::object_field_write_impl(s, f, name, c, framing_context));
         else if (f.m_type == ilcpl::type_id<CText>() &&
                  detail::context_execution(c).m_pStreamTextSyntax)
             detail::text_object_field(s, name, c);
@@ -166,8 +181,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pFieldWrite(s, name);
     };
     auto end_field = [&] {
-        if (layout_ptr)
+        if (layout_ptr && result_layout_ptr)
+            (void)detail::legacy_result_value(result_layout_ptr->m_pFieldEnd(s, framing_context));
+        else if (layout_ptr)
             f.m_pFieldLayout->m_pFieldEnd(s);
+        else if (f.m_pResultFields)
+            (void)detail::legacy_result_value(detail::object_field_end_write_impl(s, f, c, framing_context));
         else if (f.m_type == ilcpl::type_id<CText>() &&
                  detail::context_execution(c).m_pStreamTextSyntax)
             detail::put(s, detail::text_syntax(c).m_separator);
@@ -236,8 +255,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             f.m_pWriteGeneric(s, p.m_value, c);
         end_field();
     };
-    if (layout_ptr)
+    if (layout_ptr && result_layout_ptr)
+        (void)detail::legacy_result_value(result_layout_ptr->m_pBegin(s, framing_context));
+    else if (layout_ptr)
         f.m_pFieldLayout->m_pBegin(s);
+    else if (f.m_pResultFields)
+        (void)detail::legacy_result_value(detail::object_begin_write_impl(s, f, c, framing_context));
     else if (f.m_type == ilcpl::type_id<CText>() &&
              detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_begin(s, c);
@@ -305,8 +328,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             detail::write_dynamic_section(s, o, f, c);
         end_field();
     }
-    if (layout_ptr)
+    if (layout_ptr && result_layout_ptr)
+        (void)detail::legacy_result_value(result_layout_ptr->m_pEnd(s, layout_ptr->m_closing, c, framing_context));
+    else if (layout_ptr)
         f.m_pFieldLayout->m_pEnd(s, layout_ptr->m_closing, c);
+    else if (f.m_pResultFields)
+        (void)detail::legacy_result_value(detail::object_end_write_impl(s, f, c, framing_context));
     else if (f.m_type == ilcpl::type_id<CText>() &&
              detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_end(s, c);

@@ -20,6 +20,34 @@ struct CSequenceResultCodec {
     CResult<std::monostate> (*m_pItemEnd)(std::ostream&, const CContext&, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pEnd)(std::ostream&, const CContext&, CCallStackDebugContext&);
 };
+/// Optional complete retained-layout contract. The new-field hook is optional.
+struct CNamedFieldResultLayoutCodec {
+    CResult<std::string> (*m_pReadSpace)(std::istream&, std::size_t, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pBegin)(std::ostream&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pField)(std::ostream&, std::string_view, std::string_view,
+                                      std::string_view, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldEnd)(std::ostream&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pEnd)(std::ostream&, std::string_view, const CContext&,
+                                    CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pNewField)(std::ostream&, std::string_view, CCallStackDebugContext&){};
+};
+/// Result-native ordinary field framing. The eight framing hooks are required;
+/// named and preserved headers are optional capabilities. The table is borrowed
+/// for the lifetime of its descriptor. A legacy-only grammar is never invoked
+/// by a result operation.
+struct CFieldResultCodec {
+    CResult<std::monostate> (*m_pBeginWrite)(std::ostream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pEndWrite)(std::ostream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldWrite)(std::ostream&, std::string_view, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldEndWrite)(std::ostream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pBeginRead)(std::istream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pEndRead)(std::istream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldRead)(std::istream&, std::string_view, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldEndRead)(std::istream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::optional<CFieldHeader>> (*m_pNextHeader)(std::istream&, const CContext&, CCallStackDebugContext&){};
+    CResult<std::monostate> (*m_pPreservedHeader)(std::ostream&, std::string_view, std::string_view, const CContext&, CCallStackDebugContext&){};
+    const CNamedFieldResultLayoutCodec* m_pLayout{};
+};
 /// Type-erased physical grammar contract for reflected traversal and native dispatch.
 /// Required callbacks describe ordinary field/sequence framing; null optional
 /// callbacks mean the format does not expose the corresponding capability.
@@ -118,5 +146,6 @@ struct CFormat {
     bool (*m_pCandidateValueEquivalent)(const CRuntimeValue&, std::string_view, std::string_view,
                                         const CContext&){};
     const CSequenceResultCodec* m_pResultSequence{};
+    const CFieldResultCodec* m_pResultFields{};
 };
 } // namespace lo6rs::serialization

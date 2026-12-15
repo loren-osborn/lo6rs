@@ -2,6 +2,7 @@
 #include <lo6rs/formats/native_scalar_codec.hpp>
 #include <lo6rs/formats/text_evidence.hpp>
 #include <lo6rs/formats/text_fields.hpp>
+#include <lo6rs/formats/field_dispatch.hpp>
 #include <lo6rs/stream/collections.hpp>
 #include <lo6rs/formats/native_collection_codec.hpp>
 #include <sstream>
@@ -719,7 +720,69 @@ template <bool Legacy> void nativeFieldResults() {
     check(caught);
 #endif
 }
+template <class F> void erasedFieldResults() {
+    using namespace serialization::detail;
+    CFormat format{ilcpl::type_id<F>(), "test", "test", false,
+                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    CContext c;
+    CCallStackDebugContext ctx;
+    std::ostringstream rejected;
+    std::istringstream unread("untouched");
+    check(object_begin_write_impl(rejected, format, c, ctx).encounteredError());
+    check(object_end_write_impl(rejected, format, c, ctx).encounteredError());
+    check(object_field_write_impl(rejected, format, "a", c, ctx).encounteredError());
+    check(object_field_end_write_impl(rejected, format, c, ctx).encounteredError());
+    check(object_begin_read_impl(unread, format, c, ctx).encounteredError());
+    check(object_end_read_impl(unread, format, c, ctx).encounteredError());
+    check(object_field_read_impl(unread, format, "a", c, ctx).encounteredError());
+    check(object_field_end_read_impl(unread, format, c, ctx).encounteredError());
+    check(object_next_header_impl(unread, format, c, ctx).encounteredError());
+    check(object_preserved_header_impl(rejected, format, "a", "\"a\" = ", c, ctx).encounteredError());
+    check(rejected.str().empty() && unread.peek() == 'u');
+    format.m_pResultFields = &native_field_result_codec<F>();
+    std::ostringstream out;
+    check(object_begin_write_impl(out, format, c, ctx).hasValue());
+    check(object_field_write_impl(out, format, "a", c, ctx).hasValue());
+    check(CCodec<int, F>::writeImpl(out, 42, c, ctx).hasValue());
+    check(object_field_end_write_impl(out, format, c, ctx).hasValue());
+    check(object_end_write_impl(out, format, c, ctx).hasValue());
+    std::istringstream in(out.str());
+    check(object_begin_read_impl(in, format, c, ctx).hasValue());
+    check(object_field_read_impl(in, format, "a", c, ctx).hasValue());
+    auto decoded = CCodec<int, F>::readImpl(in, c, ctx);
+    check(decoded.hasValue() && decoded.value() == 42);
+    check(object_field_end_read_impl(in, format, c, ctx).hasValue());
+    check(object_end_read_impl(in, format, c, ctx).hasValue());
+    if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>) {
+        const auto& layout = *format.m_pResultFields->m_pLayout;
+        std::ostringstream preserved;
+        check(layout.m_pBegin(preserved, ctx).hasValue());
+        check(layout.m_pField(preserved, "a", "\n\t", "\"\\x61\"\t= ", c, ctx).hasValue());
+        check(tryWriteTextNumber(preserved, 7).hasValue());
+        check(layout.m_pFieldEnd(preserved, ctx).hasValue());
+        check(layout.m_pEnd(preserved, "\n", c, ctx).hasValue());
+        check(preserved.str() == (std::same_as<F, CText> ? "{\n\t\"\\x61\"\t= 7;\n}" : "{\n\t\"\\x61\"\t= 7;\n}\n"));
+        std::istringstream captured(preserved.str());
+        check(object_begin_read_impl(captured, format, c, ctx).hasValue());
+        auto space = layout.m_pReadSpace(captured, 2, ctx);
+        check(space.hasValue() && space.value() == "\n\t");
+        auto header = object_next_header_impl(captured, format, c, ctx);
+        check(header.hasValue() && header.value() && header.value()->m_key == "a");
+        std::ostringstream invalid;
+        check(layout.m_pField(invalid, "b", "\n", "\"a\" = ", c, ctx).encounteredError());
+        check(invalid.str().empty());
+    } else {
+        check(!format.m_pResultFields->m_pLayout);
+        check(object_next_header_impl(unread, format, c, ctx).encounteredError());
+        check(unread.peek() == 'u');
+    }
+}
 int main() {
+    erasedFieldResults<CBinary>();
+    erasedFieldResults<CWire>();
+    erasedFieldResults<CText>();
+    erasedFieldResults<CLegacyText>();
     nativeFieldResults<false>();
     nativeFieldResults<true>();
     erasedCollectionResults<CBinary>();

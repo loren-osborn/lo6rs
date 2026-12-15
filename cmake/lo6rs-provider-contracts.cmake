@@ -175,6 +175,13 @@ if(lo6rs_testing)
       lo6rs_header_probe(${result_target}
         "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-native_collection_codec.cpp"
         "lo6rs/formats/native_collection_codec.hpp" "" "")
+      foreach(component text_fields field_dispatch)
+        lo6rs_header_probe(${result_target}
+          "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-${component}.cpp"
+          "lo6rs/formats/${component}.hpp"
+          "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n"
+          "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+      endforeach()
     endif()
   endforeach()
   lo6rs_test(lo6rs_identity_binding_result_tests tests/identity_binding_results.cpp)

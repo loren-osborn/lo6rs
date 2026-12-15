@@ -40,25 +40,25 @@ struct CText : CLegacyText {
         (void)detail::legacy_result_value(detail::CNativeTextFields<false>::writeHeader(s, key, spelling, c, context));
     }
     static const CNamedFieldLayoutCodec& layoutCodec() {
+        using Grammar = detail::CNativeTextFields<false>;
         static const CNamedFieldLayoutCodec codec{
             &readLayoutSpace,
-            &beginWrite,
+            [](std::ostream& s) {
+                CCallStackDebugContext context;
+                (void)detail::legacy_result_value(Grammar::layoutBegin(s, context));
+            },
             [](std::ostream& s, std::string_view key, std::string_view prefix,
                std::string_view spelling, const CContext& c) {
-                writeLayoutSpace(s, prefix, c);
-                if (spelling.empty()) {
-                    detail::quoted_write(s, key);
-                    detail::literal(s, " = ");
-                } else {
-                    validatePreservedHeader(key, spelling, c);
-                    detail::literal(s, spelling);
-                }
+                CCallStackDebugContext context;
+                (void)detail::legacy_result_value(Grammar::layoutField(s, key, prefix, spelling, c, context));
             },
-            &fieldEndWrite,
+            [](std::ostream& s) {
+                CCallStackDebugContext context;
+                (void)detail::legacy_result_value(Grammar::layoutFieldEnd(s, context));
+            },
             [](std::ostream& s, std::string_view closing, const CContext& c) {
-                --s.iword(depthSlot());
-                writeLayoutSpace(s, closing, c);
-                detail::put(s, '}');
+                CCallStackDebugContext context;
+                (void)detail::legacy_result_value(Grammar::layoutEnd(s, closing, c, context));
             },
             &fieldWrite};
         return codec;
