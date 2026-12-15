@@ -3,101 +3,23 @@
  */
 #pragma once
 #include <lo6rs/formats/text.hpp>
-#include <lo6rs/formats/binary.hpp>
+#include <lo6rs/formats/native_scalar_codec.hpp>
 
 namespace lo6rs::serialization {
-template <class F>
-inline constexpr bool stream_value_format =
-    std::same_as<F, CText> || std::same_as<F, CBinary> || std::same_as<F, CWire>;
-/// Native value codec customization point. A specialization supplies static
-/// write(stream, value, context) and read(stream, context) operations.
-/// A value codec must not perform independent object-graph discovery.
-template <class T, class F> struct CCodec;
 /// Nonnull only for storage types whose bare native reader must always reject.
 /// A semantic descriptor supplies the missing serialization contract. The
 /// native reader rejects without instantiating a continuation after a throw.
 template <class T> inline constexpr const char* native_codec_descriptor_error = nullptr;
+// Custom formats retain their original format-defined scalar semantics.
 template <class T, class F>
-    requires((std::integral<T> && sizeof(T) <= 8) ||
-             (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))
+    requires(!native_scalar_format<F> && ((std::integral<T> && sizeof(T) <= 8) ||
+             (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8))))
 struct CCodec<T, F> {
-    static void write(std::ostream& s, const T& v, const CContext& c) {
-        if constexpr (stream_value_format<F> && std::same_as<T, bool>) {
-            if (detail::context_execution(c).m_pStreamValues &&
-                detail::context_execution(c).m_pStreamValues->writeBoolean(s, v))
-                return;
-        }
-        if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
-            if (detail::context_execution(c).m_pStreamValues) {
-                using U = std::make_unsigned_t<T>;
-                detail::context_execution(c).m_pStreamValues->writeInteger(
-                    s, static_cast<U>(v),
-                    {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
-                                                    : StreamSignedness::UNSIGNED_VALUE});
-                return;
-            }
-        }
-        if constexpr (stream_value_format<F> && std::floating_point<T>) {
-            static_assert(std::numeric_limits<T>::is_iec559);
-            using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
-            if (detail::context_execution(c).m_pStreamValues &&
-                detail::context_execution(c).m_pStreamValues->writeFloatingBits(
-                    s, std::bit_cast<U>(v), sizeof(T)))
-                return;
-        }
-        if constexpr (std::same_as<F, CBinary>)
-            if (detail::context_execution(c).m_pBinaryDocument &&
-                detail::context_execution(c).m_pBinaryDocument->integerEncoding() ==
-                    BinaryIntegerEncoding::ZIGZAG_VARUINT) {
-                CWire::template scalarWrite<T>(s, v);
-                return;
-            }
+    static void write(std::ostream& s, const T& v, const CContext&) {
         F::template scalarWrite<T>(s, v);
     }
-    static T read(std::istream& s, const CContext& c) {
-        if constexpr (stream_value_format<F> && std::same_as<T, bool>) {
-            if (detail::context_execution(c).m_pStreamValues) {
-                const auto value = detail::context_execution(c).m_pStreamValues->readBoolean(s);
-                if (value.has_value())
-                    return *value;
-            }
-        }
-        if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
-            if (detail::context_execution(c).m_pStreamValues) {
-                using U = std::make_unsigned_t<T>;
-                auto bits = detail::context_execution(c).m_pStreamValues->readInteger(
-                    s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
-                                                       : StreamSignedness::UNSIGNED_VALUE});
-                if (bits > std::numeric_limits<U>::max())
-                    throw CError("stream integer width exceeded");
-                return std::bit_cast<T>(static_cast<U>(bits));
-            }
-        }
-        if constexpr (stream_value_format<F> && std::floating_point<T>) {
-            static_assert(std::numeric_limits<T>::is_iec559);
-            using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
-            if (detail::context_execution(c).m_pStreamValues) {
-                const auto bits =
-                    detail::context_execution(c).m_pStreamValues->readFloatingBits(s, sizeof(T));
-                if (bits) {
-                    if (*bits > std::numeric_limits<U>::max())
-                        throw CError("stream floating bit width exceeded");
-                    return std::bit_cast<T>(static_cast<U>(*bits));
-                }
-            }
-        }
-        if constexpr (std::same_as<T, bool> &&
-                      (std::same_as<F, CBinary> || std::same_as<F, CWire>)) {
-            return detail::legacy_result_value(tryReadBinaryBoolean(
-                s, c.policy().m_resolveInvalidBinaryBoolean, c.field().m_name));
-        } else {
-            if constexpr (std::same_as<F, CBinary>)
-                if (detail::context_execution(c).m_pBinaryDocument &&
-                    detail::context_execution(c).m_pBinaryDocument->integerEncoding() ==
-                        BinaryIntegerEncoding::ZIGZAG_VARUINT)
-                    return CWire::template scalarRead<T>(s);
-            return F::template scalarRead<T>(s);
-        }
+    static T read(std::istream& s, const CContext&) {
+        return F::template scalarRead<T>(s);
     }
 };
 template <class F> struct CCodec<std::string, F> {

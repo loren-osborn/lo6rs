@@ -1,4 +1,6 @@
 #include <lo6rs/formats/context.hpp>
+#include <lo6rs/formats/native_scalar_codec.hpp>
+#include <sstream>
 #include <lo6rs/binary/string_dictionary.hpp>
 #include <lo6rs/binary/digest_io.hpp>
 #include <lo6rs/reflection/object_base.hpp>
@@ -255,7 +257,55 @@ void binary_digest_results() {
     check(caught);
 #endif
 }
+template <class F> void nativeScalarResults() {
+    CContext c;
+    const auto field = c.atField({nullptr, nullptr, nullptr, "test scalar", 0});
+    std::ostringstream out;
+    check(CCodec<std::int32_t, F>::tryWrite(out, -12345, field).hasValue());
+    if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
+        out.put(' ');
+    check(CCodec<bool, F>::tryWrite(out, false, field).hasValue());
+    std::istringstream in(out.str());
+    const auto integer = CCodec<std::int32_t, F>::tryRead(in, field);
+    check(integer.hasValue() && integer.value() == -12345);
+    const auto boolean = CCodec<bool, F>::tryRead(in, field);
+    check(boolean.hasValue() && !boolean.value());
+    std::istringstream empty;
+    const auto failed = CCodec<std::int32_t, F>::tryRead(empty, field);
+    check(failed.encounteredError() && failed.describeError().find("test scalar") != std::string::npos);
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext debug(ErrorPropagation::THROW_EXCEPTION);
+    bool caught = false;
+    try {
+        std::istringstream truncated;
+        (void)CCodec<std::int32_t, F>::readImpl(truncated, field, debug);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == failed.describeError();
+    }
+    check(caught);
+#endif
+}
+template <class F> void nativeBinaryContainers() {
+    CCallStackDebugContext debug;
+    std::ostringstream out;
+    check(F::sequenceBeginWriteImpl(out, 128, debug).hasValue());
+    check(F::stringWriteImpl(out, "hello", debug).hasValue());
+    std::istringstream in(out.str());
+    const auto count = F::sequenceBeginReadImpl(in, debug);
+    check(count.hasValue() && count.value() == 128);
+    const auto text = F::stringReadIntoImpl(in, 5, std::string{}, debug);
+    check(text.hasValue() && text.value() == "hello");
+    std::istringstream truncated(out.str().substr(0, out.str().size() - 1));
+    check(F::sequenceBeginReadImpl(truncated, debug).hasValue());
+    check(F::stringReadIntoImpl(truncated, 5, std::string{}, debug).encounteredError());
+}
 int main() {
+    nativeScalarResults<CBinary>();
+    nativeScalarResults<CWire>();
+    nativeScalarResults<CText>();
+    nativeScalarResults<CLegacyText>();
+    nativeBinaryContainers<CBinary>();
+    nativeBinaryContainers<CWire>();
     nesting();
     transactions();
     binary_dictionary_results();

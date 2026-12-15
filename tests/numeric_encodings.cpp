@@ -399,6 +399,25 @@ void session_result_contracts() {
     const auto before = out.str();
     check(access.writeFloatingBitsImpl(out, UINT64_MAX, 4, context).encounteredError() && out.str() == before,
           "invalid configured float emitted output");
+    CContext scalar_context;
+    lo6rs::serialization::detail::context_execution(scalar_context).m_pStreamValues = &session;
+    auto field = scalar_context.atField({nullptr, nullptr, nullptr, "configured scalar", 0});
+    std::ostringstream scalar_out;
+    check(CCodec<std::int16_t, CBinary>::tryWrite(scalar_out, -1, field).hasValue(), "scalar override write");
+    check(CCodec<bool, CBinary>::tryWrite(scalar_out, false, field).hasValue(), "Boolean override write");
+    check(CCodec<float, CBinary>::tryWrite(scalar_out, -0.0f, field).hasValue(), "float override write");
+    check(scalar_out.str() == out.str(), "scalar dispatch changed representation");
+    std::istringstream scalar_in(scalar_out.str());
+    const auto scalar_integer = CCodec<std::int16_t, CBinary>::tryRead(scalar_in, field);
+    const auto scalar_boolean = CCodec<bool, CBinary>::tryRead(scalar_in, field);
+    const auto scalar_float = CCodec<float, CBinary>::tryRead(scalar_in, field);
+    check(scalar_integer.hasValue() && scalar_integer.value() == -1 &&
+              scalar_boolean.hasValue() && !scalar_boolean.value() && scalar_float.hasValue() &&
+              std::bit_cast<std::uint32_t>(scalar_float.value()) == UINT32_C(0x80000000), "scalar override read");
+    std::istringstream scalar_bad("\x80");
+    const auto scalar_failed = CCodec<int, CBinary>::tryRead(scalar_bad, field);
+    check(scalar_failed.encounteredError() && scalar_failed.describeError().find("configured scalar") != std::string::npos &&
+              scalar_failed.describeError().find("configured integer") != std::string::npos, "scalar lost child diagnostics");
     config.m_pBooleans.reset();
     config.m_pFloatingBits.reset();
     const CCompiledStreamValues native(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);

@@ -6,6 +6,7 @@
 #include <lo6rs/formats/byte_io.hpp>
 #include <lo6rs/formats/binary_scalar.hpp>
 #include <lo6rs/formats/integer_io.hpp>
+#include <lo6rs/formats/string_read.hpp>
 #include <bit>
 #include <cstdint>
 #include <limits>
@@ -26,54 +27,140 @@ struct CBinary {
     static void endRead(std::istream&) {}
     static void fieldRead(std::istream&, std::string_view) {}
     static void fieldEndRead(std::istream&) {}
+    template <detail::NativeBinaryScalar T>
+    static CResult<std::monostate> scalarWriteImpl(std::ostream& s, T value,
+                                                  CCallStackDebugContext& context) {
+        return detail::write_binary_scalar_impl(s, value, context);
+    }
+    template <detail::NativeBinaryScalar T>
+    static CResult<T> scalarReadImpl(std::istream& s, CCallStackDebugContext& context) {
+        return detail::read_binary_scalar_impl<T>(s, context);
+    }
+    static CResult<std::monostate> sequenceBeginWriteImpl(std::ostream& s, std::size_t n,
+                                                         CCallStackDebugContext& context) {
+        return detail::write_native_length(s, n, detail::write_fixed_impl<std::uint32_t>, context);
+    }
+    static CResult<std::size_t> sequenceBeginReadImpl(std::istream& s,
+                                                      CCallStackDebugContext& context) {
+        const auto count = scalarReadImpl<std::uint32_t>(s, context);
+        if (count.encounteredError())
+            return CResult<std::size_t>::propagateFailure(count);
+        if (!std::in_range<std::size_t>(count.value()))
+            LO6RS_FAIL(context, CError("sequence count exceeds native size"));
+        return static_cast<std::size_t>(count.value());
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary adapters for unmigrated callers.
     template <class T> static void scalarWrite(std::ostream& s, T v) {
-        detail::legacy_result_value(tryWriteBinaryScalar(s, v));
+        CCallStackDebugContext context;
+        detail::legacy_result_value(scalarWriteImpl(s, v, context));
     }
     template <class T> static T scalarRead(std::istream& s) {
-        return detail::legacy_result_value(tryReadBinaryScalar<T>(s));
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(scalarReadImpl<T>(s, context));
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
-        detail::legacy_result_value(tryWriteBinaryLength(s, n));
+        CCallStackDebugContext context;
+        detail::legacy_result_value(sequenceBeginWriteImpl(s, n, context));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
-        return scalarRead<std::uint32_t>(s);
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(sequenceBeginReadImpl(s, context));
     }
+#endif
     static void sequenceItemWrite(std::ostream&) {}
     static void sequenceEndWrite(std::ostream&) {}
     static void sequenceItemRead(std::istream&) {}
     static void sequenceEndRead(std::istream&) {}
+    static CResult<std::monostate> stringWriteImpl(std::ostream& s, std::string_view v,
+                                                   CCallStackDebugContext& context) {
+        return detail::write_prefixed_string(s, v, detail::write_fixed_impl<std::uint32_t>, "Binary string output", context);
+    }
+    template <class S>
+    static CResult<S> stringReadIntoImpl(std::istream& s, std::size_t max, S v,
+                                        CCallStackDebugContext& context) {
+        return detail::read_prefixed_string(s, max, std::move(v),
+                                            detail::read_fixed_impl<std::uint32_t>, "Binary string", context);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     static void stringWrite(std::ostream& s, std::string_view v) {
-        detail::legacy_result_value(tryWriteBinaryString(s, v));
+        CCallStackDebugContext context;
+        detail::legacy_result_value(stringWriteImpl(s, v, context));
     }
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
-        return detail::legacy_result_value(tryReadBinaryString(s, max, std::move(v)));
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(stringReadIntoImpl(s, max, std::move(v), context));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
         return stringReadInto(s, max, std::string{});
     }
+#endif
 };
 struct CWire : CBinary {
     static constexpr std::string_view ID = "wire", LABEL = "Network Wire";
+    template <detail::NativeBinaryScalar T>
+    static CResult<std::monostate> scalarWriteImpl(std::ostream& s, T value,
+                                                  CCallStackDebugContext& context) {
+        return detail::write_wire_scalar_impl(s, value, context);
+    }
+    template <detail::NativeBinaryScalar T>
+    static CResult<T> scalarReadImpl(std::istream& s, CCallStackDebugContext& context) {
+        return detail::read_wire_scalar_impl<T>(s, context);
+    }
+    static CResult<std::monostate> sequenceBeginWriteImpl(std::ostream& s, std::size_t n,
+                                                         CCallStackDebugContext& context) {
+        return detail::write_native_length(s, n, detail::write_varint_impl<std::uint32_t>, context);
+    }
+    static CResult<std::size_t> sequenceBeginReadImpl(std::istream& s,
+                                                      CCallStackDebugContext& context) {
+        const auto count = scalarReadImpl<std::uint32_t>(s, context);
+        if (count.encounteredError())
+            return CResult<std::size_t>::propagateFailure(count);
+        if (!std::in_range<std::size_t>(count.value()))
+            LO6RS_FAIL(context, CError("sequence count exceeds native size"));
+        return static_cast<std::size_t>(count.value());
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary adapters for unmigrated callers.
     template <class T> static void scalarWrite(std::ostream& s, T v) {
-        detail::legacy_result_value(tryWriteWireScalar(s, v));
+        CCallStackDebugContext context;
+        detail::legacy_result_value(scalarWriteImpl(s, v, context));
     }
     template <class T> static T scalarRead(std::istream& s) {
-        return detail::legacy_result_value(tryReadWireScalar<T>(s));
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(scalarReadImpl<T>(s, context));
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
-        detail::legacy_result_value(tryWriteWireLength(s, n));
+        CCallStackDebugContext context;
+        detail::legacy_result_value(sequenceBeginWriteImpl(s, n, context));
     }
     static std::size_t sequenceBeginRead(std::istream& s) {
-        return scalarRead<std::uint32_t>(s);
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(sequenceBeginReadImpl(s, context));
     }
+#endif
+    static CResult<std::monostate> stringWriteImpl(std::ostream& s, std::string_view v,
+                                                   CCallStackDebugContext& context) {
+        return detail::write_prefixed_string(s, v, detail::write_varint_impl<std::uint32_t>, "Wire string output", context);
+    }
+    template <class S>
+    static CResult<S> stringReadIntoImpl(std::istream& s, std::size_t max, S v,
+                                        CCallStackDebugContext& context) {
+        return detail::read_prefixed_string(s, max, std::move(v),
+                                            detail::read_varint_impl<std::uint32_t>, "Wire string", context);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     static void stringWrite(std::ostream& s, std::string_view v) {
-        detail::legacy_result_value(tryWriteWireString(s, v));
+        CCallStackDebugContext context;
+        detail::legacy_result_value(stringWriteImpl(s, v, context));
     }
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
-        return detail::legacy_result_value(tryReadWireString(s, max, std::move(v)));
+        CCallStackDebugContext context;
+        return detail::legacy_result_value(stringReadIntoImpl(s, max, std::move(v), context));
     }
     static std::string stringRead(std::istream& s, std::size_t max) {
         return stringReadInto(s, max, std::string{});
     }
+#endif
 };
 } // namespace lo6rs::serialization

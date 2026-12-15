@@ -161,6 +161,13 @@ if(lo6rs_testing)
     target_sources(lo6rs_asset_context_result_disabled_tests PRIVATE tests/memory/default.cpp)
     target_compile_options(lo6rs_asset_context_result_disabled_tests PRIVATE -fno-rtti -fno-exceptions)
   endif()
+  foreach(result_target IN ITEMS lo6rs_asset_context_result_tests lo6rs_asset_context_result_disabled_tests)
+    if(TARGET ${result_target})
+      lo6rs_header_probe(${result_target}
+        "${CMAKE_CURRENT_BINARY_DIR}/result-header-tests/${result_target}-native_scalar_codec.cpp"
+        "lo6rs/formats/native_scalar_codec.hpp" "" "")
+    endif()
+  endforeach()
   lo6rs_test(lo6rs_identity_binding_result_tests tests/identity_binding_results.cpp)
   target_sources(lo6rs_identity_binding_result_tests PRIVATE tests/memory/default.cpp)
   target_compile_definitions(lo6rs_identity_binding_result_tests PRIVATE LO6RS_ENABLE_EXCEPTIONS=1)
