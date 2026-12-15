@@ -32,7 +32,7 @@ public:
               const std::function<void(std::istream&)>&) const override {}
     void skip(std::istream&, const CContext&) const override {}
 };
-class CUnboundedIndex final : public CStreamIndexCodec {
+class CUnboundedIndex final : public stream_detail::CLegacyIndexCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;

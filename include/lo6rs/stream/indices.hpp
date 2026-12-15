@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/stream/integer_values.hpp>
 #include <lo6rs/stream/boundaries.hpp>
 #include <cstdint>
 
@@ -13,12 +14,61 @@ class CStreamIndexCodec {
 public:
     virtual ~CStreamIndexCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
-    virtual void write(std::ostream&, std::size_t) const = 0;
-    virtual std::size_t read(std::istream&) const = 0;
+    /// Shared virtual result contract. Implementations propagate the active
+    /// diagnostics all the way to the source of a failure.
+    virtual CResult<std::monostate> writeImpl(std::ostream&, std::size_t,
+                                             CCallStackDebugContext&) const = 0;
+    virtual CResult<std::size_t> readImpl(std::istream&, CCallStackDebugContext&) const = 0;
+#if LO6RS_HAS_EXCEPTIONS
+    // Temporary legacy adapters for consumers of the old CError convention.
+    virtual void write(std::ostream& out, std::size_t value) const {
+        (void)detail::legacy_result_value(tryWrite(out, value));
+    }
+    virtual std::size_t read(std::istream& in) const {
+        return detail::legacy_result_value(tryRead(in));
+    }
+#endif
+    [[nodiscard]] CResult<std::monostate> tryWrite(std::ostream& out, std::size_t value) const {
+        CCallStackDebugContext context;
+        return writeImpl(out, value, context);
+    }
+    [[nodiscard]] CResult<std::size_t> tryRead(std::istream& in) const {
+        CCallStackDebugContext context;
+        return readImpl(in, context);
+    }
     virtual CStreamBoundary boundaryContract() const noexcept {
         return {};
     }
 };
+#if LO6RS_HAS_EXCEPTIONS
+namespace stream_detail {
+// Explicit transitional base for the few unmigrated index implementations.
+// Their existing CError failure convention is preserved, but the live failure
+// stack cannot be recovered. Delete this base after those codecs migrate.
+class CLegacyIndexCodec : public CStreamIndexCodec {
+public:
+    void write(std::ostream&, std::size_t) const override = 0;
+    std::size_t read(std::istream&) const override = 0;
+    CResult<std::monostate> writeImpl(std::ostream& out, std::size_t value,
+                                     CCallStackDebugContext& context) const final {
+        try {
+            write(out, value);
+            return std::monostate{};
+        } catch (const CError& error) {
+            LO6RS_FAIL(context, error);
+        }
+    }
+    CResult<std::size_t> readImpl(std::istream& in,
+                                  CCallStackDebugContext& context) const final {
+        try {
+            return read(in);
+        } catch (const CError& error) {
+            LO6RS_FAIL(context, error);
+        }
+    }
+};
+} // namespace stream_detail
+#endif
 namespace stream_detail {
 enum class IndexMode { FIXED32, VARIABLE, NETWORK32, DECIMAL };
 class CIndexCodec final : public CStreamIndexCodec {
@@ -42,47 +92,67 @@ public:
         }
         return {};
     }
-    void write(std::ostream& out, std::size_t n) const override {
+    CResult<std::monostate> writeImpl(std::ostream& out, std::size_t n,
+                                      CCallStackDebugContext& context) const override {
+        CCallStackDebugContext::CFrame frame(context, {"stream index output"});
         if (n > UINT32_MAX)
-            throw CError("stream index exceeds 32 bits");
-        auto v = static_cast<std::uint32_t>(n);
+            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED,
+                                      "stream index exceeds 32 bits"));
+        const auto v = static_cast<std::uint32_t>(n);
         switch (m_mode) {
         case IndexMode::FIXED32:
-            detail::fixed_write(out, v);
-            break;
+            return detail::write_fixed_impl(out, v, context);
         case IndexMode::VARIABLE:
-            detail::var_write(out, v);
-            break;
+            return detail::write_varint_impl(out, v, context);
         case IndexMode::NETWORK32:
-            for (unsigned i = 4; i; --i)
-                detail::put(out, static_cast<char>(v >> ((i - 1) * 8)));
-            break;
-        case IndexMode::DECIMAL:
-            detail::number_write(out, v);
-            detail::put(out, ';');
-            break;
+            return write_fixed_width_integer_impl(out, v, {4, StreamSignedness::UNSIGNED_VALUE},
+                4, StreamByteOrder::BIG_ENDIAN_ORDER, context);
+        case IndexMode::DECIMAL: {
+            auto status = detail::write_text_number_impl(out, v, context);
+            if (status.encounteredError())
+                return status;
+            return detail::write_byte_impl(out, ';', context);
         }
+        }
+        LO6RS_FAIL(context, CError("invalid stream index codec"));
     }
-    std::size_t read(std::istream& in) const override {
+    CResult<std::size_t> readImpl(std::istream& in,
+                                  CCallStackDebugContext& context) const override {
+        CCallStackDebugContext::CFrame frame(context, {"stream index"});
         switch (m_mode) {
-        case IndexMode::FIXED32:
-            return detail::fixed_read<std::uint32_t>(in);
-        case IndexMode::VARIABLE:
-            return detail::var_read<std::uint32_t>(in);
+        case IndexMode::FIXED32: {
+            const auto result = detail::read_fixed_impl<std::uint32_t>(in, context);
+            if (result.encounteredError())
+                return CResult<std::size_t>::propagateFailure(result);
+            return result.value();
+        }
+        case IndexMode::VARIABLE: {
+            const auto result = detail::read_varint_impl<std::uint32_t>(in, context);
+            if (result.encounteredError())
+                return CResult<std::size_t>::propagateFailure(result);
+            return result.value();
+        }
         case IndexMode::NETWORK32: {
-            std::uint32_t v = 0;
-            for (unsigned i = 0; i < 4; ++i)
-                v = (v << 8) | static_cast<unsigned char>(detail::get(in));
-            return v;
+            const auto result = read_fixed_width_integer_impl(in,
+                {4, StreamSignedness::UNSIGNED_VALUE}, 4, StreamByteOrder::BIG_ENDIAN_ORDER,
+                context);
+            if (result.encounteredError())
+                return CResult<std::size_t>::propagateFailure(result);
+            return static_cast<std::size_t>(result.value());
         }
         case IndexMode::DECIMAL: {
-            auto v = detail::number_read<std::uint32_t>(in);
-            detail::expect(in, ';');
-            return v;
+            const auto result = detail::read_text_number_impl<std::uint32_t>(in, context);
+            if (result.encounteredError())
+                return CResult<std::size_t>::propagateFailure(result);
+            const auto status = detail::expect_delimiter_impl(in, ';', context);
+            if (status.encounteredError())
+                return CResult<std::size_t>::propagateFailure(status);
+            return result.value();
         }
         }
-        throw CError("invalid stream index codec");
+        LO6RS_FAIL(context, CError("invalid stream index codec"));
     }
+
 };
 } // namespace stream_detail
 inline auto little_endian_index32() {

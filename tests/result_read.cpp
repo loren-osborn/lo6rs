@@ -1,5 +1,6 @@
 #include <lo6rs/formats/binary_scalar.hpp>
 #include <lo6rs/stream/integer_values.hpp>
+#include <lo6rs/stream/indices.hpp>
 #include <lo6rs/formats/identity.hpp>
 #include <lo6rs/formats/text_names.hpp>
 #include <lo6rs/formats/string_read.hpp>
@@ -1526,6 +1527,83 @@ void result_contract() {
     check(caught_bool, "throwing wrapper lost error evidence");
 #endif
 }
+void stream_index_results() {
+    using Boundary = StreamBoundaryKind;
+    using Scope = StreamBoundaryContext;
+    check(tryRequireStreamRepresentation(StreamRepresentation::TEXT_COMPATIBLE,
+                                         StreamDocumentKind::TEXT).hasValue(), "text representation");
+    check(tryRequireStreamRepresentation(StreamRepresentation::BINARY_ONLY,
+                                         StreamDocumentKind::TEXT).encounteredError(), "binary in text");
+    check(tryRequireStreamRepresentation(StreamRepresentation::BINARY_ONLY,
+                                         static_cast<StreamDocumentKind>(99)).encounteredError(), "invalid kind");
+    check(tryValidateStreamBoundary({Boundary::FIXED_BYTES, 4}).hasValue(), "valid byte width");
+    check(tryValidateStreamBoundary({Boundary::FIXED_BYTES, 0}).encounteredError(), "zero width");
+    check(tryValidateStreamBoundary({Boundary::FIXED_BITS, 4, 4}).encounteredError(), "two widths");
+    check(tryValidateStreamBoundary({Boundary::INTRINSIC, 4}).encounteredError(), "unexpected width");
+    check(tryValidateStreamBoundary({static_cast<Boundary>(99)}).encounteredError(), "invalid boundary");
+    check(tryRequireStreamBoundary({Boundary::DELEGATED}, Scope::PAYLOAD_FRAME).hasValue(), "bounded delegate");
+    check(tryRequireStreamBoundary({Boundary::DELEGATED}, Scope::CONSECUTIVE_VALUES).encounteredError(), "unbounded delegate");
+    check(tryRequireStreamBoundary({Boundary::GRAMMAR_SEPARATOR}, Scope::GRAMMAR_SEPARATED).hasValue(), "grammar boundary");
+    check(tryRequireStreamBoundary({Boundary::REMAINING_EXTENT}, Scope::CONSECUTIVE_VALUES).encounteredError(), "remaining extent");
+    check(tryRequireStreamIndexBoundary({Boundary::SCHEMA_EXTENT}).encounteredError(), "schema index");
+    check(tryRequireStreamIndexBoundary({Boundary::FIXED_BITS, {}, 4}).encounteredError(), "bit index");
+    const std::pair<std::shared_ptr<const CStreamIndexCodec>, std::string> fixtures[] = {
+        {little_endian_index32(), std::string("\xac\x02\0\0", 4)},
+        {network_index32(), std::string("\0\0\x02\xac", 4)},
+        {varuint_index(), std::string("\xac\x05", 2)},
+        {decimal_index(), "684;"}
+    };
+    for (const auto& [codec_ptr, encoded] : fixtures) {
+        std::ostringstream out;
+        check(codec_ptr->tryWrite(out, 684).hasValue() && out.str() == encoded, "index wire bytes");
+        std::istringstream in(encoded + "!");
+        const auto result = codec_ptr->tryRead(in);
+        check(result.hasValue() && result.value() == 684 && in.get() == '!', "index round trip");
+        for (std::size_t i = 0; i < encoded.size(); ++i) {
+            std::istringstream truncated(encoded.substr(0, i));
+            auto failure = codec_ptr->tryRead(truncated);
+            check(failure.encounteredError() && failure.describeError().find("stream index") != std::string::npos,
+                  "index truncation context");
+        }
+        if constexpr (sizeof(std::size_t) > sizeof(std::uint32_t)) {
+            std::ostringstream rejected;
+            check(codec_ptr->tryWrite(rejected, static_cast<std::size_t>(UINT64_C(0x100000000))).encounteredError() &&
+                      rejected.str().empty(), "index overflow before output");
+        }
+        std::ostringstream failed_out;
+        failed_out.setstate(std::ios::badbit);
+        check(codec_ptr->tryWrite(failed_out, 1).encounteredError(), "index failed stream");
+    }
+    std::istringstream overlong(std::string("\x80\0", 2));
+    check(varuint_index()->tryRead(overlong).encounteredError(), "noncanonical index");
+    std::istringstream invalid_decimal("-1;");
+    check(decimal_index()->tryRead(invalid_decimal).encounteredError(), "negative index");
+    std::istringstream truncated("x");
+    CCallStackDebugContext context;
+    CCallStackDebugContext::CFrame frame(context, {"outer dictionary"});
+    auto failed = little_endian_index32()->readImpl(truncated, context);
+    check(failed.encounteredError() && failed.describeError().find("outer dictionary: stream index") == 0,
+          "index propagates caller context");
+#if LO6RS_ENABLE_EXCEPTIONS
+    bool caught = false;
+    try {
+        requireStreamIndexBoundary({Boundary::SCHEMA_EXTENT});
+    } catch (const CSpecificException<CError>& error) {
+        caught = error.describe() == tryRequireStreamIndexBoundary({Boundary::SCHEMA_EXTENT}).describeError();
+    }
+    check(caught, "boundary exception equivalence");
+    caught = false;
+    CCallStackDebugContext throw_context(ErrorPropagation::THROW_EXCEPTION);
+    CCallStackDebugContext::CFrame throw_frame(throw_context, {"outer dictionary"});
+    std::istringstream input("x");
+    try {
+        (void)little_endian_index32()->readImpl(input, throw_context);
+    } catch (const CSpecificException<CError>& error) {
+        caught = error.describe() == failed.describeError();
+    }
+    check(caught, "index exception equivalence");
+#endif
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -1593,6 +1671,7 @@ int main(int argc, char** argv) {
     binary_scalar_results();
     scalar_composition_diagnostics();
     configurable_integer_results();
+    stream_index_results();
     text_output_results();
     quoted_results();
     text_name_results();

@@ -93,7 +93,7 @@ void composition() {
           "text framing lost text capability");
 }
 
-class CInvalidIndex final : public CStreamIndexCodec {
+class CInvalidIndex final : public stream_detail::CLegacyIndexCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;

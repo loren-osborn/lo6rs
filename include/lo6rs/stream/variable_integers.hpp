@@ -30,26 +30,37 @@ public:
     }
 };
 class CBase128Index final : public CStreamIndexCodec {
-    CBase128Integer m_integer;
+    StreamByteOrder m_order;
 
 public:
-    explicit CBase128Index(StreamByteOrder order) : m_integer(order) {}
+    explicit CBase128Index(StreamByteOrder order) : m_order(order) {
+        if (!valid_integer_order(order))
+            throw CError("invalid base128 group order");
+    }
     StreamRepresentation representation() const noexcept override {
-        return m_integer.representation();
+        return StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundaryContract() const noexcept override {
-        return m_integer.boundaryContract();
+        return {StreamBoundaryKind::INTRINSIC};
     }
-    void write(std::ostream& out, std::size_t value) const override {
+    CResult<std::monostate> writeImpl(std::ostream& out, std::size_t value,
+                                     CCallStackDebugContext& context) const override {
         if (value > UINT32_MAX)
-            throw CError("stream index exceeds 32 bits");
-        m_integer.write(out, value, {4, StreamSignedness::UNSIGNED_VALUE});
+            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED,
+                                      "stream index exceeds 32 bits"));
+        return write_base128_integer_impl(out, value, {4, StreamSignedness::UNSIGNED_VALUE},
+                                          m_order, context);
     }
-    std::size_t read(std::istream& in) const override {
-        return static_cast<std::size_t>(m_integer.read(in, {4, StreamSignedness::UNSIGNED_VALUE}));
+    CResult<std::size_t> readImpl(std::istream& in,
+                                  CCallStackDebugContext& context) const override {
+        const auto result = read_base128_integer_impl(in, {4, StreamSignedness::UNSIGNED_VALUE},
+                                                      m_order, context);
+        if (result.encounteredError())
+            return CResult<std::size_t>::propagateFailure(result);
+        return static_cast<std::size_t>(result.value());
     }
 };
-class CUnicodeScalarIndex final : public CStreamIndexCodec {
+class CUnicodeScalarIndex final : public CLegacyIndexCodec {
     StreamCharacterEncoding m_encoding;
 
 public:

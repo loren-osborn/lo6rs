@@ -26,7 +26,7 @@ template <class Action> void rejects(Action action, const char* message_ptr) {
 }
 
 // A legacy byte codec cannot gain bit-awareness merely by declaring a bit extent.
-class CBitDeclaredIndex final : public CStreamIndexCodec {
+class CBitDeclaredIndex final : public stream_detail::CLegacyIndexCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;

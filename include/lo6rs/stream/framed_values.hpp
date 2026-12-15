@@ -90,7 +90,7 @@ public:
         return result;
     }
 };
-class CFramedIndex final : public CStreamIndexCodec {
+class CFramedIndex final : public CLegacyIndexCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pInner;
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
     std::size_t m_maximum;
