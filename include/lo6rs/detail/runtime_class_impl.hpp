@@ -48,12 +48,18 @@ class CRuntimeDefinedClass final : public CClassInfo {
                     "missing required runtime method: " + std::string(method_ptr->name().m_programmatic)));
         return std::monostate{};
     }
-    void validateRuntimeInstance(CObject& object) const override {
+    CResult<std::monostate> validateRuntimeInstanceImpl(CObject& object, CCallStackDebugContext& ctx) const override {
         if (!detail::CObjectCastAccess::runtimeProperties(object))
-            throw std::logic_error("runtime class factory requires a runtime-defined bridge");
-        for (auto property_ptr : properties())
-            if (property_ptr->isRuntime())
-                (void)property_ptr->address(object);
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                                  "runtime class factory requires a runtime-defined bridge"));
+        for (auto property_ptr : properties()) {
+            if (!property_ptr->isRuntime())
+                continue;
+            const auto address = property_ptr->addressImpl(object, ctx);
+            if (address.encounteredError())
+                return CResult<std::monostate>::propagateFailure(address);
+        }
+        return std::monostate{};
     }
 
 public:

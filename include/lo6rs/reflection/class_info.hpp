@@ -157,7 +157,9 @@ class CClassInfo : public CObject {
     }
     detail::UnknownMaker m_pGeneratedUnknown = nullptr;
     RuntimeClassFactory m_generatedRuntime;
-    virtual void validateRuntimeInstance(CObject&) const {}
+    virtual CResult<std::monostate> validateRuntimeInstanceImpl(CObject&, CCallStackDebugContext&) const {
+        return std::monostate{};
+    }
     virtual CResult<std::monostate> validateRuntimeDefinitionImpl(CCallStackDebugContext&) const {
         return std::monostate{};
     }
@@ -325,26 +327,57 @@ public:
     bool constructible() const noexcept {
         return bool(m_factory) && !m_bRecoveryOnly && !m_bInspectionOnly;
     }
-    std::unique_ptr<CObject> create() const {
+    /// Construct and validate a candidate before attaching contextual ownership.
+    CResult<std::unique_ptr<CObject>> createImpl(CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"construct object", {}, {}, std::string(name().m_programmatic)});
         if (!constructible())
-            throw std::logic_error("class has no public default factory");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "class has no public default factory"));
         auto object_ptr = m_factory();
         if (!object_ptr)
-            throw std::logic_error("factory returned an incompatible object: null");
-        validateFactoryResult(*object_ptr);
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "factory returned an incompatible object: null"));
+        const auto checked = validateFactoryResultImpl(*object_ptr, ctx);
+        if (checked.encounteredError())
+            return CResult<std::unique_ptr<CObject>>::propagateFailure(checked);
         return object_ptr;
     }
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.
-    void validateFactoryResult(CObject& object) const {
+    CResult<std::monostate> validateFactoryResultImpl(CObject& object, CCallStackDebugContext& ctx) const {
         if (m_bInspectionOnly)
-            throw std::logic_error("inspection-only class cannot be reconstructed");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "inspection-only class cannot be reconstructed"));
         if (&object.GetClassInfo() != this)
-            throw std::logic_error("factory returned an incompatible object");
-        validateRuntimeInstance(object);
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "factory returned an incompatible object"));
+        const auto valid = validateRuntimeInstanceImpl(object, ctx);
+        if (valid.encounteredError())
+            return valid;
         if (auto owner_ptr = m_pLocalOwner.lock())
             object.m_pContextClass = std::move(owner_ptr);
+        return std::monostate{};
     }
+    [[nodiscard]] CResult<std::unique_ptr<CObject>> tryCreate() const {
+        CCallStackDebugContext ctx;
+        return createImpl(ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    std::unique_ptr<CObject> create() const {
+        auto result = tryCreate();
+        if (result.encounteredError()) {
+            if (result.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+                throw std::invalid_argument(result.describeError());
+            throw std::logic_error(result.describeError());
+        }
+        return detail::take_fresh_success(std::move(result));
+    }
+    void validateFactoryResult(CObject& object) const {
+        CCallStackDebugContext ctx;
+        const auto result = validateFactoryResultImpl(object, ctx);
+        if (result.encounteredError()) {
+            if (result.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+                throw std::invalid_argument(result.describeError());
+            throw std::logic_error(result.describeError());
+        }
+    }
+#endif
     const CClassInfo* parent() const noexcept {
         return m_pParent;
     }

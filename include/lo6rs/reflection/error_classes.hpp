@@ -106,6 +106,7 @@ struct CErrorReflectionBuilder {
             {ErrorCode::INVALID_GRAPH_ENVELOPE, {"INVALID_GRAPH_ENVELOPE", "INVALID_GRAPH_ENVELOPE"}},
             {ErrorCode::UNKNOWN_GRAPH_CLASS, {"UNKNOWN_GRAPH_CLASS", "UNKNOWN_GRAPH_CLASS"}},
             {ErrorCode::REJECTED_GRAPH_CLASS, {"REJECTED_GRAPH_CLASS", "REJECTED_GRAPH_CLASS"}},
+            {ErrorCode::INVALID_OBJECT_FACTORY_RESULT, {"INVALID_OBJECT_FACTORY_RESULT", "INVALID_OBJECT_FACTORY_RESULT"}},
         });
     }
     static const CClassInfo& contextInfo() {

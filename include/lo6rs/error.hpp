@@ -73,7 +73,8 @@ enum class ErrorCode {
     CYCLIC_DIAGNOSTIC_CHAIN,
     INVALID_GRAPH_ENVELOPE,
     UNKNOWN_GRAPH_CLASS,
-    REJECTED_GRAPH_CLASS
+    REJECTED_GRAPH_CLASS,
+    INVALID_OBJECT_FACTORY_RESULT
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.
