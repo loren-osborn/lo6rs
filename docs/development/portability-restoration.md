@@ -670,3 +670,13 @@ grammar operations (`formats/legacy_text.hpp`). Full RTTI-disabled syntax
 qualification remains successful. See [sprint 08](../design-migration/sprint-08.md)
 and the [current handoff](exception-migration-continuation.md) for scope,
 legacy adapters and the next reflection/error bootstrap tasks.
+
+### Sprint 09 follow-up
+
+Built-in Text/legacy Text and erased collection framing now have result
+contracts. This is not full format or reflected property migration. The direct
+reflected error base experiment confirmed real provider-free linkage and
+incomplete-CObject header conflicts; no production base or provider contract
+was changed. See [sprint 09](../design-migration/sprint-09.md) for the exact
+qualification and [handoff](exception-migration-continuation.md) for remaining
+work.

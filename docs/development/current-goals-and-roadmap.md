@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 08](../design-migration/sprint-08.md) for the
+See [exception migration sprint 09](../design-migration/sprint-09.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.

@@ -289,3 +289,22 @@ not the final optional throwing interface.
 opaque Text evidence. Evidence comparison can distinguish a valid nonmatch
 from a malformed token. The original raw spelling and terminating delimiter
 boundaries are retained. See the [sprint report](design-migration/sprint-08.md).
+
+## December 14 sprint 09 Text and erased collection traversal
+
+The independent native collection result contract also covers `CText` and
+`CLegacyText` for array, non-bool vector and optional elements with native
+result codecs. Existing native count-free Text and legacy counted Text bytes
+are retained. Configured collection framing still takes precedence.
+
+`CFormat::m_pResultSequence` names a complete borrowed `CSequenceResultCodec`
+(callbacks must all be non-null and outlive the descriptor). `format<F>()`
+installs the result table for the exact four built-in formats, not for custom
+derivations with potentially changed grammar. A custom descriptor copied and
+modified by an application must replace or clear this table when changing its
+collection grammar. A configured `CStreamCollectionAccess` can independently
+supply a result collection grammar; otherwise an erased result call rejects
+legacy-only descriptors without invoking throwing callbacks. Existing custom
+formats continue to work through temporary legacy dispatch. Reflective
+`CType` read/write/validation and remaining format hooks are not migrated.
+See [sprint 09](design-migration/sprint-09.md).

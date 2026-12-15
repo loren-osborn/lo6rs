@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 08
+# Continuation prompt — LO6RS exception migration after sprint 09
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-08-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-09-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 07
-`7d7c705a`. The sprint 08 report identifies the implementation commits and
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 08
+`c16afa719e2650c038cc1f0410c588e2d7ac8d72` (also sprint 07 `7d7c705a`). The sprint 09 report identifies the implementation commits and
 qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-08.md` (earlier sprint reports remain authoritative history).
+  `sprint-09.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -38,14 +38,15 @@ consumer research out of the public repository.
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional
    native RTTI checks removed; local umbrella no-RTTI probes pass). The full
-   core still does **not** compile with compiler exceptions disabled. The new
-   native Binary/Wire collection codecs and physical collection policies are
-   not a substitute for reflected property operations or the type-erased
-   format registry. Do not count conditionally excluded legacy functionality
+   core still does **not** compile with compiler exceptions disabled. Native Binary/Wire/Text/LegacyText collection codecs and the erased
+   collection framing table now share result implementations. They are not a
+   substitute for reflected property operations or the remaining erased field,
+   tree, graph and generic format contracts. Do not count conditionally excluded legacy functionality
    as migrated.
-2. Move immediately into the collection-to-reflection interface: result-based
-   Text/legacy grammar and type-erased format descriptor operations, reflected
-   collection/optional/array dispatch, then the virtual `CType` validation,
+2. Move immediately beyond the erased collection-framing boundary: migrate
+   remaining Text/legacy field grammar and erased format operations, and
+   reflected collection/optional/array/variant dispatch through the virtual
+   `CType` validation,
    construction, copy, read/write, assignment and restoration contracts. Use
    active diagnostic context rather than converting results to old exceptions.
    Preserve custom-format grammar and extension semantics. Eliminate legacy
@@ -56,10 +57,13 @@ consumer research out of the public repository.
    `std::runtime_error`; `CObject` derives from `CAllocated` and entails provider
    linkage and class-info lifecycle. Some narrow result headers intentionally
    leave CObject incomplete and link without application providers. The direct
-   declaration include cycle is already removed. Inventory these contracts,
-   test construction before reflection initialization, and decide explicitly
-   which provider/link contracts legitimately change (update tests/docs if
-   needed). No multiple inheritance, weak hidden provider or configuration-
+   declaration include cycle is already removed. Sprint 09 reproduced the
+   provider-free link failure and incomplete-CObject probe failure using a
+   direct-inheritance overlay; early construction with an explicit allocator
+   and a deliberately nonfunctional metadata stub succeeded. The actual base
+   change remains blocked. See the sprint 09 report and decision-register
+   evidence. Resolve the incompatible guarantees explicitly; do not just
+   delete the independent header or link probes. No multiple inheritance, weak hidden provider or configuration-
    dependent diagnostic layout. Remove old runtime-error assumptions in
    affected chains before switching the base. Test error-class metadata,
    dynamic-type preservation and serializable snapshots/causes, with and

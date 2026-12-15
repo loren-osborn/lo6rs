@@ -1011,3 +1011,13 @@ time and about 6.8% higher per-process peak RSS; do not extrapolate to full CI.
 Keep the cohort in existing consolidation-enabled configurations, with the
 ordinary separate lanes and opt-outs intact. Full coverage/matrix, actual MSVC,
 Apple Clang, SDK and pinned-format/reference qualification remain outstanding.
+
+### Sprint 09 qualification boundary
+
+Only targeted local compiler/mode and integration tests were run. The new
+erased collection table dispatches existing result implementations; it adds
+no full CI jobs or test executables. No new owner CI logs are available, and
+there is no measured full-CI speedup or regression result. Preserve the
+45-minute interim and 10-minute long-term CI targets and comparable behavioral
+test runtime target of 45 seconds. Re-evaluate actual bottlenecks when the
+owner supplies the next CI logs.

@@ -186,3 +186,20 @@ security policy, lifetime, transaction boundaries and qualification remain open.
   not compiler exception handling for dependencies. Prefer compile-time
   removal of state and bookkeeping belonging exclusively to disabled features
   when reasonably practical. No additional public error-mode policy is implied.
+
+## Sprint 09 implementation evidence (not a new owner decision)
+
+The direct-inheritance diagnostic experiment under Clang 17, strict warnings,
+`-fno-exceptions -fno-rtti` changes the experimental `CError` base to `CObject`
+with an independent message and deliberately aborting `classInfo()` stub.
+Before any metadata query, construction and failure return succeed when the
+explicit test allocation provider is linked. Removing that provider fails
+linking on `memory::allocate`/`memory::deallocate`. The existing independent
+scalar header's `!Complete<CObject>` assertion also fails at compile time.
+This distinguishes a fundamental contract conflict from a registration-order
+bug. No metadata identity or serialization behavior was qualified by the
+stub. The experiment is not production code and does not settle Q01/Q05/Q11
+or replace the approved reflected-error destination. Keep all provider and
+header probes; either design a boundary that retains their substantive
+independence or obtain an explicit, justified revision to incompatible
+contracts. The [sprint 09 report](sprint-09.md) records the evidence.

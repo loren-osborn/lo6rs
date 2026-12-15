@@ -14,6 +14,7 @@ Working owner-review record for error reporting, exception independence, polymor
 - [Sprint 06](sprint-06.md): virtual index codecs, staged Binary dictionaries and digest evidence.
 - [Sprint 07](sprint-07.md): Unicode and integer codecs, configured numeric sessions and native scalar dispatch.
 - [Sprint 08](sprint-08.md): bounded Text evidence, virtual collection framing and native collection dispatch.
+- [Sprint 09](sprint-09.md): native Text and erased collection framing; concrete reflected-error bootstrap probe.
 - [Fresh continuation prompt](../development/exception-migration-continuation.md): current implementation priorities and owner constraints.
 
 Review one topic conversationally, summarize prior agreements, identify only remaining choices, record owner answers and their implications. Silence is not approval. Mark each question open, partial, confirmed, implied (with rationale), delegated (explicitly), or superseded (with link). Do not renumber; append new questions within a topic.

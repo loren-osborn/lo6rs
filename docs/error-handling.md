@@ -582,3 +582,23 @@ legacy adapters as final public result APIs; remove them after the type-erased
 format/virtual property contracts migrate. The reflected error/provider
 bootstrap remains outstanding, with a concrete experiment plan in the
 [fresh handoff](development/exception-migration-continuation.md).
+
+## Sprint 09: native Text and erased collection framing
+
+The native Text and legacy-counted Text sequence paths now share active
+result context with native scalar and collection codecs. For erased collection
+framing, the `CSequenceResultCodec` table holds the complete opening,
+item-boundary and closing contract, and the read cursor. Configured collection
+policies take precedence. The erased `sequence_*_impl` overloads preserve the
+caller's diagnostic context and do not call a legacy throwing callback when
+no result capability is present. The old reflected consumers still use the
+legacy adapters; migrating these requires the virtual element and property
+operations. Do not treat their conversion boundary as the final exception
+API. Remaining field/graph/tree and custom format contracts are separate.
+
+A nonproduction direct-CObject-inheritance experiment shows that the current
+provider-free scalar diagnostic and incomplete-CObject independent-header
+guarantees cannot both be kept with that direct base change. The existing
+allocation/metadata and header contracts remain intact in production. See the
+[sprint 09 report](design-migration/sprint-09.md) for the observed link failures
+and the explicit unresolved boundary; no new owner decision is implied.
