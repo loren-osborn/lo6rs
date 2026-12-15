@@ -11,6 +11,10 @@ Working owner-review record for error reporting, exception independence, polymor
 
 - [Sprint 04](sprint-04.md): exact floating evidence, bounded digests, staged unknown definitions, retained-property edits and lifetime guards.
 - [Sprint 05](sprint-05.md): compile-time propagation elimination, result-first identity bindings, compatibility mode/catalog checks, nested contexts and asset-read preparation.
+- [Sprint 06](sprint-06.md): virtual index codecs, staged Binary dictionaries and digest evidence.
+- [Sprint 07](sprint-07.md): Unicode and integer codecs, configured numeric sessions and native scalar dispatch.
+- [Sprint 08](sprint-08.md): bounded Text evidence, virtual collection framing and native collection dispatch.
+- [Fresh continuation prompt](../development/exception-migration-continuation.md): current implementation priorities and owner constraints.
 
 Review one topic conversationally, summarize prior agreements, identify only remaining choices, record owner answers and their implications. Silence is not approval. Mark each question open, partial, confirmed, implied (with rationale), delegated (explicitly), or superseded (with link). Do not renumber; append new questions within a topic.
 

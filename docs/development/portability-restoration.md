@@ -660,3 +660,13 @@ clang-format and generated Doxygen reference for this candidate remain
 unqualified. The exact inline-object RTTI checks, reflected diagnostic base,
 allocator failure policy, early metadata publication and explicit transactional
 restore/commit are unchanged and still open.
+
+### Sprint 08 follow-up
+
+The native collection-framing and Binary/Wire result collection call chains
+are qualified locally without compiler exceptions or RTTI. Full umbrella
+compilation without exceptions remains blocked, now first in legacy Text
+grammar operations (`formats/legacy_text.hpp`). Full RTTI-disabled syntax
+qualification remains successful. See [sprint 08](../design-migration/sprint-08.md)
+and the [current handoff](exception-migration-continuation.md) for scope,
+legacy adapters and the next reflection/error bootstrap tasks.

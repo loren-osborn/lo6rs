@@ -263,3 +263,29 @@ format façade methods remain internal migration adapters for reflection
 and collection consumers with compiler exception support; they are not the
 final optional throwing entry points. Custom format scalar dispatch remains
 format-defined. No persisted representation changes are intended.
+
+## December 14 sprint 08 collection framing and native containers
+
+`CStreamCollectionAccess` implementations now provide result-returning
+`*Impl` virtual operations accepting `CCallStackDebugContext&`. Rebuild
+custom derived implementations against this contract. The checked factories
+`tryCountedCollection`, `tryMarkedCollection` and `tryTextCollection` avoid
+mandatory exceptions. Old snake-case factories and old virtual call wrappers
+are temporary compiler-capability-guarded migration scaffolding.
+
+The independent `lo6rs/formats/native_collection_codec.hpp` declares result
+operations for Binary/Wire array, non-bool vector and optional values whose
+element codec implements `readImpl`/`writeImpl`. Use `tryRead`/`tryWrite` or
+pass the active context to the corresponding `*Impl` operation. The cursor
+validates collection limits and nesting; decoded values are staged before
+publication. A failed read may consume a prefix; it does not publish a partial
+container. Configured markers and native count encodings remain unchanged.
+Custom formats, legacy element codecs, reflected type-erased format dispatch
+and `vector<bool>` still use legacy paths. Do not treat those as exception-
+independent yet. The existing `read`/`write` wrappers are transitional and
+not the final optional throwing interface.
+
+`CGenericParser::tryParse` and its context-aware implementation handle bounded
+opaque Text evidence. Evidence comparison can distinguish a valid nonmatch
+from a malformed token. The original raw spelling and terminating delimiter
+boundaries are retained. See the [sprint report](design-migration/sprint-08.md).

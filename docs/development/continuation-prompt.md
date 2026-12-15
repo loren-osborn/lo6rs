@@ -8,8 +8,10 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 07](../design-migration/sprint-07.md) for
+See [exception migration sprint 08](../design-migration/sprint-08.md) for
 the current implementation and qualification.
+Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
+for the next engineering handoff.
 
 **Owner follow-up (December 13):** record the low-priority GNU Make target for
 local multi-compiler CI prequalification (GCC, Clang, MSVC via Wine on

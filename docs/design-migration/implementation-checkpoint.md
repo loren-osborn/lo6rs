@@ -118,3 +118,9 @@ operations. Earlier result-first work helps package 2. Overall this remains
 an early implementation stage; any percentage or calendar estimate would be
 low-confidence until the virtual contracts and bootstrap dependency graph are
 resolved. Do not use raw lexical count as a completion percentage.
+
+## Subsequent development
+
+This is the historical first checkpoint, not the current migration status.
+See the [review index](README.md), [sprint 08](sprint-08.md) and the
+[current handoff](../development/exception-migration-continuation.md).

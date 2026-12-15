@@ -561,3 +561,24 @@ boundary, inline schema and opaque capture hooks remain guarded legacy session
 interfaces, not migrated capabilities. The typed Binary recovery notification
 itself is result-first. Full virtual format and CType dispatch, diagnostic
 reflection, and root/child compatibility mapper publication remain outstanding.
+
+## Collection and opaque Text result migration (sprint 08)
+
+Virtual collection framing, the native sequence cursor and Binary/Wire
+array/vector/optional codecs with result-native elements now propagate the
+same active diagnostic context through opening, element and closing operations.
+Decoded collection values remain private until successful completion. A
+caller can still observe a consumed input prefix or partial external output;
+these operations do not promise stream rollback. Configured markers are not
+consumed when an excess next item is rejected. Opaque Text parsing returns
+bounded, fully constructed evidence; comparison distinguishes nonmatch from
+invalid evidence. See [sprint 08](design-migration/sprint-08.md).
+
+The cursor constructed through a legacy type-erased/custom-format callback
+path still depends on legacy exceptions; its result-named internal methods
+are not a no-throw guarantee for those callbacks. Native result dispatch
+selects only supported Binary/Wire element contracts. Do not expose these
+legacy adapters as final public result APIs; remove them after the type-erased
+format/virtual property contracts migrate. The reflected error/provider
+bootstrap remains outstanding, with a concrete experiment plan in the
+[fresh handoff](development/exception-migration-continuation.md).
