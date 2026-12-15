@@ -210,21 +210,11 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
                 if (!shim_bool && asset_override_field(*i, f, c, o.GetClassInfo())) {
                     auto raw = f.m_pReadGeneric(s, c);
                     auto probe = value_probe_context(c);
-                    std::optional<memory::any> native;
-                    try {
-                        std::istringstream captured(raw.render());
-                        native =
-                            i->type().readValue(captured, i->m_pProperty->address(o), f, probe);
-                        i->type().validateBoxed(*native);
-                        if (!f.m_pCompleteGenericValue(captured))
-                            native.reset();
-                    } catch (const CLegacyException&) {
-                        native.reset();
-                    } catch (const std::out_of_range&) {
-                        native.reset();
-                    } catch (const std::invalid_argument&) {
-                        native.reset();
-                    }
+                    auto native_result = probe_candidate_decode_impl(i->type(), raw.render(), f, probe,
+                        CandidateExtent::GENERIC, framing_context, i->m_pProperty->address(o));
+                    if (native_result.encounteredError())
+                        return Status::propagateFailure(native_result);
+                    auto native = ::lo6rs::detail::take_fresh_success(std::move(native_result));
                     if (native) {
                         auto* property_ptr = i->m_pProperty;
                         stage_native(property_ptr, std::move(*native));
@@ -301,7 +291,7 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
                 generic_ptr->m_order.emplace_back(key);
         };
         auto recover_value = [&](std::string_view name, const CBinaryRecoveredField& representation,
-                                 const CProperty* native_ptr) {
+                                 const CProperty* native_ptr) -> Status {
             // Framing and extent checks are independent of schema permissiveness.
             // Read the full bounded payload without interpreting it twice in the
             // original stream; the standard dictionary session stays available.
@@ -324,44 +314,34 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
             detail::context_execution(probe).m_pStreamCollections =
                 detail::context_execution(c).m_pStreamCollections;
             auto decode = [&](const CType& type, const void* current_ptr = nullptr) {
-                std::istringstream source(std::string(raw.m_spelling));
-                auto value = current_ptr ? type.readValue(source, current_ptr, f, probe)
-                                         : type.readDefault(source, f, probe);
-                type.validateBoxed(value);
-                if (source.bad() || source.fail() || source.rdbuf()->sgetc() != EOF)
-                    throw CLegacyException("binary recovered field extent mismatch");
-                return value;
+                return probe_candidate_decode_impl(type, raw.m_spelling, f, probe,
+                                                   CandidateExtent::EXACT_BYTES, framing_context,
+                                                   current_ptr);
             };
             if (native_ptr && !representation.m_bDifferentLayout) {
-                std::optional<memory::any> native;
-                try {
-                    native = decode(native_ptr->type(), native_ptr->address(o));
-                } catch (const CLegacyException&) {
-                } catch (const std::out_of_range&) {
-                } catch (const std::invalid_argument&) {
-                }
+                auto decoded = decode(native_ptr->type(), native_ptr->address(o));
+                if (decoded.encounteredError())
+                    return Status::propagateFailure(decoded);
+                auto native = ::lo6rs::detail::take_fresh_success(std::move(decoded));
                 if (native) {
                     stage_native(native_ptr, std::move(*native));
-                    return;
+                    return std::monostate{};
                 }
             }
             std::shared_ptr<const CFallbackValue> value_ptr;
             for (const auto& type_ptr : representation.m_types) {
-                std::optional<memory::any> value;
-                try {
-                    value = decode(*type_ptr);
-                } catch (const CLegacyException&) {
-                } catch (const std::out_of_range&) {
-                } catch (const std::invalid_argument&) {
-                }
+                auto decoded = decode(*type_ptr);
+                if (decoded.encounteredError())
+                    return Status::propagateFailure(decoded);
+                auto value = ::lo6rs::detail::take_fresh_success(std::move(decoded));
                 if (value) {
                     value_ptr = memory::make_shared<CFallbackValue>(type_ptr, *value);
                     break;
                 }
             }
             if (!value_ptr)
-                throw CLegacyException("no valid descriptor for recovered binary field: " +
-                             std::string(name));
+                LO6RS_FAIL(framing_context, CError("no valid descriptor for recovered binary field: " +
+                             std::string(name)));
             CGenericProperty retained(name, std::move(raw));
             retained.m_pOverrideNative = native_ptr;
             retained.m_pPromoted = std::move(value_ptr);
@@ -369,6 +349,7 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
             ensure_generic();
             binary_ptr->noteTypedRecovery();
             unknown.push_back(std::move(retained));
+            return std::monostate{};
         };
         auto read_field = [&](const detail::CBoundField& field) -> Status {
             if (f.m_pResultFields) {
@@ -381,9 +362,10 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
                     c.acceptsDiscoveredFields()
                         ? binary_ptr->recoveredField(o.GetClassInfo(), field.m_name)
                         : nullptr;
-                if (representation)
-                    recover_value(field.m_name, *representation, field.m_pProperty);
-                else
+                if (representation) {
+                    const auto recovered = recover_value(field.m_name, *representation, field.m_pProperty);
+                    if (recovered.encounteredError()) return recovered;
+                } else
                     binary_ptr->readPayload(s, c,
                                             [&](std::istream& source) { (void)::lo6rs::detail::legacy_property_result(stage(field, source)); });
             } else {
@@ -406,9 +388,10 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
                         auto representation = c.acceptsDiscoveredFields()
                                                   ? binary_ptr->recoveredField(o.GetClassInfo(), name)
                                                   : nullptr;
-                        if (representation)
-                            recover_value(name, *representation, nullptr);
-                        else {
+                        if (representation) {
+                            const auto recovered = recover_value(name, *representation, nullptr);
+                            if (recovered.encounteredError()) return recovered;
+                        } else {
                             ensure_generic();
                             unknown.emplace_back(name, binary_ptr->captureOpaque(s, c));
                         }

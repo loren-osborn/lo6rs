@@ -67,6 +67,80 @@ std::string save(const CHealth& object, const CContext& options) {
     write_object(output, object, text_format(), options);
     return output.str();
 }
+class CProbeFault final : public CNativeTypeBase<int> {
+public:
+    mutable std::shared_ptr<const CError> m_pFailure;
+    bool supportsResultValueOperations() const noexcept override { return true; }
+    CResult<memory::any> readDefaultImpl(std::istream&, const CFormat&, const CContext&,
+                                        CCallStackDebugContext& ctx) const override {
+        CResult<memory::any> failure = lo6rs::detail::prepare_failure(ctx,
+            CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "injected operational fault"));
+        m_pFailure = failure.shareError();
+        return failure;
+    }
+    memory::any readDefault(std::istream&, const CFormat&, const CContext&) const override {
+        throw std::logic_error("native probe entered legacy codec");
+    }
+};
+class CProbeLegacy final : public CNativeTypeBase<int> {
+public:
+    bool m_bOperational = false;
+    memory::any readDefault(std::istream&, const CFormat&, const CContext&) const override {
+        if (m_bOperational)
+            throw std::logic_error("legacy operational fault");
+        throw std::out_of_range("legacy candidate mismatch");
+    }
+};
+void candidate_probes() {
+    using serialization::detail::CandidateExtent;
+    using serialization::detail::probe_candidate_decode_impl;
+    const auto type_ptr = integer_type<std::uint8_t>(1, 100);
+    CContext probe;
+    CCallStackDebugContext ctx;
+    const auto& text = text_format();
+    const auto& binary = format<CBinary>();
+    auto decode = [&](std::string_view bytes, const CFormat& format, CandidateExtent extent,
+                      const void* current_ptr = nullptr) {
+        return probe_candidate_decode_impl(*type_ptr, bytes, format, probe, extent, ctx, current_ptr);
+    };
+    const std::uint8_t old = 7;
+    const auto valid = decode("42", text, CandidateExtent::GENERIC, &old);
+    check(valid.hasValue() && valid.value() && memory::any_cast<std::uint8_t>(*valid.value()) == 42 && old == 7,
+          "candidate decode did not preserve source storage");
+    for (const auto bytes : {"300", "0", "NaN", "42 extra", ""}) {
+        const auto rejected = decode(bytes, text, CandidateExtent::GENERIC);
+        check(rejected.hasValue() && !rejected.value(), "invalid Text candidate is not a nonmatch");
+    }
+    const auto byte = decode(std::string(1, char(42)), binary, CandidateExtent::EXACT_BYTES);
+    check(byte.hasValue() && byte.value() && memory::any_cast<std::uint8_t>(*byte.value()) == 42,
+          "binary candidate decode failed");
+    for (const auto& bytes : {std::string{}, std::string(1, char(150)), std::string("\x2a!", 2)}) {
+        const auto rejected = decode(bytes, binary, CandidateExtent::EXACT_BYTES);
+        check(rejected.hasValue() && !rejected.value(), "invalid Binary candidate is not a nonmatch");
+    }
+    CProbeFault fault;
+    const auto failed = probe_candidate_decode_impl(fault, "42", text, probe, CandidateExtent::GENERIC, ctx);
+    check(failed.encounteredError() && failed.shareError() == fault.m_pFailure && failed.context(),
+          "operational candidate error was swallowed or replaced");
+    CProbeLegacy legacy;
+    const auto nonmatch = probe_candidate_decode_impl(legacy, "42", text, probe, CandidateExtent::GENERIC, ctx);
+    check(nonmatch.hasValue() && !nonmatch.value(), "legacy candidate mismatch changed");
+    legacy.m_bOperational = true;
+    rejects([&] { (void)probe_candidate_decode_impl(legacy, "42", text, probe, CandidateExtent::GENERIC, ctx); });
+    auto incomplete_format = text;
+    incomplete_format.m_pCompleteGenericValue = nullptr;
+    incomplete_format.m_pResultGeneric = nullptr;
+    const auto unsupported = probe_candidate_decode_impl(legacy, "42", incomplete_format, probe,
+                                                         CandidateExtent::GENERIC, ctx);
+    check(unsupported.hasValue() && !unsupported.value(), "incomplete grammar invoked candidate codec");
+#if LO6RS_ENABLE_EXCEPTIONS
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    const auto rejected = probe_candidate_decode_impl(*type_ptr, "300", text, probe,
+                                                      CandidateExtent::GENERIC, throwing);
+    check(rejected.hasValue() && !rejected.value() && throwing.propagation() == ErrorPropagation::THROW_EXCEPTION,
+          "speculative probe did not restore propagation mode");
+#endif
+}
 void modes() {
     auto strict_ptr = std::make_shared<CAssetContext>();
     auto translated_ptr = std::make_shared<CAssetContext>(CompatibilityMode::TRANSLATED);
@@ -777,6 +851,7 @@ void transitions() {
 }
 } // namespace
 int main() try {
+    candidate_probes();
     modes();
     transitions();
     overrides();
