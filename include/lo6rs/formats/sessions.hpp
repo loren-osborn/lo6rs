@@ -175,19 +175,37 @@ public:
     }
     // Streamed envelopes return only record headers, leaving the stream at
     // the first body. The engine invokes these boundaries after decoding.
+    virtual bool supportsResultRead(const CFormat&, const CContext&) const noexcept { return true; }
+    virtual CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream&, const CFormat&,
+        const CContext&, CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> finishBodyImpl(std::istream&, const CFormat&,
+        const CContext&, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing streamed graph body boundary"));
+    }
+    virtual CResult<std::monostate> finishImpl(std::istream&, const CFormat&,
+        const CContext&, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing streamed graph end boundary"));
+    }
 #if LO6RS_HAS_EXCEPTIONS
-    // Legacy graph boundary hooks, pending result-based format dispatch.
-    virtual void finishBody(std::istream&, const CFormat&, const CContext&) const {
-        throw CLegacyException("missing streamed graph body boundary");
+    // Transitional virtual adapters: built-in components preserve legacy-only
+    // custom format grammars here, never inside the native result contract.
+    virtual memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
+        const CContext& c) const {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(readImpl(in, f, c, ctx));
     }
-    virtual void finish(std::istream&, const CFormat&, const CContext&) const {
-        throw CLegacyException("missing streamed graph end boundary");
+    virtual void finishBody(std::istream& in, const CFormat& f, const CContext& c) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(finishBodyImpl(in, f, c, ctx));
     }
-#endif
+    virtual void finish(std::istream& in, const CFormat& f, const CContext& c) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(finishImpl(in, f, c, ctx));
+    }
+    // The write contract is still legacy and is not a disabled-mode capability.
     virtual void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&,
                        const CContext&) const = 0;
-    virtual memory::Vector<CInlineGraphRecord> read(std::istream&, const CFormat&,
-                                                    const CContext&) const = 0;
+#endif
 };
 /// Ordered value descriptors matching a verified source layout.
 struct CBinaryRecoveredField {

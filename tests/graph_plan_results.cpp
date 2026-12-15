@@ -14,8 +14,11 @@ struct CEnvelope : CStreamGraphEnvelopeAccess {
     StreamGraphBodyMode m_mode = StreamGraphBodyMode::STAGED;
     mutable unsigned m_queries = 0;
     StreamGraphBodyMode bodyMode() const noexcept override { ++m_queries; return m_mode; }
+#if LO6RS_HAS_EXCEPTIONS
     void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&, const CContext&) const override { std::abort(); }
-    memory::Vector<CInlineGraphRecord> read(std::istream&, const CFormat&, const CContext&) const override { std::abort(); }
+#endif
+    CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream&, const CFormat&,
+        const CContext&, CCallStackDebugContext&) const override { std::abort(); }
 };
 struct CTextBodies : CTextClassBodyDispatch {
     bool write(std::ostream&, const CObject&, const CContext&) const override { std::abort(); }

@@ -39,15 +39,17 @@ struct CCountingEnvelope final : CStreamGraphEnvelopeCodec {
                const CContext& c) const override {
         m_pInner->write(out, records, f, c);
     }
-    memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
-                                            const CContext& c) const override {
-        return m_pInner->read(in, f, c);
+    CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream& in, const CFormat& f,
+        const CContext& c, CCallStackDebugContext& ctx) const override {
+        return m_pInner->readImpl(in, f, c, ctx);
     }
-    void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {
-        m_pInner->finishBody(in, f, c);
+    CResult<std::monostate> finishBodyImpl(std::istream& in, const CFormat& f,
+        const CContext& c, CCallStackDebugContext& ctx) const override {
+        return m_pInner->finishBodyImpl(in, f, c, ctx);
     }
-    void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
-        m_pInner->finish(in, f, c);
+    CResult<std::monostate> finishImpl(std::istream& in, const CFormat& f,
+        const CContext& c, CCallStackDebugContext& ctx) const override {
+        return m_pInner->finishImpl(in, f, c, ctx);
     }
 };
 

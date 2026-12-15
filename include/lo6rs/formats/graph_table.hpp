@@ -16,8 +16,11 @@ inline bool supports_result_graph_table(const CFormat& f, const CContext& c) noe
     const auto* fields = f.m_pResultFields;
     return table && table->m_pRead && table->m_pItemRead && table->m_pEndRead &&
            fields && fields->m_pBeginRead && fields->m_pFieldRead && fields->m_pFieldEndRead && fields->m_pEndRead &&
+           ((f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument) ||
+            supports_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f)) &&
            (c.identityEncoding() != ObjectIdentityEncoding::ADDRESS32 ||
-            (!context_execution(c).m_readGraphReference && !f.m_pGraphReferenceRead));
+            (!context_execution(c).m_readGraphReference && !f.m_pGraphReferenceRead &&
+             supports_result_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f)));
 }
 /// Acquire physical class/identity headers, leaving the first body unread.
 /// No partial record vector escapes, but input consumption is not reversible.

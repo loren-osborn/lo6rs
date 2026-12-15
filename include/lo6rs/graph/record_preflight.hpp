@@ -82,4 +82,24 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_positional_graph_records
     if (validated.encounteredError()) return Result::propagateFailure(validated);
     return records;
 }
+/// Native component acquisition shares the same preflight as positional and inline records.
+inline CResult<memory::Vector<CInlineGraphRecord>> read_component_graph_records_impl(
+    std::istream& in, const CFormat& f, const CContext& c,
+    const CGraphOperationPlan& plan, CCallStackDebugContext& ctx) {
+    using Result = CResult<memory::Vector<CInlineGraphRecord>>;
+    CCallStackDebugContext::CFrame frame(ctx, {"read component graph envelope"});
+    const auto* component_ptr = context_execution(c).m_pStreamGraphEnvelope;
+    if (!plan.componentEnvelope() || plan.m_identity != c.identityEncoding() || !component_ptr ||
+        !component_ptr->supportsResultRead(f, c))
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph envelope component"));
+    const auto configured = check_format_impl(f, ctx);
+    if (configured.encounteredError()) return Result::propagateFailure(configured);
+    auto records = component_ptr->readImpl(in, f, c, ctx);
+    if (records.encounteredError()) return records;
+    const auto validated = validate_graph_records_impl(records.value(), c, plan, ctx);
+    if (validated.encounteredError()) return Result::propagateFailure(validated);
+    if (!in)
+        LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "graph envelope read failed or byte budget exceeded"));
+    return records;
+}
 } // namespace lo6rs::serialization::detail

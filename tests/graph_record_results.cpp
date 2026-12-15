@@ -1,4 +1,5 @@
 #include <lo6rs/graph/record_preflight.hpp>
+#include <lo6rs/stream/graph_envelopes.hpp>
 #include <cstdlib>
 #include <cstdio>
 #include <source_location>
@@ -11,7 +12,89 @@ void check(bool good, std::source_location loc = std::source_location::current()
     if (!good) { std::fprintf(stderr, "check failed at %s:%u\n", loc.file_name(), loc.line()); std::abort(); }
 }
 }
+static void check_component_envelopes() {
+    CCallStackDebugContext ctx;
+    auto count_ptr = network_index32();
+    const auto frame = tryLengthFramedField(varuint_index());
+    check(frame.hasValue());
+    check(tryFramedGraphEnvelope(nullptr, frame.value()).encounteredError());
+    check(tryFramedGraphEnvelope(count_ptr, nullptr).encounteredError());
+    check(tryFramedGraphEnvelope(count_ptr, positional_field()).encounteredError());
+    const auto envelope = tryFramedGraphEnvelope(count_ptr, frame.value());
+    check(envelope.hasValue());
+    auto table_ptr = table_graph_envelope();
+    for (const auto* f_ptr : {&format<CBinary>(), &format<CWire>()}) {
+        for (const auto encoding : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
+            CContext c;
+            c.identityEncoding() = encoding;
+            graph::context_execution(c).m_pStreamGraphEnvelope = envelope.value().get();
+            const auto plan = graph::graph_plan_impl(*f_ptr, c, table_ptr.get(), ctx);
+            check(plan.hasValue() && plan.value().stagedBodies());
+            auto bytes_for = [&](std::size_t count, const std::string& name, const std::string& id,
+                                 std::string_view body) {
+                std::ostringstream out;
+                check(count_ptr->writeImpl(out, count, ctx).hasValue());
+                if (count == 1) {
+                    check(write_dispatch_impl(*f_ptr, out, name, c, ctx).hasValue());
+                    if (encoding == ObjectIdentityEncoding::ADDRESS32) {
+                        const auto address = graph::parse_address_identity_impl(id, ctx);
+                        check(address.hasValue());
+                        check(write_dispatch_impl(*f_ptr, out, address.value(), c, ctx).hasValue());
+                    } else
+                        check(write_dispatch_impl(*f_ptr, out, id, c, ctx).hasValue());
+                    check(tryWriteFramedValue(*frame.value(), out, c, [&](std::ostream& payload) -> FieldStatus {
+                        payload.write(body.data(), static_cast<std::streamsize>(body.size()));
+                        return std::monostate{};
+                    }).hasValue());
+                }
+                return out.str();
+            };
+            const std::string body("a\0b", 3);
+            const std::string id = encoding == ObjectIdentityEncoding::ADDRESS32 ? "42" : "1";
+            const auto bytes = bytes_for(1, "Node", id, body);
+            auto read = [&](std::istream& in) {
+                return graph::read_component_graph_records_impl(in, *f_ptr, c, plan.value(), ctx);
+            };
+            std::istringstream in(bytes + "!");
+            const auto record = read(in);
+            check(record.hasValue() && record.value().size() == 1 && in.peek() == '!');
+            check(record.value()[0].m_reference.m_name == "Node" &&
+                record.value()[0].m_reference.m_identity == id && record.value()[0].m_body == body);
+            for (std::size_t n = 0; n < bytes.size(); ++n) {
+                std::istringstream truncated(bytes.substr(0, n));
+                const auto rejected = read(truncated);
+                check(rejected.encounteredError() && rejected.context());
+            }
+            for (auto malformed : {bytes_for(0, "Node", id, body), bytes_for(1, "", id, body),
+                                   bytes_for(1, "Node", "", body)}) {
+                std::istringstream invalid(malformed);
+                check(read(invalid).encounteredError());
+            }
+            c.limits().m_maxGraphBytes = 4 + id.size() + body.size();
+            std::istringstream exact(bytes);
+            check(read(exact).hasValue());
+            --c.limits().m_maxGraphBytes;
+            std::istringstream too_small(bytes);
+            check(read(too_small).encounteredError());
+            c.limits().m_maxGraphBytes = CContext{}.limits().m_maxGraphBytes;
+            c.limits().m_maxCollection = 0;
+            std::istringstream limited(bytes);
+            check(read(limited).encounteredError());
+            c.limits().m_maxCollection = CContext{}.limits().m_maxCollection;
+            // Do not silently bypass an application-installed identity decoder.
+            graph::context_execution(c).m_readGraphReference = [](std::istream&, const CContext&) -> std::string { std::abort(); };
+            std::istringstream custom(bytes);
+            check(read(custom).encounteredError() && custom.tellg() == 0);
+            graph::context_execution(c).m_readGraphReference = {};
+            graph::context_execution(c).m_pStreamGraphEnvelope = nullptr;
+            check(read(custom).encounteredError() && custom.tellg() == 0);
+            check(envelope.value()->finishImpl(custom, *f_ptr, c, ctx).encounteredError());
+        }
+    }
+}
+
 int main() {
+    check_component_envelopes();
     CContext c;
     CCallStackDebugContext ctx;
     const auto& f = format<CText>();
@@ -101,6 +184,16 @@ int main() {
                     check(read_table(invalid).encounteredError());
                 }
             }
+            auto table_ptr = table_graph_envelope();
+            graph::context_execution(c).m_pStreamGraphEnvelope = table_ptr.get();
+            const auto component_plan = graph::graph_plan_impl(*packed, c, table_ptr.get(), ctx);
+            check(component_plan.hasValue() && !component_plan.value().stagedBodies());
+            std::istringstream component(bytes + "!");
+            const auto component_records = graph::read_component_graph_records_impl(component, *packed, c, component_plan.value(), ctx);
+            check(component_records.hasValue() && component_records.value()[0].m_reference.m_identity == acquired.value()[0].m_reference.m_identity);
+            check(table_ptr->finishBodyImpl(component, *packed, c, ctx).hasValue());
+            check(table_ptr->finishImpl(component, *packed, c, ctx).hasValue() && component.peek() == '!');
+            graph::context_execution(c).m_pStreamGraphEnvelope = nullptr;
             c.limits().m_maxCollection = 0;
             std::istringstream limited(bytes);
             check(read_table(limited).encounteredError());
