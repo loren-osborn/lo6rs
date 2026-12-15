@@ -64,6 +64,14 @@ public:
     virtual bool matchesNamedList(ilcpl::CTypeId, ilcpl::CTypeId) const noexcept {
         return false;
     }
+    /// Checked named access is opt-in; legacy application lists are not silently
+    /// invoked through their throwing virtual operations.
+    virtual CResult<const CName*> itemNameImpl(std::int32_t, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "named list access not migrated"));
+    }
+    virtual CResult<std::int32_t> findIdImpl(std::string_view, bool, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "named list lookup not migrated"));
+    }
     virtual const CName& itemName(std::int32_t) const = 0;
     virtual std::int32_t findId(std::string_view, bool human_bool = false) const = 0;
     virtual std::int32_t insertValue(CName, const memory::any&) {

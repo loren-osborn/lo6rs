@@ -18,10 +18,14 @@ template <class T, class Tag = T> class CList final : public CListBase {
     std::size_t m_count{};
     TypedType<T> m_pElement;
     bool m_bGenericEdits;
-    const CEntry& entry(std::int32_t i) const {
+    CResult<const CEntry*> entryImpl(std::int32_t i, CCallStackDebugContext& ctx) const {
         if (!validId(i))
-            throw std::out_of_range("invalid list index");
-        return *m_entries[static_cast<std::size_t>(i)];
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid list index"));
+        return m_entries[static_cast<std::size_t>(i)].get();
+    }
+    const CEntry& entry(std::int32_t i) const {
+        CCallStackDebugContext ctx;
+        return *detail::legacy_property_result(entryImpl(i, ctx));
     }
 
 public:
@@ -54,6 +58,12 @@ public:
     bool valid(IndexType i) const noexcept {
         return validId(i.value());
     }
+    CResult<const CName*> itemNameImpl(std::int32_t i, CCallStackDebugContext& ctx) const override {
+        const auto entry = entryImpl(i, ctx);
+        if (entry.encounteredError())
+            return CResult<const CName*>::propagateFailure(entry);
+        return &entry.value()->m_name;
+    }
     const CName& itemName(std::int32_t i) const override {
         return entry(i).m_name;
     }
@@ -69,14 +79,19 @@ public:
     T& at(IndexType i) {
         return const_cast<T&>(std::as_const(*this).at(i));
     }
-    std::int32_t findId(std::string_view n, bool human_bool = false) const override {
+    CResult<std::int32_t> findIdImpl(std::string_view n, bool human_bool,
+        CCallStackDebugContext& ctx) const override {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i]) {
                 const auto& name = m_entries[i]->m_name;
                 if ((human_bool ? name.m_human : name.m_programmatic) == n)
                     return static_cast<std::int32_t>(i);
             }
-        throw std::out_of_range("unknown list item: " + std::string(n));
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown list item: " + std::string(n)));
+    }
+    std::int32_t findId(std::string_view n, bool human_bool = false) const override {
+        CCallStackDebugContext ctx;
+        return detail::legacy_property_result(findIdImpl(n, human_bool, ctx));
     }
     IndexType find(std::string_view n) const {
         return IndexType{findId(n)};

@@ -12,6 +12,8 @@
 #include <limits>
 
 namespace lo6rs {
+template <class Tag> class CListIndex;
+template <class Tag> class CContextListIndex;
 namespace detail {
 // Only the legacy interface translates the new diagnostics to its historical catches.
 template <class T> T legacy_property_result(CResult<T> result) {
@@ -35,6 +37,10 @@ template <class T> inline constexpr bool result_native_scalar =
     serialization::detail::NativeBinaryScalar<T> || std::is_enum_v<T> || result_native_string<T>;
 template <class T> struct CResultNativeStorage
     : std::bool_constant<result_native_scalar<T>> {};
+// Compact and contextual ordinary indices are copyable values. The latter
+// retains catalog identity through shared ownership, not a resource setter.
+template <class Tag> struct CResultNativeStorage<CListIndex<Tag>> : std::true_type {};
+template <class Tag> struct CResultNativeStorage<CContextListIndex<Tag>> : std::true_type {};
 template <class T> struct CResultNativeObjectReference : std::false_type {};
 template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CResultNativeObjectReference<T*> : std::true_type {};
