@@ -751,3 +751,15 @@ format registry to `reflection/type.hpp` metadata/capability methods. The
 full-core RTTI-disabled syntax probe passes. Actual compiler-disabled semantic
 reflection and complete transactions remain unqualified. See
 [sprint 15](../design-migration/sprint-15.md).
+
+## Sprint 16: semantic descriptor increment
+
+The owner-directed portability rationale is recorded independently of code
+changes. Supported semantic variants/maps and packed/named bitfields have
+result-native validation and staging; erased bitfield and map editing propagate
+structured errors. These reflection tests still require compiler exceptions
+(the optional native propagation API is independently selectable). The format
+registry/erased format tests continue to run with actual `-fno-exceptions
+-fno-rtti`; the full core still fails at legacy metadata/capability throws in
+`reflection/type.hpp`. Do not count the new result overloads as removal of
+those compiler dependencies. See [sprint 16](../design-migration/sprint-16.md).

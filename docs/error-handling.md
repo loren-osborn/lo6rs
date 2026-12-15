@@ -752,3 +752,19 @@ is distinct from configurable property framing; Binary document sessions
 retain their selected count representation. Legacy custom/semantic operations
 are not automatically result-native. See [sprint 15](design-migration/sprint-15.md)
 for the precise qualification boundary and remaining full-core blockers.
+
+## Semantic collection and bitfield results (sprint 16)
+
+For supported native children, semantic variants preserve the active ordinal,
+validate the selected alternative, copy snapshots and stage replacement before
+publication. Semantic associative descriptors validate key and mapped values,
+read into staged containers, and preserve destination allocators on replacement.
+`entriesImpl`, `composeEntriesImpl`, `mapSetImpl`, `mapEraseImpl` and
+`mapRenameImpl` expose immutable boxed snapshots and structured errors through
+erased capabilities. `DUPLICATE_ASSOCIATIVE_KEY` distinguishes editing and
+composition collisions. Bitfields provide result-native member lookup/get/set,
+packed validation and named or packed I/O; child constraints and width checks
+retain their diagnostic context. Unsupported result-native capabilities report
+an error, not a silent fallback to a legacy throwing operation. Legacy entry
+points still support custom/legacy-only descriptors, and the editor/session
+consumers have not yet migrated. See [sprint 16](design-migration/sprint-16.md).

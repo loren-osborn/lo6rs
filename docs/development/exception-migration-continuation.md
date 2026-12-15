@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 15
+# Continuation prompt — LO6RS exception migration after sprint 16
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-15-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-16-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 14
-`24e6e297e38283a927d05af8f620ec3790e699b5`. The sprint 15 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 15
+`cd4f15a4c587a6936e4386a0627da142815fd62b`. The sprint 16 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-15.md` (earlier sprint reports remain authoritative history).
+  `sprint-16.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -42,7 +42,11 @@ consumer research out of the public repository.
    collection and ordinary field framing, and initial semantic CType
    operations, now share result implementations. Sprint 15 clears the format-only
    umbrella for tested raw native values and moves the first full-core failures
-   to `reflection/type.hpp` capability/metadata contracts. They are not a substitute
+   to `reflection/type.hpp` capability/metadata contracts. Sprint 16 connects
+   native variant/map framing to supported semantic descriptors, adds packed/named
+   bitfield result codecs, and migrates erased bitfield and associative edit
+   operations. The first full-core compilation failures remain in that header
+   while legacy interfaces and their consumers coexist. These results are not a substitute
    for full object transactions, remaining descriptor families, or the erased
    tree, graph and generic format contracts. Do not count conditionally excluded
    legacy functionality as migrated.
@@ -58,11 +62,13 @@ consumer research out of the public repository.
    Migrate parsing, snapshot capture, custom staging, translated/unknown/dynamic
    operations and publication to result contracts. Migrate remaining fixed arrays (preserve per-element
    restore guarantees), remaining scalar/enumeration and variant/associative
-   families, object/list
-   references, and default/boxed/direct-native/owned-lifetime operations not yet
-   migrated. Raw variants and maps have native result paths (sprint 15), but
-   semantic descriptor validation and replacement must use them without bypassing
-   child semantics. Do not bypass managed setters or independent property constraints.
+   capabilities (especially variant composition/access and legacy-only child
+   descriptors), object/list references, and default/boxed/direct-native/owned-
+   lifetime operations not yet migrated. Supported semantic variants, maps and
+   bitfields now have native validation and staging (sprint 16). Convert actual
+   consumers of the new capabilities; editor sessions and other callers still
+   use the legacy contract. Do not bypass managed setters or independent property
+   constraints.
    Make reflected object staging/commit and recovery result-native, and remove
    transitional adapters as the consuming paths migrate. Remaining erased
    generic/tree/graph/envelope contracts need the same treatment. Preserve
@@ -90,6 +96,12 @@ consumer research out of the public repository.
    Prioritize measured build bottlenecks rather than speculative optimizations.
 
 ## Agreed architecture — preserve it
+
+- Exceptions and RTTI are useful C++ language features. Independence is a
+  portability/deployment requirement, not a claim of superior substitutes.
+  Preserve substantially equivalent diagnostics, propagation and recovery on
+  restricted targets, and the source-site debugger break with native propagation
+  selected. See the README and portability rationale recorded in `45907356`.
 
 - CError is ultimately a serializable reflected CObject, separate from the
   optional CException deriving from std::exception. CSpecificException<Err>

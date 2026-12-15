@@ -6,15 +6,17 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 15](design-migration/sprint-15.md)
-connects physical Text graph discovery and generic/tree format results, raw
-variant/map framing and configured native dispatch. The format-only umbrella
-now passes tested native operations with both compiler features disabled. The
-full-core umbrella passes local RTTI-disabled syntax compilation but actual
-compiler-exception-disabled compilation reaches failures in `reflection/type.hpp`.
-Semantic descriptors/capabilities, configured class/schema/section callbacks,
-object/graph transactions, compatibility and higher-level consumers remain
-incomplete. Earlier reflected diagnostics and property rollback work remain.
+**Latest migration checkpoint:** [sprint 16](design-migration/sprint-16.md)
+connects supported semantic variant and associative descriptors to the native
+framing/result operations; packed and named bitfields, erased associative
+composition and staged editing now propagate structured errors. The README and
+architecture record the portability rather than language-feature-preference
+rationale. Format-only native operations retain both-disabled qualification;
+full-core RTTI-disabled syntax passes, but actual compiler-exception-disabled
+compilation still fails in `reflection/type.hpp`. Legacy descriptor consumers,
+remaining metadata/registration and lifetime operations, configured services,
+object/graph transactions, compatibility and higher-level integration remain
+incomplete.
 The [continuation handoff](development/exception-migration-continuation.md)
 retains all earlier release and consumer requirements.
 

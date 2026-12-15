@@ -416,3 +416,14 @@ custom implementations must provide the appropriate result tables and codecs;
 legacy custom formats are not silently reinterpreted as built-in grammars.
 Do not infer native semantic descriptor or full object/graph transaction
 support from these physical operations. See [sprint 15](design-migration/sprint-15.md).
+
+## Sprint 16: semantic collection and bitfield results
+
+Supported semantic variants and maps now use result-native validation, snapshot
+and staged serialization; the native variant ordinal is not inferred from its
+C++ type. Bitfields use native member operations and preserve configured packed
+and named payload representations. New erased associative edits compose an
+immutable replacement to be applied through the existing property assignment
+contract. Existing throwing interfaces remain transitional, including custom
+legacy-only children and editor consumers. These changes do not establish
+compiler-exception-disabled reflection. See [sprint 16](design-migration/sprint-16.md).
