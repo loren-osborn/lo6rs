@@ -918,3 +918,13 @@ plan/record errors use `INVALID_GRAPH_ENVELOPE`, and strict/permissive policy
 errors use `INVALID_COMPATIBILITY_PROFILE`. The native inline reader returns no
 partial record vector on failure (stream consumption is not rolled back).
 Legacy public reconstruction adapters remain. See [sprint 29](design-migration/sprint-29.md).
+
+### Sprint 30: graph class resolution and physical table reading
+
+Profile lookup distinguishes a successful nonmatch from ambiguous, excluded or
+invalid selections. Native graph authorization uses that distinction. Binary
+class reference reads now propagate the caller's diagnostic context through
+index/name decoding and external version policy. Native positional table
+header acquisition and suffix validation preserve physical layouts and stage
+records before reconstruction. Outer graph, tree and configured section
+transactions still have legacy adapters. See [sprint 30](design-migration/sprint-30.md).

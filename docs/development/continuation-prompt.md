@@ -303,3 +303,8 @@ for active development and the [sprint report](../design-migration/sprint-15.md)
 for exact qualifications. This older broader handoff remains the record of
 consumer, release and CI requirements; its earlier implementation status
 is historical.
+
+Sprint 30 handoff: see [current exception migration prompt](exception-migration-continuation.md)
+and [sprint 30 evidence](../design-migration/sprint-30.md). The original
+requirements above remain authoritative; current sequencing and qualification
+are in the active prompt.

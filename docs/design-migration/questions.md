@@ -306,7 +306,13 @@ Describe effective definition only or intrinsic and remapped definitions?
 
 ### Q11.06 — Bootstrap (original Q73)
 
-Explicit bootstrap, static foundational definitions or restricted early diagnostics?
+Owner settled ordinary class identity: static initialization and infallible access.
+Remaining open source/linkage contract: may narrow result/diagnostic users be
+required to link a small LO6RS foundation implementation and the memory
+provider (but no application metadata schema)? The alternative retains the
+current provider-free standalone header linkage and requires further separation
+of foundational ABI from variable metadata. The scratch experiment and static
+storage change are evidence, not approval. See [sprint 30](sprint-30.md).
 
 ## Topic 12 — Implementation and qualification
 

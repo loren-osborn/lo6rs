@@ -49,3 +49,7 @@ immediate engineering objective.
 - [Sprint 26](sprint-26.md): stored dictionaries, Wire negotiation, configured value sessions and embedded Binary class records.
 
 - [Sprint 27](sprint-27.md): fundamental metadata schema separation, runtime property access and native/document factory validation.
+
+- [Sprint 28](sprint-28.md): isolated development presets and checked graph identities, property snapshots and recovery bindings.
+- [Sprint 29](sprint-29.md): graph policy/inline preflight and non-production foundation linkage experiment.
+- [Sprint 30](sprint-30.md): static storage for fixed foundation identities, result-native graph class resolution, Binary class references and positional graph header acquisition. The standalone linkage decision remains open.

@@ -1030,3 +1030,9 @@ compiler, exception/RTTI modes or instrumentation in an existing cache. See
 [IDE setup](../ide-setup.md). Provider and PCH reuse remains conditional on
 matching target-local compilation settings; full exception-disabled compilation
 remains a separate implementation gate.
+
+## Sprint 30 qualification boundary
+
+Selected record tests used distinct passive Clang and actual-disabled GCC
+managed preset trees. Full external CI timings are not available, so no new
+CI speedup or full-green claim is made. See [sprint 30](../design-migration/sprint-30.md).

@@ -401,3 +401,12 @@ experiment; narrow headers remain incomplete, but linking the foundation and
 allocator is mandatory. No authorization to change the existing public linkage
 contract is implied. The experiment and its reproducible source are recorded in
 [sprint 29](sprint-29.md). Owner-directed static initialization remains mandatory.
+
+## Sprint 30 implementation evidence (not a new owner decision)
+
+Fixed fundamental and concrete metaclass objects use static storage while
+variable metadata and registry storage retain their providers. Narrow linkage
+contracts and transitional hooks remain. A linked foundation plus allocator
+for narrow diagnostic users would require explicit owner approval (Q11.06).
+Graph class authorization, Binary class references and positional headers now
+propagate native results. See [sprint 30](sprint-30.md) for exact scope.

@@ -8,7 +8,7 @@ changes for application-approved publication. Prefer constructing replacement
 objects/graphs. Named configurable stream block dispatch, with application
 policy for automatic versus deferred execution, is a roadmap requirement, not
 an interruption of this migration. Request fresh CI logs when owner pushes.
-See [exception migration sprint 28](../design-migration/sprint-28.md) for the
+See [exception migration sprint 30](../design-migration/sprint-30.md) for the
 latest implemented scope, verification and next blockers.
 Use the [fresh exception-migration continuation prompt](exception-migration-continuation.md)
 for the next engineering handoff.
@@ -417,3 +417,13 @@ qualified in both compiler modes. The scratch diagnostic-foundation experiment
 exposes a real linkage-contract tradeoff; the production bootstrap hooks remain.
 Resolve that architecture before claiming complete compiler independence. See
 [sprint 29](../design-migration/sprint-29.md).
+
+## Sprint 30 qualification checkpoint
+
+[sprint 30](../design-migration/sprint-30.md) removes separate allocation of fixed foundation class-info objects,
+migrates graph class resolution/authorization, Binary class references and
+physical positional graph acquisition. Full disabled reflection and the
+metadata hook/linkage contract remain critical; no release, R01–R25 or
+consumer requirement changes. The proposed narrow linked-foundation contract
+requires owner approval. Continue through graph bodies, rollback/publication,
+section/document boundaries and semantic reflection capabilities.

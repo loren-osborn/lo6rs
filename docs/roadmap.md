@@ -794,3 +794,11 @@ See [sprint 29](design-migration/sprint-29.md): native reconstruction preflight
 and inline graph acquisition advanced; foundational linkage, complete graph
 transactions and actual full-core compiler-exception independence remain open.
 No acceptance or CI gate is waived.
+
+### Sprint 30 exception migration checkpoint
+
+See [sprint 30](design-migration/sprint-30.md): fixed fundamental metadata
+object allocation, native graph class resolution and Binary class-reference
+reads, positional graph acquisition and suffix framing. The full disabled
+core gate and foundational linkage decision remain outstanding; no roadmap
+acceptance requirement is waived.

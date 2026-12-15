@@ -886,3 +886,12 @@ diagnostic-foundation experiment preserves incomplete metadata in a narrow TU
 but requires both allocator and foundation, changing the provider-free
 standalone linkage contract. It is not a production change. See
 [sprint 29](../design-migration/sprint-29.md) for evidence and critical path.
+
+## Sprint 30
+
+Fixed fundamental and concrete metaclass storage no longer needs separate
+descriptor-object allocation; metadata payload and registry providers remain.
+Graph class resolution, configured Binary class references, positional table
+headers and suffixes share checked paths. Actual disabled record acquisition
+is qualified; full compiler-disabled reflection still fails at `reflection/type.hpp:30`.
+The narrow linkage decision remains an owner approval item. See [sprint 30](../design-migration/sprint-30.md).

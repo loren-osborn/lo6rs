@@ -566,3 +566,14 @@ overwriting build artifacts. See [sprint 28](design-migration/sprint-28.md).
 identity inspection and `.hasBinding()` for narrow presence checks without
 invoking an accessor. The separately linked diagnostic foundation is only an
 experiment, not a new consumer requirement. See [sprint 29](design-migration/sprint-29.md).
+
+## Sprint 30: Binary class reference and table codec contracts
+
+Custom `CBinaryDocumentSession` implementations must override
+`readClassImpl(std::istream&, const CContext&, CCallStackDebugContext&)`
+returning `CResult<std::string>` rather than the old virtual `readClass`.
+The old method is a temporary nonvirtual adapter under `LO6RS_HAS_EXCEPTIONS`.
+Custom table count result codecs can opt into native positional read framing
+by supplying item/end suffix hooks and native field grammar; existing
+legacy custom paths retain their contract. Fixed foundation descriptor storage
+changes do not add a new consumer linkage requirement. See [sprint 30](design-migration/sprint-30.md).

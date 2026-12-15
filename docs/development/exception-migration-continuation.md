@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 29
+# Continuation prompt — LO6RS exception migration after sprint 30
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,11 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-29-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-30-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from renamed sprint 28
-`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 29 report identifies
+bundle, determine actual main HEAD with Git, and check the expected HEAD supplied in the delivery prompt and ancestry from sprint 29
+`d83226a15335b3092c7ec5a4c7d3ce43a1c44dd7` and renamed sprint 28
+`8be3f33f213906f8b19eaa7f8dfa71e0f0cf8279`. The sprint 30 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +21,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-29.md` (earlier sprint reports remain authoritative history).
+  `sprint-30.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -128,6 +129,22 @@ competing standalone linkage requirement explicitly before adopting it. The
 full disabled gate remains red; positional/custom/component graph acquisition,
 body reconstruction and final publication remain transitional.
 
+
+[Sprint 30](../design-migration/sprint-30.md) removes separate allocation of
+fixed fundamental and concrete metaclass class-info objects, but not dynamic
+metadata/registry allocation or the diagnostic and descriptor hooks. Native
+graph class resolution and authorization, configured Binary class-reference
+reads, and positional table header and suffix acquisition now share result
+paths. Both compilers qualify raw physical record acquisition in all three
+modes; full reflection remains disabled-mode red at `reflection/type.hpp:30`.
+Do not claim complete graph or document reconstruction. The Q11.06 source/link
+contract requires owner approval: may narrow diagnostic consumers link a small
+foundation and memory provider, while retaining incomplete `CClassInfo` and
+no application schema provider? If not, continue separating fundamental ABI
+from provider-backed variable metadata within the current header-only contract.
+Do not adopt the scratch linked foundation without approval. Next consuming
+work: reflected bodies and publication/rollback, custom/component envelopes,
+resource and capability contracts, configured sections and tree transactions.
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional
