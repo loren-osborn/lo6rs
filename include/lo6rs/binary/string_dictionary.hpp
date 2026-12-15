@@ -3,9 +3,7 @@
  */
 #pragma once
 #include <lo6rs/binary/policies.hpp>
-#include <lo6rs/formats/context.hpp>
-#include <lo6rs/formats/string_read.hpp>
-#include <lo6rs/stream/indices.hpp>
+#include <lo6rs/binary/io.hpp>
 #include <lo6rs/stream/string_pool.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/stream/dictionary.hpp>
@@ -179,12 +177,10 @@ public:
             return CResult<std::monostate>::propagateFailure(width_result);
         const auto width = width_result.value();
         std::istringstream in{std::string(bytes)};
-        const auto count = m_index.readImpl(in, context);
+        const auto count = read_dictionary_count_impl(in, m_index, c, context);
         if (count.encounteredError())
             return CResult<std::monostate>::propagateFailure(count);
         const auto n = count.value();
-        if (n > c.limits().m_maxCollection)
-            LO6RS_FAIL(context, CError("binary dictionary collection limit exceeded"));
         // The count codec must leave the stream at the directory. Check the
         // actual remaining bytes, not just the original section length.
         const auto available = in.rdbuf()->in_avail();
@@ -216,8 +212,8 @@ public:
         if (payload_available < 0 || end.value() != static_cast<std::uint64_t>(payload_available) ||
             (n ? end.value() < candidate.m_offsets.back() : end.value() != 0))
             LO6RS_FAIL(context, CError("invalid terminal string offset or section extent"));
-        auto payload = detail::read_sized_string_impl(in, static_cast<std::size_t>(end.value()),
-            c.limits().m_maxGraphBytes, std::string{}, context);
+        auto payload = bytes_read_impl(in, static_cast<std::size_t>(end.value()),
+                                      c.limits().m_maxGraphBytes, context);
         if (payload.encounteredError())
             return CResult<std::monostate>::propagateFailure(payload);
         candidate.m_blob = ::lo6rs::detail::take_fresh_success(std::move(payload));

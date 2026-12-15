@@ -1,5 +1,6 @@
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/binary/string_dictionary.hpp>
+#include <lo6rs/binary/digest_io.hpp>
 #include <lo6rs/reflection/object_base.hpp>
 #include <cstdlib>
 
@@ -208,10 +209,57 @@ void binary_dictionary_results() {
     check(caught && damaged.snapshot().empty());
 #endif
 }
+void binary_digest_results() {
+    using namespace lo6rs::serialization::binary_detail;
+    CContext c;
+    CCallStackDebugContext context;
+    CCallStackDebugContext::CFrame outer(context, {"outer section"});
+    auto algorithm = crc32_digest();
+    std::ostringstream out;
+    check(write_digest_evidence_impl(out, *algorithm, "123456789", c, context).hasValue());
+    const auto bytes = out.str();
+    const std::string name(algorithm->identity());
+    check(bytes == std::string(1, static_cast<char>(name.size())) + std::string(3, '\0') +
+                       name + std::string("\x04\0\0\0\xcb\xf4\x39\x26", 8));
+    for (std::size_t n = 0; n < bytes.size(); ++n) {
+        std::istringstream in(bytes.substr(0, n));
+        check(read_verified_digest_impl(in, *algorithm, "123456789", c, context).encounteredError());
+    }
+    std::istringstream valid(bytes);
+    check(read_verified_digest_impl(valid, *algorithm, "123456789", c, context).hasValue());
+    check(require_end_impl(valid, context).hasValue());
+    std::istringstream trailing(bytes + "x");
+    check(read_digest_record_impl(trailing, *algorithm, c, context).hasValue());
+    check(require_end_impl(trailing, context).encounteredError());
+    std::istringstream wrong(bytes);
+    check(read_digest_record_impl(wrong, *adler32_digest(), c, context).encounteredError());
+    std::istringstream mismatch(bytes);
+    const auto failure = read_verified_digest_impl(mismatch, *algorithm, "wrong", c, context);
+    check(failure.encounteredError() && failure.describeError().find("outer section: verify Binary schema digest") == 0);
+    std::ostringstream invalid;
+    check(write_digest_record_impl(invalid, {name, {}}, c, context).encounteredError());
+    check(invalid.str().empty());
+    c.limits().m_maxString = name.size() - 1;
+    check(write_digest_evidence_impl(invalid, *algorithm, "123456789", c, context).encounteredError());
+    check(invalid.str().empty());
+    std::istringstream limited(bytes);
+    check(read_digest_record_impl(limited, *algorithm, c, context).encounteredError());
+#if LO6RS_ENABLE_EXCEPTIONS
+    c.limits().m_maxString = name.size();
+    CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
+    CCallStackDebugContext::CFrame throwing_outer(throwing, {"outer section"});
+    std::istringstream wrong_value(bytes);
+    bool caught = false;
+    try { (void)read_verified_digest_impl(wrong_value, *algorithm, "wrong", c, throwing); }
+    catch (const CSpecificException<CError>& error) { caught = error.describe() == failure.describeError(); }
+    check(caught);
+#endif
+}
 int main() {
     nesting();
     transactions();
     binary_dictionary_results();
+    binary_digest_results();
     using Mode = CompatibilityMode;
     CAssetContext strict;
     check(strict.tryTransitionTo(Mode::PERMISSIVE).encounteredError());
