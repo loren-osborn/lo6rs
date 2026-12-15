@@ -875,3 +875,11 @@ Configured offset, counted and externally verified Binary string sections
 share result-native operations. Rejected external evidence does not publish the
 fixed mapping. Outer document sessions still use legacy boundary adapters;
 this is not completion of document or object transactions.
+
+### Dictionary negotiation and configured value sessions (sprint 26)
+
+Stored dictionaries, Wire dictionary exchange, configured value plans/session
+construction and embedded Binary class records now have native result paths.
+Malformed records and rejected negotiation messages do not publish the candidate
+state. Stream consumption is not rolled back; outer document transactions and
+legacy class-section adapters remain. See [sprint 26](design-migration/sprint-26.md).

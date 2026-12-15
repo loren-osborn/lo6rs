@@ -846,3 +846,12 @@ accessor hooks and provider linkage remain unresolved. Canonical fingerprint
 and configured Binary string-section tests pass with both compiler features
 disabled, but outer document sessions still adapt to legacy errors. See
 [sprint 25](../design-migration/sprint-25.md).
+
+## Sprint 26: dictionary, negotiation and configured value results
+
+Five focused suites pass with actual `-fno-exceptions -fno-rtti`, and their
+exception-enabled counterparts pass. Full-core no-RTTI syntax remains green;
+both full-core exception-disabled probes remain red at the descriptor hook.
+The narrow reflected-object metadata linkage/provider boundary still needs
+resolution, not a fallible identity accessor. See
+[sprint 26](../design-migration/sprint-26.md).

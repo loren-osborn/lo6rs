@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 25
+# Continuation prompt — LO6RS exception migration after sprint 26
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-25-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-26-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 24
-`f78d6d589979f806fab40c9ab0915b093f0bd74e`. The sprint 25 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 25
+`06232bac9ff81242034b07a3825016a584d850a6`. The sprint 26 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-25.md` (earlier sprint reports remain authoritative history).
+  `sprint-26.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -57,6 +57,10 @@ result-native canonical fingerprints and configured Binary string sections.
 It retains the special hooks and does not qualify complete normal-class startup.
 Prioritize separating the narrow object ABI from provider-backed metadata
 construction; do not mistake opt-in startup registration for hook removal.
+[Sprint 26](../design-migration/sprint-26.md) migrates stored dictionary codecs,
+Wire negotiation, value plans/sessions and embedded class records. It does
+not resolve the metadata hooks. Concentrate next on the actual linkage and
+provider boundary; do not merely add another independent result API.
 
 1. Remove mandatory C++ exceptions throughout complete call chains, including
    virtual contracts. Preserve actual no-RTTI support (known unconditional

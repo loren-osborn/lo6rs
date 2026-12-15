@@ -6,13 +6,12 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 25](design-migration/sprint-25.md)
-adds startup registration in opt-in reflection headers, accessor-backed
-serialization caches and declaration policies, result-native canonical
-fingerprints and configured Binary string sections. The special metadata hooks,
-full normal-class startup initialization and consuming transactions remain
-incomplete. The first full-core compiler-disabled failure remains in
-`reflection/type.hpp`.
+**Latest migration checkpoint:** [sprint 26](design-migration/sprint-26.md)
+migrates stored string/class dictionaries, ordered Wire dictionary negotiation,
+configured value plans and sessions, and embedded Binary class record framing.
+The special metadata hooks, full normal-class startup initialization and
+consuming transactions remain incomplete. The first full-core compiler-disabled
+failure remains in `reflection/type.hpp`.
 The [continuation handoff](development/exception-migration-continuation.md)
 retains all earlier release and consumer requirements.
 

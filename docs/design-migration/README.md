@@ -44,3 +44,6 @@ Current implementation checkpoint: [sprint 23](sprint-23.md), building on [sprin
 immediate engineering objective.
 
 - [Sprint 24](sprint-24.md): accessor-backed editor, layout and contextual class bindings; concrete descriptor publication and graph preflight.
+
+- [Sprint 25](sprint-25.md): opt-in startup registration, canonical fingerprints and Binary string sections.
+- [Sprint 26](sprint-26.md): stored dictionaries, Wire negotiation, configured value sessions and embedded Binary class records.

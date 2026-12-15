@@ -364,3 +364,11 @@ the narrow-header hooks. Serialization caches and declaration policies retain
 accessor-backed identities. Native result fingerprints preserve canonical bytes;
 external string dictionary evidence must be validated before publication. See
 [sprint 25](sprint-25.md).
+
+### Implementation checkpoint — sprint 26
+
+Stored dictionary and class-record framing share native result codecs; Wire
+negotiation advances state only after successful validation of each message.
+This is implementation of existing decisions, not a new bootstrap policy.
+The owner-directed metadata initialization correction remains incomplete. See
+[sprint 26](sprint-26.md).

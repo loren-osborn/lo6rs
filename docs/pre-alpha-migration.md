@@ -525,3 +525,14 @@ existing checked profile selection API rather than editing the map directly.
 For ordinary classes, the reference retains the accessor; contextual runtime
 classes retain their available shared owner. No serialized name or format
 change is intended. See [sprint 24](design-migration/sprint-24.md).
+
+## Sprint 26: dictionary and value session results
+
+Use checked `createImpl` factories and result-native operations with a
+`CCallStackDebugContext` when compiler exceptions are unavailable. Legacy
+throwing constructors and adapters are retained only in exception-capable
+configurations where applicable. Wire endpoints created through results are
+shared-owned; retain the endpoint for the duration of negotiation. A configured
+value session borrows its compiled plan; the plan must outlive the session.
+Embedded class records share recursive type-layout framing with stored class
+dictionaries. See [sprint 26](design-migration/sprint-26.md).
