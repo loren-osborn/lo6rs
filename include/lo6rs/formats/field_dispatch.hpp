@@ -34,7 +34,7 @@ const CFieldResultCodec& native_field_result_codec() {
             std::same_as<F, CText> ? &G::layoutNewField : nullptr};
         static const CFieldResultCodec codec{&G::beginWrite, &G::endWrite, &G::fieldWrite,
             &G::fieldEndWrite, &G::beginRead, &G::endRead, &G::fieldRead, &G::fieldEndRead,
-            &G::nextHeader, &G::writeHeader, &layout};
+            &G::nextHeader, &G::writeHeader, &layout, &G::nextField};
         return codec;
     } else {
         using G = CPackedFieldGrammar;
@@ -98,6 +98,18 @@ inline CResult<std::optional<CFieldHeader>> object_next_header_impl(std::istream
     if (!f.m_pResultFields || !f.m_pResultFields->m_pNextHeader)
         LO6RS_FAIL(ctx, CError("format has no result-native named field grammar"));
     return f.m_pResultFields->m_pNextHeader(in, c, ctx);
+}
+inline CResult<std::optional<std::string>> object_next_field_impl(std::istream& in,
+    const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+    using Result = CResult<std::optional<std::string>>;
+    if (f.m_pResultFields && f.m_pResultFields->m_pNextField)
+        return f.m_pResultFields->m_pNextField(in, c, ctx);
+    auto header = object_next_header_impl(in, f, c, ctx);
+    if (header.encounteredError())
+        return Result::propagateFailure(header);
+    if (!header.value())
+        return std::optional<std::string>{};
+    return std::optional<std::string>{header.value()->m_key};
 }
 inline CResult<std::monostate> object_preserved_header_impl(std::ostream& out, const CFormat& f,
     std::string_view name, std::string_view spelling, const CContext& c, CCallStackDebugContext& ctx) {

@@ -376,6 +376,15 @@ public:
         child.m_execution.m_field = location;
         return child;
     }
+    /// Enter a nested value using the active diagnostic context.
+    CResult<CContext> nestedImpl(CCallStackDebugContext& context) const {
+        CCallStackDebugContext::CFrame frame(context, {"enter nested value"});
+        if (limits().m_maxDepth < 2)
+            LO6RS_FAIL(context, CError("serialization depth limit exceeded"));
+        auto child = *this;
+        --child.limits().m_maxDepth;
+        return child;
+    }
     /// Copy the policies for a nested value; report exhaustion before copying.
     [[nodiscard]] CResult<CContext> tryNested() const {
         CCallStackDebugContext context;
@@ -467,14 +476,6 @@ public:
 private:
     friend class detail::CAssetReadScope;
     friend class detail::CAssetClassBatch;
-    CResult<CContext> nestedImpl(CCallStackDebugContext& context) const {
-        CCallStackDebugContext::CFrame frame(context, {"enter nested value"});
-        if (limits().m_maxDepth < 2)
-            LO6RS_FAIL(context, CError("serialization depth limit exceeded"));
-        auto child = *this;
-        --child.limits().m_maxDepth;
-        return child;
-    }
 #if LO6RS_HAS_EXCEPTIONS
     void requireAssetRead() const {
         if (!hasActiveAssetRead())

@@ -83,6 +83,10 @@ struct CBitfieldCapability {
     memory::any (*m_pBitfieldGet)(const CType&, const memory::any&, std::string_view) = nullptr;
     memory::any (*m_pBitfieldSet)(const CType&, const memory::any&, std::string_view,
                                   const memory::any&) = nullptr;
+    CResult<memory::any> (*m_pBitfieldGetImpl)(const CType&, const memory::any&, std::string_view,
+                                             CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pBitfieldSetImpl)(const CType&, const memory::any&, std::string_view,
+                                             const memory::any&, CCallStackDebugContext&) = nullptr;
 };
 struct CElementTypeCapability {
     const CType* (*m_pElementType)(const CType&) noexcept = nullptr;

@@ -47,6 +47,7 @@ struct CFieldResultCodec {
     CResult<std::optional<CFieldHeader>> (*m_pNextHeader)(std::istream&, const CContext&, CCallStackDebugContext&){};
     CResult<std::monostate> (*m_pPreservedHeader)(std::ostream&, std::string_view, std::string_view, const CContext&, CCallStackDebugContext&){};
     const CNamedFieldResultLayoutCodec* m_pLayout{};
+    CResult<std::optional<std::string>> (*m_pNextField)(std::istream&, const CContext&, CCallStackDebugContext&){};
 };
 /// Complete result-native opaque value contract. The same captured lexical
 /// bytes are used by the ordinary parser and graph-aware replay.

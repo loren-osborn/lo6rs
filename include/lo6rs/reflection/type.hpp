@@ -98,6 +98,24 @@ public:
             return ops_ptr->m_pBitfieldMembers(*this);
         return {};
     }
+    CResult<memory::any> bitfieldGetImpl(const memory::any& value, std::string_view name,
+                                        CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldGetImpl)
+            return ops_ptr->m_pBitfieldGetImpl(*this, value, name, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native bitfield get"));
+    }
+    CResult<memory::any> bitfieldSetImpl(const memory::any& value, std::string_view name,
+                                        const memory::any& next, CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldSetImpl)
+            return ops_ptr->m_pBitfieldSetImpl(*this, value, name, next, ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native bitfield set"));
+    }
+    CResult<const CBitfieldMember*> bitfieldMemberImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+        for (const auto& member : bitfieldMembers())
+            if (member.m_name.m_programmatic == name)
+                return &member;
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown bitfield member"));
+    }
     memory::any bitfieldGet(const memory::any& value, std::string_view name) const {
         if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldGet)
             return ops_ptr->m_pBitfieldGet(*this, value, name);

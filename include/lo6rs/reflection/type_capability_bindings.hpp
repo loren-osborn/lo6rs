@@ -96,13 +96,16 @@ template <class D> constexpr CBitfieldCapability bind_bitfield_capability() {
     LO6RS_BIND_NOEXCEPT_OPERATION(m_pBitfieldMembers, capBitfieldMembers);
     LO6RS_BIND_OPERATION(m_pBitfieldGet, capBitfieldGet);
     LO6RS_BIND_OPERATION(m_pBitfieldSet, capBitfieldSet);
+    LO6RS_BIND_OPERATION(m_pBitfieldGetImpl, capBitfieldGetImpl);
+    LO6RS_BIND_OPERATION(m_pBitfieldSetImpl, capBitfieldSetImpl);
     return result;
 }
 template <class D>
 inline constexpr auto bind_bitfield_capability_table = bind_bitfield_capability<D>();
 template <class D> constexpr const CBitfieldCapability* bind_bitfield_capability_pointer() {
     constexpr auto& table = bind_bitfield_capability_table<D>;
-    if constexpr (table.m_pBitfieldMembers || table.m_pBitfieldGet || table.m_pBitfieldSet)
+    if constexpr (table.m_pBitfieldMembers || table.m_pBitfieldGet || table.m_pBitfieldSet ||
+                  table.m_pBitfieldGetImpl || table.m_pBitfieldSetImpl)
         return &table;
     else
         return nullptr;
