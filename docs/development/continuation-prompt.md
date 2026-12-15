@@ -298,8 +298,8 @@ See [design migration review](../design-migration/README.md) for the permanent q
 
 ## Current exception migration handoff
 
-Use [the dedicated sprint 14 continuation](exception-migration-continuation.md)
-for active development and the [sprint report](../design-migration/sprint-14.md)
+Use [the dedicated sprint 15 continuation](exception-migration-continuation.md)
+for active development and the [sprint report](../design-migration/sprint-15.md)
 for exact qualifications. This older broader handoff remains the record of
 consumer, release and CI requirements; its earlier implementation status
 is historical.

@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 14
+# Continuation prompt — LO6RS exception migration after sprint 15
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-14-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-15-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 13
-`6d2523cfdbb53e490bbb3bc3a918d3d7471f02dc`. The sprint 14 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 14
+`24e6e297e38283a927d05af8f620ec3790e699b5`. The sprint 15 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-14.md` (earlier sprint reports remain authoritative history).
+  `sprint-15.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -40,7 +40,9 @@ consumer research out of the public repository.
    native RTTI checks removed; local umbrella no-RTTI probes pass). The full
    core still does **not** compile with compiler exceptions disabled. Native
    collection and ordinary field framing, and initial semantic CType
-   operations, now share result implementations. They are not a substitute
+   operations, now share result implementations. Sprint 15 clears the format-only
+   umbrella for tested raw native values and moves the first full-core failures
+   to `reflection/type.hpp` capability/metadata contracts. They are not a substitute
    for full object transactions, remaining descriptor families, or the erased
    tree, graph and generic format contracts. Do not count conditionally excluded
    legacy functionality as migrated.
@@ -58,7 +60,9 @@ consumer research out of the public repository.
    restore guarantees), remaining scalar/enumeration and variant/associative
    families, object/list
    references, and default/boxed/direct-native/owned-lifetime operations not yet
-   migrated. Do not bypass managed setters or independent property constraints.
+   migrated. Raw variants and maps have native result paths (sprint 15), but
+   semantic descriptor validation and replacement must use them without bypassing
+   child semantics. Do not bypass managed setters or independent property constraints.
    Make reflected object staging/commit and recovery result-native, and remove
    transitional adapters as the consuming paths migrate. Remaining erased
    generic/tree/graph/envelope contracts need the same treatment. Preserve
@@ -163,19 +167,19 @@ known limitations, and next actionable priorities. Return a full main Git
 bundle (independent clone/fsck/ancestry verified), commit-preserving and combined
 patches, and verification logs. Keep the working tree clean; no remote push.
 
-Sprint 14 checkpoint: [native stream strings, Unicode, session dispatch and
-physical identity](../design-migration/sprint-14.md). Four implementation
-commits follow sprint 13. Configured string values now use the selected role
-codec with the active diagnostic context; configured Binary reference
-identities likewise use native results. The full umbrella still fails with
-`-fno-exceptions` (also combined with `-fno-rtti`), beginning with LegacyText
-facade and erased format dependencies. Prioritize converting those consuming
-contracts, then configured field/transform continuations and configuration
-validation, section/class dictionaries, object-reference semantics, complete
-object/graph transactions and higher-level callers. The framed string codec
-and custom legacy fixtures still use a transitional base; remove it along with
-legacy index/integer adapters when their frame contracts migrate. Do not
-confuse the physical identity conversion with graph reconstruction or semantic
-reference migration. Work in substantial qualified batches (aim for four or
-more implementation commits per turn) toward completing the migration, not
-indefinitely prolonging it. No publication until owner approval.
+Sprint 15 checkpoint: [Text graph grammar, generic/erased format contracts,
+raw variants/maps and configured raw dispatch](../design-migration/sprint-15.md).
+Six implementation commits follow sprint 14. The format-only umbrella now
+executes tested native codecs with compiler exceptions and RTTI both disabled;
+the full-core umbrella still fails with either actual exception-disabled
+combination, beginning in `reflection/type.hpp`. Prioritize the remaining
+metadata/capability and virtual descriptor contracts and consumers, semantic
+variant/associative and object/list references, class registration and storage,
+configured field/transform/section/class dictionaries, and complete reflected
+object and graph transaction/compatibility/publication paths. Higher-level
+consumers must migrate too. Retain configured/custom format behavior and remove
+legacy-only interfaces and adapters as their actual consumers migrate. Physical
+Text graph discovery does not imply graph reconstruction, and native raw map
+framing does not imply semantic map validation or transactional replacement.
+Keep substantial qualified implementation batches (aim for four or more commits
+per turn) and finish the migration; no publication until owner approval.

@@ -723,3 +723,15 @@ contracts. The independent session, identity and string-dispatch headers and
 asset-context behavioral test pass with both compiler features disabled; the
 latter also passes ASan/UBSan. These are scoped results, not full-core
 qualification. See [sprint 14](../design-migration/sprint-14.md).
+
+
+### Sprint 15 follow-up
+
+The format-only umbrella `<lo6rs/formats.hpp>` now supports tested native raw
+operations with actual `-fno-exceptions -fno-rtti`. Text graph and generic
+framing, raw variants/maps, and envelope counts use native results. The full
+umbrella's first exception-disabled compilation failures have moved past the
+format registry to `reflection/type.hpp` metadata/capability methods. The
+full-core RTTI-disabled syntax probe passes. Actual compiler-disabled semantic
+reflection and complete transactions remain unqualified. See
+[sprint 15](../design-migration/sprint-15.md).

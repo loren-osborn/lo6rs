@@ -713,3 +713,21 @@ including address syntax checks and null identity handling. Custom format
 reference hooks and graph traversal remain legacy. The old stream string
 wrappers and the framed/custom string adapter are transitional, not final
 exception-independent APIs. See [sprint 14](design-migration/sprint-14.md).
+
+
+## Physical graph and raw collection result contracts (sprint 15)
+
+`CGenericResultCodec`, `CInlineGraphResultCodec`, `CTreeResultCodec` and
+`CTableCountResultCodec` describe the respective physical grammar operations;
+callbacks receive the active `CCallStackDebugContext`. Text graph discovery
+returns bounded staged records, not published native objects. Opaque replay
+passes the active context through reference callbacks. Raw variants preserve
+the ordinal even if alternative types repeat. Raw maps preserve deterministic
+key ordering, two-element entries and allocator selection; duplicate keys and
+malformed framing return errors. These operations stage values on read.
+`read_dispatch_impl` and `write_dispatch_impl` use the configured format
+inventory and reject a foreign descriptor before I/O. Envelope table opening
+is distinct from configurable property framing; Binary document sessions
+retain their selected count representation. Legacy custom/semantic operations
+are not automatically result-native. See [sprint 15](design-migration/sprint-15.md)
+for the precise qualification boundary and remaining full-core blockers.

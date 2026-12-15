@@ -266,3 +266,15 @@ results. Temporary legacy-only frame/custom codecs adapt at a documented
 boundary; no new propagation architecture or compatibility authority was
 introduced. See [sprint 14](sprint-14.md) for the exact scope, tests and
 remaining blockers.
+
+
+### Sprint 15 implementation evidence (not new owner decisions)
+
+The physical Text graph scanner, opaque replay and native raw variant/map
+codecs now propagate the active context. Envelope counts have a distinct
+result table so configured property collection framing does not silently
+replace their representation. Configured raw dispatch rejects an unregistered
+format descriptor before reading/writing. Custom native result tables are
+explicit opt-ins; native capability is not inferred from inherited legacy
+format hooks. Semantic descriptor operations and object reconstruction are
+still distinct from physical framing. See [sprint 15](sprint-15.md).

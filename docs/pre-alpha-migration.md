@@ -400,3 +400,19 @@ string result virtuals (including role) and Binary sessions implement
 `writeReferenceImpl`/`readReferenceImpl`. Do not treat compiler-exception
 support as an implicit permanent requirement. See
 [sprint 14](design-migration/sprint-14.md) for the qualified boundary.
+
+
+## Sprint 15: physical format and raw collection results
+
+Raw built-in variants and ordered/unordered associative values now support
+`CCodec<T, F>::readImpl`/`writeImpl` and `tryRead`/`tryWrite`, with the same
+physical grammar. Compiler-disabled `SerializableIn` checks the result
+contract. The format descriptor exposes explicit generic, tree, inline graph
+and envelope count result tables; legacy signatures remain transitional
+compiler-supported adapters. The internal opaque graph reference replay
+callback now returns `CResult<std::monostate>` and takes the active diagnostic
+context. Native raw dispatch checks registered descriptor identity. Result-only
+custom implementations must provide the appropriate result tables and codecs;
+legacy custom formats are not silently reinterpreted as built-in grammars.
+Do not infer native semantic descriptor or full object/graph transaction
+support from these physical operations. See [sprint 15](design-migration/sprint-15.md).
