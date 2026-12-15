@@ -798,3 +798,17 @@ The checked built-in frame and string factories, framed numeric/string/index
 codecs, Base64 transform and dependency/knowledge planning are usable without
 compiler exceptions. Existing custom throwing adapters and enclosing document
 operations remain transitional. See [sprint 18](design-migration/sprint-18.md).
+
+## Transform framing and direct object references (sprint 19)
+
+The built-in byte-transform pipeline, modular delta, planar rearrangement,
+optional DEFLATE, checksummed and indented frames return native results through
+checked continuations. Checked factories validate transform configurations;
+staged writes do not publish a failed child payload. This does not guarantee
+rollback of arbitrary stream failures or custom callback side effects. Legacy
+custom byte transforms retain an exception-capable compatibility adapter.
+Borrowed, shared and weak reference validation, boxed storage and direct identity
+I/O use structured results, including nullability, class compatibility, const
+bindings and shared ownership failures. Tree/graph traversal callbacks retain
+legacy contracts; direct identity codecs do not silently bypass those callbacks.
+See [sprint 19](design-migration/sprint-19.md) for qualification and limitations.

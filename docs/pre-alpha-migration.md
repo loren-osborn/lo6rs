@@ -453,3 +453,15 @@ and `skipImpl`, propagating the provided context. `tryWriteFramedValue` and
 `CStreamSectionPlan::tryCreate` and reader-knowledge analysis return checked
 results; this does not yet migrate the enclosing document session. See
 [sprint 18](design-migration/sprint-18.md).
+
+## Sprint 19: transform framing and direct reference results
+
+Use the checked transform/pipeline factories and native frame continuations for
+built-in byte, array, compression, checksum and indented payloads. Old built-in
+throwing implementations delegate to the result paths where available; custom
+legacy byte transforms retain an exception-capable adapter. Object-reference
+capabilities expose native inspection and composition, and direct identity I/O
+validates read/write bindings without converting returned failures to throws.
+Do not select direct-only reference codecs in the presence of traversal services;
+legacy tree and graph reconstruction are not migrated. See
+[sprint 19](design-migration/sprint-19.md).

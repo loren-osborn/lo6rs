@@ -6,14 +6,13 @@ stream block dispatch (decode with automatic execution or decode then explicitly
 execute, selected by the application). Qualify protocol/framing flexibility and
 explicit handler routing; schedule after immediate exception-independence work.
 
-**Latest migration checkpoint:** [sprint 18](design-migration/sprint-18.md)
-removes mandatory exception dependencies from built-in configured field framing,
-framed string/integer/index codecs, Base64 fields, checked codec factories and
-section dependency/reader knowledge planning. Legacy custom frames, other
-transform codecs, section I/O and enclosing document transactions still require
-migration. The first compiler-exception-disabled core failures remain in
-`reflection/type.hpp`; isolated codec qualification is not full-core qualification.
-Metadata, object/resource references, compatibility, transactions and higher-level
+**Latest migration checkpoint:** [sprint 19](design-migration/sprint-19.md)
+adds result-native built-in byte transforms, planar rearrangement, optional
+DEFLATE, checksums and indentation; borrowed/shared/weak direct object-reference
+validation, storage and identity I/O also migrate. Legacy traversal services,
+section I/O and enclosing document transactions still require migration. The
+first compiler-exception-disabled core failures remain in `reflection/type.hpp`.
+Metadata, resource references, compatibility, transactions and higher-level
 consumers remain incomplete.
 The [continuation handoff](development/exception-migration-continuation.md)
 retains all earlier release and consumer requirements.

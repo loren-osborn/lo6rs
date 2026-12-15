@@ -784,3 +784,13 @@ knowledge planning also return checked results. These standalone contracts are
 qualified with actual compiler exceptions and RTTI disabled. Other transforms,
 section I/O and the full reflected core still require migration. See
 [sprint 18](../design-migration/sprint-18.md).
+
+## Sprint 19: native transforms and direct reference contracts
+
+Built-in modular delta, planar, optional DEFLATE, checksum and indented framing
+have targeted actual compiler-disabled behavioral qualification. Direct borrowed,
+shared and weak reference storage and I/O have targeted exception-capable
+qualification. The full umbrella continues to pass local RTTI-disabled syntax
+qualification, but both compiler-exception-disabled configurations still fail
+at legacy reflection capability contracts. See
+[sprint 19](../design-migration/sprint-19.md).

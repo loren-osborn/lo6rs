@@ -299,3 +299,12 @@ Legacy custom frame bridges are transitional exception-capable interfaces,
 not evidence of compiler-disabled support for those custom implementations.
 Dependency planning preserves deterministic section order and reverse
 finalization. See [sprint 18](sprint-18.md).
+
+### Sprint 19 implementation evidence (not new owner decisions)
+
+The checked continuation contract now covers built-in transform pipelines,
+checksum and indented fields. Direct reference identity results retain existing
+traversal behavior by refusing direct-only dispatch in a legacy traversal context.
+This is a migration boundary, not a new restriction on supported graph/tree
+serialization. Full-core exception independence remains outstanding; see
+[sprint 19](sprint-19.md).

@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 18
+# Continuation prompt — LO6RS exception migration after sprint 19
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-18-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-19-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 17
-`f4b453589c8903e03bacb6277bee77c08e1fb1be`. The sprint 18 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 18
+`81f3c4eb1291fcaffc54491446d4a90d57717cab`. The sprint 19 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-18.md` (earlier sprint reports remain authoritative history).
+  `sprint-19.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -50,8 +50,9 @@ consumer research out of the public repository.
    collection operations with nested edit-path helpers. Sprint 18 migrates the
    configured frame continuation, built-in positional/fixed/length/delimited/quoted
    and Base64 frames, framed strings/integers/indices, checked codec factories,
-   section dependency planning and reader-knowledge analysis. Legacy section
-   I/O, other transforms and document dispatch still need conversion. The first full-core
+   section dependency planning and reader-knowledge analysis. Sprint 19 migrates byte transforms, modular delta, planar rearrangement,
+   optional DEFLATE, checksum and indented field framing. Legacy section I/O
+   and document dispatch still need conversion. The first full-core
    compilation failures remain in that header
    while legacy interfaces and their consumers coexist. These results are not a substitute
    for full object transactions, remaining descriptor families, or the erased
@@ -76,6 +77,8 @@ consumer research out of the public repository.
    add another duplicate layer. Prioritize removing mandatory legacy throws from
    metadata/registration, enum, object/list references and lifetime contracts,
    then the actual graph/transaction/configured services that depend on them.
+   Sprint 19 covers direct borrowed/shared/weak reference validation, storage
+   and identity I/O; legacy traversal services still require migration.
    Preserve per-element restore guarantees, managed setters and independent
    property constraints.
    Make reflected object staging/commit and recovery result-native, and remove
