@@ -1021,3 +1021,12 @@ there is no measured full-CI speedup or regression result. Preserve the
 45-minute interim and 10-minute long-term CI targets and comparable behavioral
 test runtime target of 45 seconds. Re-evaluate actual bottlenecks when the
 owner supplies the next CI logs.
+
+## Configuration isolation (sprint 28)
+
+Use shared CMake presets and managed standalone directories instead of changing
+compiler, exception/RTTI modes or instrumentation in an existing cache. See
+[build configuration](../build.md#shared-cmake-presets-recommended) and
+[IDE setup](../ide-setup.md). Provider and PCH reuse remains conditional on
+matching target-local compilation settings; full exception-disabled compilation
+remains a separate implementation gate.

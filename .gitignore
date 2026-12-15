@@ -3,3 +3,20 @@
 *.gitbundle
 
 /docs/notes-local/
+/CMakeUserPresets.json
+/.idea/
+/.vs/
+/.vscode/
+/CMakeLists.txt.user*
+/compile_commands.json
+/.cache/clangd/
+/.project
+/.cproject
+/.settings/
+/.metadata/
+/*.kdev4
+/.kdev4/
+/*.workspace
+/*.cbp
+/*.layout
+/*.sublime-workspace

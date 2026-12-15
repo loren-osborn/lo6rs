@@ -23,7 +23,7 @@ configuration, allocation and metadata contracts.
 
 ## Requirements
 
-The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. The full core still uses RTTI and exceptions; full builds disabling either are not yet supported. Restoring both independent configurations (with optional throwing wrappers off by default) is a mandatory release gate, not an optional feature; see [portability restoration](development/portability-restoration.md). The narrow [native cast test](native-object-casts.md) already builds without RTTI using the standard any backend. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
+The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. The full core still requires compiler exceptions. Full-header compilation with RTTI disabled passes locally, but full behavioral qualification is outstanding. Restoring both independent configurations (with optional throwing wrappers off by default) is a mandatory release gate, not an optional feature; see [portability restoration](development/portability-restoration.md). The narrow [native cast test](native-object-casts.md) already builds without RTTI using the standard any backend. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
 
 ### Compiler capabilities during portability restoration
 
@@ -110,7 +110,126 @@ backends are not ABI interchangeable. Direct header-only consumers that do not
 use CMake must consistently define `LO6RS_USE_BOOST_ANY=1` and supply the Boost
 headers to opt in; otherwise the header defaults to the standard backend.
 
-### GNU Make launcher (recommended)
+### Shared CMake presets (recommended)
+
+CMake 3.20/schema 2 is sufficient for configure, build and test presets. All
+ordinary preset binary directories are `build/<configure-preset>`; no platform
+conditions or newer schema fields are used. `cmake --list-presets` shows the
+available profiles, including profiles for toolchains not installed locally.
+Choose a supported compiler/generator. The VS 2022 generator requires CMake
+3.21 or later; the VS 2019 generator remains available on the 3.20 baseline.
+
+```sh
+cmake --preset ninja-gcc-debug-results-rtti
+cmake --build --preset ninja-gcc-debug-results-rtti --parallel 2
+ctest --preset ninja-gcc-debug-results-rtti
+cmake --preset ninja-gcc-debug-noexcept-nortti
+cmake --build --preset ninja-gcc-debug-noexcept-nortti --target lo6rs_development_features lo6rs_compiler_features_000
+ctest --preset ninja-gcc-debug-noexcept-nortti -R 'lo6rs_development_features|lo6rs_compiler_features_000'
+```
+
+Use `ninja-appleclang-debug-results-rtti` on macOS, or
+`ninja-msvc-debug-results-rtti`/`ninja-clangcl-debug-results-rtti` from a matching
+Windows Developer PowerShell with Ninja and the selected compiler installed.
+For native IDE generators:
+
+```sh
+cmake --preset vs2022-msvc-x64-results-rtti
+cmake --build --preset vs2022-msvc-x64-results-rtti-debug
+ctest --preset vs2022-msvc-x64-results-rtti-debug
+cmake --preset xcode-appleclang-results-rtti
+cmake --build --preset xcode-appleclang-results-rtti-release
+ctest --preset xcode-appleclang-results-rtti-release
+```
+
+These are separate platform examples, not commands to run on every host. Ninja
+Multi-Config likewise separates Debug and Release artifacts within one build
+tree. Single-config Debug/Release require separate configure presets.
+See the [IDE guide](ide-setup.md) for generated projects and editor setup.
+
+| Mode name | Compiler exceptions | Optional LO6RS propagation | RTTI |
+|---|---|---|---|
+| `noexcept-nortti` | OFF | OFF | OFF |
+| `noexcept-rtti` | OFF | OFF | ON |
+| `results-nortti` | ON | OFF | OFF |
+| `results-rtti` | ON | OFF | ON |
+| `exceptions-nortti` | ON | ON | OFF |
+| `exceptions-rtti` | ON | ON | ON |
+
+The standalone cache variables `LO6RS_COMPILER_EXCEPTIONS`,
+`LO6RS_NATIVE_EXCEPTION_PROPAGATION` and `LO6RS_COMPILER_RTTI` must all be
+`ON`/`OFF` when explicitly selecting a mode. All three default to `INHERIT`
+for historical direct-CMake/CI builds. Explicit modes are private to standalone
+LO6RS targets; ILCPL retains its own independent configuration and consumers
+retain control of their compiler settings. Compiler mode flags are normalized
+from global flags then applied per target; do not specify competing mode flags
+in raw CXX flags. MSVC disabled mode selects no C++ unwinding and defines
+`_HAS_EXCEPTIONS=0` for its standard library; unlike GCC/Clang, MSVC can still
+accept some exception syntax. clang-cl selects the MSVC-style frontend and
+also disables static RTTI when required. Intentional test overrides retain
+their own modes, and provider/PCH compile contexts remain matched.
+
+`lo6rs_development_features` checks actual feature macros and standard library
+headers; the six `lo6rs_compiler_features_*` cases independently check all valid
+combinations. `lo6rs_development_core_probe` is an opt-in object target that
+compiles the complete umbrella in the selected mode. The full exception-off
+core **still fails**: it is a migration target, not a supported release build.
+Do not confuse passing narrow mode tests with completed core portability.
+
+#### Local variants and directory protection
+
+For a custom compiler version, toolchain, architecture, instrumentation,
+PCH setting or build type, create a uniquely named, ignored
+`CMakeUserPresets.json`. Inherit the relevant hidden bases, or a concrete
+preset when retaining its compiler/generator/mode/type:
+
+```json
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "local-gcc-debug-coverage",
+      "inherits": "ninja-gcc-debug-results-rtti",
+      "cacheVariables": {"LO6RS_ENABLE_COVERAGE": "ON"}
+    }
+  ],
+  "buildPresets": [{"name": "local-gcc-debug-coverage", "configurePreset": "local-gcc-debug-coverage"}],
+  "testPresets": [{"name": "local-gcc-debug-coverage", "configurePreset": "local-gcc-debug-coverage", "output": {"outputOnFailure": true}}]
+}
+```
+
+The inherited directory expression uses the new preset name. For a different
+build type, inherit hidden `ninja`, `gcc`, a mode base such as `results-rtti`,
+and `dev-base`, then specify `CMAKE_BUILD_TYPE` (e.g. `RelWithDebInfo`). Set
+`CMAKE_TOOLCHAIN_FILE` or architecture in a distinct local preset. Do not
+materially change a shared preset through `-D` overrides. Alternatively use an
+explicit `cmake -S . -B build/my-custom -G Ninja ...` with a unique path and
+all three mode options. The `LO6RS_PRESET_*` cache values are internal preset
+expectations, not user configuration knobs.
+
+Standalone managed trees record `lo6rs-build-identity.txt` with compiler,
+generator/platform/toolset, target architecture, modes, single-config type,
+coverage, raw CXX/link flags (including sanitizers), and other ABI-affecting
+settings. Incompatible reconfiguration is rejected; restore original settings
+or choose a new preset/directory. CMake may update its cache before reporting
+the error; re-run the original configure command before using that tree. No
+artifacts are deleted or redirected. CMake itself rejects compiler/generator
+cache conflicts. The guard is not a full dependency hash (e.g. it cannot
+fingerprint every file included by a toolchain or every externally changed
+SDK). Use a new directory for material external changes. It is enabled by
+default for standalone builds; `LO6RS_MANAGED_BUILD=OFF` is available for a
+new intentionally unmanaged tree, not to bypass an already recorded identity.
+Embedded and installed consumption are not affected.
+
+For coverage, use a uniquely named GCC preset/tree with
+`LO6RS_ENABLE_COVERAGE=ON`, build and run CTest there, then run the coverage
+script against that exact directory (see [testing](testing.md#coverage-and-serialization-fuzzing)).
+For clean/install/maintenance, use `cmake --build --preset NAME --target clean`,
+`cmake --install build/NAME` (add `--config Debug` for multi-config), and
+`cmake --build --preset NAME --target format-check` or `doxygen`. Ordinary
+clean retains caches and never cleans a different build tree.
+
+### GNU Make launcher (optional)
 
 Run from the repository root:
 
@@ -122,7 +241,7 @@ make distclean-preview # list all ignored untracked artifacts to remove
 make distclean   # remove ignored untracked files, including every build cache
 ```
 
-The launcher does not compile C++ or implement a second dependency graph. CMake remains the build-system authority. The default build directory is `build`; use separate subdirectories for different compilers, configurations or features. The launcher rejects paths outside the relative `build/` tree and `..` components; this is a convenience check, not a sandbox for arbitrary command-line arguments or filesystem symlinks.
+The launcher does not compile C++ or implement a second dependency graph. CMake remains the build-system authority. By default the launcher selects `ninja-gcc-debug-results-rtti` on Linux or `ninja-appleclang-debug-results-rtti` on macOS. `PRESET=name` selects a shared or local named preset using the standard `build/<name>` directory. Explicit `BUILD_DIR` or `CONFIG` without `PRESET` selects the legacy direct-CMake workflow; a CONFIG-only invocation uses `build/legacy-<CONFIG>`. The launcher rejects paths outside the relative `build/` tree and `..` components; this is a convenience check, not a sandbox for arbitrary command-line arguments or filesystem symlinks.
 
 ```sh
 make test BUILD_DIR=build/gcc CONFIG=Debug JOBS=2 \
@@ -136,7 +255,8 @@ make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
 
 | Launcher variable | Default / purpose |
 |---|---|
-| `BUILD_DIR` | `build`; choose `build/<profile>` for separate caches |
+| `PRESET` | Shared named preset; defaults as above unless using explicit legacy arguments |
+| `BUILD_DIR` | `build/<preset>` or explicit `build/<profile>` for legacy direct CMake |
 | `CONFIG` | `Debug`; CMake build type and multi-config selection |
 | `JOBS` | `2`; CMake build parallelism, including nested builds launched by CTest |
 | `TEST_JOBS` | `1`; CTest parallelism for independent tests |
@@ -146,7 +266,7 @@ make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
 | `GIT` | `git`; executable for the repository-wide cleanup targets |
 | `PREFIX` | `$HOME/.local`; explicit install destination for headers and CMake metadata |
 
-CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a fresh configuration of only one profile, remove its generated build directory yourself. For a repository-wide reset, use `make distclean` from the Git checkout root. It runs `git clean -fdX`: all ignored untracked files and directories, including every ignored build profile, local excludes and global Git ignore rules, are eligible for deletion. Tracked files (including local modifications), ordinary untracked files outside ignored directories, and nested Git repositories are preserved. `BUILD_DIR` does not restrict this target. It requires Git and refuses to run outside a checkout root; it does not require CMake.
+Use `make test PRESET=ninja-gcc-debug-results-rtti` or `make test PRESET=ninja-gcc-debug-exceptions-rtti` to switch trees. `make clean PRESET=...` cleans only that tree. CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a fresh configuration of only one profile, remove its generated build directory yourself. For a repository-wide reset, use `make distclean` from the Git checkout root. It runs `git clean -fdX`: all ignored untracked files and directories, including every ignored build profile, local excludes and global Git ignore rules, are eligible for deletion. Tracked files (including local modifications), ordinary untracked files outside ignored directories, and nested Git repositories are preserved. `BUILD_DIR` does not restrict this target. It requires Git and refuses to run outside a checkout root; it does not require CMake.
 
 **Warning:** ignored `*.bundle` and `*.gitbundle` files inside the checkout are also deleted. Keep backups outside the checkout and inspect `make distclean-preview` (`git clean -ndX`) before running it. A source archive without Git metadata must use ordinary CMake cleanup or manually remove its generated build directories. GNU Make is not required for a native CMake consumer. Optional API reference
 commands (`make doxygen`, `make doxygen-markdown`) are documented in the
@@ -155,12 +275,12 @@ commands (`make doxygen`, `make doxygen-markdown`) are documented in the
 ### Direct CMake (equivalent)
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --parallel 2
-ctest --test-dir build --output-on-failure
+cmake -S . -B build/direct-debug -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/direct-debug --parallel 2
+ctest --test-dir build/direct-debug --output-on-failure
 ```
 
-These commands build the core, tests, examples and discovered optional adapters. On a multi-config generator (e.g. Visual Studio), use `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
+These commands build the core, tests, examples and discovered optional adapters. On a multi-config generator (e.g. Visual Studio), use `cmake --build build/direct-debug --config Debug` and `ctest --test-dir build/direct-debug -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
 
 ## Build-system source map
 

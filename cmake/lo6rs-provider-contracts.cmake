@@ -43,7 +43,7 @@ if(lo6rs_testing)
   # A config-header-only matrix, not a whole-core disabled-runtime gate.
   # MSVC's inherited /EHsc requires separate directory policy before adding
   # off-mode switches without driver diagnostics. Keep its matrix outstanding.
-  if(NOT MSVC)
+  if(NOT MSVC OR lo6rs_explicit_modes)
     foreach(rtti IN ITEMS 0 1)
       foreach(exceptions IN ITEMS 0 1)
         foreach(wrappers IN ITEMS 0 1)
@@ -70,6 +70,16 @@ if(lo6rs_testing)
         endforeach()
       endforeach()
     endforeach()
+  endif()
+  if(lo6rs_explicit_modes)
+    add_library(lo6rs_development_core_probe OBJECT EXCLUDE_FROM_ALL tests/development_core_probe.cpp)
+    target_link_libraries(lo6rs_development_core_probe PRIVATE lo6rs)
+    lo6rs_enable_warnings(lo6rs_development_core_probe)
+    lo6rs_test(lo6rs_development_features tests/development_features.cpp)
+    target_compile_definitions(lo6rs_development_features PRIVATE
+      "EXPECT_RTTI=$<BOOL:${LO6RS_COMPILER_RTTI}>"
+      "EXPECT_EXCEPTIONS=$<BOOL:${LO6RS_COMPILER_EXCEPTIONS}>"
+      "EXPECT_WRAPPERS=$<BOOL:${LO6RS_NATIVE_EXCEPTION_PROPAGATION}>")
   endif()
   if(MSVC)
     target_compile_options(lo6rs_native_object_cast_tests PRIVATE /GR-)

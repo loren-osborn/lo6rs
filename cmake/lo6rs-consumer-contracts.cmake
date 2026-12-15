@@ -40,3 +40,12 @@ if(lo6rs_testing)
     endif()
   endif()
 endif()
+
+if(lo6rs_testing AND lo6rs_explicit_modes AND NOT CMAKE_CROSSCOMPILING)
+  add_test(NAME lo6rs_development_mode_contract COMMAND ${CMAKE_COMMAND}
+    "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DLO6RS_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DGENERATOR=${CMAKE_GENERATOR}" "-DCOMPILER=${CMAKE_CXX_COMPILER}"
+    "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+    "-DCONFIG=$<CONFIG>" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts/development_modes/run.cmake")
+  set_tests_properties(lo6rs_development_mode_contract PROPERTIES RUN_SERIAL TRUE)
+endif()

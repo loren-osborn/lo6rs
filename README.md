@@ -80,11 +80,18 @@ and the [core-only CMake integration](https://github.com/loren-osborn/lo6rs/blob
 MSVC currently defaults to the Boost.Any workaround described below.
 
 ```sh
-make test
-./build/lo6rs_catalog_demo
-./build/lo6rs_graph_demo
-./build/lo6rs_demo
+cmake --preset ninja-gcc-debug-results-rtti
+cmake --build --preset ninja-gcc-debug-results-rtti
+ctest --preset ninja-gcc-debug-results-rtti
+./build/ninja-gcc-debug-results-rtti/lo6rs_catalog_demo
 ```
+
+On macOS choose `ninja-appleclang-debug-results-rtti`; on Windows choose
+`ninja-msvc-debug-results-rtti` in Developer PowerShell, or the native Visual
+Studio generator preset. The shared CMake presets isolate different compilers,
+build types, exception and RTTI modes. `make test PRESET=...` is an optional
+Unix launcher. See the [IDE setup guide](docs/ide-setup.md) for VS, VS Code,
+Xcode, Qt Creator, CLion, KDevelop, Eclipse and other editors.
 
 On a fresh standalone build, CMake automatically discovers optional scripting
 SDKs. Missing SDKs skip their tests with enabling instructions; explicit `OFF`

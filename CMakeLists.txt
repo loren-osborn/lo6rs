@@ -10,6 +10,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   include(CTest)
 endif()
 
+include(cmake/lo6rs-development-modes.cmake)
+
 option(LO6RS_WARNINGS_AS_ERRORS "Treat warnings as errors in LO6RS-owned development targets" OFF)
 
 # Keep the user's cache request distinct from the effective test switch.
@@ -83,3 +85,7 @@ if(LO6RS_WARNINGS_AS_ERRORS)
     endif()
   endforeach()
 endif()
+
+lo6rs_record_build_identity()
+lo6rs_normalize_development_flags()
+lo6rs_apply_development_modes()

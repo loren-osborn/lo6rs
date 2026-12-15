@@ -7,8 +7,39 @@ CTEST ?= ctest
 GIT ?= git
 
 # CMake owns the cache and compiler selection. Extra arguments are shell lists.
-BUILD_DIR ?= build
-CONFIG ?= Debug
+# Explicit BUILD_DIR or CONFIG retains the legacy direct-CMake workflow.
+# Otherwise use the same named preset as IDEs and native CMake.
+ifeq ($(origin BUILD_DIR)$(origin CONFIG),undefinedundefined)
+  ifeq ($(shell uname -s),Darwin)
+    PRESET ?= ninja-appleclang-debug-results-rtti
+  else
+    PRESET ?= ninja-gcc-debug-results-rtti
+  endif
+endif
+ifneq ($(strip $(PRESET)),)
+  BUILD_DIR ?= build/$(PRESET)
+  ifneq ($(BUILD_DIR),build/$(PRESET))
+    $(error PRESET and BUILD_DIR disagree; select one workflow)
+  endif
+  # Single-config presets encode their configuration. Multi-config users
+  # choose CONFIG=Release explicitly, or use native build/test presets.
+  CONFIG ?= $(if $(findstring -release-,$(PRESET)),Release,Debug)
+  ifneq ($(findstring -debug-,$(PRESET)),)
+    ifneq ($(CONFIG),Debug)
+      $(error CONFIG disagrees with the single-config PRESET)
+    endif
+  endif
+  ifneq ($(findstring -release-,$(PRESET)),)
+    ifneq ($(CONFIG),Release)
+      $(error CONFIG disagrees with the single-config PRESET)
+    endif
+  endif
+  CONFIGURE_ARGS = --preset "$(PRESET)"
+else
+  BUILD_DIR ?= build/legacy-$(CONFIG)
+  CONFIG ?= Debug
+  CONFIGURE_ARGS = -S . -B "$(BUILD_DIR)" -DCMAKE_BUILD_TYPE="$(CONFIG)"
+endif
 JOBS ?= 2
 TEST_JOBS ?= 1
 CMAKE_ARGS ?=
@@ -27,13 +58,14 @@ all: build
 # Restrict the launcher to the repository's build tree; native CMake remains
 # available to applications with their own build layout.
 check-build-dir:
+	@case " $(CMAKE_ARGS) " in *" -B"*|*" -S"*|*" --preset"*) echo 'Use BUILD_DIR or PRESET, not a source/build/preset override in CMAKE_ARGS.' >&2; exit 1;; esac
 	@case "$(BUILD_DIR)" in build|build/*) ;; *) echo 'BUILD_DIR must be build or a path beneath build/' >&2; exit 1;; esac; \
 	case "/$(BUILD_DIR)/" in */../*) echo 'BUILD_DIR must not contain .. components' >&2; exit 1;; esac
 
 
 # Configure before invoking native build targets so changed options take effect.
 configure: check-build-dir
-	"$(CMAKE)" -S . -B "$(BUILD_DIR)" -DCMAKE_BUILD_TYPE="$(CONFIG)" $(CMAKE_ARGS)
+	"$(CMAKE)" $(CONFIGURE_ARGS) $(CMAKE_ARGS)
 
 build: configure
 	+"$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --parallel $(JOBS)
@@ -105,6 +137,7 @@ help:
 	  '  make doxygen-markdown Regenerate GitHub-readable reference in docs/api.' \
 	  '' \
 	  'Useful variables:' \
+	  '  PRESET=name              Shared CMake configure preset (default Ninja results-rtti).' \
 	  '  BUILD_DIR=build[/name]   Build directory (must stay under build/).' \
 	  '  CONFIG=Debug|Release     CMake build type. Default: Debug.' \
 	  '  JOBS=N                   Parallel build jobs, including nested CTest builds. Default: 2.' \
