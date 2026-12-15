@@ -520,6 +520,15 @@ public:
     bool equals(const CType& rhs) const noexcept override {
         return object_cast<const CNativeType>(&rhs) != nullptr;
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::result_native_scalar<T>) {
+            if constexpr (memory::is_pmr_value<T>)
+                return memory::any(T(memory::resource()));
+            else
+                return memory::any(T{});
+        } else
+            return CType::defaultValueImpl(ctx);
+    }
     void constructDefaultOwnedValue(void* ptr) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
                       !std::is_same_v<T, memory::any>) {

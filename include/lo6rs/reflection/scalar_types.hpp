@@ -23,6 +23,11 @@ public:
     memory::any defaultValue() const override {
         return m_default;
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::defaultValueImpl(ctx);
+        return memory::any(m_default);
+    }
     void constructDefaultOwnedValue(void* ptr) const override {
         this->constructNativeCopy(ptr, m_default);
     }
@@ -90,6 +95,11 @@ public:
     }
     memory::any defaultValue() const override {
         return m_default;
+    }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::defaultValueImpl(ctx);
+        return memory::any(m_default);
     }
     void constructDefaultOwnedValue(void* ptr) const override {
         this->constructNativeCopy(ptr, m_default);
@@ -161,6 +171,9 @@ public:
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);
+    }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        return this->copyValueImpl(&m_default, ctx);
     }
     void constructDefaultOwnedValue(void* ptr) const override {
         if constexpr (std::is_same_v<T, memory::any>)

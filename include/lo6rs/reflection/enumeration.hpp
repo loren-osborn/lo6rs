@@ -37,6 +37,11 @@ public:
     memory::any defaultValue() const override {
         return m_default;
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::defaultValueImpl(ctx);
+        return memory::any(m_default);
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::ENUMERATION;
     }

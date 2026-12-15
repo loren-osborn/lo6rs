@@ -323,6 +323,17 @@ public:
     memory::any defaultValue() const override {
         return capComposeAlternative(0, std::get<0>(m_types)->defaultValue());
     }
+    BoxedResult defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::defaultValueImpl(ctx);
+        auto value = std::get<0>(m_types)->defaultValueImpl(ctx);
+        if (value.encounteredError())
+            return value;
+        const auto valid = std::get<0>(m_types)->validateBoxedImpl(value.value(), ctx);
+        if (valid.encounteredError())
+            return BoxedResult::propagateFailure(valid);
+        return makeAlternative<0>(std::move(value), ctx);
+    }
     memory::any copyValue(const void* storage_ptr) const override {
         return snapshot(*static_cast<const Storage*>(storage_ptr));
     }

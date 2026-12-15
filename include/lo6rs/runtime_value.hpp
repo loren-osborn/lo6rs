@@ -72,15 +72,29 @@ public:
             return CResult<CRuntimeValue>::propagateFailure(status);
         return next;
     }
+    /// Construct the descriptor's semantic default (not a zeroed storage value).
+    static CResult<CRuntimeValue> createDefaultImpl(TypePtr type, CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"construct runtime default"});
+        CRuntimeValue next(CUninitialized{}, std::move(type));
+        const auto status = next.initializeWithImpl([&](void* ptr) {
+            return next.m_pType->constructDefaultOwnedValueImpl(ptr, ctx);
+        }, ctx);
+        if (status.encounteredError())
+            return CResult<CRuntimeValue>::propagateFailure(status);
+        return next;
+    }
     /// Copy an owned value using semantic snapshots, not raw byte copies.
     CResult<CRuntimeValue> copyImpl(CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"copy runtime value"});
         if (!m_pStorage)
             return CRuntimeValue(CUninitialized{}, m_pType);
-        auto boxed = boxedImpl(ctx);
-        if (boxed.encounteredError())
-            return CResult<CRuntimeValue>::propagateFailure(boxed);
-        return createImpl(m_pType, boxed.value(), ctx);
+        CRuntimeValue next(CUninitialized{}, m_pType);
+        const auto status = next.initializeWithImpl([&](void* ptr) {
+            return m_pType->copyConstructOwnedValueImpl(ptr, m_pStorage, ctx);
+        }, ctx);
+        if (status.encounteredError())
+            return CResult<CRuntimeValue>::propagateFailure(status);
+        return next;
     }
     CResult<const void*> addressImpl(CCallStackDebugContext& ctx) const {
         if (!m_pStorage)
@@ -99,6 +113,16 @@ public:
         if (!m_pStorage)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty runtime value"));
         auto next = createImpl(m_pType, value, ctx);
+        if (next.encounteredError())
+            return CType::OperationResult::propagateFailure(next);
+        auto staged = detail::take_fresh_success(std::move(next));
+        swap(staged);
+        return std::monostate{};
+    }
+    CType::OperationResult resetImpl(CCallStackDebugContext& ctx) {
+        if (!m_pStorage)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty runtime value"));
+        auto next = createDefaultImpl(m_pType, ctx);
         if (next.encounteredError())
             return CType::OperationResult::propagateFailure(next);
         auto staged = detail::take_fresh_success(std::move(next));

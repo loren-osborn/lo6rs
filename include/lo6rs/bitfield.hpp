@@ -206,6 +206,11 @@ public:
     memory::any defaultValue() const override {
         return m_default;
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if (!supportsResultValueOperations())
+            return CType::defaultValueImpl(ctx);
+        return memory::any(m_default);
+    }
     bool equals(const CType& other) const noexcept override {
         auto p = object_cast<const CBitfieldType>(&other);
         if (!p || m_members.size() != p->m_members.size())

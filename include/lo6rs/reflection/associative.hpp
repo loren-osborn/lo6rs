@@ -90,6 +90,14 @@ public:
         return map_ptr && m_pKey->equals(*map_ptr->m_pKey) &&
                m_pMapped->equals(*map_ptr->m_pMapped);
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<M>::value) {
+            if (supportsResultValueOperations()) {
+                return memory::any(serialization::detail::make_associative<M>());
+            }
+        }
+        return CType::defaultValueImpl(ctx);
+    }
     bool supportsResultValueOperations() const noexcept override {
         return detail::CResultNativeStorage<M>::value && m_pKey->supportsResultValueOperations() &&
                m_pMapped->supportsResultValueOperations();

@@ -429,6 +429,30 @@ public:
     virtual CResult<memory::any> copyValueImpl(const void*, CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "copy not migrated"));
     }
+    /// A semantic default is explicitly supplied by each migrated descriptor.
+    /// Never infer it from native storage identity or a legacy default hook.
+    virtual CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "semantic default not migrated"));
+    }
+    OperationResult resetValueImpl(void* ptr, CCallStackDebugContext& ctx) const {
+        auto value = defaultValueImpl(ctx);
+        if (value.encounteredError())
+            return OperationResult::propagateFailure(value);
+        return assignValueImpl(ptr, value.value(), ctx);
+    }
+    virtual OperationResult constructDefaultOwnedValueImpl(void* ptr, CCallStackDebugContext& ctx) const {
+        auto value = defaultValueImpl(ctx);
+        if (value.encounteredError())
+            return OperationResult::propagateFailure(value);
+        return constructOwnedValueImpl(ptr, value.value(), ctx);
+    }
+    virtual OperationResult copyConstructOwnedValueImpl(void* destination_ptr, const void* source_ptr,
+        CCallStackDebugContext& ctx) const {
+        auto value = copyValueImpl(source_ptr, ctx);
+        if (value.encounteredError())
+            return OperationResult::propagateFailure(value);
+        return constructOwnedValueImpl(destination_ptr, value.value(), ctx);
+    }
     virtual OperationResult constructOwnedValueImpl(void*, const memory::any&,
                                                      CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "construction not migrated"));

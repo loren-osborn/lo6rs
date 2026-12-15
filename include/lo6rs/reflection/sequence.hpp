@@ -93,6 +93,17 @@ public:
     void* capElementAddress(void* ptr, std::size_t i) const {
         return &static_cast<std::vector<T, A>*>(ptr)->at(i);
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<Storage>::value) {
+            if (supportsResultValueOperations()) {
+                if constexpr (memory::is_pmr_value<Storage>)
+                    return memory::any(Storage(memory::resource()));
+                else
+                    return memory::any(Storage{});
+            }
+        }
+        return CType::defaultValueImpl(ctx);
+    }
     bool supportsResultValueOperations() const noexcept override {
         return detail::CResultNativeStorage<Storage>::value && m_pElement->supportsResultValueOperations();
     }

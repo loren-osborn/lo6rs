@@ -361,6 +361,13 @@ public:
             throw std::invalid_argument("object has no runtime property storage");
         return storage_ptr->runtimeAddress(*this);
     }
+    Status resetImpl(CObject& obj, CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"reset property", {}, std::string(m_name.m_programmatic)});
+        auto value = m_pType->defaultValueImpl(ctx);
+        if (value.encounteredError())
+            return Status::propagateFailure(value);
+        return assignImpl(obj, value.value(), ctx);
+    }
     void reset(CObject& obj) const {
         assign(obj, m_pType->defaultValue());
     }

@@ -67,6 +67,14 @@ public:
             throw std::out_of_range("optional index");
         return &static_cast<Value*>(ptr)->value();
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::CResultNativeStorage<Value>::value) {
+            if (supportsResultValueOperations()) {
+                return memory::any(Value{});
+            }
+        }
+        return CType::defaultValueImpl(ctx);
+    }
     bool supportsResultValueOperations() const noexcept override {
         return detail::CResultNativeStorage<Value>::value && m_pElement->supportsResultValueOperations();
     }

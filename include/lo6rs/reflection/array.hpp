@@ -36,6 +36,33 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
+        using Result = CResult<memory::any>;
+        if constexpr (detail::CResultNativeStorage<Storage>::value) {
+            if (supportsResultValueOperations()) {
+                std::vector<T> values;
+                values.reserve(N);
+                for (std::size_t i = 0; i < N; ++i) {
+                    CCallStackDebugContext::CFrame frame(ctx, {"default array element " + std::to_string(i)});
+                    auto value = m_pElement->defaultValueImpl(ctx);
+                    if (value.encounteredError())
+                        return Result::propagateFailure(value);
+                    auto boxed = detail::take_fresh_success(std::move(value));
+                    auto* value_ptr = memory::any_cast<T>(&boxed);
+                    if (!value_ptr)
+                        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed array default"));
+                    const auto valid = m_pElement->validateImpl(value_ptr, ctx);
+                    if (valid.encounteredError())
+                        return Result::propagateFailure(valid);
+                    values.emplace_back(std::move(*value_ptr));
+                }
+                return [&]<std::size_t... I>(std::index_sequence<I...>) -> Result {
+                    return memory::any(Storage{std::move(values[I])...});
+                }(std::make_index_sequence<N>{});
+            }
+        }
+        return CType::defaultValueImpl(ctx);
+    }
     void capVisitResourceReferences(const void* ptr, const ResourceReferenceVisitor& visit) const {
         for (std::size_t i = 0; i < capElementCount(ptr); ++i)
             m_pElement->visitResourceReferences(capElementAddress(ptr, i), visit);
