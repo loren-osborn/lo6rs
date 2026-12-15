@@ -1,4 +1,4 @@
-# Continuation prompt — LO6RS exception migration after sprint 20
+# Continuation prompt — LO6RS exception migration after sprint 21
 
 I am Loren Osborn, owner of LO6RS (C++20) and its independent embedded ILCPL
 library. Continue actual development, not just planning. My objective is to
@@ -8,10 +8,10 @@ sprints on unrelated small primitive APIs.
 
 ## Starting point and source of truth
 
-Use the attached `lo6rs-exception-sprint-20-main.gitbundle` (or a newer
+Use the attached `lo6rs-exception-sprint-21-main.gitbundle` (or a newer
 owner-supplied descendant if I provide one). Independently clone/verify the
-bundle, determine actual main HEAD with Git, and check ancestry from sprint 19
-`a94e3c6e9839e60a31ef70f6582590071f3d461d`. The sprint 20 report identifies
+bundle, determine actual main HEAD with Git, and check ancestry from sprint 20
+`fd92552c42b2866f85bdc57bac31a4d61b385895`. The sprint 21 report identifies
 the implementation commits and qualification. Do not reset to GitHub, replay earlier commits, use a stale
 bundle, or push remotely. No newer external green result is implied by a
 local checkpoint.
@@ -20,7 +20,7 @@ Read these committed documents first:
 
 - `docs/development/current-goals-and-roadmap.md` and `docs/roadmap.md`.
 - `docs/design-migration/decisions.md`, `questions.md`, `README.md` and
-  `sprint-20.md` (earlier sprint reports remain authoritative history).
+  `sprint-21.md` (earlier sprint reports remain authoritative history).
 - `docs/error-handling.md`, `docs/pre-alpha-migration.md`, and
   `docs/development/portability-restoration.md`.
 - `docs/development/build-efficiency.md` and the original
@@ -53,7 +53,11 @@ consumer research out of the public repository.
    section dependency planning and reader-knowledge analysis. Sprint 19 migrates byte transforms, modular delta, planar rearrangement,
    optional DEFLATE, checksum and indented field framing. Sprint 20 migrates checked
    object views, aligned bit payloads and staged/streaming bit-length framing,
-   and profile validation/selection/effective field lookup. Legacy section I/O
+   and profile validation/selection/effective field lookup. Sprint 21 replaces erased
+   enum conversion and runtime definition validation contracts and connects
+   allocator-aware metadata staging to global and asset-local runtime class
+   publication. Native static registration and the descriptor-class accessor
+   still require migration, as do legacy capability consumers. Legacy section I/O
    and document dispatch still need conversion. The first full-core
    compilation failures remain in that header
    while legacy interfaces and their consumers coexist. These results are not a substitute

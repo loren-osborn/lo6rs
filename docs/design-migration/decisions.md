@@ -315,3 +315,13 @@ Checked views, bit framing and compatibility profile selection use the existing
 result contract. Staged profile selection is not whole-class translation; no
 change to application authority or the source-site error policy. See
 [sprint 20](sprint-20.md) for tested behavior and remaining dependencies.
+
+### Sprint 21 implementation evidence (not new owner decisions)
+
+Erased enum and runtime definition validation now use result contracts. Global
+and contextual publication share staged class/property metadata normalization,
+with allocator-aware snapshots and rollback of rejected ownership. Legacy
+custom descriptors remain available through explicit exception-capable adapters;
+no retry of failed native validation. Static registration and the remaining
+metadata/capability accessors still need conversion. No change to source-site
+propagation or application compatibility authority. See [sprint 21](sprint-21.md).

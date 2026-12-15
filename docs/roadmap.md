@@ -760,3 +760,12 @@ identity, foreign aliases, editing/undo, energy conservation, cooldown,
 mutation and deterministic continuation. No new core mechanism was needed.
 This extends application-driven stabilization, without changing release gates
 or replacing independent historical compatibility tests.
+
+### Exception migration checkpoint (sprint 21)
+
+Result-native enumeration conversion, runtime definition validation and staged
+runtime class publication are implemented and locally tested. Static registration,
+remaining capability consumers and complete object/graph transactions still
+require migration. Full-core actual compiler-exception-disabled builds remain
+blocked; no release gate is satisfied by this partial checkpoint alone. See
+[sprint 21](design-migration/sprint-21.md).

@@ -379,3 +379,13 @@ No automatic pushes, unrequested branch rewrite or new mandatory SDKs.
 ## Active architecture design review
 
 See [design migration review](../design-migration/README.md) for the permanent question register and owner decision log. Review unresolved design choices before the large-scale error and class-information migration.
+
+## Sprint 21 qualification checkpoint
+
+Erased enumeration conversion and runtime definition validation now use native
+results. Global and asset-local runtime class publication share staged metadata
+validation; rejected registrations do not publish a class. The legacy static
+registration contract and metadata accessor in `reflection/type.hpp` remain
+mandatory exception dependencies. Prioritize these and consuming capability
+operations, then configured documents, reference traversal and full object/graph
+transactions. No release gate is waived. See [sprint 21](../design-migration/sprint-21.md).

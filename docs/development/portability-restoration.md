@@ -802,3 +802,12 @@ exceptions and RTTI disabled. The profile selection path uses native results but
 remains in the exception-dependent reflection layer. Full umbrella RTTI-disabled
 syntax passes; both actual exception-disabled combinations still fail in
 `reflection/type.hpp`. See [sprint 20](../design-migration/sprint-20.md).
+
+## Sprint 21: enumeration and runtime class publication
+
+The new native enumeration and runtime publication contracts pass targeted
+exception-capable behavioral tests. The full umbrella passes actual
+`-fno-rtti` syntax checking; both actual `-fno-exceptions` configurations still
+fail first at `reflection/type.hpp:30` (descriptor metadata initialization).
+Static native registration and legacy reflection capability consumers are not
+yet exception-independent. See [sprint 21](../design-migration/sprint-21.md).

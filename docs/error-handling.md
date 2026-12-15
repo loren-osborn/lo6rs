@@ -825,3 +825,17 @@ converted. `CClassInfo` checked profile lookup/validation and `CContext`/
 `CAssetContext` profile selection propagate diagnostics and preserve staged
 transaction semantics. Legacy custom translation callbacks remain. See
 [sprint 20](design-migration/sprint-20.md) for qualification and limitations.
+
+## Enumeration conversion and class publication (sprint 21)
+
+`CType::enumNameImpl`/`enumValueImpl`, `CClassInfo::methodImpl` and runtime
+definition validation use source-site result contracts. Metadata staging validates
+all entries before publishing their type bindings and uses allocator-aware
+`copyBoxedImpl` snapshots. `try_register_runtime_class`, `CAssetContext::tryAddClass`
+and `CContext::tryAddCompatibilityClass` return diagnostics and publish only
+after validation (asset-read transactions stage publication until commit).
+Legacy publication wrappers explicitly permit custom descriptors with only the
+old throwing snapshot contract; native publication requires native value
+operations. No failure retry through legacy code occurs. Legacy adapters may
+translate diagnostics to historical exception categories and are not equivalent
+to selected source-site propagation. See [sprint 21](design-migration/sprint-21.md).

@@ -475,3 +475,17 @@ selected profile is still exclusive. Incomplete custom profile adapters are
 rejected. Legacy throwing accessors remain on exception-capable builds during
 consumer migration. Full core exception independence is not yet qualified; see
 [sprint 20](design-migration/sprint-20.md).
+
+## Sprint 21: enumeration and class publication
+
+Custom enumeration capability implementors must replace `capEnumName` and
+`capEnumValue` with the corresponding `capEnumNameImpl`/`capEnumValueImpl`
+result contracts (with call-stack context). Runtime definition overrides must
+use `validateRuntimeDefinitionImpl`. Descriptors advertising native result
+value operations must implement the applicable `copyBoxedImpl` snapshot
+contract to participate in native metadata publication. Prefer checked method
+lookup and `try_register_runtime_class`, `tryAddClass` or
+`tryAddCompatibilityClass` for recoverable registration errors. Legacy
+exception-capable publication wrappers preserve custom throwing descriptors
+through an explicit compatibility path; exact exception categories for arbitrary
+custom result diagnostics are not guaranteed. See [sprint 21](design-migration/sprint-21.md).
