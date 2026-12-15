@@ -16,30 +16,30 @@ inline std::string inline_class_name(const CObject& object, const CFormat& f, co
     if (auto data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
         if (has_selected_profile(cls, c) || !original_bool ||
             c.unknownClasses() != UnknownClassPolicy::PRESERVE)
-            throw CError("unresolved class requires original graph preservation");
+            throw CLegacyException("unresolved class requires original graph preservation");
         auto& base = data_ptr->m_pUnknownBase ? *data_ptr->m_pUnknownBase : cls;
         if (!allow_unknown_class(*data_ptr->m_unknownClassName, base, c))
-            throw CError("rejected unknown graph class");
+            throw CLegacyException("rejected unknown graph class");
         return std::string(*data_ptr->m_unknownClassName);
     }
     if (cls.recoveryOnly() || (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls)))
-        throw CError("rejected graph class");
+        throw CLegacyException("rejected graph class");
     const auto& names = graph_class_name(cls, c);
     auto name = f.m_bHumanReadable ? names.m_human : names.m_programmatic;
     if (graph_class(name, f, c) != &cls)
-        throw CError("ambiguous or unregistered graph class");
+        throw CLegacyException("ambiguous or unregistered graph class");
     return std::string(name);
 }
 inline void write_inline_graph(std::ostream& s, const CObject& root, const CFormat& f, CContext c,
                                const CObjectGraph* original_ptr) {
     if (!f.m_pTreeClassWrite || !f.m_pTreeClassRead)
-        throw CError("inline graph requires embedded class framing");
+        throw CLegacyException("inline graph requires embedded class framing");
     CAddressIdentity32 allocator;
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
     if (original_ptr) {
         if (original_ptr->identityEncoding() != c.identityEncoding())
-            throw CError("original graph requires its identity encoding");
+            throw CLegacyException("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original_ptr->size(); ++i) {
             const auto& node = original_ptr->at(i);
             const auto& id = original_ptr->identity(i);
@@ -80,7 +80,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             return;
         if (!object_ptr->classInfo().constructible() &&
             !(object_ptr->genericData() && object_ptr->genericData()->m_unknownClassName))
-            throw CError("nonconstructible graph class");
+            throw CLegacyException("nonconstructible graph class");
         auto body_context = root_node_bool ? child : child.nested();
         if (!has_separator_bool)
             f.m_pInlineGraph->m_pDefinitionSeparator(out);
@@ -112,11 +112,11 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             auto it = by_id.find(ref.m_identity);
             if (!original_ptr || it == by_id.end() ||
                 inline_class_name(*it->second, f, child, true) != ref.m_name)
-                throw CError("unresolved opaque graph reference");
+                throw CLegacyException("unresolved opaque graph reference");
             write_node(out, it->second, child, false, spelling, has_separator_bool);
         };
     if (!s)
-        throw CError("graph output stream is invalid");
+        throw CLegacyException("graph output stream is invalid");
     auto remaining = c.limits().m_maxGraphBytes;
     std::stringbuf buffer;
     CLimitedOutput bounded(&buffer, remaining);
@@ -125,7 +125,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     if (f.m_pTreeFinishWrite)
         f.m_pTreeFinishWrite(out);
     if (!out)
-        throw CError("graph write failed or byte budget exceeded");
+        throw CLegacyException("graph write failed or byte budget exceeded");
     literal(s, buffer.str());
 }
 } // namespace lo6rs::serialization::detail

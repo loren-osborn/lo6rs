@@ -43,7 +43,7 @@ inline std::shared_ptr<const CFallbackValue> decode_candidate(const TypePtr& typ
     memory::any decoded;
     try {
         decoded = detail::decode_generic_candidate(*type, sample, f, probe);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return {};
     } catch (const std::invalid_argument&) {
         return {};
@@ -56,7 +56,7 @@ inline std::shared_ptr<const CFallbackValue> decode_candidate(const TypePtr& typ
     try {
         if (!detail::candidate_matches(native, sample, f, probe))
             return {};
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return {};
     } catch (const std::invalid_argument&) {
         return {};

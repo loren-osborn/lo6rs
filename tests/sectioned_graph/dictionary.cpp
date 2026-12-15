@@ -35,7 +35,7 @@ struct CDictionaryState {
 static CDictionaryState& dictionary(const CContext& c) {
     auto state_ptr = lo6rs::memory::any_cast<std::shared_ptr<CDictionaryState>>(&c.formatState());
     if (!state_ptr || !*state_ptr)
-        throw CError("missing document dictionary");
+        throw CLegacyException("missing document dictionary");
     return **state_ptr;
 }
 void CDictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
@@ -47,7 +47,7 @@ void CDictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
     }
     auto it = std::find(dictionary(c).m_names.begin(), dictionary(c).m_names.end(), name);
     if (it == dictionary(c).m_names.end())
-        throw CError("name missing from dictionary");
+        throw CLegacyException("name missing from dictionary");
     detail::put(s, static_cast<char>(it - dictionary(c).m_names.begin() + 1));
 }
 std::string CDictionaryGraph::resourceNameRead(std::istream& s, const CListBase& list,
@@ -55,7 +55,7 @@ std::string CDictionaryGraph::resourceNameRead(std::istream& s, const CListBase&
     LO6RS_TEST_CHECK(&list == g_pActiveCatalog);
     auto slot = static_cast<unsigned char>(detail::get(s));
     if (slot > dictionary(c).m_names.size())
-        throw CError("unknown resource slot");
+        throw CLegacyException("unknown resource slot");
     return slot ? dictionary(c).m_names[slot - 1] : std::string{};
 }
 void CDictionaryGraph::graphEnvelopeWrite(std::ostream& s,
@@ -70,7 +70,7 @@ void CDictionaryGraph::graphEnvelopeWrite(std::ostream& s,
     detail::put(s, static_cast<char>(records.size()));
     for (auto& record : records) {
         if (record.m_reference.m_name != "ResourceNode")
-            throw CError("invalid class");
+            throw CLegacyException("invalid class");
         detail::put(s, static_cast<char>(record.m_body.size()));
         detail::literal(s, record.m_body);
     }
@@ -79,32 +79,32 @@ void CDictionaryGraph::graphEnvelopeWrite(std::ostream& s,
 memory::Vector<CInlineGraphRecord> CDictionaryGraph::graphEnvelopeRead(std::istream& s,
                                                                        const CContext& c) {
     if (detail::get(s) != 'D')
-        throw CError("invalid dictionary header");
+        throw CLegacyException("invalid dictionary header");
     const auto count = static_cast<unsigned char>(detail::get(s));
     if (count > c.limits().m_maxCollection)
-        throw CError("dictionary count limit");
+        throw CLegacyException("dictionary count limit");
     dictionary(c).m_names.clear();
     for (unsigned i = 0; i < count; ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
         if (!len || len > c.limits().m_maxString)
-            throw CError("invalid dictionary name length");
+            throw CLegacyException("invalid dictionary name length");
         std::string name(len, '\0');
         if (!s.read(name.data(), len))
-            throw CError("truncated dictionary");
+            throw CLegacyException("truncated dictionary");
         if (std::find(dictionary(c).m_names.begin(), dictionary(c).m_names.end(), name) !=
             dictionary(c).m_names.end())
-            throw CError("duplicate dictionary name");
+            throw CLegacyException("duplicate dictionary name");
         dictionary(c).m_names.push_back(std::move(name));
     }
     const auto n = static_cast<unsigned char>(detail::get(s));
     if (!n || n > c.limits().m_maxCollection)
-        throw CError("record count limit");
+        throw CLegacyException("record count limit");
     memory::Vector<CInlineGraphRecord> records;
     for (unsigned i = 0; i < n; ++i) {
         const auto len = static_cast<unsigned char>(detail::get(s));
         std::string body(len, '\0');
         if (!s.read(body.data(), len))
-            throw CError("truncated body");
+            throw CLegacyException("truncated body");
         records.push_back({{"ResourceNode", std::to_string(i + 1)}, std::move(body)});
     }
     return records;

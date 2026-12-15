@@ -78,11 +78,11 @@ asset_property_alternative(const CClassInfo& cls, const CProperty& property,
                            const CGenericValue& value, const CFormat& f, const CContext& c) {
     auto candidates = c.propertyOverrideTypes(cls, property);
     if (candidates.size() > c.limits().m_maxCollection)
-        throw CError("property override candidate limit exceeded");
+        throw CLegacyException("property override candidate limit exceeded");
     auto probe = value_probe_context(c);
     for (const auto& type_ptr : candidates) {
         if (!value_candidate(*type_ptr, c.limits().m_maxDepth))
-            throw CError("property override candidate depth or value contract exceeded");
+            throw CLegacyException("property override candidate depth or value contract exceeded");
         if (auto result_ptr = decode_candidate(type_ptr, value, f, probe))
             return result_ptr;
     }

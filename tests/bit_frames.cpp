@@ -19,7 +19,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error(message_ptr);
@@ -162,7 +162,7 @@ void errors() {
         [&] {
             frame.write(out, context, 3, [](CBitWriter& writer) {
                 check(writer.writeBits(5, 3, HIGH) == OK, "throwing payload");
-                throw CError("callback failure");
+                throw CLegacyException("callback failure");
             });
         },
         "callback exception swallowed");
@@ -181,7 +181,7 @@ void errors() {
     rejects([&] { frame.read(incomplete, context, read); }, "unconsumed bits accepted");
     check(called_bool && incomplete.get() == '!', "reader crossed frame boundary");
     std::istringstream failed("\x03\xa0!");
-    rejects([&] { frame.read(failed, context, [](CBitReader&) { throw CError("fail"); }); },
+    rejects([&] { frame.read(failed, context, [](CBitReader&) { throw CLegacyException("fail"); }); },
             "reader exception swallowed");
     check(failed.get() == '!', "failed reader crossed frame boundary");
     std::istringstream exact("\x08\xff!");

@@ -22,12 +22,12 @@ class CChecksumField final : public CStreamFieldCodec {
 
     void check(const CContext& c) const {
         if (m_digestBytes > c.limits().m_maxGraphBytes)
-            throw CError("checksum field exceeds byte limit");
+            throw CLegacyException("checksum field exceeds byte limit");
     }
     std::string digest(std::string_view bytes) const {
         auto result = m_pDigest->digest(bytes);
         if (result.size() != m_digestBytes)
-            throw CError("checksum digest extent mismatch");
+            throw CLegacyException("checksum digest extent mismatch");
         if (m_byteOrder == DigestByteOrder::REVERSED)
             std::reverse(result.begin(), result.end());
         return result;
@@ -38,19 +38,19 @@ class CChecksumField final : public CStreamFieldCodec {
         read_framed_value(*m_pFrame, in, c, [&](std::istream& field) {
             for (auto ch = field.rdbuf()->sbumpc(); ch != EOF; ch = field.rdbuf()->sbumpc()) {
                 if (bytes.size() == c.limits().m_maxGraphBytes)
-                    throw CError("checksum field exceeds byte limit");
+                    throw CLegacyException("checksum field exceeds byte limit");
                 bytes.push_back(static_cast<char>(ch));
             }
         });
         if (bytes.size() < m_digestBytes)
-            throw CError("truncated checksum field");
+            throw CLegacyException("truncated checksum field");
         const auto body_size = bytes.size() - m_digestBytes;
         const std::string_view raw(bytes);
         const auto prefix = m_placement == DigestPlacement::PREFIX;
         const auto body = raw.substr(prefix ? m_digestBytes : 0, body_size);
         const auto evidence = raw.substr(prefix ? 0 : body_size, m_digestBytes);
         if (digest(body) != evidence)
-            throw CError("checksum field mismatch");
+            throw CLegacyException("checksum field mismatch");
         return std::string(body);
     }
 
@@ -64,7 +64,7 @@ public:
         if (!m_pDigest || m_pDigest->identity().empty() || !m_digestBytes ||
             (placement != DigestPlacement::PREFIX && placement != DigestPlacement::TRAILER) ||
             (byte_order != DigestByteOrder::AS_PRODUCED && byte_order != DigestByteOrder::REVERSED))
-            throw CError("invalid checksum field configuration");
+            throw CLegacyException("invalid checksum field configuration");
     }
     StreamRepresentation representation() const noexcept override {
         return m_pFrame->payloadRepresentation(StreamRepresentation::BINARY_ONLY);
@@ -104,7 +104,7 @@ public:
         std::istringstream body(read_checked(in, c));
         value(body);
         if (!body || body.rdbuf()->sgetc() != EOF)
-            throw CError("unconsumed checksum field payload");
+            throw CLegacyException("unconsumed checksum field payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
         (void)read_checked(in, c);

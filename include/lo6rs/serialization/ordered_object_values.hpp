@@ -30,19 +30,19 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                       std::vector<COrderedObjectAlternative> alternatives, bool nullable = false) {
     grammar.validateFieldName(name);
     if (alternatives.empty() || (nullable && !grammar.hasNullToken()))
-        throw CError("invalid ordered object alternatives or null policy");
+        throw CLegacyException("invalid ordered object alternatives or null policy");
     for (std::size_t i = 0; i < alternatives.size(); ++i) {
         auto& entry = alternatives[i];
         if (entry.m_tag.empty() || !entry.m_pLayout)
-            throw CError("missing ordered object tag or layout");
+            throw CLegacyException("missing ordered object tag or layout");
         (void)grammar.encodeField(name, entry.m_tag, std::numeric_limits<std::size_t>::max());
         const auto& cls = entry.m_pLayout->targetClass();
         if (!cls.isA(base) || !cls.constructible())
-            throw CError("incompatible ordered object class");
+            throw CLegacyException("incompatible ordered object class");
         for (std::size_t j = 0; j < i; ++j)
             if (alternatives[j].m_tag == entry.m_tag ||
                 &alternatives[j].m_pLayout->targetClass() == &cls)
-                throw CError("duplicate ordered object tag or class");
+                throw CLegacyException("duplicate ordered object tag or class");
         entry.m_pLayout = entry.m_pLayout->prepare();
     }
     const std::shared_ptr<const std::vector<COrderedObjectAlternative>> alternatives_ptr =
@@ -50,15 +50,15 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
     return {[grammar, name, alternatives_ptr, nullable](auto& in, std::unique_ptr<CObject>& value,
                                                         const CContext& c) {
                 if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                    throw CError("ordered object requires an enclosing asset read transaction");
+                    throw CLegacyException("ordered object requires an enclosing asset read transaction");
                 auto child = c.nested();
                 const auto block = grammar.readBlock(in.m_stream, in.remaining(), c);
                 const auto& header = block.records().front();
                 if (header.name() != name)
-                    throw CError("unexpected ordered object label");
+                    throw CLegacyException("unexpected ordered object label");
                 if (header.kind() == OrderedLineKind::NULL_FIELD) {
                     if (!nullable)
-                        throw CError("unexpected null ordered object");
+                        throw CLegacyException("unexpected null ordered object");
                     value.reset();
                     return;
                 }
@@ -66,7 +66,7 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                     std::find_if(alternatives_ptr->begin(), alternatives_ptr->end(),
                                  [&](const auto& entry) { return entry.m_tag == header.value(); });
                 if (it == alternatives_ptr->end())
-                    throw CError("unapproved ordered object tag");
+                    throw CLegacyException("unapproved ordered object tag");
                 const auto& plan = *it->m_pLayout;
                 plan.requireEffectiveDefinition(child);
                 auto body = grammar.blockBody(block, c);
@@ -81,7 +81,7 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                 auto child = c.nested();
                 if (!value) {
                     if (!nullable)
-                        throw CError("unexpected null ordered object");
+                        throw CLegacyException("unexpected null ordered object");
                     detail::literal(out.m_stream,
                                     grammar.encodeField(name, std::nullopt, out.remaining(), c));
                     return;
@@ -91,7 +91,7 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
                         return &entry.m_pLayout->targetClass() == &value->classInfo();
                     });
                 if (it == alternatives_ptr->end())
-                    throw CError("unapproved ordered object class");
+                    throw CLegacyException("unapproved ordered object class");
                 child.limits().m_maxGraphBytes =
                     std::min(c.limits().m_maxGraphBytes, out.remaining());
                 const auto body = it->m_pLayout->encodeObject(*value, child);

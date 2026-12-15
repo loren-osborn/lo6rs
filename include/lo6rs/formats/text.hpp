@@ -90,7 +90,7 @@ struct CText : CLegacyText {
     }
     static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
         if (name.size() > c.limits().m_maxString)
-            throw CError("tree class name limit exceeded");
+            throw CLegacyException("tree class name limit exceeded");
         stringWrite(s, name);
         if (!name.empty())
             detail::put(s, ' ');

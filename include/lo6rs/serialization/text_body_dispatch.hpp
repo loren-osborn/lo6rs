@@ -31,7 +31,7 @@ inline void require_text_body_options(const CContext& c) {
         detail::context_execution(c).m_bStructuralTextDocumentBody ||
         ((c.hasIdentityBindings() || c.hasTraversalServices()) &&
          !detail::context_execution(c).m_observeStructuralEmbedded))
-        throw CError("class body selection requires strict native Text without recovery or "
+        throw CLegacyException("class body selection requires strict native Text without recovery or "
                      "external identity services");
 }
 inline void require_text_body_format(const CFormat& f, const CContext& c) {
@@ -39,7 +39,7 @@ inline void require_text_body_format(const CFormat& f, const CContext& c) {
         return;
     require_text_body_options(c);
     if (&f != &format<CText>())
-        throw CError("class body selection requires native Text");
+        throw CLegacyException("class body selection requires native Text");
 }
 // Definite values accept an omitted name, a canonical name or the existing
 // exact native Text label. This does not introduce global factory aliases.
@@ -47,7 +47,7 @@ inline void read_known_text_class_name(std::istream& in, std::string_view progra
                                        std::string_view human, const CContext& c) {
     const auto name = optional_text_name(in, c.limits().m_maxString);
     if (name && std::string_view(*name) != programmatic && std::string_view(*name) != human)
-        throw CError("incompatible embedded Text class");
+        throw CLegacyException("incompatible embedded Text class");
 }
 // At an exhausted open-ended byte budget, an optional suffix must not be
 // mistaken for absence. Inspect only the next byte; do not consume it. An
@@ -59,7 +59,7 @@ inline void require_text_extension_boundary(std::istream& in, std::size_t remain
     if (ch != std::char_traits<char>::eof() &&
         (ch == '+' || std::use_facet<std::ctype<char>>(in.getloc())
                           .is(std::ctype_base::space, static_cast<char>(ch))))
-        throw CError("Text byte budget exhausted before optional extension boundary");
+        throw CLegacyException("Text byte budget exhausted before optional extension boundary");
 }
 } // namespace detail
 } // namespace lo6rs::serialization

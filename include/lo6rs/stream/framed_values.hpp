@@ -29,7 +29,7 @@ public:
         limit.limits().m_maxGraphBytes = std::min(
             c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
         if (v.size() > std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString))
-            throw CError("stream string limit exceeded");
+            throw CLegacyException("stream string limit exceeded");
         write_framed_value(*m_pFrame, out, limit,
                            [&](std::ostream& payload) { detail::literal(payload, v); });
     }
@@ -43,7 +43,7 @@ public:
         read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {
             for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                 if (v.size() >= decoded_limit)
-                    throw CError("stream string limit exceeded");
+                    throw CLegacyException("stream string limit exceeded");
                 v.push_back(static_cast<char>(b));
             }
         });
@@ -66,12 +66,12 @@ public:
         : m_pInner(std::move(inner_ptr)), m_pFrame(std::move(frame_ptr)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
-            throw CError("invalid framed integer configuration");
+            throw CLegacyException("invalid framed integer configuration");
         const auto boundary = m_pInner->boundaryContract();
         validate_stream_boundary(boundary);
         if (boundary.m_kind == StreamBoundaryKind::DELEGATED ||
             boundary.m_kind == StreamBoundaryKind::FIXED_BITS)
-            throw CError("missing or incompatible inner integer byte boundary");
+            throw CLegacyException("missing or incompatible inner integer byte boundary");
     }
     StreamRepresentation representation() const noexcept override {
         return m_pFrame->payloadRepresentation(m_pInner->representation());
@@ -106,7 +106,7 @@ public:
         : m_pInner(std::move(inner_ptr)), m_pFrame(std::move(frame_ptr)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
-            throw CError("invalid framed index configuration");
+            throw CLegacyException("invalid framed index configuration");
         require_stream_index_boundary(m_pInner->boundaryContract());
         require_stream_index_boundary(m_pFrame->boundaryContract());
     }

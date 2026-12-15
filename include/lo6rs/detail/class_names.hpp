@@ -18,7 +18,7 @@ inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, co
         auto& n = graph_class_name(*class_ptr, c);
         if ((f.m_bHumanReadable ? n.m_human : n.m_programmatic) == name) {
             if (result_ptr)
-                throw CError("ambiguous contextual serialized class name");
+                throw CLegacyException("ambiguous contextual serialized class name");
             result_ptr = class_ptr.get();
         }
     }
@@ -31,7 +31,7 @@ inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, co
         auto& n = graph_class_name(*class_ptr, c);
         if ((f.m_bHumanReadable ? n.m_human : n.m_programmatic) == name) {
             if (result_ptr)
-                throw CError("ambiguous serialized class name");
+                throw CLegacyException("ambiguous serialized class name");
             result_ptr = class_ptr;
         }
     }
@@ -45,10 +45,10 @@ inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, co
         };
         for (const auto& class_ptr : c.contextualClasses())
             if (excluded(*class_ptr))
-                throw CError("native class name excluded by selected profile");
+                throw CLegacyException("native class name excluded by selected profile");
         for (auto class_ptr : class_registry())
             if (excluded(*class_ptr))
-                throw CError("native class name excluded by selected profile");
+                throw CLegacyException("native class name excluded by selected profile");
     }
     return result_ptr;
 }

@@ -13,7 +13,7 @@ inline const CFormat& generic_format(std::string_view id) {
     for (auto f_ptr : formats())
         if (f_ptr->m_id == id && f_ptr->m_pReadGeneric && f_ptr->m_pWriteGeneric)
             return *f_ptr;
-    throw CError("generic fields unavailable for format");
+    throw CLegacyException("generic fields unavailable for format");
 }
 // Stateful independent formats must explicitly identify the physical context
 // on which opaque data depends. A constant key is valid if the format proves
@@ -21,25 +21,25 @@ inline const CFormat& generic_format(std::string_view id) {
 inline std::optional<memory::String> opaque_context_key(const CFormat& f, const CContext& c) {
     if (!f.m_pOpaqueContextKey) {
         if (c.formatState().has_value())
-            throw CError("stateful format has no opaque context identity");
+            throw CLegacyException("stateful format has no opaque context identity");
         return std::nullopt;
     }
     auto key = f.m_pOpaqueContextKey(c);
     if (key.size() > c.limits().m_maxString || key.size() > c.limits().m_maxGraphBytes)
-        throw CError("opaque context identity limit exceeded");
+        throw CLegacyException("opaque context identity limit exceeded");
     return memory::String(key);
 }
 inline void require_opaque_context(const CGenericData& data, const CFormat& f, const CContext& c) {
     if (data.m_format != f.m_id || data.m_opaqueContext != opaque_context_key(f, c))
-        throw CError("opaque data requires its originating format and physical context");
+        throw CLegacyException("opaque data requires its originating format and physical context");
 }
 inline CGenericValue parse_generic_value(std::string_view value, const CFormat& f,
                                          const CContext& c = {}) {
     detail::check_format(f);
     if (!f.m_pReadGeneric || !f.m_pWriteGeneric)
-        throw CError("generic fields unavailable for format");
+        throw CLegacyException("generic fields unavailable for format");
     if (value.size() > c.limits().m_maxString)
-        throw CError("opaque value byte limit exceeded");
+        throw CLegacyException("opaque value byte limit exceeded");
     std::ostringstream framed;
     framed << value;
     f.m_pFieldEndWrite(framed);
@@ -48,7 +48,7 @@ inline CGenericValue parse_generic_value(std::string_view value, const CFormat& 
     f.m_pFieldEndRead(in);
     in >> std::ws;
     if (in.peek() != EOF)
-        throw CError("trailing generic value input");
+        throw CLegacyException("trailing generic value input");
     return next;
 }
 namespace detail {
@@ -67,12 +67,12 @@ inline CContext value_probe_context(const CContext& c) {
 inline memory::any decode_generic_candidate(const CType& type, const CGenericValue& sample,
                                             const CFormat& f, const CContext& probe) {
     if (!f.m_pCompleteGenericValue)
-        throw CError("format cannot decode opaque values independently");
+        throw CLegacyException("format cannot decode opaque values independently");
     std::istringstream in(sample.render());
     auto value = type.readDefault(in, f, probe);
     type.validateBoxed(value);
     if (!f.m_pCompleteGenericValue(in))
-        throw CError("incomplete candidate decoding");
+        throw CLegacyException("incomplete candidate decoding");
     return value;
 }
 /// Bound newly encoded evidence independently of retained opaque input.
@@ -85,14 +85,14 @@ protected:
     int_type overflow(int_type ch) override {
         if (!traits_type::eq_int_type(ch, traits_type::eof())) {
             if (m_bytes.size() == m_limit)
-                throw CError("encoded evidence byte limit exceeded");
+                throw CLegacyException("encoded evidence byte limit exceeded");
             m_bytes.push_back(traits_type::to_char_type(ch));
         }
         return traits_type::not_eof(ch);
     }
     std::streamsize xsputn(const char* data_ptr, std::streamsize n) override {
         if (n < 0 || static_cast<std::size_t>(n) > m_limit - m_bytes.size())
-            throw CError("encoded evidence byte limit exceeded");
+            throw CLegacyException("encoded evidence byte limit exceeded");
         m_bytes.append(data_ptr, static_cast<std::size_t>(n));
         return n;
     }
@@ -115,7 +115,7 @@ inline memory::String encode_value_evidence(const CRuntimeValue& value, const CF
         out.iword(exact_numeric_evidence_slot()) = 1;
     value.type().write(out, value.address(), f, probe);
     if (!out)
-        throw CError("value evidence write failed");
+        throw CLegacyException("value evidence write failed");
     return std::move(buffer).take();
 }
 inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& sample,
@@ -160,7 +160,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
     }
     if (!field.m_pPromoted || !data.m_pStreamProvenance ||
         field.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !field.m_value.m_children.empty())
-        throw CError("typed binary edit requires retained document provenance");
+        throw CLegacyException("typed binary edit requires retained document provenance");
     auto type_ptr = field.m_pPromoted->descriptor();
     CRuntimeValue requested(type_ptr, value);
     // Independently encode the scalar to enforce the editor's byte limits.
@@ -175,7 +175,7 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field,
     std::istringstream in{std::string(encoded)};
     auto decoded = type_ptr->readDefault(in, binary, probe);
     if (in.fail() || in.rdbuf()->sgetc() != EOF)
-        throw CError("incomplete typed binary edit");
+        throw CLegacyException("incomplete typed binary edit");
     auto next = field;
     next.m_pPromoted = memory::make_shared<CFallbackValue>(type_ptr, decoded);
     // The original raw payload is evidence only; after an edit there is no

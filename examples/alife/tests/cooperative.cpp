@@ -121,7 +121,7 @@ void test_cooperative_colony() {
             bool rejected_bool = false;
             try {
                 write_graph(output, *game_ptr, format<CText>(), limits);
-            } catch (const serialization::CError& error) {
+            } catch (const serialization::CLegacyException& error) {
                 rejected_bool =
                     std::string_view(error.what()).find(message) != std::string_view::npos;
             }

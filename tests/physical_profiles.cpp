@@ -13,7 +13,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class F> void rejects(F&& action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected physical profile rejection");
@@ -296,7 +296,7 @@ public:
     }
     void read(std::istream& in, const CContext&, const CStreamStringServices&) override {
         if (in.get() != '!')
-            throw CError("invalid marker section");
+            throw CLegacyException("invalid marker section");
     }
 };
 class CMarkerSection final : public CStreamSectionComponent {

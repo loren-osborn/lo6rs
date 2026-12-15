@@ -54,7 +54,7 @@ class CPreparedSerializationPlan {
         return std::visit(
             [&](const auto& plan) -> Result {
                 if constexpr (std::same_as<std::remove_cvref_t<decltype(plan)>, RecordPlan>)
-                    throw CError("direct record plan does not support document operation");
+                    throw CLegacyException("direct record plan does not support document operation");
                 else
                     return std::invoke(action, plan);
             },
@@ -62,7 +62,7 @@ class CPreparedSerializationPlan {
     }
     void requireDocument() const {
         if (directOnly())
-            throw CError("direct record plan does not support document operation");
+            throw CLegacyException("direct record plan does not support document operation");
     }
 
 public:
@@ -95,7 +95,7 @@ public:
     std::shared_ptr<const CReflectedRecordLayout> inlineLayout() const {
         if (const auto* record_ptr = std::get_if<RecordPlan>(&m_plan))
             return *record_ptr;
-        throw CError("document plan cannot be used as an inline structural body");
+        throw CLegacyException("document plan cannot be used as an inline structural body");
     }
     /// Direct structural plans do not yet have portable document configurations.
     CDocumentConfiguration configuration() const {

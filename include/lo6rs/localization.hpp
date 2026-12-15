@@ -49,7 +49,7 @@ template <class F> struct CCodec<localization::CLocalizedString, F> {
     static void write(std::ostream& out, const localization::CLocalizedString& value,
                       const CContext& c) {
         if (!value.localizable())
-            throw CError("literal text requires an ordinary string descriptor");
+            throw CLegacyException("literal text requires an ordinary string descriptor");
         F::beginWrite(out);
         F::fieldWrite(out, "Source");
         CCodec<memory::String, F>::write(out, value.source(), c);
@@ -198,7 +198,7 @@ public:
             file.write(contents.data(), static_cast<std::streamsize>(contents.size()));
             file.close();
             if (!file)
-                throw serialization::CError("cannot write localization source: " + name);
+                throw serialization::CLegacyException("cannot write localization source: " + name);
         }
     }
 };

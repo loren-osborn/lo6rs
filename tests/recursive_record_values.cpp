@@ -15,7 +15,7 @@ void check(bool condition, std::source_location where = std::source_location::cu
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     } catch (const std::out_of_range&) {
         return;
@@ -115,7 +115,7 @@ void exercise_tree(bool asset) {
         return read_asset_document(in, options, [&](auto& bounded, const auto& active) {
             auto result = document.readPrefix(bounded, active);
             if (exact && bounded.rdbuf()->sgetc() != EOF)
-                throw CError("extra recursive record bytes");
+                throw CLegacyException("extra recursive record bytes");
             return result;
         });
     };
@@ -123,7 +123,7 @@ void exercise_tree(bool asset) {
         // The outer wrapper is a byte budget, not an assertion that all source
         // bytes are present. For the exact-buffer API, check the total extent.
         if (data.size() > options.limits().m_maxGraphBytes)
-            throw CError("recursive record exceeds byte budget");
+            throw CLegacyException("recursive record exceeds byte budget");
         std::istringstream input(data);
         return read(input, options, true);
     };

@@ -13,7 +13,7 @@ inline void
 validate_stored_dictionary_codecs(const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
                                   const std::shared_ptr<const CStreamStringCodec>& entry_ptr) {
     if (!count_ptr || !entry_ptr)
-        throw CError("missing stored dictionary codec");
+        throw CLegacyException("missing stored dictionary codec");
     require_stream_representation(count_ptr->representation(), StreamDocumentKind::BINARY);
     require_stream_representation(entry_ptr->representation(), StreamDocumentKind::BINARY);
     require_stream_index_boundary(count_ptr->boundaryContract());
@@ -22,7 +22,7 @@ validate_stored_dictionary_codecs(const std::shared_ptr<const CStreamIndexCodec>
     if (entry_ptr->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
         entry_ptr->poolRequirement() != StreamPoolRequirement::NONE ||
         !entry_ptr->sectionDependencies().empty())
-        throw CError("stored dictionary requires unavailable bootstrap knowledge");
+        throw CLegacyException("stored dictionary requires unavailable bootstrap knowledge");
 }
 inline StreamRepresentation
 stored_dictionary_representation(const CStreamIndexCodec& count,
@@ -43,7 +43,7 @@ class CStoredStringDictionaryCodec {
     std::shared_ptr<const CStreamStringCodec> m_pEntry;
     static void checkEntry(std::string_view entry, const CContext& c, std::size_t& remaining) {
         if (entry.size() > c.limits().m_maxString || entry.size() > remaining)
-            throw CError("stored string dictionary entry limit exceeded");
+            throw CLegacyException("stored string dictionary entry limit exceeded");
         remaining -= entry.size();
     }
 
@@ -59,13 +59,13 @@ public:
     }
     std::string encode(const memory::Vector<std::string>& entries, const CContext& c = {}) const {
         if (entries.size() > c.limits().m_maxCollection)
-            throw CError("stored string dictionary count limit exceeded");
+            throw CLegacyException("stored string dictionary count limit exceeded");
         memory::UnorderedSet<std::string_view> unique;
         auto logical_remaining = c.limits().m_maxGraphBytes;
         for (const auto& entry : entries) {
             checkEntry(entry, c, logical_remaining);
             if (!unique.insert(entry).second)
-                throw CError("duplicate stored string dictionary entry");
+                throw CLegacyException("duplicate stored string dictionary entry");
         }
         std::stringbuf buffer;
         auto physical_remaining = c.limits().m_maxGraphBytes;
@@ -74,11 +74,11 @@ public:
         m_pCount->write(out, entries.size());
         for (const auto& entry : entries) {
             if (!out)
-                throw CError("stored string dictionary write failed");
+                throw CLegacyException("stored string dictionary write failed");
             m_pEntry->write(out, entry, c, {});
         }
         if (!out)
-            throw CError("stored string dictionary write failed");
+            throw CLegacyException("stored string dictionary write failed");
         return std::move(buffer).str();
     }
     /// Stage and validate before publishing. Transport errors may partially write.
@@ -86,39 +86,39 @@ public:
                const CContext& c = {}) const {
         detail::literal(out, encode(entries, c));
         if (!out)
-            throw CError("stored string dictionary transport failed");
+            throw CLegacyException("stored string dictionary transport failed");
     }
     /// Read exactly one externally supplied extent, leaving following bytes unread.
     /// Works with nonseekable streams; failure does not rewind the transport.
     memory::Vector<std::string> read(std::istream& in, std::size_t extent,
                                      const CContext& c = {}) const {
         if (!in || extent > c.limits().m_maxGraphBytes)
-            throw CError("stored string dictionary physical limit exceeded");
+            throw CLegacyException("stored string dictionary physical limit exceeded");
         detail::CLimitedInput limited(in.rdbuf(), extent);
         std::istream bounded(&limited);
         const auto n = binary_detail::read_dictionary_count(bounded, *m_pCount, c);
         if (!bounded)
-            throw CError("invalid stored string dictionary count");
+            throw CLegacyException("invalid stored string dictionary count");
         memory::Vector<std::string> entries;
         memory::UnorderedSet<std::string> unique;
         auto logical_remaining = c.limits().m_maxGraphBytes;
         for (std::size_t i = 0; i < n; ++i) {
             auto entry = m_pEntry->read(bounded, c, {});
             if (!bounded)
-                throw CError("invalid stored string dictionary entry");
+                throw CLegacyException("invalid stored string dictionary entry");
             checkEntry(entry, c, logical_remaining);
             if (!unique.insert(entry).second)
-                throw CError("duplicate stored string dictionary entry");
+                throw CLegacyException("duplicate stored string dictionary entry");
             entries.push_back(std::move(entry));
         }
         if (limited.remaining())
-            throw CError("stored string dictionary extent mismatch");
+            throw CLegacyException("stored string dictionary extent mismatch");
         binary_detail::require_end(bounded);
         return entries;
     }
     memory::Vector<std::string> decode(std::string_view bytes, const CContext& c = {}) const {
         if (bytes.size() > c.limits().m_maxGraphBytes)
-            throw CError("stored string dictionary physical limit exceeded");
+            throw CLegacyException("stored string dictionary physical limit exceeded");
         std::istringstream in{std::string(bytes)};
         return read(in, bytes.size(), c);
     }
@@ -132,7 +132,7 @@ inline CExternalStringDictionaryProvider
 stored_string_dictionary_provider(std::shared_ptr<const CStoredStringDictionaryCodec> codec_ptr,
                                   CExternalDictionaryBytesProvider source) {
     if (!codec_ptr || !source)
-        throw CError("missing stored string dictionary source");
+        throw CLegacyException("missing stored string dictionary source");
     return [codec_ptr = std::move(codec_ptr), source = std::move(source)](
                const CContext& c) -> std::optional<memory::Vector<std::string>> {
         auto bytes = source(c);

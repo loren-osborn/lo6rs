@@ -23,12 +23,12 @@ public:
         CStreamBinaryHeader h;
         h.m_magic.resize(4);
         if (!in.read(h.m_magic.data(), 4))
-            throw CError("truncated header magic");
+            throw CLegacyException("truncated header magic");
         h.m_total = index_ptr->read(in);
         h.m_flags = static_cast<std::uint32_t>(index_ptr->read(in));
         h.m_revision = static_cast<std::uint32_t>(index_ptr->read(in));
         if (index_ptr->read(in) != 3 + extra)
-            throw CError("header count mismatch");
+            throw CLegacyException("header count mismatch");
         for (std::size_t i = 0; i < 3 + extra; ++i)
             h.m_offsets.push_back(index_ptr->read(in));
         return h;

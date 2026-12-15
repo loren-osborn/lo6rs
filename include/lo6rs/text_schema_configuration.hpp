@@ -27,7 +27,7 @@ struct CTextSchemaConfiguration final : CObject {
      */
     CTextRuntimeSchemaEnvelope prepare(TextClassLayoutMismatchHandler handler = {}) const {
         if (m_version != 1 || genericData() || !dynamicProperties().empty())
-            throw CError("unsupported or supplemented Text schema configuration");
+            throw CLegacyException("unsupported or supplemented Text schema configuration");
         CTextRuntimeSchemaEnvelope result;
         switch (m_revision) {
         case 1:
@@ -51,7 +51,7 @@ struct CTextSchemaConfiguration final : CObject {
             result = CTextRuntimeSchemaEnvelope::withOptionalSchemaSections();
             break;
         default:
-            throw CError("unsupported Text schema envelope revision");
+            throw CLegacyException("unsupported Text schema envelope revision");
         }
         // Coverage must be selected before on-demand installation, which
         // requires supplementary coverage when the physical layout exists.
@@ -62,7 +62,7 @@ struct CTextSchemaConfiguration final : CObject {
                 result = result.withClassLayoutMismatchHandler(std::move(handler));
         } else if (m_layoutPolicy != TextClassLayoutPolicy::EXACT ||
                    m_mismatchPolicy != TextClassLayoutMismatchPolicy::REQUIRE_MATCH || handler) {
-            throw CError("Text schema configuration requires a class layout section");
+            throw CLegacyException("Text schema configuration requires a class layout section");
         }
         return result.withRuntimeDeclarationPolicy(m_declarationPolicy);
     }
@@ -113,12 +113,12 @@ struct CTextSchemaConfigurationV2 final : CObject {
     /// Prepare a separate envelope; callbacks and authorization remain host-owned.
     CTextRuntimeSchemaEnvelope prepare(TextClassLayoutMismatchHandler handler = {}) const {
         if (m_version != 2 || genericData() || !dynamicProperties().empty())
-            throw CError("unsupported or supplemented version 2 Text schema configuration");
+            throw CLegacyException("unsupported or supplemented version 2 Text schema configuration");
         auto result = m_base.prepare(std::move(handler));
         if (m_base.m_revision == 7)
             return result.withMetadataEmission(m_emission);
         if (m_emission != TextSchemaEmission::ALL)
-            throw CError("Text metadata emission requires envelope revision 7");
+            throw CLegacyException("Text metadata emission requires envelope revision 7");
         return result;
     }
 };

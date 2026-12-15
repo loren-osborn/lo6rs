@@ -53,25 +53,25 @@ prepare_external_record_schema(const CExternalRecordSchemaKey& key, const CClass
         return !value.empty() && value.size() <= c.limits().m_maxString;
     };
     if (!provider || !bounded_string(key.m_scope) || !bounded_string(key.m_selector))
-        throw CError("invalid external record schema request");
+        throw CLegacyException("invalid external record schema request");
     if (!c.classVisible(cls))
-        throw CError("external record schema class is not visible");
+        throw CLegacyException("external record schema class is not visible");
     if (verification &&
         (!verification->m_pDigest || !bounded_string(verification->m_evidence.m_algorithm) ||
          !bounded_string(verification->m_evidence.m_digest) ||
          verification->m_pDigest->identity() != verification->m_evidence.m_algorithm))
-        throw CError("invalid external record schema evidence");
+        throw CLegacyException("invalid external record schema evidence");
     const auto candidate = provider(key);
     if (!candidate || candidate->m_key != key || !candidate->m_pLayout ||
         candidate->m_description.empty() ||
         candidate->m_description.size() > c.limits().m_maxBlobBytes ||
         candidate->m_description.size() > c.limits().m_maxGraphBytes)
-        throw CError("external record schema unavailable or invalid");
+        throw CLegacyException("external record schema unavailable or invalid");
     if (&candidate->m_pLayout->targetClass() != &cls)
-        throw CError("external record schema class mismatch");
+        throw CLegacyException("external record schema class mismatch");
     if (verification && verify_digest(*verification->m_pDigest, verification->m_evidence,
                                       candidate->m_description) != DigestVerification::MATCH)
-        throw CError("external record schema evidence mismatch");
+        throw CLegacyException("external record schema evidence mismatch");
     auto plan_ptr = candidate->m_pLayout->prepare();
     plan_ptr->requireEffectiveDefinition(c);
     return plan_ptr;

@@ -48,7 +48,7 @@ void check(bool condition, const char* message) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected application-policy rejection");
@@ -56,7 +56,7 @@ template <class Action> void rejects(Action action) {
 template <class Action> void rejects_version(Action action) {
     try {
         action();
-    } catch (const CError& error) {
+    } catch (const CLegacyException& error) {
         check(error.code() == ErrorCode::BINARY_VERSION_MISMATCH,
               "version mismatch lost structured error code");
         return;

@@ -34,7 +34,7 @@ void check(bool condition, const char* message_ptr) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected extension error");
@@ -225,7 +225,7 @@ void testManagedRollback() {
         .textDynamicExtension()
         .checkValues([](const auto& values) {
             if (values.template get<int>("m_first") >= values.template get<int>("m_second"))
-                throw CError("pair order violated");
+                throw CLegacyException("pair order violated");
         });
     CManagedPair source;
     source.m_first = 8;

@@ -43,10 +43,10 @@ public:
     /// This also establishes the discovery order for a staged graph envelope.
     void retainIdentity(const CObject& object, std::string identity) {
         if (m_topology != TraversalTopology::GRAPH)
-            throw CError("tree does not allocate graph identities");
+            throw CLegacyException("tree does not allocate graph identities");
         auto [it, fresh] = m_entries.emplace(&object, CEntry{State::DISCOVERED, m_nodes.size()});
         if (!fresh)
-            throw CError("duplicate retained graph identity");
+            throw CLegacyException("duplicate retained graph identity");
         try {
             m_nodes.push_back({&object, std::move(identity)});
         } catch (...) {
@@ -57,15 +57,15 @@ public:
     void requireAddressable(const CObject& object) const {
         if (auto it = m_entries.find(&object);
             it != m_entries.end() && it->second.m_state == State::EMBEDDED)
-            throw CError("graph cannot reference an embedded value object");
+            throw CLegacyException("graph cannot reference an embedded value object");
     }
     /// Allocate the physical identity on the first encounter only.
     template <class Allocate> std::string discover(const CObject& object, Allocate&& allocate) {
         if (m_topology != TraversalTopology::GRAPH)
-            throw CError("tree does not allocate graph identities");
+            throw CLegacyException("tree does not allocate graph identities");
         if (auto it = m_entries.find(&object); it != m_entries.end()) {
             if (it->second.m_state == State::EMBEDDED)
-                throw CError("graph cannot reference an embedded value object");
+                throw CLegacyException("graph cannot reference an embedded value object");
             return m_nodes[it->second.m_graphIndex].m_identity;
         }
         auto identity = allocate();
@@ -89,16 +89,16 @@ public:
         auto it = m_entries.find(&object);
         if (it != m_entries.end()) {
             if (it->second.m_state == State::EMBEDDED)
-                throw CError("graph cannot reference an embedded value object");
+                throw CLegacyException("graph cannot reference an embedded value object");
             if (it->second.m_state == State::DEFINED) {
                 if (m_topology == TraversalTopology::TREE)
-                    throw CError("tree cannot represent repeated object identity");
+                    throw CLegacyException("tree cannot represent repeated object identity");
                 return false;
             }
         } else if (m_topology == TraversalTopology::GRAPH)
-            throw CError("graph definition requires a discovered identity");
+            throw CLegacyException("graph definition requires a discovered identity");
         if (m_definitions >= limit)
-            throw CError(m_topology == TraversalTopology::TREE ? "tree object limit exceeded"
+            throw CLegacyException(m_topology == TraversalTopology::TREE ? "tree object limit exceeded"
                                                                : "graph node limit exceeded");
         if (it == m_entries.end())
             it = m_entries.try_emplace(&object).first;
@@ -109,11 +109,11 @@ public:
     /// Embedded graph values and independently addressable nodes must never alias.
     void rememberEmbedded(const CObject& object, EmbeddedEncounter repeated) {
         if (m_topology != TraversalTopology::GRAPH)
-            throw CError("tree embedded values must claim ordinary definitions");
+            throw CLegacyException("tree embedded values must claim ordinary definitions");
         auto [it, fresh] = m_entries.try_emplace(&object, CEntry{State::EMBEDDED});
         if (!fresh &&
             (it->second.m_state != State::EMBEDDED || repeated == EmbeddedEncounter::REJECT_REPEAT))
-            throw CError("graph cannot alias an embedded value object");
+            throw CLegacyException("graph cannot alias an embedded value object");
     }
 };
 } // namespace lo6rs::serialization::detail

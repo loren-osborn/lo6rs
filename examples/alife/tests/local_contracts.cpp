@@ -71,7 +71,7 @@ void test_local_contracts() {
             bool rejected_bool = false;
             try {
                 (void)encode(bookmark, *f_ptr, true);
-            } catch (const CError&) {
+            } catch (const CLegacyException&) {
                 rejected_bool = true;
             }
             require(rejected_bool, "invalid bookmark coordinate written");
@@ -96,7 +96,7 @@ void test_local_contracts() {
         try {
             std::istringstream strict(bytes);
             (void)read_tree_strict(strict, format<CText>(), context(), CLevel::staticClassInfo());
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         require(rejected_bool, "strict level load accepted missing terrain");

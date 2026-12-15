@@ -51,7 +51,7 @@ static void check(bool condition, const char* message_cstr) {
 template <class Operation> static void rejects(Operation&& operation) {
     try {
         operation();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("invalid reconstruction accepted");

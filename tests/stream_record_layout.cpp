@@ -16,7 +16,7 @@ template <class Action>
 void rejects(Action action, std::source_location where = std::source_location::current()) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected record error at " + std::to_string(where.line()));
@@ -272,7 +272,7 @@ void testSharedOperation() {
     try {
         (void)raw.decode(std::string("\xffx", 2));
         throw std::runtime_error("expected dependent extent rejection");
-    } catch (const CError& e) {
+    } catch (const CLegacyException& e) {
         check(std::string_view(e.what()).find("remaining budget") != std::string_view::npos,
               "reject impossible extent before resizing storage");
     }
@@ -401,7 +401,7 @@ void testMultipleLocalDependencies() {
     const auto codec_ptr = little_endian_integer();
     auto payload = [](const std::uint8_t& row_count, const std::uint16_t& row_width) {
         if (row_count > 8 || row_width > 8)
-            throw CError("unsupported dimensions");
+            throw CLegacyException("unsupported dimensions");
         return record_bytes<>(std::size_t(row_count) * row_width);
     };
     CStreamRecordLayout<CExtentRecord> layout;
@@ -421,7 +421,7 @@ void testMultipleLocalDependencies() {
                  [](const CExtentRecord& record) -> std::uint16_t {
                      if (!record.m_rows || record.m_payload.size() % record.m_rows != 0 ||
                          record.m_payload.size() / record.m_rows > 8)
-                         throw CError("invalid source dimensions");
+                         throw CLegacyException("invalid source dimensions");
                      return static_cast<std::uint16_t>(record.m_payload.size() / record.m_rows);
                  });
     rejects([&] {
@@ -461,7 +461,7 @@ void testLocalMetadata() {
     };
     auto checkedSize = [](std::size_t size) {
         if (size > 255)
-            throw CError("length does not fit");
+            throw CLegacyException("length does not fit");
         return static_cast<std::uint8_t>(size);
     };
     auto payloadSize = [checkedSize](const CDerivedRecord& record) {
@@ -537,7 +537,7 @@ void testLocalDiscriminator() {
                [](const CValue& value) { return std::uint8_t(value.m_number <= 255 ? 1 : 2); })
         .valueFrom("number", &CValue::m_number, width, [](std::uint8_t bytes) {
             if (bytes != 1 && bytes != 2)
-                throw CError("unsupported integer width");
+                throw CLegacyException("unsupported integer width");
             return record_integer<std::uint16_t>(
                 fixed_width_integer(bytes, StreamByteOrder::BIG_ENDIAN_ORDER));
         });

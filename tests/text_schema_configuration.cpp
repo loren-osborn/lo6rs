@@ -14,7 +14,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class F> void rejects(F action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected Text schema configuration rejection");

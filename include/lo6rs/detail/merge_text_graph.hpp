@@ -8,7 +8,7 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
     std::string result;
     while (merge_space(in.peek())) {
         if (result.size() >= limit)
-            throw CError("graph whitespace limit exceeded");
+            throw CLegacyException("graph whitespace limit exceeded");
         result += get(in);
     }
     return result;
@@ -31,11 +31,11 @@ inline std::string merge_hex_read(std::istream& in, std::string& spelling, const
         else if (ch >= 'A' && ch <= 'F')
             digit = static_cast<unsigned>(ch - 'A' + 10);
         else
-            throw CError("invalid hexadecimal graph identity");
+            throw CLegacyException("invalid hexadecimal graph identity");
         id = (id << 4) | digit;
     }
     if (!id || !merge_reference_boundary(in.peek(), c))
-        throw CError("zero or malformed hexadecimal graph identity");
+        throw CLegacyException("zero or malformed hexadecimal graph identity");
     return std::to_string(id);
 }
 inline CInlineGraphReference merge_reference_read(std::istream& in, const CContext& c) {
@@ -43,20 +43,20 @@ inline CInlineGraphReference merge_reference_read(std::istream& in, const CConte
     if (in.peek() == 'n') {
         for (char ch : std::string_view("null"))
             if (get(in) != ch)
-                throw CError("invalid graph null reference");
+                throw CLegacyException("invalid graph null reference");
         if (!merge_reference_boundary(in.peek(), c))
-            throw CError("invalid graph null reference");
+            throw CLegacyException("invalid graph null reference");
         return {};
     }
     auto name = quoted_read(in, c.limits().m_maxString);
     if (name.empty() || !merge_space(in.peek()))
-        throw CError("invalid typed graph reference");
+        throw CLegacyException("invalid typed graph reference");
     in >> std::ws;
     if (get(in) != '0')
-        throw CError("missing hexadecimal graph identity");
+        throw CLegacyException("missing hexadecimal graph identity");
     auto prefix = get(in);
     if (prefix != 'x' && prefix != 'X')
-        throw CError("missing hexadecimal graph identity");
+        throw CLegacyException("missing hexadecimal graph identity");
     std::string spelling;
     return {std::move(name), merge_hex_read(in, spelling, c)};
 }
@@ -64,12 +64,12 @@ inline void merge_reference_write(std::ostream& out, const CInlineGraphReference
                                   const CContext& c) {
     if (ref.m_identity.empty()) {
         if (!ref.m_name.empty())
-            throw CError("class on null graph reference");
+            throw CLegacyException("class on null graph reference");
         literal(out, "null");
         return;
     }
     if (ref.m_name.empty() || ref.m_name.size() > c.limits().m_maxString)
-        throw CError("invalid graph class name");
+        throw CLegacyException("invalid graph class name");
     quoted_write(out, ref.m_name);
     literal(out, " 0x");
     auto id = address_identity(ref.m_identity);
@@ -91,13 +91,13 @@ class CMergeGraphScanner {
         std::string raw;
         auto take = [&] {
             if (raw.size() >= m_context.limits().m_maxGraphBytes)
-                throw CError("graph quoted token limit exceeded");
+                throw CLegacyException("graph quoted token limit exceeded");
             auto ch = get(m_in);
             raw += ch;
             return ch;
         };
         if (take() != '"')
-            throw CError("expected quoted graph token");
+            throw CLegacyException("expected quoted graph token");
         for (;;) {
             auto ch = take();
             if (ch == '"')
@@ -108,12 +108,12 @@ class CMergeGraphScanner {
     }
     void note(const CInlineGraphReference& ref) {
         if (ref.m_name.empty() || ref.m_identity.empty())
-            throw CError("invalid graph reference");
+            throw CLegacyException("invalid graph reference");
         auto [it, inserted] = m_names.emplace(ref.m_identity, ref.m_name);
         if (!inserted && it->second != ref.m_name)
-            throw CError("conflicting class labels for graph identity");
+            throw CLegacyException("conflicting class labels for graph identity");
         if (m_names.size() > m_context.limits().m_maxCollection)
-            throw CError("graph identity limit exceeded");
+            throw CLegacyException("graph identity limit exceeded");
     }
     bool definitionOpen(int ch) const noexcept {
         return ch == text_syntax(m_context).m_objectOpen ||
@@ -128,7 +128,7 @@ class CMergeGraphScanner {
         std::string space;
         while (merge_space(buffer_ptr->sgetc())) {
             if (space.size() >= m_context.limits().m_maxGraphBytes)
-                throw CError("graph extension whitespace limit exceeded");
+                throw CLegacyException("graph extension whitespace limit exceeded");
             space += get(m_in);
         }
         if (buffer_ptr->sgetc() != '+')
@@ -138,7 +138,7 @@ class CMergeGraphScanner {
         while (merge_space(buffer_ptr->sgetc()))
             put(body, get(m_in));
         if (get(m_in) != '{')
-            throw CError("expected graph dynamic extension body");
+            throw CLegacyException("expected graph dynamic extension body");
         put(body, '{');
         walk(body, '}', depth);
     }
@@ -146,14 +146,14 @@ class CMergeGraphScanner {
         note(ref);
         if (m_records.size() >= m_context.limits().m_maxCollection ||
             m_definitions.contains(ref.m_identity))
-            throw CError("duplicate graph definition or node limit exceeded");
+            throw CLegacyException("duplicate graph definition or node limit exceeded");
         auto index = m_records.size();
         m_definitions.emplace(ref.m_identity, index);
         m_records.push_back({ref, {}});
         std::ostringstream body;
         const auto open = get(m_in);
         if (!definitionOpen(open))
-            throw CError("expected graph object body");
+            throw CLegacyException("expected graph object body");
         put(body, open);
         const auto close = open == '(' ? ')' : open == '[' ? ']' : '}';
         walk(body,
@@ -198,19 +198,19 @@ class CMergeGraphScanner {
                 definition(ref, depth + 1);
         } else {
             if (definitionOpen(m_in.peek()))
-                throw CError("opaque value contains an unstaged graph definition");
+                throw CLegacyException("opaque value contains an unstaged graph definition");
             detail::context_execution(m_context).m_writeOpaqueGraphReference(
                 out, ref, raw + after, !after.empty(), m_context);
         }
     }
     void walk(std::ostream& out, char close, std::size_t depth) {
         if (depth >= m_context.limits().m_maxDepth)
-            throw CError("graph structural depth limit exceeded");
+            throw CLegacyException("graph structural depth limit exceeded");
         for (;;) {
             auto ch = m_in.peek();
             if (ch == EOF) {
                 if (close)
-                    throw CError("truncated inline graph body");
+                    throw CLegacyException("truncated inline graph body");
                 return;
             }
             if (close && ch == close) {
@@ -218,7 +218,7 @@ class CMergeGraphScanner {
                 return;
             }
             if (ch == '}' || ch == ']' || ch == ')')
-                throw CError("mismatched inline graph delimiter");
+                throw CLegacyException("mismatched inline graph delimiter");
             if (ch == '"')
                 quoted(out, depth);
             else if (ch == '{' || ch == '[' || ch == '(') {
@@ -238,7 +238,7 @@ public:
         definition(root, 0);
         for (auto& [id, name] : m_names)
             if (!m_definitions.contains(id))
-                throw CError("unresolved typed graph reference: " + id);
+                throw CLegacyException("unresolved typed graph reference: " + id);
         return std::move(m_records);
     }
     void opaque(std::ostream& out) {

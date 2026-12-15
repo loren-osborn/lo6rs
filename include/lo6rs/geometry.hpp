@@ -88,7 +88,7 @@ class CComponentsType final
         if constexpr (std::derived_from<D, CObject>) {
             serialization::CObjectMetadataCoverage::fixedFields().requireSupported(value);
             if (value.definitionObject())
-                throw serialization::CError("legacy component value is inspection-only");
+                throw serialization::CLegacyException("legacy component value is inspection-only");
         } else
             (void)value;
     }

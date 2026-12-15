@@ -34,7 +34,7 @@ inline void validateRangeOrder(const CReconciliationRange& range,
     if ((range.m_lower && range.m_upper && !less(*range.m_lower, *range.m_upper)) ||
         (previous_ptr && (!previous_ptr->m_upper || !range.m_lower ||
                           less(*range.m_lower, *previous_ptr->m_upper))))
-        throw CError("invalid or overlapping reconciliation ranges");
+        throw CLegacyException("invalid or overlapping reconciliation ranges");
 }
 // A conservative logical message budget, independent of the physical codec.
 class CMessageBudget {
@@ -45,12 +45,12 @@ public:
         : m_remaining(limits.m_maxBytes), m_maxField(limits.m_maxField) {}
     void bytes(std::size_t size) {
         if (size > m_remaining)
-            throw CError("reconciliation message budget exceeded");
+            throw CLegacyException("reconciliation message budget exceeded");
         m_remaining -= size;
     }
     void text(std::string_view value) {
         if (value.size() > m_maxField)
-            throw CError("reconciliation field limit exceeded");
+            throw CLegacyException("reconciliation field limit exceeded");
         bytes(8);
         bytes(value.size());
     }
@@ -98,7 +98,7 @@ public:
         reconciliation_detail::validateLimits(limits);
         if (m_scope.empty() || m_scope.size() > limits.m_maxField || !m_pDigest ||
             m_pDigest->identity().empty() || m_pDigest->identity().size() > limits.m_maxField)
-            throw CError("invalid reconciliation contract");
+            throw CLegacyException("invalid reconciliation contract");
     }
     std::string_view scope() const noexcept {
         return m_scope;
@@ -115,7 +115,7 @@ public:
     void validate(const CWireDictionaryToken& token) const {
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||
             token.m_evidence.m_digest.empty())
-            throw CError("invalid reconciliation offer");
+            throw CLegacyException("invalid reconciliation offer");
         reconciliation_detail::CMessageBudget budget(m_limits);
         budget.header(token);
     }
@@ -129,13 +129,13 @@ public:
                      const CWireDictionaryToken& supplied) const {
         validate(supplied);
         if (expected.m_evidence.m_digest != supplied.m_evidence.m_digest)
-            throw CError("reconciliation token mismatch");
+            throw CLegacyException("reconciliation token mismatch");
     }
     void validate(const CWireReconciliationBatch& batch) const {
         validate(batch.m_token);
         if (!batch.m_sequence || batch.m_sequence > m_limits.m_maxRounds ||
             batch.m_queries.empty() || batch.m_queries.size() > m_limits.m_maxQueries)
-            throw CError("invalid reconciliation batch extent");
+            throw CLegacyException("invalid reconciliation batch extent");
         reconciliation_detail::CMessageBudget budget(m_limits);
         budget.header(batch.m_token);
         const CReconciliationRange* previous_ptr = nullptr;
@@ -143,7 +143,7 @@ public:
             reconciliation_detail::validateRangeOrder(query.m_range, previous_ptr);
             previous_ptr = &query.m_range;
             if (query.m_pivots.size() >= m_limits.m_fanout)
-                throw CError("too many reconciliation pivots");
+                throw CLegacyException("too many reconciliation pivots");
             budget.range(query.m_range);
             budget.bytes(8);
             auto previous = query.m_range.m_lower;
@@ -152,7 +152,7 @@ public:
                     (previous && !reconciliation_detail::less(*previous, pivot.m_key)) ||
                     (query.m_range.m_upper &&
                      !reconciliation_detail::less(pivot.m_key, *query.m_range.m_upper)))
-                    throw CError("invalid reconciliation pivot");
+                    throw CLegacyException("invalid reconciliation pivot");
                 budget.text(pivot.m_key);
                 budget.text(pivot.m_digest);
                 previous = pivot.m_key;
@@ -163,18 +163,18 @@ public:
         validate(reply.m_token);
         if (!reply.m_sequence || reply.m_sequence > m_limits.m_maxRounds ||
             reply.m_answers.empty() || reply.m_answers.size() > m_limits.m_maxQueries)
-            throw CError("invalid reconciliation reply extent");
+            throw CLegacyException("invalid reconciliation reply extent");
         reconciliation_detail::CMessageBudget budget(m_limits);
         budget.header(reply.m_token);
         for (const auto& answer : reply.m_answers) {
             if (answer.m_ranges.empty() || answer.m_ranges.size() > m_limits.m_fanout ||
                 answer.m_matches.size() != answer.m_ranges.size() - 1)
-                throw CError("invalid reconciliation answer arity");
+                throw CLegacyException("invalid reconciliation answer arity");
             budget.bytes(16);
             budget.bytes(answer.m_matches.size());
             for (const auto& hash : answer.m_ranges) {
                 if (hash.empty())
-                    throw CError("empty reconciliation range digest");
+                    throw CLegacyException("empty reconciliation range digest");
                 budget.text(hash);
             }
         }
@@ -184,7 +184,7 @@ public:
         if (patch.m_sequence > m_limits.m_maxRounds ||
             patch.m_removals.size() > m_limits.m_maxQueries ||
             patch.m_updates.size() > m_limits.m_maxEntries)
-            throw CError("invalid reconciliation patch extent");
+            throw CLegacyException("invalid reconciliation patch extent");
         reconciliation_detail::CMessageBudget budget(m_limits);
         budget.header(patch.m_token);
         budget.bytes(16);
@@ -197,7 +197,7 @@ public:
         const CReconciliationEntry* entry_ptr = nullptr;
         for (const auto& entry : patch.m_updates) {
             if (entry_ptr && !reconciliation_detail::less(entry_ptr->m_key, entry.m_key))
-                throw CError("unordered or duplicate reconciliation update");
+                throw CLegacyException("unordered or duplicate reconciliation update");
             entry_ptr = &entry;
             budget.text(entry.m_key);
             budget.text(entry.m_value);
@@ -237,26 +237,26 @@ public:
     }
     const CReconciliationSnapshot::Entries& mapping() const {
         if (!ready())
-            throw CError("reconciliation agreement unavailable");
+            throw CLegacyException("reconciliation agreement unavailable");
         return m_snapshot.entries();
     }
     CWireDictionaryToken offer() {
         if (m_state != State::INITIAL)
-            throw CError("reconciliation offer out of order");
+            throw CLegacyException("reconciliation offer out of order");
         auto result = m_token;
         m_state = State::WAIT_REPLY;
         return result;
     }
     void start(const CWireDictionaryReply& reply) {
         if (m_state != State::WAIT_REPLY)
-            throw CError("reconciliation reply out of order");
+            throw CLegacyException("reconciliation reply out of order");
         m_contract.requireSame(m_token, reply.m_token);
         if (reply.m_decision == WireDictionaryDecision::MATCH) {
             m_state = State::READY;
             return;
         }
         if (reply.m_decision != WireDictionaryDecision::REQUEST)
-            throw CError("invalid reconciliation decision");
+            throw CLegacyException("invalid reconciliation decision");
         m_pending.push_back({});
         m_state = State::REFINE;
     }
@@ -267,7 +267,7 @@ public:
         const auto& limits = m_contract.limits();
         if (!hasQueries() || m_sequence >= limits.m_maxRounds ||
             m_pending.size() > limits.m_maxQueries - m_queries)
-            throw CError("reconciliation refinement limit or state exceeded");
+            throw CLegacyException("reconciliation refinement limit or state exceeded");
         CWireReconciliationBatch batch{m_token, m_sequence + 1, {}};
         for (const auto& range : m_pending)
             batch.m_queries.push_back(m_snapshot.query(range));
@@ -281,7 +281,7 @@ public:
     void receive(const CWireReconciliationReply& reply) {
         if (m_state != State::WAIT_BATCH || reply.m_sequence != m_sequence ||
             reply.m_answers.size() != m_sent.size())
-            throw CError("reconciliation answer out of order");
+            throw CLegacyException("reconciliation answer out of order");
         m_contract.requireSame(m_token, reply.m_token);
         m_contract.validate(reply);
         std::vector<CReconciliationRange> pending, removals = m_removals;
@@ -290,7 +290,7 @@ public:
             const auto& query = m_sent[i];
             const auto& answer = reply.m_answers[i];
             if (answer.m_matches.size() != query.m_pivots.size())
-                throw CError("reconciliation answer arity mismatch");
+                throw CLegacyException("reconciliation answer arity mismatch");
             const auto expected = m_snapshot.answer(query);
             for (std::size_t j = 0; j < query.m_pivots.size(); ++j)
                 if (!answer.m_matches[j])
@@ -307,7 +307,7 @@ public:
         }
         if (pending.size() > m_contract.limits().m_maxQueries - m_queries ||
             removals.size() > m_contract.limits().m_maxQueries)
-            throw CError("reconciliation accumulated range limit exceeded");
+            throw CLegacyException("reconciliation accumulated range limit exceeded");
         std::sort(removals.begin(), removals.end(), reconciliation_detail::rangeLess);
         std::sort(updates.begin(), updates.end(), [](const auto& a, const auto& b) {
             return reconciliation_detail::less(a.m_key, b.m_key);
@@ -322,7 +322,7 @@ public:
     }
     CWireReconciliationPatch patch() {
         if (m_state != State::REFINE || !m_pending.empty())
-            throw CError("reconciliation patch out of order");
+            throw CLegacyException("reconciliation patch out of order");
         CWireReconciliationPatch result{m_token, m_sequence, m_removals, m_updates};
         m_contract.validate(result);
         m_state = State::WAIT_CONFIRM;
@@ -330,7 +330,7 @@ public:
     }
     void confirm(const CWireDictionaryToken& token) {
         if (m_state != State::WAIT_CONFIRM)
-            throw CError("reconciliation confirmation out of order");
+            throw CLegacyException("reconciliation confirmation out of order");
         m_contract.requireSame(m_token, token);
         m_state = State::READY;
     }
@@ -364,12 +364,12 @@ public:
     }
     const CReconciliationSnapshot::Entries& mapping() const {
         if (!ready())
-            throw CError("reconciliation agreement unavailable");
+            throw CLegacyException("reconciliation agreement unavailable");
         return m_snapshot.entries();
     }
     CWireDictionaryReply answer(const CWireDictionaryToken& token) {
         if (m_state != State::INITIAL)
-            throw CError("reconciliation offer out of order");
+            throw CLegacyException("reconciliation offer out of order");
         m_contract.validate(token);
         const bool match = m_snapshot.evidence() == token.m_evidence.m_digest;
         CWireDictionaryReply reply{token, match ? WireDictionaryDecision::MATCH
@@ -383,7 +383,7 @@ public:
         if (m_state != State::REFINE || m_sequence >= limits.m_maxRounds ||
             batch.m_sequence != m_sequence + 1 ||
             batch.m_queries.size() > limits.m_maxQueries - m_queries)
-            throw CError("reconciliation batch out of order or over budget");
+            throw CLegacyException("reconciliation batch out of order or over budget");
         m_contract.requireSame(*m_token, batch.m_token);
         m_contract.validate(batch);
         CWireReconciliationReply result{batch.m_token, batch.m_sequence, {}};
@@ -396,7 +396,7 @@ public:
     }
     CWireDictionaryToken accept(const CWireReconciliationPatch& patch) {
         if (m_state != State::REFINE || !m_sequence || patch.m_sequence != m_sequence)
-            throw CError("reconciliation patch out of order");
+            throw CLegacyException("reconciliation patch out of order");
         m_contract.requireSame(*m_token, patch.m_token);
         m_contract.validate(patch);
         std::map<std::string, std::string, reconciliation_detail::CKeyLess> staged;
@@ -410,13 +410,13 @@ public:
         for (const auto& entry : patch.m_updates)
             staged.insert_or_assign(entry.m_key, entry.m_value);
         if (staged.size() > m_contract.limits().m_maxEntries)
-            throw CError("reconciliation mapping count limit exceeded");
+            throw CLegacyException("reconciliation mapping count limit exceeded");
         CReconciliationSnapshot::Entries entries;
         for (auto& [key, value] : staged)
             entries.push_back({key, std::move(value)});
         auto snapshot = m_contract.snapshot(std::move(entries));
         if (snapshot.evidence() != m_token->m_evidence.m_digest)
-            throw CError("reconciliation final digest mismatch");
+            throw CLegacyException("reconciliation final digest mismatch");
         auto result = *m_token;
         m_snapshot = std::move(snapshot);
         m_state = State::READY;

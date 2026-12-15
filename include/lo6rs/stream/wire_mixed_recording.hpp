@@ -25,20 +25,20 @@ class CWireMixedRecordingCodec {
     static constexpr std::size_t HEADER_BYTES = 12;
     void counts(std::size_t events, std::size_t graphs) const {
         if (!events || events % 2 || events > m_maxCount || graphs > m_maxCount - events)
-            throw CError("invalid mixed recording count");
+            throw CLegacyException("invalid mixed recording count");
     }
     static std::size_t graphExtent(std::istream& in, std::size_t available) {
         if (available < 8 || detail::sized_string_read(in, 4, 4, std::string{}) != "LWG1")
-            throw CError("invalid recorded graph frame header");
+            throw CLegacyException("invalid recorded graph frame header");
         auto extent = network_index32()->read(in);
         if (!extent || extent > available - 8)
-            throw CError("invalid recorded graph frame extent");
+            throw CLegacyException("invalid recorded graph frame extent");
         return extent;
     }
     static void validateGraph(std::string_view frame) {
         std::istringstream in{std::string(frame)};
         if (graphExtent(in, frame.size()) != frame.size() - 8)
-            throw CError("trailing recorded graph frame bytes");
+            throw CLegacyException("trailing recorded graph frame bytes");
     }
 
 public:
@@ -61,25 +61,25 @@ public:
             detail::literal(out, encodeEvent(event));
         for (const auto& frame : recording.m_graphFrames) {
             if (frame.size() > remaining)
-                throw CError("mixed recording byte limit exceeded");
+                throw CLegacyException("mixed recording byte limit exceeded");
             validateGraph(frame);
             detail::literal(out, frame);
         }
         if (!out)
-            throw CError("mixed recording write failed");
+            throw CLegacyException("mixed recording write failed");
         return std::move(buffer).str();
     }
     CWireMixedRecording decode(std::string_view bytes) const {
         if (bytes.size() < HEADER_BYTES || bytes.size() > m_maxBytes)
-            throw CError("invalid mixed recording extent");
+            throw CLegacyException("invalid mixed recording extent");
         std::istringstream in{std::string(bytes)};
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LWM1")
-            throw CError("invalid mixed recording header");
+            throw CLegacyException("invalid mixed recording header");
         const auto events = network_index32()->read(in);
         const auto graphs = network_index32()->read(in);
         counts(events, graphs);
         if (events + graphs > (bytes.size() - HEADER_BYTES) / 9)
-            throw CError("invalid mixed recording extent/count");
+            throw CLegacyException("invalid mixed recording extent/count");
         detail::CLimitedInput limited(in.rdbuf(), bytes.size() - HEADER_BYTES);
         std::istream body(&limited);
         CWireMixedRecording result;
@@ -95,7 +95,7 @@ public:
             result.m_graphFrames.push_back(std::move(frame).str());
         }
         if (limited.remaining() || !body)
-            throw CError("mixed recording extent mismatch");
+            throw CLegacyException("mixed recording extent mismatch");
         return result;
     }
 };
@@ -114,10 +114,10 @@ replay_mixed_wire_receiver(const CWireMixedRecording& recording,
     for (std::size_t i = 0; i < recording.m_negotiation.size(); i += 2) {
         auto reply = session_ptr->receive(recording.m_negotiation[i]);
         if (codec.encodeEvent(reply) != codec.encodeEvent(recording.m_negotiation[i + 1]))
-            throw CError("mixed Wire replay disagrees with recording");
+            throw CLegacyException("mixed Wire replay disagrees with recording");
     }
     if (!session_ptr->ready())
-        throw CError("incomplete mixed Wire recording");
+        throw CLegacyException("incomplete mixed Wire recording");
     return session_ptr;
 }
 } // namespace lo6rs::serialization

@@ -12,7 +12,7 @@ using namespace lo6rs::serialization;
         bool caught_bool = false;                                                                  \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                  \
+        } catch (const CLegacyException&) {                                                                  \
             caught_bool = true;                                                                    \
         }                                                                                          \
         LO6RS_TEST_CHECK(caught_bool);                                                             \
@@ -63,7 +63,7 @@ void CParameterizedTree::treeParametersWrite(std::ostream& out, const CObject& o
                                              const CContext& c) {
     if (auto sized_ptr = dynamic_cast<const CSized*>(&object)) {
         if (!sized_ptr->m_width || sized_ptr->m_width > c.limits().m_maxCollection)
-            throw CError("invalid construction width");
+            throw CLegacyException("invalid construction width");
         CCodec<std::uint32_t, CBinary>::write(out, sized_ptr->m_width, c);
     }
 }
@@ -80,17 +80,17 @@ CParameterizedTree::treeConstructRead(std::istream& in, const CClassInfo& cls, c
     if (width == 98)
         return std::make_unique<CHolder>();
     if (!width || width > c.limits().m_maxCollection)
-        throw CError("invalid construction width");
+        throw CLegacyException("invalid construction width");
     return std::make_unique<CSized>(width);
 }
 void CParameterizedTree::treeEmbeddedParametersRead(std::istream& in, CObject& object,
                                                     const CContext& c) {
     if (auto sized_ptr = dynamic_cast<CSized*>(&object)) {
         if (c.field().m_name != "Embedded" || !c.field().m_pProperty)
-            throw CError("missing embedded field context");
+            throw CLegacyException("missing embedded field context");
         auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
         if (!width || width > c.limits().m_maxCollection)
-            throw CError("invalid embedded width");
+            throw CLegacyException("invalid embedded width");
         sized_ptr->m_width = width;
     }
 }
@@ -102,7 +102,7 @@ void CSpecializedTree::treeBodyWrite(std::ostream& out, const CObject& object, c
     if (sized_ptr) {
         if (sized_ptr->m_pixels.size() != sized_ptr->m_width ||
             sized_ptr->m_width > c.limits().m_maxCollection)
-            throw CError("invalid pixel payload");
+            throw CLegacyException("invalid pixel payload");
         out.write(sized_ptr->m_pixels.data(), sized_ptr->m_pixels.size());
     }
     if (g_bodyMode == 1)
@@ -120,7 +120,7 @@ void CSpecializedTree::treeBodyWrite(std::ostream& out, const CObject& object, c
     if (g_bodyMode == 3) {
         try {
             reflected();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
         }
     }
     if (sized_ptr)
@@ -131,10 +131,10 @@ void CSpecializedTree::treeBodyRead(std::istream& in, CObject& object, const CCo
     auto sized_ptr = dynamic_cast<CSized*>(&object);
     if (sized_ptr) {
         if (sized_ptr->m_width > c.limits().m_maxCollection)
-            throw CError("invalid pixel payload");
+            throw CLegacyException("invalid pixel payload");
         sized_ptr->m_pixels.resize(sized_ptr->m_width);
         if (!in.read(sized_ptr->m_pixels.data(), sized_ptr->m_pixels.size()))
-            throw CError("truncated pixels");
+            throw CLegacyException("truncated pixels");
     }
     if (g_bodyMode == 1)
         return;
@@ -151,11 +151,11 @@ void CSpecializedTree::treeBodyRead(std::istream& in, CObject& object, const CCo
     if (g_bodyMode == 3) {
         try {
             reflected();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
         }
     }
     if (sized_ptr && in.get() != '!')
-        throw CError("invalid body trailer");
+        throw CLegacyException("invalid body trailer");
 }
 static void specialized_body_tests() {
     const auto& f = format<CSpecializedTree>();

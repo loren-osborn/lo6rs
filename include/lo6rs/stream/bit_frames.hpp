@@ -27,13 +27,13 @@ class CBitLengthFrame final {
     static std::size_t byteCount(std::size_t bits, const CContext& c) {
         const auto count = bits / 8 + (bits % 8 != 0 ? 1u : 0u);
         if (count > c.limits().m_maxGraphBytes)
-            throw CError("bit frame payload byte limit exceeded");
+            throw CLegacyException("bit frame payload byte limit exceeded");
         return count;
     }
     std::size_t readLength(std::istream& in) const {
         const auto bits = m_pLength->read(in);
         if (!in)
-            throw CError("invalid bit frame length");
+            throw CLegacyException("invalid bit frame length");
         return bits;
     }
     void checkPadding(char final_byte, std::size_t bits) const {
@@ -43,7 +43,7 @@ class CBitLengthFrame final {
         CBitReader reader(std::span(&byte, 1), bits % 8, m_order);
         if (reader.skipBits(bits % 8) != StreamBitError::NONE ||
             reader.verifyFinalPadding(m_padding) != StreamBitError::NONE)
-            throw CError("invalid bit frame final padding");
+            throw CLegacyException("invalid bit frame final padding");
     }
 
 public:
@@ -52,14 +52,14 @@ public:
                     StreamPaddingBit padding)
         : m_pLength(std::move(length_ptr)), m_order(order), m_padding(padding) {
         if (!m_pLength)
-            throw CError("missing bit frame length codec");
+            throw CLegacyException("missing bit frame length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());
         require_stream_representation(m_pLength->representation(), StreamDocumentKind::BINARY);
         if (order != StreamBitOrder::MOST_SIGNIFICANT_FIRST &&
             order != StreamBitOrder::LEAST_SIGNIFICANT_FIRST)
-            throw CError("invalid bit frame packing order");
+            throw CLegacyException("invalid bit frame packing order");
         if (padding != StreamPaddingBit::ZERO && padding != StreamPaddingBit::ONE)
-            throw CError("invalid bit frame padding");
+            throw CLegacyException("invalid bit frame padding");
     }
     StreamRepresentation representation() const noexcept {
         return StreamRepresentation::BINARY_ONLY;
@@ -78,12 +78,12 @@ public:
         std::ostringstream prefix;
         m_pLength->write(prefix, bits);
         if (!prefix || !out)
-            throw CError("invalid bit frame output");
+            throw CLegacyException("invalid bit frame output");
         std::string bytes(count, '\0');
         CBitWriter writer(std::as_writable_bytes(std::span(bytes)), bits, m_order);
         value(writer);
         if (writer.position() != bits || writer.finish(m_padding) != StreamBitError::NONE)
-            throw CError("bit frame payload extent mismatch");
+            throw CLegacyException("bit frame payload extent mismatch");
         detail::literal(out, std::move(prefix).str());
         // Keep streamsize conversions bounded independently of size_t limits.
         for (std::size_t offset = 0; offset < count;) {
@@ -105,7 +105,7 @@ public:
         for (std::size_t offset = 0; offset < count;) {
             const auto chunk = std::min(count - offset, std::size_t{4096});
             if (!in.read(bytes.data() + offset, static_cast<std::streamsize>(chunk)))
-                throw CError("truncated bit frame payload");
+                throw CLegacyException("truncated bit frame payload");
             offset += chunk;
         }
         if (!bytes.empty())
@@ -113,7 +113,7 @@ public:
         CBitReader reader(std::as_bytes(std::span(bytes)), bits, m_order);
         value(reader);
         if (reader.remaining() != 0)
-            throw CError("unconsumed bit frame payload");
+            throw CLegacyException("unconsumed bit frame payload");
     }
     /** Publish a known-length bit frame without allocating a payload-sized buffer.
      * The prefix and completed octets may already be emitted on failure. The
@@ -126,12 +126,12 @@ public:
         std::ostringstream prefix;
         m_pLength->write(prefix, bits);
         if (!prefix || !out)
-            throw CError("invalid bit frame output");
+            throw CLegacyException("invalid bit frame output");
         detail::literal(out, std::move(prefix).str());
         CStreamBitWriter writer(out, bits, m_order);
         value(writer);
         if (writer.position() != bits || writer.finish(m_padding) != StreamBitError::NONE)
-            throw CError("bit frame payload extent mismatch");
+            throw CLegacyException("bit frame payload extent mismatch");
     }
     /** Decode directly from the bounded stream, checking final padding after
      * the callback. Unlike read(), malformed payloads may invoke the callback;
@@ -145,7 +145,7 @@ public:
         CStreamBitReader reader(in, bits, m_order);
         value(reader);
         if (reader.verifyFinalPadding(m_padding) != StreamBitError::NONE)
-            throw CError("invalid or unconsumed streaming bit frame payload");
+            throw CLegacyException("invalid or unconsumed streaming bit frame payload");
     }
     /// Skip the frame, validating its length, truncation and final padding.
     /// No semantic decoder, seeking or payload-sized allocation is needed.

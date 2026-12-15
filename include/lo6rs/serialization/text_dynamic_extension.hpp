@@ -22,7 +22,7 @@ class CTextDynamicExtension {
     TextDynamicValueSyntax m_syntax;
     static void requireNativeText(const CContext& c) {
         if (c.hasRepresentationServices())
-            throw CError("dynamic extension requires native Text grammar");
+            throw CLegacyException("dynamic extension requires native Text grammar");
     }
     // A selected structural document body has exact embedded traversal, but
     // cannot delegate arbitrary dynamic value relationships to the tree reader.
@@ -30,7 +30,7 @@ class CTextDynamicExtension {
     static void requireDocumentValue(const CType& type, std::size_t depth) {
         if (!depth || type.objectReferenceKind() != ObjectReferenceKind::NONE ||
             type.hasCapability<CObjectCapability>() || type.hasCapability<CListCapability>())
-            throw CError("selected Text body requires value-only dynamic properties");
+            throw CLegacyException("selected Text body requires value-only dynamic properties");
         switch (type.kind()) {
         case TypeKind::ARRAY:
         case TypeKind::SEQUENCE:
@@ -60,11 +60,11 @@ class CTextDynamicExtension {
         default:
             break;
         }
-        throw CError("selected Text body requires value-only dynamic properties");
+        throw CLegacyException("selected Text body requires value-only dynamic properties");
     }
     static void checkKey(const CClassInfo& cls, std::string_view key) {
         if (key.empty() || key == DYNAMIC_SECTION_NAME || detail::declared_property_name(cls, key))
-            throw CError("invalid or reserved dynamic extension property name");
+            throw CLegacyException("invalid or reserved dynamic extension property name");
     }
     static bool consumeMarker(std::istream& in) {
         // Leave the enclosing delimiter untouched, including on bounded EOF.
@@ -80,7 +80,7 @@ public:
         : m_syntax(syntax) {
         if (syntax != TextDynamicValueSyntax::TAG_THEN_VALUE &&
             syntax != TextDynamicValueSyntax::TYPE_CALL)
-            throw CError("unsupported dynamic value syntax");
+            throw CLegacyException("unsupported dynamic value syntax");
     }
     static constexpr CObjectMetadataCoverage metadataCoverage() noexcept {
         return CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE);
@@ -93,7 +93,7 @@ public:
         requireNativeText(c);
         const auto child = c.nested();
         if (entries.size() > c.limits().m_maxCollection)
-            throw CError("dynamic extension collection limit exceeded");
+            throw CLegacyException("dynamic extension collection limit exceeded");
         memory::Vector<const CDynamicProperty*> sorted;
         for (const auto& entry : entries) {
             checkKey(object.classInfo(), entry.m_key);
@@ -101,7 +101,7 @@ public:
                 requireDocumentValue(entry.m_value.type(), child.limits().m_maxDepth);
             if (entry.m_key.size() > c.limits().m_maxString ||
                 entry.m_tag.size() > c.limits().m_maxString)
-                throw CError("dynamic extension string limit exceeded");
+                throw CLegacyException("dynamic extension string limit exceeded");
             sorted.push_back(&entry);
         }
         std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->m_key < b->m_key; });
@@ -131,22 +131,22 @@ public:
         requireNativeText(c);
         const auto* schema_ptr = dynamic_property_schema();
         if (!schema_ptr)
-            throw CError("dynamic property mode disabled");
+            throw CLegacyException("dynamic property mode disabled");
         const auto child = c.nested();
         CText::beginRead(in);
         memory::UnorderedSet<memory::String> keys;
         while (auto key = CText::nextField(in, child)) {
             if (keys.size() >= c.limits().m_maxCollection)
-                throw CError("dynamic extension collection limit exceeded");
+                throw CLegacyException("dynamic extension collection limit exceeded");
             checkKey(cls, *key);
             if (!keys.insert(memory::String(*key)).second)
-                throw CError("duplicate dynamic extension property name");
+                throw CLegacyException("duplicate dynamic extension property name");
             const auto tag = m_syntax == TextDynamicValueSyntax::TYPE_CALL
                                  ? detail::required_text_name(in, c.limits().m_maxString)
                                  : detail::quoted_read(in, c.limits().m_maxString);
             const auto* type_ptr = schema_ptr->find(tag);
             if (!type_ptr)
-                throw CError("unregistered dynamic property type: " + tag);
+                throw CLegacyException("unregistered dynamic property type: " + tag);
             if (detail::context_execution(c).m_bStructuralTextDocumentBody)
                 requireDocumentValue(*type_ptr->m_pType, child.limits().m_maxDepth);
             try {
@@ -160,9 +160,9 @@ public:
                     bag.add(*key, tag, type_ptr->m_pType->readDefault(in, format<CText>(), child));
                 }
             } catch (const std::out_of_range& error) {
-                throw CError("invalid dynamic extension value: " + std::string(error.what()));
+                throw CLegacyException("invalid dynamic extension value: " + std::string(error.what()));
             } catch (const std::invalid_argument& error) {
-                throw CError("invalid dynamic extension value: " + std::string(error.what()));
+                throw CLegacyException("invalid dynamic extension value: " + std::string(error.what()));
             }
             CText::fieldEndRead(in);
         }

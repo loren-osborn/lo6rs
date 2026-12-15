@@ -50,18 +50,18 @@ static std::string sequence(std::initializer_list<std::string> values) {
 static std::uint8_t& version(const CContext& c) {
     auto state_ptr = memory::any_cast<std::shared_ptr<std::uint8_t>>(&c.formatState());
     if (!state_ptr || !*state_ptr)
-        throw CError("missing staged schema context");
+        throw CLegacyException("missing staged schema context");
     return **state_ptr;
 }
 static std::uint8_t slot(std::string_view id) {
     if (id.empty())
         return 0;
     if (!id.starts_with("slot/"))
-        throw CError("invalid slot id");
+        throw CLegacyException("invalid slot id");
     unsigned n = 0;
     auto parsed = std::from_chars(id.data() + 5, id.data() + id.size(), n);
     if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n || n > 255)
-        throw CError("invalid slot");
+        throw CLegacyException("invalid slot");
     return static_cast<std::uint8_t>(n);
 }
 static std::string logical_slot(std::uint8_t n) {
@@ -135,7 +135,7 @@ static void candidate_contract_test() {
 std::string CStagedFramed::graphAllocateIdentity(const CObject&, std::size_t index,
                                                  const CContext&) {
     if (index > 124)
-        throw CError("slot limit");
+        throw CLegacyException("slot limit");
     return logical_slot(static_cast<std::uint8_t>(7 + 2 * index));
 }
 void CStagedFramed::graphReferenceWrite(std::ostream& s, std::string_view identity,
@@ -151,7 +151,7 @@ std::string CStagedFramed::opaqueContextKey(const CContext& c) {
 void CStagedFramed::graphEnvelopeWrite(std::ostream& s, std::span<const CInlineGraphRecord> records,
                                        const CContext& c) {
     if (records.empty() || records.size() > 255)
-        throw CError("record count");
+        throw CLegacyException("record count");
     detail::put(s, 'Q');
     detail::put(s, static_cast<char>(version(c)));
     detail::put(s, static_cast<char>(records.size()));
@@ -165,11 +165,11 @@ void CStagedFramed::graphEnvelopeWrite(std::ostream& s, std::span<const CInlineG
 memory::Vector<CInlineGraphRecord> CStagedFramed::graphEnvelopeRead(std::istream& s,
                                                                     const CContext& c) {
     if (detail::get(s) != 'Q')
-        throw CError("bad staged header");
+        throw CLegacyException("bad staged header");
     version(c) = static_cast<std::uint8_t>(detail::get(s));
     auto count = static_cast<std::uint8_t>(detail::get(s));
     if (!count || count > c.limits().m_maxCollection)
-        throw CError("record count");
+        throw CLegacyException("record count");
     memory::Vector<CInlineGraphRecord> records(count);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
         i->m_body = CBinary::stringRead(s, c.limits().m_maxGraphBytes);
@@ -231,7 +231,7 @@ static void staged_recovery_test() {
     auto rejects = [](auto action) {
         try {
             action();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             return;
         }
         throw std::runtime_error("expected rejection");
@@ -348,7 +348,7 @@ int main() {
         auto rejects = [&](const std::string& input, const CContext& options) {
             try {
                 (void)load(input, options);
-            } catch (const CError&) {
+            } catch (const CLegacyException&) {
                 return;
             }
             throw std::runtime_error("expected framed rejection");
@@ -367,7 +367,7 @@ int main() {
         bool rejected_bool = false;
         try {
             write_graph(unsupported, graph, format<CBinary>(), c);
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool && unsupported.str().empty());
@@ -384,7 +384,7 @@ int main() {
         rejected_bool = false;
         try {
             (void)load(bytes, opaque, format<CFramedOpaqueOnly>());
-        } catch (const CError& error) {
+        } catch (const CLegacyException& error) {
             rejected_bool =
                 std::string_view(error.what()).find("inconsistent unknown class population") !=
                 std::string_view::npos;

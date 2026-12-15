@@ -22,7 +22,7 @@ template <class F, class T> T decode(const std::string& bytes, const CContext& c
 template <class F, class T> void rejects_with_code(const std::string& bytes, ErrorCode code) {
     try {
         (void)decode<F, T>(bytes);
-    } catch (const CError& error) {
+    } catch (const CLegacyException& error) {
         LO6RS_TEST_CHECK(error.code() == code);
         return;
     }
@@ -269,7 +269,7 @@ LO6RS_TEST_FORMAT_CASE(string_failure_propagates_context, CStringFailurePropagat
     // The built-in throwing reader must preserve the result reader's error.
     try {
         (void)decode<F, std::string>(bytes.substr(0, bytes.size() - 1));
-    } catch (const CError& failure) {
+    } catch (const CLegacyException& failure) {
         LO6RS_TEST_CHECK(failure.code() == ErrorCode::UNEXPECTED_END_OF_INPUT);
         LO6RS_TEST_CHECK(failure.context() != nullptr);
         if constexpr (std::same_as<F, CText>) {

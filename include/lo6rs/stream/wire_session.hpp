@@ -25,19 +25,19 @@ protected:
     explicit COrderedSubjects(Subjects subjects, const CContext& limits)
         : m_subjects(std::move(subjects)) {
         if (m_subjects.empty() || m_subjects.size() > limits.limits().m_maxCollection)
-            throw CError("invalid Wire session subject count");
+            throw CLegacyException("invalid Wire session subject count");
         std::set<std::string_view> scopes;
         for (const auto& subject : m_subjects)
             std::visit(
                 [&](const auto& ptr) {
                     if (!ptr || !ptr->initial() || !scopes.insert(ptr->scope()).second)
-                        throw CError("invalid or duplicate Wire session subject");
+                        throw CLegacyException("invalid or duplicate Wire session subject");
                 },
                 subject);
     }
     template <class F> auto current(F action) {
         if (ready())
-            throw CError("Wire session agreement already established");
+            throw CLegacyException("Wire session agreement already established");
         return std::visit([&](const auto& ptr) { return action(*ptr); }, m_subjects[m_current]);
     }
     void advanceIfReady() {
@@ -65,7 +65,7 @@ public:
     template <class Endpoint> std::shared_ptr<const Endpoint> find(std::string_view scope) const {
         auto ptr = findIf<Endpoint>(scope);
         if (!ptr)
-            throw CError("missing or incompatible Wire session subject");
+            throw CLegacyException("missing or incompatible Wire session subject");
         return ptr;
     }
 };
@@ -102,7 +102,7 @@ public:
             advanceIfReady();
             return std::nullopt;
         }
-        throw CError("unexpected receiver-originated Wire message");
+        throw CLegacyException("unexpected receiver-originated Wire message");
     }
 };
 /// Receiver follows the same preselected order; rejects wrong direction/scope.
@@ -126,7 +126,7 @@ public:
             advanceIfReady();
             return confirmation;
         }
-        throw CError("unexpected authority-originated Wire message");
+        throw CLegacyException("unexpected authority-originated Wire message");
     }
 };
 namespace wire_detail {
@@ -134,7 +134,7 @@ template <class Entry, class Endpoint, class Session>
 std::function<std::optional<memory::Vector<Entry>>(const CContext&)>
 sessionProvider(std::shared_ptr<Session> session_ptr, std::string_view scope) {
     if (!session_ptr)
-        throw CError("missing Wire negotiation session");
+        throw CLegacyException("missing Wire negotiation session");
     auto endpoint_ptr = session_ptr->template find<Endpoint>(scope);
     return [session_ptr = std::move(session_ptr), endpoint_ptr = std::move(endpoint_ptr)](
                const CContext&) -> std::optional<memory::Vector<Entry>> {

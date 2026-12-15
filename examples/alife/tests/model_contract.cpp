@@ -82,7 +82,7 @@ void test_prototype_and_level() {
         bool rejected_bool = false;
         try {
             (void)write_tree(bytes, level, format<CAssetHeaderBinary>());
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         require(rejected_bool, "asset format accepted missing header profile");
@@ -124,7 +124,7 @@ void test_bookmark_codec() {
         bool rejected_bool = false;
         try {
             write();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         require(rejected_bool, "bookmark codec accepted invalid coordinate");

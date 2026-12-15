@@ -13,7 +13,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error(message_ptr);
@@ -42,7 +42,7 @@ class CTestFrame final : public CStreamFieldCodec {
         case Invocation::SUPPRESS_FAILURE:
             try {
                 next(stream);
-            } catch (const CError&) {
+            } catch (const CLegacyException&) {
             }
             break;
         }
@@ -82,11 +82,11 @@ CSerializedField failing_field() {
         "Value", integer_type<int>(), [](const CFieldRecord& r) { return r.m_value; },
         [](CFieldRecord& r, int value) { r.m_value = value; });
     f.m_customWrite = [](std::ostream&, const CObject&, const CFormat&, const CContext&) {
-        throw CError("deliberate property writer failure");
+        throw CLegacyException("deliberate property writer failure");
     };
     f.m_customStage = [](std::istream&, CObject&, const CFormat&,
                          const CContext&) -> std::function<void()> {
-        throw CError("deliberate property reader failure");
+        throw CLegacyException("deliberate property reader failure");
     };
     return f;
 }

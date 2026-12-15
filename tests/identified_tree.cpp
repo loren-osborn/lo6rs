@@ -13,7 +13,7 @@ template <class Operation> void reject(Operation&& operation) {
     bool rejected_bool = false;
     try {
         operation();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     LO6RS_TEST_CHECK(rejected_bool);

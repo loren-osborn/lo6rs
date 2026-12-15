@@ -104,30 +104,30 @@ namespace detail {
 using serialization::CError;
 inline void argument_count(const SchemaArguments& args, std::size_t count) {
     if (args.size() != count)
-        throw CError("wrong schema argument count");
+        throw CLegacyException("wrong schema argument count");
 }
 template <class T> T numeric_argument(const SchemaArgument& arg) {
     if constexpr (std::integral<T>) {
         const auto* bits_ptr = std::get_if<std::uint64_t>(&arg);
         if (!bits_ptr)
-            throw CError("schema integer requires a word argument");
+            throw CLegacyException("schema integer requires a word argument");
         const auto bits = *bits_ptr;
         const auto result = static_cast<T>(bits);
         if (static_cast<std::uint64_t>(result) != bits)
-            throw CError("noncanonical schema integer");
+            throw CLegacyException("noncanonical schema integer");
         return result;
     } else {
         const auto* number_ptr = std::get_if<double>(&arg);
         if (!number_ptr)
-            throw CError("schema floating value requires a double argument");
+            throw CLegacyException("schema floating value requires a double argument");
         const auto number = *number_ptr;
         if (!std::isfinite(number) ||
             number < static_cast<double>(std::numeric_limits<T>::lowest()) ||
             number > static_cast<double>(std::numeric_limits<T>::max()))
-            throw CError("invalid schema floating value");
+            throw CLegacyException("invalid schema floating value");
         const auto result = static_cast<T>(number);
         if (static_cast<double>(result) != number)
-            throw CError("inexact schema floating value");
+            throw CLegacyException("inexact schema floating value");
         return result;
     }
 }
@@ -140,15 +140,15 @@ template <class T> SchemaArgument number(T value) {
 inline void check_class_name(const CName& name) {
     name.validate();
     if (std::string_view(name.m_programmatic).starts_with("lo6rs::"))
-        throw CError("schema cannot define a reserved library class");
+        throw CLegacyException("schema cannot define a reserved library class");
     for (const auto* cls_ptr : class_registry())
         if (cls_ptr->name().m_programmatic == name.m_programmatic ||
             cls_ptr->name().m_human == name.m_human)
-            throw CError("schema cannot shadow a globally published class");
+            throw CLegacyException("schema cannot shadow a globally published class");
 }
 inline void check_clean(const CObject& object) {
     if (object.genericData() || !object.dynamicProperties().empty())
-        throw CError("schema records cannot contain supplemental fields");
+        throw CLegacyException("schema records cannot contain supplemental fields");
 }
 } // namespace detail
 
@@ -168,7 +168,7 @@ class CSchemaRegistry {
         for (const auto& codec : m_codecs)
             if (codec.m_kind == key)
                 return codec;
-        throw serialization::CError("unregistered schema type: " + std::string(key));
+        throw serialization::CLegacyException("unregistered schema type: " + std::string(key));
     }
     template <class T, class Descriptor, class Factory>
     void addNumeric(std::string key, Factory factory) {
@@ -244,7 +244,7 @@ public:
                 detail::argument_count(args, 1);
                 const auto* text_ptr = std::get_if<std::string>(&args[0]);
                 if (!text_ptr)
-                    throw serialization::CError("schema string default requires a string argument");
+                    throw serialization::CLegacyException("schema string default requires a string argument");
                 return value_type(*text_ptr);
             });
         addType<localization::CLocalizedString>(
@@ -270,7 +270,7 @@ public:
             auto type_ptr = std::invoke(rebuild, args);
             if (!lo6rs::detail::valid_owned_value_layout(type_ptr) ||
                 type_ptr->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
-                throw serialization::CError("invalid reconstructed schema type");
+                throw serialization::CLegacyException("invalid reconstructed schema type");
             // A schema-defined property must have a usable initial value.
             // Exercise the actual owned-storage contract, not a raw byte copy.
             CRuntimeValue initial(type_ptr);
@@ -297,15 +297,15 @@ public:
             if (!args)
                 continue;
             if (!result.m_kind.empty())
-                throw serialization::CError("ambiguous schema type codec");
+                throw serialization::CLegacyException("ambiguous schema type codec");
             auto recreated_ptr = codec.m_rebuild(*args);
             if (!type.equals(*recreated_ptr) || !recreated_ptr->equals(type))
-                throw serialization::CError("schema codec changed semantic descriptor");
+                throw serialization::CLegacyException("schema codec changed semantic descriptor");
             result.m_kind = codec.m_kind;
             result.m_arguments = std::move(*args);
         }
         if (result.m_kind.empty())
-            throw serialization::CError("unsupported schema descriptor");
+            throw serialization::CLegacyException("unsupported schema descriptor");
         return result;
     }
     TypePtr rebuild(const CSchemaType& type) const {
@@ -337,11 +337,11 @@ CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& co
         const auto* runtime_ptr = object_cast<const CRuntimeDefinedClass>(cls_ptr.get());
         if (!runtime_ptr || !cls_ptr->parent() || !cls_ptr->ownMethods().empty() ||
             !cls_ptr->profiles().empty() || !cls_ptr->metadataValues().empty())
-            throw serialization::CError("unsupported runtime schema declaration");
+            throw serialization::CLegacyException("unsupported runtime schema declaration");
         for (const auto* method_ptr : cls_ptr->methods())
             if (method_ptr->isRuntimeExtensible() &&
                 runtime_ptr->hasRuntimeImplementation(method_ptr->name().m_programmatic))
-                throw serialization::CError(
+                throw serialization::CLegacyException(
                     "runtime method implementation is not portable schema data");
         detail::check_class_name(cls_ptr->name());
         CSchemaClass cls;
@@ -352,12 +352,12 @@ CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& co
             context.classes().begin(), context.classes().end(),
             [&](const auto& owner_ptr) { return owner_ptr.get() == cls_ptr->parent(); });
         if (cls.m_bParentLocal && !select(*cls_ptr->parent()))
-            throw serialization::CError("selected runtime schema omits local parent");
+            throw serialization::CLegacyException("selected runtime schema omits local parent");
         if (!cls.m_bParentLocal && !cls_ptr->parent()->nativeDefinition())
-            throw serialization::CError("schema parent is not a native or local class");
+            throw serialization::CLegacyException("schema parent is not a native or local class");
         for (const auto& property : cls_ptr->ownProperties()) {
             if (!property.isRuntime() || !property.metadataValues().empty())
-                throw serialization::CError("unsupported runtime schema property");
+                throw serialization::CLegacyException("unsupported runtime schema property");
             CSchemaProperty declaration;
             declaration.m_programmatic = property.name().m_programmatic;
             declaration.m_human = property.name().m_human;
@@ -417,27 +417,27 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     using namespace serialization;
     detail::check_clean(document);
     if (!options.knowledge().m_pAssetContext || document.m_version != 1)
-        throw CError("schema requires an asset context and supported version");
+        throw CLegacyException("schema requires an asset context and supported version");
     // Use the outer asset read if present; a private class inventory below
     // prevents a caught batch failure from leaking into that transaction.
     (void)CSchemaDocument::staticClassInfo();
     if (document.m_classes.size() > options.limits().m_maxCollection)
-        throw CError("schema class limit exceeded");
+        throw CLegacyException("schema class limit exceeded");
     for (std::size_t i = 0; i < bases.size(); ++i) {
         const auto& base = bases[i];
         if (!base.m_pClass || !base.m_factory || !base.m_pClass->nativeDefinition() ||
             !base.m_pClass->isPublished() || base.m_pClass->inspectionOnly() ||
             base.m_pClass->recoveryOnly())
-            throw CError("invalid trusted schema base");
+            throw CLegacyException("invalid trusted schema base");
         for (std::size_t j = 0; j < i; ++j)
             if (bases[j].m_pClass->name().m_programmatic == base.m_pClass->name().m_programmatic)
-                throw CError("duplicate trusted schema base");
+                throw CLegacyException("duplicate trusted schema base");
     }
     serialization::detail::CAssetReadScope scope(options);
     const auto& active = scope.options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT ||
         options.knowledge().m_pAssetContext->frozen())
-        throw CError("schema installation requires mutable translated or permissive context");
+        throw CLegacyException("schema installation requires mutable translated or permissive context");
     serialization::detail::CAssetClassBatch batch(active);
     struct CInstalled {
         const CClassInfo* m_pClass;
@@ -449,7 +449,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     std::size_t remaining_string_bytes = active.limits().m_maxGraphBytes;
     auto check_string = [&](std::string_view value) {
         if (value.size() > active.limits().m_maxString || value.size() > remaining_string_bytes)
-            throw CError("schema string limit exceeded");
+            throw CLegacyException("schema string limit exceeded");
         remaining_string_bytes -= value.size();
     };
     for (const auto& declaration : document.m_classes) {
@@ -458,23 +458,23 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         check_string(declaration.m_human);
         check_string(declaration.m_parent);
         if (declaration.m_properties.size() > active.limits().m_maxCollection - property_count)
-            throw CError("schema property limit exceeded");
+            throw CLegacyException("schema property limit exceeded");
         property_count += declaration.m_properties.size();
         CInstalled parent{};
         if (declaration.m_bParentLocal) {
             auto it = installed.find(declaration.m_parent);
             if (it == installed.end())
-                throw CError("schema parent must precede its child");
+                throw CLegacyException("schema parent must precede its child");
             parent = it->second;
         } else {
             for (const auto& base : bases)
                 if (std::string_view(base.m_pClass->name().m_programmatic) == declaration.m_parent)
                     parent = {base.m_pClass, base.m_factory, 0};
             if (!parent.m_pClass)
-                throw CError("schema native base not authorized");
+                throw CLegacyException("schema native base not authorized");
         }
         if (parent.m_depth >= active.limits().m_maxDepth)
-            throw CError("schema inheritance depth limit exceeded");
+            throw CLegacyException("schema inheritance depth limit exceeded");
         CName name{declaration.m_programmatic, declaration.m_human};
         detail::check_class_name(name);
         auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(std::move(name), parent.m_pClass);
@@ -484,7 +484,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
             check_string(property.m_type.m_kind);
             if (property.m_type.m_arguments.size() >
                 active.limits().m_maxCollection - argument_count)
-                throw CError("schema argument limit exceeded");
+                throw CLegacyException("schema argument limit exceeded");
             argument_count += property.m_type.m_arguments.size();
             for (const auto& arg : property.m_type.m_arguments)
                 if (auto text_ptr = std::get_if<std::string>(&arg))
@@ -499,7 +499,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
                     std::string_view(owner_ptr->name().m_human) != declaration.m_human)
                     continue;
                 if (existing_ptr || !same_runtime_declaration(*owner_ptr, *cls_ptr))
-                    throw CError("conflicting existing runtime schema class");
+                    throw CLegacyException("conflicting existing runtime schema class");
                 existing_ptr = owner_ptr.get();
             }
         }
@@ -509,7 +509,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
                  .emplace(declaration.m_programmatic,
                           CInstalled{&cls, parent.m_factory, parent.m_depth + 1})
                  .second)
-            throw CError("duplicate runtime schema class");
+            throw CLegacyException("duplicate runtime schema class");
     }
     batch.commit();
     scope.commit();

@@ -43,18 +43,18 @@ class CSupplementaryInventory {
               (type.kind() == TypeKind::VALUE &&
                (type.nativeType() == ilcpl::type_id<std::string>() ||
                 type.nativeType() == ilcpl::type_id<bool>()))))
-            throw CError("supplementary metadata requires a scalar or native string value");
+            throw CLegacyException("supplementary metadata requires a scalar or native string value");
     }
     static void requireString(std::string_view value, const CContext& c) {
         if (value.size() > c.limits().m_maxString)
-            throw CError("supplementary metadata string limit exceeded");
+            throw CLegacyException("supplementary metadata string limit exceeded");
     }
     static void requireBag(const CDynamicPropertyBag& bag, const CContext& c) {
         const auto* schema_ptr = dynamic_property_schema();
         for (const auto& entry : bag.entries()) {
             const auto* type_ptr = schema_ptr ? schema_ptr->find(entry.m_tag) : nullptr;
             if (!type_ptr || type_ptr->m_pType != entry.m_value.descriptor())
-                throw CError("supplementary metadata requires its registered type definition");
+                throw CLegacyException("supplementary metadata requires its registered type definition");
             requireType(entry.m_value.type());
             requireString(entry.m_key, c);
             requireString(entry.m_tag, c);
@@ -69,19 +69,19 @@ class CSupplementaryInventory {
             path.size() >= c.limits().m_maxDepth ||
             path.size() > c.limits().m_maxCollection - m_totalSteps ||
             bag.entries().size() > c.limits().m_maxCollection - m_totalValues)
-            throw CError("supplementary metadata inventory limit or empty entry");
+            throw CLegacyException("supplementary metadata inventory limit or empty entry");
         requireString(cls, c);
         for (const auto& step : path) {
             requireString(step.m_field, c);
             if (step.m_field.empty() ||
                 (step.m_index && *step.m_index >= c.limits().m_maxCollection))
-                throw CError("invalid supplementary metadata location");
+                throw CLegacyException("invalid supplementary metadata location");
         }
         requireBag(bag, c);
         m_totalSteps += path.size();
         m_totalValues += bag.entries().size();
         if (!m_entries.emplace(std::move(path), CEntry{std::move(cls), std::move(bag)}).second)
-            throw CError("duplicate supplementary metadata location");
+            throw CLegacyException("duplicate supplementary metadata location");
     }
 
 public:
@@ -90,7 +90,7 @@ public:
             return;
         for (const auto& value : object.dynamicProperties())
             if (declared_property_name(object.classInfo(), value.m_key))
-                throw CError("supplementary metadata collides with a declared property");
+                throw CLegacyException("supplementary metadata collides with a declared property");
         insert(path, std::string(object.classInfo().name().m_programmatic),
                object.dynamicSnapshot(), c);
     }
@@ -99,17 +99,17 @@ public:
         if (entry == m_entries.end())
             return {};
         if (std::string_view(entry->second.m_class) != std::string_view(cls.name().m_programmatic))
-            throw CError("supplementary metadata class mismatch");
+            throw CLegacyException("supplementary metadata class mismatch");
         for (const auto& value : entry->second.m_bag.entries())
             if (declared_property_name(cls, value.m_key))
-                throw CError("supplementary metadata collides with a declared property");
+                throw CLegacyException("supplementary metadata collides with a declared property");
         auto bag = std::move(entry->second.m_bag);
         m_entries.erase(entry);
         return bag;
     }
     void requireConsumed() const {
         if (!m_entries.empty())
-            throw CError("unresolved supplementary metadata location");
+            throw CLegacyException("unresolved supplementary metadata location");
     }
     template <class F> std::string encode(const CContext& c, std::size_t budget) const {
         std::stringbuf buffer;
@@ -139,7 +139,7 @@ public:
             }
         }
         if (!out)
-            throw CError("supplementary metadata output exceeds byte budget");
+            throw CLegacyException("supplementary metadata output exceeds byte budget");
         return buffer.str();
     }
     template <class F>
@@ -149,12 +149,12 @@ public:
         CSupplementaryInventory result;
         const auto count = F::sequenceBeginRead(source);
         if (count > c.limits().m_maxCollection)
-            throw CError("supplementary metadata record limit exceeded");
+            throw CLegacyException("supplementary metadata record limit exceeded");
         for (std::size_t i = 0; i < count; ++i) {
             const auto length = F::sequenceBeginRead(source);
             if (length >= c.limits().m_maxDepth ||
                 length > c.limits().m_maxCollection - result.m_totalSteps)
-                throw CError("supplementary metadata path limit exceeded");
+                throw CLegacyException("supplementary metadata path limit exceeded");
             SupplementaryPath path;
             for (std::size_t j = 0; j < length; ++j) {
                 auto name = F::stringRead(source, c.limits().m_maxString);
@@ -166,7 +166,7 @@ public:
             auto cls = F::stringRead(source, c.limits().m_maxString);
             const auto values = F::sequenceBeginRead(source);
             if (!values || values > c.limits().m_maxCollection - result.m_totalValues)
-                throw CError("supplementary metadata value limit exceeded");
+                throw CLegacyException("supplementary metadata value limit exceeded");
             CDynamicPropertyBag bag;
             const auto* schema_ptr = dynamic_property_schema();
             for (std::size_t j = 0; j < values; ++j) {
@@ -174,22 +174,22 @@ public:
                 auto tag = F::stringRead(source, c.limits().m_maxString);
                 const auto* type_ptr = schema_ptr ? schema_ptr->find(tag) : nullptr;
                 if (!type_ptr)
-                    throw CError("unregistered supplementary metadata type");
+                    throw CLegacyException("unregistered supplementary metadata type");
                 requireType(*type_ptr->m_pType);
                 try {
                     bag.add(key, tag, type_ptr->m_pType->readDefault(source, format<F>(), c));
                 } catch (const std::out_of_range& error) {
-                    throw CError("invalid supplementary metadata value: " +
+                    throw CLegacyException("invalid supplementary metadata value: " +
                                  std::string(error.what()));
                 } catch (const std::invalid_argument& error) {
-                    throw CError("invalid supplementary metadata value: " +
+                    throw CLegacyException("invalid supplementary metadata value: " +
                                  std::string(error.what()));
                 }
             }
             result.insert(std::move(path), std::move(cls), std::move(bag), c);
         }
         if (!source || limited.remaining())
-            throw CError("supplementary metadata extent mismatch");
+            throw CLegacyException("supplementary metadata extent mismatch");
         return result;
     }
 };

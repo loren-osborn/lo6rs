@@ -13,7 +13,7 @@ void check(bool ok, std::source_location where = std::source_location::current()
 template <class F> void rejects(F fn) {
     try {
         fn();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     } catch (const std::invalid_argument&) {
         return;

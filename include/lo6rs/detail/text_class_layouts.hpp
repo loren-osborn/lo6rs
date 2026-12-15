@@ -221,7 +221,7 @@ class CTextClassLayouts {
         const auto selected = fields(cls, c);
         const auto inherited = cls.parent() ? fields(*cls.parent(), c).size() : 0;
         if (selected.size() > c.limits().m_maxCollection)
-            throw CError("Text class property count exceeded");
+            throw CLegacyException("Text class property count exceeded");
         memory::Vector<CBinaryPropertyLayout> result;
         const CBinaryConfiguration descriptions;
         for (std::size_t i = inherited; i < selected.size(); ++i) {
@@ -237,7 +237,7 @@ class CTextClassLayouts {
         const auto check_identity = [&] {
             if (name(cls, c) != entry.m_name || entry.m_name.empty() ||
                 graph_class(entry.m_name, format<CText>(), c) != &cls)
-                throw CError("invalid or ambiguous Text class layout identity");
+                throw CLegacyException("invalid or ambiguous Text class layout identity");
         };
         check_identity();
         const std::string_view stored_parent =
@@ -256,7 +256,7 @@ class CTextClassLayouts {
         // Advisory layout evidence is allowed for unshimmed classes only.
         // A contradictory description cannot replace an installed shim.
         if (has_selected_profile(cls, c))
-            throw CError("selected Text class profile mismatch: " + entry.m_name);
+            throw CLegacyException("selected Text class profile mismatch: " + entry.m_name);
         if (m_mismatchPolicy == TextClassLayoutMismatchPolicy::ALLOW_MISMATCH)
             return;
         if (auto prior = m_accepted.find(&cls); prior != m_accepted.end() &&
@@ -281,12 +281,12 @@ class CTextClassLayouts {
                 return;
             }
         }
-        throw CError("Text class layout mismatch: " + entry.m_name);
+        throw CLegacyException("Text class layout mismatch: " + entry.m_name);
     }
     std::size_t visit(const CClassInfo& cls, const CContext& c, std::size_t depth,
                       bool capture_bool) {
         if (!depth)
-            throw CError("Text class inheritance depth exceeded");
+            throw CLegacyException("Text class inheritance depth exceeded");
         const auto parent =
             cls.parent()
                 ? std::optional<std::size_t>(visit(*cls.parent(), c, depth - 1, capture_bool))
@@ -294,21 +294,21 @@ class CTextClassLayouts {
         const auto class_name = name(cls, c);
         if (class_name.empty() || class_name.size() > c.limits().m_maxString ||
             graph_class(class_name, format<CText>(), c) != &cls)
-            throw CError("invalid or ambiguous Text class layout identity");
+            throw CLegacyException("invalid or ambiguous Text class layout identity");
         if (auto prior = m_indices.find(class_name); prior != m_indices.end()) {
             const auto& entry = m_entries[prior->second];
             if (capture_bool) {
                 if (entry.m_parent != parent || entry.m_properties != ownFields(cls, c))
-                    throw CError("Text class layout mismatch: " + class_name);
+                    throw CLegacyException("Text class layout mismatch: " + class_name);
             } else
                 verifyEntry(cls, c, entry);
             return prior->second;
         }
         if (!capture_bool)
-            throw CError("missing Text class layout: " + class_name);
+            throw CLegacyException("missing Text class layout: " + class_name);
         auto properties = ownFields(cls, c);
         if (m_entries.size() >= c.limits().m_maxCollection)
-            throw CError("Text class layout count exceeded");
+            throw CLegacyException("Text class layout count exceeded");
         const auto index = m_entries.size();
         m_entries.push_back({class_name, parent, std::move(properties)});
         m_indices.emplace(class_name, index);
@@ -341,18 +341,18 @@ public:
         auto depth = m_maxDepth;
         for (auto* cls_ptr = &supplementaryClass(object); cls_ptr; cls_ptr = cls_ptr->parent()) {
             if (!depth)
-                throw CError("Text class inheritance depth exceeded");
+                throw CLegacyException("Text class inheritance depth exceeded");
             --depth;
             if (!m_capturedClasses.contains(cls_ptr)) {
                 if (m_capturedClasses.size() >= c.limits().m_maxCollection)
-                    throw CError("Text class selection count exceeded");
+                    throw CLegacyException("Text class selection count exceeded");
                 m_capturedClasses.insert(cls_ptr);
             }
         }
     }
     void capture(const CObject& object, const CContext& c) {
         if (object.genericData() && object.genericData()->m_unknownClassName)
-            throw CError("unresolved class has no verified Text layout");
+            throw CLegacyException("unresolved class has no verified Text layout");
         (void)visit(object.classInfo(), c, m_maxDepth, true);
     }
     void verify(const CClassInfo& cls, const CContext& c) {
@@ -362,7 +362,7 @@ public:
     /// descriptions are not evidence of a mismatch; unused entries are not visited.
     void verifySupplementary(const CClassInfo& cls, const CContext& c, std::size_t depth) {
         if (!depth)
-            throw CError("Text class inheritance depth exceeded");
+            throw CLegacyException("Text class inheritance depth exceeded");
         if (cls.parent())
             verifySupplementary(*cls.parent(), c, depth - 1);
         const auto class_name = name(cls, c);
@@ -376,7 +376,7 @@ public:
     static const CClassInfo& supplementaryClass(const CObject& object) {
         if (const auto* data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
             if (!data_ptr->m_pUnknownBase || !object.classInfo().isA(*data_ptr->m_pUnknownBase))
-                throw CError("invalid recovered Text class base");
+                throw CLegacyException("invalid recovered Text class base");
             return *data_ptr->m_pUnknownBase;
         }
         return object.classInfo();
@@ -394,7 +394,7 @@ public:
         for (const auto& entry : m_entries) {
             const auto* cls_ptr = graph_class(entry.m_name, format<CText>(), c);
             if (!cls_ptr)
-                throw CError("unavailable Text class layout: " + entry.m_name);
+                throw CLegacyException("unavailable Text class layout: " + entry.m_name);
             verify(*cls_ptr, c);
         }
     }

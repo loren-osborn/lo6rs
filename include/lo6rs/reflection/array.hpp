@@ -101,7 +101,7 @@ public:
         auto child = c.sequenceElement();
         validate(ptr);
         if (N > c.limits().m_maxCollection)
-            throw serialization::CError("collection limit exceeded");
+            throw serialization::CLegacyException("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, N, c);
         std::size_t index = 0;
         for (auto& x : *static_cast<const std::array<T, N>*>(ptr)) {
@@ -115,13 +115,13 @@ public:
                               const serialization::CContext& c) const {
         auto child = c.sequenceElement();
         if (N > c.limits().m_maxCollection)
-            throw serialization::CError("array size mismatch");
+            throw serialization::CLegacyException("array size mismatch");
         auto sequence = serialization::detail::sequence_reader(s, f, N, c);
         std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i) {
             if (!sequence.next())
-                throw serialization::CError("array size mismatch");
+                throw serialization::CLegacyException("array size mismatch");
             sequence.beginItem();
             values.push_back(m_pElement->readDefault(s, f, child));
             sequence.item();

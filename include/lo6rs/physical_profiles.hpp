@@ -85,7 +85,7 @@ public:
         /// Resolve an explicitly declared dependency in the required family.
         template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
             if (std::find(m_ids.begin(), m_ids.end(), id) == m_ids.end())
-                throw CError("undeclared physical component dependency: " + std::string(id));
+                throw CLegacyException("undeclared physical component dependency: " + std::string(id));
             return m_registry.resolve<Interface>(id);
         }
     };
@@ -104,22 +104,22 @@ private:
                 return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
                        (ch >= '0' && ch <= '9') || ch == '.' || ch == '-' || ch == '_';
             }))
-            throw CError("invalid physical component identity");
+            throw CLegacyException("invalid physical component identity");
     }
     template <class Interface>
     void insert(std::string id, std::shared_ptr<const Interface> component_ptr) {
         validateId(id);
         if (!component_ptr ||
             !m_components.emplace(std::move(id), Component(std::move(component_ptr))).second)
-            throw CError("null or duplicate physical component");
+            throw CLegacyException("null or duplicate physical component");
     }
     template <class Interface> std::shared_ptr<const Interface> resolve(std::string_view id) const {
         auto found = m_components.find(std::string(id));
         if (found == m_components.end())
-            throw CError("unknown physical component: " + std::string(id));
+            throw CLegacyException("unknown physical component: " + std::string(id));
         auto result_ptr = std::get_if<std::shared_ptr<const Interface>>(&found->second);
         if (!result_ptr)
-            throw CError("wrong physical component family: " + std::string(id));
+            throw CLegacyException("wrong physical component family: " + std::string(id));
         return *result_ptr;
     }
     static CDocumentConfiguration base(std::string_view name) {
@@ -139,11 +139,11 @@ private:
             configuration.m_revision = 2;
             return {std::move(configuration)};
         }
-        throw CError("unknown physical profile base: " + std::string(name));
+        throw CLegacyException("unknown physical profile base: " + std::string(name));
     }
     static void checkRecord(const CObject& record) {
         if (record.genericData() || !record.dynamicProperties().empty())
-            throw CError("physical profile records cannot contain supplemental fields");
+            throw CLegacyException("physical profile records cannot contain supplemental fields");
     }
     // Both executable profile families use the same string and integer layer.
     bool bindValue(CStreamValueConfiguration& values, const CPhysicalBinding& binding) const {
@@ -177,7 +177,7 @@ private:
         else if (binding.m_slot == "text.syntax")
             config.m_textSyntax = *resolve<CTextSyntax>(binding.m_component);
         else
-            throw CError("unsupported stream binding: " + binding.m_slot);
+            throw CLegacyException("unsupported stream binding: " + binding.m_slot);
     }
     void bindBinary(CBinaryConfiguration& config, const CPhysicalBinding& binding) const {
         // Make an explicit value configuration only if a value slot is set.
@@ -218,12 +218,12 @@ private:
         else if (binding.m_slot == "dictionary.string.source") {
             auto source_ptr = resolve<CExternalStringDictionaryProvider>(binding.m_component);
             if (!*source_ptr)
-                throw CError("empty external string dictionary provider");
+                throw CLegacyException("empty external string dictionary provider");
             config.m_externalStrings = [source_ptr](const CContext& c) { return (*source_ptr)(c); };
         } else if (binding.m_slot == "dictionary.class.source") {
             auto source_ptr = resolve<CExternalClassDictionaryProvider>(binding.m_component);
             if (!*source_ptr)
-                throw CError("empty external class dictionary provider");
+                throw CLegacyException("empty external class dictionary provider");
             config.m_externalClasses = [source_ptr](const CContext& c) { return (*source_ptr)(c); };
         } else if (binding.m_slot == "dictionary.string.digest")
             config.m_pStringDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
@@ -238,7 +238,7 @@ private:
                           BinarySection::CLASSES) == config.m_sections.end())
                 config.m_sections.insert(config.m_sections.begin(), BinarySection::CLASSES);
         } else
-            throw CError("unsupported binary binding: " + binding.m_slot);
+            throw CLegacyException("unsupported binary binding: " + binding.m_slot);
     }
 
 public:
@@ -257,7 +257,7 @@ public:
             construct) {
         static_assert(std::is_base_of_v<CPhysicalComponentDefinition, Definition>);
         if (!dependencies || !construct)
-            throw CError("null physical component definition factory");
+            throw CLegacyException("null physical component definition factory");
         CDefinitionFactory factory{
             [dependencies =
                  std::move(dependencies)](const CPhysicalComponentDefinition& definition) {
@@ -269,12 +269,12 @@ public:
                 auto component_ptr =
                     construct(static_cast<const Definition&>(definition), available);
                 if (!component_ptr)
-                    throw CError("null physical component from definition factory");
+                    throw CLegacyException("null physical component from definition factory");
                 return Component(std::move(component_ptr));
             }};
         if (!m_definitionFactories.emplace(&Definition::staticClassInfo(), std::move(factory))
                  .second)
-            throw CError("duplicate physical component definition factory");
+            throw CLegacyException("duplicate physical component definition factory");
     }
 
     CPhysicalComponentRegistry() {
@@ -319,7 +319,7 @@ public:
                 case StreamByteOrder::BIG_ENDIAN_ORDER:
                     return network_index32();
                 }
-                throw CError("invalid physical index byte order");
+                throw CLegacyException("invalid physical index byte order");
             });
         addDefinitionFactory<CPhysicalDelimitedFieldDefinition, CStreamFieldCodec>(
             [](const CPhysicalDelimitedFieldDefinition&) { return std::vector<std::string>{}; },
@@ -327,18 +327,18 @@ public:
                const CDefinitionDependencies&) {
                 auto byte = [](std::uint32_t value) {
                     if (value > 255)
-                        throw CError("invalid physical delimiter or mapping byte");
+                        throw CLegacyException("invalid physical delimiter or mapping byte");
                     return static_cast<char>(static_cast<unsigned char>(value));
                 };
                 auto optional_byte = [&](std::int32_t value) -> std::optional<char> {
                     if (value == -1)
                         return std::nullopt;
                     if (value < 0)
-                        throw CError("invalid optional physical delimiter byte");
+                        throw CLegacyException("invalid optional physical delimiter byte");
                     return byte(static_cast<std::uint32_t>(value));
                 };
                 if (definition.m_mappings.size() > 256)
-                    throw CError("too many physical escape mappings");
+                    throw CLegacyException("too many physical escape mappings");
                 CFieldDelimiterOptions options{optional_byte(definition.m_open),
                                                byte(definition.m_close),
                                                optional_byte(definition.m_escape),
@@ -425,7 +425,7 @@ public:
             [](const CPhysicalTextSyntaxDefinition& definition,
                const CDefinitionDependencies& available) {
                 if (definition.m_indentation.size() > available.maxString())
-                    throw CError("physical Text indentation limit exceeded");
+                    throw CLegacyException("physical Text indentation limit exceeded");
                 auto syntax_ptr = std::make_shared<CTextSyntax>();
                 if (definition.m_bSwapEnclosures) {
                     std::swap(syntax_ptr->m_objectOpen, syntax_ptr->m_collectionOpen);
@@ -445,7 +445,7 @@ public:
                     definition.m_sections.size() > 3 ||
                     definition.m_sections.size() > available.maxCollection() ||
                     definition.m_classVersions.size() > available.maxCollection())
-                    throw CError("physical Binary layout limit exceeded");
+                    throw CLegacyException("physical Binary layout limit exceeded");
                 auto layout_ptr = std::make_shared<CBinaryLayoutPolicy>(CBinaryLayoutPolicy{
                     definition.m_magic,
                     {definition.m_sections.begin(), definition.m_sections.end()},
@@ -460,7 +460,7 @@ public:
                     checkRecord(entry);
                     if (entry.m_name.empty() || entry.m_name.size() > available.maxString() ||
                         !layout_ptr->m_classVersions.emplace(entry.m_name, entry.m_version).second)
-                        throw CError("invalid or duplicate physical class version name");
+                        throw CLegacyException("invalid or duplicate physical class version name");
                 }
                 return layout_ptr;
             });
@@ -511,7 +511,7 @@ public:
     template <class Interface>
     void addComponent(std::string id, std::shared_ptr<const Interface> component_ptr) {
         if (id.starts_with("lo6rs."))
-            throw CError("reserved physical component namespace");
+            throw CLegacyException("reserved physical component namespace");
         insert(std::move(id), std::move(component_ptr));
     }
     /// Resolve the declaration, then reuse the existing executable compiler.
@@ -520,15 +520,15 @@ public:
                                        const CContext& limits = {}) const {
         checkRecord(profile);
         if (profile.m_version != 1)
-            throw CError("unsupported physical profile declaration version");
+            throw CLegacyException("unsupported physical profile declaration version");
         auto check_string = [&](std::string_view value) {
             if (value.size() > limits.limits().m_maxString)
-                throw CError("physical profile string limit exceeded");
+                throw CLegacyException("physical profile string limit exceeded");
         };
         for (auto size : {profile.m_bindings.size(), profile.m_extraSections.size(),
                           profile.m_sectionOrder.size()})
             if (size > limits.limits().m_maxCollection)
-                throw CError("physical profile collection limit exceeded");
+                throw CLegacyException("physical profile collection limit exceeded");
         check_string(profile.m_base);
         auto config = base(profile.m_base);
         auto* binary_ptr = std::get_if<CBinaryConfiguration>(&config.m_profile);
@@ -538,17 +538,17 @@ public:
             check_string(binding.m_slot);
             check_string(binding.m_component);
             if (!seen.insert(binding.m_slot).second)
-                throw CError("duplicate physical profile binding: " + binding.m_slot);
+                throw CLegacyException("duplicate physical profile binding: " + binding.m_slot);
             if (binding.m_slot == "binary.layout") {
                 if (!binary_ptr)
-                    throw CError("Binary layout requires a Binary base");
+                    throw CLegacyException("Binary layout requires a Binary base");
                 resolve<CBinaryLayoutPolicy>(binding.m_component)->apply(*binary_ptr);
             }
         }
         if (profile.m_binaryRevision || !profile.m_extraSections.empty() ||
             !profile.m_sectionOrder.empty()) {
             if (!binary_ptr || binary_ptr->m_magic.empty())
-                throw CError("section settings require sectioned Binary");
+                throw CLegacyException("section settings require sectioned Binary");
             if (profile.m_binaryRevision)
                 binary_ptr->m_revision = profile.m_binaryRevision;
             for (const auto& id : profile.m_extraSections) {
@@ -562,7 +562,7 @@ public:
         }
         if (binary_ptr && seen.contains("binary.layout") && !binary_ptr->m_magic.empty() &&
             binary_ptr->m_revision <= 1)
-            throw CError("explicit Binary layout requires a distinct sectioned revision");
+            throw CLegacyException("explicit Binary layout requires a distinct sectioned revision");
         for (const auto& binding : profile.m_bindings) {
             if (binding.m_slot == "binary.layout")
                 continue;
@@ -582,9 +582,9 @@ public:
                                        const CContext& limits = {}) const {
         checkRecord(declaration);
         if (declaration.m_version != 1)
-            throw CError("unsupported parameterized physical profile version");
+            throw CLegacyException("unsupported parameterized physical profile version");
         if (declaration.m_definitions.size() > limits.limits().m_maxCollection)
-            throw CError("physical component definition collection limit exceeded");
+            throw CLegacyException("physical component definition collection limit exceeded");
         // Validate all identities before resolving references. The graph is
         // processed iteratively so a malformed chain cannot recurse on the stack.
         struct CNode {
@@ -600,18 +600,18 @@ public:
         nodes.reserve(declaration.m_definitions.size());
         for (const auto& definition_ptr : declaration.m_definitions) {
             if (!definition_ptr)
-                throw CError("null physical component definition");
+                throw CLegacyException("null physical component definition");
             checkRecord(*definition_ptr);
             const auto& id = definition_ptr->m_id;
             if (id.size() > limits.limits().m_maxString)
-                throw CError("physical component definition identity limit exceeded");
+                throw CLegacyException("physical component definition identity limit exceeded");
             validateId(id);
             if (id.starts_with("lo6rs.") || m_components.contains(id) ||
                 !identities.emplace(id, nodes.size()).second)
-                throw CError("reserved or duplicate physical component definition identity");
+                throw CLegacyException("reserved or duplicate physical component definition identity");
             const auto factory = m_definitionFactories.find(&definition_ptr->classInfo());
             if (factory == m_definitionFactories.end())
-                throw CError("unsupported physical component definition class");
+                throw CLegacyException("unsupported physical component definition class");
             nodes.push_back({definition_ptr.get(), &factory->second, {}, {}});
         }
         std::vector<std::size_t> ready;
@@ -620,17 +620,17 @@ public:
             auto& node = nodes[i];
             node.m_dependencies = node.m_pFactory->m_dependencies(*node.m_pDefinition);
             if (node.m_dependencies.size() > limits.limits().m_maxCollection)
-                throw CError("physical component dependency collection limit exceeded");
+                throw CLegacyException("physical component dependency collection limit exceeded");
             for (const auto& id : node.m_dependencies) {
                 if (id.size() > limits.limits().m_maxString)
-                    throw CError("physical component dependency identity limit exceeded");
+                    throw CLegacyException("physical component dependency identity limit exceeded");
                 validateId(id);
                 const auto found = identities.find(id);
                 if (found != identities.end()) {
                     nodes[found->second].m_dependents.push_back(i);
                     ++node.m_pending;
                 } else if (!m_components.contains(id)) {
-                    throw CError("unknown physical component dependency: " + id);
+                    throw CLegacyException("unknown physical component dependency: " + id);
                 }
             }
             if (!node.m_pending)
@@ -640,7 +640,7 @@ public:
         for (std::size_t i = 0; i < ready.size(); ++i) {
             const auto& node = nodes[ready[i]];
             if (node.m_depth > limits.limits().m_maxDepth)
-                throw CError("physical component dependency depth limit exceeded");
+                throw CLegacyException("physical component dependency depth limit exceeded");
             for (const auto dependent : node.m_dependents) {
                 auto& child = nodes[dependent];
                 child.m_depth = std::max(child.m_depth, node.m_depth + 1);
@@ -649,7 +649,7 @@ public:
             }
         }
         if (ready.size() != nodes.size())
-            throw CError("cyclic physical component dependencies");
+            throw CLegacyException("cyclic physical component dependencies");
         auto local = *this;
         for (const auto i : ready) {
             const auto& node = nodes[i];

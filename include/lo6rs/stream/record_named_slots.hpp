@@ -29,13 +29,13 @@ record_named_slot(CStreamRecordValue<std::string> name, CStreamRecordValue<bool>
             name.read(in, item.m_name, c);
             if (item.m_name.size() > c.limits().m_maxString ||
                 (accept_name && !accept_name(item.m_name)))
-                throw CError("invalid named record slot name");
+                throw CLegacyException("invalid named record slot name");
             body.read(in, item.m_value, c);
         },
         [name, body, accept_name](auto& out, const Item& item, const CContext& c) {
             if (item.m_name.size() > c.limits().m_maxString ||
                 (accept_name && !accept_name(item.m_name)))
-                throw CError("invalid named record slot name");
+                throw CLegacyException("invalid named record slot name");
             name.write(out, item.m_name, c);
             body.write(out, item.m_value, c);
         }};
@@ -53,15 +53,15 @@ record_named_slots(CStreamRecordValue<CNamedRecordSlots<T>> sequence,
                    NamedSlotDuplicates duplicates) {
     using Slots = CNamedRecordSlots<T>;
     if (duplicates != NamedSlotDuplicates::ALLOW && duplicates != NamedSlotDuplicates::REJECT)
-        throw CError("invalid named slot duplicate policy");
+        throw CLegacyException("invalid named slot duplicate policy");
     auto validate = [duplicates](const Slots& slots, const CContext& c) {
         if (slots.size() > c.limits().m_maxCollection)
-            throw CError("named record slot count exceeds limit");
+            throw CLegacyException("named record slot count exceeds limit");
         if (duplicates == NamedSlotDuplicates::REJECT) {
             std::set<std::string_view> names;
             for (const auto& slot : slots)
                 if (slot && !names.insert(slot->m_name).second)
-                    throw CError("duplicate named record slot");
+                    throw CLegacyException("duplicate named record slot");
         }
     };
     return {[sequence, validate](auto& in, Slots& slots, const CContext& c) {

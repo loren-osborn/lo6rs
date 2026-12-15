@@ -28,7 +28,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
     auto after = generic_snapshot(object);
     if (!after) {
         if (!initial_format_ptr || !initial_format_ptr->m_bHumanReadable)
-            throw CError("no configured human-readable generic format");
+            throw CLegacyException("no configured human-readable generic format");
         detail::check_format(*initial_format_ptr);
         after.emplace();
         after->m_format = initial_format_ptr->m_id;

@@ -54,10 +54,10 @@ inline constexpr const char* native_codec_descriptor_error<CContextListIndex<Tag
     "contextual list index requires a named-list descriptor";
 template <class Tag, class F> struct CCodec<CContextListIndex<Tag>, F> {
     static void write(std::ostream&, const CContextListIndex<Tag>&, const CContext&) {
-        throw CError(native_codec_descriptor_error<CContextListIndex<Tag>>);
+        throw CLegacyException(native_codec_descriptor_error<CContextListIndex<Tag>>);
     }
     static CContextListIndex<Tag> read(std::istream&, const CContext&) {
-        throw CError(native_codec_descriptor_error<CContextListIndex<Tag>>);
+        throw CLegacyException(native_codec_descriptor_error<CContextListIndex<Tag>>);
     }
 };
 // A bare index codec is for explicitly positional data. A list-item descriptor

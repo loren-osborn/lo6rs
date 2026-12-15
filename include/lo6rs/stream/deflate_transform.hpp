@@ -24,7 +24,7 @@ class CDeflateTransform final : public CByteTransform {
         case DeflateWrapper::GZIP:
             return MAX_WBITS + 16;
         }
-        throw CError("invalid DEFLATE wrapper");
+        throw CLegacyException("invalid DEFLATE wrapper");
     }
     struct CEnd {
         z_stream& m_stream;
@@ -38,13 +38,13 @@ class CDeflateTransform final : public CByteTransform {
     };
     std::size_t apply(std::string_view bytes, std::ostream& out, bool forward) const {
         if (forward && m_expectedDecodedBytes && bytes.size() != *m_expectedDecodedBytes)
-            throw CError("DEFLATE decoded extent mismatch");
+            throw CLegacyException("DEFLATE decoded extent mismatch");
         z_stream stream{};
         const auto initialized = forward ? deflateInit2(&stream, m_level, Z_DEFLATED, m_windowBits,
                                                         8, Z_DEFAULT_STRATEGY)
                                          : inflateInit2(&stream, m_windowBits);
         if (initialized != Z_OK)
-            throw CError("DEFLATE initialization failed");
+            throw CLegacyException("DEFLATE initialization failed");
         const CEnd cleanup{stream, forward};
         std::size_t assigned = 0, produced = 0;
         std::array<Bytef, 4096> buffer{};
@@ -67,24 +67,24 @@ class CDeflateTransform final : public CByteTransform {
                         : inflate(&stream, Z_NO_FLUSH);
             const auto count = buffer.size() - stream.avail_out;
             if (status != Z_OK && status != Z_STREAM_END)
-                throw CError("invalid or incomplete DEFLATE stream");
+                throw CLegacyException("invalid or incomplete DEFLATE stream");
             if (count > std::numeric_limits<std::size_t>::max() - produced ||
                 (!forward && m_expectedDecodedBytes && count > *m_expectedDecodedBytes - produced))
-                throw CError("DEFLATE decoded extent exceeded");
+                throw CLegacyException("DEFLATE decoded extent exceeded");
             produced += count;
             out.write(reinterpret_cast<const char*>(buffer.data()),
                       static_cast<std::streamsize>(count));
             if (!out)
-                throw CError("DEFLATE output budget exceeded");
+                throw CLegacyException("DEFLATE output budget exceeded");
             if (status == Z_STREAM_END) {
                 if (assigned != bytes.size() || stream.avail_in)
-                    throw CError("trailing bytes after DEFLATE stream");
+                    throw CLegacyException("trailing bytes after DEFLATE stream");
                 if (!forward && m_expectedDecodedBytes && produced != *m_expectedDecodedBytes)
-                    throw CError("DEFLATE decoded extent mismatch");
+                    throw CLegacyException("DEFLATE decoded extent mismatch");
                 return bytes.size();
             }
             if (before == stream.avail_in && !count)
-                throw CError("DEFLATE made no progress");
+                throw CLegacyException("DEFLATE made no progress");
         }
     }
 
@@ -94,7 +94,7 @@ public:
         : m_windowBits(window_bits(wrapper)), m_level(level),
           m_expectedDecodedBytes(expected_decoded_bytes) {
         if (level < Z_DEFAULT_COMPRESSION || level > Z_BEST_COMPRESSION)
-            throw CError("invalid DEFLATE compression level");
+            throw CLegacyException("invalid DEFLATE compression level");
     }
     std::size_t encode(std::string_view bytes, std::ostream& out) const override {
         return apply(bytes, out, true);

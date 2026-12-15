@@ -123,7 +123,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 try {
                     std::istringstream strict(missing);
                     (void)read_tree(strict, format<CText>(), context());
-                } catch (const CError&) {
+                } catch (const CLegacyException&) {
                     rejected_missing_bool = true;
                 }
                 require(rejected_missing_bool,
@@ -244,7 +244,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     std::istringstream invalid(invalid_asset);
                     (void)read_tree_section_strict(invalid, invalid_asset.size(), asset_format,
                                                    asset_context);
-                } catch (const CError&) {
+                } catch (const CLegacyException&) {
                     rejected_bool = true;
                 }
                 require(rejected_bool, "invalid asset dimensions accepted");
@@ -267,7 +267,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     std::istringstream invalid(invalid_asset);
                     (void)read_tree_section_strict(invalid, invalid_asset.size(), asset_format,
                                                    asset_context);
-                } catch (const CError&) {
+                } catch (const CLegacyException&) {
                     rejected_bool = true;
                 }
                 require(rejected_bool, "inconsistent asset preview accepted");

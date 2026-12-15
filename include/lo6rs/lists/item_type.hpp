@@ -29,7 +29,7 @@ class CListItemType final
             return Index{value, std::move(list_ptr)};
         else {
             if (list_ptr)
-                throw serialization::CError("compact list index cannot retain an asset catalog");
+                throw serialization::CLegacyException("compact list index cannot retain an asset catalog");
             return Index{value};
         }
     }
@@ -56,7 +56,7 @@ public:
         auto owner_ptr = c.catalog<List>();
         if constexpr (!CONTEXTUAL)
             if (owner_ptr)
-                throw serialization::CError("compact list index cannot retain an asset catalog");
+                throw serialization::CLegacyException("compact list index cannot retain an asset catalog");
         return owner_ptr ? owner_ptr.get() : &m_pAccessor();
     }
     memory::any capListValueLike(std::int32_t id, const memory::any& a) const {
@@ -99,7 +99,7 @@ public:
         validate(ptr);
         auto index = *static_cast<const Index*>(ptr);
         if (c.knowledge().m_pAssetContext && !index.isNull() && &listFor(index) != capTargetList(c))
-            throw serialization::CError(
+            throw serialization::CLegacyException(
                 "named list reference belongs to a different asset catalog");
         std::string name;
         if (!index.isNull()) {

@@ -17,7 +17,7 @@ void write_reference(std::ostream& s, T* ptr, ObjectEdgeKind kind, const CContex
             s, {ptr, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
             if (ptr && id->empty())
-                throw CError("empty nonnull object identity");
+                throw CLegacyException("empty nonnull object identity");
             write_object_identity<F>(s, *id, c);
         }
         return;
@@ -31,10 +31,10 @@ void write_reference(std::ostream& s, T* ptr, ObjectEdgeKind kind, const CContex
         else if (c.bindings().m_discoverObject)
             id = c.bindings().m_discoverObject(*ptr);
         else
-            throw CError("unregistered object reference");
+            throw CLegacyException("unregistered object reference");
     }
     if (ptr && id.empty())
-        throw CError("empty nonnull object identity");
+        throw CLegacyException("empty nonnull object identity");
     write_object_identity<F>(s, id, c);
 }
 // Direct-object bindings may be borrowed or const. Do not require a shared
@@ -48,7 +48,7 @@ T* resolve_reference(const std::string& id, const CContext& c,
     auto checked = [](auto* object_ptr) {
         auto result_ptr = object_cast<T>(object_ptr);
         if (!result_ptr)
-            throw CError("incompatible object reference");
+            throw CLegacyException("incompatible object reference");
         return result_ptr;
     };
     if (auto i = c.bindings().m_objects.find(id); i != c.bindings().m_objects.end())
@@ -58,7 +58,7 @@ T* resolve_reference(const std::string& id, const CContext& c,
             return checked(i->second);
     if (c.bindings().m_resolveObject)
         return checked(c.bindings().m_resolveObject(id, expected_ptr()));
-    throw CError("unresolved or read-only object reference: " + id);
+    throw CLegacyException("unresolved or read-only object reference: " + id);
 }
 
 template <class T, class F> T* read_bound_reference(std::istream& s, const CContext& c) {
@@ -73,7 +73,7 @@ template <class T> std::shared_ptr<T> reference_owner(T* target_ptr) {
         return {};
     auto owner = target_ptr->weak_from_this().lock();
     if (!owner)
-        throw CError("shared reference target has no shared owner");
+        throw CLegacyException("shared reference target has no shared owner");
     return std::shared_ptr<T>(std::move(owner), target_ptr);
 }
 
@@ -87,7 +87,7 @@ std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, co
             s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);
         auto result = shared_object_cast<T>(owner);
         if (owner && !result)
-            throw CError("incompatible object reference");
+            throw CLegacyException("incompatible object reference");
         return result;
     }
     return reference_owner(read_bound_reference<T, F>(s, c));

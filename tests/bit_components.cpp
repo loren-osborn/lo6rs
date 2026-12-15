@@ -19,7 +19,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error(message_ptr);
@@ -35,10 +35,10 @@ public:
         return {StreamBoundaryKind::FIXED_BITS, {}, 3};
     }
     void write(std::ostream&, std::size_t) const override {
-        throw CError("unexpected write");
+        throw CLegacyException("unexpected write");
     }
     std::size_t read(std::istream&) const override {
-        throw CError("unexpected read");
+        throw CLegacyException("unexpected read");
     }
 };
 class CBitDeclaredInteger final : public CStreamIntegerCodec {
@@ -139,7 +139,7 @@ void errors() {
         [&] {
             write_aligned_payload(writer, 1, [](std::ostream& out) {
                 out.put('x');
-                throw CError("fail");
+                throw CLegacyException("fail");
             });
         },
         "throw accepted");
@@ -176,7 +176,7 @@ void errors() {
         [&] {
             read_aligned_payload(reader, 1, [](std::istream& in) {
                 (void)in.get();
-                throw CError("fail");
+                throw CLegacyException("fail");
             });
         },
         "throwing read");

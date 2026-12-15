@@ -478,7 +478,7 @@ private:
 #if LO6RS_HAS_EXCEPTIONS
     void requireAssetRead() const {
         if (!hasActiveAssetRead())
-            throw CError("compatibility changes require an active asset read");
+            throw CLegacyException("compatibility changes require an active asset read");
     }
 #endif
 };
@@ -514,7 +514,7 @@ public:
           m_staged{m_pTarget->m_mode, {}, m_pTarget->m_classes, {}, 0, {}, {}},
           m_originalCount(m_staged.m_classes.size()) {
         if (m_staged.m_mode == CompatibilityMode::STRICT)
-            throw CError("class batch requires translated or permissive context");
+            throw CLegacyException("class batch requires translated or permissive context");
     }
     CAssetClassBatch(const CAssetClassBatch&) = delete;
     CAssetClassBatch& operator=(const CAssetClassBatch&) = delete;
@@ -523,7 +523,7 @@ public:
     void commit() {
         if (m_bCommitted || target(m_active) != m_pTarget ||
             m_pTarget->m_classes.size() != m_originalCount || m_pTarget->m_mode != m_staged.m_mode)
-            throw CError("asset class batch target changed during staging");
+            throw CLegacyException("asset class batch target changed during staging");
         // memory::CAllocator is always equal; swapping vectors is noexcept.
         m_pTarget->m_classes.swap(m_staged.m_classes);
         m_bCommitted = true;

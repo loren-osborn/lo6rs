@@ -15,18 +15,18 @@ inline bool CAssetContext::visible(const CState& state, const CClassInfo& cls) {
 inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls,
                                          CCompatibilityProfile profile) {
     if (state.m_mode == CompatibilityMode::STRICT || !visible(state, cls))
-        throw CError(
+        throw CLegacyException(
             "strict asset context or invisible class cannot select compatibility profiles");
     cls.validateProfile(profile);
     if (state.m_profiles.contains(&cls))
-        throw CError("asset context already has a class profile");
+        throw CLegacyException("asset context already has a class profile");
     state.m_profiles.emplace(&cls, memory::make_shared<CCompatibilityProfile>(std::move(profile)));
 }
 inline void CAssetContext::selectProfile(CState& state, const CClassInfo& cls, std::string name) {
     if (auto it = state.m_profiles.find(&cls); it != state.m_profiles.end()) {
         if (it->second->m_name.m_programmatic == std::string_view(name))
             return;
-        throw CError("asset context already has a different class profile");
+        throw CLegacyException("asset context already has a different class profile");
     }
     selectProfile(state, cls, cls.profile(name));
 }
@@ -42,11 +42,11 @@ CAssetContext::addClass(CState& state, std::unique_ptr<CClassInfo> info_ptr,
         info_ptr->isPublished() || info_ptr->nativeDefinition() || info_ptr->recoveryOnly() ||
         info_ptr->inspectionOnly() || !info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
         info_ptr->parent()->inspectionOnly() || !visible(state, *info_ptr->parent()))
-        throw CError("invalid contextual runtime definition or parent");
+        throw CLegacyException("invalid contextual runtime definition or parent");
     for (const auto& other_ptr : state.m_classes)
         if (other_ptr->name().m_programmatic == info_ptr->name().m_programmatic ||
             other_ptr->name().m_human == info_ptr->name().m_human)
-            throw CError("duplicate contextual class name");
+            throw CLegacyException("duplicate contextual class name");
     validate_metadata(info_ptr->m_metadata, MetadataTarget::CLASS_DEFINITION,
                       info_ptr->name().m_programmatic, true);
     info_ptr->validatePropertyMetadata(true);
@@ -89,7 +89,7 @@ inline const CClassInfo& detail::CAssetClassBatch::addClass(
     std::unique_ptr<CClassInfo> info_ptr,
     std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
     if (m_bCommitted)
-        throw CError("asset class batch already committed");
+        throw CLegacyException("asset class batch already committed");
     return CAssetContext::addClass(m_staged, std::move(info_ptr), std::move(factory));
 }
 inline bool CContext::classVisible(const CClassInfo& cls) const {
@@ -174,7 +174,7 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext&
     for (std::size_t i = 0; i < result.size(); ++i)
         for (std::size_t j = 0; j < i; ++j)
             if (result[i].m_name == result[j].m_name)
-                throw CError("conflicting serialized field names");
+                throw CLegacyException("conflicting serialized field names");
     return result;
 }
 /// One private source object per participating class translation, in base-to-
@@ -192,7 +192,7 @@ class CTranslationSources {
                 return;
         auto source_ptr = factory(*profile.m_pTranslation);
         if (!source_ptr)
-            throw CError("class translation returned no source object");
+            throw CLegacyException("class translation returned no source object");
         m_sources.push_back({&profile, std::move(source_ptr)});
     }
 
@@ -210,7 +210,7 @@ public:
         for (auto& entry : m_sources)
             if (entry.m_pProfile == &profile)
                 return *entry.m_pSource;
-        throw CError("missing class translation source object");
+        throw CLegacyException("missing class translation source object");
     }
     void apply(CObject& native) const {
         for (auto& entry : m_sources)

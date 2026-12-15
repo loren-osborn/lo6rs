@@ -10,11 +10,11 @@ struct CFramed : CBinary {
     static void tag(std::ostream& out, unsigned char value) {
         out.put(static_cast<char>(value));
         if (!out)
-            throw CError("framed write failed");
+            throw CLegacyException("framed write failed");
     }
     static void expect(std::istream& in, unsigned char value) {
         if (in.get() != value)
-            throw CError("unexpected framed tag");
+            throw CLegacyException("unexpected framed tag");
     }
     static void beginWrite(std::ostream& out) {
         tag(out, OBJECT);
@@ -38,13 +38,13 @@ struct CFramed : CBinary {
         expect(in, FIELD);
         auto key = CBinary::stringRead(in, c.limits().m_maxString);
         if (key.empty())
-            throw CError("empty framed key");
+            throw CLegacyException("empty framed key");
         return key;
     }
     static void fieldRead(std::istream& in, std::string_view name) {
         auto key = nextField(in, CContext{});
         if (!key || *key != name)
-            throw CError("unexpected framed field");
+            throw CLegacyException("unexpected framed field");
     }
     static void sequenceBeginWrite(std::ostream& out, std::size_t n) {
         tag(out, SEQUENCE);
@@ -62,7 +62,7 @@ struct CFramed : CBinary {
     template <class T> static T scalarRead(std::istream& in) {
         expect(in, LEAF);
         if (CBinary::sequenceBeginRead(in) != sizeof(T))
-            throw CError("incorrect framed scalar size");
+            throw CLegacyException("incorrect framed scalar size");
         return CBinary::scalarRead<T>(in);
     }
     static void stringWrite(std::ostream& out, std::string_view value) {
@@ -78,10 +78,10 @@ struct CFramed : CBinary {
         result.m_kind = CGenericValue::Kind::FRAGMENT;
         auto take = [&]() -> unsigned char {
             if (result.m_spelling.size() >= c.limits().m_maxString)
-                throw CError("framed opaque byte limit");
+                throw CLegacyException("framed opaque byte limit");
             auto ch = in.get();
             if (ch == EOF)
-                throw CError("truncated framed value");
+                throw CLegacyException("truncated framed value");
             result.m_spelling.push_back(static_cast<char>(ch));
             return static_cast<unsigned char>(ch);
         };
@@ -93,13 +93,13 @@ struct CFramed : CBinary {
         };
         auto payload = [&](std::size_t n) {
             if (n > c.limits().m_maxString - result.m_spelling.size())
-                throw CError("framed opaque byte limit");
+                throw CLegacyException("framed opaque byte limit");
             while (n--)
                 take();
         };
         auto capture = [&](auto&& self, std::size_t depth) -> void {
             if (depth >= c.limits().m_maxDepth)
-                throw CError("framed opaque depth limit");
+                throw CLegacyException("framed opaque depth limit");
             switch (take()) {
             case LEAF:
                 payload(length());
@@ -107,7 +107,7 @@ struct CFramed : CBinary {
             case SEQUENCE: {
                 auto n = length();
                 if (n > c.limits().m_maxCollection)
-                    throw CError("framed sequence limit");
+                    throw CLegacyException("framed sequence limit");
                 while (n--)
                     self(self, depth + 1);
                 break;
@@ -116,10 +116,10 @@ struct CFramed : CBinary {
                 std::size_t n = 0;
                 while (in.peek() != END) {
                     if (n++ >= c.limits().m_maxCollection || take() != FIELD)
-                        throw CError("invalid framed object");
+                        throw CLegacyException("invalid framed object");
                     auto size = length();
                     if (!size)
-                        throw CError("empty framed key");
+                        throw CLegacyException("empty framed key");
                     payload(size);
                     self(self, depth + 1);
                 }
@@ -127,7 +127,7 @@ struct CFramed : CBinary {
                 break;
             }
             default:
-                throw CError("unknown framed tag");
+                throw CLegacyException("unknown framed tag");
             }
         };
         capture(capture, 0);
@@ -147,10 +147,10 @@ struct CFramed : CBinary {
         std::istringstream check(bytes);
         (void)readGeneric(check, c);
         if (check.peek() != EOF)
-            throw CError("trailing framed opaque bytes");
+            throw CLegacyException("trailing framed opaque bytes");
         out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
         if (!out)
-            throw CError("framed opaque write failed");
+            throw CLegacyException("framed opaque write failed");
     }
 };
 // The same framing can preserve opaque values without promising candidate

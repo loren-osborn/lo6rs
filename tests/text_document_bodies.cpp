@@ -16,7 +16,7 @@ void check(bool condition, const char* message_ptr) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected Text document body error");
@@ -420,7 +420,7 @@ void prefix() {
     std::istringstream rejected(body + "!");
     target = Point{7, 8};
     rejects([&] {
-        layout.readTextPrefix(rejected, target, {}, [] { throw CError("outer extent mismatch"); });
+        layout.readTextPrefix(rejected, target, {}, [] { throw CLegacyException("outer extent mismatch"); });
     });
     check(target == Point(7, 8) && target.dynamicProperties().empty(),
           "extent check committed partial record");

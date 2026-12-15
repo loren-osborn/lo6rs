@@ -23,7 +23,7 @@ class CWireMessageCodec {
     static void putBytes(std::ostream& out, std::string_view bytes, std::size_t limit,
                          bool nonempty) {
         if (bytes.size() > limit || (nonempty && bytes.empty()))
-            throw CError("invalid Wire message field extent");
+            throw CLegacyException("invalid Wire message field extent");
         network_index32()->write(out, bytes.size());
         detail::literal(out, bytes);
     }
@@ -31,7 +31,7 @@ class CWireMessageCodec {
                                 std::size_t limit, bool nonempty) {
         const auto size = network_index32()->read(in);
         if (size > bound.remaining() || size > limit || (nonempty && !size))
-            throw CError("invalid Wire message field extent");
+            throw CLegacyException("invalid Wire message field extent");
         return detail::sized_string_read(in, size, limit, std::string{});
     }
     void putToken(std::ostream& out, const CWireDictionaryToken& token) const {
@@ -49,7 +49,7 @@ public:
         : m_maxFrame(limits.limits().m_maxGraphBytes), m_maxString(limits.limits().m_maxString) {}
     std::string encode(const CWireDictionaryMessage& message) const {
         if (m_maxFrame < HEADER_BYTES)
-            throw CError("Wire message frame limit exceeded");
+            throw CLegacyException("Wire message frame limit exceeded");
         std::stringbuf buffer;
         auto remaining = std::min(m_maxFrame - HEADER_BYTES, static_cast<std::size_t>(UINT32_MAX));
         detail::CLimitedOutput limited(&buffer, remaining);
@@ -68,7 +68,7 @@ public:
                     else if (value.m_decision == WireDictionaryDecision::REQUEST)
                         detail::put(body, 1);
                     else
-                        throw CError("invalid Wire message decision");
+                        throw CLegacyException("invalid Wire message decision");
                 } else if constexpr (std::is_same_v<T, CWireDictionaryTransfer>) {
                     detail::put(body, 3);
                     putToken(body, value.m_token);
@@ -96,15 +96,15 @@ public:
         const auto max_frame = std::min(m_maxFrame, available);
         if (max_frame < HEADER_BYTES ||
             detail::sized_string_read(in, 4, 4, std::string{}) != "LWN1")
-            throw CError("invalid Wire message header");
+            throw CLegacyException("invalid Wire message header");
         auto size = network_index32()->read(in);
         if (!size || size > max_frame - HEADER_BYTES)
-            throw CError("Wire message frame limit exceeded");
+            throw CLegacyException("Wire message frame limit exceeded");
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream body(&limited);
         const auto kind = detail::get(body);
         if (kind < 1 || kind > 4)
-            throw CError("unknown Wire message kind");
+            throw CLegacyException("unknown Wire message kind");
         auto token = getToken(body, limited);
         CWireDictionaryMessage result;
         switch (kind) {
@@ -114,7 +114,7 @@ public:
         case 2: {
             const auto decision = detail::get(body);
             if (decision != 0 && decision != 1)
-                throw CError("invalid Wire message decision");
+                throw CLegacyException("invalid Wire message decision");
             result = CWireDictionaryReply{std::move(token), decision == 0
                                                                 ? WireDictionaryDecision::MATCH
                                                                 : WireDictionaryDecision::REQUEST};
@@ -128,15 +128,15 @@ public:
             result = CWireDictionaryConfirmation{std::move(token)};
             break;
         default:
-            throw CError("unknown Wire message kind");
+            throw CLegacyException("unknown Wire message kind");
         }
         if (limited.remaining() || !body)
-            throw CError("Wire message body extent mismatch");
+            throw CLegacyException("Wire message body extent mismatch");
         return result;
     }
     CWireDictionaryMessage decode(std::string_view bytes) const {
         if (bytes.size() > m_maxFrame)
-            throw CError("Wire message frame limit exceeded");
+            throw CLegacyException("Wire message frame limit exceeded");
         std::istringstream in{std::string(bytes)};
         auto result = read(in, bytes.size());
         binary_detail::require_end(in);

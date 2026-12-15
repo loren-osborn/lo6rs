@@ -12,7 +12,7 @@ void check(bool condition, const char* message) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected transform rejection");
@@ -41,11 +41,11 @@ public:
     }
     std::size_t decode(std::string_view input, std::ostream& out) const override {
         if (input.size() % 2)
-            throw CError("incomplete pair");
+            throw CLegacyException("incomplete pair");
         for (std::size_t i = 0; i < input.size(); i += 2) {
             if ((static_cast<unsigned char>(input[i]) ^ static_cast<unsigned char>(input[i + 1])) !=
                 255u)
-                throw CError("incorrect complement");
+                throw CLegacyException("incorrect complement");
             out.put(input[i]);
         }
         return input.size();

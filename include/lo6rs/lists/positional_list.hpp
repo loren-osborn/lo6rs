@@ -170,7 +170,7 @@ struct CCodec<CPositionalList<Storage>, F> {
     using T = typename List::Value;
     static void write(std::ostream& out, const List& list, const CContext& context) {
         if (!list.elementType().equals(*value_type<T>()))
-            throw CError("non-default list requires its element descriptor");
+            throw CLegacyException("non-default list requires its element descriptor");
         CCodec<Storage, F>::write(out, list.values(), context);
     }
     static List read(std::istream& in, const CContext& context) {

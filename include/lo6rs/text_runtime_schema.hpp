@@ -119,12 +119,12 @@ class CTextRuntimeSchemaEnvelope {
     void header(std::istream& in, Mode mode) const {
         for (char expected : magic(mode))
             if (detail::get(in) != expected)
-                throw CError("invalid Text runtime schema envelope header");
+                throw CLegacyException("invalid Text runtime schema envelope header");
     }
     static void requireTag(std::istream& in, std::string_view tag) {
         for (char expected : tag)
             if (detail::get(in) != expected)
-                throw CError("invalid Text runtime schema section tag");
+                throw CLegacyException("invalid Text runtime schema section tag");
     }
     // Section tags have distinct initial characters. Look ahead by one byte
     // without seeking or consuming the next section when metadata is absent.
@@ -161,7 +161,7 @@ class CTextRuntimeSchemaEnvelope {
         default_stream_text().readObjectStrict(payload, bytes.size(), declaration,
                                                c.nestedDocumentIsolated());
         if (declaration.m_version != 1)
-            throw CError("unsupported Text runtime schema version");
+            throw CLegacyException("unsupported Text runtime schema version");
         return declaration;
     }
 
@@ -169,12 +169,12 @@ class CTextRuntimeSchemaEnvelope {
     void writeDocument(std::ostream& out, const schema::CSchemaRegistry& codecs,
                        const CContext& options, Mode mode, Write write) const {
         if (!out)
-            throw CError("invalid Text runtime schema output");
+            throw CLegacyException("invalid Text runtime schema output");
         auto child = options.nestedDocumentInheritingKnowledge();
         if (options.knowledge().m_pAssetContext &&
             !std::ranges::equal(options.contextualClasses(),
                                 options.knowledge().m_pAssetContext->classes()))
-            throw CError("Text runtime schema requires published source definitions");
+            throw CLegacyException("Text runtime schema requires published source definitions");
         detail::CTextClassLayouts layouts(child, layoutEvidence());
         const auto encode_declaration = [&] {
             const auto declarations =
@@ -235,7 +235,7 @@ class CTextRuntimeSchemaEnvelope {
     std::optional<schema::CSchemaDocument> inspectSchema(std::istream& in, const CContext& c,
                                                          Mode mode) const {
         if (!in)
-            throw CError("invalid Text runtime schema input");
+            throw CLegacyException("invalid Text runtime schema input");
         detail::CLimitedInput limited(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&limited);
         header(bounded, mode);
@@ -243,7 +243,7 @@ class CTextRuntimeSchemaEnvelope {
             return std::nullopt;
         auto result = schemaPart(bounded, c);
         if (!indented() && detail::get(bounded) != '\n')
-            throw CError("invalid Text runtime schema separator");
+            throw CLegacyException("invalid Text runtime schema separator");
         return result;
     }
     schema::CSchemaDocument inspect(std::istream& in, const CContext& c, Mode mode) const {
@@ -253,7 +253,7 @@ class CTextRuntimeSchemaEnvelope {
     std::optional<memory::Vector<CBinaryClassLayout>> inspectLayouts(std::istream& in,
                                                                      const CContext& c) const {
         if (!classLayouts() || !in)
-            throw CError("Text class layout section not selected or invalid input");
+            throw CLegacyException("Text class layout section not selected or invalid input");
         detail::CLimitedInput limited(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&limited);
         if (taggedSections() && !optionalTag(bounded, "layouts\n"))
@@ -263,7 +263,7 @@ class CTextRuntimeSchemaEnvelope {
     }
     CTextSchemaMetadata inspectMetadata(std::istream& in, const CContext& c, Mode mode) const {
         if (!in)
-            throw CError("invalid Text runtime schema input");
+            throw CLegacyException("invalid Text runtime schema input");
         // One aggregate limit for the whole prelude, including the payload tag.
         detail::CLimitedInput limited(in.rdbuf(), c.limits().m_maxGraphBytes);
         std::istream bounded(&limited);
@@ -280,7 +280,7 @@ class CTextRuntimeSchemaEnvelope {
         while (detail::merge_space(payload.rdbuf()->sgetc()))
             payload.rdbuf()->sbumpc();
         if (!payload || payload.rdbuf()->sgetc() != EOF)
-            throw CError("Text runtime schema payload extent mismatch");
+            throw CLegacyException("Text runtime schema payload extent mismatch");
     }
     // Direct bodies lack their own root type header. Bind the explicit class
     // name to the caller-owned destination rather than constructing a new root.
@@ -292,7 +292,7 @@ class CTextRuntimeSchemaEnvelope {
             name.size() > c.limits().m_maxString ||
             detail::graph_class(name, format<CText>(), c) != &cls ||
             (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls)))
-            throw CError("unregistered or rejected direct Text object class");
+            throw CLegacyException("unregistered or rejected direct Text object class");
         return name;
     }
     template <class Read>
@@ -300,7 +300,7 @@ class CTextRuntimeSchemaEnvelope {
                       std::span<const schema::CSchemaNativeBase> bases, const CContext& options,
                       Mode mode, Read read) const {
         if (!in)
-            throw CError("invalid Text runtime schema input");
+            throw CLegacyException("invalid Text runtime schema input");
         return read_asset_document(in, options, [&](std::istream& bounded, const CContext& active) {
             auto metadata = inspectMetadata(bounded, active, mode);
             auto& declaration = metadata.m_runtimeDeclarations;
@@ -414,7 +414,7 @@ public:
             (emission != TextSchemaEmission::ALL &&
              emission != TextSchemaEmission::DECLARATIONS_ONLY &&
              emission != TextSchemaEmission::LAYOUTS_ONLY && emission != TextSchemaEmission::NONE))
-            throw CError("invalid Text metadata emission policy");
+            throw CLegacyException("invalid Text metadata emission policy");
         auto result = *this;
         result.m_metadataEmission = emission;
         return result;
@@ -433,7 +433,7 @@ public:
              policy != TextClassLayoutPolicy::SUPPLEMENTARY) ||
             (policy == TextClassLayoutPolicy::EXACT &&
              m_declarationPolicy == TextRuntimeDeclarationPolicy::ON_DEMAND))
-            throw CError("invalid Text class layout policy");
+            throw CLegacyException("invalid Text class layout policy");
         auto result = *this;
         result.m_layoutPolicy = policy;
         return result;
@@ -452,7 +452,7 @@ public:
     CTextRuntimeSchemaEnvelope
     withClassLayoutMismatchHandler(TextClassLayoutMismatchHandler handler) const {
         if (!classLayouts())
-            throw CError("Text class layout section not selected");
+            throw CLegacyException("Text class layout section not selected");
         auto result = *this;
         result.m_mismatchHandler = std::move(handler);
         return result;
@@ -466,7 +466,7 @@ public:
     withClassLayoutMismatchPolicy(TextClassLayoutMismatchPolicy policy) const {
         if (!classLayouts() || (policy != TextClassLayoutMismatchPolicy::REQUIRE_MATCH &&
                                 policy != TextClassLayoutMismatchPolicy::ALLOW_MISMATCH))
-            throw CError("invalid Text class layout mismatch policy");
+            throw CLegacyException("invalid Text class layout mismatch policy");
         auto result = *this;
         result.m_mismatchPolicy = policy;
         return result;
@@ -483,7 +483,7 @@ public:
              policy != TextRuntimeDeclarationPolicy::ON_DEMAND) ||
             (policy == TextRuntimeDeclarationPolicy::ON_DEMAND && classLayouts() &&
              !supplementaryLayouts()))
-            throw CError("invalid Text runtime declaration policy");
+            throw CLegacyException("invalid Text runtime declaration policy");
         auto result = *this;
         result.m_declarationPolicy = policy;
         return result;
@@ -618,7 +618,7 @@ public:
                            [&](std::istringstream& payload, std::size_t, const CContext& child) {
                                const auto name = quoted_string()->read(payload, child, {});
                                if (name != directClass(object, child))
-                                   throw CError("direct Text object class mismatch");
+                                   throw CLegacyException("direct Text object class mismatch");
                                // The entire outer frame is already staged in a string buffer.
                                // Its remaining extent is exact; no seek on the caller stream.
                                const auto size =

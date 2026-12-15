@@ -437,7 +437,7 @@ public:
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, *static_cast<const T*>(ptr), c);
         } else
-            throw serialization::CError("type has no serialization contract");
+            throw serialization::CLegacyException("type has no serialization contract");
     }
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
@@ -447,7 +447,7 @@ public:
             return;
         }
         if constexpr (serialization::native_codec_descriptor_error<T> != nullptr)
-            throw serialization::CError(serialization::native_codec_descriptor_error<T>);
+            throw serialization::CLegacyException(serialization::native_codec_descriptor_error<T>);
         else if constexpr (serialization::FullySerializable<T> && std::is_move_assignable_v<T>) {
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
@@ -460,7 +460,7 @@ public:
             } else
                 *static_cast<T*>(ptr) = std::move(v);
         } else
-            throw serialization::CError("type has no deserialization contract");
+            throw serialization::CLegacyException("type has no deserialization contract");
     }
 };
 /// Ordinary unconstrained native descriptor. Finality makes its fast paths
@@ -543,11 +543,11 @@ public:
     }
     void write(std::ostream&, const void*, const serialization::CFormat&,
                const serialization::CContext&) const override {
-        throw serialization::CError("void cannot be serialized");
+        throw serialization::CLegacyException("void cannot be serialized");
     }
     void read(std::istream&, void*, const serialization::CFormat&,
               const serialization::CContext&) const override {
-        throw serialization::CError("void cannot be deserialized");
+        throw serialization::CLegacyException("void cannot be deserialized");
     }
 };
 template <> class CNativeType<void> final : public CNativeTypeBase<void> {

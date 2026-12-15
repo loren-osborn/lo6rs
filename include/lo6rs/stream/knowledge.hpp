@@ -72,13 +72,13 @@ class CKnowledgePlan {
     static void validate(const CKnowledgeKey& key) {
         if (key.m_scope.empty() || key.m_kind < KnowledgeKind::CLASS_SCHEMA ||
             key.m_kind > KnowledgeKind::DYNAMIC_VOCABULARY)
-            throw CError("invalid knowledge subject");
+            throw CLegacyException("invalid knowledge subject");
     }
     static void validate(const CKnowledgeFact& fact) {
         validate(fact.m_key);
         if (fact.m_fidelity != KnowledgeFidelity::APPROXIMATE &&
             fact.m_fidelity != KnowledgeFidelity::EXACT)
-            throw CError("invalid knowledge fidelity");
+            throw CLegacyException("invalid knowledge fidelity");
     }
     static void supply(CKnowledgeReport& result, const CKnowledgeFact& fact) {
         auto [entry, inserted] = result.m_available.emplace(fact.m_key, fact.m_fidelity);
@@ -95,7 +95,7 @@ public:
         std::set<std::string> ids;
         for (const auto& step : m_steps) {
             if (step.m_id.empty() || !ids.insert(step.m_id).second)
-                throw CError("empty or duplicate knowledge step identity");
+                throw CLegacyException("empty or duplicate knowledge step identity");
             for (const auto& fact : step.m_requires)
                 validate(fact);
             for (const auto& fact : step.m_provides)

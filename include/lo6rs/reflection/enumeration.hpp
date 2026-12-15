@@ -113,7 +113,7 @@ public:
                 *static_cast<T*>(ptr) = v;
                 return;
             }
-        throw serialization::CError("unknown enum choice");
+        throw serialization::CLegacyException("unknown enum choice");
     }
 };
 template <EnumerationStorage T> using CEnumType = CEnumeratedType<T>;

@@ -22,10 +22,10 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
         if (traversal.nodeCount() >= c.limits().m_maxCollection)
-            throw CError("graph node limit exceeded");
+            throw CLegacyException("graph node limit exceeded");
         if (plan.budgetsExplicitTableIds() &&
             (id.empty() || id.size() > c.limits().m_maxString || !used_ids.insert(id).second))
-            throw CError("invalid or duplicate graph identity");
+            throw CLegacyException("invalid or duplicate graph identity");
         return id;
     };
     c.bindings().m_discoverObject = [&](const CObject& o) {
@@ -42,7 +42,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         if (original_ptr->identityEncoding() != c.identityEncoding() ||
             (c.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED &&
              original_ptr->identityFormat() != f.m_id))
-            throw CError("original graph requires its identity encoding");
+            throw CLegacyException("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original_ptr->size(); ++i) {
             auto id = original_ptr->identity(i);
             if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
@@ -74,43 +74,43 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     for (std::size_t i = 0; i < traversal.nodeCount(); ++i) {
         const auto* node_ptr = &traversal.node(i);
         if (!traversal.beginDefinition(*node_ptr, c.limits().m_maxCollection))
-            throw CError("duplicate staged graph definition");
+            throw CLegacyException("duplicate staged graph definition");
         auto id = traversal.identity(i);
         auto& cls = node_ptr->classInfo();
         const auto* evidence_ptr = node_ptr->genericData();
         if (!(evidence_ptr && evidence_ptr->m_unknownClassName) &&
             (!cls.constructible() ||
              (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
-            throw CError("nonconstructible or rejected graph class");
+            throw CLegacyException("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.m_bHumanReadable ? names.m_human : names.m_programmatic);
         if (auto data_ptr = node_ptr->genericData();
             data_ptr && (!data_ptr->m_properties.empty() || data_ptr->m_unknownClassName)) {
             if (!original_ptr)
-                throw CError("opaque graph fields require the original ObjectGraph identity order");
+                throw CLegacyException("opaque graph fields require the original ObjectGraph identity order");
             if (data_ptr->m_unknownClassName) {
                 if (detail::has_selected_profile(cls, c) ||
                     c.unknownClasses() != UnknownClassPolicy::PRESERVE)
-                    throw CError("unresolved class requires original graph preservation");
+                    throw CLegacyException("unresolved class requires original graph preservation");
                 if (f.m_pGraphParametersWrite || f.m_pGraphBodyWrite)
-                    throw CError(
+                    throw CLegacyException(
                         "unknown class requires ordinary graph construction and body framing");
                 if (data_ptr->m_format != f.m_id)
-                    throw CError("unknown object requires original format");
+                    throw CLegacyException("unknown object requires original format");
                 name = *data_ptr->m_unknownClassName;
                 auto& base = data_ptr->m_pUnknownBase ? *data_ptr->m_pUnknownBase
                                                       : (cls.parent() ? *cls.parent() : cls);
                 if (!detail::allow_unknown_class(name, base, c))
-                    throw CError("rejected unknown class");
+                    throw CLegacyException("rejected unknown class");
             }
         } else if (detail::graph_class(name, f, c) != &cls)
-            throw CError("ambiguous or unregistered graph class");
+            throw CLegacyException("ambiguous or unregistered graph class");
         if (name.size() > remaining || name.size() > c.limits().m_maxString)
-            throw CError("graph class name limit exceeded");
+            throw CLegacyException("graph class name limit exceeded");
         remaining -= name.size();
         if (plan.budgetsExplicitTableIds()) {
             if (id.size() > remaining)
-                throw CError("graph identity byte limit exceeded");
+                throw CLegacyException("graph identity byte limit exceeded");
             remaining -= id.size();
         }
         std::stringbuf buffer;
@@ -125,11 +125,11 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         else
             write_object(payload, *node_ptr, f, c);
         if (!payload)
-            throw CError("graph body write failed or byte budget exceeded");
+            throw CLegacyException("graph body write failed or byte budget exceeded");
         records.push_back({{std::move(name), std::move(id)}, buffer.str()});
     }
     if (!s)
-        throw CError("graph output stream is invalid");
+        throw CLegacyException("graph output stream is invalid");
     remaining = c.limits().m_maxGraphBytes;
     detail::CLimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
@@ -140,7 +140,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     else
         detail::write_graph_table(out, records, f, c);
     if (!out)
-        throw CError("graph write failed or byte budget exceeded");
+        throw CLegacyException("graph write failed or byte budget exceeded");
 }
 /// Serialize reachable objects and assign document-local identities.
 inline void write_graph(std::ostream& s, const CObject& root, const CFormat& f,

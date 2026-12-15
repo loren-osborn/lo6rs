@@ -70,16 +70,16 @@ public:
         try {
             write(out, bits, shape);
             return std::monostate{};
-        } catch (const CError& error) {
-            LO6RS_FAIL(context, error);
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(context, error.diagnostic());
         }
     }
     CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
                                    CCallStackDebugContext& context) const final {
         try {
             return read(in, shape);
-        } catch (const CError& error) {
-            LO6RS_FAIL(context, error);
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(context, error.diagnostic());
         }
     }
 };

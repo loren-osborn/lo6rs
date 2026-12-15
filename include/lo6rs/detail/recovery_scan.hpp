@@ -13,17 +13,17 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
                               const CContext& c, Visit&& visit) {
     if (type.kind() == TypeKind::VARIANT) {
         if (c.limits().m_maxCollection < 2)
-            throw CError("variant collection limit exceeded");
+            throw CLegacyException("variant collection limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = sequence_reader(in, f, 2, c);
         if (!sequence.next())
-            throw CError("missing variant alternative index");
+            throw CLegacyException("missing variant alternative index");
         sequence.beginItem();
         auto index =
             read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in, child);
         sequence.item();
         if (index >= type.alternativeCount() || !sequence.next())
-            throw CError("invalid or missing variant alternative");
+            throw CLegacyException("invalid or missing variant alternative");
         sequence.beginItem();
         auto opaque_context = child;
         opaque_context.limits().m_maxString = c.limits().m_maxGraphBytes;

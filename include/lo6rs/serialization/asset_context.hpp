@@ -22,12 +22,12 @@ auto read_asset_document(std::istream& source, const CContext& options, Reader&&
     if constexpr (std::is_void_v<Result>) {
         std::invoke(std::forward<Reader>(reader), in, scope.options());
         if (in.bad() || in.fail())
-            throw CError("asset document input failed");
+            throw CLegacyException("asset document input failed");
         scope.commit();
     } else {
         auto result = std::invoke(std::forward<Reader>(reader), in, scope.options());
         if (in.bad() || in.fail())
-            throw CError("asset document input failed");
+            throw CLegacyException("asset document input failed");
         scope.commit();
         return result;
     }

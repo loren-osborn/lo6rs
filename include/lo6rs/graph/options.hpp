@@ -50,13 +50,13 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
     require_binary_inline_format(f, options);
     if (options.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.m_pGraphAllocateIdentity)
-        throw CError("format does not allocate custom graph identities");
+        throw CLegacyException("format does not allocate custom graph identities");
     CGraphOperationPlan plan{GraphEnvelope::POSITIONAL_TABLE,
                              f.m_pGraphAllocateIdentity ? ObjectIdentityEncoding::FORMAT_DEFINED
                                                         : options.identityEncoding()};
     if (detail::context_execution(options).m_pStreamGraphEnvelope) {
         if (f.m_pInlineGraph || f.m_pGraphEnvelopeWrite || f.m_pGraphEnvelopeRead)
-            throw CError("conflicting graph envelope components");
+            throw CLegacyException("conflicting graph envelope components");
         switch (detail::context_execution(options).m_pStreamGraphEnvelope->bodyMode()) {
         case StreamGraphBodyMode::STAGED:
             plan.m_envelope = GraphEnvelope::COMPONENT_RECORDS;
@@ -65,20 +65,20 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
             plan.m_envelope = GraphEnvelope::COMPONENT_STREAMED;
             break;
         default:
-            throw CError("invalid graph envelope body mode");
+            throw CLegacyException("invalid graph envelope body mode");
         }
     } else if (f.m_pInlineGraph)
         plan.m_envelope = GraphEnvelope::INLINE_DEFINITIONS;
     else if (f.m_pGraphEnvelopeRead || f.m_pGraphEnvelopeWrite)
         plan.m_envelope = GraphEnvelope::FORMAT_RECORDS;
     else if (f.m_pSequenceHasItem)
-        throw CError("count-free format needs a compatible graph envelope");
+        throw CLegacyException("count-free format needs a compatible graph envelope");
     if (detail::context_execution(options).m_pBinaryInlineBodies &&
         (plan.inlineDefinitions() || plan.m_envelope == GraphEnvelope::FORMAT_RECORDS ||
          (detail::context_execution(options).m_pStreamGraphEnvelope &&
           detail::context_execution(options).m_pStreamGraphEnvelope !=
               table_graph_envelope().get())))
-        throw CError("selected binary bodies require an ordinary table graph envelope");
+        throw CLegacyException("selected binary bodies require an ordinary table graph envelope");
     return plan;
 }
 } // namespace lo6rs::serialization::detail

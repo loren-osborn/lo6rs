@@ -23,7 +23,7 @@ CSession::selectReadable(const serialization::CFormat* requested_ptr) {
 
 inline const serialization::CFormat& CSession::readableFormat() const {
     if (!m_pReadable)
-        throw serialization::CError("no configured human-readable editor format");
+        throw serialization::CLegacyException("no configured human-readable editor format");
     return *m_pReadable;
 }
 
@@ -89,6 +89,6 @@ inline CEditorRegistry::CComposite CSession::compositeNamed(std::string_view nam
 inline void CSession::requireEnd(std::istream& in) {
     in >> std::ws;
     if (in.peek() != EOF)
-        throw serialization::CError("trailing edit input");
+        throw serialization::CLegacyException("trailing edit input");
 }
 } // namespace lo6rs::editor

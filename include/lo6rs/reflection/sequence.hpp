@@ -175,7 +175,7 @@ public:
         validate(ptr);
         auto& v = *static_cast<const std::vector<T, A>*>(ptr);
         if (v.size() > c.limits().m_maxCollection)
-            throw serialization::CError("collection limit exceeded");
+            throw serialization::CLegacyException("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v.size(), c);
         std::size_t index = 0;
         for (auto& x : v) {

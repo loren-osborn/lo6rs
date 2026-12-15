@@ -11,7 +11,7 @@ void check(bool condition, const char* message) {
 template <class F> void rejects(F action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected class reconciliation rejection");

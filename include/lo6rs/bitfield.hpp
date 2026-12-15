@@ -196,7 +196,7 @@ public:
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(ptr));
         auto child = c.nested();
         if (m_fields.size() > c.limits().m_maxCollection)
-            throw serialization::CError("bitfield field limit exceeded");
+            throw serialization::CLegacyException("bitfield field limit exceeded");
         f.m_pBeginWrite(s);
         for (auto& field : m_fields) {
             auto& m = field.m_member;
@@ -215,7 +215,7 @@ public:
         auto child = c.nested();
         U next = m_default;
         if (m_fields.size() > c.limits().m_maxCollection)
-            throw serialization::CError("bitfield field limit exceeded");
+            throw serialization::CLegacyException("bitfield field limit exceeded");
         f.m_pBeginRead(s);
         if (f.m_pNextField) {
             std::vector<bool> seen(m_fields.size());
@@ -225,14 +225,14 @@ public:
                        m_fields[i].m_member.m_name.m_human != std::string_view(*name))
                     ++i;
                 if (i == m_fields.size() || seen[i])
-                    throw serialization::CError("unknown or duplicate bitfield field");
+                    throw serialization::CLegacyException("unknown or duplicate bitfield field");
                 seen[i] = true;
                 auto& field = m_fields[i];
                 next = put(next, field, field.m_member.m_pType->readDefault(s, f, child));
                 f.m_pFieldEndRead(s);
             }
             if (std::find(seen.begin(), seen.end(), false) != seen.end())
-                throw serialization::CError("missing bitfield field");
+                throw serialization::CLegacyException("missing bitfield field");
         } else
             for (auto& field : m_fields) {
                 f.m_pFieldRead(s, field.m_member.m_name.m_human);

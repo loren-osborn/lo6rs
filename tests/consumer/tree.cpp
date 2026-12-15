@@ -40,7 +40,7 @@ bool narrow_tree_contract() {
     try {
         (void)encode_tree_section(aliased, f);
         return false;
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return true;
     }
 }

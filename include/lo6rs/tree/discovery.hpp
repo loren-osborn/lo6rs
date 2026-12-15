@@ -55,7 +55,7 @@ class CTreeDiscovery {
                        const CContext& c, bool root_bool, bool embedded_bool) {
         if (name.empty() || !c.limits().m_maxDepth ||
             m_records.size() >= c.limits().m_maxCollection)
-            throw CError("invalid tree class or object limit exceeded during discovery");
+            throw CLegacyException("invalid tree class or object limit exceeded during discovery");
         auto cls_ptr = graph_class(name, m_format, c);
         if (!cls_ptr && c.policy().m_loadGraphClass && !m_groups.contains(name)) {
             c.policy().m_loadGraphClass(name, m_format);
@@ -64,9 +64,9 @@ class CTreeDiscovery {
         if (cls_ptr) {
             if (m_groups.contains(name) || !cls_ptr->isA(expected) ||
                 (embedded_bool && cls_ptr != &expected))
-                throw CError("incompatible tree class during discovery: " + name);
+                throw CLegacyException("incompatible tree class during discovery: " + name);
         } else if (embedded_bool) {
-            throw CError("incompatible embedded tree class");
+            throw CLegacyException("incompatible embedded tree class");
         }
         auto record_ptr =
             std::make_unique<CRecord>(std::move(name), c.limits().m_maxDepth, cls_ptr);
@@ -90,13 +90,13 @@ class CTreeDiscovery {
         while (auto key = m_format.m_pNextField(in, c)) {
             if (record_ptr->m_fields.size() >= c.limits().m_maxCollection ||
                 !keys.insert(*key).second)
-                throw CError("duplicate tree field or field limit exceeded during discovery");
+                throw CLegacyException("duplicate tree field or field limit exceeded during discovery");
             record_ptr->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
             m_format.m_pFieldEndRead(in);
         }
         m_format.m_pEndRead(in);
         if (in.bad() || in.fail())
-            throw CError("invalid tree body during discovery");
+            throw CLegacyException("invalid tree body during discovery");
         m_records.push_back(std::move(record_ptr));
         m_work.push_back(index);
     }

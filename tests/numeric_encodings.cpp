@@ -16,7 +16,7 @@ void check(bool condition, const char* message_cstr) {
 template <class Action> void rejects(Action action, const char* message_cstr) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error(message_cstr);

@@ -19,11 +19,11 @@ class CIndentedField final : public CStreamFieldCodec {
 
     template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
         if (detail::get(in) != '|' || detail::get(in) != '\n')
-            throw CError("invalid indented field opening");
+            throw CLegacyException("invalid indented field opening");
         std::size_t decoded = 0;
         const auto append = [&](char byte) {
             if (decoded >= c.limits().m_maxGraphBytes)
-                throw CError("indented payload byte limit exceeded");
+                throw CLegacyException("indented payload byte limit exceeded");
             ++decoded;
             consume(byte);
         };
@@ -32,14 +32,14 @@ class CIndentedField final : public CStreamFieldCodec {
             const char first = detail::get(in);
             if (first == '.') {
                 if (b_first || detail::get(in) != '\n')
-                    throw CError("invalid indented field closing");
+                    throw CLegacyException("invalid indented field closing");
                 return;
             }
             if (first != m_indent.front())
-                throw CError("missing field indentation");
+                throw CLegacyException("missing field indentation");
             for (std::size_t i = 1; i < m_indent.size(); ++i)
                 if (detail::get(in) != m_indent[i])
-                    throw CError("missing field indentation");
+                    throw CLegacyException("missing field indentation");
             if (!b_first)
                 append('\n');
             b_first = false;
@@ -52,7 +52,7 @@ public:
     explicit CIndentedField(std::string_view indent) : m_indent(indent) {
         if (indent.empty() || indent.size() > 16 ||
             indent.find_first_not_of(" \t") != std::string_view::npos)
-            throw CError("invalid field indentation");
+            throw CLegacyException("invalid field indentation");
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -86,7 +86,7 @@ public:
         std::istringstream field(std::move(bytes));
         value(field);
         if (!field || field.rdbuf()->sgetc() != EOF)
-            throw CError("unconsumed indented payload");
+            throw CLegacyException("unconsumed indented payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
         scan(in, c, [](char) {});

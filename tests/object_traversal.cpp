@@ -31,7 +31,7 @@ template <class Operation> void rejects(Operation&& operation) {
     bool rejected_bool = false;
     try {
         operation();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     LO6RS_TEST_CHECK(rejected_bool);
@@ -80,7 +80,7 @@ void rejects_tree(const CTraversalNode& root, const CFormat& f) {
     bool rejected_bool = false;
     try {
         write_tree(out, root, f);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     LO6RS_TEST_CHECK(rejected_bool && out.str() == "prefix");
@@ -139,7 +139,7 @@ void check_topologies(const CFormat& f) {
     bool rejected_bool = false;
     try {
         (void)encode_tree_section(roots, f);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     LO6RS_TEST_CHECK(rejected_bool); // identity tracking spans all roots

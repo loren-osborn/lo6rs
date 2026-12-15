@@ -49,7 +49,7 @@ const CInlineGraphFraming& CInlinePreflight::inlineGraphCodec() {
         CText::inlineGraphCodec().m_pDefinitionSeparator,
         [](std::istream& in, const CContext&) -> memory::Vector<CInlineGraphRecord> {
             if (in.get() != 'x')
-                throw CError("missing synthetic document");
+                throw CLegacyException("missing synthetic document");
             if (g_input == Input::FAILED_STREAM)
                 in.setstate(std::ios::failbit);
             memory::Vector<CInlineGraphRecord> records{{{"Preflight Node", "1"}, "{}"}};
@@ -93,7 +93,7 @@ static void run(Input mode) {
     try {
         auto graph = read_graph(in, format<CInlinePreflight>(), c);
         LO6RS_TEST_CHECK(graph.size() == 1 && graph.identity(0) == "1");
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     LO6RS_TEST_CHECK(rejected_bool == (mode != Input::VALID));

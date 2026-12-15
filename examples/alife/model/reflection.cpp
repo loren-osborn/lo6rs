@@ -264,7 +264,7 @@ LO6RS_PROFILE("legacy_save", "Legacy save",
               {CSerializedField::adapt<alife::CGame, alife::CBaseline>(
                    "Original level", object_type<alife::CBaseline>(),
                    [](const alife::CGame&) -> alife::CBaseline {
-                       throw serialization::CError("legacy save writing unsupported");
+                       throw serialization::CLegacyException("legacy save writing unsupported");
                    },
                    [](alife::CGame& game, const alife::CBaseline& old) {
                        game.m_baseline = *alife::materialize(old);

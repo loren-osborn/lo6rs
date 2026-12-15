@@ -109,9 +109,9 @@ template <class F> struct CCodec<alife::CImage, F> {
         auto size = image.packedSize();
         if (size > c.limits().m_maxBlobBytes ||
             image.m_palette.m_bytes.size() > c.limits().m_maxBlobBytes - size)
-            throw CError("image byte limit exceeded");
+            throw CLegacyException("image byte limit exceeded");
         if (c.limits().m_maxCollection < 5)
-            throw CError("image field limit exceeded");
+            throw CLegacyException("image field limit exceeded");
         auto child = c.sequenceElement();
         detail::sequence_begin<F>(s, 5, c);
         std::size_t index = 0;
@@ -129,12 +129,12 @@ template <class F> struct CCodec<alife::CImage, F> {
     }
     static CImage read(std::istream& s, const CContext& c) {
         if (c.limits().m_maxCollection < 5)
-            throw CError("image field limit exceeded");
+            throw CLegacyException("image field limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, 5, c);
         auto item = [&]<class T>(const CContext& limits) {
             if (!sequence.next())
-                throw CError("missing image field");
+                throw CLegacyException("missing image field");
             sequence.beginItem();
             auto v = CCodec<T, F>::read(s, limits);
             sequence.item();
@@ -147,12 +147,12 @@ template <class F> struct CCodec<alife::CImage, F> {
             alife::pixel_format_from_name(item.template operator()<std::string>(child));
         auto size = image.packedSize();
         if (size > c.limits().m_maxBlobBytes)
-            throw CError("image byte limit exceeded");
+            throw CLegacyException("image byte limit exceeded");
         auto pixels = child;
         pixels.limits().m_maxBlobBytes = size;
         image.m_pixels = item.template operator()<CByteBuffer>(pixels);
         if (image.m_pixels.m_bytes.size() != size)
-            throw CError("image pixel size mismatch");
+            throw CLegacyException("image pixel size mismatch");
         auto palette = child;
         palette.limits().m_maxBlobBytes =
             image.m_format == alife::PixelFormat::INDEXED8

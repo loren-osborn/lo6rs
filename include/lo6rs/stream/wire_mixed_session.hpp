@@ -17,11 +17,11 @@ template <class Endpoint, bool Resource> class CNamedReconciliationEndpoint : pu
                 [count = context.limits().m_maxCollection,
                  size = context.limits().m_maxString](const auto& entries) {
                     if (entries.size() > count)
-                        throw CError("reconciled name count exceeded");
+                        throw CLegacyException("reconciled name count exceeded");
                     for (const auto& entry : entries)
                         if (!entry.m_value.empty() || entry.m_key.size() > size ||
                             (Resource && entry.m_key.empty()))
-                            throw CError("invalid reconciled name entry");
+                            throw CLegacyException("invalid reconciled name entry");
                 }};
     }
 
@@ -108,7 +108,7 @@ public:
                              std::get_if<CWireDictionaryConfirmation>(&message))
                     endpoint.confirm(confirmation->m_token);
                 else
-                    throw CError("unexpected reconciliation response");
+                    throw CLegacyException("unexpected reconciliation response");
                 if (endpoint.ready())
                     return std::nullopt;
                 if (endpoint.hasQueries())
@@ -125,7 +125,7 @@ public:
                     endpoint.confirm(*confirmation);
                     return std::nullopt;
                 }
-                throw CError("unexpected full-transfer response");
+                throw CLegacyException("unexpected full-transfer response");
             }
         });
         advanceIfReady();
@@ -159,7 +159,7 @@ public:
                 if (const auto* transfer = std::get_if<CWireDictionaryTransfer>(&message))
                     return endpoint.accept(*transfer);
             }
-            throw CError("unexpected mixed Wire request");
+            throw CLegacyException("unexpected mixed Wire request");
         });
         advanceIfReady();
         return result;
@@ -184,7 +184,7 @@ template <wire_detail::MixedSession Session>
 CExternalStringDictionaryProvider
 session_string_dictionary_provider(std::shared_ptr<Session> session_ptr, std::string_view scope) {
     if (!session_ptr)
-        throw CError("missing mixed Wire session");
+        throw CLegacyException("missing mixed Wire session");
     CExternalStringDictionaryProvider provider;
     if (auto ptr = session_ptr->template findIf<typename Session::String>(scope))
         provider = wire_detail::provider<std::string>(ptr);
@@ -198,7 +198,7 @@ template <wire_detail::MixedSession Session>
 CExternalClassDictionaryProvider
 session_class_dictionary_provider(std::shared_ptr<Session> session_ptr, std::string_view scope) {
     if (!session_ptr)
-        throw CError("missing mixed Wire session");
+        throw CLegacyException("missing mixed Wire session");
     CExternalClassDictionaryProvider provider;
     if (auto ptr = session_ptr->template findIf<typename Session::Class>(scope))
         provider = wire_detail::provider<CBinaryClassLayout>(ptr);
@@ -212,7 +212,7 @@ template <wire_detail::MixedSession Session>
 ResourceMappingProvider session_resource_mapping_provider(std::shared_ptr<Session> session_ptr,
                                                           std::string_view scope) {
     if (!session_ptr)
-        throw CError("missing mixed Wire session");
+        throw CLegacyException("missing mixed Wire session");
     auto provider = reconciled_resource_mapping_provider(
         session_ptr->template find<typename Session::ReconciledResource>(scope));
     return wire_detail::gateMixedProvider(std::move(session_ptr), std::move(provider));

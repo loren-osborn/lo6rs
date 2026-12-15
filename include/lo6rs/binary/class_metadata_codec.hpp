@@ -25,7 +25,7 @@ public:
                      StreamStringRole role) const {
         if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
             if (value.size() > c.limits().m_maxString)
-                throw CError("class dictionary string limit exceeded");
+                throw CLegacyException("class dictionary string limit exceeded");
             codec_ptr->write(out, value, c, {});
         } else
             m_values.writeString(out, value, c, role);
@@ -34,7 +34,7 @@ public:
         if (const auto& codec_ptr = m_configuration.m_pClassStringComponent) {
             auto result = codec_ptr->read(in, c, {});
             if (!in || result.size() > c.limits().m_maxString)
-                throw CError("class dictionary string limit exceeded");
+                throw CLegacyException("class dictionary string limit exceeded");
             return result;
         }
         return m_values.readString(in, c, role);
@@ -43,7 +43,7 @@ public:
                    std::size_t depth) const {
         if (!depth || t.m_tag.empty() || t.m_settings.size() > c.limits().m_maxCollection ||
             t.m_children.size() > c.limits().m_maxCollection)
-            throw CError("invalid binary type description");
+            throw CLegacyException("invalid binary type description");
         writeString(out, t.m_tag, c, StreamStringRole::SCHEMA);
         index().write(out, t.m_settings.size());
         for (auto& setting : t.m_settings)
@@ -54,10 +54,10 @@ public:
     }
     CBinaryTypeLayout readType(std::istream& in, const CContext& c, std::size_t depth) const {
         if (!depth)
-            throw CError("binary type description depth exceeded");
+            throw CLegacyException("binary type description depth exceeded");
         CBinaryTypeLayout t{readString(in, c, StreamStringRole::SCHEMA), {}, {}};
         if (t.m_tag.empty())
-            throw CError("empty binary type tag");
+            throw CLegacyException("empty binary type tag");
         auto n = read_dictionary_count(in, index(), c);
         for (std::size_t i = 0; i < n; ++i)
             t.m_settings.push_back(readString(in, c, StreamStringRole::SCHEMA));

@@ -21,7 +21,7 @@ struct CStreamBitObjectConfiguration {
 
     CBitLengthFrame frame() const {
         if (m_alignment != StreamPaddingBit::ZERO && m_alignment != StreamPaddingBit::ONE)
-            throw CError("invalid mixed object alignment padding");
+            throw CLegacyException("invalid mixed object alignment padding");
         return CBitLengthFrame(m_pLength, m_order, m_finalPadding);
     }
 };
@@ -59,7 +59,7 @@ class CMixedObjectInput final : public std::streambuf {
 
     void align() {
         if (m_reader.alignToByte(m_padding) != StreamBitError::NONE)
-            throw CError("invalid mixed object internal padding");
+            throw CLegacyException("invalid mixed object internal padding");
     }
 
 protected:
@@ -75,7 +75,7 @@ protected:
         const auto ch = underflow();
         if (!traits_type::eq_int_type(ch, traits_type::eof()) &&
             m_reader.skipBits(8) != StreamBitError::NONE)
-            throw CError("mixed object byte read failed");
+            throw CLegacyException("mixed object byte read failed");
         return ch;
     }
     std::streamsize xsgetn(char* ptr, std::streamsize count) override {
@@ -85,7 +85,7 @@ protected:
         const auto size = std::min(static_cast<std::size_t>(count), m_reader.remaining() / 8);
         if (m_reader.readBytes(std::as_writable_bytes(std::span(ptr, size))) !=
             StreamBitError::NONE)
-            throw CError("mixed object byte read failed");
+            throw CLegacyException("mixed object byte read failed");
         return static_cast<std::streamsize>(size);
     }
 
@@ -136,7 +136,7 @@ inline std::string stage_mixed_object(const CStreamBitObjectConfiguration& confi
     write(writer);
     const auto bits = writer.position();
     if (writer.finish(config.m_finalPadding) != StreamBitError::NONE || !payload)
-        throw CError("mixed object final padding failed");
+        throw CLegacyException("mixed object final padding failed");
     auto bytes = std::move(payload).str();
     return stage_payload(c, [&](std::ostream& out) {
         config.m_pLength->write(out, bits);

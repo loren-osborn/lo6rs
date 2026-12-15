@@ -54,16 +54,16 @@ public:
         try {
             write(out, value);
             return std::monostate{};
-        } catch (const CError& error) {
-            LO6RS_FAIL(context, error);
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(context, error.diagnostic());
         }
     }
     CResult<std::size_t> readImpl(std::istream& in,
                                   CCallStackDebugContext& context) const final {
         try {
             return read(in);
-        } catch (const CError& error) {
-            LO6RS_FAIL(context, error);
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(context, error.diagnostic());
         }
     }
 };

@@ -61,16 +61,16 @@ template <class Record> class CStreamRecordLayout {
     }
     static void requireDepth(const CContext& c) {
         if (!c.limits().m_maxDepth)
-            throw CError("serialization depth limit exceeded");
+            throw CLegacyException("serialization depth limit exceeded");
     }
     static void readField(const CField& field, stream_detail::CRecordInput& in, Record& record,
                           const CContext& c, stream_detail::CRecordLocals& locals) {
         try {
             field.m_read(in, record, c, locals);
             if (!in.m_stream)
-                throw CError("record read failed");
-        } catch (const CError& e) {
-            throw CError(field.m_name + ": " + e.what());
+                throw CLegacyException("record read failed");
+        } catch (const CLegacyException& e) {
+            throw CLegacyException(field.m_name + ": " + e.what());
         }
     }
     static void writeField(const CField& field, stream_detail::CRecordOutput& out,
@@ -79,9 +79,9 @@ template <class Record> class CStreamRecordLayout {
         try {
             field.m_write(out, record, c, locals);
             if (!out.m_stream)
-                throw CError("record write failed");
-        } catch (const CError& e) {
-            throw CError(field.m_name + ": " + e.what());
+                throw CLegacyException("record write failed");
+        } catch (const CLegacyException& e) {
+            throw CLegacyException(field.m_name + ": " + e.what());
         }
     }
     std::size_t physicalFieldCount() const {
@@ -94,7 +94,7 @@ template <class Record> class CStreamRecordLayout {
                              stream_detail::CRecordLocals& locals) {
         const auto count = layout.physicalFieldCount();
         if (count > c.limits().m_maxCollection)
-            throw CError("record sequence exceeds collection limit");
+            throw CLegacyException("record sequence exceeds collection limit");
         const auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(in.m_stream, count, c);
         for (const auto& field : layout.m_fields) {
@@ -103,7 +103,7 @@ template <class Record> class CStreamRecordLayout {
                 continue;
             }
             if (!sequence.next())
-                throw CError("missing record sequence item");
+                throw CLegacyException("missing record sequence item");
             sequence.beginItem();
             readField(field, in, record, child, locals);
             sequence.item();
@@ -116,7 +116,7 @@ template <class Record> class CStreamRecordLayout {
                               stream_detail::CRecordLocals& locals) {
         const auto count = layout.physicalFieldCount();
         if (count > c.limits().m_maxCollection)
-            throw CError("record sequence exceeds collection limit");
+            throw CLegacyException("record sequence exceeds collection limit");
         const auto child = c.sequenceElement();
         detail::sequence_begin<F>(out.m_stream, count, c);
         std::size_t index = 0;
@@ -134,9 +134,9 @@ template <class Record> class CStreamRecordLayout {
     void readDelimited(stream_detail::CRecordInput& in, Record& record, const CContext& c,
                        stream_detail::CRecordLocals& locals) const {
         if (c.hasRepresentationServices())
-            throw CError("delimited record requires native Text grammar");
+            throw CLegacyException("delimited record requires native Text grammar");
         if (physicalFieldCount() > c.limits().m_maxCollection)
-            throw CError("record exceeds collection limit");
+            throw CLegacyException("record exceeds collection limit");
         const auto syntax = *m_textDelimiters;
         const auto child = c.sequenceElement();
         detail::CTextTokenBoundary boundary(in.m_stream, syntax.m_close,
@@ -153,9 +153,9 @@ template <class Record> class CStreamRecordLayout {
     void writeDelimited(stream_detail::CRecordOutput& out, const Record& record, const CContext& c,
                         stream_detail::CRecordLocals& locals) const {
         if (c.hasRepresentationServices())
-            throw CError("delimited record requires native Text grammar");
+            throw CLegacyException("delimited record requires native Text grammar");
         if (physicalFieldCount() > c.limits().m_maxCollection)
-            throw CError("record exceeds collection limit");
+            throw CLegacyException("record exceeds collection limit");
         const auto syntax = *m_textDelimiters;
         const auto child = c.sequenceElement();
         detail::put(out.m_stream, syntax.m_open);
@@ -201,7 +201,7 @@ template <class Record> class CStreamRecordLayout {
     Record readBounded(std::istream& in, std::size_t limit, const CContext& c) const {
         requireDepth(c);
         if (!in)
-            throw CError("record source stream is not readable");
+            throw CLegacyException("record source stream is not readable");
         detail::CLimitedInput bounded(in.rdbuf(), limit);
         std::istream source(&bounded);
         stream_detail::CRecordInput operation{source, bounded};
@@ -232,7 +232,7 @@ public:
         if (!((open == '(' && close == ')') || (open == '[' && close == ']') ||
               (open == '{' && close == '}')) ||
             std::string_view(",;:-|").find(separator) == std::string_view::npos)
-            throw CError("unsupported Text record delimiters");
+            throw CLegacyException("unsupported Text record delimiters");
         m_textDelimiters = CTextDelimiters{open, close, separator};
         m_pReadSequence = nullptr;
         m_pWriteSequence = nullptr;
@@ -312,7 +312,7 @@ public:
                                CStreamRecordValue<T> codec, Derive derive) {
         static_assert(std::same_as<std::invoke_result_t<const Derive&, const Record&>, T>);
         if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
-            throw CError("invalid or duplicate record local declaration");
+            throw CLegacyException("invalid or duplicate record local declaration");
         m_fields.push_back(
             {std::move(name),
              [key, codec](auto& in, auto&, const auto& c, auto& locals) {
@@ -337,7 +337,7 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
-            throw CError("invalid or duplicate record local declaration");
+            throw CLegacyException("invalid or duplicate record local declaration");
         m_fields.push_back(
             {std::move(name),
              [access, key, codec](auto& in, auto& record, const auto& c, auto& locals) {
@@ -373,7 +373,7 @@ public:
         if (!std::apply(
                 [&](const auto&... key) { return (hasLocal(key.m_identity_ptr.get()) && ...); },
                 keys))
-            throw CError("record local dependency must be declared first");
+            throw CLegacyException("record local dependency must be declared first");
         auto select = [keys = std::move(keys), factory = std::move(factory)](const auto& locals) {
             return std::apply(
                 [&](const auto&... key) { return std::invoke(factory, locals.get(key)...); }, keys);
@@ -404,7 +404,7 @@ public:
                                 T actual{};
                                 codec.read(in, actual, c);
                                 if (actual != expected)
-                                    throw CError("record constant mismatch");
+                                    throw CLegacyException("record constant mismatch");
                             },
                             [expected, codec](auto& out, const auto&, const auto& c, auto&) {
                                 codec.write(out, expected, c);
@@ -462,7 +462,7 @@ public:
                                          std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
                                          std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
         if (!item_ptr)
-            throw CError("missing nested record");
+            throw CLegacyException("missing nested record");
         return collection(
             std::move(name), access, count,
             record_optional(item_ptr->asValue(), record_boolean(std::move(presence_ptr))));
@@ -472,11 +472,11 @@ public:
         m_fields.push_back({std::move(name),
                             [predicate](auto&, auto& record, const auto&, auto&) {
                                 if (!std::invoke(predicate, std::as_const(record)))
-                                    throw CError("record constraint failed");
+                                    throw CLegacyException("record constraint failed");
                             },
                             [predicate](auto&, const auto& record, const auto&, auto&) {
                                 if (!std::invoke(predicate, record))
-                                    throw CError("record constraint failed");
+                                    throw CLegacyException("record constraint failed");
                             },
                             nullptr, false});
         return *this;
@@ -489,11 +489,11 @@ public:
     /// Read exactly one record from a complete byte buffer; reject trailing bytes.
     Record decode(std::string_view data, const CContext& c = {}) const {
         if (data.size() > c.limits().m_maxGraphBytes)
-            throw CError("record input exceeds byte budget");
+            throw CLegacyException("record input exceeds byte budget");
         std::istringstream in{std::string(data)};
         auto record = readBounded(in, data.size(), c);
         if (in.rdbuf()->sgetc() != std::char_traits<char>::eof())
-            throw CError("trailing record bytes");
+            throw CLegacyException("trailing record bytes");
         return record;
     }
     /// Encode into private bounded storage. No partial result is returned on failure.

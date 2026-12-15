@@ -34,28 +34,28 @@ class CRecursiveRecordValues {
 
     void requireMutable() const {
         if (m_pDefinitions->m_bPrepared)
-            throw CError("recursive record definitions are already prepared");
+            throw CLegacyException("recursive record definitions are already prepared");
     }
     template <class T> std::size_t index(std::string_view name) const {
         const auto& entries = m_pDefinitions->m_entries;
         for (std::size_t i = 0; i < entries.size(); ++i) {
             if (entries[i].m_name == name) {
                 if (entries[i].m_type != ilcpl::type_id<CStreamRecordValue<T>>())
-                    throw CError("recursive record declaration type mismatch");
+                    throw CLegacyException("recursive record declaration type mismatch");
                 return i;
             }
         }
-        throw CError("unknown recursive record declaration");
+        throw CLegacyException("unknown recursive record declaration");
     }
     template <class T>
     static const CStreamRecordValue<T>& codec(const CDefinitions& definitions, std::size_t i) {
         if (!definitions.m_bPrepared)
-            throw CError("recursive record definitions are not prepared");
+            throw CLegacyException("recursive record definitions are not prepared");
         // Only the typed declaration creates references to this index, and
         // define/prepare check the exact codec type before accepting a name.
         const auto& entry = definitions.m_entries.at(i);
         if (entry.m_type != ilcpl::type_id<CStreamRecordValue<T>>() || !entry.m_pCodec)
-            throw CError("invalid prepared recursive record definition");
+            throw CLegacyException("invalid prepared recursive record definition");
         return *static_cast<const CStreamRecordValue<T>*>(entry.m_pCodec.get());
     }
     template <class T> CStreamRecordValue<T> reference(std::size_t i) const {
@@ -63,13 +63,13 @@ class CRecursiveRecordValues {
         return {[weak_ptr, i](auto& in, T& value, const CContext& c) {
                     auto definitions_ptr = weak_ptr.lock();
                     if (!definitions_ptr)
-                        throw CError("recursive record definitions have expired");
+                        throw CLegacyException("recursive record definitions have expired");
                     codec<T>(*definitions_ptr, i).read(in, value, c.nested());
                 },
                 [weak_ptr, i](auto& out, const T& value, const CContext& c) {
                     auto definitions_ptr = weak_ptr.lock();
                     if (!definitions_ptr)
-                        throw CError("recursive record definitions have expired");
+                        throw CLegacyException("recursive record definitions have expired");
                     codec<T>(*definitions_ptr, i).write(out, value, c.nested());
                 }};
     }
@@ -84,7 +84,7 @@ public:
         auto& entries = m_pDefinitions->m_entries;
         if (name.empty() || std::any_of(entries.begin(), entries.end(),
                                         [&](const auto& entry) { return entry.m_name == name; }))
-            throw CError("empty or duplicate recursive record declaration");
+            throw CLegacyException("empty or duplicate recursive record declaration");
         auto result = reference<T>(entries.size());
         entries.push_back({std::move(name), ilcpl::type_id<CStreamRecordValue<T>>(), {}});
         return result;
@@ -95,7 +95,7 @@ public:
         requireMutable();
         auto& entry = m_pDefinitions->m_entries.at(index<T>(name));
         if (entry.m_pCodec)
-            throw CError("duplicate recursive record definition");
+            throw CLegacyException("duplicate recursive record definition");
         entry.m_pCodec = memory::make_shared<CStreamRecordValue<T>>(std::move(value));
     }
     /// Freeze the complete set and return an owning typed entry point. Additional
@@ -105,7 +105,7 @@ public:
         const auto i = index<T>(name);
         for (const auto& entry : m_pDefinitions->m_entries)
             if (!entry.m_pCodec)
-                throw CError("missing recursive record definition");
+                throw CLegacyException("missing recursive record definition");
         const std::shared_ptr<const CDefinitions> definitions_ptr = m_pDefinitions;
         CStreamRecordValue<T> result{
             [definitions_ptr, i](auto& in, T& value, const CContext& c) {

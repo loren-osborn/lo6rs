@@ -106,7 +106,7 @@ struct CCodec<CMap<K, V>, F> {
     using Storage = typename Map::NativeStorage;
     static void write(std::ostream& out, const Map& map, const CContext& context) {
         if (!map.keyType().equals(*value_type<K>()) || !map.mappedType().equals(*value_type<V>()))
-            throw CError("non-default map requires its key and mapped descriptors");
+            throw CLegacyException("non-default map requires its key and mapped descriptors");
         CCodec<Storage, F>::write(out, map.values(), context);
     }
     static Map read(std::istream& in, const CContext& context) {

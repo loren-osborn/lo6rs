@@ -19,13 +19,13 @@ struct CContextualSequence : CBinary {
             return 'C';
         if (c.field().m_name.empty())
             return 'U';
-        throw CError("unexpected sequence field");
+        throw CLegacyException("unexpected sequence field");
     }
     template <class C>
     static void sequenceItemPrefixWrite(std::ostream& s, const C& c, std::size_t index) {
         if (!c.field().m_name.empty() &&
             (!c.field().m_pOwner || !c.field().m_pType || !c.field().m_pProperty))
-            throw CError("missing field descriptor");
+            throw CLegacyException("missing field descriptor");
         detail::put(s, tag(c));
         detail::put(s, static_cast<char>(c.field().m_sequenceDepth));
         detail::put(s, static_cast<char>(index));
@@ -35,7 +35,7 @@ struct CContextualSequence : CBinary {
         if (detail::get(s) != tag(c) ||
             detail::get(s) != static_cast<char>(c.field().m_sequenceDepth) ||
             detail::get(s) != static_cast<char>(index))
-            throw CError("incorrect contextual item prefix");
+            throw CLegacyException("incorrect contextual item prefix");
     }
 };
 // A count-free text variant with the same field-specific labels. Its
@@ -68,7 +68,7 @@ struct CContextualCount : CBinary {
     static std::size_t sequenceBeginContextRead(std::istream& s, const CContext& c) {
         if (detail::get(s) != CContextualSequence::tag(c) ||
             detail::get(s) != static_cast<char>(c.field().m_sequenceDepth))
-            throw CError("incorrect contextual count prefix");
+            throw CLegacyException("incorrect contextual count prefix");
         return CBinary::sequenceBeginRead(s);
     }
 };
@@ -93,7 +93,7 @@ struct CImpliedClass : CBinary {
             return;
         }
         if (!c.field().m_pOwner || !c.field().m_pProperty)
-            throw CError("missing header field scope");
+            throw CLegacyException("missing header field scope");
         if (name.empty())
             detail::put(s, 0);
         else if (name == declaredName(*base_ptr, c))
@@ -108,7 +108,7 @@ struct CImpliedClass : CBinary {
         if (!base_ptr)
             return CBinary::stringRead(s, c.limits().m_maxString);
         if (!c.field().m_pOwner || !c.field().m_pProperty)
-            throw CError("missing header field scope");
+            throw CLegacyException("missing header field scope");
         switch (detail::get(s)) {
         case 0:
             return {};
@@ -117,7 +117,7 @@ struct CImpliedClass : CBinary {
         case 2:
             return CBinary::stringRead(s, c.limits().m_maxString);
         default:
-            throw CError("invalid class header marker");
+            throw CLegacyException("invalid class header marker");
         }
     }
 };

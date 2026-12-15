@@ -9,7 +9,7 @@ namespace detail {
 inline void require_text_object_layout(const CReflectedRecordLayout& layout,
                                        const CObject& object) {
     if (!layout.textFramed() || &layout.targetClass() != &object.classInfo())
-        throw CError("Text object envelope requires its exact framed class body");
+        throw CLegacyException("Text object envelope requires its exact framed class body");
 }
 } // namespace detail
 
@@ -37,7 +37,7 @@ inline void read_text_object(const CReflectedRecordLayout& layout, std::istream&
                              const CTextKnownClassName& identity = {}, const CContext& c = {}) {
     detail::require_text_object_layout(layout, object);
     if (!in || size > c.limits().m_maxGraphBytes)
-        throw CError("Text object extent exceeds budget or source is unreadable");
+        throw CLegacyException("Text object extent exceeds budget or source is unreadable");
     detail::CLimitedInput bounded(in.rdbuf(), size);
     std::istream source(&bounded);
     identity.read(source, layout.targetClass(), c);
@@ -50,7 +50,7 @@ inline void require_text_definition_context(const CContext& c) {
         c.hasIdentityBindings() || c.hasRepresentationServices() ||
         detail::context_execution(c).m_observeObjectLayout || !c.limits().m_maxDepth ||
         !c.limits().m_maxCollection)
-        throw CError("Text definition requires a standalone direct operation");
+        throw CLegacyException("Text definition requires a standalone direct operation");
 }
 // Exact canonical names only. Contextual definitions shadow native definitions
 // consistently with the document class lookup; no implicit short-name aliases.
@@ -59,7 +59,7 @@ inline const CClassInfo* structural_text_class(std::string_view name, const CCon
     auto consider = [&](const CClassInfo& cls) {
         if (c.classVisible(cls) && cls.name().m_programmatic == name) {
             if (result_ptr && result_ptr != &cls)
-                throw CError("ambiguous canonical Text class name");
+                throw CLegacyException("ambiguous canonical Text class name");
             result_ptr = &cls;
         }
     };
@@ -82,7 +82,7 @@ inline std::string encode_text_definition(const CObject& object,
     if (detail::has_selected_profile(object.classInfo(), c) ||
         detail::structural_text_class(object.classInfo().name().m_programmatic, c) !=
             &object.classInfo())
-        throw CError("Text definition requires an unshimmed visible canonical class");
+        throw CLegacyException("Text definition requires an unshimmed visible canonical class");
     const auto layout_ptr = registry.selectInlineLayout(object, mode);
     return encode_text_object(*layout_ptr, object, {{}, true}, c);
 }
@@ -96,7 +96,7 @@ read_text_definition(std::istream& in, std::size_t size, const CSerializationReg
                      const CContext& c = {}) {
     detail::require_text_definition_context(c);
     if (!in || size > c.limits().m_maxGraphBytes)
-        throw CError("Text definition extent exceeds budget or source is unreadable");
+        throw CLegacyException("Text definition extent exceeds budget or source is unreadable");
     detail::CAssetReadScope scope(c);
     const auto& active = scope.options();
     detail::CLimitedInput bounded(in.rdbuf(), size);
@@ -106,7 +106,7 @@ read_text_definition(std::istream& in, std::size_t size, const CSerializationReg
     if (!cls_ptr || !cls_ptr->isA(expected) || !cls_ptr->constructible() ||
         detail::has_selected_profile(*cls_ptr, active) ||
         (active.policy().m_allowGraphClass && !active.policy().m_allowGraphClass(*cls_ptr)))
-        throw CError("unknown, incompatible or rejected Text definition class: " + name);
+        throw CLegacyException("unknown, incompatible or rejected Text definition class: " + name);
     auto object_ptr = cls_ptr->create();
     const auto layout_ptr = registry.selectInlineLayout(*object_ptr, mode);
     detail::require_text_object_layout(*layout_ptr, *object_ptr);

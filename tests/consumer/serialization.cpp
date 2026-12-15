@@ -36,7 +36,7 @@ bool reflected_serialization_roundtrip() {
         try {
             read_object_strict(malformed, loaded, *format_ptr);
             return false;
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             if (loaded.m_child.m_value != 7)
                 return false;
         }

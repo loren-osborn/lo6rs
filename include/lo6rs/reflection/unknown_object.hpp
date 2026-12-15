@@ -46,10 +46,10 @@ template <class Base> void require_unknown_factory() {
             if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {
                     return &entry.first() == &descriptor && entry.second == maker;
                 }))
-                throw serialization::CError("unregistered unknown-object factory: " +
+                throw serialization::CLegacyException("unregistered unknown-object factory: " +
                                             std::string(descriptor.name().m_programmatic));
         } else if (!descriptor.generatedUnknownFactory()) {
-            throw serialization::CError("unregistered unknown-object factory: " +
+            throw serialization::CLegacyException("unregistered unknown-object factory: " +
                                         std::string(descriptor.name().m_programmatic));
         }
     }
@@ -62,7 +62,7 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
             return factory();
     if (auto factory_ptr = base.generatedUnknownFactory())
         return factory_ptr();
-    throw serialization::CError("no compatible unknown-object factory: " +
+    throw serialization::CLegacyException("no compatible unknown-object factory: " +
                                 std::string(base.name().m_programmatic));
 }
 } // namespace detail

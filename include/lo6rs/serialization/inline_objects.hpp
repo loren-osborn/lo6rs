@@ -14,9 +14,9 @@ template <class T, class F>
 struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext& c) {
         if (!::lo6rs::detail::has_exact_native_class<T>(v))
-            throw CError("inline object type mismatch");
+            throw CLegacyException("inline object type mismatch");
         if (c.limits().m_maxDepth < 2)
-            throw CError("object depth limit exceeded");
+            throw CLegacyException("object depth limit exceeded");
         auto child = c;
         --child.limits().m_maxDepth;
         detail::require_binary_inline_format(format<F>(), child);
@@ -27,13 +27,13 @@ struct CCodec<T, F> {
         if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge) {
             if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge(
                     s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo}, child))
-                throw CError("embedded value cannot be represented by an object identity");
+                throw CLegacyException("embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
     }
     static T read(std::istream& s, const CContext& c) {
         if (c.limits().m_maxDepth < 2)
-            throw CError("object depth limit exceeded");
+            throw CLegacyException("object depth limit exceeded");
         auto child = c;
         --child.limits().m_maxDepth;
         T v;
@@ -60,7 +60,7 @@ inline void read_object_strict(std::istream& s, CObject& object, const CFormat& 
                                const CContext& options = {}) {
     if (object.classInfo().recoveryOnly() ||
         (object.genericData() && object.genericData()->m_unknownClassName))
-        throw CError("strict reconstruction requires an authoritative object class");
+        throw CLegacyException("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
 }
 template <class... Bases>

@@ -13,7 +13,7 @@ static bool asset_header_profile(const CContext& c) {
 }
 static void check_asset_dimensions(int w, int h) {
     if (w < 8 || w > 64 || h < 8 || h > 64)
-        throw CError("invalid ALife asset dimensions");
+        throw CLegacyException("invalid ALife asset dimensions");
 }
 static std::pair<int, int> read_asset_dimensions(std::istream& in, const CContext& c) {
     const auto w = CCodec<std::uint8_t, CBinary>::read(in, c);
@@ -25,7 +25,7 @@ void CAssetHeaderBinary::treeParametersWrite(std::ostream& out, const CObject& o
                                              const CContext& c) {
     if (auto level_ptr = dynamic_cast<const alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
-            throw CError("ALife asset header profile required");
+            throw CLegacyException("ALife asset header profile required");
         check_asset_dimensions(level_ptr->m_width, level_ptr->m_height);
         CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level_ptr->m_width), c);
         CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level_ptr->m_height),
@@ -37,7 +37,7 @@ CAssetHeaderBinary::treeConstructRead(std::istream& in, const CClassInfo& cls, c
     if (&cls != &alife::CLevel::staticClassInfo())
         return cls.create();
     if (!asset_header_profile(c))
-        throw CError("ALife asset header profile required");
+        throw CLegacyException("ALife asset header profile required");
     auto [w, h] = read_asset_dimensions(in, c);
     return std::make_unique<alife::CLevel>(w, h);
 }
@@ -45,7 +45,7 @@ void CAssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& o
                                                     const CContext& c) {
     if (auto level_ptr = dynamic_cast<alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
-            throw CError("ALife asset header profile required");
+            throw CLegacyException("ALife asset header profile required");
         auto [w, h] = read_asset_dimensions(in, c);
         level_ptr->m_width = w;
         level_ptr->m_height = h;
@@ -57,7 +57,7 @@ static std::size_t asset_preview_size(const alife::CLevel& level, const CContext
     check_asset_dimensions(level.m_width, level.m_height);
     auto size = static_cast<std::size_t>(level.m_width) * level.m_height;
     if (size > c.limits().m_maxCollection || size > c.limits().m_maxGraphBytes)
-        throw CError("ALife asset preview limit exceeded");
+        throw CLegacyException("ALife asset preview limit exceeded");
     return size;
 }
 static std::string asset_preview(const alife::CLevel& level, const CContext& c) {
@@ -65,7 +65,7 @@ static std::string asset_preview(const alife::CLevel& level, const CContext& c) 
     for (const auto& terrain : level.m_terrain) {
         if (!terrain || terrain->m_x < 0 || terrain->m_x >= level.m_width || terrain->m_y < 0 ||
             terrain->m_y >= level.m_height)
-            throw CError("invalid terrain for ALife asset preview");
+            throw CLegacyException("invalid terrain for ALife asset preview");
         pixels[static_cast<std::size_t>(terrain->m_y) * level.m_width + terrain->m_x] = '\1';
     }
     return pixels;
@@ -76,7 +76,7 @@ void CAssetHeaderBinary::treeBodyWrite(std::ostream& out, const CObject& object,
         auto pixels = asset_preview(*level_ptr, c);
         out.write(pixels.data(), pixels.size());
         if (!out)
-            throw CError("ALife asset preview write failed");
+            throw CLegacyException("ALife asset preview write failed");
     }
     reflected();
 }
@@ -85,10 +85,10 @@ void CAssetHeaderBinary::treeBodyRead(std::istream& in, CObject& object, const C
     if (auto level_ptr = dynamic_cast<alife::CLevel*>(&object)) {
         std::string pixels(asset_preview_size(*level_ptr, c), '\0');
         if (!in.read(pixels.data(), pixels.size()))
-            throw CError("truncated ALife asset preview");
+            throw CLegacyException("truncated ALife asset preview");
         reflected();
         if (pixels != asset_preview(*level_ptr, c))
-            throw CError("inconsistent ALife asset preview");
+            throw CLegacyException("inconsistent ALife asset preview");
     } else
         reflected();
 }

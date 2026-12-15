@@ -14,11 +14,11 @@ class CAddressIdentity32 {
 public:
     void reserve(std::uint32_t id) {
         if (!id || !m_used.insert(id).second)
-            throw CError("duplicate or zero graph identity");
+            throw CLegacyException("duplicate or zero graph identity");
     }
     std::uint32_t assign(std::uint64_t address) {
         if (m_used.size() >= UINT32_MAX)
-            throw CError("32-bit object identity space exhausted");
+            throw CLegacyException("32-bit object identity space exhausted");
         auto id = static_cast<std::uint32_t>(address) ^ static_cast<std::uint32_t>(address >> 32);
         if (!id)
             id = 1;
@@ -32,7 +32,7 @@ using GraphIndices = memory::UnorderedMap<std::string, std::size_t>;
 inline std::size_t graph_index(std::string_view id, const GraphIndices& indices) {
     auto i = indices.find(std::string(id));
     if (i == indices.end())
-        throw CError("invalid graph identity");
+        throw CLegacyException("invalid graph identity");
     return i->second;
 }
 } // namespace lo6rs::serialization::detail

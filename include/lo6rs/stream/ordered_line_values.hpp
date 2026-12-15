@@ -13,7 +13,7 @@ inline COrderedLineRecord read_ordered_field(const COrderedLineGrammar& grammar,
                                              const CContext& c) {
     auto field = grammar.readField(in.m_stream, in.remaining(), c);
     if (field.name() != name)
-        throw CError("unexpected ordered line field name");
+        throw CLegacyException("unexpected ordered line field name");
     return field;
 }
 template <class T>
@@ -27,7 +27,7 @@ void decode_ordered_payload(const CStreamRecordValue<T>& codec, std::string_view
     CRecordInput operation{input, bound};
     codec.read(operation, value, options);
     if (bound.remaining())
-        throw CError("unconsumed ordered line payload");
+        throw CLegacyException("unconsumed ordered line payload");
 }
 template <class T>
 void encode_ordered_payload(const COrderedLineGrammar& grammar, std::string_view name,
@@ -54,14 +54,14 @@ template <class String = std::string> CStreamRecordValue<String> record_remainin
                 const auto size = in.remaining();
                 if (size > c.limits().m_maxString ||
                     size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
-                    throw CError("record text exceeds string limit");
+                    throw CLegacyException("record text exceeds string limit");
                 value.resize(size);
                 if (size && !in.m_stream.read(value.data(), static_cast<std::streamsize>(size)))
-                    throw CError("truncated record text");
+                    throw CLegacyException("truncated record text");
             },
             [](auto& out, const String& value, const CContext& c) {
                 if (value.size() > c.limits().m_maxString || value.size() > out.remaining())
-                    throw CError("record text exceeds byte or string limit");
+                    throw CLegacyException("record text exceeds byte or string limit");
                 detail::literal(out.m_stream, std::string_view(value));
             }};
 }
@@ -77,7 +77,7 @@ CStreamRecordValue<T> record_ordered_line(COrderedLineGrammar grammar, std::stri
     return {[grammar, name, codec](auto& in, T& value, const CContext& c) {
                 const auto field = stream_detail::read_ordered_field(grammar, name, in, c);
                 if (field.kind() != OrderedLineKind::FIELD)
-                    throw CError("unexpected null ordered line field");
+                    throw CLegacyException("unexpected null ordered line field");
                 stream_detail::decode_ordered_payload(codec, field.value(), value, c);
             },
             [grammar, name, codec](auto& out, const T& value, const CContext& c) {
@@ -93,7 +93,7 @@ CStreamRecordValue<std::optional<T>> record_ordered_optional_line(COrderedLineGr
                                                                   CStreamRecordValue<T> codec) {
     grammar.validateFieldName(name);
     if (!grammar.hasNullToken())
-        throw CError("ordered optional field requires a null token");
+        throw CLegacyException("ordered optional field requires a null token");
     return {[grammar, name, codec](auto& in, std::optional<T>& value, const CContext& c) {
                 const auto field = stream_detail::read_ordered_field(grammar, name, in, c);
                 if (field.kind() == OrderedLineKind::NULL_FIELD)
@@ -140,7 +140,7 @@ CStreamRecordValue<T> record_ordered_block(COrderedLineGrammar grammar, std::str
                 const auto& header = block.records().front();
                 if (header.name() != name || header.kind() != OrderedLineKind::FIELD ||
                     header.value() != tag)
-                    throw CError("unexpected ordered block header");
+                    throw CLegacyException("unexpected ordered block header");
                 stream_detail::decode_ordered_payload(codec, grammar.blockBody(block, c), value, c);
             },
             [grammar, name, tag, codec](auto& out, const T& value, const CContext& c) {
@@ -158,7 +158,7 @@ record_ordered_block_sequence(COrderedLineGrammar grammar, std::string name, std
                               CStreamRecordValue<T> element, std::size_t minimum = 0,
                               std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
     if (minimum > maximum)
-        throw CError("invalid record sequence cardinality");
+        throw CLegacyException("invalid record sequence cardinality");
     CStreamRecordValue<Container> body{
         [element, minimum, maximum](auto& in, Container& values, const CContext& c) {
             stream_detail::read_extent_elements(in, values, element, minimum, maximum, c);
@@ -178,19 +178,19 @@ record_ordered_optional_block(COrderedLineGrammar grammar, std::string name, std
                               CStreamRecordValue<T> codec) {
     grammar.validateFieldName(name);
     if (!grammar.hasNullToken())
-        throw CError("ordered optional block requires a null token");
+        throw CLegacyException("ordered optional block requires a null token");
     (void)grammar.encodeField(name, tag, std::numeric_limits<std::size_t>::max());
     return {
         [grammar, name, tag, codec](auto& in, std::optional<T>& value, const CContext& c) {
             const auto block = grammar.readBlock(in.m_stream, in.remaining(), c);
             const auto& header = block.records().front();
             if (header.name() != name)
-                throw CError("unexpected ordered block label");
+                throw CLegacyException("unexpected ordered block label");
             if (header.kind() == OrderedLineKind::NULL_FIELD)
                 value.reset();
             else {
                 if (header.value() != tag)
-                    throw CError("unexpected ordered block tag");
+                    throw CLegacyException("unexpected ordered block tag");
                 stream_detail::decode_ordered_payload(codec, grammar.blockBody(block, c),
                                                       value.emplace(), c);
             }

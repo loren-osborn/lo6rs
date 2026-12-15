@@ -13,7 +13,7 @@ inline void write_tree_body(std::ostream& out, const CObject& object, const CFor
     reflected_body([&](const auto& next) { f.m_pTreeBodyWrite(out, object, c, next); },
                    [&] { write_object(out, object, f, c); });
     if (!out)
-        throw CError("custom tree body write failed");
+        throw CLegacyException("custom tree body write failed");
 }
 inline void read_tree_body(std::istream& in, CObject& object, const CFormat& f, const CContext& c) {
     if (!f.m_pTreeBodyRead)
@@ -21,7 +21,7 @@ inline void read_tree_body(std::istream& in, CObject& object, const CFormat& f, 
     reflected_body([&](const auto& next) { f.m_pTreeBodyRead(in, object, c, next); },
                    [&] { read_object(in, object, f, c); });
     if (in.bad() || in.fail())
-        throw CError("custom tree body read failed");
+        throw CLegacyException("custom tree body read failed");
 }
 // Unresolved classes can use ordinary named-field framing only. A custom
 // construction/body contract may depend on the missing class's schema.
@@ -35,6 +35,6 @@ inline void remember_tree_unknown_base(TreeUnknownBases& bases, std::string_view
                                        const CClassInfo& base) {
     auto [it, fresh] = bases.emplace(std::string(name), &base);
     if (!fresh && it->second != &base)
-        throw CError("inconsistent unknown tree class base: " + std::string(name));
+        throw CLegacyException("inconsistent unknown tree class base: " + std::string(name));
 }
 } // namespace lo6rs::serialization::detail

@@ -18,7 +18,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                 const std::function<void()>& check_end,
                                 const std::function<void()>& finalize = {}) {
     if (o.definitionObject() || o.classInfo().inspectionOnly())
-        throw CError("live metadata definitions are inspection-only");
+        throw CLegacyException("live metadata definitions are inspection-only");
     CAssetReadScope asset_scope(input_options);
     const auto& options = asset_scope.options();
     detail::check_format(f);
@@ -34,15 +34,15 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     }
     const CContext& c = deferred ? *deferred : options;
     if (!c.limits().m_maxDepth)
-        throw CError("object depth limit exceeded");
+        throw CLegacyException("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()) ||
         (c.knowledge().m_pAssetContext && o.genericData() && o.genericData()->m_unknownClassName &&
          !c.acceptsDiscoveredFields()))
-        throw CError("object class is not available in this asset context");
+        throw CLegacyException("object class is not available in this asset context");
     require_text_body_format(f, c);
     require_binary_inline_format(f, c);
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
-        throw CError("selected Text document bodies cannot preserve retained generic data");
+        throw CLegacyException("selected Text document bodies cannot preserve retained generic data");
     if (detail::context_execution(c).m_pTextClassBodies &&
         detail::context_execution(c).m_pTextClassBodies->read(s, o, c, check_end, finalize)) {
         asset_scope.commit();
@@ -91,7 +91,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 [&](const auto& next) { f.m_pFieldPayloadRead(source, field_options, next); },
                 read);
             if (source.bad() || source.fail())
-                throw CError("field payload read failed");
+                throw CLegacyException("field payload read failed");
         } else
             read();
     };
@@ -99,18 +99,18 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         o.genericData() ? o.genericData()->m_unknownClassName : std::optional<memory::String>{};
     auto unknown_base_ptr = o.genericData() ? o.genericData()->m_pUnknownBase : nullptr;
     if (shim_bool && unknown_class)
-        throw CError("selected class profile cannot reconstruct an unknown class");
+        throw CLegacyException("selected class profile cannot reconstruct an unknown class");
     if (!f.m_pNextField &&
         (fields.size() > c.limits().m_maxCollection ||
          (dynamic_property_schema() && fields.size() == c.limits().m_maxCollection)))
-        throw CError("object field limit exceeded");
+        throw CLegacyException("object field limit exceeded");
     auto field_policy = [&] {
         return shim_bool       ? UnknownFieldPolicy::REJECT
                : unknown_class ? UnknownFieldPolicy::PRESERVE
                                : c.unknownFields();
     };
     if (unknown_class && !f.m_pNextField)
-        throw CError("unknown object requires a named-field format");
+        throw CLegacyException("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic_ptr;
     memory::Vector<CGenericProperty> unknown;
     const bool configured_text_bool =
@@ -161,16 +161,16 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             }
             if (layout) {
                 if (header->m_spelling.size() > layout_budget)
-                    throw CError("field layout byte limit exceeded");
+                    throw CLegacyException("field layout byte limit exceeded");
                 layout_budget -= header->m_spelling.size();
                 layout->m_fields.emplace(memory::String(header->m_key),
                                          CFieldLayout{std::move(prefix), header->m_spelling});
             }
             auto* key_ptr = &header->m_key;
             if (order.size() >= c.limits().m_maxCollection)
-                throw CError("object field limit exceeded");
+                throw CLegacyException("object field limit exceeded");
             if (!keys.emplace(*key_ptr, true).second)
-                throw CError("duplicate serialized field: " + *key_ptr);
+                throw CLegacyException("duplicate serialized field: " + *key_ptr);
             order.emplace_back(*key_ptr);
             auto i = std::find_if(fields.begin(), fields.end(),
                                   [&](auto& field) { return field.m_name == *key_ptr; });
@@ -187,7 +187,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         i->type().validateBoxed(*native);
                         if (!f.m_pCompleteGenericValue(captured))
                             native.reset();
-                    } catch (const CError&) {
+                    } catch (const CLegacyException&) {
                         native.reset();
                     } catch (const std::out_of_range&) {
                         native.reset();
@@ -203,7 +203,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                         auto alternate_ptr =
                             asset_property_alternative(o.classInfo(), *i->m_pProperty, raw, f, c);
                         if (!alternate_ptr)
-                            throw CError("no lossless override for field: " + *key_ptr);
+                            throw CLegacyException("no lossless override for field: " + *key_ptr);
                         CGenericProperty override_field(*key_ptr, std::move(raw),
                                                         header->m_spelling);
                         override_field.m_pOverrideNative = i->m_pProperty;
@@ -217,10 +217,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             } else {
                 if (*key_ptr == DYNAMIC_SECTION_NAME &&
                     field_policy() != UnknownFieldPolicy::PRESERVE)
-                    throw CError("dynamic property section requires enabled title mode or explicit "
+                    throw CLegacyException("dynamic property section requires enabled title mode or explicit "
                                  "opaque preservation");
                 if (field_policy() == UnknownFieldPolicy::REJECT)
-                    throw CError("unknown serialized field: " + *key_ptr);
+                    throw CLegacyException("unknown serialized field: " + *key_ptr);
                 auto value = f.m_pReadGeneric(s, c);
                 if (field_policy() != UnknownFieldPolicy::IGNORE) {
                     CGenericProperty retained(*key_ptr, std::move(value),
@@ -239,7 +239,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         }
         for (std::size_t i = 0; i < fields.size(); ++i)
             if (!seen[i] && (!unknown_class || shim_bool))
-                throw CError("missing serialized field: " + std::string(fields[i].m_name));
+                throw CLegacyException("missing serialized field: " + std::string(fields[i].m_name));
         if (!unknown.empty() || unknown_class) {
             generic_ptr = std::make_unique<CGenericData>();
             generic_ptr->m_format = f.m_id;
@@ -259,7 +259,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 return;
             auto provenance_ptr = binary_ptr->opaqueProvenance();
             if (!provenance_ptr)
-                throw CError("binary opaque recovery is unavailable");
+                throw CLegacyException("binary opaque recovery is unavailable");
             generic_ptr = std::make_unique<CGenericData>();
             generic_ptr->m_format = binary_ptr->opaqueFormatId();
             generic_ptr->m_bGraphIdentityContext = c.hasReadIdentityContext();
@@ -278,7 +278,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             binary_ptr->readPayload(s, c, [&](std::istream& source) {
                 for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                     if (raw.m_spelling.size() >= c.limits().m_maxGraphBytes)
-                        throw CError("binary recovered field byte limit exceeded");
+                        throw CLegacyException("binary recovered field byte limit exceeded");
                     raw.m_spelling.push_back(static_cast<char>(ch));
                 }
             });
@@ -297,14 +297,14 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                          : type.readDefault(source, f, probe);
                 type.validateBoxed(value);
                 if (source.bad() || source.fail() || source.rdbuf()->sgetc() != EOF)
-                    throw CError("binary recovered field extent mismatch");
+                    throw CLegacyException("binary recovered field extent mismatch");
                 return value;
             };
             if (native_ptr && !representation.m_bDifferentLayout) {
                 std::optional<memory::any> native;
                 try {
                     native = decode(native_ptr->type(), native_ptr->address(o));
-                } catch (const CError&) {
+                } catch (const CLegacyException&) {
                 } catch (const std::out_of_range&) {
                 } catch (const std::invalid_argument&) {
                 }
@@ -320,7 +320,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 std::optional<memory::any> value;
                 try {
                     value = decode(*type_ptr);
-                } catch (const CError&) {
+                } catch (const CLegacyException&) {
                 } catch (const std::out_of_range&) {
                 } catch (const std::invalid_argument&) {
                 }
@@ -330,7 +330,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 }
             }
             if (!value_ptr)
-                throw CError("no valid descriptor for recovered binary field: " +
+                throw CLegacyException("no valid descriptor for recovered binary field: " +
                              std::string(name));
             CGenericProperty retained(name, std::move(raw));
             retained.m_pOverrideNative = native_ptr;
@@ -409,7 +409,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     else
         f.m_pEndRead(s);
     if (shim_bool && !dynamic.empty())
-        throw CError("selected class profile cannot reconstruct undeclared dynamic properties");
+        throw CLegacyException("selected class profile cannot reconstruct undeclared dynamic properties");
     if (check_end)
         check_end();
     // Parse first, then commit. Generic values are installed only after the
@@ -433,10 +433,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
                 if (!p.m_pOverrideNative && declared_property_name(o.classInfo(), p.m_key))
-                    throw CError("generic property collides with declared property");
+                    throw CLegacyException("generic property collides with declared property");
                 generic_ptr->m_properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
-                throw CError("unhandled unknown property: " + std::string(p.m_key));
+                throw CLegacyException("unhandled unknown property: " + std::string(p.m_key));
         }
         for (auto property_ptr : o.classInfo().properties())
             property_ptr->validate(o);
@@ -461,7 +461,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             o.replaceGenericData(std::move(previous_ptr));
             o.replaceDynamicData(std::move(previous_dynamic_ptr));
         } catch (...) {
-            throw CError("rollback failed: native assignment threw");
+            throw CLegacyException("rollback failed: native assignment threw");
         }
         throw;
     }

@@ -9,7 +9,7 @@ struct CIdentifiedTree : CBinary {
     static std::uint32_t next(const CContext& c) {
         const auto* state_ptr = lo6rs::memory::any_cast<Counter>(&c.formatState());
         if (!state_ptr || !*state_ptr || **state_ptr == UINT32_MAX)
-            throw CError("missing or exhausted tree identity counter");
+            throw CLegacyException("missing or exhausted tree identity counter");
         return ++**state_ptr;
     }
     static void treeClassContextWrite(std::ostream& s, std::string_view name, const CClassInfo*,
@@ -21,7 +21,7 @@ struct CIdentifiedTree : CBinary {
     static std::string treeClassContextRead(std::istream& s, const CClassInfo*, const CContext& c) {
         auto name = CBinary::stringRead(s, c.limits().m_maxString);
         if (!name.empty() && CBinary::scalarRead<std::uint32_t>(s) != next(c))
-            throw CError("noncanonical tree definition identity");
+            throw CLegacyException("noncanonical tree definition identity");
         return name;
     }
 };

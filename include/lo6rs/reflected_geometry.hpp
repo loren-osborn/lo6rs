@@ -79,7 +79,7 @@ point_pair_plan(unsigned int mode, const serialization::CSerializationRegistry& 
         layout.sequenceFields<CWire>();
         break;
     default:
-        throw CError("unsupported default point-pair mode");
+        throw CLegacyException("unsupported default point-pair mode");
     }
     layout.inlineObject<CPoint<T>>(first, *child_ptr)
         .template inlineObject<CPoint<T>>(second, *child_ptr);

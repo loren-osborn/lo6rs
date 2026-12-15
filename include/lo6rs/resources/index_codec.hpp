@@ -28,19 +28,19 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         auto catalog_ptr = c.catalog<Catalog>();
         if (c.knowledge().m_pAssetContext && r &&
             &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
-            throw CError("resource belongs to a different asset catalog");
+            throw CLegacyException("resource belongs to a different asset catalog");
         std::string n;
         if (r) {
             auto& name = r.name();
             n = useHumanName(c) ? name.m_human : name.m_programmatic;
         } else if constexpr (!N)
-            throw CError("empty nonnullable resource reference");
+            throw CLegacyException("empty nonnullable resource reference");
         if constexpr (CUSTOM_WRITE) {
             if (n.size() > c.limits().m_maxString)
-                throw CError("resource name limit exceeded");
+                throw CLegacyException("resource name limit exceeded");
             F::resourceNameWrite(s, catalog_ptr ? *catalog_ptr : r.catalog(), n, c);
             if (!s)
-                throw CError("resource reference write failed");
+                throw CLegacyException("resource reference write failed");
         } else if constexpr (std::same_as<F, CBinary>) {
             if (detail::context_execution(c).m_pBinaryDocument)
                 detail::context_execution(c).m_pBinaryDocument->writeResourceName(
@@ -56,7 +56,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         if constexpr (CUSTOM_READ) {
             n = F::resourceNameRead(s, catalog_ptr ? *catalog_ptr : A(), c);
             if (!s || n.size() > c.limits().m_maxString)
-                throw CError("resource reference read failed or name limit exceeded");
+                throw CLegacyException("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, CBinary>) {
             n = detail::context_execution(c).m_pBinaryDocument
                     ? detail::context_execution(c).m_pBinaryDocument->readResourceName(
@@ -66,7 +66,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             n = CCodec<std::string, F>::read(s, c);
         if (n.empty()) {
             if constexpr (!N)
-                throw CError("empty nonnullable resource reference");
+                throw CLegacyException("empty nonnullable resource reference");
             else
                 return Ref(resources::NULL_RESOURCE_INDEX, std::move(catalog_ptr));
         }

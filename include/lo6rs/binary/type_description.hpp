@@ -18,7 +18,7 @@ inline std::string class_name(const CClassInfo& cls, const CContext& c) {
 inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f, const CContext& c,
                                   std::size_t depth) {
     if (!depth)
-        throw CError("binary type description depth exceeded");
+        throw CLegacyException("binary type description depth exceeded");
     if (f.m_describeType)
         if (auto custom = f.m_describeType(t))
             return std::move(*custom);
@@ -26,7 +26,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         return std::move(*declared);
     auto nested = [&](const CType* type_ptr) {
         if (!type_ptr)
-            throw CError("incomplete binary type descriptor");
+            throw CLegacyException("incomplete binary type descriptor");
         return describe(*type_ptr, f, c, depth - 1);
     };
     auto child = [&](std::string tag, const CType* type_ptr) {
@@ -37,7 +37,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::ARRAY: {
         auto extent = t.fixedExtent();
         if (!extent)
-            throw CError("array requires an explicit binary extent");
+            throw CLegacyException("array requires an explicit binary extent");
         return {"array", {std::to_string(*extent)}, {nested(t.elementType())}};
     }
     case TypeKind::SEQUENCE:
@@ -83,7 +83,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                 kind = "weak";
                 break;
             default:
-                throw CError("unclassified object reference type");
+                throw CLegacyException("unclassified object reference type");
             }
             return {"object-reference",
                     {class_name(*class_ptr, c), kind, t.nullable() ? "nullable" : "nonnull",
@@ -91,14 +91,14 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                     {}};
         }
         // A native pointer has no standard persistent representation.
-        throw CError("native pointer requires a consumer binary type description");
+        throw CLegacyException("native pointer requires a consumer binary type description");
     }
     case TypeKind::OBJECT:
         if (auto class_ptr = t.referencedClass()) {
             if (detail::context_execution(c).m_pBinaryInlineBodies &&
                 detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions()) {
                 if (!detail::context_execution(c).m_pBinaryDocument)
-                    throw CError("dictionary embedded schema requires a document session");
+                    throw CLegacyException("dictionary embedded schema requires a document session");
                 const auto& description =
                     detail::context_execution(c).m_pBinaryDocument->inlineClassDescription(
                         *class_ptr, c);
@@ -155,7 +155,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
           integer.template operator()<unsigned long long>()})
         if (v)
             return std::move(*v);
-    throw CError("no stable binary description for property type; configure describe_type");
+    throw CLegacyException("no stable binary description for property type; configure describe_type");
 }
 
 } // namespace lo6rs::serialization::binary_detail

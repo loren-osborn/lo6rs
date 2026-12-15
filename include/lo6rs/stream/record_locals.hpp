@@ -41,7 +41,7 @@ public:
             std::any_of(m_entries.begin(), m_entries.end(), [&](const auto& entry) {
                 return entry.m_identity_ptr == key.m_identity_ptr;
             }))
-            throw CError("invalid or duplicate record local");
+            throw CLegacyException("invalid or duplicate record local");
         m_entries.push_back({key.m_identity_ptr, memory::make_shared<T>(std::move(value))});
     }
     template <class T> const T& get(const CStreamRecordLocal<T>& key) const {
@@ -49,7 +49,7 @@ public:
             if (entry.m_identity_ptr == key.m_identity_ptr)
                 return *static_cast<const T*>(entry.m_value_ptr.get());
         }
-        throw CError("record local is unavailable");
+        throw CLegacyException("record local is unavailable");
     }
 };
 } // namespace stream_detail

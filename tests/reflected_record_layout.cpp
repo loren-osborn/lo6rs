@@ -36,7 +36,7 @@ builder_ptr->addManagedProperty(CName{"m_y", "Y"}, &Lo6rsSelf::m_y,
                                 integer_type<std::int32_t>(-100, 100),
                                 [](auto& object, const std::int32_t& value) {
                                     if (object.m_bReject && value == 9)
-                                        throw CError("setter rejected value");
+                                        throw CLegacyException("setter rejected value");
                                     object.m_y = value;
                                     ++object.m_assignments;
                                 });
@@ -338,7 +338,7 @@ void nestedBodies() {
     auto constrained = layout();
     constrained.checkValues([](const CReflectedRecordLayout::CValues& values) {
         if (values.get<std::int32_t>("m_x") > values.get<std::int32_t>("m_y"))
-            throw CError("inconsistent coordinates");
+            throw CLegacyException("inconsistent coordinates");
     });
     CReflectedRecordLayout guarded(CEnvelope::staticClassInfo());
     guarded.inlineObject<CCoordinates>("m_point", constrained)
@@ -419,7 +419,7 @@ LO6RS_PROPERTY(m_items, "Items",
 builder_ptr->addManagedProperty(CName{"m_data", "Data"}, &Lo6rsSelf::m_data, byte_buffer_type(),
                                 [](auto& object, const CByteBuffer& value) {
                                     if (object.m_bReject && value.m_bytes.size() == 3)
-                                        throw CError("blob setter rejected value");
+                                        throw CLegacyException("blob setter rejected value");
                                     object.m_data = value;
                                     ++object.m_assignments;
                                     if (object.m_bDistort && value.m_bytes.size() == 3)
@@ -494,7 +494,7 @@ void compoundBindings() {
                     [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
                         const auto count = values.get<CByteBuffer>("m_data").m_bytes.size();
                         if (count > UINT16_MAX)
-                            throw CError("blob size exceeds native width");
+                            throw CLegacyException("blob size exceeds native width");
                         return static_cast<std::uint16_t>(count);
                     });
     dependent.valueFrom("m_data", size, blob)
@@ -505,7 +505,7 @@ void compoundBindings() {
     dependent.checkValues([](const CReflectedRecordLayout::CValues& values) {
         if (values.get<CByteBuffer>("m_data").m_bytes.size() !=
             values.get<std::string>("m_name").size() + 1)
-            throw CError("inconsistent name and payload size");
+            throw CLegacyException("inconsistent name and payload size");
     });
     rejects([&] { dependent.checkValues({}); });
     rejects([&] { dependent.valueFrom("m_data", size, blob); });
@@ -516,7 +516,7 @@ void compoundBindings() {
     check(dependent.encodeObject(source) == dependent_golden);
     check(prepared_ptr->encodeObject(source) == dependent_golden);
     dependent.checkValues(
-        [](const CReflectedRecordLayout::CValues&) { throw CError("later rule"); });
+        [](const CReflectedRecordLayout::CValues&) { throw CLegacyException("later rule"); });
     rejects([&] { (void)dependent.encodeObject(source); });
     dependent = *prepared_ptr;
     target.m_name = "old";
@@ -559,7 +559,7 @@ void multipleLocalBindings() {
     auto integer_ptr = little_endian_integer();
     auto codec = [](const std::uint8_t& rows, const std::uint16_t& bytes) {
         if (rows > 8 || bytes > 8)
-            throw CError("invalid blob dimensions");
+            throw CLegacyException("invalid blob dimensions");
         return record_blob(std::size_t(rows) * bytes);
     };
     builder.local("rows", count, record_integer<std::uint8_t>(integer_ptr),
@@ -569,7 +569,7 @@ void multipleLocalBindings() {
                   [](const CReflectedRecordLayout::CValues& values) -> std::uint16_t {
                       auto size = values.get<CByteBuffer>("m_data").m_bytes.size();
                       if (size % 2 || size / 2 > 8)
-                          throw CError("invalid source dimensions");
+                          throw CLegacyException("invalid source dimensions");
                       return static_cast<std::uint16_t>(size / 2);
                   });
     builder.valueFrom("m_data", std::tuple{count, width}, codec)

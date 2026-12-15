@@ -17,7 +17,7 @@ struct CCodec<std::array<T, N>, F> {
     static void write(std::ostream& s, const std::array<T, N>& v, const CContext& c) {
         auto child = c.sequenceElement();
         if (N > c.limits().m_maxCollection)
-            throw CError("collection limit exceeded");
+            throw CLegacyException("collection limit exceeded");
         detail::sequence_begin<F>(s, N, c);
         std::size_t index = 0;
         for (auto& x : v) {
@@ -30,11 +30,11 @@ struct CCodec<std::array<T, N>, F> {
     static std::array<T, N> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
         if (N > c.limits().m_maxCollection)
-            throw CError("array size mismatch");
+            throw CLegacyException("array size mismatch");
         auto sequence = detail::sequence_reader<F>(s, N, c);
         auto item = [&] {
             if (!sequence.next())
-                throw CError("array size mismatch");
+                throw CLegacyException("array size mismatch");
             sequence.beginItem();
             auto value = CCodec<T, F>::read(s, child);
             sequence.item();
@@ -54,7 +54,7 @@ struct CCodec<std::vector<T, A>, F> {
     static void write(std::ostream& s, const std::vector<T, A>& v, const CContext& c) {
         auto child = c.sequenceElement();
         if (v.size() > c.limits().m_maxCollection)
-            throw CError("collection limit exceeded");
+            throw CLegacyException("collection limit exceeded");
         detail::sequence_begin<F>(s, v.size(), c);
         std::size_t index = 0;
         for (auto& x : v) {
@@ -89,7 +89,7 @@ struct CCodec<std::optional<T>, F> {
     static void write(std::ostream& s, const std::optional<T>& v, const CContext& c) {
         auto child = c.sequenceElement();
         if (v && !c.limits().m_maxCollection)
-            throw CError("collection limit exceeded");
+            throw CLegacyException("collection limit exceeded");
         detail::sequence_begin<F>(s, v ? 1 : 0, c);
         if (v) {
             detail::sequence_item_begin<F>(s, c, 0);
@@ -134,7 +134,7 @@ struct CCodec<std::variant<T...>, F> {
     static_assert(COUNT <= std::numeric_limits<std::uint32_t>::max());
     static void write(std::ostream& s, const Storage& value, const CContext& c) {
         if (value.valueless_by_exception() || c.limits().m_maxCollection < 2)
-            throw CError("invalid variant or collection limit exceeded");
+            throw CLegacyException("invalid variant or collection limit exceeded");
         auto child = c.sequenceElement();
         detail::sequence_begin<F>(s, 2, c);
         detail::sequence_item_begin<F>(s, c, 0);
@@ -151,16 +151,16 @@ struct CCodec<std::variant<T...>, F> {
     }
     static Storage read(std::istream& s, const CContext& c) {
         if (c.limits().m_maxCollection < 2)
-            throw CError("variant collection limit exceeded");
+            throw CLegacyException("variant collection limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, 2, c);
         if (!sequence.next())
-            throw CError("missing variant alternative index");
+            throw CLegacyException("missing variant alternative index");
         sequence.beginItem();
         auto index = CCodec<std::uint32_t, F>::read(s, child);
         sequence.item();
         if (index >= COUNT || !sequence.next())
-            throw CError("invalid or missing variant alternative");
+            throw CLegacyException("invalid or missing variant alternative");
         sequence.beginItem();
         auto value = detail::visit_variant_index<COUNT>(index, [&](auto i) -> Storage {
             using A = std::variant_alternative_t<i, Storage>;

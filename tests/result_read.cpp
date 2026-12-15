@@ -92,6 +92,11 @@ static_assert(!LO6RS_HAS_EXCEPTIONS);
 static_assert(!LO6RS_ENABLE_EXCEPTIONS);
 #endif
 static_assert(std::is_same_v<lo6rs::CError, serialization::CError>);
+static_assert(!std::derived_from<CError, std::exception>);
+#if LO6RS_HAS_EXCEPTIONS
+static_assert(std::derived_from<CLegacyException, std::runtime_error>);
+static_assert(!std::derived_from<CLegacyException, CError>);
+#endif
 static_assert(std::is_same_v<CResult<int>, CValueOrError<int>>);
 static_assert(std::is_copy_constructible_v<CValueOrError<int>>);
 static_assert(!std::is_copy_assignable_v<CValueOrError<int>>);
@@ -1031,7 +1036,7 @@ void text_name_results() {
     bool caught_bool = false;
     try {
         (void)lo6rs::serialization::detail::required_text_name(legacy, 10);
-    } catch (const CError& failure) {
+    } catch (const CLegacyException& failure) {
         caught_bool = std::string_view(failure.what()) == "missing Text name";
     }
     check(caught_bool, "legacy missing-name error changed");
@@ -1116,7 +1121,7 @@ void address_identity_results() {
     bool caught_bool = false;
     try {
         (void)lo6rs::serialization::detail::address_identity("01");
-    } catch (const CError& failure) {
+    } catch (const CLegacyException& failure) {
         caught_bool = std::string_view(failure.what()) == "invalid 32-bit object identity";
     }
     check(caught_bool, "legacy address identity error changed");
@@ -1672,11 +1677,27 @@ void result_contract() {
     try {
         (void)serialization::detail::legacy_result_value(outer);
         check(false, "legacy failure returned a value");
-    } catch (const CError& failure) {
-        check(failure.describe() == outer.describeError() &&
+    } catch (const CLegacyException& failure) {
+        check(failure.shareError() == outer.shareError() &&
+                  failure.describe() == outer.describeError() &&
                   inner.describeError() == "inner: failure",
               "legacy bridge changed source or lost outer frames");
     }
+    // Legacy boundaries now retain the original typed diagnostic too.
+    const auto typed = CResult<int, CPreparedError>::failure(std::make_unique<CPreparedError>());
+    try {
+        (void)serialization::detail::legacy_result_value(typed);
+        check(false, "legacy typed failure returned a value");
+    } catch (const CLegacyException& failure) {
+        check(failure.shareError().get() == typed.getError(), "legacy diagnostic was sliced");
+    }
+    bool runtime_caught = false;
+    try {
+        throw CLegacyException("legacy runtime catch");
+    } catch (const std::runtime_error& failure) {
+        runtime_caught = std::string_view(failure.what()) == "legacy runtime catch";
+    }
+    check(runtime_caught, "legacy std::runtime_error catch contract changed");
     bool caught_bool = false;
     try {
         (void)valueOrThrow(CResult<int>::failure(

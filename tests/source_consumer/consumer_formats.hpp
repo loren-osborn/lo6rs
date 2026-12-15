@@ -10,7 +10,7 @@ struct CBigEndian32 : CBinary {
             for (int shift = 24; shift >= 0; shift -= 8)
                 out.put(static_cast<char>((bits >> shift) & 255));
             if (!out)
-                throw CError("big-endian output failed");
+                throw CLegacyException("big-endian output failed");
         } else
             CBinary::scalarWrite(out, value);
     }
@@ -20,7 +20,7 @@ struct CBigEndian32 : CBinary {
             for (int i = 0; i < 4; ++i) {
                 auto byte = in.get();
                 if (byte == EOF)
-                    throw CError("truncated big-endian value");
+                    throw CLegacyException("truncated big-endian value");
                 bits = (bits << 8) | static_cast<unsigned char>(byte);
             }
             return std::bit_cast<T>(bits);
@@ -32,22 +32,22 @@ struct CBigEndian32 : CBinary {
 template <class Base> struct CTerminatedStrings : Base {
     static void stringWrite(std::ostream& out, std::string_view value) {
         if (value.find('\0') != std::string_view::npos)
-            throw CError("embedded NUL in terminated string");
+            throw CLegacyException("embedded NUL in terminated string");
         out.write(value.data(), static_cast<std::streamsize>(value.size()));
         out.put('\0');
         if (!out)
-            throw CError("terminated string output failed");
+            throw CLegacyException("terminated string output failed");
     }
     static std::string stringRead(std::istream& in, std::size_t max) {
         std::string value;
         for (;;) {
             auto byte = in.get();
             if (byte == EOF)
-                throw CError("unterminated string");
+                throw CLegacyException("unterminated string");
             if (byte == 0)
                 return value;
             if (value.size() == max)
-                throw CError("string limit exceeded");
+                throw CLegacyException("string limit exceeded");
             value.push_back(static_cast<char>(byte));
         }
     }

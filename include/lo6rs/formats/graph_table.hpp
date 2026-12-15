@@ -79,7 +79,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     f.m_pFieldRead(in, "Classes");
     const auto n = table_count_read(in, f, c);
     if (!n || n > c.limits().m_maxCollection)
-        throw CError("invalid graph node count");
+        throw CLegacyException("invalid graph node count");
     memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
         record.m_reference.m_name =
@@ -93,7 +93,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
         f.m_pFieldRead(in, "Identities");
         if (table_count_read(in, f, c) != n)
-            throw CError("graph identity count mismatch");
+            throw CLegacyException("graph identity count mismatch");
         for (auto& record : records) {
             record.m_reference.m_identity = graph_identity_read(in, f, c);
             f.m_pSequenceItemRead(in);
@@ -105,7 +105,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
             records[i].m_reference.m_identity = graph_id(i);
     f.m_pFieldRead(in, "Objects");
     if (table_count_read(in, f, c) != n)
-        throw CError("graph body count mismatch");
+        throw CLegacyException("graph body count mismatch");
     return records;
 }
 inline void finish_graph_table(std::istream& in, const CFormat& f) {

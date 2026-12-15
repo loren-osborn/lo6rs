@@ -14,7 +14,7 @@ void check(bool condition, std::source_location where = std::source_location::cu
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     } catch (const std::out_of_range&) {
         return;
@@ -112,7 +112,7 @@ void exercise(bool asset) {
         .value("first", &CRecord::m_first, codec)
         .value("second", &CRecord::m_second, codec)
         .value("tail", &CRecord::m_tail, scalar);
-    linear_ptr->checkValues([](const auto&) { throw CError("builder changed"); });
+    linear_ptr->checkValues([](const auto&) { throw CLegacyException("builder changed"); });
     CRecord original;
     original.m_settings.m_mode = 5;
     auto linear = std::make_unique<CLinear>();
@@ -133,7 +133,7 @@ void exercise(bool asset) {
         return read_asset_document(in, options, [&](auto& bounded, const auto& active) {
             auto result = layout.readPrefix(bounded, active);
             if (exact && bounded.rdbuf()->sgetc() != EOF)
-                throw CError("extra bytes");
+                throw CLegacyException("extra bytes");
             return result;
         });
     };
@@ -234,7 +234,7 @@ void exercise(bool asset) {
         .local("count", count, scalar,
                [](const CCollection& value) {
                    if (value.m_items.size() > 255)
-                       throw CError("too many collection slots");
+                       throw CLegacyException("too many collection slots");
                    return static_cast<std::uint8_t>(value.m_items.size());
                })
         .valueFrom("items", &CCollection::m_items, count,
@@ -255,7 +255,7 @@ void exercise(bool asset) {
         return read_asset_document(stream, options, [&](auto& bounded, const auto& active) {
             auto value = outer.readPrefix(bounded, active);
             if (bounded.rdbuf()->sgetc() != EOF)
-                throw CError("extra nested bytes");
+                throw CLegacyException("extra nested bytes");
             return value;
         });
     };

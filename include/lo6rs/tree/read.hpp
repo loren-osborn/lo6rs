@@ -30,7 +30,7 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const CFormat& f,
         std::istringstream replay(std::move(*captured));
         root_ptr = session.readRoot(replay, expected, c);
         if (replay.rdbuf()->sgetc() != EOF)
-            throw CError("trailing captured tree data");
+            throw CLegacyException("trailing captured tree data");
     } else
         root_ptr = session.readRoot(in, expected, c);
     if (detail::context_execution(options).m_pTextClassBodies)
@@ -50,7 +50,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
     const auto& options = asset_scope.options();
     detail::check_tree_read(s, f, options);
     if (byte_count > options.limits().m_maxGraphBytes)
-        throw CError("tree section byte limit exceeded");
+        throw CLegacyException("tree section byte limit exceeded");
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
     const bool discover_bool = detail::tree_discovery_supported(f, options);
@@ -67,7 +67,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
         if (f.m_pTreeSectionSeparatorRead)
             f.m_pTreeSectionSeparatorRead(in);
         if (in.bad() || in.fail() || (in.eof() && bounded.remaining()))
-            throw CError("truncated tree section or invalid separator");
+            throw CLegacyException("truncated tree section or invalid separator");
         if (!bounded.remaining())
             break;
         auto before = bounded.remaining();
@@ -76,7 +76,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
         else
             roots.push_back(session.readRoot(in, expected, c));
         if (bounded.remaining() >= before)
-            throw CError("tree section reader made no progress");
+            throw CLegacyException("tree section reader made no progress");
     }
     if (discovery) {
         discovery->finish(session.unknownBases());
@@ -86,7 +86,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
             std::istringstream replay(std::move(bytes));
             roots.push_back(session.readRoot(replay, expected, c));
             if (replay.rdbuf()->sgetc() != EOF)
-                throw CError("trailing captured tree data");
+                throw CLegacyException("trailing captured tree data");
         }
     }
     session.finalize(c);

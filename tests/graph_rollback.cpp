@@ -41,7 +41,7 @@ LO6RS_END_CLASS()
 template <class Operation> static void rejects_reference(Operation&& operation) {
     try {
         operation();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("invalid reference accepted");
@@ -294,7 +294,7 @@ int main() try {
         try {
             std::istringstream in(bytes);
             (void)read_graph(in, format<CLegacyText>());
-        } catch (const CError& e) {
+        } catch (const CLegacyException& e) {
             rejected_bool = true;
             if (fail_restore_bool) {
                 LO6RS_TEST_CHECK(std::string_view(e.what()).find("graph rollback failed") !=
@@ -302,7 +302,7 @@ int main() try {
                 bool nested_bool = false;
                 try {
                     std::rethrow_if_nested(e);
-                } catch (const CError&) {
+                } catch (const CLegacyException&) {
                     nested_bool = true;
                 }
                 LO6RS_TEST_CHECK(nested_bool);

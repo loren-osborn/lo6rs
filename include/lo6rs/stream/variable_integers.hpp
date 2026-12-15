@@ -15,7 +15,7 @@ public:
     explicit CBase128Integer(StreamByteOrder order) : m_order(order) {
         if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
             order != StreamByteOrder::BIG_ENDIAN_ORDER)
-            throw CError("invalid base128 group order");
+            throw CLegacyException("invalid base128 group order");
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
@@ -38,7 +38,7 @@ class CBase128Index final : public CStreamIndexCodec {
 public:
     explicit CBase128Index(StreamByteOrder order) : m_order(order) {
         if (!valid_integer_order(order))
-            throw CError("invalid base128 group order");
+            throw CLegacyException("invalid base128 group order");
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;

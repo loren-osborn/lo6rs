@@ -26,15 +26,15 @@ public:
         : m_entries(std::move(entries)) {
         if (catalog.size() > c.limits().m_maxString ||
             m_entries.size() > c.limits().m_maxCollection || m_entries.size() > UINT32_MAX)
-            throw CError("indexed resource mapping limit exceeded");
+            throw CLegacyException("indexed resource mapping limit exceeded");
         for (const auto& entry : m_entries)
             if (entry && (entry->empty() || entry->size() > c.limits().m_maxString))
-                throw CError("invalid indexed resource identity");
+                throw CLegacyException("invalid indexed resource identity");
         m_fingerprintInput = canonical_resource_mapping(
             catalog, m_entries, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i] && !m_codes.emplace(*m_entries[i], i + 1).second)
-                throw CError("duplicate indexed resource identity");
+                throw CLegacyException("duplicate indexed resource identity");
     }
     /// Empty name is the null reference, never a present mapping entry.
     std::size_t codeFor(std::string_view name) const {
@@ -42,7 +42,7 @@ public:
             return 0;
         auto found = m_codes.find(name);
         if (found == m_codes.end())
-            throw CError("resource identity absent from indexed mapping");
+            throw CLegacyException("resource identity absent from indexed mapping");
         return found->second;
     }
     /// Returned view borrows this immutable snapshot.
@@ -50,7 +50,7 @@ public:
         if (!code)
             return {};
         if (code > m_entries.size() || !m_entries[code - 1])
-            throw CError("invalid indexed resource reference");
+            throw CLegacyException("invalid indexed resource reference");
         return *m_entries[code - 1];
     }
     const std::string& fingerprintInput() const noexcept {
@@ -69,13 +69,13 @@ class CResourceMappingDigestSection final : public CStreamSectionComponent {
         std::string candidate(const CContext& c) const {
             auto mapping = m_provider(c);
             if (!mapping)
-                throw CError("missing external resource mapping: " + m_catalog);
+                throw CLegacyException("missing external resource mapping: " + m_catalog);
             if (mapping->size() > c.limits().m_maxCollection ||
                 m_catalog.size() > c.limits().m_maxString)
-                throw CError("external resource mapping limit exceeded");
+                throw CLegacyException("external resource mapping limit exceeded");
             for (const auto& entry : *mapping)
                 if (entry && entry->size() > c.limits().m_maxString)
-                    throw CError("external resource identity limit exceeded");
+                    throw CLegacyException("external resource identity limit exceeded");
             return canonical_resource_mapping(m_catalog, *mapping,
                                               {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
         }
@@ -101,7 +101,7 @@ public:
           m_provider(std::move(provider)) {
         if (m_name.empty() || m_catalog.empty() || !m_pDigest || m_pDigest->identity().empty() ||
             !m_provider)
-            throw CError("invalid resource mapping digest section");
+            throw CLegacyException("invalid resource mapping digest section");
     }
     CStreamSectionSpec specification() const override {
         return {m_name, {}};
@@ -131,12 +131,12 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
         CResourceIndexMapping sample(const CContext& c) const {
             auto candidate = m_provider(c);
             if (!candidate)
-                throw CError("missing external resource mapping: " + m_catalog);
+                throw CLegacyException("missing external resource mapping: " + m_catalog);
             return CResourceIndexMapping(m_catalog, std::move(*candidate), c);
         }
         const CResourceIndexMapping& mapping() const {
             if (!m_mapping)
-                throw CError("indexed resource mapping not yet available");
+                throw CLegacyException("indexed resource mapping not yet available");
             return *m_mapping;
         }
 
@@ -172,7 +172,7 @@ public:
           m_provider(std::move(provider)) {
         if (m_name.empty() || m_catalog.empty() || !m_pDigest || m_pDigest->identity().empty() ||
             !m_provider)
-            throw CError("invalid indexed resource mapping section");
+            throw CLegacyException("invalid indexed resource mapping section");
     }
     CStreamSectionSpec specification() const override {
         return {m_name, {}};

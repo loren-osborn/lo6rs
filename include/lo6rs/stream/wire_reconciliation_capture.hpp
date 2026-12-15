@@ -30,7 +30,7 @@ class CWireReconciliationCaptureCodec {
         const auto rounds = count / 2;
         if (rounds > m_contract.limits().m_maxRounds &&
             rounds - m_contract.limits().m_maxRounds > 2)
-            throw CError("reconciliation capture count exceeded");
+            throw CLegacyException("reconciliation capture count exceeded");
     }
 
 public:
@@ -67,19 +67,19 @@ public:
         for (const auto& event : capture)
             detail::literal(out, encodeEvent(event));
         if (!out)
-            throw CError("reconciliation capture byte limit exceeded");
+            throw CLegacyException("reconciliation capture byte limit exceeded");
         return std::move(buffer).str();
     }
     CWireReconciliationCapture decode(std::string_view bytes) const {
         if (bytes.size() < 8 || bytes.size() > m_contract.limits().m_maxBytes)
-            throw CError("invalid reconciliation capture extent");
+            throw CLegacyException("invalid reconciliation capture extent");
         std::istringstream in{std::string(bytes)};
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LRC1")
-            throw CError("invalid reconciliation capture header");
+            throw CLegacyException("invalid reconciliation capture header");
         const auto count = network_index32()->read(in);
         countLimit(count);
         if (count > (bytes.size() - 8) / 9)
-            throw CError("invalid reconciliation capture count");
+            throw CLegacyException("invalid reconciliation capture count");
         detail::CLimitedInput limited(in.rdbuf(), bytes.size() - 8);
         std::istream body(&limited);
         CWireReconciliationCapture result;
@@ -91,7 +91,7 @@ public:
                     [&](auto&& message) {
                         using T = std::decay_t<decltype(message)>;
                         if constexpr (std::is_same_v<T, CWireDictionaryTransfer>) {
-                            throw CError("full transfer is not a reconciliation event");
+                            throw CLegacyException("full transfer is not a reconciliation event");
                         } else {
                             if constexpr (std::is_same_v<T, CWireDictionaryToken>)
                                 m_contract.validate(message);
@@ -106,10 +106,10 @@ public:
                 std::visit([&](auto&& message) { result.emplace_back(std::move(message)); },
                            std::move(event));
             } else
-                throw CError("unknown reconciliation capture frame family");
+                throw CLegacyException("unknown reconciliation capture frame family");
         }
         if (limited.remaining() || !body)
-            throw CError("reconciliation capture extent mismatch");
+            throw CLegacyException("reconciliation capture extent mismatch");
         return result;
     }
 };
@@ -122,7 +122,7 @@ replay_reconciliation_receiver(const CWireReconciliationCapture& capture,
                                CWireReconciliationContract contract,
                                CReconciliationSnapshot::Entries candidate) {
     if (capture.size() % 2)
-        throw CError("incomplete reconciliation capture");
+        throw CLegacyException("incomplete reconciliation capture");
     const CWireReconciliationCaptureCodec codec(contract);
     // Bound aggregate encoded size and validate all event representations.
     (void)codec.encode(capture);
@@ -138,14 +138,14 @@ replay_reconciliation_receiver(const CWireReconciliationCapture& capture,
                 else if constexpr (std::is_same_v<T, CWireReconciliationPatch>)
                     return CWireDictionaryConfirmation{endpoint_ptr->accept(message)};
                 else
-                    throw CError("unexpected reconciliation capture direction");
+                    throw CLegacyException("unexpected reconciliation capture direction");
             },
             capture[i]);
         if (codec.encodeEvent(generated) != codec.encodeEvent(capture[i + 1]))
-            throw CError("reconciliation replay response disagrees with recording");
+            throw CLegacyException("reconciliation replay response disagrees with recording");
     }
     if (!endpoint_ptr->ready())
-        throw CError("incomplete reconciliation replay agreement");
+        throw CLegacyException("incomplete reconciliation replay agreement");
     return endpoint_ptr;
 }
 } // namespace lo6rs::serialization

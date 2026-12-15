@@ -105,12 +105,12 @@ struct CLegacyText {
     static void writeGeneric(std::ostream& s, const CGenericValue& value, const CContext& c) {
         auto text = value.render();
         if (text.size() > c.limits().m_maxString)
-            throw CError("opaque value byte limit exceeded");
+            throw CLegacyException("opaque value byte limit exceeded");
         std::istringstream check(text + ";");
         (void)readGeneric(check, c);
         fieldEndRead(check);
         if (check.peek() != EOF)
-            throw CError("invalid opaque value");
+            throw CLegacyException("invalid opaque value");
         detail::literal(s, text);
     }
     template <class T> static void scalarWrite(std::ostream& s, T v) {

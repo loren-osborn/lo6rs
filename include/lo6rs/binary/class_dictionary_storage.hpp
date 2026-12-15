@@ -17,34 +17,34 @@ class CStoredClassDictionaryCodec {
     std::shared_ptr<const CStreamStringCodec> m_pText;
     void putCount(std::ostream& out, std::size_t count, const CContext& c) const {
         if (count > c.limits().m_maxCollection)
-            throw CError("stored class dictionary collection limit exceeded");
+            throw CLegacyException("stored class dictionary collection limit exceeded");
         m_pCount->write(out, count);
         if (!out)
-            throw CError("stored class dictionary count write failed");
+            throw CLegacyException("stored class dictionary count write failed");
     }
     std::size_t getCount(std::istream& in, const CContext& c) const {
         auto count = binary_detail::read_dictionary_count(in, *m_pCount, c);
         if (!in)
-            throw CError("invalid stored class dictionary count");
+            throw CLegacyException("invalid stored class dictionary count");
         return count;
     }
     void putText(std::ostream& out, std::string_view text, const CContext& c) const {
         if (text.size() > c.limits().m_maxString)
-            throw CError("stored class metadata string limit exceeded");
+            throw CLegacyException("stored class metadata string limit exceeded");
         m_pText->write(out, text, c, {});
         if (!out)
-            throw CError("stored class metadata write failed");
+            throw CLegacyException("stored class metadata write failed");
     }
     std::string getText(std::istream& in, const CContext& c) const {
         auto result = m_pText->read(in, c, {});
         if (!in || result.size() > c.limits().m_maxString)
-            throw CError("invalid stored class metadata string");
+            throw CLegacyException("invalid stored class metadata string");
         return result;
     }
     void putType(std::ostream& out, const CBinaryTypeLayout& type, const CContext& c,
                  std::size_t depth) const {
         if (!depth || type.m_tag.empty())
-            throw CError("invalid stored class type description");
+            throw CLegacyException("invalid stored class type description");
         putText(out, type.m_tag, c);
         putCount(out, type.m_settings.size(), c);
         for (const auto& setting : type.m_settings)
@@ -55,10 +55,10 @@ class CStoredClassDictionaryCodec {
     }
     CBinaryTypeLayout getType(std::istream& in, const CContext& c, std::size_t depth) const {
         if (!depth)
-            throw CError("stored class type depth exceeded");
+            throw CLegacyException("stored class type depth exceeded");
         CBinaryTypeLayout type{getText(in, c), {}, {}};
         if (type.m_tag.empty())
-            throw CError("empty stored class type tag");
+            throw CLegacyException("empty stored class type tag");
         auto n = getCount(in, c);
         for (std::size_t i = 0; i < n; ++i)
             type.m_settings.push_back(getText(in, c));
@@ -69,7 +69,7 @@ class CStoredClassDictionaryCodec {
     }
     static void validate(std::span<const CBinaryClassLayout> entries, const CContext& c) {
         if (entries.size() > c.limits().m_maxCollection)
-            throw CError("stored class dictionary count limit exceeded");
+            throw CLegacyException("stored class dictionary count limit exceeded");
         // Canonical validation includes ordered ancestry, unique inherited fields,
         // recursive type depth and canonical byte budget, independent of encoding.
         (void)canonical_class_dictionary(entries,
@@ -78,7 +78,7 @@ class CStoredClassDictionaryCodec {
         for (const auto& entry : entries) {
             auto inherited = entry.m_parent ? flattened[*entry.m_parent] : 0;
             if (entry.m_properties.size() > c.limits().m_maxCollection - inherited)
-                throw CError("stored class inherited property limit exceeded");
+                throw CLegacyException("stored class inherited property limit exceeded");
             flattened.push_back(inherited + entry.m_properties.size());
         }
     }
@@ -116,13 +116,13 @@ public:
                const CContext& c = {}) const {
         detail::literal(out, encode(entries, c));
         if (!out)
-            throw CError("stored class dictionary transport failed");
+            throw CLegacyException("stored class dictionary transport failed");
     }
     /// Read exactly one bounded extent; no seek or native class installation.
     memory::Vector<CBinaryClassLayout> read(std::istream& in, std::size_t extent,
                                             const CContext& c = {}) const {
         if (!in || extent > c.limits().m_maxGraphBytes)
-            throw CError("stored class dictionary physical limit exceeded");
+            throw CLegacyException("stored class dictionary physical limit exceeded");
         detail::CLimitedInput limited(in.rdbuf(), extent);
         std::istream bounded(&limited);
         auto n = getCount(bounded, c);
@@ -131,7 +131,7 @@ public:
             auto name = getText(bounded, c);
             auto parent = getCount(bounded, c);
             if (name.empty() || parent > i)
-                throw CError("invalid stored class identity or parent");
+                throw CLegacyException("invalid stored class identity or parent");
             CBinaryClassLayout entry{std::move(name),
                                      parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
                                      {}};
@@ -142,7 +142,7 @@ public:
             result.push_back(std::move(entry));
         }
         if (limited.remaining())
-            throw CError("stored class dictionary extent mismatch");
+            throw CLegacyException("stored class dictionary extent mismatch");
         binary_detail::require_end(bounded);
         validate(result, c);
         return result;
@@ -150,7 +150,7 @@ public:
     memory::Vector<CBinaryClassLayout> decode(std::string_view bytes,
                                               const CContext& c = {}) const {
         if (bytes.size() > c.limits().m_maxGraphBytes)
-            throw CError("stored class dictionary physical limit exceeded");
+            throw CLegacyException("stored class dictionary physical limit exceeded");
         std::istringstream in{std::string(bytes)};
         return read(in, bytes.size(), c);
     }
@@ -160,7 +160,7 @@ inline CExternalClassDictionaryProvider
 stored_class_dictionary_provider(std::shared_ptr<const CStoredClassDictionaryCodec> codec_ptr,
                                  CExternalDictionaryBytesProvider source) {
     if (!codec_ptr || !source)
-        throw CError("missing stored class dictionary source");
+        throw CLegacyException("missing stored class dictionary source");
     return [codec_ptr = std::move(codec_ptr), source = std::move(source)](
                const CContext& c) -> std::optional<memory::Vector<CBinaryClassLayout>> {
         auto bytes = source(c);

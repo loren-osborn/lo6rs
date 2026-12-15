@@ -131,7 +131,7 @@ inline void observe_field(CUnknownProperty& description, const CGenericProperty&
     if (property.m_pOverrideNative) {
         if (description.m_pOverriddenNative &&
             description.m_pOverriddenNative != property.m_pOverrideNative)
-            throw CError("inconsistent contextual property override");
+            throw CLegacyException("inconsistent contextual property override");
         description.m_pOverriddenNative = property.m_pOverrideNative;
     }
     if (property.m_pPromoted)
@@ -170,7 +170,7 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
     const auto& known = m_assetReadState.m_pState ? m_assetReadState.m_pState->m_observations
                                                   : knowledge().m_pAssetContext->observations();
     if (std::none_of(known.begin(), known.end(), same_class))
-        throw CError("frozen compatibility context does not recognize recovered class");
+        throw CLegacyException("frozen compatibility context does not recognize recovered class");
     for (const auto& property : observation.m_properties) {
         bool known_field_bool = false, opaque_bool = false;
         memory::Vector<TypePtr> alternatives;
@@ -187,12 +187,12 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
                 detail::add_observed_type(alternatives, type_ptr);
         }
         if (!known_field_bool || (property.m_bOpaqueObserved && !opaque_bool))
-            throw CError("frozen compatibility context does not recognize recovered field");
+            throw CLegacyException("frozen compatibility context does not recognize recovered field");
         for (const auto& type_ptr : property.m_alternateTypes)
             if (std::none_of(alternatives.begin(), alternatives.end(), [&](const auto& prior_ptr) {
                     return detail::contains_observed(*prior_ptr, *type_ptr);
                 }))
-                throw CError("frozen compatibility context does not recognize alternate field type "
+                throw CLegacyException("frozen compatibility context does not recognize alternate field type "
                              "or range");
     }
 }
@@ -206,13 +206,13 @@ CContext::retainObservation(std::shared_ptr<const CUnknownPropertySet> observati
         return;
     }
     if (m_assetReadState.m_pState->m_mode != CompatibilityMode::PERMISSIVE)
-        throw CError("compatibility context does not allow discovery");
+        throw CLegacyException("compatibility context does not allow discovery");
     // Bound both retained populations and their field records. Existing
     // per-document byte/collection limits still apply independently.
     const auto remaining = knowledge().m_pAssetContext->m_maxObservations -
                            m_assetReadState.m_pState->m_observationCost;
     if (!remaining || observation_ptr->m_properties.size() >= remaining)
-        throw CError("asset context observation limit exceeded");
+        throw CLegacyException("asset context observation limit exceeded");
     const auto cost = observation_ptr->m_properties.size() + 1;
     m_assetReadState.m_pState->m_observations.push_back(std::move(observation_ptr));
     m_assetReadState.m_pState->m_observationCost += cost;

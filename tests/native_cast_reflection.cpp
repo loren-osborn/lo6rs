@@ -70,7 +70,7 @@ int main() {
     try {
         serialization::CCodec<CBase, serialization::CBinary>::write(output, derived, {});
         std::abort();
-    } catch (const serialization::CError&) {
+    } catch (const serialization::CLegacyException&) {
         check(output.str().empty());
     }
     auto unknown_ptr = CBase::lo6rsMakeUnknown();

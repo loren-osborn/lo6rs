@@ -24,20 +24,20 @@ public:
                              std::span<const schema::CSchemaNativeBase> bases)
         : m_document(document), m_codecs(codecs), m_context(context), m_bases(bases) {
         if (document.m_classes.size() > context.limits().m_maxCollection)
-            throw CError("schema class limit exceeded");
+            throw CLegacyException("schema class limit exceeded");
         std::size_t properties = 0, arguments = 0;
         for (std::size_t i = 0; i < document.m_classes.size(); ++i) {
             const auto& declaration = document.m_classes[i];
             if (!m_programmatic.emplace(declaration.m_programmatic, i).second ||
                 !m_human.emplace(declaration.m_human, i).second)
-                throw CError("ambiguous portable Text class declaration");
+                throw CLegacyException("ambiguous portable Text class declaration");
             if (declaration.m_properties.size() > context.limits().m_maxCollection - properties)
-                throw CError("schema property limit exceeded");
+                throw CLegacyException("schema property limit exceeded");
             properties += declaration.m_properties.size();
             for (const auto& property : declaration.m_properties) {
                 if (property.m_type.m_arguments.size() >
                     context.limits().m_maxCollection - arguments)
-                    throw CError("schema argument limit exceeded");
+                    throw CLegacyException("schema argument limit exceeded");
                 arguments += property.m_type.m_arguments.size();
             }
         }
@@ -55,7 +55,7 @@ public:
         auto index = found->second;
         for (;;) {
             if (ancestry.size() >= m_context.limits().m_maxDepth)
-                throw CError("schema inheritance depth limit exceeded");
+                throw CLegacyException("schema inheritance depth limit exceeded");
             ancestry.push_back(index);
             const auto& declaration = m_document.m_classes[index];
             if (std::any_of(declaration.m_properties.begin(), declaration.m_properties.end(),
@@ -76,7 +76,7 @@ public:
             if (parent == m_programmatic.end())
                 return;
             if (parent->second >= index)
-                throw CError("schema parent must precede its child");
+                throw CLegacyException("schema parent must precede its child");
             index = parent->second;
         }
         schema::CSchemaDocument selected;

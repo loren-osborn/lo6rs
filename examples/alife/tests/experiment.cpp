@@ -60,7 +60,7 @@ void test_experiment() {
                 };
                 try {
                     write_graph(rejected, probe, *f_ptr, options);
-                } catch (const serialization::CError&) {
+                } catch (const serialization::CLegacyException&) {
                     caught_bool = true;
                 }
                 require(caught_bool && rejected.str().empty(),

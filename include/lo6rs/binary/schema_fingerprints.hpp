@@ -23,7 +23,7 @@ public:
     explicit CCanonicalBytes(CSchemaFingerprintLimits limits) : m_limits(limits) {}
     void append(std::string_view bytes) {
         if (bytes.size() > m_limits.m_maxBytes - m_bytes.size())
-            throw CError("canonical schema byte limit exceeded");
+            throw CLegacyException("canonical schema byte limit exceeded");
         m_bytes.append(bytes);
     }
     void count(std::size_t value) {
@@ -39,7 +39,7 @@ public:
     }
     void type(const CBinaryTypeLayout& layout, std::size_t depth) {
         if (!depth || layout.m_tag.empty())
-            throw CError("invalid canonical schema type or depth limit exceeded");
+            throw CLegacyException("invalid canonical schema type or depth limit exceeded");
         text(layout.m_tag);
         count(layout.m_settings.size());
         for (const auto& setting : layout.m_settings)
@@ -68,14 +68,14 @@ inline std::vector<std::size_t> ancestry(std::span<const CBinaryClassLayout> cla
     std::set<std::string_view> names, properties;
     for (auto current = std::optional<std::size_t>(index); current;) {
         if (chain.size() >= limits.m_maxDepth || *current >= classes.size())
-            throw CError("canonical class index or inheritance depth exceeded");
+            throw CLegacyException("canonical class index or inheritance depth exceeded");
         const auto& cls = classes[*current];
         if (cls.m_name.empty() || !names.insert(cls.m_name).second ||
             (cls.m_parent && *cls.m_parent >= *current))
-            throw CError("invalid canonical class identity or parent");
+            throw CLegacyException("invalid canonical class identity or parent");
         for (const auto& property : cls.m_properties)
             if (property.m_name.empty() || !properties.insert(property.m_name).second)
-                throw CError("empty or duplicate canonical class property");
+                throw CLegacyException("empty or duplicate canonical class property");
         chain.push_back(*current);
         current = cls.m_parent;
     }
@@ -85,11 +85,11 @@ inline void validate_classes(std::span<const CBinaryClassLayout> classes,
                              CSchemaFingerprintLimits limits) {
     // Every class requires at least three count prefixes, even before names.
     if (classes.size() > limits.m_maxBytes / 24)
-        throw CError("canonical schema byte limit exceeded");
+        throw CLegacyException("canonical schema byte limit exceeded");
     std::set<std::string_view> names;
     for (std::size_t i = 0; i < classes.size(); ++i) {
         if (!names.insert(classes[i].m_name).second)
-            throw CError("duplicate canonical class dictionary identity");
+            throw CLegacyException("duplicate canonical class dictionary identity");
         (void)ancestry(classes, i, limits);
     }
 }
@@ -131,14 +131,14 @@ inline std::string canonical_class_description(std::span<const CBinaryClassLayou
 inline std::string canonical_dynamic_vocabulary(std::span<const CBinaryPropertyLayout> types,
                                                 CSchemaFingerprintLimits limits = {}) {
     if (types.size() > limits.m_maxBytes / 8)
-        throw CError("canonical dynamic vocabulary byte limit exceeded");
+        throw CLegacyException("canonical dynamic vocabulary byte limit exceeded");
     fingerprint_detail::CCanonicalBytes out(limits);
     out.text("lo6rs.dynamic-vocabulary.v1");
     out.count(types.size());
     std::set<std::string_view> tags;
     for (const auto& type : types) {
         if (type.m_name.empty() || !tags.insert(type.m_name).second)
-            throw CError("empty or duplicate canonical dynamic type tag");
+            throw CLegacyException("empty or duplicate canonical dynamic type tag");
         out.text(type.m_name);
         out.type(type.m_type, limits.m_maxDepth);
     }
@@ -150,14 +150,14 @@ inline std::string canonical_dynamic_vocabulary(std::span<const CBinaryPropertyL
 inline std::string canonical_string_dictionary(std::span<const std::string> entries,
                                                CSchemaFingerprintLimits limits = {}) {
     if (entries.size() > limits.m_maxBytes / 8)
-        throw CError("canonical string dictionary byte limit exceeded");
+        throw CLegacyException("canonical string dictionary byte limit exceeded");
     fingerprint_detail::CCanonicalBytes out(limits);
     out.text("lo6rs.string-dictionary.v1");
     out.count(entries.size());
     std::set<std::string_view> unique;
     for (const auto& entry : entries) {
         if (!unique.insert(entry).second)
-            throw CError("duplicate canonical string dictionary entry");
+            throw CLegacyException("duplicate canonical string dictionary entry");
         out.text(entry);
     }
     return std::move(out).finish();
@@ -170,7 +170,7 @@ inline std::string canonical_resource_mapping(std::string_view catalog,
                                               std::span<const std::optional<std::string>> entries,
                                               CSchemaFingerprintLimits limits = {}) {
     if (catalog.empty())
-        throw CError("empty canonical resource catalog identity");
+        throw CLegacyException("empty canonical resource catalog identity");
     fingerprint_detail::CCanonicalBytes out(limits);
     out.text("lo6rs.resource-mapping.v1");
     out.text(catalog);

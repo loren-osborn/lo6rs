@@ -36,14 +36,14 @@ struct CObjectMetadataCoverage {
         if (entries.empty())
             return;
         if (m_dynamicProperties == DynamicPropertyCoverage::NONE)
-            throw CError("serialization body cannot preserve dynamic properties");
+            throw CLegacyException("serialization body cannot preserve dynamic properties");
         const auto* schema_ptr = dynamic_property_schema();
         if (!schema_ptr)
-            throw CError("dynamic property vocabulary is unavailable");
+            throw CLegacyException("dynamic property vocabulary is unavailable");
         for (const auto& entry : entries) {
             const auto* type_ptr = schema_ptr->find(entry.m_tag);
             if (!type_ptr || type_ptr->m_pType != entry.m_value.descriptor())
-                throw CError("dynamic property requires its registered type definition");
+                throw CLegacyException("dynamic property requires its registered type definition");
         }
     }
     /// Reject unsupported metadata before a fixed body is written or replaces
@@ -51,7 +51,7 @@ struct CObjectMetadataCoverage {
     void requireSupported(const CObject& object) const {
         requireDynamicProperties(object);
         if (m_retainedData == RetainedDataCoverage::NONE && object.genericData())
-            throw CError("serialization body cannot preserve retained generic data");
+            throw CLegacyException("serialization body cannot preserve retained generic data");
     }
 };
 } // namespace lo6rs::serialization

@@ -90,7 +90,7 @@ static void invalid_bindings() {
         bool rejected_bool = false;
         try {
             c.bind(std::move(id), obj);
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool);

@@ -14,7 +14,7 @@ void check(bool ok, std::source_location where = std::source_location::current()
 template <class F> void rejects(F fn) {
     try {
         fn();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     } catch (const std::invalid_argument&) {
         return;
@@ -244,7 +244,7 @@ void polymorphic(bool asset) {
         return read_asset_document(input, c, [&](auto& in, const auto& options) {
             auto result = plan.readPrefix(in, options);
             if (in.rdbuf()->sgetc() != EOF)
-                throw CError("extra bytes after recursive shared body");
+                throw CLegacyException("extra bytes after recursive shared body");
             return result;
         });
     };

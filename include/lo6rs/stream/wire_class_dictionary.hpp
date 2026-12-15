@@ -10,12 +10,12 @@ namespace wire_detail {
 struct CClassCanonical {
     static void text(std::string_view value, const CContext& limits) {
         if (value.size() > limits.limits().m_maxString)
-            throw CError("Wire class metadata string limit exceeded");
+            throw CLegacyException("Wire class metadata string limit exceeded");
     }
     static void type(const CBinaryTypeLayout& value, const CContext& limits, std::size_t depth) {
         if (!depth || value.m_settings.size() > limits.limits().m_maxCollection ||
             value.m_children.size() > limits.limits().m_maxCollection)
-            throw CError("Wire class type layout limit exceeded");
+            throw CLegacyException("Wire class type layout limit exceeded");
         text(value.m_tag, limits);
         for (const auto& setting : value.m_settings)
             text(setting, limits);
@@ -25,7 +25,7 @@ struct CClassCanonical {
     std::string operator()(const memory::Vector<CBinaryClassLayout>& entries,
                            const CContext& limits) const {
         if (entries.size() > limits.limits().m_maxCollection)
-            throw CError("Wire class dictionary count limit exceeded");
+            throw CLegacyException("Wire class dictionary count limit exceeded");
         auto bytes = canonical_class_dictionary(
             entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
         memory::Vector<std::size_t> flattened;
@@ -33,7 +33,7 @@ struct CClassCanonical {
             text(entry.m_name, limits);
             const auto inherited = entry.m_parent ? flattened[*entry.m_parent] : 0;
             if (entry.m_properties.size() > limits.limits().m_maxCollection - inherited)
-                throw CError("Wire class property count limit exceeded");
+                throw CLegacyException("Wire class property count limit exceeded");
             flattened.push_back(inherited + entry.m_properties.size());
             for (const auto& property : entry.m_properties) {
                 text(property.m_name, limits);

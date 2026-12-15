@@ -23,7 +23,7 @@ public:
           m_maxCount(limits.limits().m_maxCollection) {}
     std::string encode(const CWireNegotiationCapture& messages) const {
         if (messages.size() > m_maxCount)
-            throw CError("Wire capture count limit exceeded");
+            throw CLegacyException("Wire capture count limit exceeded");
         std::stringbuf buffer;
         auto remaining = m_maxBytes;
         detail::CLimitedOutput limited(&buffer, remaining);
@@ -36,13 +36,13 @@ public:
     }
     CWireNegotiationCapture decode(std::string_view bytes) const {
         if (bytes.size() > m_maxBytes)
-            throw CError("Wire capture byte limit exceeded");
+            throw CLegacyException("Wire capture byte limit exceeded");
         std::istringstream in{std::string(bytes)};
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LWC1")
-            throw CError("invalid Wire capture header");
+            throw CLegacyException("invalid Wire capture header");
         const auto count = network_index32()->read(in);
         if (count > m_maxCount || count > (bytes.size() - 8) / 8)
-            throw CError("invalid Wire capture count");
+            throw CLegacyException("invalid Wire capture count");
         CWireNegotiationCapture result;
         // The outer bound also prevents a forged message length from allocating
         // more than the remaining capture bytes (not merely the per-frame limit).
@@ -54,7 +54,7 @@ public:
             result.push_back(m_messages.read(body, limited.remaining()));
         }
         if (limited.remaining())
-            throw CError("trailing Wire capture data");
+            throw CLegacyException("trailing Wire capture data");
         return result;
     }
 };
@@ -69,7 +69,7 @@ inline std::shared_ptr<CWireNegotiationReceiver>
 replay_wire_receiver(const CWireNegotiationCapture& messages,
                      CWireNegotiationReceiver::Subjects subjects, const CContext& limits = {}) {
     if (messages.size() > limits.limits().m_maxCollection || messages.size() % 2)
-        throw CError("invalid Wire replay message count");
+        throw CLegacyException("invalid Wire replay message count");
     auto session_ptr = std::make_shared<CWireNegotiationReceiver>(std::move(subjects), limits);
     const CWireMessageCodec codec(limits);
     auto remaining = limits.limits().m_maxGraphBytes;
@@ -77,13 +77,13 @@ replay_wire_receiver(const CWireNegotiationCapture& messages,
         const auto incoming = codec.encode(messages[i]);
         const auto recorded = codec.encode(messages[i + 1]);
         if (incoming.size() > remaining || recorded.size() > remaining - incoming.size())
-            throw CError("Wire replay byte limit exceeded");
+            throw CLegacyException("Wire replay byte limit exceeded");
         remaining -= incoming.size() + recorded.size();
         if (codec.encode(session_ptr->receive(messages[i])) != recorded)
-            throw CError("Wire replay decision disagrees with capture");
+            throw CLegacyException("Wire replay decision disagrees with capture");
     }
     if (!session_ptr->ready())
-        throw CError("incomplete Wire replay agreement");
+        throw CLegacyException("incomplete Wire replay agreement");
     return session_ptr;
 }
 } // namespace lo6rs::serialization

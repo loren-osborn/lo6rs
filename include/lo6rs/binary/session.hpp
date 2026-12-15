@@ -31,7 +31,7 @@ class CSession final : public CBinaryDocumentSession {
     void installExternalStrings(const CContext& c) {
         auto entries = m_configuration.m_externalStrings(c);
         if (!entries)
-            throw CError("external string dictionary unavailable");
+            throw CLegacyException("external string dictionary unavailable");
         m_strings.installFixed(*entries, c);
     }
     std::string stringFingerprintInput(const CContext& c) const {
@@ -55,7 +55,7 @@ class CSession final : public CBinaryDocumentSession {
                 m_configuration.m_pStringEntryComponent->write(out, entry, c, {});
         }
         if (!out)
-            throw CError("binary string section write failed");
+            throw CLegacyException("binary string section write failed");
         return std::move(buffer).str();
     }
     void decodeStringSection(const std::string& bytes, const CContext& c) {
@@ -67,7 +67,7 @@ class CSession final : public CBinaryDocumentSession {
             for (std::size_t i = 0; i < n; ++i) {
                 auto entry = m_configuration.m_pStringEntryComponent->read(in, c, {});
                 if (!in || entry.size() > c.limits().m_maxString || entry.size() > remaining)
-                    throw CError("counted string dictionary entry limit exceeded");
+                    throw CLegacyException("counted string dictionary entry limit exceeded");
                 remaining -= entry.size();
                 entries.push_back(std::move(entry));
             }
@@ -117,7 +117,7 @@ public:
             const auto catalog = f.m_extraSections[i]->indexedResourceCatalog();
             if (!catalog.empty() &&
                 !m_resourceSections.emplace(catalog, layout.m_extraNames[i]).second)
-                throw CError("duplicate indexed resource catalog");
+                throw CLegacyException("duplicate indexed resource catalog");
         }
     }
     std::string encodeExtra(std::string_view name, const CContext& c) {
@@ -127,7 +127,7 @@ public:
         std::ostream out(&limited);
         m_extraStates.at(name).write(out, c, m_values.services());
         if (!out)
-            throw CError("invalid custom stream section");
+            throw CLegacyException("invalid custom stream section");
         return std::move(buffer).str();
     }
     void decodeExtra(std::string_view name, const std::string& bytes, const CContext& c) {
@@ -188,10 +188,10 @@ public:
             return;
         }
         if (name.size() > c.limits().m_maxString)
-            throw CError("resource name limit exceeded");
+            throw CLegacyException("resource name limit exceeded");
         putIndex(out, m_extraStates.at(found->second).resourceCode(name));
         if (!out)
-            throw CError("resource index write failed");
+            throw CLegacyException("resource index write failed");
     }
     std::string readResourceName(std::istream& in, std::string_view catalog,
                                  const CContext& c) override {
@@ -200,10 +200,10 @@ public:
             return readString(in, c, StreamStringRole::RESOURCE_NAME);
         auto code = getIndex(in);
         if (!in)
-            throw CError("resource index read failed");
+            throw CLegacyException("resource index read failed");
         auto name = m_extraStates.at(found->second).resourceName(code);
         if (name.size() > c.limits().m_maxString)
-            throw CError("resource name limit exceeded");
+            throw CLegacyException("resource name limit exceeded");
         return name;
     }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
@@ -216,18 +216,18 @@ public:
                                                                    const CContext& c) override {
         if (!detail::context_execution(c).m_pBinaryInlineBodies ||
             !detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions())
-            throw CError("no dictionary embedded selection policy");
+            throw CLegacyException("no dictionary embedded selection policy");
         // A dictionary prototype is host construction, not an object definition.
         // In traversal contexts authorize its declared class before invoking it.
         if (detail::context_execution(c).m_observeStructuralEmbedded &&
             (!c.classVisible(cls) || cls.recoveryOnly() ||
              detail::graph_class(cls.name().m_programmatic, format<CBinary>(), c) != &cls ||
              (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
-            throw CError("unregistered or rejected embedded schema class");
+            throw CLegacyException("unregistered or rejected embedded schema class");
         if (auto entry = m_inlineDescriptions.find(&cls); entry != m_inlineDescriptions.end())
             return entry->second;
         if (m_inlineDescriptions.size() >= c.limits().m_maxCollection)
-            throw CError("embedded class schema count exceeded");
+            throw CLegacyException("embedded class schema count exceeded");
         auto description = detail::context_execution(c).m_pBinaryInlineBodies->describeClass(cls);
         return m_inlineDescriptions.emplace(&cls, std::move(description)).first->second;
     }
@@ -240,7 +240,7 @@ public:
     }
     void prepareRecovery(const CContext& c, RecoveryDocumentKind kind) {
         if (!supports_recovery(m_configuration, c))
-            throw CError(
+            throw CLegacyException(
                 "configured binary recovery requires the default framed dictionary profile");
         auto state_ptr = memory::make_shared<CRecoveryProvenance>();
         state_ptr->m_strings = m_strings.snapshot();
@@ -259,7 +259,7 @@ public:
                           : nullptr;
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->m_kind != kind ||
             m_pRecovery->m_bLegacyResourceNames != c.policy().m_bLegacyResourceNameDomain)
-            throw CError("incompatible binary recovery provenance");
+            throw CLegacyException("incompatible binary recovery provenance");
         for (const auto& str : m_pRecovery->m_strings)
             (void)m_strings.internString(str, c);
         m_classes.seed(*m_pRecovery, c);
@@ -290,13 +290,13 @@ public:
     }
     CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writingRecovery())
-            throw CError("binary opaque capture unavailable");
+            throw CLegacyException("binary opaque capture unavailable");
         CGenericValue value;
         value.m_kind = CGenericValue::Kind::FRAGMENT;
         readPayload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                 if (value.m_spelling.size() >= c.limits().m_maxGraphBytes)
-                    throw CError("opaque binary field byte limit exceeded");
+                    throw CLegacyException("opaque binary field byte limit exceeded");
                 value.m_spelling.push_back(static_cast<char>(ch));
             }
         });
@@ -329,10 +329,10 @@ public:
     }
     void skipPayload(std::istream& in, const CContext& c) override {
         if (m_framing.skipping() != StreamFieldSkipping::SUPPORTED)
-            throw CError("cannot skip unframed binary field");
+            throw CLegacyException("cannot skip unframed binary field");
         m_framing.skip(in, c);
         if (!in)
-            throw CError("field codec failed to skip a value");
+            throw CLegacyException("field codec failed to skip a value");
     }
     /// Finalize producers before their dependencies; never revisit native objects.
     memory::Vector<std::string> encodeSections(std::string objects, const CContext& c) {

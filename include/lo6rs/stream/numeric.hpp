@@ -90,7 +90,7 @@ public:
         : m_unsigned(width, order), m_false(false_bits), m_true(true_bits) {
         if (m_false == m_true || !stream_detail::fits_width(m_false, width, false) ||
             !stream_detail::fits_width(m_true, width, false))
-            throw CError("invalid fixed bit Boolean patterns");
+            throw CLegacyException("invalid fixed bit Boolean patterns");
     }
     StreamRepresentation representation() const noexcept {
         return m_unsigned.representation();
@@ -178,10 +178,10 @@ class CFixedWidthInteger final : public CStreamIntegerCodec {
 public:
     CFixedWidthInteger(unsigned bytes, StreamByteOrder order) : m_bytes(bytes), m_order(order) {
         if (!bytes || bytes > 8)
-            throw CError("invalid fixed integer byte width");
+            throw CLegacyException("invalid fixed integer byte width");
         if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
             order != StreamByteOrder::BIG_ENDIAN_ORDER)
-            throw CError("invalid fixed integer byte order");
+            throw CLegacyException("invalid fixed integer byte order");
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;

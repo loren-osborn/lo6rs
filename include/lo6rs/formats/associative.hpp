@@ -42,7 +42,7 @@ void write_associative(std::ostream& out, const M& values, const CFormat& f, con
                        KeyWriter key, ValueWriter value) {
     if (values.size() > c.limits().m_maxCollection ||
         (!values.empty() && c.limits().m_maxCollection < 2))
-        throw CError("associative collection limit exceeded");
+        throw CLegacyException("associative collection limit exceeded");
     auto entry = c.sequenceElement();
     auto item = entry.sequenceElement();
     sequence_begin(out, f, values.size(), c);
@@ -70,21 +70,21 @@ void read_associative(std::istream& in, const CFormat& f, const CContext& c, Key
     while (outer.next()) {
         outer.beginItem();
         if (c.limits().m_maxCollection < 2)
-            throw CError("associative entry limit exceeded");
+            throw CLegacyException("associative entry limit exceeded");
         auto pair = sequence_reader(in, f, 2, entry);
         if (!pair.next())
-            throw CError("missing associative key");
+            throw CLegacyException("missing associative key");
         pair.beginItem();
         auto k = key(item);
         pair.item();
         if (!pair.next())
-            throw CError("missing associative value");
+            throw CLegacyException("missing associative value");
         pair.beginItem();
         auto v = value(item);
         pair.item();
         pair.finish();
         if (!insert(std::move(k), std::move(v)))
-            throw CError("duplicate associative key");
+            throw CLegacyException("duplicate associative key");
         outer.item();
     }
     outer.finish();

@@ -13,7 +13,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const CError&) {                                                                  \
+        } catch (const CLegacyException&) {                                                                  \
             caught = true;                                                                         \
         }                                                                                          \
         LO6RS_TEST_CHECK(caught);                                                                  \

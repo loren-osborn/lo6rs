@@ -20,10 +20,10 @@ class CBitUnsignedCodec final {
 public:
     CBitUnsignedCodec(unsigned width, StreamValueBitOrder order) : m_width(width), m_order(order) {
         if (!width || width > 64)
-            throw CError("invalid fixed bit integer width");
+            throw CLegacyException("invalid fixed bit integer width");
         if (order != StreamValueBitOrder::MOST_SIGNIFICANT_FIRST &&
             order != StreamValueBitOrder::LEAST_SIGNIFICANT_FIRST)
-            throw CError("invalid fixed bit integer order");
+            throw CLegacyException("invalid fixed bit integer order");
     }
     StreamRepresentation representation() const noexcept {
         return StreamRepresentation::BINARY_ONLY;
@@ -63,14 +63,14 @@ public:
 inline void write_aligned_payload(CBitWriter& writer, std::size_t byte_count,
                                   const std::function<void(std::ostream&)>& write) {
     if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
-        throw CError("invalid aligned byte write extent");
+        throw CLegacyException("invalid aligned byte write extent");
     CContext limit;
     limit.limits().m_maxGraphBytes = byte_count;
     const auto bytes = stream_detail::stage_payload(limit, write);
     if (bytes.size() != byte_count)
-        throw CError("aligned byte write extent mismatch");
+        throw CLegacyException("aligned byte write extent mismatch");
     if (writer.writeBytes(std::as_bytes(std::span(bytes))) != StreamBitError::NONE)
-        throw CError("aligned byte write failed");
+        throw CLegacyException("aligned byte write failed");
 }
 
 /** Run an existing byte reader within an explicitly known aligned byte extent.
@@ -84,14 +84,14 @@ inline void read_aligned_payload(CBitReader& reader, std::size_t byte_count,
                                  const std::function<void(std::istream&)>& read) {
     std::span<const std::byte> bytes;
     if (reader.peekBytes(byte_count, bytes) != StreamBitError::NONE)
-        throw CError("invalid aligned byte read extent");
+        throw CLegacyException("invalid aligned byte read extent");
     std::string staged;
     if (!bytes.empty())
         staged.assign(reinterpret_cast<const char*>(bytes.data()), bytes.size());
     std::istringstream input(std::move(staged));
     stream_detail::read_payload(input, byte_count, read);
     if (reader.skipBits(byte_count * 8) != StreamBitError::NONE)
-        throw CError("aligned byte read failed");
+        throw CLegacyException("aligned byte read failed");
 }
 /** Stage an aligned byte codec's bounded field before publishing to a stream.
  * Validation or callback failure emits nothing; a transport failure may be
@@ -100,14 +100,14 @@ inline void read_aligned_payload(CBitReader& reader, std::size_t byte_count,
 inline void write_aligned_payload(CStreamBitWriter& writer, std::size_t byte_count,
                                   const std::function<void(std::ostream&)>& write) {
     if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
-        throw CError("invalid aligned byte write extent");
+        throw CLegacyException("invalid aligned byte write extent");
     CContext limit;
     limit.limits().m_maxGraphBytes = byte_count;
     const auto bytes = stream_detail::stage_payload(limit, write);
     if (bytes.size() != byte_count)
-        throw CError("aligned byte write extent mismatch");
+        throw CLegacyException("aligned byte write extent mismatch");
     if (writer.writeBytes(std::as_bytes(std::span(bytes))) != StreamBitError::NONE)
-        throw CError("aligned byte write failed");
+        throw CLegacyException("aligned byte write failed");
 }
 
 /** Consume a bounded aligned byte field before invoking an existing byte codec.
@@ -117,10 +117,10 @@ inline void write_aligned_payload(CStreamBitWriter& writer, std::size_t byte_cou
 inline void read_aligned_payload(CStreamBitReader& reader, std::size_t byte_count,
                                  const std::function<void(std::istream&)>& read) {
     if (reader.byteReadStatus(byte_count) != StreamBitError::NONE)
-        throw CError("invalid aligned byte read extent");
+        throw CLegacyException("invalid aligned byte read extent");
     std::string staged(byte_count, '\0');
     if (reader.readBytes(std::as_writable_bytes(std::span(staged))) != StreamBitError::NONE)
-        throw CError("aligned byte read failed");
+        throw CLegacyException("aligned byte read failed");
     std::istringstream input(std::move(staged));
     stream_detail::read_payload(input, byte_count, read);
 }

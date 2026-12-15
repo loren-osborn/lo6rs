@@ -19,22 +19,22 @@ std::vector<Record> read_records_to_eof(std::istream& in, const CStreamRecordLay
     std::vector<Record> result;
     for (;;) {
         if (!in)
-            throw CError("invalid record stream input");
+            throw CLegacyException("invalid record stream input");
         // Probe the physical source only between complete records. A budget
         // exhaustion is not EOF when another physical byte remains.
         if (in.peek() == std::char_traits<char>::eof()) {
             if (in.bad() || !in.eof())
-                throw CError("record stream input failure");
+                throw CLegacyException("record stream input failure");
             return result;
         }
         if (!limit.remaining() || result.size() >= c.limits().m_maxCollection)
-            throw CError("record stream limit exceeded");
+            throw CLegacyException("record stream limit exceeded");
         const auto before = limit.remaining();
         auto child = c.sequenceElement();
         child.limits().m_maxGraphBytes = before;
         auto record = layout.readPrefix(bounded, child);
         if (limit.remaining() == before)
-            throw CError("EOF record must consume physical bytes");
+            throw CLegacyException("EOF record must consume physical bytes");
         result.push_back(std::move(record));
     }
 }
@@ -48,14 +48,14 @@ std::string encode_record_stream(const std::vector<Record>& records,
                                  const CSerializationOptions& options = {}) {
     CContext c(options);
     if (records.size() > c.limits().m_maxCollection)
-        throw CError("record stream collection limit exceeded");
+        throw CLegacyException("record stream collection limit exceeded");
     std::string result;
     for (const auto& record : records) {
         auto child = c.sequenceElement();
         child.limits().m_maxGraphBytes = c.limits().m_maxGraphBytes - result.size();
         auto bytes = layout.encode(record, child);
         if (bytes.empty())
-            throw CError("EOF record must produce physical bytes");
+            throw CLegacyException("EOF record must produce physical bytes");
         result += bytes;
     }
     return result;

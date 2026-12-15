@@ -13,7 +13,7 @@ static void check(bool condition) {
 template <class Action> static void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected preservation rejection");

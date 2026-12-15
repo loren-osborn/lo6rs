@@ -25,12 +25,12 @@ class CPlanarByteTransform final : public CByteTransform {
 
     static std::size_t product(std::size_t a, std::size_t b) {
         if (a && b > std::numeric_limits<std::size_t>::max() / a)
-            throw CError("array transform extent overflow");
+            throw CLegacyException("array transform extent overflow");
         return a * b;
     }
     void check(std::string_view bytes) const {
         if (bytes.size() != m_extent)
-            throw CError("array transform extent mismatch");
+            throw CLegacyException("array transform extent mismatch");
     }
     static void emit(std::ostream& out, std::string_view bytes, std::size_t offset,
                      std::size_t count) {
@@ -41,23 +41,23 @@ class CPlanarByteTransform final : public CByteTransform {
 public:
     explicit CPlanarByteTransform(CPlanarArrayShape shape) : m_shape(std::move(shape)) {
         if (!m_shape.m_columns || !m_shape.m_channels || !m_shape.m_elementBytes)
-            throw CError("invalid array transform shape");
+            throw CLegacyException("invalid array transform shape");
         const auto channel_row = product(m_shape.m_columns, m_shape.m_elementBytes);
         m_denseRow = product(channel_row, m_shape.m_channels);
         m_stride = m_shape.m_rowStrideBytes.value_or(m_denseRow);
         if (m_stride < m_denseRow)
-            throw CError("array transform stride smaller than row");
+            throw CLegacyException("array transform stride smaller than row");
         m_extent = product(m_shape.m_rows, m_stride);
         m_planeBytes = product(m_shape.m_rows, channel_row);
         m_sampleBytes = product(m_planeBytes, m_shape.m_channels);
         if (!m_shape.m_planeOrder.empty()) {
             if (m_shape.m_planeOrder.size() != m_shape.m_channels)
-                throw CError("invalid plane permutation size");
+                throw CLegacyException("invalid plane permutation size");
             m_inverseOrder.resize(m_shape.m_channels, m_shape.m_channels);
             for (std::size_t i = 0; i < m_shape.m_channels; ++i) {
                 const auto channel = m_shape.m_planeOrder[i];
                 if (channel >= m_shape.m_channels || m_inverseOrder[channel] != m_shape.m_channels)
-                    throw CError("invalid plane permutation");
+                    throw CLegacyException("invalid plane permutation");
                 m_inverseOrder[channel] = i;
             }
         }

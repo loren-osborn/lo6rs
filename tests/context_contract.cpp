@@ -56,7 +56,7 @@ static void default_context(const CContext& context = {}) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected serialization error");
@@ -369,7 +369,7 @@ static void nested_document_contexts() {
         LO6RS_TEST_CHECK(scope.options().compatibilityMode() == CompatibilityMode::TRANSLATED);
         LO6RS_TEST_CHECK(!scope.options().nestedDocumentIsolated().knowledge().m_pAssetContext);
         rejects([&] { (void)scope.options().nestedDocumentIsolated(options); });
-        throw CError("outer document rejected");
+        throw CLegacyException("outer document rejected");
     });
     LO6RS_TEST_CHECK(asset_ptr->mode() == CompatibilityMode::STRICT);
     LO6RS_TEST_CHECK(expired && !expired->hasActiveAssetRead());

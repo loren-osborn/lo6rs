@@ -11,7 +11,7 @@ void check(bool condition, const char* message) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("invalid canonical fingerprint input accepted");

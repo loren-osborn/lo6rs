@@ -8,7 +8,7 @@ namespace lo6rs::serialization::detail {
 inline const CContext& strict_read_options(const CContext& options) {
     if (options.knowledge().m_pAssetContext &&
         options.knowledge().m_pAssetContext->ceiling() != CompatibilityMode::STRICT)
-        throw CError(
+        throw CLegacyException(
             "strict read requires a strict-only asset context; use the context-aware read");
     if (options.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
         options.policy().m_unknownFields != UnknownFieldPolicy::REJECT ||
@@ -16,14 +16,14 @@ inline const CContext& strict_read_options(const CContext& options) {
         options.policy().m_bPromoteUnknownProperties ||
         options.policy().m_bAllowBinaryKnownFieldMismatch ||
         options.policy().m_resolveInvalidBinaryBoolean)
-        throw CError("strict reconstruction does not accept recovery options");
+        throw CLegacyException("strict reconstruction does not accept recovery options");
     return options;
 }
 template <class... Bases> CContext permissive_read_options(const CContext& options) {
     (::lo6rs::detail::require_unknown_factory<Bases>(), ...);
     if (options.knowledge().m_pAssetContext) {
         if (options.compatibilityMode() != CompatibilityMode::PERMISSIVE)
-            throw CError("permissive read requires a permissive asset context");
+            throw CLegacyException("permissive read requires a permissive asset context");
         return options;
     }
     CContext c = options;

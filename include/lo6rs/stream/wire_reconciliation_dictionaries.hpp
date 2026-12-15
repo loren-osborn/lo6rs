@@ -20,19 +20,19 @@ reconciliation_string_entries(const memory::Vector<std::string>& names) {
 namespace reconciliation_detail {
 template <class Endpoint> auto nameProvider(std::shared_ptr<Endpoint> endpoint_ptr) {
     if (!endpoint_ptr)
-        throw CError("missing reconciliation endpoint");
+        throw CLegacyException("missing reconciliation endpoint");
     return [endpoint_ptr = std::move(endpoint_ptr)](
                const CContext& c) -> std::optional<memory::Vector<std::string>> {
         if (!endpoint_ptr->ready())
             return std::nullopt;
         const auto& entries = endpoint_ptr->mapping();
         if (entries.size() > c.limits().m_maxCollection)
-            throw CError("reconciled dictionary count exceeded");
+            throw CLegacyException("reconciled dictionary count exceeded");
         memory::Vector<std::string> names;
         names.reserve(entries.size());
         for (const auto& entry : entries) {
             if (!entry.m_value.empty() || entry.m_key.size() > c.limits().m_maxString)
-                throw CError("invalid reconciled name entry");
+                throw CLegacyException("invalid reconciled name entry");
             names.push_back(entry.m_key);
         }
         return names;
@@ -62,7 +62,7 @@ reconciled_resource_mapping_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
         result.reserve(candidate->size());
         for (auto& name : *candidate) {
             if (name.empty())
-                throw CError("empty reconciled resource identity");
+                throw CLegacyException("empty reconciled resource identity");
             result.emplace_back(std::move(name));
         }
         return result;
@@ -86,7 +86,7 @@ inline std::string classEntryBytes(CBinaryClassLayout entry, std::string_view pa
     length_prefixed_string(network_index32())->write(out, parent, limits, {});
     detail::literal(out, bytes);
     if (!out)
-        throw CError("reconciled class entry byte limit exceeded");
+        throw CLegacyException("reconciled class entry byte limit exceeded");
     return std::move(buffer).str();
 }
 } // namespace reconciliation_detail
@@ -106,7 +106,7 @@ reconciliation_class_entries(const memory::Vector<CBinaryClassLayout>& layouts,
                                             : std::string_view{};
         auto bytes = reconciliation_detail::classEntryBytes(layout, parent, limits);
         if (layout.m_name.size() > remaining || bytes.size() > remaining - layout.m_name.size())
-            throw CError("reconciled class entry inventory byte limit exceeded");
+            throw CLegacyException("reconciled class entry inventory byte limit exceeded");
         remaining -= layout.m_name.size() + bytes.size();
         result.push_back({layout.m_name, std::move(bytes)});
     }
@@ -124,7 +124,7 @@ inline memory::Vector<CBinaryClassLayout>
 reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
                          const CContext& limits = {}) {
     if (entries.size() > limits.limits().m_maxCollection)
-        throw CError("reconciled class count exceeded");
+        throw CLegacyException("reconciled class count exceeded");
     struct CRecord {
         CBinaryClassLayout m_layout;
         std::string m_parent;
@@ -136,14 +136,14 @@ reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
     for (const auto& entry : entries) {
         if (entry.m_key.size() > limits.limits().m_maxString || entry.m_key.size() > remaining ||
             entry.m_value.size() > remaining - entry.m_key.size())
-            throw CError("reconciled class entry inventory limit exceeded");
+            throw CLegacyException("reconciled class entry inventory limit exceeded");
         remaining -= entry.m_key.size() + entry.m_value.size();
         std::istringstream in(entry.m_value);
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LCE1")
-            throw CError("invalid reconciled class entry header");
+            throw CLegacyException("invalid reconciled class entry header");
         auto parent = length_prefixed_string(network_index32())->read(in, limits, {});
         if (entry.m_value.size() < 8 || parent.size() > entry.m_value.size() - 8)
-            throw CError("invalid reconciled class parent extent");
+            throw CLegacyException("invalid reconciled class parent extent");
         auto layouts = reconciliation_detail::classEntryCodec().read(
             in, entry.m_value.size() - 8 - parent.size(), limits);
         if (layouts.size() != 1 || layouts.front().m_parent ||
@@ -152,7 +152,7 @@ reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
                  .emplace(entry.m_key,
                           CRecord{std::move(layouts.front()), std::move(parent), {}, false})
                  .second)
-            throw CError("invalid or duplicate reconciled class entry");
+            throw CLegacyException("invalid or duplicate reconciled class entry");
     }
     memory::Vector<CBinaryClassLayout> result;
     for (auto& [name, record] : records) {
@@ -161,14 +161,14 @@ reconciled_class_layouts(const CReconciliationSnapshot::Entries& entries,
         auto* current_ptr = &record;
         while (!current_ptr->m_index) {
             if (current_ptr->m_visiting || chain.size() >= limits.limits().m_maxDepth)
-                throw CError("reconciled class ancestry cycle or depth exceeded");
+                throw CLegacyException("reconciled class ancestry cycle or depth exceeded");
             current_ptr->m_visiting = true;
             chain.push_back(current_ptr);
             if (current_ptr->m_parent.empty())
                 break;
             const auto parent = records.find(current_ptr->m_parent);
             if (parent == records.end())
-                throw CError("missing reconciled class parent");
+                throw CLegacyException("missing reconciled class parent");
             current_ptr = &parent->second;
         }
         for (auto i = chain.rbegin(); i != chain.rend(); ++i) {
@@ -207,7 +207,7 @@ template <class Endpoint>
 CExternalClassDictionaryProvider
 reconciled_class_dictionary_provider(std::shared_ptr<Endpoint> endpoint_ptr) {
     if (!endpoint_ptr)
-        throw CError("missing reconciliation endpoint");
+        throw CLegacyException("missing reconciliation endpoint");
     return [endpoint_ptr = std::move(endpoint_ptr)](
                const CContext& c) -> std::optional<memory::Vector<CBinaryClassLayout>> {
         if (!endpoint_ptr->ready())

@@ -19,12 +19,12 @@ public:
         : m_pLength(std::move(length_ptr)), m_encoding(encoding), m_unit(unit),
           m_unitBytes(character_unit_bytes(encoding)) {
         if (!m_pLength)
-            throw CError("missing Unicode length codec");
+            throw CLegacyException("missing Unicode length codec");
         require_stream_index_boundary(m_pLength->boundaryContract());
         if (unit != StreamCharacterLengthUnit::BYTES &&
             unit != StreamCharacterLengthUnit::CODE_UNITS &&
             unit != StreamCharacterLengthUnit::SCALAR_VALUES)
-            throw CError("invalid Unicode length unit");
+            throw CLegacyException("invalid Unicode length unit");
     }
     StreamRepresentation representation() const noexcept override {
         // Valid Unicode alone does not guarantee compatibility with a text grammar.
@@ -44,7 +44,7 @@ public:
     void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices&) const override {
         if (value.size() > c.limits().m_maxString)
-            throw CError("Unicode string limit exceeded");
+            throw CLegacyException("Unicode string limit exceeded");
         std::istringstream source{std::string(value)};
         std::stringbuf buffer;
         auto budget = c.limits().m_maxGraphBytes;
@@ -72,14 +72,14 @@ public:
         const bool scalar_count = m_unit == StreamCharacterLengthUnit::SCALAR_VALUES;
         if (scalar_count) {
             if (count > c.limits().m_maxString || count > remaining / m_unitBytes)
-                throw CError("Unicode scalar count exceeds limits");
+                throw CLegacyException("Unicode scalar count exceeds limits");
         } else if (m_unit == StreamCharacterLengthUnit::CODE_UNITS) {
             if (count > remaining / m_unitBytes)
-                throw CError("Unicode code unit count exceeds byte budget");
+                throw CLegacyException("Unicode code unit count exceeds byte budget");
             remaining = count * m_unitBytes;
         } else {
             if (count > remaining || count % m_unitBytes)
-                throw CError("invalid Unicode byte extent");
+                throw CLegacyException("invalid Unicode byte extent");
             remaining = count;
         }
         std::stringbuf buffer;

@@ -79,7 +79,7 @@ auto index_value(BoundedBitEncoding expected) {
         const auto* facts_ptr = memory::any_cast<CFacts>(&c.formatState());
         if (!facts_ptr || facts_ptr->m_slotCount < 1 || facts_ptr->m_slotCount > 21 ||
             facts_ptr->m_encoding != expected)
-            throw CError("missing or incompatible historical slot facts");
+            throw CLegacyException("missing or incompatible historical slot facts");
         return CBitBoundedIntegerCodec<int>(0, facts_ptr->m_slotCount - 1, expected);
     });
 }
@@ -188,7 +188,7 @@ void dependent_padding() {
     const auto index = bit_field_from<int>("m_index", [](const auto& values, const CContext&) {
         const auto count = values.template get<int>("m_count");
         if (count < 1 || count > 7)
-            throw CError("invalid dependent count");
+            throw CLegacyException("invalid dependent count");
         return bit_bounded_integer(CBitBoundedIntegerCodec<int>(0, count - 1, COMPACT));
     });
     auto plan = CReflectedRecordLayout::forClass<CDependent>();
@@ -224,10 +224,10 @@ CBitRecordValue<float> biased_float(bool quantize_bool) {
             },
             [physical, quantize_bool](auto& out, const float& value, const CContext& c) {
                 if (!std::isfinite(value))
-                    throw CError("nonfinite biased value");
+                    throw CLegacyException("nonfinite biased value");
                 const auto integer = quantize_bool ? std::round(value) : value;
                 if (integer < -190 || integer > 833 || std::trunc(integer) != integer)
-                    throw CError("nonrepresentable biased value");
+                    throw CLegacyException("nonrepresentable biased value");
                 physical.write(out, static_cast<int>(integer), c);
             }};
 }

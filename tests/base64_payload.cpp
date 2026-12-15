@@ -14,7 +14,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected Base64 payload rejection");
@@ -114,7 +114,7 @@ void errors() {
     rejects([&] {
         frame.write(out, {}, [](std::ostream& payload) {
             payload.put('a');
-            throw CError("deliberate writer failure");
+            throw CLegacyException("deliberate writer failure");
         });
     });
     check(out.str() == "prefix", "failed writer published a partial frame");

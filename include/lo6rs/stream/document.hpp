@@ -31,7 +31,7 @@ struct CStreamConfiguration {
                     table_graph_envelope(),
                     {}};
         }
-        throw CError("invalid stream grammar");
+        throw CLegacyException("invalid stream grammar");
     }
 };
 /// Reusable validated stream profile; every operation owns its synchronous value session.
@@ -47,7 +47,7 @@ class CCompiledStreamFormat {
         case StreamGrammar::WIRE:
             return format<CWire>();
         }
-        throw CError("invalid stream grammar");
+        throw CLegacyException("invalid stream grammar");
     }
     // Each call owns the value services and its own copy of caller options.
     // The bound Context must never outlive the session it refers to.
@@ -58,23 +58,23 @@ class CCompiledStreamFormat {
         static void validate(const CCompiledStreamFormat& format, const CContext& options,
                              bool mixed) {
             if (format.m_configuration.m_bitObject.has_value() != mixed)
-                throw CError("mixed stream plan requires a bit-framed direct object");
+                throw CLegacyException("mixed stream plan requires a bit-framed direct object");
             if (detail::context_execution(options).m_pTextClassBodies) {
                 if (!format.nativeTextClassBodies())
-                    throw CError("selected bodies require the native Text document profile");
+                    throw CLegacyException("selected bodies require the native Text document profile");
                 detail::require_text_body_options(options);
             }
             if (detail::context_execution(options).m_pBinaryInlineBodies) {
                 detail::require_binary_inline_fresh(options);
                 if (!format.binaryInlineBodies())
-                    throw CError("selected inline bodies require byte-oriented Wire");
+                    throw CLegacyException("selected inline bodies require byte-oriented Wire");
                 detail::require_binary_inline_format(*format.m_pGrammar, options);
             }
             if (options.hasRepresentationServices())
-                throw CError("nested configured stream session");
+                throw CLegacyException("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
             if (!format.m_bOpaqueCompatible && options.requestsUnknownRecovery())
-                throw CError("configured stream opaque recovery is not supported yet");
+                throw CLegacyException("configured stream opaque recovery is not supported yet");
         }
         static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
                              const CStreamValueSession& session, bool mixed = false) {
@@ -115,19 +115,19 @@ public:
         if (m_configuration.m_bitObject) {
             if (m_configuration.m_grammar != StreamGrammar::WIRE ||
                 m_configuration.m_values.m_pBooleans)
-                throw CError("mixed direct objects require Wire and no byte Boolean binding");
+                throw CLegacyException("mixed direct objects require Wire and no byte Boolean binding");
             (void)m_configuration.m_bitObject->frame();
         }
         if (m_configuration.m_textSyntax) {
             if (m_configuration.m_grammar != StreamGrammar::TEXT)
-                throw CError("text syntax requires the Text grammar");
+                throw CLegacyException("text syntax requires the Text grammar");
             m_configuration.m_textSyntax->validate();
             if (!m_configuration.m_pCollections)
                 m_configuration.m_pCollections = text_collection();
         }
         if (m_configuration.m_pGraphEnvelope) {
             if (m_pGrammar->m_pInlineGraph)
-                throw CError("graph envelope conflicts with inline discovery grammar");
+                throw CLegacyException("graph envelope conflicts with inline discovery grammar");
             require_stream_representation(m_configuration.m_pGraphEnvelope->representation(),
                                           StreamDocumentKind::BINARY);
         }
@@ -135,7 +135,7 @@ public:
             if (m_configuration.m_grammar == StreamGrammar::TEXT &&
                 m_configuration.m_pCollections != text_collection() &&
                 m_configuration.m_pCollections != text_collection(TextCollectionLayout::COMPACT))
-                throw CError(
+                throw CLegacyException(
                     "collection framing is not compatible with the text discovery grammar");
             const auto kind = m_configuration.m_grammar == StreamGrammar::TEXT
                                   ? StreamDocumentKind::TEXT
@@ -146,12 +146,12 @@ public:
         }
         for (std::size_t i = 0; i < 5; ++i)
             if (!m_values.dependencies(static_cast<StreamStringRole>(i)).empty())
-                throw CError("legacy stream grammar has no custom section services");
+                throw CLegacyException("legacy stream grammar has no custom section services");
         // Structural roles are still owned by the existing grammar. Do not
         // advertise overrides that would only affect some of their occurrences.
         for (std::size_t i = 1; i < m_configuration.m_values.m_roles.size(); ++i)
             if (m_configuration.m_values.m_roles[i])
-                throw CError("structural string roles require the composed Binary grammar");
+                throw CLegacyException("structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
         m_bOpaqueCompatible =
             m_configuration.m_grammar == StreamGrammar::TEXT &&
@@ -275,7 +275,7 @@ public:
                 auto options = COperation::bind(*this, c, session, true);
                 serialization::write_object(out, object, *m_pGrammar, options);
                 if (!out)
-                    throw CError("mixed object write failed");
+                    throw CLegacyException("mixed object write failed");
             });
         }
         COperation operation(*this, c);
@@ -286,7 +286,7 @@ public:
         std::ostream out(&bounded);
         serialization::write_object(out, object, *m_pGrammar, options);
         if (!out)
-            throw CError("object write failed or byte budget exceeded");
+            throw CLegacyException("object write failed or byte budget exceeded");
         return std::move(buffer).str();
     }
 
@@ -294,7 +294,7 @@ private:
     void readObjectBounded(std::istream& in, std::size_t size, CObject& object,
                            const CContext& c) const {
         if (size > c.limits().m_maxGraphBytes)
-            throw CError("object byte limit exceeded");
+            throw CLegacyException("object byte limit exceeded");
         if (const auto& mixed = m_configuration.m_bitObject) {
             COperation::validate(*this, c, true);
             detail::CLimitedInput limited(in.rdbuf(), size);
@@ -309,7 +309,7 @@ private:
                 auto options = COperation::bind(*this, c, session, true);
                 detail::read_object_checked(input, object, *m_pGrammar, options, [&] {
                     if (!input || reader.remaining() || limited.remaining())
-                        throw CError("mixed direct object extent mismatch");
+                        throw CLegacyException("mixed direct object extent mismatch");
                 });
             });
             return;
@@ -320,7 +320,7 @@ private:
         std::istream bounded(&limited);
         detail::read_object_checked(bounded, object, *m_pGrammar, options, [&] {
             if (limited.remaining())
-                throw CError("direct object extent mismatch");
+                throw CLegacyException("direct object extent mismatch");
         });
     }
 
@@ -335,7 +335,7 @@ public:
                           const CContext& c = {}) const {
         if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName))
-            throw CError("strict reconstruction requires an authoritative object class");
+            throw CLegacyException("strict reconstruction requires an authoritative object class");
         readObjectBounded(in, size, object, detail::strict_read_options(c));
     }
     template <class... Bases>

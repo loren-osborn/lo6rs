@@ -15,7 +15,7 @@ public:
     }
     const std::string& lookup(std::size_t id) const {
         if (id >= m_entries.size())
-            throw CError("invalid extra dictionary index");
+            throw CLegacyException("invalid extra dictionary index");
         return m_entries[id];
     }
     void write(std::ostream& out, const CContext& c, const CStreamStringServices&) override {
@@ -30,11 +30,11 @@ public:
         auto codec_ptr = length_prefixed_string(count_ptr);
         auto n = count_ptr->read(in);
         if (n > c.limits().m_maxCollection)
-            throw CError("extra dictionary limit");
+            throw CLegacyException("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
             auto value = codec_ptr->read(in, c, {});
             if (m_ids.find(value))
-                throw CError("duplicate extra dictionary value");
+                throw CLegacyException("duplicate extra dictionary value");
             (void)intern(value, c);
         }
     }
@@ -60,7 +60,7 @@ class CExtraDictionaryCodec final : public CStreamStringCodec {
     static CExtraDictionaryState& state(const CStreamStringServices& s) {
         auto* result_ptr = dynamic_cast<CExtraDictionaryState*>(&s.section("extra"));
         if (!result_ptr)
-            throw CError("wrong extra dictionary state type");
+            throw CLegacyException("wrong extra dictionary state type");
         return *result_ptr;
     }
 

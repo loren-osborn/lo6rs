@@ -60,12 +60,6 @@ private:
             return *ptr;
         std::terminate();
     }
-    // Only the transitional throwing adapters need a by-value base diagnostic.
-    [[nodiscard]] CError legacyDiagnostic() const {
-        const auto& failure = failureState();
-        return static_cast<const CError&>(*failure.m_pError).withContextChain(failure.m_pContext);
-    }
-
     /// Retain a previously published immutable diagnostic.
     [[nodiscard]] static CValueOrError fromPublishedError(std::shared_ptr<const Err> error_ptr) {
         if (!error_ptr)
@@ -176,10 +170,10 @@ template <class T, class Err> T take_fresh_success(CResult<T, Err> result) {
 namespace serialization::detail {
 // Transitional internal adapter for fresh operation temporaries. The local
 // by-value result is not exposed to callers; moving its private success avoids
-// copying strings (and preserves their allocator). Legacy errors still slice.
+// copying strings (and preserves their allocator). The original diagnostic is retained without slicing.
 template <class T, class Err> T legacy_result_value(CResult<T, Err> result) {
     if (result.encounteredError())
-        throw result.legacyDiagnostic();
+        throw CLegacyException(result.shareError(), result.shareContext());
     return std::move(std::get<0>(result.m_value));
 }
 } // namespace serialization::detail

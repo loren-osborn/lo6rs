@@ -30,7 +30,7 @@ class CTreeReadSession {
 
     void countDefinition(const CContext& child) {
         if (!child.limits().m_maxDepth || m_count >= child.limits().m_maxCollection)
-            throw CError("tree object limit exceeded");
+            throw CLegacyException("tree object limit exceeded");
         ++m_count;
     }
     void authorizeEmbedded(const CObject& value, const CContext& child) {
@@ -40,7 +40,7 @@ class CTreeReadSession {
             graph_class(m_format.m_bHumanReadable ? cls.name().m_human : cls.name().m_programmatic,
                         m_format, child) != &cls ||
             (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(cls)))
-            throw CError("unregistered or rejected embedded tree class");
+            throw CLegacyException("unregistered or rejected embedded tree class");
     }
     const CClassInfo* resolve(std::string_view name, const CContext& child) {
         countDefinition(child);
@@ -53,7 +53,7 @@ class CTreeReadSession {
         if (cls_ptr &&
             (m_unknownBases.contains(std::string(name)) ||
              (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(*cls_ptr))))
-            throw CError("rejected tree class: " + std::string(name));
+            throw CLegacyException("rejected tree class: " + std::string(name));
         return cls_ptr;
     }
     std::shared_ptr<CObject> readNode(std::istream& in, const CClassInfo& base,
@@ -65,7 +65,7 @@ class CTreeReadSession {
         if (!known_ptr) {
             if (child.unknownClasses() != UnknownClassPolicy::PRESERVE ||
                 !recoverable_tree_class(m_format))
-                throw CError("unknown tree class: " + name);
+                throw CLegacyException("unknown tree class: " + name);
             auto prior = m_unknownBases.find(name);
             auto native_ptr =
                 m_bDiscovered && prior != m_unknownBases.end() ? prior->second : nullptr;
@@ -76,7 +76,7 @@ class CTreeReadSession {
             if (!native_ptr)
                 native_ptr = prior == m_unknownBases.end() ? &base : prior->second;
             if (!native_ptr->isA(base) || !allow_unknown_class(name, *native_ptr, child))
-                throw CError("incompatible or rejected unknown tree class: " + name);
+                throw CLegacyException("incompatible or rejected unknown tree class: " + name);
             remember_tree_unknown_base(m_unknownBases, name, *native_ptr);
             auto object_ptr = construct_unknown_object(name, *native_ptr, m_format, child);
             read_tree_body(in, *object_ptr, m_format, child);
@@ -85,7 +85,7 @@ class CTreeReadSession {
         }
         const auto& cls = *known_ptr;
         if (!cls.isA(base) || !cls.constructible())
-            throw CError("incompatible or nonconstructible tree class: " + name);
+            throw CLegacyException("incompatible or nonconstructible tree class: " + name);
         auto object_ptr =
             memory::share(construct_document_object(in, cls, m_format.m_pTreeConstructRead, child));
         read_tree_body(in, *object_ptr, m_format, child);
@@ -104,7 +104,7 @@ class CTreeReadSession {
         const auto& codec = edge.m_pCodecFormat();
         if (!tree_headers(codec) ||
             !tree_header_read(in, codec, &edge.m_pDeclaredClass(), child).empty())
-            throw CError("tree cannot represent a non-owning object reference");
+            throw CLegacyException("tree cannot represent a non-owning object reference");
         return {};
     }
     void readValue(std::istream& in, CObject& object, const CContext& child) {
@@ -115,12 +115,12 @@ class CTreeReadSession {
         } else {
             auto name = tree_header_read(in, m_format, &object.classInfo(), child);
             if (name.empty() || resolve(name, child) != &object.classInfo())
-                throw CError("incompatible embedded tree class");
+                throw CLegacyException("incompatible embedded tree class");
         }
         if (m_format.m_pTreeEmbeddedParametersRead) {
             m_format.m_pTreeEmbeddedParametersRead(in, object, child);
             if (!in)
-                throw CError("invalid embedded tree construction parameters");
+                throw CLegacyException("invalid embedded tree construction parameters");
         }
         read_tree_body(in, object, m_format, child);
     }
@@ -155,7 +155,7 @@ public:
                                       const CContext& c) {
         auto root_ptr = readNode(in, expected, c, true);
         if (!root_ptr || in.bad() || in.fail())
-            throw CError("invalid tree root or input");
+            throw CLegacyException("invalid tree root or input");
         return root_ptr;
     }
     void finalize(const CContext& c) {
@@ -168,8 +168,8 @@ inline void check_tree_read(const std::istream& s, const CFormat& f, const CCont
     require_text_body_format(f, options);
     require_binary_inline_format(f, options);
     if (!tree_headers(f))
-        throw CError("format does not support self-describing trees");
+        throw CLegacyException("format does not support self-describing trees");
     if (!s)
-        throw CError("tree input stream is invalid");
+        throw CLegacyException("tree input stream is invalid");
 }
 } // namespace lo6rs::serialization::detail

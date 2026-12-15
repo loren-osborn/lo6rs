@@ -62,7 +62,7 @@ int main() {
     auto rejects = [](auto action, std::string_view message) {
         try {
             action();
-        } catch (const CError& e) {
+        } catch (const CLegacyException& e) {
             if (std::string_view(e.what()).find(message) != std::string_view::npos)
                 return true;
             std::cerr << "Unexpected rejection: " << e.what() << "\n";

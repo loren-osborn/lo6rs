@@ -53,7 +53,7 @@ CSession& session(const CContext& c) {
     const auto* holder_ptr = memory::any_cast<std::shared_ptr<CSession>>(&c.formatState());
     if (!holder_ptr || !*holder_ptr || !(*holder_ptr)->m_pFacts ||
         (*holder_ptr)->m_pFacts->m_revision != 1)
-        throw CError("missing or incompatible source facts/session");
+        throw CLegacyException("missing or incompatible source facts/session");
     return **holder_ptr;
 }
 CAssetFact fact(const CSession& state, unsigned ns, std::string_view name) {
@@ -61,19 +61,19 @@ CAssetFact fact(const CSession& state, unsigned ns, std::string_view name) {
     auto position = assets.find(std::string(name));
     if (position == assets.end() || position->second.m_historicalSlots < 1 ||
         position->second.m_historicalSlots > 21)
-        throw CError("unknown resource name or invalid historical slot count");
+        throw CLegacyException("unknown resource name or invalid historical slot count");
     return position->second;
 }
 void require_size(unsigned size, const CContext& c) {
     if (size < 1 || size > 5 || size > c.limits().m_maxCollection)
-        throw CError("invalid source dictionary size");
+        throw CLegacyException("invalid source dictionary size");
 }
 void insert_name(CNamespaceState& ns, unsigned index, const std::string& name) {
     if (name.empty())
-        throw CError("empty resource name");
+        throw CLegacyException("empty resource name");
     for (const auto& [other, previous] : ns.m_names)
         if (other != index && previous == name)
-            throw CError("duplicate source name (aliases not authorized)");
+            throw CLegacyException("duplicate source name (aliases not authorized)");
     ns.m_names.emplace(index, name);
 }
 auto unsigned_bits(unsigned maximum) {
@@ -115,25 +115,25 @@ CBitRecordValue<CReference> reference(unsigned ns_index) {
                 require_size(value.m_sourceSize, c);
                 const auto resolved = fact(state, ns_index, value.m_name);
                 if (resolved.m_localId != value.m_localId)
-                    throw CError("source name and current local identity disagree");
+                    throw CLegacyException("source name and current local identity disagree");
                 if (!ns.m_size) {
                     if (const auto fixed = state.m_pFacts->m_fixedSizes.at(ns_index)) {
                         if (*fixed != value.m_sourceSize)
-                            throw CError("external dictionary size mismatch");
+                            throw CLegacyException("external dictionary size mismatch");
                     } else {
                         size_codec.write(out, value.m_sourceSize, c);
                     }
                     ns.m_size = value.m_sourceSize;
                 }
                 if (*ns.m_size != value.m_sourceSize)
-                    throw CError("conflicting source dictionary sizes");
+                    throw CLegacyException("conflicting source dictionary sizes");
                 unsigned_bits(value.m_sourceSize - 1).write(out, value.m_sourceIndex, c);
                 auto position = ns.m_names.find(value.m_sourceIndex);
                 if (position == ns.m_names.end()) {
                     insert_name(ns, value.m_sourceIndex, value.m_name);
                     name.write(out, value.m_name, c);
                 } else if (position->second != value.m_name) {
-                    throw CError("conflicting source index/name assignment");
+                    throw CLegacyException("conflicting source index/name assignment");
                 }
                 unsigned_bits(resolved.m_historicalSlots - 1).write(out, value.m_slot, c);
             }};
@@ -149,7 +149,7 @@ auto layout() {
                                           },
                                           [](auto&, const unsigned& value, const CContext& c) {
                                               if (value != 0)
-                                                  throw CError("invalid reset payload");
+                                                  throw CLegacyException("invalid reset payload");
                                               session(c).m_namespaces = {};
                                           }};
     auto command = bit_variant<Command>(

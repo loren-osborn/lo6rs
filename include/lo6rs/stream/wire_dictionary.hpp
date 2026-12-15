@@ -55,7 +55,7 @@ public:
         if (m_scope.empty() || m_scope.size() > m_limits.limits().m_maxString || !m_pCodec ||
             !m_pDigest || m_pDigest->identity().empty() ||
             m_pDigest->identity().size() > m_limits.limits().m_maxString)
-            throw CError("invalid Wire dictionary contract");
+            throw CLegacyException("invalid Wire dictionary contract");
     }
     std::string_view scope() const noexcept {
         return m_scope;
@@ -66,13 +66,13 @@ public:
             token.m_evidence.m_digest.empty() ||
             token.m_evidence.m_digest.size() > m_limits.limits().m_maxString ||
             token.m_evidence.m_digest.size() > m_limits.limits().m_maxGraphBytes)
-            throw CError("invalid Wire dictionary offer token");
+            throw CLegacyException("invalid Wire dictionary offer token");
     }
     void requireSame(const CWireDictionaryToken& expected,
                      const CWireDictionaryToken& supplied) const {
         validate(supplied);
         if (expected.m_evidence.m_digest != supplied.m_evidence.m_digest)
-            throw CError("Wire dictionary reply does not match pending offer");
+            throw CLegacyException("Wire dictionary reply does not match pending offer");
     }
     CWireDictionaryToken evidence(const memory::Vector<Entry>& mapping) const {
         CWireDictionaryToken token{m_scope, make_digest_evidence(*m_pDigest, canonical(mapping))};
@@ -95,10 +95,10 @@ struct CStringCanonical {
     std::string operator()(const memory::Vector<std::string>& entries,
                            const CContext& limits) const {
         if (entries.size() > limits.limits().m_maxCollection)
-            throw CError("Wire dictionary count limit exceeded");
+            throw CLegacyException("Wire dictionary count limit exceeded");
         for (const auto& entry : entries)
             if (entry.size() > limits.limits().m_maxString)
-                throw CError("Wire dictionary entry limit exceeded");
+                throw CLegacyException("Wire dictionary entry limit exceeded");
         return canonical_string_dictionary(
             entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth});
     }
@@ -134,7 +134,7 @@ public:
     CDictionaryAuthority& operator=(const CDictionaryAuthority&) = delete;
     CWireDictionaryToken offer() {
         if (m_state != State::INITIAL)
-            throw CError("Wire dictionary offer out of order");
+            throw CLegacyException("Wire dictionary offer out of order");
         auto result = m_token;
         m_state = State::WAIT_REPLY;
         return result;
@@ -142,21 +142,21 @@ public:
     /// Nullopt means the matching branch needs no dictionary transfer.
     std::optional<CWireDictionaryTransfer> respond(const CWireDictionaryReply& reply) {
         if (m_state != State::WAIT_REPLY)
-            throw CError("Wire dictionary reply out of order");
+            throw CLegacyException("Wire dictionary reply out of order");
         m_contract.requireSame(m_token, reply.m_token);
         if (reply.m_decision == WireDictionaryDecision::MATCH) {
             m_state = State::READY;
             return std::nullopt;
         }
         if (reply.m_decision != WireDictionaryDecision::REQUEST)
-            throw CError("invalid Wire dictionary decision");
+            throw CLegacyException("invalid Wire dictionary decision");
         CWireDictionaryTransfer transfer{m_token, m_contract.encode(m_mapping)};
         m_state = State::WAIT_CONFIRMATION;
         return transfer;
     }
     void confirm(const CWireDictionaryConfirmation& confirmation) {
         if (m_state != State::WAIT_CONFIRMATION)
-            throw CError("Wire dictionary confirmation out of order");
+            throw CLegacyException("Wire dictionary confirmation out of order");
         m_contract.requireSame(m_token, confirmation.m_token);
         m_state = State::READY;
     }
@@ -172,7 +172,7 @@ public:
     /// The authority must not encode dependent indices before peer agreement.
     const typename Contract::Mapping& mapping() const {
         if (!ready())
-            throw CError("Wire dictionary agreement not established");
+            throw CLegacyException("Wire dictionary agreement not established");
         return m_mapping;
     }
 };
@@ -198,7 +198,7 @@ public:
     CDictionaryReceiver& operator=(const CDictionaryReceiver&) = delete;
     CWireDictionaryReply answer(const CWireDictionaryToken& offer) {
         if (m_state != State::INITIAL)
-            throw CError("Wire dictionary offer out of order");
+            throw CLegacyException("Wire dictionary offer out of order");
         m_contract.validate(offer);
         const bool matches_bool = m_mapping && m_contract.matches(offer, *m_mapping);
         CWireDictionaryReply reply{offer, matches_bool ? WireDictionaryDecision::MATCH
@@ -209,11 +209,11 @@ public:
     }
     CWireDictionaryConfirmation accept(const CWireDictionaryTransfer& transfer) {
         if (m_state != State::WAIT_TRANSFER)
-            throw CError("Wire dictionary transfer out of order");
+            throw CLegacyException("Wire dictionary transfer out of order");
         m_contract.requireSame(*m_token, transfer.m_token);
         auto mapping = m_contract.decode(transfer.m_bytes);
         if (!m_contract.matches(*m_token, mapping))
-            throw CError("Wire dictionary synchronization digest mismatch");
+            throw CLegacyException("Wire dictionary synchronization digest mismatch");
         CWireDictionaryConfirmation confirmation{*m_token};
         m_mapping = std::move(mapping);
         m_state = State::READY;
@@ -230,7 +230,7 @@ public:
     }
     const typename Contract::Mapping& mapping() const {
         if (!ready())
-            throw CError("Wire dictionary agreement not established");
+            throw CLegacyException("Wire dictionary agreement not established");
         return *m_mapping;
     }
 };
@@ -252,7 +252,7 @@ template <class Entry, class Endpoint>
 std::function<std::optional<memory::Vector<Entry>>(const CContext&)>
 provider(std::shared_ptr<const Endpoint> endpoint_ptr) {
     if (!endpoint_ptr)
-        throw CError("missing Wire dictionary endpoint");
+        throw CLegacyException("missing Wire dictionary endpoint");
     return [endpoint_ptr =
                 std::move(endpoint_ptr)](const CContext&) -> std::optional<memory::Vector<Entry>> {
         if (!endpoint_ptr->ready())

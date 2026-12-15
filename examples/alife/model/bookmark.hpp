@@ -29,7 +29,7 @@ namespace lo6rs::serialization {
 template <class F> struct CCodec<alife::CCellPosition, F> {
     static void validate(const alife::CCellPosition& p) {
         if (p.m_x < 0 || p.m_x > 63 || p.m_y < 0 || p.m_y > 63)
-            throw CError("bookmark coordinate out of range");
+            throw CLegacyException("bookmark coordinate out of range");
     }
     static void write(std::ostream& out, const alife::CCellPosition& p, const CContext& context) {
         validate(p);

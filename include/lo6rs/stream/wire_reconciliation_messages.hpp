@@ -25,7 +25,7 @@ class CWireReconciliationCodec {
                                 std::size_t limit, std::size_t minimum) {
         auto n = network_index32()->read(in);
         if (n > limit || n > bound.remaining() / minimum)
-            throw CError("reconciliation message count exceeded");
+            throw CLegacyException("reconciliation message count exceeded");
         return n;
     }
     static void putText(std::ostream& out, std::string_view value) {
@@ -44,7 +44,7 @@ class CWireReconciliationCodec {
     static bool getFlag(std::istream& in) {
         auto flag = detail::get(in);
         if (flag != 0 && flag != 1)
-            throw CError("invalid reconciliation flag");
+            throw CLegacyException("invalid reconciliation flag");
         return flag == 1;
     }
     std::optional<std::string> getOptional(std::istream& in,
@@ -73,7 +73,7 @@ public:
     std::string encode(const CWireReconciliationMessage& message) const {
         const auto max_frame = m_contract.limits().m_maxBytes;
         if (max_frame < HEADER_BYTES)
-            throw CError("reconciliation frame limit exceeded");
+            throw CLegacyException("reconciliation frame limit exceeded");
         std::stringbuf buffer;
         auto remaining = std::min(max_frame - HEADER_BYTES, static_cast<std::size_t>(UINT32_MAX));
         detail::CLimitedOutput limited(&buffer, remaining);
@@ -120,7 +120,7 @@ public:
             },
             message);
         if (!body)
-            throw CError("reconciliation frame write failed");
+            throw CLegacyException("reconciliation frame write failed");
         auto bytes = std::move(buffer).str();
         std::ostringstream out;
         detail::literal(out, "LWR1");
@@ -136,21 +136,21 @@ public:
         const auto max_frame = std::min(available, limits.m_maxBytes);
         if (max_frame < HEADER_BYTES ||
             detail::sized_string_read(in, 4, 4, std::string{}) != "LWR1")
-            throw CError("invalid reconciliation message header");
+            throw CLegacyException("invalid reconciliation message header");
         const auto size = network_index32()->read(in);
         if (!size || size > max_frame - HEADER_BYTES)
-            throw CError("reconciliation frame extent exceeded");
+            throw CLegacyException("reconciliation frame extent exceeded");
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream body(&limited);
         const auto kind = detail::get(body);
         if (kind < 1 || kind > 3)
-            throw CError("unknown reconciliation message kind");
+            throw CLegacyException("unknown reconciliation message kind");
         CWireDictionaryToken token{getText(body, limited),
                                    {getText(body, limited), getText(body, limited)}};
         m_contract.validate(token);
         const auto sequence = network_index32()->read(body);
         if (sequence > limits.m_maxRounds)
-            throw CError("reconciliation sequence limit exceeded");
+            throw CLegacyException("reconciliation sequence limit exceeded");
         CWireReconciliationMessage result;
         if (kind == 1) {
             CWireReconciliationBatch batch{std::move(token), sequence, {}};
@@ -171,7 +171,7 @@ public:
                 CReconciliationAnswer answer;
                 const auto hashes = getCount(body, limited, limits.m_fanout, 4);
                 if (!hashes)
-                    throw CError("missing reconciliation range digest");
+                    throw CLegacyException("missing reconciliation range digest");
                 for (std::size_t j = 0; j < hashes; ++j)
                     answer.m_ranges.push_back(getText(body, limited));
                 for (std::size_t j = 1; j < hashes; ++j)
@@ -192,12 +192,12 @@ public:
             result = std::move(patch);
         }
         if (limited.remaining() || !body)
-            throw CError("reconciliation message extent mismatch");
+            throw CLegacyException("reconciliation message extent mismatch");
         return result;
     }
     CWireReconciliationMessage decode(std::string_view bytes) const {
         if (bytes.size() > m_contract.limits().m_maxBytes)
-            throw CError("reconciliation frame limit exceeded");
+            throw CLegacyException("reconciliation frame limit exceeded");
         std::istringstream in{std::string(bytes)};
         auto result = read(in, bytes.size());
         binary_detail::require_end(in);

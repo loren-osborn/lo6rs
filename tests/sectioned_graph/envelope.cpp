@@ -11,7 +11,7 @@ static bool g_bDuplicateIds = false;
 std::string CSectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
                                                    const CContext&) {
     if (index >= 254)
-        throw CError("slot limit");
+        throw CLegacyException("slot limit");
     return "record/" + std::to_string(g_bDuplicateIds ? 1 : index + 1);
 }
 void CSectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view identity,
@@ -21,12 +21,12 @@ void CSectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view iden
         return;
     }
     if (!identity.starts_with("record/"))
-        throw CError("invalid record identity");
+        throw CLegacyException("invalid record identity");
     unsigned n{};
     auto suffix = identity.substr(7);
     auto parsed = std::from_chars(suffix.data(), suffix.data() + suffix.size(), n);
     if (parsed.ec != std::errc{} || parsed.ptr != suffix.data() + suffix.size() || !n || n > 254)
-        throw CError("invalid record slot");
+        throw CLegacyException("invalid record slot");
     detail::put(s, static_cast<char>(n));
 }
 std::string CSectionedGraph::graphReferenceRead(std::istream& s, const CContext&) {
@@ -37,18 +37,18 @@ void CSectionedGraph::graphEnvelopeWrite(std::ostream& s,
                                          std::span<const CInlineGraphRecord> records,
                                          const CContext& c) {
     if (records.empty() || records.size() > 254)
-        throw CError("invalid record count");
+        throw CLegacyException("invalid record count");
     detail::put(s, 'S');
     detail::put(s, static_cast<char>(records.size()));
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
         if (i->m_body.size() > 254)
-            throw CError("body limit");
+            throw CLegacyException("body limit");
         detail::put(s, static_cast<char>(i->m_body.size()));
         detail::literal(s, i->m_body);
     }
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
         if (i->m_reference.m_name != "SectionNode")
-            throw CError("unknown class tag");
+            throw CLegacyException("unknown class tag");
         detail::put(s, static_cast<char>(0xa7));
         graphReferenceWrite(s, i->m_reference.m_identity, c);
     }
@@ -57,26 +57,26 @@ void CSectionedGraph::graphEnvelopeWrite(std::ostream& s,
 memory::Vector<CInlineGraphRecord> CSectionedGraph::graphEnvelopeRead(std::istream& s,
                                                                       const CContext& c) {
     if (detail::get(s) != 'S')
-        throw CError("missing envelope");
+        throw CLegacyException("missing envelope");
     auto n = static_cast<unsigned char>(detail::get(s));
     if (!n || n > c.limits().m_maxCollection)
-        throw CError("record count limit");
+        throw CLegacyException("record count limit");
     memory::Vector<CInlineGraphRecord> result(n);
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
         if (len > c.limits().m_maxGraphBytes)
-            throw CError("body limit");
+            throw CLegacyException("body limit");
         i->m_body.resize(len);
         if (!s.read(i->m_body.data(), len))
-            throw CError("truncated body");
+            throw CLegacyException("truncated body");
     }
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         if (static_cast<unsigned char>(detail::get(s)) != 0xa7)
-            throw CError("invalid class tag");
+            throw CLegacyException("invalid class tag");
         i->m_reference = {"SectionNode", graphReferenceRead(s, c)};
     }
     if (detail::get(s) != 'E')
-        throw CError("missing envelope end");
+        throw CLegacyException("missing envelope end");
     return result;
 }
 

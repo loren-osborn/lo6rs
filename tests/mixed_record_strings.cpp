@@ -12,7 +12,7 @@ template <class Action>
 void rejects(Action action, std::source_location where = std::source_location::current()) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected string error at " + std::to_string(where.line()));
@@ -33,12 +33,12 @@ auto choiceCodec() {
                                           std::uint16_t bits{};
                                           wire.read(in, bits, c);
                                           if (bits != 1 && bits != 2)
-                                              throw CError("unknown choice");
+                                              throw CLegacyException("unknown choice");
                                           value = static_cast<Choice>(bits);
                                       },
                                       [wire](auto& out, const Choice& value, const auto& c) {
                                           if (value != Choice::FIRST && value != Choice::SECOND)
-                                              throw CError("unknown choice");
+                                              throw CLegacyException("unknown choice");
                                           wire.write(out, static_cast<std::uint16_t>(value), c);
                                       }};
 }

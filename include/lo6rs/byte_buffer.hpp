@@ -23,20 +23,20 @@ template <class F> struct CCodec<CByteBuffer, F> {
     static void write(std::ostream& s, const CByteBuffer& v, const CContext& c) {
         auto n = v.m_bytes.size();
         if (n > c.limits().m_maxBlobBytes)
-            throw CError("blob byte limit exceeded");
+            throw CLegacyException("blob byte limit exceeded");
         if constexpr (RAW) {
             if (n > UINT32_MAX || n > std::size_t(std::numeric_limits<std::streamsize>::max()))
-                throw CError("blob size exceeds binary encoding");
+                throw CLegacyException("blob size exceeds binary encoding");
             CCodec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(n), c);
             if (n) {
                 s.write(reinterpret_cast<const char*>(v.m_bytes.data()),
                         static_cast<std::streamsize>(n));
                 if (!s)
-                    throw CError("blob write failed");
+                    throw CLegacyException("blob write failed");
             }
         } else {
             if (n > c.limits().m_maxString / 2)
-                throw CError("hex blob string limit exceeded");
+                throw CLegacyException("hex blob string limit exceeded");
             constexpr char DIGITS[] = "0123456789abcdef";
             memory::String hex;
             hex.reserve(n * 2);
@@ -53,11 +53,11 @@ template <class F> struct CCodec<CByteBuffer, F> {
             auto n = CCodec<std::uint32_t, F>::read(s, c);
             if (n > c.limits().m_maxBlobBytes ||
                 n > std::size_t(std::numeric_limits<std::streamsize>::max()))
-                throw CError("blob byte limit exceeded");
+                throw CLegacyException("blob byte limit exceeded");
             v.m_bytes.resize(n);
             if (n &&
                 !s.read(reinterpret_cast<char*>(v.m_bytes.data()), static_cast<std::streamsize>(n)))
-                throw CError("truncated blob");
+                throw CLegacyException("truncated blob");
         } else {
             auto limited = c;
             limited.limits().m_maxString =
@@ -66,7 +66,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
                                                      : c.limits().m_maxBlobBytes * 2);
             auto hex = CCodec<memory::String, F>::read(s, limited);
             if (hex.size() % 2 || hex.size() / 2 > c.limits().m_maxBlobBytes)
-                throw CError("invalid hex blob size");
+                throw CLegacyException("invalid hex blob size");
             auto digit = [](char ch) -> unsigned {
                 if (ch >= '0' && ch <= '9')
                     return ch - '0';
@@ -74,7 +74,7 @@ template <class F> struct CCodec<CByteBuffer, F> {
                     return ch - 'a' + 10;
                 if (ch >= 'A' && ch <= 'F')
                     return ch - 'A' + 10;
-                throw CError("invalid hex blob digit");
+                throw CLegacyException("invalid hex blob digit");
             };
             v.m_bytes.reserve(hex.size() / 2);
             for (std::size_t i = 0; i < hex.size(); i += 2)

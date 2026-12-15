@@ -48,7 +48,7 @@ public:
                          std::shared_ptr<const CStreamFieldCodec> body_ptr)
         : m_pCount(std::move(count_ptr)), m_pBody(std::move(body_ptr)) {
         if (!m_pCount)
-            throw CError("missing graph record count codec");
+            throw CLegacyException("missing graph record count codec");
         require_stream_index_boundary(m_pCount->boundaryContract());
         require_payload_frame(m_pBody);
     }
@@ -60,7 +60,7 @@ public:
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
                const CContext& c) const override {
         if (records.empty() || records.size() > c.limits().m_maxCollection)
-            throw CError("invalid graph record count");
+            throw CLegacyException("invalid graph record count");
         m_pCount->write(out, records.size());
         for (const auto& record : records) {
             if (detail::context_execution(c).m_pBinaryDocument)
@@ -78,7 +78,7 @@ public:
                                             const CContext& c) const override {
         const auto n = m_pCount->read(in);
         if (!n || n > c.limits().m_maxCollection)
-            throw CError("invalid graph record count");
+            throw CLegacyException("invalid graph record count");
         memory::Vector<CInlineGraphRecord> records;
         auto remaining = c.limits().m_maxGraphBytes;
         for (std::size_t i = 0; i < n; ++i) {
@@ -91,7 +91,7 @@ public:
             for (auto size :
                  {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {
                 if (size > remaining)
-                    throw CError("graph envelope staging limit exceeded");
+                    throw CLegacyException("graph envelope staging limit exceeded");
                 remaining -= size;
             }
             auto limit = c;
@@ -99,7 +99,7 @@ public:
             read_framed_value(*m_pBody, in, limit, [&](std::istream& payload) {
                 for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                     if (!remaining)
-                        throw CError("graph envelope staging limit exceeded");
+                        throw CLegacyException("graph envelope staging limit exceeded");
                     --remaining;
                     record.m_body.push_back(static_cast<char>(b));
                 }

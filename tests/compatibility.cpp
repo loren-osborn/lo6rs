@@ -45,7 +45,7 @@ LO6RS_PROFILE("old", "Old Character",
                    "Hit Points", integer_type<int>(0, 100),
                    [](const CCharacter& c) {
                        if (std::trunc(c.m_health) != c.m_health)
-                           throw serialization::CError("lossy health");
+                           throw serialization::CLegacyException("lossy health");
                        return static_cast<int>(c.m_health);
                    },
                    [](CCharacter& c, int v) {

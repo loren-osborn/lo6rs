@@ -17,7 +17,7 @@ void check(bool condition, const char* message_ptr) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected bounded binary inline body error");

@@ -10,7 +10,7 @@ inline void graph_context(const CContext& c) {
     if (c.hasIdentityBindings() || c.hasTraversalServices() ||
         detail::context_execution(c).m_observeStructuralEmbedded ||
         detail::context_execution(c).m_bStructuralTextDocumentBody)
-        throw CError("graph requires an independent identity context");
+        throw CLegacyException("graph requires an independent identity context");
 }
 /// The outer read owns population finalization. Copy caller state, never install
 /// callbacks on the supplied options. Traversal services borrow local owners.

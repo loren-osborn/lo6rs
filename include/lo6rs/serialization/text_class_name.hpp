@@ -16,15 +16,15 @@ struct CTextKnownClassName {
 
     void read(std::istream& in, const CClassInfo& expected, const CContext& c) const {
         if (c.hasRepresentationServices())
-            throw CError("class name envelope requires native Text grammar");
+            throw CLegacyException("class name envelope requires native Text grammar");
         const auto name = detail::optional_text_name(in, c.limits().m_maxString);
         if (name && std::string_view(*name) != expected.name().m_programmatic &&
             (m_alias.empty() || *name != m_alias))
-            throw CError("embedded Text class name mismatch");
+            throw CLegacyException("embedded Text class name mismatch");
     }
     void write(std::ostream& out, const CClassInfo& expected, const CContext& c) const {
         if (c.hasRepresentationServices())
-            throw CError("class name envelope requires native Text grammar");
+            throw CLegacyException("class name envelope requires native Text grammar");
         if (m_bEmit)
             detail::text_name_write(out,
                                     m_alias.empty()

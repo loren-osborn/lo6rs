@@ -9,7 +9,7 @@ namespace lo6rs::serialization {
 inline void CAssetContext::allowOverride(CState& state, const CClassInfo& cls,
                                          std::string_view name, TypePtr type_ptr) {
     if (state.m_mode != CompatibilityMode::PERMISSIVE || !visible(state, cls))
-        throw CError("property overrides require a visible class in permissive mode");
+        throw CLegacyException("property overrides require a visible class in permissive mode");
     const auto& property = cls.property(name);
     // Registration is trusted, but references/resources and unsupported
     // storage layouts are never probed as independent values.

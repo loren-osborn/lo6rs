@@ -1452,7 +1452,7 @@ void schema_round_trip() {
         },
         [](const SchemaArguments& args) {
             if (!args.empty())
-                throw CError("unexpected point arguments");
+                throw CLegacyException("unexpected point arguments");
             return point_type(integer_type<int>(-2, 5));
         });
     const auto schema = capture_runtime_schema(*source.knowledge().m_pAssetContext, codecs);

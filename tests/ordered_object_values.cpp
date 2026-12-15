@@ -14,7 +14,7 @@ void check(bool condition, std::source_location where = std::source_location::cu
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     } catch (const std::out_of_range&) {
         return;
@@ -102,7 +102,7 @@ void exercise(bool asset) {
         .value("second", &CParentValue::m_second, codec)
         .value("tail", &CParentValue::m_tail,
                record_ordered_line(grammar, "Tail", record_scalar<int, CText>()));
-    first_ptr->checkValues([](const auto&) { throw CError("changed builder"); });
+    first_ptr->checkValues([](const auto&) { throw CLegacyException("changed builder"); });
     CParentValue source;
     auto first = std::make_unique<CFirst>();
     first->m_count = 7;
@@ -121,7 +121,7 @@ void exercise(bool asset) {
         return read_asset_document(in, c, [&](auto& input, const auto& active) {
             auto result = parent.readPrefix(input, active);
             if (exact && input.rdbuf()->sgetc() != EOF)
-                throw CError("extra document bytes");
+                throw CLegacyException("extra document bytes");
             return result;
         });
     };
@@ -214,7 +214,7 @@ void exercise(bool asset) {
         return read_asset_document(input, c, [&](auto& bounded, const auto& active) {
             auto result = collection.readPrefix(bounded, active);
             if (bounded.rdbuf()->sgetc() != EOF)
-                throw CError("extra collection bytes");
+                throw CLegacyException("extra collection bytes");
             return result;
         });
     };
@@ -244,7 +244,7 @@ void exercise(bool asset) {
         return read_asset_document(input, c, [&](auto& bounded, const auto& active) {
             auto result = uncounted.readPrefix(bounded, active);
             if (exact && bounded.rdbuf()->sgetc() != EOF)
-                throw CError("extra uncounted collection bytes");
+                throw CLegacyException("extra uncounted collection bytes");
             return result;
         });
     };

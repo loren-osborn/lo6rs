@@ -314,7 +314,7 @@ int main() {
         bool rejected_bool = false;
         try {
             (void)read(malformed);
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool && class_registry().size() == registry_size);

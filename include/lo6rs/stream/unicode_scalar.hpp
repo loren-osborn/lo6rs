@@ -27,7 +27,7 @@ inline constexpr std::size_t unicode_unit_bytes(StreamCharacterEncoding encoding
 inline std::size_t character_unit_bytes(StreamCharacterEncoding encoding) {
     const auto bytes = unicode_unit_bytes(encoding);
     if (!bytes)
-        throw CError("invalid character encoding");
+        throw CLegacyException("invalid character encoding");
     return bytes;
 }
 #endif

@@ -25,7 +25,7 @@ struct CCodec<T, F> {
 template <class F> struct CCodec<std::string, F> {
     static void write(std::ostream& s, const std::string& v, const CContext& c) {
         if (v.size() > c.limits().m_maxString)
-            throw CError("string limit exceeded");
+            throw CLegacyException("string limit exceeded");
         if constexpr (stream_value_format<F>)
             if (detail::context_execution(c).m_pStreamValues) {
                 detail::context_execution(c).m_pStreamValues->writeString(s, v, c);
@@ -59,7 +59,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
                                     std::same_as<F, CBinary> || std::same_as<F, CWire>;
     static void write(std::ostream& s, const S& v, const CContext& c) {
         if (v.size() > c.limits().m_maxString)
-            throw CError("string limit exceeded");
+            throw CLegacyException("string limit exceeded");
         if constexpr (stream_value_format<F>)
             if (detail::context_execution(c).m_pStreamValues) {
                 detail::context_execution(c).m_pStreamValues->writeString(s, v, c);
@@ -99,7 +99,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
         else {
             auto native = CCodec<std::string, F>::read(s, c);
             if (native.size() > c.limits().m_maxString)
-                throw CError("string limit exceeded");
+                throw CLegacyException("string limit exceeded");
             result.assign(native.data(), native.size());
             return result;
         }

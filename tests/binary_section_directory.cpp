@@ -31,7 +31,7 @@ void reject_before_payload(const CCompiledBinaryFormat& format, const std::strin
     bool rejected_bool = false;
     try {
         (void)format.inspect(in);
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         rejected_bool = true;
     }
     if (!rejected_bool)
@@ -47,7 +47,7 @@ void check(bool condition_bool, const char* message) {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("invalid staged document accepted");
@@ -60,7 +60,7 @@ public:
     std::size_t m_calls{}, m_failAt{}, m_rollbacks{};
     void step() {
         if (++m_calls == m_failAt)
-            throw CError("injected publication failure");
+            throw CLegacyException("injected publication failure");
     }
     void stageHeader(std::string_view bytes) override {
         step();

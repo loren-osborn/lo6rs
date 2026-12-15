@@ -10,7 +10,7 @@ namespace stream_detail {
 inline void require_blob_extent(std::size_t size, std::size_t remaining, const CContext& c) {
     if (size > c.limits().m_maxBlobBytes || size > remaining ||
         size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
-        throw CError("record blob exceeds byte budget");
+        throw CLegacyException("record blob exceeds byte budget");
 }
 } // namespace stream_detail
 
@@ -22,12 +22,12 @@ inline CStreamRecordValue<CByteBuffer> record_blob(std::size_t size) {
                 value.m_bytes.resize(size);
                 if (size && !in.m_stream.read(reinterpret_cast<char*>(value.m_bytes.data()),
                                               static_cast<std::streamsize>(size)))
-                    throw CError("truncated record blob");
+                    throw CLegacyException("truncated record blob");
             },
             [size](auto& out, const CByteBuffer& value, const CContext& c) {
                 stream_detail::require_blob_extent(size, out.remaining(), c);
                 if (value.m_bytes.size() != size)
-                    throw CError("record blob extent mismatch");
+                    throw CLegacyException("record blob extent mismatch");
                 if (size)
                     out.m_stream.write(reinterpret_cast<const char*>(value.m_bytes.data()),
                                        static_cast<std::streamsize>(size));

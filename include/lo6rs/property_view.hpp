@@ -299,7 +299,7 @@ reflected_properties(CObjectView view, const serialization::CContext& context) {
     const auto& object = view.read();
     const auto& cls = object.classInfo();
     if (!context.classVisible(cls))
-        throw serialization::CError("class is not visible in the reflection context");
+        throw serialization::CLegacyException("class is not visible in the reflection context");
     if (!serialization::detail::has_selected_profile(cls, context)) {
         auto result = reflected_properties(view);
         for (auto& property : result)
@@ -313,7 +313,7 @@ reflected_properties(CObjectView view, const serialization::CContext& context) {
     for (const auto& field : fields) {
         if (field.m_pAdapter) {
             if (!field.m_pAdapter->m_inspect)
-                throw serialization::CError("compatibility field lacks an inspection projection");
+                throw serialization::CLegacyException("compatibility field lacks an inspection projection");
             if (field.m_pTranslationProfile)
                 translated.prepareWrite(*field.m_pTranslationProfile, object);
             const auto& source = field.m_pTranslationProfile
@@ -332,7 +332,7 @@ reflected_properties(CObjectView view, const serialization::CContext& context) {
         // domain. Ambiguity is an invalid editor description, not a fallback.
         for (std::size_t i = 0; i + 1 < result.size(); ++i)
             if (result[i].name().m_programmatic == result.back().name().m_programmatic)
-                throw serialization::CError("conflicting contextual editor property names");
+                throw serialization::CLegacyException("conflicting contextual editor property names");
     }
     return result;
 }
@@ -340,7 +340,7 @@ inline CReflectedPropertyView reflected_property(CObjectView view, std::string_v
                                                  const serialization::CContext& context) {
     if (!serialization::detail::has_selected_profile(view.read().classInfo(), context)) {
         if (!context.classVisible(view.read().classInfo()))
-            throw serialization::CError("class is not visible in the reflection context");
+            throw serialization::CLegacyException("class is not visible in the reflection context");
         auto result = reflected_property(view, name);
         result.restrictContextualReplacement(context);
         return result;

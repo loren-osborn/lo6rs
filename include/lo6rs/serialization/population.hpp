@@ -144,7 +144,7 @@ class CUnknownPopulationBuilder {
             auto& definitions = *population.m_pDefinitions;
             if (definitions.m_pNativeClass != native_ptr ||
                 definitions.m_format != data_ptr->m_format)
-                throw CError("inconsistent unknown class population: " +
+                throw CLegacyException("inconsistent unknown class population: " +
                              std::string(definitions.m_className));
             for (auto& property : data_ptr->m_properties) {
                 auto [it, fresh] =
@@ -206,7 +206,7 @@ class CUnknownPopulationBuilder {
             return;
         auto candidates = c.policy().m_unknownPropertyCandidates(definitions, property, f);
         if (candidates.size() > c.limits().m_maxCollection)
-            throw CError("unknown property candidate limit exceeded");
+            throw CLegacyException("unknown property candidate limit exceeded");
         for (auto& type : candidates)
             if (!type || !value_candidate(*type, c.limits().m_maxDepth))
                 throw std::invalid_argument("invalid unknown property type candidate");

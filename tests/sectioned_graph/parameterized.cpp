@@ -10,7 +10,7 @@ CParameterizedGraph::graphConstructRead(std::istream& s, const CClassInfo& cls, 
     ++g_factoryCalls;
     auto width = static_cast<std::uint8_t>(detail::get(s));
     if (&cls != &CSectionNode::staticClassInfo() || !width)
-        throw CError("invalid width or class");
+        throw CLegacyException("invalid width or class");
     if (width == 99)
         return {};
     if (width == 98)
@@ -25,7 +25,7 @@ void CParameterizedGraph::graphBodyWrite(std::ostream& s, const CObject& o, cons
     if (g_bodyMode == 2) {
         try {
             next();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
         }
     }
     detail::put(s, 'T');
@@ -34,17 +34,17 @@ void CParameterizedGraph::graphBodyRead(std::istream& s, CObject& o, const CCont
                                         const std::function<void()>& next) {
     if (static_cast<std::uint8_t>(detail::get(s)) !=
         (dynamic_cast<CSectionNode&>(o).m_width ^ 0x55))
-        throw CError("invalid preview");
+        throw CLegacyException("invalid preview");
     if (g_bodyMode != 1)
         next();
     if (g_bodyMode == 2) {
         try {
             next();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
         }
     }
     if (detail::get(s) != 'T')
-        throw CError("invalid trailer");
+        throw CLegacyException("invalid trailer");
 }
 static int g_fieldMode = 0;
 static char field_tag(const CContext& c) {
@@ -56,7 +56,7 @@ static char field_tag(const CContext& c) {
         return 'N';
     if (c.field().m_name == "Alias")
         return 'A';
-    throw CError("invalid field tag");
+    throw CLegacyException("invalid field tag");
 }
 void CParameterizedGraph::fieldPayloadWrite(std::ostream& s, const CContext& c,
                                             const std::function<void()>& next) {
@@ -67,7 +67,7 @@ void CParameterizedGraph::fieldPayloadWrite(std::ostream& s, const CContext& c,
     if (g_fieldMode == 2) {
         try {
             next();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
         }
     }
     detail::put(s, static_cast<char>(tag + 32));
@@ -76,17 +76,17 @@ void CParameterizedGraph::fieldPayloadRead(std::istream& s, const CContext& c,
                                            const std::function<void()>& next) {
     auto tag = field_tag(c);
     if (detail::get(s) != tag)
-        throw CError("invalid field prefix");
+        throw CLegacyException("invalid field prefix");
     if (g_fieldMode != 1)
         next();
     if (g_fieldMode == 2) {
         try {
             next();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
         }
     }
     if (detail::get(s) != tag + 32)
-        throw CError("invalid field suffix");
+        throw CLegacyException("invalid field suffix");
 }
 void parameterized_test() {
     const auto& f = format<CParameterizedGraph>();

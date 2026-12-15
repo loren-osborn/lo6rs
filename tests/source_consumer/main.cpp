@@ -108,7 +108,7 @@ void check_format_extensions() {
     auto rejects = [](auto action) {
         try {
             action();
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             return;
         }
         throw std::runtime_error("invalid consumer encoding accepted");

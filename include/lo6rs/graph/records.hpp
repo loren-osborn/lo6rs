@@ -25,28 +25,28 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         case GraphEnvelope::POSITIONAL_TABLE:
             return read_graph_table(in, f, c);
         }
-        throw CError("invalid graph envelope plan");
+        throw CLegacyException("invalid graph envelope plan");
     }();
     const bool staged_records_bool = plan.stagedBodies();
     if (records.empty() || records.size() > c.limits().m_maxCollection)
-        throw CError("invalid graph node count");
+        throw CLegacyException("invalid graph node count");
     auto remaining = c.limits().m_maxGraphBytes;
     auto inline_headers = c.limits().m_maxGraphBytes;
     auto charge = [](std::size_t& budget, std::size_t size) {
         if (size > budget)
-            throw CError("graph envelope staging limit exceeded");
+            throw CLegacyException("graph envelope staging limit exceeded");
         budget -= size;
     };
     for (const auto& record : records) {
         if (!staged_records_bool && !record.m_body.empty())
-            throw CError("streamed graph envelope supplied a staged body");
+            throw CLegacyException("streamed graph envelope supplied a staged body");
         if (record.m_reference.m_name.empty() ||
             record.m_reference.m_name.size() > c.limits().m_maxString ||
             record.m_reference.m_identity.empty() ||
             (!plan.inlineDefinitions() &&
              (staged_records_bool || c.identityEncoding() != ObjectIdentityEncoding::SEQUENTIAL) &&
              record.m_reference.m_identity.size() > c.limits().m_maxString))
-            throw CError("invalid graph envelope name or identity");
+            throw CLegacyException("invalid graph envelope name or identity");
         if (!staged_records_bool)
             continue;
         auto& header_budget = plan.inlineDefinitions() ? inline_headers : remaining;
@@ -55,7 +55,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         charge(remaining, record.m_body.size());
     }
     if (!in)
-        throw CError("graph envelope read failed or byte budget exceeded");
+        throw CLegacyException("graph envelope read failed or byte budget exceeded");
     return records;
 }
 } // namespace lo6rs::serialization::detail

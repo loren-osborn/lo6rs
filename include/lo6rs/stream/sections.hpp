@@ -29,14 +29,14 @@ public:
         memory::UnorderedMap<std::string, std::size_t> names;
         for (std::size_t i = 0; i < m_sections.size(); ++i)
             if (m_sections[i].m_name.empty() || !names.emplace(m_sections[i].m_name, i).second)
-                throw CError("empty or duplicate stream section name");
+                throw CLegacyException("empty or duplicate stream section name");
         memory::Vector<memory::Vector<std::size_t>> dependencies(m_sections.size());
         for (std::size_t i = 0; i < m_sections.size(); ++i) {
             memory::UnorderedSet<std::size_t> seen;
             for (const auto& name : m_sections[i].m_readDependencies) {
                 auto found = names.find(name);
                 if (found == names.end() || !seen.insert(found->second).second)
-                    throw CError("missing or duplicate stream section dependency");
+                    throw CLegacyException("missing or duplicate stream section dependency");
                 dependencies[i].push_back(found->second);
             }
         }
@@ -53,7 +53,7 @@ public:
                 progress_bool = true;
             }
             if (!progress_bool)
-                throw CError("cyclic stream section dependencies");
+                throw CLegacyException("cyclic stream section dependencies");
         }
         m_finalize.assign(m_read.rbegin(), m_read.rend());
     }
@@ -77,10 +77,10 @@ public:
     virtual void read(std::istream&, const CContext&, const CStreamStringServices&) = 0;
     /// Optional indexed resource service, enabled by the section's catalog declaration.
     virtual std::size_t resourceCode(std::string_view) const {
-        throw CError("section does not provide indexed resource codes");
+        throw CLegacyException("section does not provide indexed resource codes");
     }
     virtual std::string resourceName(std::size_t) const {
-        throw CError("section does not provide indexed resource names");
+        throw CLegacyException("section does not provide indexed resource names");
     }
 };
 /// Information contract of a mandatory section operation. Requirements are
@@ -112,12 +112,12 @@ class CStreamSectionStates {
 public:
     void add(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
         if (!state_ptr || !m_states.emplace(std::move(name), std::move(state_ptr)).second)
-            throw CError("invalid stream section state");
+            throw CLegacyException("invalid stream section state");
     }
     CStreamSectionState& at(std::string_view name) const {
         auto i = m_states.find(name);
         if (i == m_states.end())
-            throw CError("missing stream section state");
+            throw CLegacyException("missing stream section state");
         return *i->second;
     }
 };
@@ -128,7 +128,7 @@ struct CStreamStringServices {
     const CStreamSectionStates* m_pSections = nullptr;
     CStreamSectionState& section(std::string_view name) const {
         if (!m_pSections)
-            throw CError("missing stream section services");
+            throw CLegacyException("missing stream section services");
         return m_pSections->at(name);
     }
 };

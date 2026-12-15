@@ -2,10 +2,14 @@
  * @brief Structured operation failure diagnostics.
  */
 #pragma once
+#include <lo6rs/config.hpp>
 #include <cstddef>
+#include <exception>
 #include <memory>
 #include <optional>
+#if LO6RS_HAS_EXCEPTIONS
 #include <stdexcept>
+#endif
 #include <string>
 #include <utility>
 
@@ -70,20 +74,28 @@ struct CErrorContext {
     std::shared_ptr<const CErrorContext> m_pInner;
 };
 namespace serialization {
-/// Diagnostic value. The runtime_error base is transitional, preserving existing catches.
+/// Diagnostic value, independent of the C++ exception hierarchy.
 /// Constructing and returning this value does not require compiler exception support.
-struct CError : std::runtime_error {
+struct CError {
 private:
+    std::string m_message;
     ErrorCode m_code = ErrorCode::UNSPECIFIED;
     std::shared_ptr<const CErrorContext> m_pContext;
     const std::shared_ptr<const CError> m_pCause;
 
 public:
-    using std::runtime_error::runtime_error;
+    explicit CError(const char* message_ptr) : CError(ErrorCode::UNSPECIFIED, message_ptr) {}
+    explicit CError(const std::string& message) : CError(ErrorCode::UNSPECIFIED, message) {}
+    CError(const CError&) = default;
+    CError(CError&&) noexcept = default;
+    virtual ~CError() = default;
+    [[nodiscard]] virtual const char* what() const noexcept {
+        return m_message.c_str();
+    }
     CError(ErrorCode code, const char* message_ptr, std::shared_ptr<const CError> cause_ptr = {})
-        : std::runtime_error(message_ptr), m_code(code), m_pCause(std::move(cause_ptr)) {}
+        : m_message(message_ptr), m_code(code), m_pCause(std::move(cause_ptr)) {}
     CError(ErrorCode code, const std::string& message, std::shared_ptr<const CError> cause_ptr = {})
-        : std::runtime_error(message), m_code(code), m_pCause(std::move(cause_ptr)) {}
+        : m_message(message), m_code(code), m_pCause(std::move(cause_ptr)) {}
     /// An independently meaningful failure which caused this one. Mere
     /// propagation shares the original diagnostic rather than adding causes.
     [[nodiscard]] const CError* cause() const noexcept {
@@ -120,7 +132,7 @@ public:
         result.addContext(std::move(frame));
         return result;
     }
-    /// Base diagnostic copy for legacy exception adapters; may slice a subtype.
+    /// Base diagnostic copy for old catch-to-result adapters; may slice a subtype.
     [[nodiscard]] CError withContextChain(std::shared_ptr<const CErrorContext> context_ptr) const {
         CError result(*this);
         result.m_pContext = std::move(context_ptr);
@@ -156,4 +168,51 @@ public:
 };
 } // namespace serialization
 using CError = serialization::CError;
+#if LO6RS_HAS_EXCEPTIONS
+namespace serialization {
+/// Temporary carrier for unmigrated, compiler-exception-dependent operations.
+/// Not the optional public CException API. Preserve legacy std::runtime_error
+/// catches and retain published diagnostics without slicing. Not final because
+/// std::throw_with_nested is still used by the legacy graph rollback path.
+class CLegacyException : public std::runtime_error {
+    std::shared_ptr<const CError> m_pError;
+    std::shared_ptr<const CErrorContext> m_pContext;
+
+    static const CError& requireError(const std::shared_ptr<const CError>& error_ptr) noexcept {
+        if (!error_ptr)
+            std::terminate();
+        return *error_ptr;
+    }
+
+public:
+    explicit CLegacyException(const char* message_ptr)
+        : CLegacyException(std::make_shared<CError>(message_ptr)) {}
+    explicit CLegacyException(const std::string& message)
+        : CLegacyException(std::make_shared<CError>(message)) {}
+    CLegacyException(ErrorCode code, const char* message_ptr,
+                     std::shared_ptr<const CError> cause_ptr = {})
+        : CLegacyException(std::make_shared<CError>(code, message_ptr, std::move(cause_ptr))) {}
+    CLegacyException(ErrorCode code, const std::string& message,
+                     std::shared_ptr<const CError> cause_ptr = {})
+        : CLegacyException(std::make_shared<CError>(code, message, std::move(cause_ptr))) {}
+    explicit CLegacyException(std::shared_ptr<const CError> error_ptr)
+        : CLegacyException(error_ptr, requireError(error_ptr).sharedContext()) {}
+    CLegacyException(std::shared_ptr<const CError> error_ptr,
+                     std::shared_ptr<const CErrorContext> context_ptr)
+        : std::runtime_error(requireError(error_ptr).what()), m_pError(std::move(error_ptr)),
+          m_pContext(std::move(context_ptr)) {}
+    [[nodiscard]] const CError& error() const noexcept { return *m_pError; }
+    [[nodiscard]] std::shared_ptr<const CError> shareError() const noexcept { return m_pError; }
+    [[nodiscard]] ErrorCode code() const noexcept { return m_pError->code(); }
+    [[nodiscard]] const CErrorContext* context() const noexcept { return m_pContext.get(); }
+    [[nodiscard]] std::string describe() const { return m_pError->describe(context()); }
+    [[nodiscard]] const char* what() const noexcept override { return m_pError->what(); }
+    // Existing legacy-only custom integer/index codecs can still throw.
+    // Copy their base diagnostic and complete context when translating back
+    // to a result. These adapters will disappear with the legacy contract.
+    [[nodiscard]] CError diagnostic() const { return m_pError->withContextChain(m_pContext); }
+};
+} // namespace serialization
+using CLegacyException = serialization::CLegacyException;
+#endif
 } // namespace lo6rs

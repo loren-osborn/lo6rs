@@ -35,13 +35,13 @@ builder_ptr->addManagedProperty(CName{"m_indices", "Indices"}, &Lo6rsSelf::m_ind
                                 array_type<std::string, 3>(string_type()),
                                 [](CChannels& object, const CChannels::Channels& values) {
                                     if (object.m_bReject && values[0] == "ab")
-                                        throw CError("indices rejected");
+                                        throw CLegacyException("indices rejected");
                                     object.m_indices = values;
                                     ++object.m_assignments;
                                 });
 LO6RS_PROPERTY_CONSTRAINT(m_payloads, [](const CChannels::Channels& values) {
     if (values[0] == "!")
-        throw CError("invalid channel payload");
+        throw CLegacyException("invalid channel payload");
 });
 LO6RS_END_CLASS()
 
@@ -100,7 +100,7 @@ CReflectedRecordLayout makeLayout() {
                      [i](const CReflectedRecordLayout::CValues& values) -> std::uint8_t {
                          const auto size = values.get<CChannels::Channels>("m_payloads")[i].size();
                          if (size > 8)
-                             throw CError("payload length exceeds format limit");
+                             throw CLegacyException("payload length exceeds format limit");
                          return static_cast<std::uint8_t>(size);
                      });
     }
@@ -112,7 +112,7 @@ CReflectedRecordLayout makeLayout() {
             "m_indices", i, std::tuple{lengths[i], rows},
             [](const std::uint8_t& length, const std::uint16_t& row_count) {
                 if (length > 8 || row_count < 1 || row_count > 8)
-                    throw CError("invalid dependent extent");
+                    throw CLegacyException("invalid dependent extent");
                 return record_bytes<>(length ? std::size_t(row_count) : 0);
             });
     }

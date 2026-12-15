@@ -81,7 +81,7 @@ public:
         value(in);
     }
     void skip(std::istream&, const CContext&) const override {
-        throw CError("cannot skip positional stream field");
+        throw CLegacyException("cannot skip positional stream field");
     }
 };
 // Frame helpers are semantic-type agnostic. A bounded continuation is allowed
@@ -94,7 +94,7 @@ inline std::string stage_payload(const CContext& c,
     std::ostream staged(&bounded);
     value(staged);
     if (!staged)
-        throw CError("stream payload write budget exceeded");
+        throw CLegacyException("stream payload write budget exceeded");
     return std::move(buffer).str();
 }
 inline void read_payload(std::istream& in, std::size_t size,
@@ -103,14 +103,14 @@ inline void read_payload(std::istream& in, std::size_t size,
     std::istream field(&bounded);
     value(field);
     if (!field || bounded.remaining())
-        throw CError("stream payload extent mismatch");
+        throw CLegacyException("stream payload extent mismatch");
 }
 inline void skip_payload(std::istream& in, std::size_t n) {
     std::array<char, 4096> scratch{};
     while (n) {
         auto chunk = std::min(n, scratch.size());
         if (!in.read(scratch.data(), static_cast<std::streamsize>(chunk)))
-            throw CError("truncated stream payload");
+            throw CLegacyException("truncated stream payload");
         n -= chunk;
     }
 }
@@ -123,13 +123,13 @@ class CLengthField final : public CStreamFieldCodec {
             read_payload(in, m_prefixBytes,
                          [&](std::istream& prefix) { n = m_pLength->read(prefix); });
             if (n < m_prefixBytes)
-                throw CError("inclusive stream length smaller than its prefix");
+                throw CLegacyException("inclusive stream length smaller than its prefix");
             n -= m_prefixBytes;
         } else {
             n = m_pLength->read(in);
         }
         if (n > c.limits().m_maxGraphBytes)
-            throw CError("stream field byte limit exceeded");
+            throw CLegacyException("stream field byte limit exceeded");
         return n;
     }
 
@@ -138,12 +138,12 @@ public:
                           bool inclusive = false)
         : m_pLength(std::move(length_ptr)) {
         if (!m_pLength)
-            throw CError("missing field length codec");
+            throw CLegacyException("missing field length codec");
         const auto boundary = m_pLength->boundaryContract();
         require_stream_index_boundary(boundary);
         if (inclusive) {
             if (boundary.m_kind != StreamBoundaryKind::FIXED_BYTES)
-                throw CError("inclusive stream length requires fixed-width prefix");
+                throw CLegacyException("inclusive stream length requires fixed-width prefix");
             m_prefixBytes = *boundary.m_fixedBytes;
         }
     }
@@ -161,14 +161,14 @@ public:
         auto bytes = stage_payload(c, value);
         if (m_prefixBytes) {
             if (bytes.size() > std::numeric_limits<std::size_t>::max() - m_prefixBytes)
-                throw CError("inclusive stream length overflow");
+                throw CLegacyException("inclusive stream length overflow");
             auto limit = c;
             limit.limits().m_maxGraphBytes = m_prefixBytes;
             const auto prefix = stage_payload(limit, [&](std::ostream& encoded) {
                 m_pLength->write(encoded, bytes.size() + m_prefixBytes);
             });
             if (prefix.size() != m_prefixBytes)
-                throw CError("inclusive stream length prefix extent mismatch");
+                throw CLegacyException("inclusive stream length prefix extent mismatch");
             detail::literal(out, prefix);
         } else {
             m_pLength->write(out, bytes.size());
@@ -187,7 +187,7 @@ class CFixedField final : public CStreamFieldCodec {
     std::size_t m_bytes;
     void check(const CContext& c) const {
         if (m_bytes > c.limits().m_maxGraphBytes)
-            throw CError("fixed stream payload exceeds byte limit");
+            throw CLegacyException("fixed stream payload exceeds byte limit");
     }
 
 public:
@@ -210,7 +210,7 @@ public:
         limit.limits().m_maxGraphBytes = m_bytes;
         auto bytes = stage_payload(limit, value);
         if (bytes.size() != m_bytes)
-            throw CError("fixed stream payload extent mismatch");
+            throw CLegacyException("fixed stream payload extent mismatch");
         detail::literal(out, bytes);
     }
     void read(std::istream& in, const CContext& c,
@@ -241,7 +241,7 @@ class CTerminatorField final : public CStreamFieldCodec {
         auto& encoded = m_encode[byte_index(decoded)];
         auto& original = m_decode[byte_index(code)];
         if (encoded || original)
-            throw CError("duplicate stream escape mapping");
+            throw CLegacyException("duplicate stream escape mapping");
         encoded = code;
         original = decoded;
         if (!printable(code))
@@ -249,7 +249,7 @@ class CTerminatorField final : public CStreamFieldCodec {
     }
     template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
         if (m_open && detail::get(in) != *m_open)
-            throw CError("unexpected stream opening delimiter");
+            throw CLegacyException("unexpected stream opening delimiter");
         std::size_t decoded = 0;
         for (;;) {
             char b = detail::get(in);
@@ -258,11 +258,11 @@ class CTerminatorField final : public CStreamFieldCodec {
             if (m_escape && b == *m_escape) {
                 const auto original = m_decode[byte_index(detail::get(in))];
                 if (!original)
-                    throw CError("invalid stream payload escape");
+                    throw CLegacyException("invalid stream payload escape");
                 b = *original;
             }
             if (decoded >= c.limits().m_maxGraphBytes)
-                throw CError("stream payload byte limit exceeded");
+                throw CLegacyException("stream payload byte limit exceeded");
             ++decoded;
             consume(b);
         }
@@ -272,9 +272,9 @@ public:
     explicit CTerminatorField(const CFieldDelimiterOptions& options, bool legacy = false)
         : m_open(options.m_open), m_end(options.m_close), m_escape(options.m_escape) {
         if (m_escape && *m_escape == m_end)
-            throw CError("stream escape equals terminator");
+            throw CLegacyException("stream escape equals terminator");
         if (!m_escape && !options.m_mappings.empty())
-            throw CError("stream escape mappings require an escape prefix");
+            throw CLegacyException("stream escape mappings require an escape prefix");
         if (!legacy && printable(m_end) && (!m_open || printable(*m_open)) &&
             (!m_escape || printable(*m_escape)))
             m_representation = StreamRepresentation::TEXT_COMPATIBLE;
@@ -304,7 +304,7 @@ public:
                const std::function<void(std::ostream&)>& value) const override {
         auto bytes = stage_payload(c, value);
         if (!m_escape && bytes.find(m_end) != std::string::npos)
-            throw CError("terminator occurs in unescaped stream payload");
+            throw CLegacyException("terminator occurs in unescaped stream payload");
         if (m_open)
             detail::put(out, *m_open);
         for (char b : bytes) {
@@ -324,7 +324,7 @@ public:
         std::istringstream field(std::move(bytes));
         value(field);
         if (!field || field.rdbuf()->sgetc() != EOF)
-            throw CError("unconsumed stream payload");
+            throw CLegacyException("unconsumed stream payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
         scan(in, c, [](char) {});
@@ -350,7 +350,7 @@ public:
         std::istringstream field(detail::quoted_read(in, c.limits().m_maxGraphBytes));
         value(field);
         if (!field || field.rdbuf()->sgetc() != EOF)
-            throw CError("unconsumed quoted payload");
+            throw CLegacyException("unconsumed quoted payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
         (void)detail::quoted_read(in, c.limits().m_maxGraphBytes);
@@ -358,10 +358,10 @@ public:
 };
 inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {
     if (!frame)
-        throw CError("missing stream payload framing");
+        throw CLegacyException("missing stream payload framing");
     require_stream_boundary(frame->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
     if (frame->skipping() != StreamFieldSkipping::SUPPORTED)
-        throw CError("payload frame requires independent extent");
+        throw CLegacyException("payload frame requires independent extent");
 }
 inline void write_framed_value(const CStreamFieldCodec& frame, std::ostream& out, const CContext& c,
                                const std::function<void(std::ostream&)>& write) {
@@ -370,10 +370,10 @@ inline void write_framed_value(const CStreamFieldCodec& frame, std::ostream& out
         [&](std::ostream& payload) {
             write(payload);
             if (!payload)
-                throw CError("stream payload write failed");
+                throw CLegacyException("stream payload write failed");
         });
     if (!out)
-        throw CError("stream frame failed to write value");
+        throw CLegacyException("stream frame failed to write value");
 }
 inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, const CContext& c,
                               const std::function<void(std::istream&)>& read) {
@@ -381,10 +381,10 @@ inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, 
                                                 [&](std::istream& payload) {
                                                     read(payload);
                                                     if (!payload)
-                                                        throw CError("stream payload read failed");
+                                                        throw CLegacyException("stream payload read failed");
                                                 });
     if (!in)
-        throw CError("stream frame failed to read value");
+        throw CLegacyException("stream frame failed to read value");
 }
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamFieldCodec> positional_field() {

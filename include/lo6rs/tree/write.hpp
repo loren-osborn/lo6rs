@@ -21,7 +21,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     detail::require_text_body_format(f, options);
     detail::require_binary_inline_format(f, options);
     if (!detail::tree_headers(f))
-        throw CError("format does not support self-describing trees");
+        throw CLegacyException("format does not support self-describing trees");
     CContext c = options;
     detail::CObjectWriteTraversal traversal(detail::TraversalTopology::TREE);
     detail::TreeUnknownBases unknown_bases;
@@ -32,14 +32,14 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             return;
         }
         if (!child.limits().m_maxDepth)
-            throw CError("tree object limit exceeded");
+            throw CLegacyException("tree object limit exceeded");
         traversal.beginDefinition(*object_ptr, child.limits().m_maxCollection);
         const auto& cls = object_ptr->classInfo();
         if (embedded_bool && declared_ptr != &cls)
-            throw CError("embedded tree class mismatch");
+            throw CLegacyException("embedded tree class mismatch");
         if (auto data_ptr = object_ptr->genericData();
             data_ptr && data_ptr->m_bGraphIdentityContext)
-            throw CError("graph opaque data requires original graph identity context");
+            throw CLegacyException("graph opaque data requires original graph identity context");
         if (auto data_ptr = object_ptr->genericData(); data_ptr && data_ptr->m_unknownClassName) {
             auto& name = *data_ptr->m_unknownClassName;
             auto base_ptr = data_ptr->m_pUnknownBase;
@@ -48,7 +48,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                 !detail::recoverable_tree_class(f) || data_ptr->m_format != f.m_id || !base_ptr ||
                 !cls.isA(*base_ptr) || (declared_ptr && !base_ptr->isA(*declared_ptr)) ||
                 !detail::allow_unknown_class(name, *base_ptr, child))
-                throw CError("unresolved tree class cannot be written: " + std::string(name));
+                throw CLegacyException("unresolved tree class cannot be written: " + std::string(name));
             detail::remember_tree_unknown_base(unknown_bases, name, *base_ptr);
             detail::tree_header_write(out, f, name, declared_ptr, child);
             detail::write_tree_body(out, *object_ptr, f, child);
@@ -58,7 +58,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         auto name = f.m_bHumanReadable ? names.m_human : names.m_programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(cls)))
-            throw CError("unregistered or rejected tree class");
+            throw CLegacyException("unregistered or rejected tree class");
         if (!embedded_bool || !detail::context_execution(child).m_pTextClassBodies)
             detail::tree_header_write(out, f, name, declared_ptr, child);
         if (f.m_pTreeParametersWrite)
@@ -70,7 +70,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             const CContext& child) -> std::optional<std::string> {
         if (edge.m_pObject &&
             (edge.m_kind == ObjectEdgeKind::BORROWED || edge.m_kind == ObjectEdgeKind::WEAK))
-            throw CError("tree cannot represent a non-owning object reference");
+            throw CLegacyException("tree cannot represent a non-owning object reference");
         if (edge.m_kind == ObjectEdgeKind::SHARED)
             write_node(out, edge.m_pObject, child.nested(), &edge.m_pDeclaredClass());
         else
@@ -88,7 +88,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                                                        : cls.name().m_programmatic,
                                     f, child) != &cls ||
                 (child.policy().m_allowGraphClass && !child.policy().m_allowGraphClass(cls)))
-                throw CError("unregistered or rejected structural embedded tree class");
+                throw CLegacyException("unregistered or rejected structural embedded tree class");
             traversal.beginDefinition(value, child.limits().m_maxCollection);
         };
     }
@@ -100,16 +100,16 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     std::ostream out(&bounded);
     for (auto root_ptr : roots) {
         if (!root_ptr)
-            throw CError("null tree root");
+            throw CLegacyException("null tree root");
         auto before = remaining;
         write_node(out, root_ptr, c, nullptr);
         if (f.m_pTreeFinishWrite)
             f.m_pTreeFinishWrite(out);
         if (remaining >= before)
-            throw CError("tree section writer made no progress");
+            throw CLegacyException("tree section writer made no progress");
     }
     if (!out)
-        throw CError("tree write failed or byte budget exceeded");
+        throw CLegacyException("tree write failed or byte budget exceeded");
     return std::move(buffer).str();
 }
 inline void write_tree(std::ostream& s, const CObject& root, const CFormat& f,

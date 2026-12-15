@@ -33,11 +33,11 @@ concept RecordInlineAllocator =
 // must be retained by every prepared binding that borrows their properties.
 inline std::shared_ptr<const CClassInfo> retain_serialization_class(const CClassInfo& cls) {
     if (!cls.isPublished() || cls.inspectionOnly() || cls.recoveryOnly())
-        throw CError("serialization layout requires an authoritative published class");
+        throw CLegacyException("serialization layout requires an authoritative published class");
     auto owner_ptr = cls.contextOwner();
     const auto& registered = class_registry();
     if (!owner_ptr && std::find(registered.begin(), registered.end(), &cls) == registered.end())
-        throw CError("serialization layout requires an owned class definition");
+        throw CLegacyException("serialization layout requires an owned class definition");
     return owner_ptr;
 }
 // Fixed arrays do not propagate allocators to their elements. Construct the
@@ -65,18 +65,18 @@ CNamedRecordSlots<std::shared_ptr<T>>
 pack_named_shared_slots(const std::vector<std::string>& names,
                         const std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
     if (names.size() != objects.size() || objects.size() > c.limits().m_maxCollection)
-        throw CError("named owning slot extent mismatch or limit exceeded");
+        throw CLegacyException("named owning slot extent mismatch or limit exceeded");
     CNamedRecordSlots<std::shared_ptr<T>> slots;
     slots.reserve(objects.size());
     for (std::size_t i = 0; i < objects.size(); ++i) {
         if (names[i].size() > c.limits().m_maxString)
-            throw CError("named owning slot name exceeds limit");
+            throw CLegacyException("named owning slot name exceeds limit");
         if (objects[i])
             slots.emplace_back(CNamedRecordItem<std::shared_ptr<T>>{names[i], objects[i]});
         else if (names[i].empty())
             slots.emplace_back(std::nullopt);
         else
-            throw CError("absent named owning slot has a name");
+            throw CLegacyException("absent named owning slot has a name");
     }
     return slots;
 }
@@ -85,10 +85,10 @@ void unpack_named_shared_slots(CNamedRecordSlots<std::shared_ptr<T>>& slots,
                                std::vector<std::string>& names,
                                std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
     if (slots.size() > c.limits().m_maxCollection)
-        throw CError("named owning slot count exceeds limit");
+        throw CLegacyException("named owning slot count exceeds limit");
     for (auto& slot : slots) {
         if (slot && (!slot->m_value || slot->m_name.size() > c.limits().m_maxString))
-            throw CError("present named owning slot has an invalid name or null body");
+            throw CLegacyException("present named owning slot has an invalid name or null body");
         names.push_back(slot ? std::move(slot->m_name) : std::string{});
         objects.push_back(slot ? std::move(slot->m_value) : nullptr);
     }
@@ -122,7 +122,7 @@ class CReflectedRecordLayout {
             for (const auto& field : m_fields)
                 if (field.m_name == name)
                     return *field.m_pProperty;
-            throw CError("property is absent from the selected record definition");
+            throw CLegacyException("property is absent from the selected record definition");
         }
         bool matches(const CClassInfo& cls, const CContext& c) const {
             for (auto cls_ptr = &cls; cls_ptr; cls_ptr = cls_ptr->parent())
@@ -152,12 +152,12 @@ public:
         template <class T> const T& get(std::string_view name) const {
             const auto& property = resolveProperty(m_class, m_pSelection, name);
             if (property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
-                throw CError("reflected record value type mismatch");
+                throw CLegacyException("reflected record value type mismatch");
             if (m_record.m_pSource)
                 return property.get<T>(*m_record.m_pSource);
             const auto found = m_record.m_values.find(&property);
             if (found == m_record.m_values.end())
-                throw CError("reflected record dependency has not been decoded");
+                throw CLegacyException("reflected record dependency has not been decoded");
             return memory::any_cast<const T&>(found->second);
         }
     };
@@ -483,7 +483,7 @@ private:
     }
     static void requireOrdinaryEntry(const CContext& c) {
         if (c.m_recordSupplementaryState.m_pActive)
-            throw CError("supplementary metadata context is private to its record operation");
+            throw CLegacyException("supplementary metadata context is private to its record operation");
     }
     void requireSupplementaryOptions(const CContext& c) const {
         requireOrdinaryEntry(c);
@@ -495,7 +495,7 @@ private:
             detail::context_execution(c).m_bStructuralTextDocumentBody ||
             detail::context_execution(c).m_observeStructuralEmbedded ||
             detail::context_execution(c).m_observeObjectLayout)
-            throw CError("supplementary metadata requires an independent described native record");
+            throw CLegacyException("supplementary metadata requires an independent described native record");
     }
     template <class T, class Visit> static void visitSupplementaryValues(T& value, Visit visit) {
         using Value = std::remove_cv_t<T>;
@@ -544,7 +544,7 @@ private:
     }
     void applySupplementary(CObject& object, CPath& path, CInventory& inventory) const {
         if (!object.dynamicProperties().empty())
-            throw CError("primary structural body already contains dynamic metadata");
+            throw CLegacyException("primary structural body already contains dynamic metadata");
         object.setDynamicProperties(inventory.take(path, *m_pClass));
         for (const auto& binding : m_supplementaryBindings)
             binding.m_apply(nullptr, &object, path, inventory);
@@ -556,7 +556,7 @@ private:
 
     void requireAdditionalFields() const {
         if (m_bWholeTextList)
-            throw CError(
+            throw CLegacyException(
                 "a complete Text list body cannot acquire additional physical fields or framing");
     }
     const CProperty& resolveProperty(std::string_view name) const {
@@ -567,16 +567,16 @@ private:
     }
     void requireNativePlan() const {
         if (m_pSelection)
-            throw CError("contextual structural records require direct field bindings");
+            throw CLegacyException("contextual structural records require direct field bindings");
     }
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
         requireAdditionalFields();
         const auto& property = resolveProperty(name);
         if (property.readOnly() || !matches(property.type()))
-            throw CError("unsupported reflected record property binding");
+            throw CLegacyException("unsupported reflected record property binding");
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
-            throw CError("duplicate reflected record property binding");
+            throw CLegacyException("duplicate reflected record property binding");
         m_properties.push_back(&property);
         try {
             action(CAccess<T>{&property});
@@ -597,20 +597,20 @@ private:
         const auto& property = resolveProperty(name);
         if (index >= N || property.readOnly() ||
             !detail::CRecordBinding<std::array<T, N>>::matches(property.type()))
-            throw CError("unsupported reflected record array element binding");
+            throw CLegacyException("unsupported reflected record array element binding");
         auto group =
             std::find_if(m_arrayBindings.begin(), m_arrayBindings.end(),
                          [&](const auto& binding) { return binding.m_pProperty == &property; });
         auto access = CArrayAccess<T, N>{{&property}, index};
         if (group != m_arrayBindings.end()) {
             if (group->m_bound.at(index))
-                throw CError("duplicate reflected record array element binding");
+                throw CLegacyException("duplicate reflected record array element binding");
             action(access);
             group->m_bound[index] = 1;
             return *this;
         }
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
-            throw CError("reflected record array already bound as a whole");
+            throw CLegacyException("reflected record array already bound as a whole");
         m_properties.push_back(&property);
         try {
             m_arrayBindings.push_back({&property, memory::Vector<std::uint8_t>(N, 0)});
@@ -739,10 +739,10 @@ private:
     void requireDirectOwnedFields() const {
         if (!m_ownedProperties.empty()) {
             if (textFramed())
-                throw CError("owning record fields require a byte-oriented body");
+                throw CLegacyException("owning record fields require a byte-oriented body");
             for (const auto* property_ptr : m_properties)
                 if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
-                    throw CError("owning record requires direct native properties");
+                    throw CLegacyException("owning record requires direct native properties");
         }
     }
     void requireOwnedReplacement(const CObject& object, const CContext& c) const {
@@ -759,7 +759,7 @@ private:
                                       CStreamRecordValue<T> codec) {
         const auto* property_ptr = &resolveProperty(name);
         if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
-            throw CError("owning record requires a direct native property");
+            throw CLegacyException("owning record requires a direct native property");
         m_ownedProperties.push_back(property_ptr);
         try {
             return bindChecked<T>(name, std::move(matches), [&](auto access) {
@@ -773,15 +773,15 @@ private:
     void requireComplete() const {
         requireDirectOwnedFields();
         if (m_properties.size() != requiredPropertyCount())
-            throw CError("reflected record must bind every property exactly once");
+            throw CLegacyException("reflected record must bind every property exactly once");
         for (const auto& group : m_arrayBindings)
             if (std::find(group.m_bound.begin(), group.m_bound.end(), 0) != group.m_bound.end())
-                throw CError("reflected record must bind every split array element exactly once");
+                throw CLegacyException("reflected record must bind every split array element exactly once");
     }
     void requireObject(const CObject& object, const CContext& c) const {
         requireComplete();
         if (&object.classInfo() != m_pClass || object.definitionObject())
-            throw CError("reflected record class mismatch");
+            throw CLegacyException("reflected record class mismatch");
         requireEffectiveDefinition(c);
         if (supplementaryActive(c) && !textFramed())
             CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
@@ -796,12 +796,12 @@ private:
             detail::context_execution(c).m_pStreamCollections ||
             detail::context_execution(c).m_pStreamGraphEnvelope ||
             detail::context_execution(c).m_pStreamTextSyntax)
-            throw CError("reflected record requires a standalone direct operation");
+            throw CLegacyException("reflected record requires a standalone direct operation");
         if (!c.limits().m_maxDepth || m_properties.size() > c.limits().m_maxCollection)
-            throw CError("reflected record depth or field limit exceeded");
+            throw CLegacyException("reflected record depth or field limit exceeded");
         for (const auto& group : m_arrayBindings)
             if (group.m_bound.size() > c.limits().m_maxCollection)
-                throw CError("reflected record array exceeds collection limit");
+                throw CLegacyException("reflected record array exceeds collection limit");
         checkInline(object, c, false);
     }
     // The caller owns transaction setup and the total byte-budget checks.
@@ -811,7 +811,7 @@ private:
         std::istream source(&bounded);
         auto record = m_layout.readPrefix(source, options);
         if (!source || bounded.remaining())
-            throw CError("reflected record extent mismatch");
+            throw CLegacyException("reflected record extent mismatch");
         return record;
     }
     CRecord sourceRecord(const CObject& object) const {
@@ -867,7 +867,7 @@ private:
                 object.replaceGenericData(nullptr);
                 object.replaceDynamicData(std::move(previous_dynamic_ptr));
             } catch (...) {
-                throw CError("rollback failed: native assignment threw");
+                throw CLegacyException("rollback failed: native assignment threw");
             }
             throw;
         }
@@ -887,7 +887,7 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls,
     : CReflectedRecordLayout(cls) {
     if (!context.classVisible(cls) || !detail::has_selected_profile(cls, context) ||
         (context.knowledge().m_pAssetContext && !context.knowledge().m_profiles.empty()))
-        throw CError("contextual record requires an explicit effective class profile");
+        throw CLegacyException("contextual record requires an explicit effective class profile");
     auto selection_ptr = memory::make_shared<CFieldSelection>();
     selection_ptr->m_context.knowledge().m_profiles = context.knowledge().m_profiles;
     if (context.knowledge().m_pAssetContext)
@@ -899,7 +899,7 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls,
             std::any_of(
                 selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
                 [property_ptr](const auto& entry) { return entry.m_pProperty == property_ptr; }))
-            throw CError("contextual record requires distinct direct unmanaged properties");
+            throw CLegacyException("contextual record requires distinct direct unmanaged properties");
         selection_ptr->m_fields.push_back({std::string(field.m_name), property_ptr});
     }
     m_pSelection = std::move(selection_ptr);
@@ -909,10 +909,10 @@ inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c
     if (m_pSelection && ((c.knowledge().m_pAssetContext && !c.knowledge().m_profiles.empty()) ||
                          detail::context_execution(c).m_bStructuralTextDocumentBody ||
                          detail::context_execution(c).m_observeStructuralEmbedded))
-        throw CError("contextual record requires independent effective class options");
+        throw CLegacyException("contextual record requires independent effective class options");
     if (!c.classVisible(*m_pClass) || (m_pSelection ? !m_pSelection->matches(*m_pClass, c)
                                                     : detail::has_selected_profile(*m_pClass, c)))
-        throw CError("reflected record requires its prepared effective class definition");
+        throw CLegacyException("reflected record requires its prepared effective class definition");
 }
 
 inline std::optional<CBinaryTypeLayout> CReflectedRecordLayout::binaryDescription() const {
@@ -931,10 +931,10 @@ template <class F> CReflectedRecordLayout& CReflectedRecordLayout::sequenceField
     if constexpr (std::same_as<F, CText>) {
         requireNativePlan();
         if (m_bPackedFields)
-            throw CError("packed bit groups require a binary record");
+            throw CLegacyException("packed bit groups require a binary record");
     }
     if (m_bTextDynamicExtension && !std::same_as<F, CText>)
-        throw CError("dynamic extension requires native Text framing");
+        throw CLegacyException("dynamic extension requires native Text framing");
     m_layout.template sequenceFields<F>();
     m_bTextBody = std::same_as<F, CText>;
     return *this;
@@ -945,7 +945,7 @@ inline CReflectedRecordLayout& CReflectedRecordLayout::textDelimitedFields(char 
     requireNativePlan();
     requireAdditionalFields();
     if (m_bPackedFields)
-        throw CError("packed bit groups require a binary record");
+        throw CLegacyException("packed bit groups require a binary record");
     m_layout.textDelimitedFields(open, close, separator);
     m_bTextBody = true;
     return *this;
@@ -954,7 +954,7 @@ inline CReflectedRecordLayout& CReflectedRecordLayout::textDelimitedFields(char 
 inline CReflectedRecordLayout&
 CReflectedRecordLayout::textDynamicExtension(TextDynamicValueSyntax syntax) {
     if (!m_bTextBody || m_bTextDynamicExtension)
-        throw CError("dynamic extension requires a single framed native Text suffix");
+        throw CLegacyException("dynamic extension requires a single framed native Text suffix");
     const CTextDynamicExtension extension(syntax);
     CStreamRecordValue<CRecord> codec{
         [cls_ptr = m_pClass, extension](auto& in, CRecord& record, const CContext& c) {
@@ -985,7 +985,7 @@ CReflectedRecordLayout& CReflectedRecordLayout::bitFields(StreamBitOrder order,
                                                           Field... fields) {
     requireAdditionalFields();
     if (m_bTextBody)
-        throw CError("packed bit groups require a binary record");
+        throw CLegacyException("packed bit groups require a binary record");
     // Validate every binding before changing the builder. The tuple's
     // braced initializer evaluates in physical order, including duplicates.
     memory::Vector<const CProperty*> properties;
@@ -993,10 +993,10 @@ CReflectedRecordLayout& CReflectedRecordLayout::bitFields(StreamBitOrder order,
         using V = typename F::Value;
         const auto& property = resolveProperty(field.m_name);
         if (property.readOnly() || !detail::CRecordBinding<V>::matches(property.type()))
-            throw CError("unsupported reflected bit property binding");
+            throw CLegacyException("unsupported reflected bit property binding");
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end() ||
             std::find(properties.begin(), properties.end(), &property) != properties.end())
-            throw CError("duplicate reflected bit property binding");
+            throw CLegacyException("duplicate reflected bit property binding");
         properties.push_back(&property);
         if constexpr (requires { field.m_factory; }) {
             return bit_member_from(
@@ -1068,7 +1068,7 @@ CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
     const auto* objects_ptr = &resolveProperty(objects);
     if (names_ptr->hasManagedSetter() || names_ptr->isRuntime() ||
         objects_ptr->hasManagedSetter() || objects_ptr->isRuntime())
-        throw CError("named owning slots require direct native properties");
+        throw CLegacyException("named owning slots require direct native properties");
     m_ownedProperties.push_back(objects_ptr);
     try {
         return bindChecked<Names>(
@@ -1189,7 +1189,7 @@ CReflectedRecordLayout&
 CReflectedRecordLayout::textListBody(std::string_view name, const CReflectedRecordLayout& child,
                                      CTextKnownClassName identity, TextCollectionLayout layout) {
     if (!m_layout.emptyUnframed() || m_pClass->properties().size() != 1)
-        throw CError("complete Text list body requires one property and an empty unframed layout");
+        throw CLegacyException("complete Text list body requires one property and an empty unframed layout");
     inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
     m_bTextBody = true;
     m_bWholeTextList = true;
@@ -1241,7 +1241,7 @@ CReflectedRecordLayout::valueFrom(std::string_view name,
 inline CReflectedRecordLayout&
 CReflectedRecordLayout::checkValues(std::function<void(const CValues&)> check) {
     if (!check)
-        throw CError("missing reflected record validation callback");
+        throw CLegacyException("missing reflected record validation callback");
     m_checks.push_back(std::move(check));
     return *this;
 }
@@ -1263,16 +1263,16 @@ inline std::shared_ptr<const CReflectedRecordLayout> CReflectedRecordLayout::pre
 inline CStreamRecordValue<std::unique_ptr<CObject>> CReflectedRecordLayout::asUniqueValue() const {
     auto layout_ptr = prepare();
     if (!targetClass().constructible())
-        throw CError("unique record body requires a constructible class");
+        throw CLegacyException("unique record body requires a constructible class");
     auto body = layout_ptr->m_layout.asValue();
     return {
         [layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c) {
             requireOrdinaryEntry(c);
             if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                throw CError("unique record body requires an enclosing asset read transaction");
+                throw CLegacyException("unique record body requires an enclosing asset read transaction");
             const auto child = c.nested();
             if (!child.limits().m_maxCollection)
-                throw CError("unique record body exceeds collection limit");
+                throw CLegacyException("unique record body exceeds collection limit");
             layout_ptr->requireEffectiveDefinition(child);
             auto object_ptr = layout_ptr->targetClass().create();
             layout_ptr->requireObject(*object_ptr, child);
@@ -1286,7 +1286,7 @@ inline CStreamRecordValue<std::unique_ptr<CObject>> CReflectedRecordLayout::asUn
             requireOrdinaryEntry(c);
             const auto child = c.nested();
             if (!value || !child.limits().m_maxCollection)
-                throw CError("missing unique record body or collection limit exceeded");
+                throw CLegacyException("missing unique record body or collection limit exceeded");
             layout_ptr->requireObject(*value, child);
             child.claimRecordObject(*value);
             body.write(out, layout_ptr->sourceRecord(*value), c);
@@ -1299,7 +1299,7 @@ template <class T>
 CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() const {
     auto layout_ptr = prepare();
     if (!targetClass().constructible() || !targetClass().isA(T::staticClassInfo()) || textFramed())
-        throw CError("shared record body requires a compatible constructible byte-oriented class");
+        throw CLegacyException("shared record body requires a compatible constructible byte-oriented class");
     auto unique = layout_ptr->asUniqueValue();
     auto body = layout_ptr->m_layout.asValue();
     return {[unique](auto& in, std::shared_ptr<T>& value, const CContext& c) {
@@ -1308,14 +1308,14 @@ CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() c
                 auto owner_ptr = memory::share(std::move(next));
                 auto typed_ptr = shared_object_cast<T>(owner_ptr);
                 if (!typed_ptr)
-                    throw CError("shared record factory returned an incompatible native class");
+                    throw CLegacyException("shared record factory returned an incompatible native class");
                 value = std::move(typed_ptr);
             },
             [layout_ptr, body](auto& out, const std::shared_ptr<T>& value, const CContext& c) {
                 requireOrdinaryEntry(c);
                 const auto child = c.nested();
                 if (!value || !child.limits().m_maxCollection)
-                    throw CError("missing shared record body or collection limit exceeded");
+                    throw CLegacyException("missing shared record body or collection limit exceeded");
                 layout_ptr->requireObject(*value, child);
                 child.claimRecordObject(*value, true);
                 body.write(out, layout_ptr->sourceRecord(*value), c);
@@ -1327,9 +1327,9 @@ template <class T>
 CStreamRecordValue<T> CReflectedRecordLayout::asValue() const {
     requireNativePlan();
     if (!m_ownedProperties.empty())
-        throw CError("owning record cannot be embedded by value");
+        throw CLegacyException("owning record cannot be embedded by value");
     if (m_pClass != &T::staticClassInfo())
-        throw CError("inline record class mismatch");
+        throw CLegacyException("inline record class mismatch");
     auto layout_ptr = prepare();
     auto body = layout_ptr->m_layout.asValue();
     return {[layout_ptr, body](auto& in, T& object, const CContext& c) {
@@ -1356,7 +1356,7 @@ template <class T>
     requires detail::RecordInlineObject<T>
 CStreamRecordValue<T> CReflectedRecordLayout::asTextValue(CTextKnownClassName identity) const {
     if (!textFramed())
-        throw CError("Text class name requires a framed native Text body");
+        throw CLegacyException("Text class name requires a framed native Text body");
     auto body = asValue<T>();
     return {[body, identity](auto& in, T& object, const CContext& c) {
                 identity.read(in.m_stream, T::staticClassInfo(), c);
@@ -1404,7 +1404,7 @@ void CReflectedRecordLayout::readSupplemented(std::istream& in, std::size_t size
     if (size > c.limits().m_maxGraphBytes ||
         supplementary_size > c.limits().m_maxGraphBytes - size ||
         supplementary_size > c.limits().m_maxBlobBytes || !in || !supplementary)
-        throw CError("supplementary record input exceeds byte budget or is unreadable");
+        throw CLegacyException("supplementary record input exceeds byte budget or is unreadable");
     CSupplementaryScope scope(c);
     auto options = scope.options();
     requireObject(object, options);
@@ -1421,7 +1421,7 @@ void CReflectedRecordLayout::readSupplemented(std::istream& in, std::size_t size
         CInventory actual;
         collectSupplementary(object, path, actual, c);
         if (actual.template encode<F>(c, supplementary_size) != expected)
-            throw CError("native assignment changed supplementary metadata");
+            throw CLegacyException("native assignment changed supplementary metadata");
     });
 }
 
@@ -1429,7 +1429,7 @@ inline void CReflectedRecordLayout::writeTextPrefix(std::ostream& out, const COb
                                                     const CContext& c) const {
     requireOrdinaryEntry(c);
     if (!textFramed() || !out)
-        throw CError("Text prefix requires a writable framed Text body");
+        throw CLegacyException("Text prefix requires a writable framed Text body");
     requireObject(object, c);
     detail::literal(
         out, m_layout.encodeTextIndented(sourceRecord(object), c, out.iword(CText::depthSlot())));
@@ -1441,7 +1441,7 @@ inline void CReflectedRecordLayout::readTextPrefix(std::istream& in, CObject& ob
                                                    const std::function<void()>& finalize) const {
     requireOrdinaryEntry(c);
     if (!textFramed() || !in)
-        throw CError("Text prefix requires a readable framed Text body");
+        throw CLegacyException("Text prefix requires a readable framed Text body");
     detail::CAssetReadScope scope(c);
     const auto& options = scope.options();
     requireObject(object, options);
@@ -1449,7 +1449,7 @@ inline void CReflectedRecordLayout::readTextPrefix(std::istream& in, CObject& ob
     std::istream source(&limited);
     auto record = m_layout.readPrefix(source, options);
     if (!source)
-        throw CError("Text prefix read failed");
+        throw CLegacyException("Text prefix read failed");
     detail::require_text_extension_boundary(in, limited.remaining());
     if (check_end)
         check_end();
@@ -1461,7 +1461,7 @@ inline void CReflectedRecordLayout::readObject(std::istream& in, std::size_t siz
                                                const CContext& c) const {
     requireOrdinaryEntry(c);
     if (size > c.limits().m_maxGraphBytes || !in)
-        throw CError("reflected record input exceeds byte budget or is unreadable");
+        throw CLegacyException("reflected record input exceeds byte budget or is unreadable");
     detail::CAssetReadScope scope(c);
     auto options = scope.options();
     requireObject(object, options);

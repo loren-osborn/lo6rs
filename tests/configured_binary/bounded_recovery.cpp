@@ -28,7 +28,7 @@ void recover_bounded_objects_and_forests() {
     CContext reject_metadata;
     reject_metadata.policy().m_captureUnknownMetadata =
         [](const auto&, const auto*, const auto&) -> memory::Vector<CSerializedMetadata> {
-        throw CError("injected metadata failure");
+        throw CLegacyException("injected metadata failure");
     };
     std::istringstream rejected(bytes);
     LO6RS_TEST_THROWS(

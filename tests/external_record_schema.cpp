@@ -15,7 +15,7 @@ void check(bool condition, std::source_location where = std::source_location::cu
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected external schema rejection");
@@ -96,7 +96,7 @@ void exercise(bool asset) {
     };
     auto snapshot_ptr =
         prepare_external_record_schema(first_key, cls, alias_provider, evidence, first);
-    builder_ptr->checkValues([](const auto&) { throw CError("changed builder"); });
+    builder_ptr->checkValues([](const auto&) { throw CLegacyException("changed builder"); });
     check(snapshot_ptr->encodeObject(target, first) == std::string("\x04\x03", 2));
     rejects([&] { builder_ptr->encodeObject(target, first); });
     target.m_hidden = -7;

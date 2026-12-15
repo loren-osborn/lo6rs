@@ -18,7 +18,7 @@ CStreamRecordValue<Pointer> record_binary_object_value(
     std::vector<CBinaryObjectAlternative> alternatives, bool nullable, Prepare prepare) {
     auto name_codec = record_string(std::move(name_ptr));
     if (alternatives.empty())
-        throw CError("missing binary object alternatives");
+        throw CLegacyException("missing binary object alternatives");
     struct CAlternative {
         std::string m_name;
         std::shared_ptr<const CReflectedRecordLayout> m_pLayout;
@@ -28,14 +28,14 @@ CStreamRecordValue<Pointer> record_binary_object_value(
     prepared.reserve(alternatives.size());
     for (auto& entry : alternatives) {
         if (entry.m_name.empty() || !entry.m_pLayout)
-            throw CError("missing binary object name or layout");
+            throw CLegacyException("missing binary object name or layout");
         const auto& cls = entry.m_pLayout->targetClass();
         if (!cls.isA(base) || !cls.constructible() || entry.m_pLayout->textFramed())
-            throw CError("incompatible binary object class or body");
+            throw CLegacyException("incompatible binary object class or body");
         if (std::any_of(prepared.begin(), prepared.end(), [&](const auto& prior) {
                 return prior.m_name == entry.m_name || &prior.m_pLayout->targetClass() == &cls;
             }))
-            throw CError("duplicate binary object name or class");
+            throw CLegacyException("duplicate binary object name or class");
         auto layout_ptr = entry.m_pLayout->prepare();
         auto body = prepare(*layout_ptr);
         prepared.push_back({std::move(entry.m_name), std::move(layout_ptr), std::move(body)});
@@ -45,27 +45,27 @@ CStreamRecordValue<Pointer> record_binary_object_value(
     return {
         [name_codec, entries_ptr, nullable](auto& in, Pointer& value, const CContext& c) {
             if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                throw CError("binary object requires an enclosing asset read transaction");
+                throw CLegacyException("binary object requires an enclosing asset read transaction");
             std::string name;
             auto options = c;
             options.limits().m_maxString = std::min(c.limits().m_maxString, in.remaining());
             name_codec.read(in, name, options);
             if (name.empty()) {
                 if (!nullable)
-                    throw CError("unexpected null binary object");
+                    throw CLegacyException("unexpected null binary object");
                 value.reset();
                 return;
             }
             const auto it = std::find_if(entries_ptr->begin(), entries_ptr->end(),
                                          [&](const auto& entry) { return entry.m_name == name; });
             if (it == entries_ptr->end())
-                throw CError("unapproved binary object name");
+                throw CLegacyException("unapproved binary object name");
             it->m_body.read(in, value, c);
         },
         [name_codec, entries_ptr, nullable](auto& out, const Pointer& value, const CContext& c) {
             if (!value) {
                 if (!nullable)
-                    throw CError("unexpected null binary object");
+                    throw CLegacyException("unexpected null binary object");
                 name_codec.write(out, std::string{}, c);
                 return;
             }
@@ -74,7 +74,7 @@ CStreamRecordValue<Pointer> record_binary_object_value(
                     return &entry.m_pLayout->targetClass() == &value->classInfo();
                 });
             if (it == entries_ptr->end())
-                throw CError("unapproved binary object class");
+                throw CLegacyException("unapproved binary object class");
             it->m_pLayout->requireEffectiveDefinition(c);
             name_codec.write(out, it->m_name, c);
             it->m_body.write(out, value, c);

@@ -184,7 +184,7 @@ int main(int argc, char** argv_ptr) try {
         auto graph = read_graph(in, format<CText>(), context);
         in >> std::ws;
         if (in.peek() != EOF)
-            throw CError("trailing scene data");
+            throw CLegacyException("trailing scene data");
         auto& document = dynamic_cast<CScene&>(graph.root());
         if (command == "inspect")
             report(document);

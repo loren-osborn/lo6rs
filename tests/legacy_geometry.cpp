@@ -174,7 +174,7 @@ CReflectedRecordLayout legacy_point_layout(CoordinateType minimum, CoordinateTyp
         for (auto name : {"m_x", "m_y"}) {
             auto value = values.get<CoordinateType>(name);
             if (value < minimum || value > maximum)
-                throw CError("historical coordinate constraint violated");
+                throw CLegacyException("historical coordinate constraint violated");
         }
     });
     return layout;

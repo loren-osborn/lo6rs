@@ -12,7 +12,7 @@ CBinaryConfiguration graphConfiguration(const std::shared_ptr<Session>& session_
                                         CBinaryConfiguration configuration,
                                         std::string_view strings, std::string_view classes) {
     if (configuration.m_externalStrings || configuration.m_externalClasses)
-        throw CError("Wire graph configuration already has dictionary providers");
+        throw CLegacyException("Wire graph configuration already has dictionary providers");
     configuration.m_externalStrings = session_string_dictionary_provider(session_ptr, strings);
     configuration.m_externalClasses = session_class_dictionary_provider(session_ptr, classes);
     // The ordinary Binary plan validates the required digest policies and revision.
@@ -21,7 +21,7 @@ CBinaryConfiguration graphConfiguration(const std::shared_ptr<Session>& session_
 inline constexpr std::size_t GRAPH_HEADER_BYTES = 8;
 inline CContext graphPayloadLimits(const CContext& options) {
     if (options.limits().m_maxGraphBytes < GRAPH_HEADER_BYTES)
-        throw CError("Wire graph frame limit exceeded");
+        throw CLegacyException("Wire graph frame limit exceeded");
     auto result = options;
     result.limits().m_maxGraphBytes =
         std::min(options.limits().m_maxGraphBytes - GRAPH_HEADER_BYTES,
@@ -55,7 +55,7 @@ public:
                                                    classes)) {}
     void write(std::ostream& out, const CObject& root, const CContext& options = {}) const {
         if (!m_ready() || !out)
-            throw CError("Wire graph output unavailable before agreement or invalid stream");
+            throw CLegacyException("Wire graph output unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
         const auto bytes = stream_detail::stage_payload(
             child, [&](std::ostream& staged) { m_format.writeGraph(staged, root, child); });
@@ -89,19 +89,19 @@ public:
                                                    classes)) {}
     CObjectGraph read(std::istream& in, const CContext& options = {}) const {
         if (!m_ready() || !in)
-            throw CError("Wire graph input unavailable before agreement or invalid stream");
+            throw CLegacyException("Wire graph input unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LWG1")
-            throw CError("invalid Wire graph frame header");
+            throw CLegacyException("invalid Wire graph frame header");
         const auto size = network_index32()->read(in);
         if (!size || size > child.limits().m_maxGraphBytes)
-            throw CError("Wire graph payload extent exceeded");
+            throw CLegacyException("Wire graph payload extent exceeded");
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream payload(&limited);
         detail::CAssetReadScope asset_scope(child);
         auto graph = m_format.readGraph(payload, asset_scope.options());
         if (limited.remaining() || !payload)
-            throw CError("Wire graph frame extent mismatch");
+            throw CLegacyException("Wire graph frame extent mismatch");
         asset_scope.commit();
         return graph;
     }

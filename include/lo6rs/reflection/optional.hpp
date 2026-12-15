@@ -159,7 +159,7 @@ public:
         auto& v = *static_cast<const Value*>(ptr);
         validate(ptr);
         if (v && !c.limits().m_maxCollection)
-            throw serialization::CError("collection limit exceeded");
+            throw serialization::CLegacyException("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v ? 1 : 0, c);
         if (v) {
             serialization::detail::sequence_item_begin(s, f, c, 0);

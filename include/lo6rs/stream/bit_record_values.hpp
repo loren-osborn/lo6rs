@@ -11,7 +11,7 @@ namespace lo6rs::serialization {
 namespace stream_detail {
 inline void require_bit_success(StreamBitError error) {
     if (error != StreamBitError::NONE)
-        throw CError("bit record operation failed (StreamBitError " +
+        throw CLegacyException("bit record operation failed (StreamBitError " +
                      std::to_string(static_cast<int>(error)) + ")");
 }
 inline std::size_t record_bit_budget(std::size_t remaining, const CContext& c) {
@@ -33,7 +33,7 @@ public:
     CBitRecordValue(decltype(m_read) read, decltype(m_write) write)
         : m_read(std::move(read)), m_write(std::move(write)) {
         if (!m_read || !m_write)
-            throw CError("missing bit record value operation");
+            throw CLegacyException("missing bit record value operation");
     }
     void read(CStreamBitReader& in, T& value, const CContext& c) const {
         m_read(in, value, c);
@@ -125,14 +125,14 @@ template <class Variant>
 CBitRecordValue<Variant> bit_variant(CBitRecordValue<std::uint64_t> tag,
                                      std::vector<CBitVariantCase<Variant>> cases) {
     if (cases.size() != std::variant_size_v<Variant>)
-        throw CError("incomplete bit variant table");
+        throw CLegacyException("incomplete bit variant table");
     for (std::size_t i = 0; i < cases.size(); ++i) {
         if (cases[i].m_alternative >= cases.size())
-            throw CError("invalid bit variant alternative");
+            throw CLegacyException("invalid bit variant alternative");
         for (std::size_t j = 0; j < i; ++j)
             if (cases[i].m_tag == cases[j].m_tag ||
                 cases[i].m_alternative == cases[j].m_alternative)
-                throw CError("duplicate bit variant tag or alternative");
+                throw CLegacyException("duplicate bit variant tag or alternative");
     }
     auto table_ptr =
         std::make_shared<const std::vector<CBitVariantCase<Variant>>>(std::move(cases));
@@ -144,7 +144,7 @@ CBitRecordValue<Variant> bit_variant(CBitRecordValue<std::uint64_t> tag,
                         entry.m_body.read(in, value, c);
                         return;
                     }
-                throw CError("unrecognized bit variant tag " + std::to_string(code));
+                throw CLegacyException("unrecognized bit variant tag " + std::to_string(code));
             },
             [tag, table_ptr](auto& out, const Variant& value, const CContext& c) {
                 for (const auto& entry : *table_ptr)
@@ -153,7 +153,7 @@ CBitRecordValue<Variant> bit_variant(CBitRecordValue<std::uint64_t> tag,
                         entry.m_body.write(out, value, c);
                         return;
                     }
-                throw CError("invalid bit variant value");
+                throw CLegacyException("invalid bit variant value");
             }};
 }
 
@@ -210,16 +210,16 @@ template <class Access, class Factory> struct CBitMember {
         try {
             std::invoke(m_factory, std::as_const(record), c)
                 .read(in, std::invoke(m_access, record), c);
-        } catch (const CError& error) {
-            throw CError(m_name + " at bit " + std::to_string(in.position()) + ": " + error.what());
+        } catch (const CLegacyException& error) {
+            throw CLegacyException(m_name + " at bit " + std::to_string(in.position()) + ": " + error.what());
         }
     }
     template <class Record>
     void write(CStreamBitWriter& out, const Record& record, const CContext& c) const {
         try {
             std::invoke(m_factory, record, c).write(out, std::invoke(m_access, record), c);
-        } catch (const CError& error) {
-            throw CError(m_name + " at bit " + std::to_string(out.position()) + ": " +
+        } catch (const CLegacyException& error) {
+            throw CLegacyException(m_name + " at bit " + std::to_string(out.position()) + ": " +
                          error.what());
         }
     }
@@ -255,7 +255,7 @@ CStreamRecordValue<Record> record_bit_group(StreamBitOrder order, StreamPaddingB
     if ((order != StreamBitOrder::LEAST_SIGNIFICANT_FIRST &&
          order != StreamBitOrder::MOST_SIGNIFICANT_FIRST) ||
         (final_padding != StreamPaddingBit::ZERO && final_padding != StreamPaddingBit::ONE))
-        throw CError("invalid bit group packing or padding");
+        throw CLegacyException("invalid bit group packing or padding");
     auto fields = std::tuple{std::move(members)...};
     return {[fields, order, final_padding](auto& in, Record& record, const CContext& c) {
                 CStreamBitReader reader(in.m_stream,

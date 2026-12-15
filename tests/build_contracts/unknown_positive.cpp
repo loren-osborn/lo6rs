@@ -91,13 +91,13 @@ int main() {
     try {
         (void)read_tree_strict(strict, format<CText>());
         return 5;
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
     }
     std::istringstream existing("!");
     try {
         read_object_strict(existing, target, format<CText>());
         return 6;
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         if (existing.peek() != '!')
             return 7;
     }

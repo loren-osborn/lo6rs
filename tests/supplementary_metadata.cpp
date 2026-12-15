@@ -17,7 +17,7 @@ void check(bool condition, std::source_location where = std::source_location::cu
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected supplementary metadata rejection");

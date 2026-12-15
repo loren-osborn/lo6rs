@@ -11,7 +11,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error(message_ptr);
@@ -124,7 +124,7 @@ void errors() {
     out << '!';
     rejects([&] { write(*unescaped_ptr, out, context, "a]b"); }, "unescaped delimiter in payload");
     check(out.str() == "!", "rejected writer published partial frame");
-    rejects([&] { frame_ptr->write(out, context, [](std::ostream&) { throw CError("failure"); }); },
+    rejects([&] { frame_ptr->write(out, context, [](std::ostream&) { throw CLegacyException("failure"); }); },
             "failed callback accepted");
     check(out.str() == "!", "failed callback published partial frame");
     context.limits().m_maxGraphBytes = 2;

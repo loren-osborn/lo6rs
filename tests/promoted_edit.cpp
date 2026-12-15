@@ -13,7 +13,7 @@ void check(bool condition_bool, const char* message_ptr) {
 template <class Action> void rejects(Action action, const char* message_ptr) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error(message_ptr);

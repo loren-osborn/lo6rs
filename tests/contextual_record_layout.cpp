@@ -87,12 +87,12 @@ void exercise(bool asset) {
     rejects([&] { first_layout.value("Vertical", small()); });
     first_layout.valueFrom("Horizontal", vertical, [](int value) {
         if (value > 100)
-            throw CError("invalid dependent value");
+            throw CLegacyException("invalid dependent value");
         return small();
     });
     first_layout.checkValues([](const auto& values) {
         if (values.template get<int>("Vertical") == values.template get<int>("Horizontal"))
-            throw CError("coordinates must differ");
+            throw CLegacyException("coordinates must differ");
     });
     second_layout.value("Horizontal", small()).value("Depth", small());
     auto plan_ptr = first_layout.prepare();

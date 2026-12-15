@@ -13,12 +13,12 @@ namespace lo6rs::serialization {
 inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                          const CContext& c = {}) {
     if (o.definitionObject() || o.classInfo().inspectionOnly())
-        throw CError("live metadata definitions are inspection-only");
+        throw CLegacyException("live metadata definitions are inspection-only");
     detail::check_format(f);
     if (!c.limits().m_maxDepth)
-        throw CError("object depth limit exceeded");
+        throw CLegacyException("object depth limit exceeded");
     if (!c.classVisible(o.classInfo()))
-        throw CError("object class is not available in this asset context");
+        throw CLegacyException("object class is not available in this asset context");
     // Profiles can project a member through an entirely different CType. The
     // native property constraint still applies, even to fields omitted by a
     // profile, just as it does at the end of a reflected read transaction.
@@ -28,7 +28,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     detail::require_text_body_format(f, c);
     detail::require_binary_inline_format(f, c);
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
-        throw CError("selected Text document bodies cannot preserve retained generic data");
+        throw CLegacyException("selected Text document bodies cannot preserve retained generic data");
     if (detail::context_execution(c).m_pTextClassBodies &&
         detail::context_execution(c).m_pTextClassBodies->write(s, o, c))
         return;
@@ -42,7 +42,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         (!o.dynamicProperties().empty() ||
          (o.genericData() &&
           (!o.genericProperties().empty() || o.genericData()->m_unknownClassName))))
-        throw CError("selected class profile cannot emit undeclared retained properties");
+        throw CLegacyException("selected class profile cannot emit undeclared retained properties");
     auto fields = detail::fields(o.classInfo(), c);
     detail::CTranslationSources translated;
     for (auto& field : fields)
@@ -60,49 +60,49 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     const bool binary_opaque_bool =
         binary_ptr && generic_ptr && binary_ptr->acceptsOpaque(*generic_ptr);
     if (generic_ptr && generic_ptr->m_pStreamProvenance && !binary_opaque_bool)
-        throw CError("incompatible opaque stream provenance");
+        throw CLegacyException("incompatible opaque stream provenance");
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->writeOrder(o, c) : nullptr;
     if (binary_opaque_bool && !binary_order_ptr && !generic_ptr->m_properties.empty())
-        throw CError("opaque binary fields require their retained class layout");
+        throw CLegacyException("opaque binary fields require their retained class layout");
     if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
         if (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields())
-            throw CError("asset context does not allow recovered fields");
+            throw CLegacyException("asset context does not allow recovered fields");
         if (c.knowledge().m_pAssetContext && c.knowledge().m_pAssetContext->frozen())
             c.validateObservation(detail::object_observation(o));
         if (!binary_opaque_bool && detail::context_execution(c).m_pStreamValues &&
             !detail::context_execution(c).m_pStreamValues->preservesOpaqueValues())
-            throw CError("opaque values require their original stream components");
+            throw CLegacyException("opaque values require their original stream components");
         if (detail::context_execution(c).m_bRequireOriginalGraphForOpaque)
-            throw CError("opaque graph fields require the original ObjectGraph identity order");
+            throw CLegacyException("opaque graph fields require the original ObjectGraph identity order");
         if (!binary_opaque_bool) {
             if (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id)
-                throw CError("opaque properties require their original named-field format");
+                throw CLegacyException("opaque properties require their original named-field format");
             require_opaque_context(*generic_ptr, f, c);
         }
         memory::UnorderedSet<std::string_view> keys;
         for (auto& p : generic_ptr->m_properties) {
             if (dynamic_property_schema() && p.m_key == DYNAMIC_SECTION_NAME)
-                throw CError("opaque field uses reserved dynamic section name");
+                throw CLegacyException("opaque field uses reserved dynamic section name");
             for (auto& entry : o.dynamicProperties())
                 if (entry.m_key == p.m_key)
-                    throw CError("opaque field collides with dynamic property");
+                    throw CLegacyException("opaque field collides with dynamic property");
             if (p.m_key.empty())
-                throw CError("empty generic property name");
+                throw CLegacyException("empty generic property name");
             if (!keys.insert(p.m_key).second)
-                throw CError("duplicate generic property: " + std::string(p.m_key));
+                throw CLegacyException("duplicate generic property: " + std::string(p.m_key));
             if (p.m_pOverrideNative) {
                 if (!p.m_pPromoted || (binary_opaque_bool ? !p.m_bTypedBinary : !f.m_pNextField) ||
                     (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields()) ||
                     std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
                         return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
                     }))
-                    throw CError("property override requires its compatible source schema");
+                    throw CLegacyException("property override requires its compatible source schema");
             } else {
                 for (auto& field : fields)
                     if (field.m_name == p.m_key)
-                        throw CError("generic property collides with declared schema");
+                        throw CLegacyException("generic property collides with declared schema");
                 if (detail::declared_property_name(o.classInfo(), p.m_key))
-                    throw CError("generic property collides with declared property");
+                    throw CLegacyException("generic property collides with declared property");
             }
         }
     }
@@ -117,17 +117,17 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                });
         });
     if (generic_ptr && generic_ptr->m_unknownClassName && generic_ptr->m_schema != schema)
-        throw CError("unknown object cannot change its original schema");
+        throw CLegacyException("unknown object cannot change its original schema");
     // Validate the exact number of emitted fields before touching the stream.
     // Unknown placeholders intentionally omit declared fields absent from the
     // original document; ordinary objects always emit their selected schema.
     std::size_t field_count = 0;
     auto count_field = [&](std::string_view name) {
         if (field_count >= c.limits().m_maxCollection)
-            throw CError("object field limit exceeded");
+            throw CLegacyException("object field limit exceeded");
         ++field_count;
         if (f.m_pNextField && name.size() > c.limits().m_maxString)
-            throw CError("field name limit exceeded");
+            throw CLegacyException("field name limit exceeded");
     };
     for (auto& field : fields)
         if (!generic_ptr || !generic_ptr->m_unknownClassName ||
@@ -197,7 +197,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         if (binary_order_ptr) {
             auto representation = binary_ptr->recoveredField(o.classInfo(), field.m_name);
             if (representation && representation->m_bDifferentLayout)
-                throw CError("missing typed override for retained binary layout");
+                throw CLegacyException("missing typed override for retained binary layout");
         }
         start_field(field.m_name, {}, false);
         auto scoped = detail::field_context(f, c, o.classInfo(), field);
@@ -237,7 +237,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         start_field(p.m_key, p.m_headerSpelling, true);
         if (binary_opaque_bool) {
             if (p.m_value.m_kind != CGenericValue::Kind::FRAGMENT || !p.m_value.m_children.empty())
-                throw CError("invalid opaque binary field representation");
+                throw CLegacyException("invalid opaque binary field representation");
             if (p.m_bTypedBinary) {
                 auto representation = binary_ptr->recoveredField(o.classInfo(), p.m_key);
                 if (!p.m_pPromoted || !representation ||
@@ -245,12 +245,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                  [&](const auto& type_ptr) {
                                      return type_ptr->equals(p.m_pPromoted->type());
                                  }))
-                    throw CError("typed binary field does not match retained source layout");
+                    throw CLegacyException("typed binary field does not match retained source layout");
                 binary_ptr->writePayload(
                     s, c, [&](std::ostream& target) { p.m_pPromoted->write(target, f, c); });
             } else {
                 if (p.m_pPromoted)
-                    throw CError("invalid opaque binary field representation");
+                    throw CLegacyException("invalid opaque binary field representation");
                 binary_ptr->writePayload(s, c, [&](std::ostream& target) {
                     detail::literal(target, std::string_view(p.m_value.m_spelling));
                 });
@@ -296,11 +296,11 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                         break;
                     }
             if (!found)
-                throw CError("missing retained binary field: " + name);
+                throw CLegacyException("missing retained binary field: " + name);
         }
         if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
             std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
-            throw CError("cannot change retained binary class layout");
+            throw CLegacyException("cannot change retained binary class layout");
     } else if (generic_ptr && generic_ptr->m_format == f.m_id && generic_ptr->m_schema == schema) {
         for (auto& name : generic_ptr->m_order) {
             for (std::size_t i = 0; i < fields.size(); ++i)
@@ -344,6 +344,6 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     else
         f.m_pEndWrite(s);
     if (!s)
-        throw CError("write failed");
+        throw CLegacyException("write failed");
 }
 } // namespace lo6rs::serialization

@@ -16,7 +16,7 @@ void check(bool condition, std::source_location where = std::source_location::cu
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     } catch (const std::out_of_range&) {
         // Native semantic validators report range violations separately.

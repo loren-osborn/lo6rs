@@ -44,7 +44,7 @@ struct CAlternateString : CText {
     }
     static std::string stringRead(std::istream& in, std::size_t max) {
         if (in.get() != '!')
-            throw CError("missing alternate marker");
+            throw CLegacyException("missing alternate marker");
         return CText::stringRead(in, max);
     }
 };
@@ -57,7 +57,7 @@ template <> struct CCodec<std::string, CSpecializedString> {
     }
     static std::string read(std::istream& in, const CContext& c) {
         if (in.get() != '@')
-            throw CError("missing specialized marker");
+            throw CLegacyException("missing specialized marker");
         return CCodec<std::string, CText>::read(in, c);
     }
 };
@@ -123,12 +123,12 @@ template <class F> void codec_case(std::string_view test) {
         bool managed_rejected = false, pmr_rejected = false;
         try {
             (void)CCodec<memory::String, F>::read(managed, c);
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             managed_rejected = true;
         }
         try {
             (void)CCodec<std::pmr::string, F>::read(pmr, c);
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             pmr_rejected = true;
         }
         LO6RS_TEST_CHECK(managed_rejected && pmr_rejected);
@@ -140,7 +140,7 @@ template <class F> void codec_case(std::string_view test) {
         bool rejected_bool = false;
         try {
             (void)CCodec<std::pmr::string, F>::read(input, {});
-        } catch (const CError&) {
+        } catch (const CLegacyException&) {
             rejected_bool = true;
         }
         LO6RS_TEST_CHECK(rejected_bool && probe::outstanding() == before);

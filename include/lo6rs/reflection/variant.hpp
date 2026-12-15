@@ -132,7 +132,7 @@ public:
         using namespace serialization;
         validate(storage_ptr);
         if (c.limits().m_maxCollection < 2)
-            throw CError("variant collection limit exceeded");
+            throw CLegacyException("variant collection limit exceeded");
         auto child = c.sequenceElement();
         const auto& native = *static_cast<const Storage*>(storage_ptr);
         auto index = static_cast<std::uint32_t>(checkedIndex(native));
@@ -150,17 +150,17 @@ public:
                             const serialization::CContext& c) const override {
         using namespace serialization;
         if (c.limits().m_maxCollection < 2)
-            throw CError("variant collection limit exceeded");
+            throw CLegacyException("variant collection limit exceeded");
         auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(in, f, 2, c);
         if (!sequence.next())
-            throw CError("missing variant alternative index");
+            throw CLegacyException("missing variant alternative index");
         sequence.beginItem();
         auto index =
             read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, in, child);
         sequence.item();
         if (index >= COUNT || !sequence.next())
-            throw CError("invalid or missing variant alternative");
+            throw CLegacyException("invalid or missing variant alternative");
         sequence.beginItem();
         auto result =
             capComposeAlternative(index, capAlternativeType(index)->readDefault(in, f, child));

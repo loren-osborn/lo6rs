@@ -26,7 +26,7 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
     std::size_t n = 0;
     while (auto key = f.m_pNextField(in, c)) {
         if (n++ >= c.limits().m_maxCollection)
-            throw CError("object field limit exceeded");
+            throw CLegacyException("object field limit exceeded");
         auto value = f.m_pReadGeneric(in, opaque_context);
         f.m_pFieldEndRead(in);
         auto field = std::find_if(schema.begin(), schema.end(),
@@ -56,7 +56,7 @@ inline void scan_reference_value(std::istream& in, const CType& type, const CFor
         if (f.m_pInlineGraph) {
             if (!f.m_pTreeClassRead ||
                 graph_class(f.m_pTreeClassRead(in, c), f, c) != type.referencedClass())
-                throw CError("incompatible embedded graph class");
+                throw CLegacyException("incompatible embedded graph class");
         }
         scan_reference_fields(in, *type.referencedClass(), f, c.nested(), visit);
     } else {
@@ -122,7 +122,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         auto i = graph_index(id, indices);
         if (known[i]) {
             if (!bases[i]->isA(expected))
-                throw CError("incompatible known object base constraint: " + names[i]);
+                throw CLegacyException("incompatible known object base constraint: " + names[i]);
             return;
         }
         narrow(populations[group_for[i]], expected, names[i]);

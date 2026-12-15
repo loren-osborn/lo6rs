@@ -166,10 +166,10 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy graph boundary hooks, pending result-based format dispatch.
     virtual void finishBody(std::istream&, const CFormat&, const CContext&) const {
-        throw CError("missing streamed graph body boundary");
+        throw CLegacyException("missing streamed graph body boundary");
     }
     virtual void finish(std::istream&, const CFormat&, const CContext&) const {
-        throw CError("missing streamed graph end boundary");
+        throw CLegacyException("missing streamed graph end boundary");
     }
 #endif
     virtual void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&,
@@ -224,7 +224,7 @@ public:
     // Legacy schema callback, pending reflected schema migration.
     virtual const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo&,
                                                                            const CContext&) {
-        throw CError("selected embedded class schema unavailable in this session");
+        throw CLegacyException("selected embedded class schema unavailable in this session");
     }
 #endif
     virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;
@@ -247,7 +247,7 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy recovery callback, pending payload dispatch migration.
     virtual CGenericValue captureOpaque(std::istream&, const CContext&) {
-        throw CError("binary opaque payload recovery is unavailable");
+        throw CLegacyException("binary opaque payload recovery is unavailable");
     }
 #endif
     virtual const CBinaryRecoveredField* recoveredField(const CClassInfo&, std::string_view) const {

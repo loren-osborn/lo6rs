@@ -58,20 +58,20 @@ class CCompiledBinaryFormat {
     void requireRecoveryProfile(const CContext& c) const {
         if (c.unknownFields() == UnknownFieldPolicy::PRESERVE &&
             !binary_detail::supports_recovery(m_configuration, c))
-            throw CError(
+            throw CLegacyException(
                 "configured binary recovery requires the default framed dictionary profile");
     }
     void fresh(const CContext& c) const {
         if (detail::context_execution(c).m_pTextClassBodies)
-            throw CError("Text class body selection is not supported by configured Binary");
+            throw CLegacyException("Text class body selection is not supported by configured Binary");
         if (c.hasRepresentationServices())
-            throw CError("nested configured binary document session");
+            throw CLegacyException("nested configured binary document session");
         if (detail::context_execution(c).m_pBinaryInlineBodies) {
             detail::require_binary_inline_fresh(c);
             if (!binaryInlineBodies() ||
                 detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions() !=
                     dictionaryInlineBodies())
-                throw CError("selected inline bodies require their matching Binary profile");
+                throw CLegacyException("selected inline bodies require their matching Binary profile");
             detail::require_binary_inline_format(format<CBinary>(), c);
         }
     }
@@ -86,7 +86,7 @@ class CCompiledBinaryFormat {
         case DocumentMode::FOREST:
             return Kind::TREE;
         }
-        throw CError("invalid document mode");
+        throw CLegacyException("invalid document mode");
     }
     static std::shared_ptr<const COpaqueStreamProvenance> rootProvenance(const CObject& root) {
         return root.genericData() ? root.genericData()->m_pStreamProvenance : nullptr;
@@ -96,10 +96,10 @@ class CCompiledBinaryFormat {
         std::shared_ptr<const COpaqueStreamProvenance> state_ptr;
         for (auto* root_ptr : roots) {
             if (!root_ptr)
-                throw CError("null tree section root");
+                throw CLegacyException("null tree section root");
             auto current_ptr = rootProvenance(*root_ptr);
             if (current_ptr && state_ptr && current_ptr != state_ptr)
-                throw CError("mixed binary recovery provenance");
+                throw CLegacyException("mixed binary recovery provenance");
             if (current_ptr)
                 state_ptr = std::move(current_ptr);
         }
@@ -128,7 +128,7 @@ class CCompiledBinaryFormat {
         std::ostream payload(&bounded);
         write(payload, c);
         if (!payload)
-            throw CError("configured binary object byte budget exceeded");
+            throw CLegacyException("configured binary object byte budget exceeded");
         return {
             session.encodeSections(std::move(buffer).str(), c), c.limits().m_maxGraphBytes,
             binary_detail::flags(m_configuration, mode, c, dynamic_property_schema() != nullptr)};
@@ -195,7 +195,7 @@ public:
         if (!m_configuration.m_magic.empty()) {
             m_headerSize = m_pHeader->extent(m_configuration.m_extraSections.size());
             if (!m_headerSize)
-                throw CError("sectioned binary header requires a nonzero extent");
+                throw CLegacyException("sectioned binary header requires a nonzero extent");
         }
         require_stream_representation(m_pIndex->representation(), StreamDocumentKind::BINARY);
         require_stream_representation(m_pCollection->representation(), StreamDocumentKind::BINARY);
@@ -210,13 +210,13 @@ public:
                                 StreamBoundaryContext::PAYLOAD_FRAME);
         if (m_pFraming->skipping() != StreamFieldSkipping::SUPPORTED &&
             m_pFraming->skipping() != StreamFieldSkipping::UNSUPPORTED)
-            throw CError("invalid field skipping capability");
+            throw CLegacyException("invalid field skipping capability");
         if (m_pFraming->skipping() == StreamFieldSkipping::SUPPORTED &&
             m_pFraming->boundaryContract().m_kind == StreamBoundaryKind::DELEGATED)
-            throw CError("delegated field cannot advertise independent skipping");
+            throw CLegacyException("delegated field cannot advertise independent skipping");
         if (m_configuration.m_extraSections.empty() &&
             m_values.needsPool() != m_configuration.usesStringDictionary())
-            throw CError("binary string section does not match component dependencies");
+            throw CLegacyException("binary string section does not match component dependencies");
         if (m_configuration.m_pGraphEnvelope)
             require_stream_representation(m_configuration.m_pGraphEnvelope->representation(),
                                           StreamDocumentKind::BINARY);
@@ -279,7 +279,7 @@ public:
     /// Bare profiles have no physical section directory and are not supported here.
     CBinarySectionBuffers encodeGraphSections(const CObject& root, const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
-            throw CError("sectioned binary profile required");
+            throw CLegacyException("sectioned binary profile required");
         auto prepared = prepareDocument(c, DocumentMode::GRAPH, [&](auto& body, auto& options) {
             serialization::write_graph(body, root, format<CBinary>(), options);
         });
@@ -290,7 +290,7 @@ public:
     CBinarySectionBuffers encodeGraphSections(const CObjectGraph& graph,
                                               const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
-            throw CError("sectioned binary profile required");
+            throw CLegacyException("sectioned binary profile required");
         auto prepared = prepareDocument(
             c, DocumentMode::GRAPH,
             [&](auto& body, auto& options) {
@@ -303,7 +303,7 @@ public:
     /// Stage a tree into independent physical buffers with ordinary recovery provenance.
     CBinarySectionBuffers encodeTreeSections(const CObject& root, const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
-            throw CError("sectioned binary profile required");
+            throw CLegacyException("sectioned binary profile required");
         auto prepared = prepareDocument(
             c, DocumentMode::TREE,
             [&](auto& body, auto& options) {
@@ -317,7 +317,7 @@ public:
     CBinarySectionBuffers encodeForestSections(std::span<const CObject* const> roots,
                                                const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
-            throw CError("sectioned binary profile required");
+            throw CLegacyException("sectioned binary profile required");
         auto prepared = prepareDocument(
             c, DocumentMode::FOREST,
             [&](auto& body, auto& options) {
@@ -332,7 +332,7 @@ public:
     CBinarySectionBuffers encodeObjectSections(const CObject& object,
                                                const CContext& c = {}) const {
         if (m_configuration.m_magic.empty())
-            throw CError("sectioned binary profile required");
+            throw CLegacyException("sectioned binary profile required");
         auto prepared = prepareDocument(
             c, DocumentMode::DIRECT_OBJECT,
             [&](auto& body, auto& options) {
@@ -482,7 +482,7 @@ public:
         fresh(options);
         detail::graph_context(options);
         if (size > options.limits().m_maxGraphBytes)
-            throw CError("tree section byte limit exceeded");
+            throw CLegacyException("tree section byte limit exceeded");
         COperation operation(*this, StreamDirection::READ, options, DocumentMode::FOREST);
         auto& [session, c] = operation;
         requireRecoveryProfile(c);
@@ -495,7 +495,7 @@ public:
         std::istream bounded(&limited);
         auto document = parseDocument(bounded, session, c, DocumentMode::FOREST);
         if (limited.remaining())
-            throw CError("configured binary section extent mismatch");
+            throw CLegacyException("configured binary section extent mismatch");
         if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::TREE);
         auto body_size = document.m_objects.size();
@@ -534,10 +534,10 @@ public:
         const auto& options = asset_scope.options();
         fresh(options);
         if (size > options.limits().m_maxGraphBytes)
-            throw CError("object byte limit exceeded");
+            throw CLegacyException("object byte limit exceeded");
         if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->m_unknownClassName))
-            throw CError(
+            throw CLegacyException(
                 "configured binary direct reconstruction requires an authoritative object class");
         CContext prepared = options;
         if (prepared.unknownFields() == UnknownFieldPolicy::PRESERVE) {
@@ -552,19 +552,19 @@ public:
         if (m_configuration.m_magic.empty()) {
             detail::read_object_checked(bounded, object, format<CBinary>(), c, [&] {
                 if (limited.remaining())
-                    throw CError("direct object extent mismatch");
+                    throw CLegacyException("direct object extent mismatch");
             });
             asset_scope.commit();
             return;
         }
         auto document = parseDocument(bounded, session, c, DocumentMode::DIRECT_OBJECT);
         if (limited.remaining())
-            throw CError("configured binary object extent mismatch");
+            throw CLegacyException("configured binary object extent mismatch");
         if (c.unknownFields() == UnknownFieldPolicy::PRESERVE)
             session.prepareRecovery(c, binary_detail::RecoveryDocumentKind::DIRECT_OBJECT);
         std::istringstream body(std::move(document.m_objects));
         if (session.readClass(body, c) != binary_detail::class_name(object.classInfo(), c))
-            throw CError("direct binary object class mismatch");
+            throw CLegacyException("direct binary object class mismatch");
         detail::read_object_checked(
             body, object, format<CBinary>(), c, [&] { binary_detail::require_end(body); },
             [&] { session.attachRootProvenance(object); });

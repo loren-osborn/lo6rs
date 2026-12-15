@@ -226,7 +226,7 @@ void versioned_read() {
             int version = 0;
             input >> version;
             if (version != 1)
-                throw CError("unsupported version");
+                throw CLegacyException("unsupported version");
             c.transitionCompatibility(CompatibilityMode::TRANSLATED);
             if (!c.selectedProfile(CHealth::staticClassInfo()))
                 c.selectCompatibility(CHealth::staticClassInfo(), profile());
@@ -270,11 +270,11 @@ void configured_version_notification() {
                      [](const CHealth& o) { return static_cast<std::uint16_t>(2 * o.m_health); },
                      [](CHealth& o, std::uint16_t value) {
                          if (value % 2 != 0)
-                             throw CError("nonintegral historical health");
+                             throw CLegacyException("nonintegral historical health");
                          o.m_health = static_cast<std::uint8_t>(value / 2);
                      })},
                 CName{"LaterHealth", "Later Health"}};
-        throw CError("unsupported asset version");
+        throw CLegacyException("unsupported asset version");
     };
     const auto fresh = [] {
         CContext c;
@@ -316,7 +316,7 @@ void configured_version_notification() {
             auto result_ptr = physical.readTree(in, active);
             ++decoded_payloads;
             if (reject_after_payload_bool)
-                throw CError("application rejected decoded document");
+                throw CLegacyException("application rejected decoded document");
             return result_ptr;
         });
     };
@@ -590,7 +590,7 @@ void whole_class_translation() {
                 native.m_label = source.m_caption;
                 const auto total = source.m_base + source.m_bonus;
                 if (total < 1 || total > 100)
-                    throw CError("translated health outside native range");
+                    throw CLegacyException("translated health outside native range");
                 native.m_health = static_cast<std::uint8_t>(total);
             })};
     CContext options;
@@ -631,7 +631,7 @@ void whole_class_translation() {
             CClassTranslation::between<CHealthLinks, CLegacyLinks>(
                 [](const CHealthLinks& native, CLegacyLinks& source) {
                     if (native.m_pFirst != native.m_pSecond)
-                        throw CError("historical schema requires equal references");
+                        throw CLegacyException("historical schema requires equal references");
                     source.m_pShared = native.m_pFirst;
                 },
                 [](CHealthLinks& native, const CLegacyLinks& source) {

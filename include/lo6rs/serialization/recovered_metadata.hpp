@@ -42,7 +42,7 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                 entry.m_validated = CMetadataValue{
                     value.m_key, type_ptr->m_pType->copyBoxed(interpreted), type_ptr->m_pType};
                 entry.m_status = RecoveredMetadataStatus::VALID;
-            } catch (const CError&) {
+            } catch (const CLegacyException&) {
                 entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::invalid_argument&) {
                 entry.m_status = RecoveredMetadataStatus::INVALID_VALUE;

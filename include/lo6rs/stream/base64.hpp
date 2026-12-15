@@ -33,7 +33,7 @@ inline void write_base64(std::ostream& out, std::string_view bytes) {
 inline unsigned base64_digit(char ch) {
     const auto index = BASE64_ALPHABET.find(ch);
     if (index == std::string_view::npos)
-        throw CError("invalid Base64 payload digit");
+        throw CLegacyException("invalid Base64 payload digit");
     return static_cast<unsigned>(index);
 }
 
@@ -44,7 +44,7 @@ void scan_base64(std::istream& in, std::size_t remaining, Consume consume) {
     auto* buffer_ptr = in.rdbuf();
     while (buffer_ptr->sgetc() != EOF) {
         if (remaining < 4)
-            throw CError("Base64 payload byte limit exceeded");
+            throw CLegacyException("Base64 payload byte limit exceeded");
         remaining -= 4;
         std::array<char, 4> block{};
         for (auto& ch : block)
@@ -53,14 +53,14 @@ void scan_base64(std::istream& in, std::size_t remaining, Consume consume) {
         const auto b = base64_digit(block[1]);
         if (block[2] == '=') {
             if (block[3] != '=' || (b & 15u) != 0 || buffer_ptr->sgetc() != EOF)
-                throw CError("invalid Base64 payload padding");
+                throw CLegacyException("invalid Base64 payload padding");
             consume(static_cast<char>((a << 2) | (b >> 4)));
             return;
         }
         const auto c = base64_digit(block[2]);
         if (block[3] == '=') {
             if ((c & 3u) != 0 || buffer_ptr->sgetc() != EOF)
-                throw CError("invalid Base64 payload padding");
+                throw CLegacyException("invalid Base64 payload padding");
             consume(static_cast<char>((a << 2) | (b >> 4)));
             consume(static_cast<char>(((b & 15u) << 4) | (c >> 2)));
             return;
@@ -119,7 +119,7 @@ public:
         std::istringstream raw(std::move(bytes));
         value(raw);
         if (!raw || raw.rdbuf()->sgetc() != EOF)
-            throw CError("unconsumed or invalid Base64 payload");
+            throw CLegacyException("unconsumed or invalid Base64 payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
         read_framed_value(*m_pFrame, in, c, [&](std::istream& encoded) {

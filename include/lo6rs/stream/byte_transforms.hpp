@@ -45,7 +45,7 @@ class CByteTransformPipeline {
     std::string apply(std::string_view bytes, const CContext& c, bool forward) const {
         const auto count = m_stages.size();
         if (bytes.size() > limit(forward ? 0 : count, c))
-            throw CError("transform input byte limit exceeded");
+            throw CLegacyException("transform input byte limit exceeded");
         std::string current(bytes);
         for (std::size_t i = 0; i < count; ++i) {
             const auto stage = forward ? i : count - 1 - i;
@@ -56,7 +56,7 @@ class CByteTransformPipeline {
                 const auto consumed =
                     forward ? transform.encode(current, out) : transform.decode(current, out);
                 if (consumed != current.size())
-                    throw CError("transform did not consume complete input");
+                    throw CLegacyException("transform did not consume complete input");
             });
             current = std::move(next);
         }
@@ -69,7 +69,7 @@ public:
         : m_maxDecodedBytes(max_decoded_bytes), m_stages(std::move(stages)) {
         for (const auto& stage : m_stages)
             if (!stage.m_pTransform)
-                throw CError("missing byte transform");
+                throw CLegacyException("missing byte transform");
     }
     std::size_t decodedLimit() const noexcept {
         return m_maxDecodedBytes;
@@ -91,7 +91,7 @@ class CModularByteDelta final : public CByteTransform {
 
     std::size_t apply(std::string_view bytes, std::ostream& out, bool forward) const {
         if (!m_resets.empty() && m_resets.back() >= bytes.size())
-            throw CError("delta reset outside input extent");
+            throw CLegacyException("delta reset outside input extent");
         unsigned previous = 0;
         std::size_t reset = 0;
         for (std::size_t i = 0; i < bytes.size(); ++i) {
@@ -112,7 +112,7 @@ public:
         std::size_t previous = 0;
         for (auto reset : m_resets) {
             if (reset <= previous)
-                throw CError("delta resets must be strictly increasing positive offsets");
+                throw CLegacyException("delta resets must be strictly increasing positive offsets");
             previous = reset;
         }
     }
@@ -134,7 +134,7 @@ class CTransformedField final : public CStreamFieldCodec {
         read_framed_value(*m_pFrame, in, c, [&](std::istream& payload) {
             for (auto ch = payload.rdbuf()->sbumpc(); ch != EOF; ch = payload.rdbuf()->sbumpc()) {
                 if (bytes.size() == maximum)
-                    throw CError("transformed field encoded byte limit exceeded");
+                    throw CLegacyException("transformed field encoded byte limit exceeded");
                 bytes.push_back(static_cast<char>(ch));
             }
         });
@@ -180,7 +180,7 @@ public:
         std::istringstream raw(decode(in, c));
         value(raw);
         if (!raw || raw.rdbuf()->sgetc() != EOF)
-            throw CError("unconsumed transformed field payload");
+            throw CLegacyException("unconsumed transformed field payload");
     }
     void skip(std::istream& in, const CContext& c) const override {
         (void)decode(in, c);

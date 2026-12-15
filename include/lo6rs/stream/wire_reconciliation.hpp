@@ -52,7 +52,7 @@ public:
     explicit CCanonicalInput(std::size_t limit) : m_limit(limit) {}
     void append(std::string_view bytes) {
         if (bytes.size() > m_limit - m_bytes.size())
-            throw CError("reconciliation byte budget exceeded");
+            throw CLegacyException("reconciliation byte budget exceeded");
         m_bytes.append(bytes);
     }
     void count(std::size_t size) {
@@ -72,7 +72,7 @@ public:
 };
 inline void validateLimits(const CReconciliationLimits& limits) {
     if (limits.m_fanout < 2 || limits.m_fanout > 64 || !limits.m_maxRounds || !limits.m_maxQueries)
-        throw CError("invalid reconciliation limits");
+        throw CLegacyException("invalid reconciliation limits");
 }
 inline std::vector<CReconciliationRange> subranges(const CReconciliationQuery& query) {
     std::vector<CReconciliationRange> result;
@@ -104,12 +104,12 @@ private:
         auto result = m_pDigest->digest(bytes);
         if (result.empty() || result.size() > m_limits.m_maxField ||
             result.size() > m_limits.m_maxBytes)
-            throw CError("invalid reconciliation digest extent");
+            throw CLegacyException("invalid reconciliation digest extent");
         return result;
     }
     void field(std::string_view bytes) const {
         if (bytes.size() > m_limits.m_maxField)
-            throw CError("reconciliation field limit exceeded");
+            throw CLegacyException("reconciliation field limit exceeded");
     }
     std::size_t lower(std::string_view key) const {
         return static_cast<std::size_t>(std::lower_bound(m_entries.begin(), m_entries.end(), key,
@@ -132,7 +132,7 @@ private:
             field(*range.m_upper);
         if (range.m_lower && range.m_upper &&
             !reconciliation_detail::less(*range.m_lower, *range.m_upper))
-            throw CError("invalid reconciliation range");
+            throw CLegacyException("invalid reconciliation range");
         return {range.m_lower ? upper(*range.m_lower) : 0,
                 range.m_upper ? lower(*range.m_upper) : m_entries.size()};
     }
@@ -143,7 +143,7 @@ public:
         : m_entries(std::move(entries)), m_pDigest(std::move(digest_ptr)), m_limits(limits) {
         reconciliation_detail::validateLimits(limits);
         if (!m_pDigest || m_pDigest->identity().empty() || m_entries.size() > limits.m_maxEntries)
-            throw CError("invalid reconciliation snapshot");
+            throw CLegacyException("invalid reconciliation snapshot");
         field(m_pDigest->identity());
         std::sort(m_entries.begin(), m_entries.end(), [](const auto& a, const auto& b) {
             return reconciliation_detail::less(a.m_key, b.m_key);
@@ -155,7 +155,7 @@ public:
         for (std::size_t i = 0; i < m_entries.size(); ++i) {
             const auto& entry = m_entries[i];
             if (i && entry.m_key == m_entries[i - 1].m_key)
-                throw CError("duplicate reconciliation key");
+                throw CLegacyException("duplicate reconciliation key");
             field(entry.m_key);
             field(entry.m_value);
             whole.text(entry.m_key);
@@ -165,7 +165,7 @@ public:
             value.text(entry.m_value);
             auto hash = digest(value.bytes());
             if (hash.size() > limits.m_maxBytes - digest_bytes)
-                throw CError("reconciliation digest budget exceeded");
+                throw CLegacyException("reconciliation digest budget exceeded");
             digest_bytes += hash.size();
             m_valueDigests.push_back(std::move(hash));
         }
@@ -221,7 +221,7 @@ public:
     CReconciliationAnswer answer(const CReconciliationQuery& query) const {
         (void)interval(query.m_range);
         if (query.m_pivots.size() >= m_limits.m_fanout)
-            throw CError("too many reconciliation pivots");
+            throw CLegacyException("too many reconciliation pivots");
         CReconciliationAnswer result;
         auto previous = query.m_range.m_lower;
         for (const auto& pivot : query.m_pivots) {
@@ -231,7 +231,7 @@ public:
                 (previous && !reconciliation_detail::less(*previous, pivot.m_key)) ||
                 (query.m_range.m_upper &&
                  !reconciliation_detail::less(pivot.m_key, *query.m_range.m_upper)))
-                throw CError("invalid reconciliation pivot");
+                throw CLegacyException("invalid reconciliation pivot");
             auto pos = lower(pivot.m_key);
             result.m_matches.push_back(pos < m_entries.size() &&
                                        m_entries[pos].m_key == pivot.m_key &&

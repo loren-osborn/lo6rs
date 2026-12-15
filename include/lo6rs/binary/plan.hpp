@@ -12,7 +12,7 @@ inline std::shared_ptr<const CStreamIndexCodec> index_component(BinaryIndexEncod
     case BinaryIndexEncoding::VARUINT:
         return varuint_index();
     }
-    throw CError("invalid binary index encoding");
+    throw CLegacyException("invalid binary index encoding");
 }
 inline std::shared_ptr<const CStreamStringCodec> string_component(StringRepresentation mode) {
     switch (mode) {
@@ -25,7 +25,7 @@ inline std::shared_ptr<const CStreamStringCodec> string_component(StringRepresen
     case StringRepresentation::DICTIONARY:
         return dictionary_string();
     }
-    throw CError("invalid binary string representation");
+    throw CLegacyException("invalid binary string representation");
 }
 inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration& f) {
     if (f.m_valueComponents)
@@ -85,23 +85,23 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
             break;
         }
         default:
-            throw CError("invalid binary section");
+            throw CLegacyException("invalid binary section");
         }
     }
     if (f.m_extraSections.size() > UINT32_MAX)
-        throw CError("too many configured stream sections");
+        throw CLegacyException("too many configured stream sections");
     for (const auto& section : f.m_extraSections) {
         if (!section)
-            throw CError("missing stream section component");
+            throw CLegacyException("missing stream section component");
         require_stream_representation(section->representation(), StreamDocumentKind::BINARY);
         auto spec = section->specification();
         if (spec.m_name == "strings" || spec.m_name == "classes" || spec.m_name == "objects")
-            throw CError("reserved binary section name");
+            throw CLegacyException("reserved binary section name");
         // Object reconstruction is not a section-state service. Do not accept
         // dependencies on reconstructed objects that would run too early.
         if (std::find(spec.m_readDependencies.begin(), spec.m_readDependencies.end(), "objects") !=
             spec.m_readDependencies.end())
-            throw CError("custom section cannot depend on reconstructed objects");
+            throw CLegacyException("custom section cannot depend on reconstructed objects");
         slots.push_back(3 + extra_names.size());
         extra_names.push_back(spec.m_name);
         specs.push_back(std::move(spec));
@@ -113,13 +113,13 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
         if (catalog.empty())
             continue;
         if (!indexed_catalogs.emplace(catalog).second)
-            throw CError("duplicate indexed resource catalog");
+            throw CLegacyException("duplicate indexed resource catalog");
         if (f.m_revision <= 3)
-            throw CError("indexed resource references require a distinct revision greater than 3");
+            throw CLegacyException("indexed resource references require a distinct revision greater than 3");
         auto object = std::find_if(specs.begin(), specs.end(),
                                    [](const auto& spec) { return spec.m_name == "objects"; });
         if (object == specs.end())
-            throw CError("indexed resource catalog requires object section");
+            throw CLegacyException("indexed resource catalog requires object section");
         if (std::find(object->m_readDependencies.begin(), object->m_readDependencies.end(),
                       extra_names[i]) == object->m_readDependencies.end())
             object->m_readDependencies.push_back(extra_names[i]);
@@ -128,14 +128,14 @@ inline CSectionLayout section_layout(const CBinaryConfiguration& f,
     (void)CStreamSectionPlan(specs);
     if (!f.m_sectionOrder.empty()) {
         if (f.m_sectionOrder.size() != specs.size())
-            throw CError("incomplete stream section order");
+            throw CLegacyException("incomplete stream section order");
         memory::Vector<CStreamSectionSpec> ordered;
         memory::Vector<std::size_t> ordered_slots;
         for (const auto& name : f.m_sectionOrder) {
             auto found = std::find_if(specs.begin(), specs.end(),
                                       [&](const auto& spec) { return spec.m_name == name; });
             if (found == specs.end())
-                throw CError("unknown stream section in physical order");
+                throw CLegacyException("unknown stream section in physical order");
             ordered.push_back(*found);
             ordered_slots.push_back(slots[static_cast<std::size_t>(found - specs.begin())]);
         }
@@ -153,39 +153,39 @@ inline std::size_t slot(BinarySection s) {
     case BinarySection::OBJECTS:
         return 2;
     }
-    throw CError("invalid binary section");
+    throw CLegacyException("invalid binary section");
 }
 inline void validate(const CBinaryConfiguration& f) {
     std::array<bool, 3> have{};
     for (auto s : f.m_sections) {
         auto i = slot(s);
         if (have[i])
-            throw CError("duplicate binary section");
+            throw CLegacyException("duplicate binary section");
         have[i] = true;
     }
     if (!have[2] || have[0] != f.usesStringDictionary() ||
         have[1] !=
             (f.m_schemas == BinarySchemaSource::EMBEDDED || bool(f.m_pClassDescriptionDigest)))
-        throw CError("binary configuration has missing or unused sections");
+        throw CLegacyException("binary configuration has missing or unused sections");
     if ((!f.m_magic.empty() && f.m_magic.size() != 4) ||
         (f.m_magic.empty() && f.m_sections.size() != 1))
-        throw CError("binary dictionaries require a four-byte magic and section header");
+        throw CLegacyException("binary dictionaries require a four-byte magic and section header");
     if (f.m_magic.empty() &&
         (!f.m_extraSections.empty() || !f.m_sectionOrder.empty() || f.m_pHeaderComponent))
-        throw CError("bare binary cannot contain additional sections");
+        throw CLegacyException("bare binary cannot contain additional sections");
     if (!f.m_magic.empty() &&
         (f.customComponents() || !f.m_extraSections.empty() || !f.m_sectionOrder.empty()) &&
         f.m_revision <= 1)
-        throw CError("custom binary components require a distinct sectioned format revision");
+        throw CLegacyException("custom binary components require a distinct sectioned format revision");
     if (bool(f.m_externalStrings) != bool(f.m_pStringDictionaryDigest) ||
         (f.m_externalStrings && (f.m_magic.empty() || f.m_revision <= 1 || !have[0] ||
                                  f.m_pStringDictionaryDigest->identity().empty())))
-        throw CError("external string dictionary requires a versioned string section and digest");
+        throw CLegacyException("external string dictionary requires a versioned string section and digest");
     if (bool(f.m_pStringEntryComponent) != bool(f.m_pStringCountComponent))
-        throw CError("counted string dictionary requires both entry and count codecs");
+        throw CLegacyException("counted string dictionary requires both entry and count codecs");
     if (f.m_pStringEntryComponent) {
         if (!have[0] || f.m_externalStrings || f.m_magic.empty() || f.m_revision <= 1)
-            throw CError("counted string dictionary requires a versioned embedded string section");
+            throw CLegacyException("counted string dictionary requires a versioned embedded string section");
         const auto& entry = *f.m_pStringEntryComponent;
         const auto& count = *f.m_pStringCountComponent;
         require_stream_representation(entry.representation(), StreamDocumentKind::BINARY);
@@ -196,14 +196,14 @@ inline void validate(const CBinaryConfiguration& f) {
         if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
             !entry.sectionDependencies().empty())
-            throw CError("string dictionary entry codec requires unavailable bootstrap knowledge");
+            throw CLegacyException("string dictionary entry codec requires unavailable bootstrap knowledge");
     }
     if (bool(f.m_pClassStringComponent) != bool(f.m_pClassIndexComponent))
-        throw CError("independent class dictionary requires both string and index codecs");
+        throw CLegacyException("independent class dictionary requires both string and index codecs");
     if (f.m_pClassStringComponent) {
         if (!have[1] || f.m_externalClasses || f.m_schemas != BinarySchemaSource::EMBEDDED ||
             f.m_magic.empty() || f.m_revision <= 1)
-            throw CError(
+            throw CLegacyException(
                 "independent class dictionary requires a versioned embedded class section");
         const auto& entry = *f.m_pClassStringComponent;
         const auto& index = *f.m_pClassIndexComponent;
@@ -215,33 +215,33 @@ inline void validate(const CBinaryConfiguration& f) {
         if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
             !entry.sectionDependencies().empty())
-            throw CError("class dictionary string codec requires unavailable bootstrap knowledge");
+            throw CLegacyException("class dictionary string codec requires unavailable bootstrap knowledge");
     }
     if (f.m_externalClasses &&
         (!f.m_pClassDictionaryDigest || f.m_schemas != BinarySchemaSource::EMBEDDED))
-        throw CError(
+        throw CLegacyException(
             "external indexed class dictionary requires global digest and indexed classes");
     if (f.m_pClassDictionaryDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))
-        throw CError("class dictionary digest requires versioned indexed classes");
+        throw CLegacyException("class dictionary digest requires versioned indexed classes");
     if (f.m_pClassDescriptionDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_pClassDescriptionDigest->identity().empty()))
-        throw CError("class description digest requires a versioned sectioned format");
+        throw CLegacyException("class description digest requires a versioned sectioned format");
     if (f.m_pDynamicVocabularyDigest &&
         (f.m_magic.empty() || f.m_revision <= 2 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pDynamicVocabularyDigest->identity().empty()))
-        throw CError(
+        throw CLegacyException(
             "dynamic vocabulary digest requires revision greater than 2 and indexed classes");
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
-        throw CError("versioned binary schema requires exactly one version map or provider");
+        throw CLegacyException("versioned binary schema requires exactly one version map or provider");
     if (f.m_schemas != BinarySchemaSource::VERSIONED_EXTERNAL &&
         (!f.m_classVersions.empty() || f.m_classVersion))
-        throw CError("unused external class-version configuration");
+        throw CLegacyException("unused external class-version configuration");
     if (f.m_schemas != BinarySchemaSource::EMBEDDED &&
         f.m_evolution != BinarySchemaEvolution::EXACT)
-        throw CError("external schema requires exact positional layout");
+        throw CLegacyException("external schema requires exact positional layout");
     for (auto mode :
          {f.m_strings, f.representation(StreamStringRole::CLASS_NAME),
           f.representation(StreamStringRole::SCHEMA), f.representation(StreamStringRole::ENUM_NAME),
@@ -253,36 +253,36 @@ inline void validate(const CBinaryConfiguration& f) {
         case StringRepresentation::DICTIONARY:
             break;
         default:
-            throw CError("invalid string representation");
+            throw CLegacyException("invalid string representation");
         }
     }
     if (f.m_stringOffsets != BinaryOffsetEncoding::FIXED32 &&
         f.m_stringOffsets != BinaryOffsetEncoding::FIXED64)
-        throw CError("invalid string offset encoding");
+        throw CLegacyException("invalid string offset encoding");
     switch (f.m_schemas) {
     case BinarySchemaSource::EXTERNAL:
     case BinarySchemaSource::VERSIONED_EXTERNAL:
     case BinarySchemaSource::EMBEDDED:
         break;
     default:
-        throw CError("invalid schema source");
+        throw CLegacyException("invalid schema source");
     }
     auto valid_index = [](BinaryIndexEncoding e) {
         return e == BinaryIndexEncoding::FIXED32 || e == BinaryIndexEncoding::VARUINT;
     };
     if (!valid_index(f.m_indices) || !valid_index(f.m_collectionCounts))
-        throw CError("invalid index or collection count encoding");
+        throw CLegacyException("invalid index or collection count encoding");
     if (f.m_integers != BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN &&
         f.m_integers != BinaryIntegerEncoding::ZIGZAG_VARUINT)
-        throw CError("invalid integer encoding");
+        throw CLegacyException("invalid integer encoding");
     if (f.m_references != BinaryReferenceEncoding::LEGACY_STRING &&
         f.m_references != BinaryReferenceEncoding::NUMERIC)
-        throw CError("invalid reference encoding");
+        throw CLegacyException("invalid reference encoding");
     if (f.m_framing != BinaryFieldFraming::POSITIONAL &&
         f.m_framing != BinaryFieldFraming::LENGTH_PREFIXED)
-        throw CError("invalid field framing");
+        throw CLegacyException("invalid field framing");
     if (f.m_evolution != BinarySchemaEvolution::EXACT &&
         f.m_evolution != BinarySchemaEvolution::COMPATIBLE)
-        throw CError("invalid schema evolution policy");
+        throw CLegacyException("invalid schema evolution policy");
 }
 } // namespace lo6rs::serialization::binary_detail

@@ -13,7 +13,7 @@ inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted_bool,
     if (base && base->isA(expected))
         return false;
     if (hinted_bool || (base && !expected.isA(*base)))
-        throw CError(std::string(error) + std::string(name));
+        throw CLegacyException(std::string(error) + std::string(name));
     base = &expected;
     return true;
 }

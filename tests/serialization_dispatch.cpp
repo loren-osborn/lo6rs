@@ -11,7 +11,7 @@ using namespace lo6rs::serialization;
 template <class F> void rejects(F&& action) {
     try {
         action();
-    } catch (const CError&) {
+    } catch (const CLegacyException&) {
         return;
     }
     throw std::runtime_error("expected serialization rejection");

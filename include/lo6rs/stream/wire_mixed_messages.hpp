@@ -34,11 +34,11 @@ class CWireMixedMessageCodec {
             // Full transfers cannot reach token or extent validation for a
             // reconciliation scope. Discard that branch at instantiation time.
             if constexpr (std::is_same_v<Message, CWireDictionaryTransfer>) {
-                throw CError("full transfer forbidden for reconciliation scope");
+                throw CLegacyException("full transfer forbidden for reconciliation scope");
             } else {
                 ptr->validate(token(message));
                 if (bytes > ptr->limits().m_maxBytes)
-                    throw CError("mixed reconciliation frame extent exceeded");
+                    throw CLegacyException("mixed reconciliation frame extent exceeded");
             }
         }
     }
@@ -49,12 +49,12 @@ public:
         : m_full(limits), m_maxFrame(limits.limits().m_maxGraphBytes),
           m_maxString(limits.limits().m_maxString) {
         if (contracts.size() > limits.limits().m_maxCollection)
-            throw CError("mixed Wire contract count exceeded");
+            throw CLegacyException("mixed Wire contract count exceeded");
         for (auto& value : contracts) {
             auto scope = std::string(value.scope());
             if (scope.size() > m_maxString ||
                 !m_reconciliation.emplace(std::move(scope), std::move(value)).second)
-                throw CError("invalid or duplicate mixed Wire scope");
+                throw CLegacyException("invalid or duplicate mixed Wire scope");
         }
     }
     std::string encode(const CWireMixedEvent& event) const {
@@ -64,7 +64,7 @@ public:
                 if constexpr (isRefinement<T>) {
                     const auto* ptr = contract(message.m_token.m_scope);
                     if (!ptr)
-                        throw CError("unregistered mixed reconciliation scope");
+                        throw CLegacyException("unregistered mixed reconciliation scope");
                     return CWireReconciliationCodec(*ptr).encode(message);
                 } else {
                     validateFull(message, 0);
@@ -75,13 +75,13 @@ public:
             },
             event);
         if (bytes.size() > m_maxFrame)
-            throw CError("mixed Wire frame extent exceeded");
+            throw CLegacyException("mixed Wire frame extent exceeded");
         return bytes;
     }
     /// Decode exactly one frame. Never select a new scope or strategy from input.
     CWireMixedEvent decode(std::string_view bytes) const {
         if (bytes.size() < 8 || bytes.size() > m_maxFrame)
-            throw CError("mixed Wire frame extent exceeded");
+            throw CLegacyException("mixed Wire frame extent exceeded");
         if (bytes.substr(0, 4) == "LWN1") {
             auto full = m_full.decode(bytes);
             return std::visit(
@@ -92,19 +92,19 @@ public:
                 std::move(full));
         }
         if (bytes.substr(0, 4) != "LWR1")
-            throw CError("unknown mixed Wire frame family");
+            throw CLegacyException("unknown mixed Wire frame family");
         // Only inspect the common, length-framed scope prefix to choose the
         // already registered codec. The selected codec then validates all bytes.
         std::istringstream prefix{std::string(bytes.substr(4))};
         if (network_index32()->read(prefix) != bytes.size() - 8 || bytes.size() < 13)
-            throw CError("invalid mixed Wire frame extent");
+            throw CLegacyException("invalid mixed Wire frame extent");
         (void)detail::get(prefix);
         const auto size = network_index32()->read(prefix);
         if (!size || size > m_maxString || size > bytes.size() - 13)
-            throw CError("invalid mixed Wire scope extent");
+            throw CLegacyException("invalid mixed Wire scope extent");
         const auto* ptr = contract(bytes.substr(13, size));
         if (!ptr)
-            throw CError("unregistered mixed reconciliation scope");
+            throw CLegacyException("unregistered mixed reconciliation scope");
         auto refinement = CWireReconciliationCodec(*ptr).decode(bytes);
         return std::visit([](auto&& message) -> CWireMixedEvent { return std::move(message); },
                           std::move(refinement));
@@ -113,13 +113,13 @@ public:
     CWireMixedEvent read(std::istream& in, std::size_t available = SIZE_MAX) const {
         const auto limit = std::min(available, m_maxFrame);
         if (limit < 8)
-            throw CError("mixed Wire frame extent exceeded");
+            throw CLegacyException("mixed Wire frame extent exceeded");
         auto magic = detail::sized_string_read(in, 4, 4, std::string{});
         if (magic != "LWN1" && magic != "LWR1")
-            throw CError("unknown mixed Wire frame family");
+            throw CLegacyException("unknown mixed Wire frame family");
         const auto extent = network_index32()->read(in);
         if (!extent || extent > limit - 8)
-            throw CError("mixed Wire frame extent exceeded");
+            throw CLegacyException("mixed Wire frame extent exceeded");
         std::ostringstream frame;
         detail::literal(frame, magic);
         network_index32()->write(frame, extent);

@@ -114,13 +114,13 @@ struct CDocumentTransport {
                              std::uint32_t flags) const {
         if (m_configuration.m_magic.empty() ||
             sections.size() != 3 + m_configuration.m_extraSections.size())
-            throw CError("sectioned binary document required");
+            throw CLegacyException("sectioned binary document required");
         memory::Vector<std::uint64_t> offsets(sections.size());
         std::uint64_t total = headerSize();
         for (auto slot : m_layout.m_slots) {
             offsets[slot] = total;
             if (total > max_bytes || sections[slot].size() > max_bytes - total)
-                throw CError("configured binary document byte budget exceeded");
+                throw CLegacyException("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
         CStreamBinaryHeader header{m_configuration.m_magic, m_configuration.m_revision, flags,
@@ -131,7 +131,7 @@ struct CDocumentTransport {
         std::ostream header_out(&header_limit);
         m_header.write(header_out, header);
         if (!header_out || header_remaining)
-            throw CError("binary header extent mismatch");
+            throw CLegacyException("binary header extent mismatch");
         return std::move(header_buffer).str();
     }
     /// Assemble already encoded sections, without native schema or object knowledge.
@@ -140,14 +140,14 @@ struct CDocumentTransport {
         if (m_configuration.m_magic.empty()) {
             detail::literal(out, sections[2]);
             if (!out)
-                throw CError("configured binary document write failed");
+                throw CLegacyException("configured binary document write failed");
             return;
         }
         detail::literal(out, encodeHeader(sections, max_bytes, flags));
         for (auto slot : m_layout.m_slots)
             detail::literal(out, sections[slot]);
         if (!out)
-            throw CError("configured binary document write failed");
+            throw CLegacyException("configured binary document write failed");
     }
     CBinarySectionBuffers stage(memory::Vector<std::string> sections, std::size_t max_bytes,
                                 std::uint32_t flags) const {
@@ -161,19 +161,19 @@ struct CDocumentTransport {
     /// Parse an exact header before any payload is accessed.
     CStreamBinaryHeader readHeader(std::istream& in, std::size_t max_bytes) const {
         if (m_configuration.m_magic.empty())
-            throw CError("bare binary has no inspectable document header");
+            throw CLegacyException("bare binary has no inspectable document header");
         if (max_bytes < headerSize())
-            throw CError("binary header byte limit exceeded");
+            throw CLegacyException("binary header byte limit exceeded");
         detail::CLimitedInput header_limit(in.rdbuf(), headerSize());
         std::istream header_in(&header_limit);
         auto header = m_header.read(header_in, m_configuration.m_extraSections.size());
         if (!header_in || header_limit.remaining() || header.m_magic != m_configuration.m_magic ||
             header.m_revision != m_configuration.m_revision)
-            throw CError("invalid binary header, magic or revision");
+            throw CLegacyException("invalid binary header, magic or revision");
         if (header.m_offsets.size() != 3 + m_configuration.m_extraSections.size())
-            throw CError("binary header offset inventory mismatch");
+            throw CLegacyException("binary header offset inventory mismatch");
         if ((header.m_flags & GRAPH_FLAG) && (header.m_flags & DIRECT_OBJECT_FLAG))
-            throw CError("invalid binary document mode");
+            throw CLegacyException("invalid binary document mode");
         return header;
     }
     /// Validate every offset, including disabled slots and empty auxiliary sections.
@@ -183,7 +183,7 @@ struct CDocumentTransport {
         const auto& offsets = header.m_offsets;
         const auto total = header.m_total;
         if (total > max_bytes || total < headerSize())
-            throw CError("binary document size limit exceeded");
+            throw CLegacyException("binary document size limit exceeded");
         memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
         std::uint64_t cursor = headerSize();
         for (std::size_t j = 0; j < m_layout.m_slots.size(); ++j) {
@@ -192,18 +192,18 @@ struct CDocumentTransport {
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
                  !(allow_empty_objects_bool && i == 2 && !(header.m_flags & GRAPH_FLAG))))
-                throw CError("invalid binary section offsets");
+                throw CLegacyException("invalid binary section offsets");
             sizes[i] = static_cast<std::size_t>(end - cursor);
             cursor = end;
         }
         for (std::size_t i = 0; i < offsets.size(); ++i)
             if (!sizes[i] && offsets[i])
-                throw CError("unexpected binary section offset");
+                throw CLegacyException("unexpected binary section offset");
         return sizes;
     }
     CStreamBinaryHeader independentHeader(const std::string& bytes, std::size_t max_bytes) const {
         if (bytes.size() != headerSize())
-            throw CError("invalid independent binary header extent");
+            throw CLegacyException("invalid independent binary header extent");
         std::istringstream in(bytes);
         auto header = readHeader(in, max_bytes);
         require_end(in);
@@ -214,12 +214,12 @@ struct CDocumentTransport {
         const auto header = independentHeader(buffers.m_header, max_bytes);
         const auto sizes = sectionSizes(header, max_bytes, true);
         if (buffers.m_sections.size() != m_layout.m_slots.size())
-            throw CError("invalid independent binary section inventory");
+            throw CLegacyException("invalid independent binary section inventory");
         for (std::size_t i = 0; i < m_layout.m_slots.size(); ++i) {
             auto found = buffers.m_sections.find(m_layout.m_plan.sections()[i].m_name);
             if (found == buffers.m_sections.end() ||
                 found->second.size() != *sizes[m_layout.m_slots[i]])
-                throw CError("invalid independent binary section extent");
+                throw CLegacyException("invalid independent binary section extent");
         }
         return static_cast<std::size_t>(header.m_total);
     }
@@ -246,7 +246,7 @@ struct CDocumentTransport {
     CBinarySectionBuffers load(std::string header_bytes, const BinarySectionSource& source,
                                std::size_t max_bytes) const {
         if (!source)
-            throw CError("missing binary section source");
+            throw CLegacyException("missing binary section source");
         const auto header = independentHeader(header_bytes, max_bytes);
         const auto sizes = sectionSizes(header, max_bytes, true);
         CBinarySectionBuffers result;
@@ -256,7 +256,7 @@ struct CDocumentTransport {
             const auto extent = *sizes[m_layout.m_slots[i]];
             auto bytes = source(name, extent);
             if (!bytes || bytes->size() != extent)
-                throw CError("missing or incorrect independent binary section extent");
+                throw CLegacyException("missing or incorrect independent binary section extent");
             result.m_sections.emplace(name, std::move(*bytes));
         }
         return result;
@@ -292,7 +292,7 @@ struct CDocumentTransport {
         constexpr auto INSPECT_BITS = GRAPH_FLAG | DIRECT_OBJECT_FLAG | DYNAMIC_VOCABULARY_FLAG |
                                       ADDRESS_IDENTITY_FLAG | LEGACY_RESOURCE_FLAG;
         if ((flags ^ expected_flags) & ~(inspect_bool ? INSPECT_BITS : 0u))
-            throw CError("binary document configuration or mode mismatch");
+            throw CLegacyException("binary document configuration or mode mismatch");
         const auto sizes = sectionSizes(header, max_bytes, allow_empty_objects_bool);
         memory::Vector<std::string> sections(sizes.size());
         for (auto i : m_layout.m_slots) {
@@ -302,7 +302,7 @@ struct CDocumentTransport {
                 while (size) {
                     auto chunk = std::min(size, scratch.size());
                     if (!in.read(scratch.data(), static_cast<std::streamsize>(chunk)))
-                        throw CError("truncated binary object section");
+                        throw CLegacyException("truncated binary object section");
                     size -= chunk;
                 }
             } else

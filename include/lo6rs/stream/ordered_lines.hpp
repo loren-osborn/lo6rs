@@ -61,12 +61,12 @@ public:
     }
     std::string_view name() const {
         if (!isField())
-            throw CError("ordered line is not a field");
+            throw CLegacyException("ordered line is not a field");
         return std::string_view(m_bytes).substr(m_indent, m_separator - m_indent);
     }
     std::string_view value() const {
         if (!isField())
-            throw CError("ordered line is not a field");
+            throw CLegacyException("ordered line is not a field");
         return std::string_view(m_bytes).substr(m_value);
     }
 };
@@ -104,23 +104,23 @@ class COrderedLineGrammar {
             m_options.m_indentUnit.find_first_not_of(" \t") != std::string::npos ||
             (m_options.m_nullToken &&
              (m_options.m_nullToken->empty() || !clean(*m_options.m_nullToken))))
-            throw CError("invalid ordered line grammar");
+            throw CLegacyException("invalid ordered line grammar");
     }
     void checkIndent(const COrderedLineRecord& record) const {
         const auto& unit = m_options.m_indentUnit;
         if (unit.empty() || record.m_kind == OrderedLineKind::BLANK)
             return;
         if (record.m_indent % unit.size() || record.m_indent / unit.size() != record.m_depth)
-            throw CError("incorrect ordered line indentation");
+            throw CLegacyException("incorrect ordered line indentation");
         for (std::size_t offset = 0; offset < record.m_indent; offset += unit.size())
             if (std::string_view(record.m_bytes).substr(offset, unit.size()) != unit)
-                throw CError("incorrect ordered line indentation");
+                throw CLegacyException("incorrect ordered line indentation");
     }
     void append(COrderedLineDocument& document, std::vector<std::size_t>& parents,
                 std::string bytes, const CContext& c) const {
         if (bytes.size() > c.limits().m_maxString || !clean(bytes) ||
             document.m_records.size() >= c.limits().m_maxCollection || !c.limits().m_maxDepth)
-            throw CError("ordered line exceeds lexical limits");
+            throw CLegacyException("ordered line exceeds lexical limits");
         COrderedLineRecord record;
         record.m_bytes = std::move(bytes);
         const auto first = record.m_bytes.find_first_not_of(" \t");
@@ -136,21 +136,21 @@ class COrderedLineGrammar {
                 document.m_records.back().kind() != OrderedLineKind::FIELD ||
                 document.m_records.back().depth() != record.m_depth ||
                 parents.size() >= c.limits().m_maxDepth - 1)
-                throw CError("unbound ordered line opening or depth exceeded");
+                throw CLegacyException("unbound ordered line opening or depth exceeded");
             record.m_kind = OrderedLineKind::OPEN;
             // Marker is at the header's depth; its parent is the owning field.
             record.m_parent = document.m_records.size() - 1;
             parents.push_back(*record.m_parent);
         } else if (body == m_options.m_close) {
             if (parents.empty())
-                throw CError("unmatched ordered line closing");
+                throw CLegacyException("unmatched ordered line closing");
             record.m_kind = OrderedLineKind::CLOSE;
             parents.pop_back();
             --record.m_depth;
         } else if (const auto pos = body.find(m_options.m_separator);
                    pos != std::string_view::npos) {
             if (!pos)
-                throw CError("empty ordered line field name");
+                throw CLegacyException("empty ordered line field name");
             record.m_separator = record.m_indent + pos;
             record.m_value = record.m_separator + m_options.m_separator.size();
             record.m_kind =
@@ -161,7 +161,7 @@ class COrderedLineGrammar {
         } else if (m_options.m_bAllowOpaque)
             record.m_kind = OrderedLineKind::OPAQUE;
         else
-            throw CError("unrecognized ordered line");
+            throw CLegacyException("unrecognized ordered line");
         checkIndent(record);
         document.m_records.push_back(std::move(record));
     }
@@ -173,42 +173,42 @@ class COrderedLineGrammar {
         while (remaining) {
             const auto byte = in.get();
             if (byte == std::char_traits<char>::eof())
-                throw CError("truncated ordered line extent");
+                throw CLegacyException("truncated ordered line extent");
             --remaining;
             const auto ch = static_cast<char>(byte);
             if (ch == '\n') {
                 if (pending_cr != (m_options.m_lineEnding == "\r\n"))
-                    throw CError("incorrect ordered line terminator");
+                    throw CLegacyException("incorrect ordered line terminator");
                 return line;
             }
             if (pending_cr || ch == '\0')
-                throw CError("invalid ordered line byte");
+                throw CLegacyException("invalid ordered line byte");
             if (ch == '\r') {
                 if (m_options.m_lineEnding != "\r\n")
-                    throw CError("incorrect ordered line terminator");
+                    throw CLegacyException("incorrect ordered line terminator");
                 pending_cr = true;
             } else {
                 if (line.size() >= c.limits().m_maxString)
-                    throw CError("ordered line exceeds string limit");
+                    throw CLegacyException("ordered line exceeds string limit");
                 line.push_back(ch);
             }
         }
-        throw CError("unterminated ordered line");
+        throw CLegacyException("unterminated ordered line");
     }
     std::size_t validateDocument(const COrderedLineDocument& document, const CContext& c) const {
         if (document.m_options != m_options || !c.limits().m_maxDepth ||
             document.m_records.size() > c.limits().m_maxCollection)
-            throw CError("ordered line document grammar or limit mismatch");
+            throw CLegacyException("ordered line document grammar or limit mismatch");
         auto remaining = c.limits().m_maxGraphBytes;
         for (const auto& record : document.m_records) {
             if (record.m_depth >= c.limits().m_maxDepth ||
                 (record.kind() == OrderedLineKind::OPEN &&
                  record.m_depth == c.limits().m_maxDepth - 1) ||
                 record.m_bytes.size() > c.limits().m_maxString || record.m_bytes.size() > remaining)
-                throw CError("ordered line document exceeds limit");
+                throw CLegacyException("ordered line document exceeds limit");
             remaining -= record.m_bytes.size();
             if (m_options.m_lineEnding.size() > remaining)
-                throw CError("ordered line document exceeds byte limit");
+                throw CLegacyException("ordered line document exceeds byte limit");
             remaining -= m_options.m_lineEnding.size();
         }
         return remaining;
@@ -222,27 +222,27 @@ public:
     /// final line, newline normalization, or lookahead outside this extent.
     COrderedLineDocument read(std::istream& in, std::size_t size, const CContext& c = {}) const {
         if (!in || !c.limits().m_maxDepth || size > c.limits().m_maxGraphBytes)
-            throw CError("invalid ordered line extent");
+            throw CLegacyException("invalid ordered line extent");
         COrderedLineDocument result;
         result.m_options = m_options;
         std::vector<std::size_t> parents;
         while (size)
             append(result, parents, readLine(in, size, c), c);
         if (!parents.empty())
-            throw CError("unterminated ordered line document");
+            throw CLegacyException("unterminated ordered line document");
         return result;
     }
     /// Validate a label before preparing a direct line-field binding.
     void validateFieldName(std::string_view name) const {
         if (!validToken(name) || name.find(m_options.m_separator) != std::string_view::npos)
-            throw CError("invalid ordered line field name");
+            throw CLegacyException("invalid ordered line field name");
         // A separator overlapping the end of a name would change its identity
         // under the grammar's first-occurrence splitting rule.
         const auto separator = std::string_view(m_options.m_separator);
         for (std::size_t n = 1; n < separator.size() && n <= name.size(); ++n)
             if (name.substr(name.size() - n) == separator.substr(0, n) &&
                 separator.substr(0, separator.size() - n) == separator.substr(n))
-                throw CError("ambiguous ordered line field name");
+                throw CLegacyException("ambiguous ordered line field name");
     }
     bool hasNullToken() const noexcept {
         return m_options.m_nullToken.has_value();
@@ -256,10 +256,10 @@ public:
             name.size() > c.limits().m_maxString || name.size() > remaining ||
             m_options.m_separator.size() > c.limits().m_maxString - name.size() ||
             m_options.m_separator.size() > remaining - name.size())
-            throw CError("ordered line field exceeds limit");
+            throw CLegacyException("ordered line field exceeds limit");
         const auto prefix = name.size() + m_options.m_separator.size();
         if (m_options.m_lineEnding.size() > remaining - prefix)
-            throw CError("ordered line field exceeds byte limit");
+            throw CLegacyException("ordered line field exceeds byte limit");
         return std::min(c.limits().m_maxString - prefix,
                         remaining - prefix - m_options.m_lineEnding.size());
     }
@@ -269,12 +269,12 @@ public:
                                  const CContext& c = {}) const {
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (!in || !c.limits().m_maxDepth || !c.limits().m_maxCollection)
-            throw CError("invalid ordered line field extent");
+            throw CLegacyException("invalid ordered line field extent");
         COrderedLineDocument document;
         std::vector<std::size_t> parents;
         append(document, parents, readLine(in, remaining, c), c);
         if (!document.m_records.front().isField())
-            throw CError("expected ordered line field");
+            throw CLegacyException("expected ordered line field");
         return std::move(document.m_records.front());
     }
     /// Consume one block occurrence (header, markers and descendants), or one
@@ -284,7 +284,7 @@ public:
                                    const CContext& c = {}) const {
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (!in || !c.limits().m_maxDepth || !c.limits().m_maxCollection)
-            throw CError("invalid ordered line block extent");
+            throw CLegacyException("invalid ordered line block extent");
         COrderedLineDocument result;
         result.m_options = m_options;
         std::vector<std::size_t> parents;
@@ -293,10 +293,10 @@ public:
         if (kind == OrderedLineKind::NULL_FIELD)
             return result;
         if (kind != OrderedLineKind::FIELD)
-            throw CError("expected ordered block header");
+            throw CLegacyException("expected ordered block header");
         append(result, parents, readLine(in, remaining, c), c);
         if (result.m_records.back().kind() != OrderedLineKind::OPEN)
-            throw CError("expected ordered block opening");
+            throw CLegacyException("expected ordered block opening");
         while (!parents.empty())
             append(result, parents, readLine(in, remaining, c), c);
         return result;
@@ -309,7 +309,7 @@ public:
         if (records.size() < 3 || records.front().kind() != OrderedLineKind::FIELD ||
             records[1].kind() != OrderedLineKind::OPEN || records[1].parent() != 0 ||
             records.back().kind() != OrderedLineKind::CLOSE || records.back().parent() != 0)
-            throw CError("expected complete ordered block");
+            throw CLegacyException("expected complete ordered block");
         std::string result;
         for (std::size_t i = 2; i + 1 < records.size(); ++i) {
             auto bytes = records[i].bytes();
@@ -327,7 +327,7 @@ public:
                             std::size_t remaining, const CContext& c = {}) const {
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (body.size() > remaining)
-            throw CError("ordered block body exceeds byte limit");
+            throw CLegacyException("ordered block body exceeds byte limit");
         std::istringstream source{std::string(body)};
         const auto child = read(source, body.size(), c);
         auto result = encodeField(name, tag, remaining, c);
@@ -335,7 +335,7 @@ public:
             auto budget = remaining - result.size();
             if (prefix.size() > budget || line.size() > budget - prefix.size() ||
                 m_options.m_lineEnding.size() > budget - prefix.size() - line.size())
-                throw CError("ordered block exceeds byte limit");
+                throw CLegacyException("ordered block exceeds byte limit");
             result.append(prefix);
             result.append(line);
             result += m_options.m_lineEnding;
@@ -356,10 +356,10 @@ public:
         if ((!value && !m_options.m_nullToken) ||
             (value &&
              (!clean(*value) || (m_options.m_nullToken && *value == *m_options.m_nullToken))))
-            throw CError("invalid ordered line field value");
+            throw CLegacyException("invalid ordered line field value");
         const auto payload = value ? *value : std::string_view(*m_options.m_nullToken);
         if (payload.size() > budget)
-            throw CError("ordered line field payload exceeds limit");
+            throw CLegacyException("ordered line field payload exceeds limit");
         std::string result(name);
         result += m_options.m_separator;
         result += payload;
@@ -373,13 +373,13 @@ public:
         const auto remaining = validateDocument(document, c);
         if (index >= document.m_records.size() || !document.m_records[index].isField() ||
             !clean(value))
-            throw CError("invalid ordered line value edit");
+            throw CLegacyException("invalid ordered line value edit");
         const auto prefix = document.m_records[index].m_value;
         if (value.size() > c.limits().m_maxString - prefix)
-            throw CError("ordered line value exceeds string limit");
+            throw CLegacyException("ordered line value exceeds string limit");
         const auto previous_size = document.m_records[index].value().size();
         if (value.size() > previous_size && value.size() - previous_size > remaining)
-            throw CError("ordered line value exceeds byte limit");
+            throw CLegacyException("ordered line value exceeds byte limit");
         COrderedLineDocument result;
         result.m_options = m_options;
         std::vector<std::size_t> parents;
@@ -392,7 +392,7 @@ public:
             append(result, parents, std::move(bytes), c);
         }
         if (!parents.empty())
-            throw CError("unterminated ordered line document");
+            throw CLegacyException("unterminated ordered line document");
         validateDocument(result, c);
         return result;
     }
@@ -402,7 +402,7 @@ public:
                const CContext& c = {}) const {
         validateDocument(document, c);
         if (!out)
-            throw CError("unwritable ordered line stream");
+            throw CLegacyException("unwritable ordered line stream");
         for (const auto& record : document.m_records) {
             detail::literal(out, record.m_bytes);
             detail::literal(out, m_options.m_lineEnding);

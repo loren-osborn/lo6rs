@@ -21,7 +21,7 @@ struct CStreamValueConfiguration {
     void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
-            throw CError("invalid stream string role");
+            throw CLegacyException("invalid stream string role");
         m_roles[i] = std::move(codec_ptr);
     }
     static CStreamValueConfiguration text() {
@@ -51,9 +51,9 @@ public:
         : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits),
           m_pBooleans(c.m_pBooleans) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
-            throw CError("invalid stream document kind");
+            throw CLegacyException("invalid stream document kind");
         if (!m_pIntegers || !c.m_pStrings)
-            throw CError("missing stream value binding");
+            throw CLegacyException("missing stream value binding");
         require_stream_representation(m_pIntegers->representation(), kind);
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
@@ -73,7 +73,7 @@ public:
             auto string_boundary = m_strings[i]->boundaryContract();
             require_stream_boundary(string_boundary, boundary_context);
             if (string_boundary.m_kind == StreamBoundaryKind::SCHEMA_EXTENT)
-                throw CError("stream string requires an extent not supplied by its semantic API");
+                throw CLegacyException("stream string requires an extent not supplied by its semantic API");
             m_dependencies[i] = m_strings[i]->sectionDependencies();
             switch (m_strings[i]->poolRequirement()) {
             case StreamPoolRequirement::NONE:
@@ -82,19 +82,19 @@ public:
                 m_bNeedsPool = true;
                 break;
             default:
-                throw CError("invalid stream string pool requirement");
+                throw CLegacyException("invalid stream string pool requirement");
             }
         }
         if (pool_available != StreamPoolAvailability::ABSENT &&
             pool_available != StreamPoolAvailability::AVAILABLE)
-            throw CError("invalid stream pool availability");
+            throw CLegacyException("invalid stream pool availability");
         if (m_bNeedsPool && pool_available != StreamPoolAvailability::AVAILABLE)
-            throw CError("string codec requires missing dictionary");
+            throw CLegacyException("string codec requires missing dictionary");
     }
     const CStreamStringCodec& string(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_strings.size())
-            throw CError("invalid stream string role");
+            throw CLegacyException("invalid stream string role");
         return *m_strings[i];
     }
     const CStreamIntegerCodec& integer() const noexcept {
@@ -114,7 +114,7 @@ public:
     const auto& dependencies(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_dependencies.size())
-            throw CError("invalid stream string role");
+            throw CLegacyException("invalid stream string role");
         return m_dependencies[i];
     }
 };
@@ -130,7 +130,7 @@ public:
                         StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : m_values(values), m_services(services), m_opaque(opaque) {
         if (values.needsPool() && (!services.m_pPool || !services.m_pIndices))
-            throw CError("missing stream session dictionary services");
+            throw CLegacyException("missing stream session dictionary services");
     }
     const CStreamStringServices& services() const noexcept {
         return m_services;
@@ -235,16 +235,16 @@ public:
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) const override {
         if (value.size() > c.limits().m_maxString)
-            throw CError("stream string limit exceeded");
+            throw CLegacyException("stream string limit exceeded");
         m_values.string(role).write(out, value, c, m_services);
         if (!out)
-            throw CError("stream string write failed");
+            throw CLegacyException("stream string write failed");
     }
     std::string readString(std::istream& in, const CContext& c,
                            StreamStringRole role = StreamStringRole::VALUE) const override {
         auto value = m_values.string(role).read(in, c, m_services);
         if (value.size() > c.limits().m_maxString || in.bad() || in.fail())
-            throw CError("invalid or excessive stream string");
+            throw CLegacyException("invalid or excessive stream string");
         return value;
     }
 };
