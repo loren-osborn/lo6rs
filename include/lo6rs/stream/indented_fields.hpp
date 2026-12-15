@@ -14,45 +14,71 @@ namespace stream_detail {
  * using LF; even empty lines carry the prefix. The last empty line preserves
  * a trailing LF in the original payload. No whitespace or CR normalization.
  */
-class CIndentedField final : public CStreamFieldCodec {
+class CIndentedField final : public CNativeFieldCodec {
     std::string m_indent;
 
-    template <class Consume> void scan(std::istream& in, const CContext& c, Consume consume) const {
-        if (detail::get(in) != '|' || detail::get(in) != '\n')
-            throw CLegacyException("invalid indented field opening");
+    template <class Consume>
+    FieldStatus scan(std::istream& in, const CContext& c, Consume consume,
+                     CCallStackDebugContext& ctx) const {
+        auto expect = [&](char expected, const char* message) -> FieldStatus {
+            const auto byte = detail::read_byte_impl(in, ctx);
+            if (byte.encounteredError())
+                return FieldStatus::propagateFailure(byte);
+            if (byte.value() != expected)
+                LO6RS_FAIL(ctx, CError(message));
+            return std::monostate{};
+        };
+        const auto opening = expect('|', "invalid indented field opening");
+        if (opening.encounteredError()) return opening;
+        const auto newline = expect('\n', "invalid indented field opening");
+        if (newline.encounteredError()) return newline;
         std::size_t decoded = 0;
-        const auto append = [&](char byte) {
+        const auto append = [&](char byte) -> FieldStatus {
             if (decoded >= c.limits().m_maxGraphBytes)
-                throw CLegacyException("indented payload byte limit exceeded");
+                LO6RS_FAIL(ctx, CError("indented payload byte limit exceeded"));
             ++decoded;
             consume(byte);
+            return std::monostate{};
         };
         bool b_first = true;
         for (;;) {
-            const char first = detail::get(in);
-            if (first == '.') {
-                if (b_first || detail::get(in) != '\n')
-                    throw CLegacyException("invalid indented field closing");
-                return;
+            const auto first = detail::read_byte_impl(in, ctx);
+            if (first.encounteredError())
+                return FieldStatus::propagateFailure(first);
+            if (first.value() == '.') {
+                if (b_first)
+                    LO6RS_FAIL(ctx, CError("invalid indented field closing"));
+                return expect('\n', "invalid indented field closing");
             }
-            if (first != m_indent.front())
-                throw CLegacyException("missing field indentation");
-            for (std::size_t i = 1; i < m_indent.size(); ++i)
-                if (detail::get(in) != m_indent[i])
-                    throw CLegacyException("missing field indentation");
-            if (!b_first)
-                append('\n');
+            if (first.value() != m_indent.front())
+                LO6RS_FAIL(ctx, CError("missing field indentation"));
+            for (std::size_t i = 1; i < m_indent.size(); ++i) {
+                const auto prefix = expect(m_indent[i], "missing field indentation");
+                if (prefix.encounteredError()) return prefix;
+            }
+            if (!b_first) {
+                const auto separated = append('\n');
+                if (separated.encounteredError()) return separated;
+            }
             b_first = false;
-            for (char byte = detail::get(in); byte != '\n'; byte = detail::get(in))
-                append(byte);
+            for (;;) {
+                const auto byte = detail::read_byte_impl(in, ctx);
+                if (byte.encounteredError())
+                    return FieldStatus::propagateFailure(byte);
+                if (byte.value() == '\n')
+                    break;
+                const auto added = append(byte.value());
+                if (added.encounteredError()) return added;
+            }
         }
     }
-
+    explicit CIndentedField(std::string_view indent) : m_indent(indent) {}
 public:
-    explicit CIndentedField(std::string_view indent) : m_indent(indent) {
+    static FrameResult createImpl(std::string_view indent, CCallStackDebugContext& ctx) {
         if (indent.empty() || indent.size() > 16 ||
             indent.find_first_not_of(" \t") != std::string_view::npos)
-            throw CLegacyException("invalid field indentation");
+            LO6RS_FAIL(ctx, CError("invalid field indentation"));
+        return std::shared_ptr<const CStreamFieldCodec>(new CIndentedField(indent));
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -63,33 +89,42 @@ public:
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
     }
-    void write(std::ostream& out, const CContext& c,
-               const std::function<void(std::ostream&)>& value) const override {
-        const auto bytes = stage_payload(c, value);
-        std::string_view remaining(bytes);
-        detail::literal(out, "|\n");
+    FieldStatus writeImpl(std::ostream& out, const CContext& c, const FieldWriter& value,
+                          CCallStackDebugContext& ctx) const override {
+        const auto bytes = stage_payload_impl(c, value, ctx);
+        if (bytes.encounteredError())
+            return FieldStatus::propagateFailure(bytes);
+        std::string_view remaining(bytes.value());
+        const auto opening = detail::write_bytes_impl(out, "|\n", ctx);
+        if (opening.encounteredError()) return opening;
         for (;;) {
             const auto end = remaining.find('\n');
-            detail::literal(out, m_indent);
-            detail::literal(out, remaining.substr(0, end));
-            detail::put(out, '\n');
+            const auto prefix = detail::write_bytes_impl(out, m_indent, ctx);
+            if (prefix.encounteredError()) return prefix;
+            const auto line = detail::write_bytes_impl(out, remaining.substr(0, end), ctx);
+            if (line.encounteredError()) return line;
+            const auto newline = detail::write_bytes_impl(out, "\n", ctx);
+            if (newline.encounteredError()) return newline;
             if (end == std::string_view::npos)
                 break;
             remaining.remove_prefix(end + 1);
         }
-        detail::literal(out, ".\n");
+        return detail::write_bytes_impl(out, ".\n", ctx);
     }
-    void read(std::istream& in, const CContext& c,
-              const std::function<void(std::istream&)>& value) const override {
+    FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
+                         CCallStackDebugContext& ctx) const override {
         std::string bytes;
-        scan(in, c, [&](char byte) { bytes.push_back(byte); });
+        const auto scanned = scan(in, c, [&](char byte) { bytes.push_back(byte); }, ctx);
+        if (scanned.encounteredError()) return scanned;
         std::istringstream field(std::move(bytes));
-        value(field);
+        const auto status = value(field);
+        if (status.encounteredError()) return status;
         if (!field || field.rdbuf()->sgetc() != EOF)
-            throw CLegacyException("unconsumed indented payload");
+            LO6RS_FAIL(ctx, CError("unconsumed indented payload"));
+        return std::monostate{};
     }
-    void skip(std::istream& in, const CContext& c) const override {
-        scan(in, c, [](char) {});
+    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+        return scan(in, c, [](char) {}, ctx);
     }
 };
 } // namespace stream_detail
@@ -100,7 +135,13 @@ public:
  * bounded by the prefix width and the number of payload lines. No implicit
  * UTF validation; binary payloads remain binary-only unless transformed.
  */
-inline std::shared_ptr<const CStreamFieldCodec> indented_field(std::string_view indent = "  ") {
-    return std::make_shared<stream_detail::CIndentedField>(indent);
+inline auto tryIndentedField(std::string_view indent = "  ") {
+    CCallStackDebugContext ctx;
+    return stream_detail::CIndentedField::createImpl(indent, ctx);
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline std::shared_ptr<const CStreamFieldCodec> indented_field(std::string_view indent = "  ") {
+    return detail::legacy_result_value(tryIndentedField(indent));
+}
+#endif
 } // namespace lo6rs::serialization
