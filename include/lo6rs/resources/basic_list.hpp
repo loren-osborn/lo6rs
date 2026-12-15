@@ -23,6 +23,7 @@ public:
     using Visit = std::function<void(std::int32_t)>;
     using Edges = std::function<void(const T&, const Visit&)>;
     static constexpr bool DYNAMIC = Dynamic, PERMANENT = Permanent;
+    static constexpr bool RESULT_NATIVE_NAMES_AND_RETENTION = true;
 
 private:
     struct CEntry {

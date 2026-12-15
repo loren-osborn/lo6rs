@@ -1,5 +1,7 @@
 #include <lo6rs/resources/basic_list.hpp>
-#include <lo6rs/resources/index.hpp>
+#include <lo6rs/resources/index_codec.hpp>
+#include <lo6rs/resources/class_catalog.hpp>
+#include <sstream>
 #include <cstdlib>
 using namespace lo6rs;
 using namespace lo6rs::resources;
@@ -10,6 +12,23 @@ Catalog& catalog() { static Catalog list({"numbers", "Numbers"}); return list; }
 using Ref = CResourceIndex<catalog, true>;
 using Required = CResourceIndex<catalog>;
 void check(bool b) { if (!b) std::abort(); }
+using namespace lo6rs::serialization;
+template<class F> void codecCheck(const Ref& ref, const CContext& c, CCallStackDebugContext& ctx) {
+    using Codec = CCodec<Ref, F>;
+    std::ostringstream out, expected;
+    check(Codec::writeChecked(out, ref, c, ctx).hasValue());
+    CCodec<std::string, F>::write(expected, "a", c);
+    check(out.str() == expected.str());
+    std::istringstream input(out.str());
+    const auto decoded = Codec::readChecked(input, c, ctx);
+    check(decoded.hasValue() && decoded.value().index() == ref.index() && &decoded.value().catalog() == &ref.catalog());
+    std::ostringstream invalid;
+    CCodec<std::string, F>::write(invalid, "missing", c);
+    std::istringstream malformed(invalid.str());
+    check(Codec::readChecked(malformed, c, ctx).encounteredError());
+    std::istringstream truncated;
+    check(Codec::readChecked(truncated, c, ctx).encounteredError());
+}
 }
 int main() {
     auto& list = catalog();
@@ -22,8 +41,13 @@ int main() {
     check(Ref::createImpl(999, ctx).encounteredError());
     auto made = Ref::createImpl(a, ctx);
     check(made.hasValue() && list.count(a) == 1);
-    auto ref = detail::take_fresh_success(std::move(made));
+    auto ref = lo6rs::detail::take_fresh_success(std::move(made));
     check(ref.index() == a && !list.resident(a));
+    CContext global;
+    codecCheck<CText>(ref, global, ctx);
+    codecCheck<CBinary>(ref, global, ctx);
+    codecCheck<CWire>(ref, global, ctx);
+    check(list.count(a) == 1);
     auto accept = [](const auto&, auto, auto, auto&) -> CResult<std::monostate> { return std::monostate{}; };
     auto reject = [&](const auto& old_ref, auto old, auto next, auto& callback_ctx) -> CResult<std::monostate> {
         check(old_ref.index() == a && old == a && next == b && list.count(a) == 1 && list.count(b) == 1);
@@ -52,5 +76,18 @@ int main() {
     check(&ref.catalog() == local.get() && local->count(local_a) == 2 && list.count(b) == 0);
     auto same_catalog = ref.withIndexImpl(-1, ctx);
     check(same_catalog.hasValue() && !same_catalog.value() && &same_catalog.value().catalog() == local.get());
+    CContext local_context;
+    local_context.knowledge().m_pAssetContext = std::make_shared<CAssetContext>();
+    check(local_context.knowledge().m_pAssetContext->tryBindCatalog(local).hasValue());
+    codecCheck<CText>(ref, local_context, ctx);
+    codecCheck<CBinary>(ref, local_context, ctx);
+    codecCheck<CWire>(ref, local_context, ctx);
     check(ref.setImpl(-1, accept, ctx).hasValue() && local->count(local_a) == 1);
+    CClassResourceList classes;
+    (void)CObject::staticClassInfo();
+    const auto class_id = classes.findIdImpl("lo6rs::CObject", false, ctx);
+    check(class_id.hasValue());
+    const auto name = classes.itemNameImpl(class_id.value(), ctx);
+    check(name.hasValue() && name.value()->m_programmatic == "lo6rs::CObject");
+    check(classes.findIdImpl("not registered", false, ctx).encounteredError());
 }
