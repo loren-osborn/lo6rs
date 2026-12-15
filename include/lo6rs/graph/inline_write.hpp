@@ -108,12 +108,18 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         };
     detail::context_execution(c).m_writeOpaqueGraphReference =
         [&](std::ostream& out, const CInlineGraphReference& ref, std::string_view spelling,
-            bool has_separator_bool, const CContext& child) {
+            bool has_separator_bool, const CContext& child, CCallStackDebugContext& ctx) -> CResult<std::monostate> {
             auto it = by_id.find(ref.m_identity);
             if (!original_ptr || it == by_id.end() ||
                 inline_class_name(*it->second, f, child, true) != ref.m_name)
-                throw CLegacyException("unresolved opaque graph reference");
-            write_node(out, it->second, child, false, spelling, has_separator_bool);
+                LO6RS_FAIL(ctx, CError("unresolved opaque graph reference"));
+            // The reflected graph writer is still legacy. Preserve its published error.
+            try {
+                write_node(out, it->second, child, false, spelling, has_separator_bool);
+            } catch (const CLegacyException& e) {
+                LO6RS_FAIL(ctx, CError(e.code(), "opaque graph reference replay failed", e.shareError()));
+            }
+            return std::monostate{};
         };
     if (!s)
         throw CLegacyException("graph output stream is invalid");

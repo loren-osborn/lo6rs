@@ -85,8 +85,8 @@ struct CContextExecution {
     std::function<void(std::istream&, CObject&, const CContext&)> m_readObjectValue;
     // Physical inline identity decoding also serves the opaque reference scanner.
     std::function<std::string(std::istream&, const CContext&)> m_readGraphReference;
-    std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
-                       const CContext&)>
+    std::function<CResult<std::monostate>(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
+                       const CContext&, CCallStackDebugContext&)>
         m_writeOpaqueGraphReference;
     /// Explicit prepared class-body selection for native Text documents.
     std::shared_ptr<const CTextClassBodyDispatch> m_pTextClassBodies{};
