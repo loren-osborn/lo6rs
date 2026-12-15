@@ -43,7 +43,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         for (std::size_t i = 0; i < original_ptr->size(); ++i) {
             const auto& node = original_ptr->at(i);
             const auto& id = original_ptr->identity(i);
-            allocator.reserve(address_identity(id));
+            allocator.reserveSpelling(id);
             traversal.retainIdentity(node, id);
             by_id.emplace(id, &node);
         }

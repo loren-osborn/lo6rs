@@ -46,7 +46,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         for (std::size_t i = 0; i < original_ptr->size(); ++i) {
             auto id = original_ptr->identity(i);
             if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
-                address_ids.reserve(detail::address_identity(id));
+                address_ids.reserveSpelling(id);
             traversal.retainIdentity(original_ptr->at(i), validate_identity(std::move(id)));
         }
     }
