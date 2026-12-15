@@ -18,21 +18,43 @@ struct CStreamValueConfiguration {
     std::shared_ptr<const CStreamIntegerCodec> m_pFloatingBits{};
     /// Null selects the native Boolean representation.
     std::shared_ptr<const CStreamBooleanCodec> m_pBooleans{};
-    void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+    CResult<std::monostate> bindStringImpl(StreamStringRole role,
+        std::shared_ptr<const CStreamStringCodec> codec_ptr, CCallStackDebugContext& ctx) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
-            throw CLegacyException("invalid stream string role");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string role"));
         m_roles[i] = std::move(codec_ptr);
+        return std::monostate{};
     }
     static CStreamValueConfiguration text() {
         return {quoted_string(), {}, decimal_integer()};
     }
+    static CResult<CStreamValueConfiguration> packedImpl(CCallStackDebugContext& ctx) {
+        auto codec = stream_detail::CLengthString::createImpl(little_endian_index32(), ctx);
+        if (codec.encounteredError())
+            return CResult<CStreamValueConfiguration>::propagateFailure(codec);
+        return CStreamValueConfiguration{codec.value(), {}, little_endian_integer()};
+    }
+    static CResult<CStreamValueConfiguration> wireImpl(CCallStackDebugContext& ctx) {
+        auto codec = stream_detail::CLengthString::createImpl(varuint_index(), ctx);
+        if (codec.encounteredError())
+            return CResult<CStreamValueConfiguration>::propagateFailure(codec);
+        return CStreamValueConfiguration{codec.value(), {}, zigzag_integer()};
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(bindStringImpl(role, std::move(codec_ptr), ctx));
+    }
     static CStreamValueConfiguration packed() {
-        return {length_prefixed_string(little_endian_index32()), {}, little_endian_integer()};
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(packedImpl(ctx));
     }
     static CStreamValueConfiguration wire() {
-        return {length_prefixed_string(varuint_index()), {}, zigzag_integer()};
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(wireImpl(ctx));
     }
+#endif
 };
 enum class StreamPoolAvailability { ABSENT, AVAILABLE };
 enum class StreamOpaquePolicy { REJECT, PRESERVE_COMPATIBLE };
@@ -45,35 +67,39 @@ class CCompiledStreamValues {
     bool m_bNeedsPool = false;
     std::array<memory::Vector<std::string>, 5> m_dependencies;
 
-public:
-    CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
-                          StreamPoolAvailability pool_available)
-        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits),
-          m_pBooleans(c.m_pBooleans) {
+    struct CUnchecked {};
+    explicit CCompiledStreamValues(CUnchecked, const CStreamValueConfiguration& c)
+        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits), m_pBooleans(c.m_pBooleans) {}
+    CResult<std::monostate> initializeImpl(const CStreamValueConfiguration& c, StreamDocumentKind kind,
+        StreamPoolAvailability pool_available, CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"compile stream value configuration"});
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
-            throw CLegacyException("invalid stream document kind");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream document kind"));
         if (!m_pIntegers || !c.m_pStrings)
-            throw CLegacyException("missing stream value binding");
-        require_stream_representation(m_pIntegers->representation(), kind);
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing stream value binding"));
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
-        require_stream_boundary(m_pIntegers->boundaryContract(), boundary_context);
-        if (m_pFloatingBits) {
-            require_stream_representation(m_pFloatingBits->representation(), kind);
-            require_stream_boundary(m_pFloatingBits->boundaryContract(), boundary_context);
-        }
-        if (m_pBooleans) {
-            require_stream_representation(m_pBooleans->representation(), kind);
-            require_stream_boundary(m_pBooleans->boundaryContract(), boundary_context);
-        }
+        const auto validate = [&](const auto& codec) -> CResult<std::monostate> {
+            if (const auto status = stream_detail::require_representation_impl(codec.representation(), kind, ctx);
+                status.encounteredError())
+                return status;
+            return stream_detail::require_boundary_impl(codec.boundaryContract(), boundary_context, ctx);
+        };
+        if (const auto status = validate(*m_pIntegers); status.encounteredError())
+            return status;
+        if (m_pFloatingBits)
+            if (const auto status = validate(*m_pFloatingBits); status.encounteredError())
+                return status;
+        if (m_pBooleans)
+            if (const auto status = validate(*m_pBooleans); status.encounteredError())
+                return status;
         for (std::size_t i = 0; i < m_strings.size(); ++i) {
             m_strings[i] = c.m_roles[i] ? c.m_roles[i] : c.m_pStrings;
-            require_stream_representation(m_strings[i]->representation(), kind);
-            auto string_boundary = m_strings[i]->boundaryContract();
-            require_stream_boundary(string_boundary, boundary_context);
-            if (string_boundary.m_kind == StreamBoundaryKind::SCHEMA_EXTENT)
-                throw CLegacyException("stream string requires an extent not supplied by its semantic API");
+            if (const auto status = validate(*m_strings[i]); status.encounteredError())
+                return status;
+            if (m_strings[i]->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "stream string requires an extent not supplied by its semantic API"));
             m_dependencies[i] = m_strings[i]->sectionDependencies();
             switch (m_strings[i]->poolRequirement()) {
             case StreamPoolRequirement::NONE:
@@ -82,15 +108,33 @@ public:
                 m_bNeedsPool = true;
                 break;
             default:
-                throw CLegacyException("invalid stream string pool requirement");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string pool requirement"));
             }
         }
-        if (pool_available != StreamPoolAvailability::ABSENT &&
-            pool_available != StreamPoolAvailability::AVAILABLE)
-            throw CLegacyException("invalid stream pool availability");
+        if (pool_available != StreamPoolAvailability::ABSENT && pool_available != StreamPoolAvailability::AVAILABLE)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream pool availability"));
         if (m_bNeedsPool && pool_available != StreamPoolAvailability::AVAILABLE)
-            throw CLegacyException("string codec requires missing dictionary");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "string codec requires missing dictionary"));
+        return std::monostate{};
     }
+
+public:
+    static CResult<CCompiledStreamValues> compileImpl(const CStreamValueConfiguration& c,
+        StreamDocumentKind kind, StreamPoolAvailability pool_available, CCallStackDebugContext& ctx) {
+        CCompiledStreamValues staged(CUnchecked{}, c);
+        const auto status = staged.initializeImpl(c, kind, pool_available, ctx);
+        if (status.encounteredError())
+            return CResult<CCompiledStreamValues>::propagateFailure(status);
+        return staged;
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
+                          StreamPoolAvailability pool_available)
+        : CCompiledStreamValues(CUnchecked{}, c) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(initializeImpl(c, kind, pool_available, ctx));
+    }
+#endif
     CResult<const CStreamStringCodec*> stringImpl(StreamStringRole role,
         CCallStackDebugContext& context) const {
         auto i = static_cast<std::size_t>(role);
@@ -118,12 +162,19 @@ public:
     bool needsPool() const noexcept {
         return m_bNeedsPool;
     }
-    const auto& dependencies(StreamStringRole role) const {
+    CResult<const memory::Vector<std::string>*> dependenciesImpl(StreamStringRole role,
+        CCallStackDebugContext& ctx) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_dependencies.size())
-            throw CLegacyException("invalid stream string role");
-        return m_dependencies[i];
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string role"));
+        return &m_dependencies[i];
     }
+#if LO6RS_HAS_EXCEPTIONS
+    const auto& dependencies(StreamStringRole role) const {
+        CCallStackDebugContext ctx;
+        return *detail::legacy_result_value(dependenciesImpl(role, ctx));
+    }
+#endif
 };
 /// Document-local dispatch over a borrowed compiled plan and borrowed services.
 /// The plan and service owners must outlive this session.
@@ -132,13 +183,32 @@ class CStreamValueSession : public CStreamValueAccess {
     CStreamStringServices m_services;
     StreamOpaquePolicy m_opaque;
 
+    struct CValidated {};
+    CStreamValueSession(CValidated, const CCompiledStreamValues& values, CStreamStringServices services,
+        StreamOpaquePolicy opaque) : m_values(values), m_services(services), m_opaque(opaque) {}
+    static CResult<std::monostate> validateImpl(const CCompiledStreamValues& values,
+        const CStreamStringServices& services, CCallStackDebugContext& ctx) {
+        if (values.needsPool() && (!services.m_pPool || !services.m_pIndices))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing stream session dictionary services"));
+        return std::monostate{};
+    }
+
 public:
+    static CResult<CStreamValueSession> createImpl(const CCompiledStreamValues& values,
+        CStreamStringServices services, StreamOpaquePolicy opaque, CCallStackDebugContext& ctx) {
+        const auto valid = validateImpl(values, services, ctx);
+        if (valid.encounteredError())
+            return CResult<CStreamValueSession>::propagateFailure(valid);
+        return CStreamValueSession(CValidated{}, values, services, opaque);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     CStreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                         StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
-        : m_values(values), m_services(services), m_opaque(opaque) {
-        if (values.needsPool() && (!services.m_pPool || !services.m_pIndices))
-            throw CLegacyException("missing stream session dictionary services");
+        : CStreamValueSession(CValidated{}, values, services, opaque) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(validateImpl(values, services, ctx));
     }
+#endif
     const CStreamStringServices& services() const noexcept {
         return m_services;
     }
