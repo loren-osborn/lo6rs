@@ -42,6 +42,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CSpecial, "Special", "Special Node")
 LO6RS_PROPERTY_NAMED(m_label, "label", "Label", string_type());
 LO6RS_PROFILE_NAMED("legacy", "Legacy", "old_special", "Old Special", {{"label", "Old Label"}});
+LO6RS_PROFILE_NAMED("collision", "Collision", "Node", "Graph Node", {});
 LO6RS_END_CLASS()
 struct CInline : CObject {
     int m_value = 3;
@@ -126,6 +127,24 @@ void test_result_preflight() {
     auto denied = authorize_graph_classes_impl(names, f, c, ctx);
     LO6RS_TEST_CHECK(denied.encounteredError() && denied.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
     LO6RS_TEST_CHECK(CTestNode::sm_constructions == constructed);
+    CContext aliases;
+    aliases.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
+    unsigned loads = 0;
+    aliases.policy().m_loadGraphClass = [&](std::string_view, const CFormat&) { ++loads; };
+    aliases.select(CSpecial::GetStaticClassInfo(), "legacy");
+    const auto alias = graph_class_impl("Old Special", f, aliases, ctx);
+    LO6RS_TEST_CHECK(alias.hasValue() && alias.value() == &CSpecial::GetStaticClassInfo());
+    const auto excluded = authorize_graph_classes_impl({"Special Node"}, f, aliases, ctx);
+    LO6RS_TEST_CHECK(excluded.encounteredError() && excluded.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(loads == 0 && excluded.context());
+    aliases.select(CSpecial::GetStaticClassInfo(), "collision");
+    const auto ambiguous = authorize_graph_classes_impl({"Graph Node"}, f, aliases, ctx);
+    LO6RS_TEST_CHECK(ambiguous.encounteredError() && ambiguous.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(loads == 0);
+    aliases.knowledge().m_profiles[CClassReference(&CSpecial::GetStaticClassInfo())] = "no such profile";
+    const auto invalid = authorize_graph_classes_impl({"Graph Node"}, f, aliases, ctx);
+    LO6RS_TEST_CHECK(invalid.encounteredError() && invalid.getError()->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE);
+    LO6RS_TEST_CHECK(loads == 0);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     try {

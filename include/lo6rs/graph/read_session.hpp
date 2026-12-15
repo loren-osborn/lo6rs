@@ -13,12 +13,17 @@ namespace lo6rs::serialization::detail {
 inline CResult<memory::Vector<const CClassInfo*>> authorize_graph_classes_impl(
     const memory::Vector<std::string>& names, const CFormat& f, const CContext& c,
     CCallStackDebugContext& ctx) {
+    using Result = CResult<memory::Vector<const CClassInfo*>>;
     CCallStackDebugContext::CFrame frame(ctx, {"authorize graph classes"});
     if (c.policy().m_loadGraphClass) {
         memory::UnorderedSet<std::string> requested;
-        for (auto& name : names)
-            if (!graph_class(name, f, c) && requested.insert(name).second)
+        for (auto& name : names) {
+            auto cls = graph_class_impl(name, f, c, ctx);
+            if (cls.encounteredError())
+                return Result::propagateFailure(cls);
+            if (!cls.value() && requested.insert(name).second)
                 c.policy().m_loadGraphClass(name, f);
+        }
     }
     // Resolve again after registration (including aliases introduced by a loader).
     // Validate every known class before invoking any native factory.
@@ -26,7 +31,10 @@ inline CResult<memory::Vector<const CClassInfo*>> authorize_graph_classes_impl(
     memory::Vector<const CClassInfo*> classes(names.size());
     for (std::size_t i = 0; i < names.size(); ++i) {
         CCallStackDebugContext::CFrame class_frame(ctx, {"authorize graph class", {}, {}, names[i]});
-        auto cls_ptr = graph_class(names[i], f, c);
+        const auto resolved = graph_class_impl(names[i], f, c, ctx);
+        if (resolved.encounteredError())
+            return Result::propagateFailure(resolved);
+        auto cls_ptr = resolved.value();
         classes[i] = cls_ptr;
         if (cls_ptr) {
             if (!cls_ptr->constructible() || (c.policy().m_allowGraphClass &&
