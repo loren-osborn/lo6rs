@@ -57,6 +57,32 @@ void dictionarySectionResults() {
 
     CColor object;
     check(seeded.classIndexImpl(object.GetClassInfo(), c, ctx).encounteredError());
+    auto integer = integer_type<int>();
+    auto type = sequence_type(integer);
+    auto description = binary_detail::describeImpl(*type, config, c, 2, ctx);
+    check(description.hasValue() && description.value().m_tag == "sequence" &&
+          description.value().m_children.size() == 1);
+    check(binary_detail::describeImpl(*type, config, c, 1, ctx).encounteredError());
+    check(binary_detail::describeImpl(*integer, config, c, 0, ctx).encounteredError());
+    binary_detail::CClassDictionary native_writer(config, *index, *framing, values, c);
+    CContext no_depth;
+    no_depth.limits().m_maxDepth = 0;
+    check(native_writer.registerObjectImpl(object.GetClassInfo(), no_depth, nullptr, ctx)
+              .encounteredError());
+    check(native_writer.classes().empty());
+    check(native_writer.registerObjectImpl(object.GetClassInfo(), c, nullptr, ctx).hasValue());
+    const auto registered_count = native_writer.classes().size();
+    check(native_writer.registerObjectImpl(object.GetClassInfo(), c, nullptr, ctx).hasValue());
+    check(native_writer.classes().size() == registered_count);
+    auto native_bytes = native_writer.encodeClassesImpl(c, ctx);
+    check(native_bytes.hasValue());
+    binary_detail::CClassDictionary native_reader(config, *index, *framing, values, c);
+    check(native_reader.decodeClassesImpl(native_bytes.value(), c, false, ctx).hasValue());
+    auto native_order = native_reader.readOrderImpl(object.GetClassInfo(), c, nullptr,
+                                                     StreamDirection::READ, ctx);
+    check(native_order.hasValue() && native_order.value());
+    check(native_order.value()->size() == object.GetClassInfo().properties().size());
+    check(native_reader.validateDynamicTypesImpl(c, ctx).hasValue());
     CContext field_budget;
     field_budget.limits().m_maxCollection = 0;
     check(serialization::detail::validate_field_budget_impl(

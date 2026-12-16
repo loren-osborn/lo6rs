@@ -333,6 +333,19 @@ public:
         throw CLegacyException("selected embedded class schema unavailable in this session");
     }
 #endif
+    virtual CResult<const std::optional<CBinaryTypeLayout>*> inlineClassDescriptionImpl(
+        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) {
+#if LO6RS_HAS_EXCEPTIONS
+        // Compatibility with third-party sessions that implement only the old callback.
+        (void)ctx;
+        return &inlineClassDescription(cls, c);
+#else
+        (void)cls;
+        (void)c;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "selected embedded class schema unavailable in this session"));
+#endif
+    }
     virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;
     virtual void writePayload(std::ostream&, const CContext&,
                               const std::function<void(std::ostream&)>&) = 0;

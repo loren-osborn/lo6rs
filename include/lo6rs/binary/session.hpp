@@ -231,26 +231,37 @@ public:
                                        CCallStackDebugContext& ctx) override {
         return m_classes.readClassImpl(in, c, ctx);
     }
-    const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
-                                                                   const CContext& c) override {
+    CResult<const std::optional<CBinaryTypeLayout>*> inlineClassDescriptionImpl(
+        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) override {
+        using Result = CResult<const std::optional<CBinaryTypeLayout>*>;
         if (!detail::context_execution(c).m_pBinaryInlineBodies ||
             !detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions())
-            throw CLegacyException("no dictionary embedded selection policy");
-        // A dictionary prototype is host construction, not an object definition.
-        // In traversal contexts authorize its declared class before invoking it.
-        if (detail::context_execution(c).m_observeStructuralEmbedded &&
-            (!c.classVisible(cls) || cls.recoveryOnly() ||
-             detail::graph_class(cls.name().m_programmatic, format<CBinary>(), c) != &cls ||
-             (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
-            throw CLegacyException("unregistered or rejected embedded schema class");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "no dictionary embedded selection policy"));
+        // Authorize before invoking the trusted application prototype.
+        if (detail::context_execution(c).m_observeStructuralEmbedded) {
+            auto known = detail::graph_class_impl(cls.name().m_programmatic, format<CBinary>(), c, ctx);
+            if (known.encounteredError())
+                return Result::propagateFailure(known);
+            if (!c.classVisible(cls) || cls.recoveryOnly() || known.value() != &cls ||
+                (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls)))
+                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
+                                       "unregistered or rejected embedded schema class"));
+        }
         if (auto entry = m_inlineDescriptions.find(CClassReference(&cls));
             entry != m_inlineDescriptions.end())
-            return entry->second;
+            return &entry->second;
         if (m_inlineDescriptions.size() >= c.limits().m_maxCollection)
-            throw CLegacyException("embedded class schema count exceeded");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "embedded class schema count exceeded"));
         auto description = detail::context_execution(c).m_pBinaryInlineBodies->describeClass(cls);
-        return m_inlineDescriptions.emplace(CClassReference(&cls), std::move(description))
-            .first->second;
+        return &m_inlineDescriptions.emplace(CClassReference(&cls), std::move(description))
+                    .first->second;
+    }
+    const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
+                                                                   const CContext& c) override {
+        CCallStackDebugContext ctx;
+        return *detail::legacy_result_value(inlineClassDescriptionImpl(cls, c, ctx));
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
         m_classes.registerObject(cls, c, writingRecovery());

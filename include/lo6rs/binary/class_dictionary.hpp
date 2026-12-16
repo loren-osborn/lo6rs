@@ -56,59 +56,110 @@ class CClassDictionary {
         return {m_index, m_values, m_configuration.m_pClassIndexComponent.get(),
                 m_configuration.m_pClassStringComponent.get()};
     }
-    memory::Vector<CBinaryPropertyLayout> ownFields(const CClassInfo& cls, const CContext& c) {
-        auto selected = detail::fields(cls, c);
-        auto inherited = cls.parent() ? detail::fields(*cls.parent(), c).size() : 0;
-        if (selected.size() > c.limits().m_maxCollection)
-            throw CLegacyException("binary property count exceeded");
-        memory::Vector<CBinaryPropertyLayout> result;
+    using FieldLayouts = memory::Vector<CBinaryPropertyLayout>;
+    CResult<FieldLayouts> describeFieldsImpl(const memory::Vector<detail::CBoundField>& selected,
+                                             std::size_t inherited, const CContext& c,
+                                             CCallStackDebugContext& ctx) const {
+        using Result = CResult<FieldLayouts>;
+        if (selected.size() > c.limits().m_maxCollection || inherited > selected.size())
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "binary property count exceeded"));
+        FieldLayouts result;
         for (std::size_t i = inherited; i < selected.size(); ++i) {
-            auto& field = selected[i];
-            auto& type = field.type();
+            const auto& field = selected[i];
+            CCallStackDebugContext::CFrame frame(ctx, {"describe Binary property", {},
+                                                       std::string(field.m_name)});
+            auto type = describeImpl(field.type(), m_configuration, c, c.limits().m_maxDepth, ctx);
+            if (type.encounteredError())
+                return Result::propagateFailure(type);
             result.push_back({std::string(field.m_name),
-                              describe(type, m_configuration, c, c.limits().m_maxDepth)});
+                              ::lo6rs::detail::take_fresh_success(std::move(type))});
         }
         return result;
     }
+    CResult<FieldLayouts> ownFieldsImpl(const CClassInfo& cls, const CContext& c,
+                                        CCallStackDebugContext& ctx) const {
+        auto selected = detail::fieldsImpl(cls, c, ctx);
+        if (selected.encounteredError())
+            return CResult<FieldLayouts>::propagateFailure(selected);
+        std::size_t inherited = 0;
+        if (cls.parent()) {
+            const auto parent = detail::fieldsImpl(*cls.parent(), c, ctx);
+            if (parent.encounteredError())
+                return CResult<FieldLayouts>::propagateFailure(parent);
+            inherited = parent.value().size();
+        }
+        return describeFieldsImpl(selected.value(), inherited, c, ctx);
+    }
     // Build the exact selected native/translated property layout without
     // emitting a dictionary or invoking object property getters.
-    std::string nativeDescription(const CClassInfo& cls, const CContext& c) {
+    CResult<std::string> nativeDescriptionImpl(const CClassInfo& cls, const CContext& c,
+                                               CCallStackDebugContext& ctx) const {
+        using Result = CResult<std::string>;
         memory::Vector<const CClassInfo*> ancestry;
         for (auto* current_ptr = &cls; current_ptr; current_ptr = current_ptr->parent()) {
             if (ancestry.size() >= c.limits().m_maxDepth)
-                throw CLegacyException("external class inheritance depth exceeded");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                       "external class inheritance depth exceeded"));
             ancestry.push_back(current_ptr);
         }
         memory::Vector<CBinaryClassLayout> layouts;
         for (auto i = ancestry.rbegin(); i != ancestry.rend(); ++i) {
             const auto parent =
                 layouts.empty() ? std::nullopt : std::optional<std::size_t>(layouts.size() - 1);
-            layouts.push_back({class_name(**i, c), parent, ownFields(**i, c)});
+            const auto name = detail::graph_class_name_impl(**i, c, ctx);
+            if (name.encounteredError())
+                return Result::propagateFailure(name);
+            auto fields = ownFieldsImpl(**i, c, ctx);
+            if (fields.encounteredError())
+                return Result::propagateFailure(fields);
+            layouts.push_back({std::string(name.value()->m_programmatic), parent,
+                               ::lo6rs::detail::take_fresh_success(std::move(fields))});
         }
-        return canonical_class_description(layouts, layouts.size() - 1,
-                                           {c.limits().m_maxGraphBytes, c.limits().m_maxDepth});
+        return canonical_class_description_impl(layouts, layouts.size() - 1,
+                                               {c.limits().m_maxGraphBytes, c.limits().m_maxDepth},
+                                               ctx);
     }
-    void registerExternalClass(const CClassInfo& cls, const CContext& c) {
+    Status registerExternalClassImpl(const CClassInfo& cls, const CContext& c,
+                                     CCallStackDebugContext& ctx) {
         const auto& algorithm = *m_configuration.m_pClassDescriptionDigest;
-        auto name = class_name(cls, c);
-        auto candidate = nativeDescription(cls, c);
+        const auto selected = detail::graph_class_name_impl(cls, c, ctx);
+        if (selected.encounteredError())
+            return Status::propagateFailure(selected);
+        std::string name(selected.value()->m_programmatic);
+        auto candidate = nativeDescriptionImpl(cls, c, ctx);
+        if (candidate.encounteredError())
+            return Status::propagateFailure(candidate);
         if (auto prior = m_externalEvidence.find(name); prior != m_externalEvidence.end()) {
-            if (verify_digest(algorithm, prior->second, candidate) != DigestVerification::MATCH)
-                throw CLegacyException("inconsistent external class layout: " + name);
-            return;
+            if (verify_digest(algorithm, prior->second, candidate.value()) != DigestVerification::MATCH)
+                LO6RS_FAIL(ctx, CError("inconsistent external class layout: " + name));
+            return std::monostate{};
         }
         if (m_externalEvidence.size() >= c.limits().m_maxCollection)
-            throw CLegacyException("external class evidence count exceeded");
-        m_externalEvidence.emplace(std::move(name), make_digest_evidence(algorithm, candidate));
+            LO6RS_FAIL(ctx, CError("external class evidence count exceeded"));
+        auto evidence = stream_detail::make_digest_evidence_impl(algorithm, candidate.value(), ctx);
+        if (evidence.encounteredError())
+            return Status::propagateFailure(evidence);
+        m_externalEvidence.emplace(std::move(name),
+                                   ::lo6rs::detail::take_fresh_success(std::move(evidence)));
+        return std::monostate{};
     }
-    void verifyExternalClass(const CClassInfo& cls, const CContext& c) {
-        const auto name = class_name(cls, c);
+    Status verifyExternalClassImpl(const CClassInfo& cls, const CContext& c,
+                                   CCallStackDebugContext& ctx) const {
+        const auto selected = detail::graph_class_name_impl(cls, c, ctx);
+        if (selected.encounteredError())
+            return Status::propagateFailure(selected);
+        const std::string name(selected.value()->m_programmatic);
         auto evidence = m_externalEvidence.find(name);
         if (evidence == m_externalEvidence.end())
-            throw CLegacyException("missing external class digest: " + name);
+            LO6RS_FAIL(ctx, CError("missing external class digest: " + name));
+        auto candidate = nativeDescriptionImpl(cls, c, ctx);
+        if (candidate.encounteredError())
+            return Status::propagateFailure(candidate);
         if (verify_digest(*m_configuration.m_pClassDescriptionDigest, evidence->second,
-                          nativeDescription(cls, c)) != DigestVerification::MATCH)
-            throw CLegacyException("external binary class digest mismatch: " + name);
+                          candidate.value()) != DigestVerification::MATCH)
+            LO6RS_FAIL(ctx, CError("external binary class digest mismatch: " + name));
+        return std::monostate{};
     }
     static Status validateExternalTypeImpl(const CBinaryTypeLayout& t, const CContext& c,
                                            std::size_t depth, CCallStackDebugContext& ctx) {
@@ -165,44 +216,63 @@ class CClassDictionary {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(installExternalClassesImpl(c, dynamic_enabled_bool, ctx));
     }
-    void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
-        CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(
-            classMetadata().writeClassImpl(m_classOut, entry, c, ctx));
-    }
-    std::size_t registerClass(const CClassInfo& cls, const CContext& c, std::size_t depth,
-                              const CRecoveryProvenance* recovery_ptr) {
+    // Registration and emitted dictionary bytes belong to one private document
+    // session. As with seedImpl, discard the session after any output failure.
+    CResult<std::size_t> registerClassImpl(const CClassInfo& cls, const CContext& c,
+                                           std::size_t depth, const CRecoveryProvenance* recovery_ptr,
+                                           CCallStackDebugContext& ctx) {
+        using Result = CResult<std::size_t>;
         if (!depth)
-            throw CLegacyException("binary class inheritance depth exceeded");
+            LO6RS_FAIL(ctx, CError("binary class inheritance depth exceeded"));
         if (auto i = m_registered.find(CClassReference(&cls)); i != m_registered.end())
             return i->second;
         std::optional<std::size_t> parent;
-        if (cls.parent())
-            parent = registerClass(*cls.parent(), c, depth - 1, recovery_ptr);
-        auto name = class_name(cls, c);
+        if (cls.parent()) {
+            auto prior = registerClassImpl(*cls.parent(), c, depth - 1, recovery_ptr, ctx);
+            if (prior.encounteredError())
+                return prior;
+            parent = prior.value();
+        }
+        const auto selected = detail::graph_class_name_impl(cls, c, ctx);
+        if (selected.encounteredError())
+            return Result::propagateFailure(selected);
+        const std::string name(selected.value()->m_programmatic);
         if (auto existing = m_classIds.find(name);
             existing && recovery_ptr && *existing < recovery_ptr->m_classes.size()) {
             if (m_classes[*existing].m_parent != parent)
-                throw CLegacyException("retained binary class parent mismatch");
-            (void)readOrder(cls, c, recovery_ptr, StreamDirection::WRITE);
+                LO6RS_FAIL(ctx, CError("retained binary class parent mismatch"));
+            auto plan = readOrderImpl(cls, c, recovery_ptr, StreamDirection::WRITE, ctx);
+            if (plan.encounteredError())
+                return Result::propagateFailure(plan);
             m_registered.emplace(CClassReference(&cls), *existing);
             return *existing;
         }
         if (m_configuration.m_externalClasses) {
             const auto id = m_classIds.find(name);
-            if (!id || m_classes[*id].m_parent != parent ||
-                m_classes[*id].m_properties != ownFields(cls, c))
-                throw CLegacyException("external indexed class layout mismatch: " + name);
+            if (!id || m_classes[*id].m_parent != parent)
+                LO6RS_FAIL(ctx, CError("external indexed class layout mismatch: " + name));
+            auto fields = ownFieldsImpl(cls, c, ctx);
+            if (fields.encounteredError())
+                return Result::propagateFailure(fields);
+            if (m_classes[*id].m_properties != fields.value())
+                LO6RS_FAIL(ctx, CError("external indexed class layout mismatch: " + name));
             m_registered.emplace(CClassReference(&cls), *id);
             return *id;
         }
         if (name.empty() || m_classIds.find(name) || m_classes.size() >= c.limits().m_maxCollection)
-            throw CLegacyException("invalid or duplicate binary class name");
-        auto id = m_classes.size();
-        m_classes.push_back({name, parent, ownFields(cls, c)});
-        (void)m_classIds.append(name, c.limits().m_maxCollection);
+            LO6RS_FAIL(ctx, CError("invalid or duplicate binary class name"));
+        auto fields = ownFieldsImpl(cls, c, ctx);
+        if (fields.encounteredError())
+            return Result::propagateFailure(fields);
+        const auto id = m_classes.size();
+        const auto appended = m_classIds.appendImpl(name, c.limits().m_maxCollection, ctx);
+        if (appended.encounteredError())
+            return Result::propagateFailure(appended);
+        m_classes.push_back({name, parent, ::lo6rs::detail::take_fresh_success(std::move(fields))});
+        auto written = classMetadata().writeClassImpl(m_classOut, m_classes.back(), c, ctx);
+        if (written.encounteredError())
+            return Result::propagateFailure(written);
         m_registered.emplace(CClassReference(&cls), id);
-        emitClass(m_classes.back(), c);
         return id;
     }
     CResult<const CClassInfo*> knownClassImpl(std::string_view name, const CContext& c,
@@ -231,10 +301,6 @@ class CClassDictionary {
     std::uint32_t version(std::string_view name, const CContext& c) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(versionImpl(name, c, ctx));
-    }
-    const CClassInfo& knownClass(std::string_view name, const CContext& c) const {
-        CCallStackDebugContext ctx;
-        return *detail::legacy_result_value(knownClassImpl(name, c, ctx));
     }
     Status flattenImpl(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
                        memory::UnorderedSet<std::string_view>& names, const CContext& c,
@@ -266,11 +332,6 @@ class CClassDictionary {
                        const CContext& c, std::size_t depth, CCallStackDebugContext& ctx) const {
         memory::UnorderedSet<std::string_view> names;
         return flattenImpl(id, fields, names, c, depth, ctx);
-    }
-    void flatten(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
-                 const CContext& c, std::size_t depth) const {
-        CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(flattenImpl(id, fields, c, depth, ctx));
     }
 
 public:
@@ -313,12 +374,23 @@ public:
             return m_index.writeImpl(out, *version, ctx);
         return std::monostate{};
     }
+    Status writeClassImpl(std::ostream& out, std::string_view name, const CContext& c,
+                          const CRecoveryProvenance* recovery_ptr, CCallStackDebugContext& ctx) {
+        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED && !name.empty()) {
+            const auto cls = knownClassImpl(name, c, ctx);
+            if (cls.encounteredError())
+                return Status::propagateFailure(cls);
+            const auto registered = registerClassImpl(*cls.value(), c, c.limits().m_maxDepth,
+                                                      recovery_ptr, ctx);
+            if (registered.encounteredError())
+                return Status::propagateFailure(registered);
+        }
+        return writeClassReferenceImpl(out, name, c, ctx);
+    }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c,
                     const CRecoveryProvenance* recovery_ptr) {
-        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED && !name.empty())
-            (void)registerClass(knownClass(name, c), c, c.limits().m_maxDepth, recovery_ptr);
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(writeClassReferenceImpl(out, name, c, ctx));
+        (void)detail::legacy_result_value(writeClassImpl(out, name, c, recovery_ptr, ctx));
     }
     CResult<std::string> readClassImpl(std::istream& in, const CContext& c,
                                        CCallStackDebugContext& ctx) {
@@ -358,12 +430,20 @@ public:
         }
         return name;
     }
+    Status registerObjectImpl(const CClassInfo& cls, const CContext& c,
+                              const CRecoveryProvenance* recovery_ptr, CCallStackDebugContext& ctx) {
+        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
+            auto registered = registerClassImpl(cls, c, c.limits().m_maxDepth, recovery_ptr, ctx);
+            if (registered.encounteredError())
+                return Status::propagateFailure(registered);
+        } else if (m_configuration.m_pClassDescriptionDigest)
+            return registerExternalClassImpl(cls, c, ctx);
+        return std::monostate{};
+    }
     void registerObject(const CClassInfo& cls, const CContext& c,
                         const CRecoveryProvenance* recovery_ptr) {
-        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED)
-            (void)registerClass(cls, c, c.limits().m_maxDepth, recovery_ptr);
-        else if (m_configuration.m_pClassDescriptionDigest)
-            registerExternalClass(cls, c);
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(registerObjectImpl(cls, c, recovery_ptr, ctx));
     }
     const CBinaryRecoveredField* recoveredField(const CClassInfo& cls,
                                                 std::string_view name) const {
@@ -405,43 +485,61 @@ public:
         return *found;
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
-    const memory::Vector<std::string>* readOrder(const CClassInfo& cls, const CContext& c,
-                                                 const CRecoveryProvenance* recovery_ptr,
-                                                 StreamDirection direction) {
+    CResult<const memory::Vector<std::string>*> readOrderImpl(
+        const CClassInfo& cls, const CContext& c, const CRecoveryProvenance* recovery_ptr,
+        StreamDirection direction, CCallStackDebugContext& ctx) {
+        using Result = CResult<const memory::Vector<std::string>*>;
         const bool writing_recovery_bool = recovery_ptr && direction == StreamDirection::WRITE;
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
-            if (direction == StreamDirection::READ && m_configuration.m_pClassDescriptionDigest)
-                verifyExternalClass(cls, c);
-            return nullptr;
+            if (direction == StreamDirection::READ && m_configuration.m_pClassDescriptionDigest) {
+                auto verified = verifyExternalClassImpl(cls, c, ctx);
+                if (verified.encounteredError())
+                    return Result::propagateFailure(verified);
+            }
+            return static_cast<const memory::Vector<std::string>*>(nullptr);
         }
         if (auto i = m_plans.find(CClassReference(&cls)); i != m_plans.end())
             return &i->second;
-        CCallStackDebugContext lookup_context;
-        const auto id = detail::legacy_result_value(classIndexImpl(cls, c, lookup_context));
-        const auto& name = m_classes[id].m_name;
+        const auto id = classIndexImpl(cls, c, ctx);
+        if (id.encounteredError())
+            return Result::propagateFailure(id);
+        const auto& name = m_classes[id.value()].m_name;
+        CCallStackDebugContext::CFrame frame(ctx, {"reconcile Binary schema", {}, {}, name});
         memory::Vector<const CBinaryPropertyLayout*> stored;
-        flatten(id, stored, c, c.limits().m_maxDepth);
-        auto native = detail::fields(cls, c);
+        auto flattened = flattenImpl(id.value(), stored, c, c.limits().m_maxDepth, ctx);
+        if (flattened.encounteredError())
+            return Result::propagateFailure(flattened);
+        const auto selected = detail::fieldsImpl(cls, c, ctx);
+        if (selected.encounteredError())
+            return Result::propagateFailure(selected);
+        const auto& native = selected.value();
         memory::Vector<std::string> order;
         memory::Vector<std::string_view> known_order;
-        memory::Vector<CBinaryPropertyLayout> expected;
-        if (native.size() > c.limits().m_maxCollection)
-            throw CLegacyException("binary native property count exceeded");
-        expected.reserve(native.size());
-        for (const auto& field : native)
-            expected.push_back({std::string(field.m_name),
-                                describe(field.type(), m_configuration, c, c.limits().m_maxDepth)});
+        auto described = describeFieldsImpl(native, 0, c, ctx);
+        if (described.encounteredError())
+            return Result::propagateFailure(described);
+        const auto& expected = described.value();
+        bool has_profile = false;
+        for (auto cls_ptr = &cls; cls_ptr; cls_ptr = cls_ptr->parent()) {
+            const auto profile = c.selectedProfileImpl(*cls_ptr, ctx);
+            if (profile.encounteredError())
+                return Result::propagateFailure(profile);
+            if (profile.value()) {
+                has_profile = true;
+                break;
+            }
+        }
         // Selected shims are definitions, not reconciliation candidates. Check
         // the complete named physical schema before considering any recovery.
-        if (detail::has_selected_profile(cls, c) &&
+        if (has_profile &&
             (stored.size() != expected.size() ||
              !std::equal(
                  stored.begin(), stored.end(), expected.begin(),
                  [](const auto* stored_ptr, const auto& field) { return *stored_ptr == field; })))
-            throw CLegacyException("selected binary class profile mismatch: " + name);
+            LO6RS_FAIL(ctx, CError("selected binary class profile mismatch: " + name));
         bool type_mismatch_bool = false;
         RecoveryPlan recovery_plan;
-        const bool typed_recovery_bool = recovery_ptr && !detail::has_selected_profile(cls, c) &&
+        const bool typed_recovery_bool = recovery_ptr && !has_profile &&
                                          (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
@@ -451,12 +549,12 @@ public:
                     m_framing.skipping() != StreamFieldSkipping::SUPPORTED ||
                     (c.unknownFields() != UnknownFieldPolicy::IGNORE && !writing_recovery_bool &&
                      !(recovery_ptr && c.unknownFields() == UnknownFieldPolicy::PRESERVE)))
-                    throw CLegacyException("unrecognized binary property: " + ptr->m_name);
+                    LO6RS_FAIL(ctx, CError("unrecognized binary property: " + ptr->m_name));
                 if (recovery_ptr && recovery_ptr->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
                     !direct_opaque_shape(ptr->m_type, c.limits().m_maxDepth))
-                    throw CLegacyException(
+                    LO6RS_FAIL(ctx, CError(
                         "opaque direct-object field may depend on external identities: " +
-                        ptr->m_name);
+                        ptr->m_name));
                 if (typed_recovery_bool)
                     if (auto type_ptr = scalar_descriptor(ptr->m_type))
                         recovery_plan.emplace(ptr->m_name,
@@ -475,15 +573,19 @@ public:
                     // physical layout may be tried against its bounded payload.
                     auto alternatives = c.propertyOverrideTypes(cls, *i->m_pProperty);
                     if (alternatives.size() > c.limits().m_maxCollection)
-                        throw CLegacyException("property override candidate limit exceeded");
+                        LO6RS_FAIL(ctx, CError("property override candidate limit exceeded"));
                     for (const auto& type_ptr : alternatives) {
                         if (!detail::value_candidate(*type_ptr, c.limits().m_maxDepth))
-                            throw CLegacyException(
-                                "property override candidate depth or value contract exceeded");
-                        if (direct_opaque_shape(ptr->m_type, c.limits().m_maxDepth) &&
-                            describe(*type_ptr, m_configuration, c, c.limits().m_maxDepth) ==
-                                ptr->m_type)
-                            recovery.m_types.push_back(type_ptr);
+                            LO6RS_FAIL(ctx, CError(
+                                "property override candidate depth or value contract exceeded"));
+                        if (direct_opaque_shape(ptr->m_type, c.limits().m_maxDepth)) {
+                            auto alternative = describeImpl(*type_ptr, m_configuration, c,
+                                                            c.limits().m_maxDepth, ctx);
+                            if (alternative.encounteredError())
+                                return Result::propagateFailure(alternative);
+                            if (alternative.value() == ptr->m_type)
+                                recovery.m_types.push_back(type_ptr);
+                        }
                     }
                     if (scalar_descriptor(native_layout))
                         if (auto source_ptr = scalar_descriptor(ptr->m_type))
@@ -494,7 +596,7 @@ public:
                                 recovery.m_types.push_back(std::move(source_ptr));
                 }
                 if (different_bool && recovery.m_types.empty())
-                    throw CLegacyException("incompatible binary property type: " + ptr->m_name);
+                    LO6RS_FAIL(ctx, CError("incompatible binary property type: " + ptr->m_name));
                 if (!recovery.m_types.empty())
                     recovery_plan.emplace(ptr->m_name, std::move(recovery));
             }
@@ -508,7 +610,7 @@ public:
         const bool mismatch_bool =
             known_order_mismatch_bool || type_mismatch_bool || stored.size() != known_order.size();
         if (mismatch_bool && m_configuration.m_evolution == BinarySchemaEvolution::EXACT)
-            throw CLegacyException("exact binary property layout mismatch");
+            LO6RS_FAIL(ctx, CError("exact binary property layout mismatch"));
         // Unknown fields and alternate types have already been checked against
         // the active recovery policy. Do not request approval a second time.
         // The permission ceiling is not the current mode; only the application
@@ -516,20 +618,26 @@ public:
         if (known_order_mismatch_bool && direction == StreamDirection::READ &&
             !c.allowsBinaryKnownFieldMismatch()) {
             if (!c.policy().m_authorizeBinarySchemaMismatch)
-                throw CLegacyException(
-                    "binary class schema mismatch requires application authorization: " + name);
+                LO6RS_FAIL(ctx, CError(
+                    "binary class schema mismatch requires application authorization: " + name));
             memory::Vector<CBinaryPropertyLayout> actual;
             actual.reserve(stored.size());
             for (const auto* property_ptr : stored)
                 actual.push_back(*property_ptr);
             if (!c.policy().m_authorizeBinarySchemaMismatch({name, actual, expected}))
-                throw CLegacyException("application rejected binary class schema mismatch: " +
-                                       name);
+                LO6RS_FAIL(ctx, CError("application rejected binary class schema mismatch: " +
+                                       name));
         }
         m_recoveryPlans.emplace(CClassReference(&cls), std::move(recovery_plan));
         auto [i, inserted] = m_plans.emplace(CClassReference(&cls), std::move(order));
         (void)inserted;
         return &i->second;
+    }
+    const memory::Vector<std::string>* readOrder(const CClassInfo& cls, const CContext& c,
+                                                 const CRecoveryProvenance* recovery_ptr,
+                                                 StreamDirection direction) {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(readOrderImpl(cls, c, recovery_ptr, direction, ctx));
     }
     CResult<std::string> encodeClassesImpl(const CContext& c, CCallStackDebugContext& ctx) {
         using Result = CResult<std::string>;
@@ -578,8 +686,10 @@ public:
                     metadata.writeStringImpl(out, t.m_tag, c, StreamStringRole::SCHEMA, ctx);
                 status.encounteredError())
                 return Result::propagateFailure(status);
-            // Native descriptor description remains a legacy semantic contract.
-            auto type = describe(*t.m_pType, m_configuration, c, c.limits().m_maxDepth);
+            auto described = describeImpl(*t.m_pType, m_configuration, c, c.limits().m_maxDepth, ctx);
+            if (described.encounteredError())
+                return Result::propagateFailure(described);
+            auto type = ::lo6rs::detail::take_fresh_success(std::move(described));
             if (const auto status =
                     metadata.writeTypeImpl(out, type, c, c.limits().m_maxDepth, ctx);
                 status.encounteredError())
@@ -743,17 +853,27 @@ public:
     const auto& externalEvidence() const noexcept {
         return m_externalEvidence;
     }
-    void validateDynamicTypes(const CContext& c) const {
+    Status validateDynamicTypesImpl(const CContext& c, CCallStackDebugContext& ctx) const {
         auto schema_ptr = dynamic_property_schema();
-        for (auto& t : m_dynamicTypes) {
+        for (const auto& t : m_dynamicTypes) {
             auto native_ptr = schema_ptr ? schema_ptr->find(t.m_name) : nullptr;
-            if (!native_ptr || t.m_type != describe(*native_ptr->m_pType, m_configuration, c,
-                                                    c.limits().m_maxDepth))
-                throw CLegacyException("incompatible binary dynamic property type: " + t.m_name);
+            if (!native_ptr)
+                LO6RS_FAIL(ctx, CError("incompatible binary dynamic property type: " + t.m_name));
+            auto description = describeImpl(*native_ptr->m_pType, m_configuration, c,
+                                            c.limits().m_maxDepth, ctx);
+            if (description.encounteredError())
+                return Status::propagateFailure(description);
+            if (t.m_type != description.value())
+                LO6RS_FAIL(ctx, CError("incompatible binary dynamic property type: " + t.m_name));
         }
         if (m_configuration.m_evolution == BinarySchemaEvolution::EXACT && schema_ptr &&
             schema_ptr->types().size() != m_dynamicTypes.size())
-            throw CLegacyException("exact binary dynamic type vocabulary mismatch");
+            LO6RS_FAIL(ctx, CError("exact binary dynamic type vocabulary mismatch"));
+        return std::monostate{};
+    }
+    void validateDynamicTypes(const CContext& c) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(validateDynamicTypesImpl(c, ctx));
     }
     const auto& classes() const noexcept {
         return m_classes;
