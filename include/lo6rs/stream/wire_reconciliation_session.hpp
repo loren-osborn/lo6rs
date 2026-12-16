@@ -108,28 +108,48 @@ public:
 private:
     SnapshotValidator m_validator;
 
+    CWireReconciliationContract() = default;
+
 public:
+    static CResult<CWireReconciliationContract>
+    tryCreate(std::string scope, std::shared_ptr<const CStreamDigest> digest_ptr,
+              CReconciliationLimits limits = {}, SnapshotValidator validator = {}) {
+        CCallStackDebugContext ctx;
+        if (auto valid = reconciliation_detail::validateLimits(limits); valid.encounteredError())
+            return CResult<CWireReconciliationContract>::propagateFailure(valid);
+        if (scope.empty() || scope.size() > limits.m_maxField || !digest_ptr ||
+            digest_ptr->identity().empty() || digest_ptr->identity().size() > limits.m_maxField)
+            LO6RS_FAIL(ctx, CError("invalid reconciliation contract"));
+        CWireReconciliationContract result;
+        result.m_scope = std::move(scope);
+        result.m_pDigest = std::move(digest_ptr);
+        result.m_limits = limits;
+        result.m_validator = std::move(validator);
+        return result;
+    }
+#if LO6RS_HAS_EXCEPTIONS
     CWireReconciliationContract(std::string scope, std::shared_ptr<const CStreamDigest> digest_ptr,
                                 CReconciliationLimits limits = {}, SnapshotValidator validator = {})
-        : m_scope(std::move(scope)), m_pDigest(std::move(digest_ptr)), m_limits(limits),
-          m_validator(std::move(validator)) {
-        reconciliation_detail::validateLimits(limits);
-        if (m_scope.empty() || m_scope.size() > limits.m_maxField || !m_pDigest ||
-            m_pDigest->identity().empty() || m_pDigest->identity().size() > limits.m_maxField)
-            throw CLegacyException("invalid reconciliation contract");
-    }
+        : CWireReconciliationContract(detail::legacy_result_value(tryCreate(
+              std::move(scope), std::move(digest_ptr), limits, std::move(validator)))) {}
+#endif
     std::string_view scope() const noexcept {
         return m_scope;
     }
     const CReconciliationLimits& limits() const noexcept {
         return m_limits;
     }
-    CReconciliationSnapshot snapshot(CReconciliationSnapshot::Entries entries) const {
-        auto result = CReconciliationSnapshot(std::move(entries), m_pDigest, m_limits);
-        if (m_validator)
-            m_validator(result.entries());
+    CResult<CReconciliationSnapshot> trySnapshot(CReconciliationSnapshot::Entries entries) const {
+        auto result = CReconciliationSnapshot::tryCreate(std::move(entries), m_pDigest, m_limits);
+        if (result.hasValue() && m_validator)
+            m_validator(result.value().entries());
         return result;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    CReconciliationSnapshot snapshot(CReconciliationSnapshot::Entries entries) const {
+        return detail::legacy_result_value(trySnapshot(std::move(entries)));
+    }
+#endif
     CResult<std::monostate> tryValidate(const CWireDictionaryToken& token) const {
         CCallStackDebugContext ctx;
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||
@@ -140,15 +160,25 @@ public:
             return status;
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     void validate(const CWireDictionaryToken& token) const {
         (void)detail::legacy_result_value(tryValidate(token));
     }
-    CWireDictionaryToken token(const CReconciliationSnapshot& snapshot) const {
+#endif
+    CResult<CWireDictionaryToken> tryToken(const CReconciliationSnapshot& snapshot) const {
+        using Result = CResult<CWireDictionaryToken>;
         CWireDictionaryToken result{m_scope,
                                     {std::string(snapshot.algorithm()), snapshot.evidence()}};
-        validate(result);
+        const auto valid = tryValidate(result);
+        if (valid.encounteredError())
+            return Result::propagateFailure(valid);
         return result;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    CWireDictionaryToken token(const CReconciliationSnapshot& snapshot) const {
+        return detail::legacy_result_value(tryToken(snapshot));
+    }
+#endif
     CResult<std::monostate> tryRequireSame(const CWireDictionaryToken& expected,
                      const CWireDictionaryToken& supplied) const {
         CCallStackDebugContext ctx;
@@ -158,10 +188,12 @@ public:
             LO6RS_FAIL(ctx, CError("reconciliation token mismatch"));
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     void requireSame(const CWireDictionaryToken& expected,
                      const CWireDictionaryToken& supplied) const {
         (void)detail::legacy_result_value(tryRequireSame(expected, supplied));
     }
+#endif
     CResult<std::monostate> tryValidate(const CWireReconciliationBatch& batch) const {
         CCallStackDebugContext ctx;
         if (auto status = tryValidate(batch.m_token); status.encounteredError())
@@ -199,9 +231,11 @@ public:
         }
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     void validate(const CWireReconciliationBatch& batch) const {
         (void)detail::legacy_result_value(tryValidate(batch));
     }
+#endif
     CResult<std::monostate> tryValidate(const CWireReconciliationReply& reply) const {
         CCallStackDebugContext ctx;
         if (auto status = tryValidate(reply.m_token); status.encounteredError())
@@ -229,9 +263,11 @@ public:
         }
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     void validate(const CWireReconciliationReply& reply) const {
         (void)detail::legacy_result_value(tryValidate(reply));
     }
+#endif
     CResult<std::monostate> tryValidate(const CWireReconciliationPatch& patch) const {
         CCallStackDebugContext ctx;
         if (auto status = tryValidate(patch.m_token); status.encounteredError())
@@ -265,9 +301,11 @@ public:
         }
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     void validate(const CWireReconciliationPatch& patch) const {
         (void)detail::legacy_result_value(tryValidate(patch));
     }
+#endif
 };
 /** Authoritative snapshot. Every refinement round is batched; exceeding a
  * negotiated ceiling rejects the exchange, permitting a fresh full-transfer
@@ -284,11 +322,30 @@ class CWireReconciliationAuthority {
     CReconciliationSnapshot::Entries m_updates;
     std::vector<CReconciliationQuery> m_sent;
 
+    CWireReconciliationAuthority(CWireReconciliationContract contract,
+                                 CReconciliationSnapshot snapshot, CWireDictionaryToken token)
+        : m_contract(std::move(contract)), m_snapshot(std::move(snapshot)), m_token(std::move(token)) {}
+
 public:
+    static CResult<std::unique_ptr<CWireReconciliationAuthority>>
+    tryCreate(CWireReconciliationContract contract, CReconciliationSnapshot::Entries entries) {
+        using Result = CResult<std::unique_ptr<CWireReconciliationAuthority>>;
+        auto snapshot = contract.trySnapshot(std::move(entries));
+        if (snapshot.encounteredError())
+            return Result::propagateFailure(snapshot);
+        auto token = contract.tryToken(snapshot.value());
+        if (token.encounteredError())
+            return Result::propagateFailure(token);
+        return std::unique_ptr<CWireReconciliationAuthority>(new CWireReconciliationAuthority(
+            std::move(contract), ::lo6rs::detail::take_fresh_success(std::move(snapshot)),
+            ::lo6rs::detail::take_fresh_success(std::move(token))));
+    }
+#if LO6RS_HAS_EXCEPTIONS
     CWireReconciliationAuthority(CWireReconciliationContract contract,
                                  CReconciliationSnapshot::Entries entries)
         : m_contract(std::move(contract)), m_snapshot(m_contract.snapshot(std::move(entries))),
           m_token(m_contract.token(m_snapshot)) {}
+#endif
     CWireReconciliationAuthority(const CWireReconciliationAuthority&) = delete;
     CWireReconciliationAuthority& operator=(const CWireReconciliationAuthority&) = delete;
     std::string_view scope() const noexcept {
@@ -300,71 +357,113 @@ public:
     bool ready() const noexcept {
         return m_state == State::READY;
     }
-    const CReconciliationSnapshot::Entries& mapping() const {
+    CResult<const CReconciliationSnapshot::Entries*> tryMapping() const {
+        CCallStackDebugContext ctx;
         if (!ready())
-            throw CLegacyException("reconciliation agreement unavailable");
-        return m_snapshot.entries();
+            LO6RS_FAIL(ctx, CError("reconciliation agreement unavailable"));
+        return &m_snapshot.entries();
     }
-    CWireDictionaryToken offer() {
+#if LO6RS_HAS_EXCEPTIONS
+    const CReconciliationSnapshot::Entries& mapping() const {
+        return *detail::legacy_result_value(tryMapping());
+    }
+#endif
+    CResult<CWireDictionaryToken> tryOffer() {
+        CCallStackDebugContext ctx;
         if (m_state != State::INITIAL)
-            throw CLegacyException("reconciliation offer out of order");
+            LO6RS_FAIL(ctx, CError("reconciliation offer out of order"));
         auto result = m_token;
         m_state = State::WAIT_REPLY;
         return result;
     }
-    void start(const CWireDictionaryReply& reply) {
+#if LO6RS_HAS_EXCEPTIONS
+    CWireDictionaryToken offer() {
+        return detail::legacy_result_value(tryOffer());
+    }
+#endif
+    CResult<std::monostate> tryStart(const CWireDictionaryReply& reply) {
+        using Result = CResult<std::monostate>;
+        CCallStackDebugContext ctx;
         if (m_state != State::WAIT_REPLY)
-            throw CLegacyException("reconciliation reply out of order");
-        m_contract.requireSame(m_token, reply.m_token);
+            LO6RS_FAIL(ctx, CError("reconciliation reply out of order"));
+        if (auto status = m_contract.tryRequireSame(m_token, reply.m_token); status.encounteredError())
+            return Result::propagateFailure(status);
         if (reply.m_decision == WireDictionaryDecision::MATCH) {
             m_state = State::READY;
-            return;
+            return std::monostate{};
         }
         if (reply.m_decision != WireDictionaryDecision::REQUEST)
-            throw CLegacyException("invalid reconciliation decision");
+            LO6RS_FAIL(ctx, CError("invalid reconciliation decision"));
         m_pending.push_back({});
         m_state = State::REFINE;
+        return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void start(const CWireDictionaryReply& reply) {
+        (void)detail::legacy_result_value(tryStart(reply));
+    }
+#endif
     bool hasQueries() const noexcept {
         return m_state == State::REFINE && !m_pending.empty();
     }
-    CWireReconciliationBatch nextBatch() {
+    CResult<CWireReconciliationBatch> tryNextBatch() {
+        using Result = CResult<CWireReconciliationBatch>;
+        CCallStackDebugContext ctx;
         const auto& limits = m_contract.limits();
         if (!hasQueries() || m_sequence >= limits.m_maxRounds ||
             m_pending.size() > limits.m_maxQueries - m_queries)
-            throw CLegacyException("reconciliation refinement limit or state exceeded");
+            LO6RS_FAIL(ctx, CError("reconciliation refinement limit or state exceeded"));
         CWireReconciliationBatch batch{m_token, m_sequence + 1, {}};
-        for (const auto& range : m_pending)
-            batch.m_queries.push_back(m_snapshot.query(range));
-        m_contract.validate(batch);
+        for (const auto& range : m_pending) {
+            auto query = m_snapshot.tryQuery(range);
+            if (query.encounteredError())
+                return Result::propagateFailure(query);
+            batch.m_queries.push_back(::lo6rs::detail::take_fresh_success(std::move(query)));
+        }
+        if (auto status = m_contract.tryValidate(batch); status.encounteredError())
+            return Result::propagateFailure(status);
         m_sent = batch.m_queries;
         m_queries += m_sent.size();
         ++m_sequence;
         m_state = State::WAIT_BATCH;
         return batch;
     }
-    void receive(const CWireReconciliationReply& reply) {
+#if LO6RS_HAS_EXCEPTIONS
+    CWireReconciliationBatch nextBatch() {
+        return detail::legacy_result_value(tryNextBatch());
+    }
+#endif
+    CResult<std::monostate> tryReceive(const CWireReconciliationReply& reply) {
+        using Result = CResult<std::monostate>;
+        CCallStackDebugContext ctx;
         if (m_state != State::WAIT_BATCH || reply.m_sequence != m_sequence ||
             reply.m_answers.size() != m_sent.size())
-            throw CLegacyException("reconciliation answer out of order");
-        m_contract.requireSame(m_token, reply.m_token);
-        m_contract.validate(reply);
+            LO6RS_FAIL(ctx, CError("reconciliation answer out of order"));
+        if (auto status = m_contract.tryRequireSame(m_token, reply.m_token); status.encounteredError())
+            return Result::propagateFailure(status);
+        if (auto status = m_contract.tryValidate(reply); status.encounteredError())
+            return Result::propagateFailure(status);
         std::vector<CReconciliationRange> pending, removals = m_removals;
         auto updates = m_updates;
         for (std::size_t i = 0; i < m_sent.size(); ++i) {
             const auto& query = m_sent[i];
             const auto& answer = reply.m_answers[i];
             if (answer.m_matches.size() != query.m_pivots.size())
-                throw CLegacyException("reconciliation answer arity mismatch");
-            const auto expected = m_snapshot.answer(query);
+                LO6RS_FAIL(ctx, CError("reconciliation answer arity mismatch"));
+            const auto expected = m_snapshot.tryAnswer(query);
+            if (expected.encounteredError())
+                return Result::propagateFailure(expected);
             for (std::size_t j = 0; j < query.m_pivots.size(); ++j)
                 if (!answer.m_matches[j])
                     updates.push_back(*m_snapshot.find(query.m_pivots[j].m_key));
             auto ranges = reconciliation_detail::subranges(query);
             for (std::size_t j = 0; j < ranges.size(); ++j) {
-                if (answer.m_ranges[j] == expected.m_ranges[j])
+                if (answer.m_ranges[j] == expected.value().m_ranges[j])
                     continue;
-                if (m_snapshot.size(ranges[j]))
+                const auto size = m_snapshot.trySize(ranges[j]);
+                if (size.encounteredError())
+                    return Result::propagateFailure(size);
+                if (size.value())
                     pending.push_back(std::move(ranges[j]));
                 else
                     removals.push_back(std::move(ranges[j]));
@@ -372,33 +471,57 @@ public:
         }
         if (pending.size() > m_contract.limits().m_maxQueries - m_queries ||
             removals.size() > m_contract.limits().m_maxQueries)
-            throw CLegacyException("reconciliation accumulated range limit exceeded");
+            LO6RS_FAIL(ctx, CError("reconciliation accumulated range limit exceeded"));
         std::sort(removals.begin(), removals.end(), reconciliation_detail::rangeLess);
         std::sort(updates.begin(), updates.end(), [](const auto& a, const auto& b) {
             return reconciliation_detail::less(a.m_key, b.m_key);
         });
         // Bound staged data before changing state, including cumulative patch bytes.
-        m_contract.validate(CWireReconciliationPatch{m_token, m_sequence, removals, updates});
+        if (auto status = m_contract.tryValidate(CWireReconciliationPatch{m_token, m_sequence, removals, updates}); status.encounteredError())
+            return Result::propagateFailure(status);
         m_pending = std::move(pending);
         m_removals = std::move(removals);
         m_updates = std::move(updates);
         m_sent.clear();
         m_state = State::REFINE;
+        return std::monostate{};
     }
-    CWireReconciliationPatch patch() {
+#if LO6RS_HAS_EXCEPTIONS
+    void receive(const CWireReconciliationReply& reply) {
+        (void)detail::legacy_result_value(tryReceive(reply));
+    }
+#endif
+    CResult<CWireReconciliationPatch> tryPatch() {
+        using Result = CResult<CWireReconciliationPatch>;
+        CCallStackDebugContext ctx;
         if (m_state != State::REFINE || !m_pending.empty())
-            throw CLegacyException("reconciliation patch out of order");
+            LO6RS_FAIL(ctx, CError("reconciliation patch out of order"));
         CWireReconciliationPatch result{m_token, m_sequence, m_removals, m_updates};
-        m_contract.validate(result);
+        if (auto status = m_contract.tryValidate(result); status.encounteredError())
+            return Result::propagateFailure(status);
         m_state = State::WAIT_CONFIRM;
         return result;
     }
-    void confirm(const CWireDictionaryToken& token) {
-        if (m_state != State::WAIT_CONFIRM)
-            throw CLegacyException("reconciliation confirmation out of order");
-        m_contract.requireSame(m_token, token);
-        m_state = State::READY;
+#if LO6RS_HAS_EXCEPTIONS
+    CWireReconciliationPatch patch() {
+        return detail::legacy_result_value(tryPatch());
     }
+#endif
+    CResult<std::monostate> tryConfirm(const CWireDictionaryToken& token) {
+        using Result = CResult<std::monostate>;
+        CCallStackDebugContext ctx;
+        if (m_state != State::WAIT_CONFIRM)
+            LO6RS_FAIL(ctx, CError("reconciliation confirmation out of order"));
+        if (auto status = m_contract.tryRequireSame(m_token, token); status.encounteredError())
+            return Result::propagateFailure(status);
+        m_state = State::READY;
+        return std::monostate{};
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    void confirm(const CWireDictionaryToken& token) {
+        (void)detail::legacy_result_value(tryConfirm(token));
+    }
+#endif
 };
 /** Receiver compares against one immutable candidate. Patch application uses
  * a private mapping and publishes it only after complete raw-value evidence
@@ -412,10 +535,25 @@ class CWireReconciliationReceiver {
     State m_state = State::INITIAL;
     std::size_t m_sequence = 0, m_queries = 0;
 
+    CWireReconciliationReceiver(std::in_place_t, CWireReconciliationContract contract,
+                                 CReconciliationSnapshot snapshot)
+        : m_contract(std::move(contract)), m_snapshot(std::move(snapshot)) {}
+
 public:
+    static CResult<std::unique_ptr<CWireReconciliationReceiver>>
+    tryCreate(CWireReconciliationContract contract, CReconciliationSnapshot::Entries entries) {
+        using Result = CResult<std::unique_ptr<CWireReconciliationReceiver>>;
+        auto snapshot = contract.trySnapshot(std::move(entries));
+        if (snapshot.encounteredError())
+            return Result::propagateFailure(snapshot);
+        return std::unique_ptr<CWireReconciliationReceiver>(new CWireReconciliationReceiver(
+            std::in_place, std::move(contract), ::lo6rs::detail::take_fresh_success(std::move(snapshot))));
+    }
+#if LO6RS_HAS_EXCEPTIONS
     CWireReconciliationReceiver(CWireReconciliationContract contract,
                                 CReconciliationSnapshot::Entries entries)
         : m_contract(std::move(contract)), m_snapshot(m_contract.snapshot(std::move(entries))) {}
+#endif
     CWireReconciliationReceiver(const CWireReconciliationReceiver&) = delete;
     CWireReconciliationReceiver& operator=(const CWireReconciliationReceiver&) = delete;
     std::string_view scope() const noexcept {
@@ -427,15 +565,24 @@ public:
     bool ready() const noexcept {
         return m_state == State::READY;
     }
-    const CReconciliationSnapshot::Entries& mapping() const {
+    CResult<const CReconciliationSnapshot::Entries*> tryMapping() const {
+        CCallStackDebugContext ctx;
         if (!ready())
-            throw CLegacyException("reconciliation agreement unavailable");
-        return m_snapshot.entries();
+            LO6RS_FAIL(ctx, CError("reconciliation agreement unavailable"));
+        return &m_snapshot.entries();
     }
-    CWireDictionaryReply answer(const CWireDictionaryToken& token) {
+#if LO6RS_HAS_EXCEPTIONS
+    const CReconciliationSnapshot::Entries& mapping() const {
+        return *detail::legacy_result_value(tryMapping());
+    }
+#endif
+    CResult<CWireDictionaryReply> tryAnswer(const CWireDictionaryToken& token) {
+        using Result = CResult<CWireDictionaryReply>;
+        CCallStackDebugContext ctx;
         if (m_state != State::INITIAL)
-            throw CLegacyException("reconciliation offer out of order");
-        m_contract.validate(token);
+            LO6RS_FAIL(ctx, CError("reconciliation offer out of order"));
+        if (auto status = m_contract.tryValidate(token); status.encounteredError())
+            return Result::propagateFailure(status);
         const bool match = m_snapshot.evidence() == token.m_evidence.m_digest;
         CWireDictionaryReply reply{token, match ? WireDictionaryDecision::MATCH
                                                 : WireDictionaryDecision::REQUEST};
@@ -443,27 +590,50 @@ public:
         m_state = match ? State::READY : State::REFINE;
         return reply;
     }
-    CWireReconciliationReply answer(const CWireReconciliationBatch& batch) {
+#if LO6RS_HAS_EXCEPTIONS
+    CWireDictionaryReply answer(const CWireDictionaryToken& token) {
+        return detail::legacy_result_value(tryAnswer(token));
+    }
+#endif
+    CResult<CWireReconciliationReply> tryAnswer(const CWireReconciliationBatch& batch) {
+        using Result = CResult<CWireReconciliationReply>;
+        CCallStackDebugContext ctx;
         const auto& limits = m_contract.limits();
         if (m_state != State::REFINE || m_sequence >= limits.m_maxRounds ||
             batch.m_sequence != m_sequence + 1 ||
             batch.m_queries.size() > limits.m_maxQueries - m_queries)
-            throw CLegacyException("reconciliation batch out of order or over budget");
-        m_contract.requireSame(*m_token, batch.m_token);
-        m_contract.validate(batch);
+            LO6RS_FAIL(ctx, CError("reconciliation batch out of order or over budget"));
+        if (auto status = m_contract.tryRequireSame(*m_token, batch.m_token); status.encounteredError())
+            return Result::propagateFailure(status);
+        if (auto status = m_contract.tryValidate(batch); status.encounteredError())
+            return Result::propagateFailure(status);
         CWireReconciliationReply result{batch.m_token, batch.m_sequence, {}};
-        for (const auto& query : batch.m_queries)
-            result.m_answers.push_back(m_snapshot.answer(query));
-        m_contract.validate(result);
+        for (const auto& query : batch.m_queries) {
+            auto answer = m_snapshot.tryAnswer(query);
+            if (answer.encounteredError())
+                return Result::propagateFailure(answer);
+            result.m_answers.push_back(::lo6rs::detail::take_fresh_success(std::move(answer)));
+        }
+        if (auto status = m_contract.tryValidate(result); status.encounteredError())
+            return Result::propagateFailure(status);
         m_queries += batch.m_queries.size();
         ++m_sequence;
         return result;
     }
-    CWireDictionaryToken accept(const CWireReconciliationPatch& patch) {
+#if LO6RS_HAS_EXCEPTIONS
+    CWireReconciliationReply answer(const CWireReconciliationBatch& batch) {
+        return detail::legacy_result_value(tryAnswer(batch));
+    }
+#endif
+    CResult<CWireDictionaryToken> tryAccept(const CWireReconciliationPatch& patch) {
+        using Result = CResult<CWireDictionaryToken>;
+        CCallStackDebugContext ctx;
         if (m_state != State::REFINE || !m_sequence || patch.m_sequence != m_sequence)
-            throw CLegacyException("reconciliation patch out of order");
-        m_contract.requireSame(*m_token, patch.m_token);
-        m_contract.validate(patch);
+            LO6RS_FAIL(ctx, CError("reconciliation patch out of order"));
+        if (auto status = m_contract.tryRequireSame(*m_token, patch.m_token); status.encounteredError())
+            return Result::propagateFailure(status);
+        if (auto status = m_contract.tryValidate(patch); status.encounteredError())
+            return Result::propagateFailure(status);
         std::map<std::string, std::string, reconciliation_detail::CKeyLess> staged;
         for (const auto& entry : m_snapshot.entries())
             staged.emplace(entry.m_key, entry.m_value);
@@ -475,17 +645,25 @@ public:
         for (const auto& entry : patch.m_updates)
             staged.insert_or_assign(entry.m_key, entry.m_value);
         if (staged.size() > m_contract.limits().m_maxEntries)
-            throw CLegacyException("reconciliation mapping count limit exceeded");
+            LO6RS_FAIL(ctx, CError("reconciliation mapping count limit exceeded"));
         CReconciliationSnapshot::Entries entries;
         for (auto& [key, value] : staged)
             entries.push_back({key, std::move(value)});
-        auto snapshot = m_contract.snapshot(std::move(entries));
+        auto candidate = m_contract.trySnapshot(std::move(entries));
+        if (candidate.encounteredError())
+            return Result::propagateFailure(candidate);
+        auto snapshot = ::lo6rs::detail::take_fresh_success(std::move(candidate));
         if (snapshot.evidence() != m_token->m_evidence.m_digest)
-            throw CLegacyException("reconciliation final digest mismatch");
+            LO6RS_FAIL(ctx, CError("reconciliation final digest mismatch"));
         auto result = *m_token;
         m_snapshot = std::move(snapshot);
         m_state = State::READY;
         return result;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    CWireDictionaryToken accept(const CWireReconciliationPatch& patch) {
+        return detail::legacy_result_value(tryAccept(patch));
+    }
+#endif
 };
 } // namespace lo6rs::serialization

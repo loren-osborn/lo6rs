@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/stream/checksums.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <algorithm>
 #include <optional>
 #include <vector>
@@ -50,29 +51,31 @@ class CCanonicalInput {
 
 public:
     explicit CCanonicalInput(std::size_t limit) : m_limit(limit) {}
-    void append(std::string_view bytes) {
+    bool append(std::string_view bytes) {
         if (bytes.size() > m_limit - m_bytes.size())
-            throw CLegacyException("reconciliation byte budget exceeded");
+            return false;
         m_bytes.append(bytes);
+        return true;
     }
-    void count(std::size_t size) {
+    bool count(std::size_t size) {
         const auto n = static_cast<std::uint64_t>(size);
         char bytes[8];
         for (std::size_t i = 0; i < 8; ++i)
             bytes[i] = static_cast<char>((n >> (8 * (7 - i))) & 0xffu);
-        append({bytes, 8});
+        return append({bytes, 8});
     }
-    void text(std::string_view bytes) {
-        count(bytes.size());
-        append(bytes);
+    bool text(std::string_view bytes) {
+        return count(bytes.size()) && append(bytes);
     }
     std::string_view bytes() const noexcept {
         return m_bytes;
     }
 };
-inline void validateLimits(const CReconciliationLimits& limits) {
+inline CResult<std::monostate> validateLimits(const CReconciliationLimits& limits) {
+    CCallStackDebugContext ctx;
     if (limits.m_fanout < 2 || limits.m_fanout > 64 || !limits.m_maxRounds || !limits.m_maxQueries)
-        throw CLegacyException("invalid reconciliation limits");
+        LO6RS_FAIL(ctx, CError("invalid reconciliation limits"));
+    return std::monostate{};
 }
 inline std::vector<CReconciliationRange> subranges(const CReconciliationQuery& query) {
     std::vector<CReconciliationRange> result;
@@ -100,16 +103,16 @@ private:
     std::shared_ptr<const CStreamDigest> m_pDigest;
     CReconciliationLimits m_limits;
     std::string m_evidence;
-    std::string digest(std::string_view bytes) const {
+    CResult<std::string> digest(std::string_view bytes) const {
+        CCallStackDebugContext ctx;
         auto result = m_pDigest->digest(bytes);
         if (result.empty() || result.size() > m_limits.m_maxField ||
             result.size() > m_limits.m_maxBytes)
-            throw CLegacyException("invalid reconciliation digest extent");
+            LO6RS_FAIL(ctx, CError("invalid reconciliation digest extent"));
         return result;
     }
-    void field(std::string_view bytes) const {
-        if (bytes.size() > m_limits.m_maxField)
-            throw CLegacyException("reconciliation field limit exceeded");
+    bool fits(std::string_view bytes) const noexcept {
+        return bytes.size() <= m_limits.m_maxField;
     }
     std::size_t lower(std::string_view key) const {
         return static_cast<std::size_t>(std::lower_bound(m_entries.begin(), m_entries.end(), key,
@@ -125,52 +128,88 @@ private:
             ++pos;
         return pos;
     }
-    std::pair<std::size_t, std::size_t> interval(const CReconciliationRange& range) const {
-        if (range.m_lower)
-            field(*range.m_lower);
-        if (range.m_upper)
-            field(*range.m_upper);
+    using Interval = std::pair<std::size_t, std::size_t>;
+    CResult<Interval> interval(const CReconciliationRange& range) const {
+        CCallStackDebugContext ctx;
+        if ((range.m_lower && !fits(*range.m_lower)) || (range.m_upper && !fits(*range.m_upper)))
+            LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
         if (range.m_lower && range.m_upper &&
             !reconciliation_detail::less(*range.m_lower, *range.m_upper))
-            throw CLegacyException("invalid reconciliation range");
-        return {range.m_lower ? upper(*range.m_lower) : 0,
-                range.m_upper ? lower(*range.m_upper) : m_entries.size()};
+            LO6RS_FAIL(ctx, CError("invalid reconciliation range"));
+        return Interval{range.m_lower ? upper(*range.m_lower) : 0,
+                        range.m_upper ? lower(*range.m_upper) : m_entries.size()};
     }
-
-public:
-    CReconciliationSnapshot(Entries entries, std::shared_ptr<const CStreamDigest> digest_ptr,
-                            CReconciliationLimits limits = {})
-        : m_entries(std::move(entries)), m_pDigest(std::move(digest_ptr)), m_limits(limits) {
-        reconciliation_detail::validateLimits(limits);
+    CReconciliationSnapshot() = default;
+    CResult<std::monostate> initialize() {
+        CCallStackDebugContext ctx;
+        const auto& limits = m_limits;
+        if (auto valid = reconciliation_detail::validateLimits(limits); valid.encounteredError())
+            return valid;
         if (!m_pDigest || m_pDigest->identity().empty() || m_entries.size() > limits.m_maxEntries)
-            throw CLegacyException("invalid reconciliation snapshot");
-        field(m_pDigest->identity());
+            LO6RS_FAIL(ctx, CError("invalid reconciliation snapshot"));
+        if (!fits(m_pDigest->identity()))
+            LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
         std::sort(m_entries.begin(), m_entries.end(), [](const auto& a, const auto& b) {
             return reconciliation_detail::less(a.m_key, b.m_key);
         });
         reconciliation_detail::CCanonicalInput whole(limits.m_maxBytes);
-        whole.text("lo6rs.reconciliation.snapshot.v1");
-        whole.count(m_entries.size());
+        if (!whole.text("lo6rs.reconciliation.snapshot.v1"))
+            LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
+        if (!whole.count(m_entries.size()))
+            LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
         std::size_t digest_bytes = 0;
         for (std::size_t i = 0; i < m_entries.size(); ++i) {
             const auto& entry = m_entries[i];
             if (i && entry.m_key == m_entries[i - 1].m_key)
-                throw CLegacyException("duplicate reconciliation key");
-            field(entry.m_key);
-            field(entry.m_value);
-            whole.text(entry.m_key);
-            whole.text(entry.m_value);
+                LO6RS_FAIL(ctx, CError("duplicate reconciliation key"));
+            if (!fits(entry.m_key))
+                LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
+            if (!fits(entry.m_value))
+                LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
+            if (!whole.text(entry.m_key))
+                LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
+            if (!whole.text(entry.m_value))
+                LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
             reconciliation_detail::CCanonicalInput value(limits.m_maxBytes);
-            value.text("lo6rs.reconciliation.value.v1");
-            value.text(entry.m_value);
-            auto hash = digest(value.bytes());
+            if (!value.text("lo6rs.reconciliation.value.v1"))
+                LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
+            if (!value.text(entry.m_value))
+                LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
+            auto outcome = digest(value.bytes());
+            if (outcome.encounteredError())
+                return CResult<std::monostate>::propagateFailure(outcome);
+            auto hash = ::lo6rs::detail::take_fresh_success(std::move(outcome));
             if (hash.size() > limits.m_maxBytes - digest_bytes)
-                throw CLegacyException("reconciliation digest budget exceeded");
+                LO6RS_FAIL(ctx, CError("reconciliation digest budget exceeded"));
             digest_bytes += hash.size();
             m_valueDigests.push_back(std::move(hash));
         }
-        m_evidence = digest(whole.bytes());
+        auto evidence = digest(whole.bytes());
+        if (evidence.encounteredError())
+            return CResult<std::monostate>::propagateFailure(evidence);
+        m_evidence = ::lo6rs::detail::take_fresh_success(std::move(evidence));
+        return std::monostate{};
     }
+
+public:
+    static CResult<CReconciliationSnapshot>
+    tryCreate(Entries entries, std::shared_ptr<const CStreamDigest> digest_ptr,
+              CReconciliationLimits limits = {}) {
+        CReconciliationSnapshot result;
+        result.m_entries = std::move(entries);
+        result.m_pDigest = std::move(digest_ptr);
+        result.m_limits = limits;
+        const auto status = result.initialize();
+        if (status.encounteredError())
+            return CResult<CReconciliationSnapshot>::propagateFailure(status);
+        return result;
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    CReconciliationSnapshot(Entries entries, std::shared_ptr<const CStreamDigest> digest_ptr,
+                            CReconciliationLimits limits = {})
+        : CReconciliationSnapshot(detail::legacy_result_value(
+              tryCreate(std::move(entries), std::move(digest_ptr), limits))) {}
+#endif
     const Entries& entries() const noexcept {
         return m_entries;
     }
@@ -180,28 +219,55 @@ public:
     std::string_view algorithm() const noexcept {
         return m_pDigest->identity();
     }
-    std::size_t size(const CReconciliationRange& range) const {
-        auto [begin, end] = interval(range);
+    CResult<std::size_t> trySize(const CReconciliationRange& range) const {
+        using Result = CResult<std::size_t>;
+        const auto bounds = interval(range);
+        if (bounds.encounteredError())
+            return Result::propagateFailure(bounds);
+        const auto [begin, end] = bounds.value();
         return end - begin;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    std::size_t size(const CReconciliationRange& range) const {
+        return detail::legacy_result_value(trySize(range));
+    }
+#endif
     const CReconciliationEntry* find(std::string_view key) const {
         auto pos = lower(key);
         return pos < m_entries.size() && m_entries[pos].m_key == key ? &m_entries[pos] : nullptr;
     }
-    std::string fingerprint(const CReconciliationRange& range) const {
-        auto [begin, end] = interval(range);
+    CResult<std::string> tryFingerprint(const CReconciliationRange& range) const {
+        using Result = CResult<std::string>;
+        CCallStackDebugContext ctx;
+        const auto bounds = interval(range);
+        if (bounds.encounteredError())
+            return Result::propagateFailure(bounds);
+        const auto [begin, end] = bounds.value();
         reconciliation_detail::CCanonicalInput input(m_limits.m_maxBytes);
-        input.text("lo6rs.reconciliation.range.v1");
-        input.count(end - begin);
+        if (!input.text("lo6rs.reconciliation.range.v1"))
+            LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
+        if (!input.count(end - begin))
+            LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
         for (auto i = begin; i < end; ++i) {
-            input.text(m_entries[i].m_key);
-            input.text(m_valueDigests[i]);
+            if (!input.text(m_entries[i].m_key))
+                LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
+            if (!input.text(m_valueDigests[i]))
+                LO6RS_FAIL(ctx, CError("reconciliation byte budget exceeded"));
         }
         return digest(input.bytes());
     }
+#if LO6RS_HAS_EXCEPTIONS
+    std::string fingerprint(const CReconciliationRange& range) const {
+        return detail::legacy_result_value(tryFingerprint(range));
+    }
+#endif
     /// Choose at most fanout-1 authoritative pivots. Small ranges enumerate all keys.
-    CReconciliationQuery query(const CReconciliationRange& range) const {
-        auto [begin, end] = interval(range);
+    CResult<CReconciliationQuery> tryQuery(const CReconciliationRange& range) const {
+        using Result = CResult<CReconciliationQuery>;
+        const auto bounds = interval(range);
+        if (bounds.encounteredError())
+            return Result::propagateFailure(bounds);
+        const auto [begin, end] = bounds.value();
         CReconciliationQuery result{range, {}};
         const auto count = end - begin;
         const auto fanout = m_limits.m_fanout;
@@ -217,30 +283,49 @@ public:
         }
         return result;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    CReconciliationQuery query(const CReconciliationRange& range) const {
+        return detail::legacy_result_value(tryQuery(range));
+    }
+#endif
     /// Compare the authority's exact open ranges and individual pivots.
-    CReconciliationAnswer answer(const CReconciliationQuery& query) const {
-        (void)interval(query.m_range);
+    CResult<CReconciliationAnswer> tryAnswer(const CReconciliationQuery& query) const {
+        using Result = CResult<CReconciliationAnswer>;
+        CCallStackDebugContext ctx;
+        if (const auto bounds = interval(query.m_range); bounds.encounteredError())
+            return Result::propagateFailure(bounds);
         if (query.m_pivots.size() >= m_limits.m_fanout)
-            throw CLegacyException("too many reconciliation pivots");
+            LO6RS_FAIL(ctx, CError("too many reconciliation pivots"));
         CReconciliationAnswer result;
         auto previous = query.m_range.m_lower;
         for (const auto& pivot : query.m_pivots) {
-            field(pivot.m_key);
-            field(pivot.m_digest);
+            if (!fits(pivot.m_key))
+                LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
+            if (!fits(pivot.m_digest))
+                LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
             if (pivot.m_digest.empty() ||
                 (previous && !reconciliation_detail::less(*previous, pivot.m_key)) ||
                 (query.m_range.m_upper &&
                  !reconciliation_detail::less(pivot.m_key, *query.m_range.m_upper)))
-                throw CLegacyException("invalid reconciliation pivot");
+                LO6RS_FAIL(ctx, CError("invalid reconciliation pivot"));
             auto pos = lower(pivot.m_key);
             result.m_matches.push_back(pos < m_entries.size() &&
                                        m_entries[pos].m_key == pivot.m_key &&
                                        m_valueDigests[pos] == pivot.m_digest);
             previous = pivot.m_key;
         }
-        for (const auto& range : reconciliation_detail::subranges(query))
-            result.m_ranges.push_back(fingerprint(range));
+        for (const auto& range : reconciliation_detail::subranges(query)) {
+            auto hash = tryFingerprint(range);
+            if (hash.encounteredError())
+                return Result::propagateFailure(hash);
+            result.m_ranges.push_back(::lo6rs::detail::take_fresh_success(std::move(hash)));
+        }
         return result;
     }
+#if LO6RS_HAS_EXCEPTIONS
+    CReconciliationAnswer answer(const CReconciliationQuery& query) const {
+        return detail::legacy_result_value(tryAnswer(query));
+    }
+#endif
 };
 } // namespace lo6rs::serialization
