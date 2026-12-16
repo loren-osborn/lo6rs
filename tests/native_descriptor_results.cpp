@@ -34,5 +34,17 @@ int main() {
     check(target == 17);
     check(ptr->assignValueImpl(nullptr, memory::any(2), ctx).encounteredError());
     check(ptr->resetValueImpl(&target, ctx).hasValue() && target == 0);
+    const int source = 23;
+    check(ptr->assignNativeValueImpl(&target, &source, ctx).hasValue() && target == 23);
+    check(ptr->assignNativeValueImpl(&target, &target, ctx).hasValue() && target == 23);
+    check(ptr->assignNativeValueImpl(&target, nullptr, ctx).encounteredError() && target == 23);
+    check(ptr->restoreNativeValueImpl(nullptr, &source, ctx).encounteredError());
+    const int snapshot = 5;
+    check(ptr->restoreNativeValueImpl(&target, &snapshot, ctx).hasValue() && target == 5);
+    const auto strings = value_type<std::string>();
+    std::string text = "before";
+    const std::string replacement = "after";
+    check(strings->assignNativeValueImpl(&text, &replacement, ctx).hasValue() && text == "after");
+    check(strings->restoreNativeValueImpl(&text, &text, ctx).hasValue() && text == "after");
     check(value_type<void>()->defaultValueImpl(ctx).encounteredError());
 }

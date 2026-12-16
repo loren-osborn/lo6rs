@@ -741,6 +741,23 @@ public:
     virtual void assignValue(void*, const memory::any&) const = 0;
     virtual void restoreValue(void*, const memory::any&) const = 0;
 #endif
+    /// Checked assignment between initialized values of this descriptor.
+    /// The default preserves semantic snapshot and validation hooks.
+    virtual OperationResult assignNativeValueImpl(void* destination_ptr, const void* source_ptr,
+                                                  CCallStackDebugContext& ctx) const {
+        auto value = copyValueImpl(source_ptr, ctx);
+        if (value.encounteredError())
+            return OperationResult::propagateFailure(value);
+        return assignValueImpl(destination_ptr, value.value(), ctx);
+    }
+    /// Restore an already captured native value without revalidating its semantics.
+    virtual OperationResult restoreNativeValueImpl(void* destination_ptr, const void* source_ptr,
+                                                   CCallStackDebugContext& ctx) const {
+        auto value = copyValueImpl(source_ptr, ctx);
+        if (value.encounteredError())
+            return OperationResult::propagateFailure(value);
+        return restoreValueImpl(destination_ptr, value.value(), ctx);
+    }
     // Native assignment is optional. The default retains descriptor snapshot hooks.
     virtual bool supportsDirectNativeAssignment() const noexcept {
         return false;

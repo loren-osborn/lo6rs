@@ -685,6 +685,38 @@ public:
             throw std::logic_error("type does not support owned values");
     }
 #endif
+    // A final, ordinary native descriptor can assign directly using T instead
+    // of constructing a boxed snapshot. Custom descriptors keep their hooks.
+    typename CType::OperationResult
+    restoreNativeValueImpl(void* destination_ptr, const void* source_ptr,
+                           CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::result_native_scalar<T>) {
+            if (!destination_ptr || !source_ptr)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+            if (destination_ptr != source_ptr) {
+                auto& destination = *static_cast<T*>(destination_ptr);
+                const auto& source = *static_cast<const T*>(source_ptr);
+                if constexpr (detail::result_native_string<T>) {
+                    T next(source, destination.get_allocator());
+                    destination.swap(next);
+                } else
+                    destination = source;
+            }
+            return std::monostate{};
+        }
+        return CType::restoreNativeValueImpl(destination_ptr, source_ptr, ctx);
+    }
+    typename CType::OperationResult
+    assignNativeValueImpl(void* destination_ptr, const void* source_ptr,
+                          CCallStackDebugContext& ctx) const override {
+        if constexpr (detail::result_native_scalar<T>) {
+            auto valid = this->validateImpl(source_ptr, ctx);
+            if (valid.encounteredError())
+                return valid;
+            return restoreNativeValueImpl(destination_ptr, source_ptr, ctx);
+        }
+        return CType::assignNativeValueImpl(destination_ptr, source_ptr, ctx);
+    }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->NATIVE_ASSIGNMENT_POSSIBLE;
     }
