@@ -4,7 +4,29 @@ This is a dependency-ordered engineering inventory, not a release scope reductio
 or completion percentage. See [sprint 36](../design-migration/sprint-36.md),
 [design decisions](../design-migration/decisions.md) and the [full roadmap](../roadmap.md).
 
-Measured on implementation commit `dc636d3e`.
+## Current prioritized inventory
+
+See the [per-header exception inventory](../exception-migration-inventory.csv)
+measured on commit `16d6b4bd` (2026-12-16). It includes all 334 tracked LO6RS
+headers, excluding ILCPL, tests, and generated documentation. The sortable
+subsystem prefix is a recommended dependency-oriented migration order, starting
+with LO6RS core. Within each subsystem, rows are ordered by descending
+preprocessed disabled-mode `try`, `catch`, and `throw` counts, then by the same
+raw source counts and header name.
+
+The source counts approximate lexical keyword occurrences, excluding comments
+and string/character literals. The disabled counts use the preprocessed
+`lo6rs/lo6rs.hpp` umbrella with GCC 14.2, C++20,
+`-DLO6RS_ENABLE_EXCEPTIONS=0 -fno-exceptions -fno-rtti`, including its 281
+reached LO6RS headers. The corresponding syntax-only probe
+(`-fmax-errors=0`) reported 1,069 distinct header/line error locations in 98
+headers. Counts of zero for headers not reached by the umbrella do not
+establish disabled-mode compatibility. Diagnostics may cascade; absence of
+exception keywords does not establish that all callers or virtual interfaces
+have migrated.
+
+The historical Sprint 36 checkpoint below was measured on implementation
+commit `dc636d3e`.
 
 ## Compiler evidence
 

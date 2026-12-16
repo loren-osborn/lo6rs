@@ -1,0 +1,335 @@
+Subsystem,Header (relative to include/lo6rs/),Source try,Source catch,Source throw,Reached in disabled umbrella,Preprocessed disabled try,Preprocessed disabled catch,Preprocessed disabled throw,GCC disabled diagnostic line locations
+01 LO6RS core,detail/object_traversal.hpp,1,1,12,True,1,1,12,11
+01 LO6RS core,reflection/array.hpp,1,1,10,True,1,1,10,17
+01 LO6RS core,detail/runtime_class_impl.hpp,0,0,21,True,0,0,21,10
+01 LO6RS core,property_view.hpp,0,0,14,True,0,0,14,27
+01 LO6RS core,reflection/method.hpp,0,0,14,True,0,0,14,5
+01 LO6RS core,reflection/method_parameters.hpp,0,0,14,True,0,0,14,2
+01 LO6RS core,bitfield.hpp,0,0,12,True,0,0,12,19
+01 LO6RS core,reflection/property.hpp,0,0,10,True,0,0,10,15
+01 LO6RS core,byte_buffer.hpp,0,0,8,True,0,0,8,9
+01 LO6RS core,reflection/reference_codecs.hpp,0,0,7,True,0,0,7,14
+01 LO6RS core,localization.hpp,0,0,6,True,0,0,6,11
+01 LO6RS core,reflection/optional.hpp,0,0,6,True,0,0,6,14
+01 LO6RS core,reflection/variant.hpp,0,0,6,True,0,0,6,20
+01 LO6RS core,reflection/associative.hpp,0,0,5,True,0,0,5,12
+01 LO6RS core,reflection/enumeration.hpp,0,0,5,True,0,0,5,7
+01 LO6RS core,reflection/object_references.hpp,0,0,5,True,0,0,5,2
+01 LO6RS core,cstring.hpp,0,0,3,True,0,0,3,5
+01 LO6RS core,fallback_value.hpp,0,0,3,True,0,0,3,14
+01 LO6RS core,reflection/native_pointer.hpp,0,0,2,True,0,0,2,0
+01 LO6RS core,reflection/object.hpp,0,0,2,True,0,0,2,5
+01 LO6RS core,reflection/sequence.hpp,0,0,2,True,0,0,2,10
+01 LO6RS core,geometry.hpp,0,0,1,True,0,0,1,3
+01 LO6RS core,reflected_geometry.hpp,0,0,1,True,0,0,1,1
+01 LO6RS core,reflection/compatibility.hpp,0,0,1,True,0,0,1,0
+01 LO6RS core,detail/property_snapshot.hpp,1,3,0,True,0,0,0,0
+01 LO6RS core,reflection/class_info.hpp,1,2,16,True,0,0,0,4
+01 LO6RS core,reflection/registry.hpp,1,1,4,True,0,0,0,1
+01 LO6RS core,reflection/scalar_types.hpp,1,1,4,True,0,0,0,0
+01 LO6RS core,reflection/native_type.hpp,0,0,25,True,0,0,0,0
+01 LO6RS core,reflection/type.hpp,0,0,11,True,0,0,0,0
+01 LO6RS core,metadata_contract.hpp,0,0,4,True,0,0,0,0
+01 LO6RS core,reflection/generic_properties.hpp,0,0,4,True,0,0,0,0
+01 LO6RS core,detail/object_construction.hpp,0,0,3,True,0,0,0,0
+01 LO6RS core,memory/any.hpp,0,0,3,True,0,0,0,0
+01 LO6RS core,reflection/dynamic_properties.hpp,0,0,3,True,0,0,0,0
+01 LO6RS core,reflection/object_view.hpp,0,0,3,True,0,0,0,0
+01 LO6RS core,runtime_value.hpp,0,0,3,True,0,0,0,0
+01 LO6RS core,detail/checked_continuation.hpp,0,0,2,True,0,0,0,0
+01 LO6RS core,detail/class_names.hpp,0,0,2,True,0,0,0,0
+01 LO6RS core,memory.hpp,0,0,2,True,0,0,0,0
+01 LO6RS core,result.hpp,0,0,2,True,0,0,0,0
+01 LO6RS core,static_enum_labels.hpp,0,0,2,False,0,0,0,0
+01 LO6RS core,error.hpp,0,0,1,True,0,0,0,0
+01 LO6RS core,failure_reporting.hpp,0,0,1,True,0,0,0,0
+01 LO6RS core,reflection/unknown_object.hpp,0,0,1,True,0,0,0,1
+01 LO6RS core,self_reflection.hpp,0,0,1,False,0,0,0,0
+01 LO6RS core,unknown_definitions.hpp,0,0,1,True,0,0,0,0
+01 LO6RS core,call_stack_debug_context.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,color.hpp,0,0,0,True,0,0,0,5
+01 LO6RS core,config.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,detail/unknown_class_policy.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,event.hpp,0,0,0,True,0,0,0,1
+01 LO6RS core,event_listener.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,exception.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,lists.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,lo6rs.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,maps.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,metadata.hpp,0,0,0,False,0,0,0,0
+01 LO6RS core,point.hpp,0,0,0,True,0,0,0,3
+01 LO6RS core,polygon.hpp,0,0,0,True,0,0,0,2
+01 LO6RS core,reflection.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/bridge_contract.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/class_reference.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/collection_results.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/descriptor_cast.hpp,0,0,0,False,0,0,0,0
+01 LO6RS core,reflection/error_classes.hpp,0,0,0,False,0,0,0,0
+01 LO6RS core,reflection/macros.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/native_call_value.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/object_base.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/type_capabilities.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,reflection/type_capability_bindings.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,result_fwd.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,runtime_class.hpp,0,0,0,True,0,0,0,0
+01 LO6RS core,static_enum.hpp,0,0,0,False,0,0,0,0
+02 Collections and resources,resources/basic_list.hpp,1,1,17,True,1,1,17,6
+02 Collections and resources,resources/index.hpp,1,1,5,True,1,1,5,0
+02 Collections and resources,resources/detail/name_directory.hpp,1,1,4,True,1,1,4,0
+02 Collections and resources,resources/borrow.hpp,1,1,2,True,1,1,2,0
+02 Collections and resources,lists/value_list.hpp,0,0,8,True,0,0,8,2
+02 Collections and resources,lists/item_type.hpp,0,0,6,True,0,0,6,10
+02 Collections and resources,lists/positional_list.hpp,0,0,6,True,0,0,6,1
+02 Collections and resources,resources/index_codec.hpp,0,0,6,True,0,0,6,10
+02 Collections and resources,lists/registry.hpp,0,0,4,True,0,0,4,0
+02 Collections and resources,lists/positional_type.hpp,0,0,3,True,0,0,3,0
+02 Collections and resources,lists/virtual_list.hpp,0,0,3,True,0,0,3,1
+02 Collections and resources,resources/master.hpp,0,0,3,True,0,0,3,0
+02 Collections and resources,resources/detail/operations.hpp,0,0,5,True,0,0,2,0
+02 Collections and resources,lists/base.hpp,0,0,2,True,0,0,2,0
+02 Collections and resources,lists/index.hpp,0,0,2,True,0,0,2,0
+02 Collections and resources,resources/detail/cycle_collection.hpp,0,0,2,True,0,0,2,0
+02 Collections and resources,maps/map.hpp,0,0,1,True,0,0,1,5
+02 Collections and resources,maps/map_type.hpp,0,0,1,True,0,0,1,0
+02 Collections and resources,resources/class_catalog.hpp,0,0,1,True,0,0,1,6
+02 Collections and resources,resources/index_type.hpp,0,0,1,True,0,0,1,1
+02 Collections and resources,virtual_filesystem.hpp,1,1,8,False,0,0,0,0
+02 Collections and resources,filesystem_catalog.hpp,1,1,3,False,0,0,0,0
+02 Collections and resources,catalogs.hpp,0,0,0,True,0,0,0,0
+02 Collections and resources,maps/virtual_map.hpp,0,0,0,True,0,0,0,1
+02 Collections and resources,resources/list.hpp,0,0,0,True,0,0,0,0
+02 Collections and resources,resources/macros.hpp,0,0,0,True,0,0,0,0
+02 Collections and resources,resources/policies.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/document.hpp,0,0,19,True,0,0,19,50
+03 Formats and stream components,stream/record_stream.hpp,0,0,6,True,0,0,6,8
+03 Formats and stream components,stream/bit_record_values.hpp,0,0,6,True,0,0,5,5
+03 Formats and stream components,stream/mixed_object.hpp,0,0,5,True,0,0,5,11
+03 Formats and stream components,stream/record_named_slots.hpp,0,0,5,True,0,0,5,7
+03 Formats and stream components,configured_stream.hpp,0,0,3,True,0,0,3,9
+03 Formats and stream components,stream/numeric.hpp,0,0,1,True,0,0,1,3
+03 Formats and stream components,stream/fields.hpp,4,4,4,True,0,0,0,0
+03 Formats and stream components,formats/primitive_read.hpp,4,4,0,True,0,0,0,0
+03 Formats and stream components,stream/bit_stream.hpp,4,4,0,True,0,0,0,0
+03 Formats and stream components,stream/sections.hpp,2,2,2,True,0,0,0,0
+03 Formats and stream components,formats/primitive_write.hpp,2,2,0,True,0,0,0,0
+03 Formats and stream components,stream/byte_transforms.hpp,2,2,0,True,0,0,0,0
+03 Formats and stream components,stream/indices.hpp,2,2,0,True,0,0,0,0
+03 Formats and stream components,stream/strings.hpp,2,2,0,True,0,0,0,0
+03 Formats and stream components,stream/record_value.hpp,1,1,2,True,0,0,0,0
+03 Formats and stream components,formats/string_read.hpp,1,1,0,True,0,0,0,0
+03 Formats and stream components,formats/text_names.hpp,1,1,0,True,0,0,0,0
+03 Formats and stream components,stream/wire_mixed_messages.hpp,0,0,14,False,0,0,0,0
+03 Formats and stream components,stream/wire_reconciliation_dictionaries.hpp,0,0,14,False,0,0,0,0
+03 Formats and stream components,stream/ordered_line_values.hpp,0,0,12,False,0,0,0,0
+03 Formats and stream components,stream/wire_mixed_recording.hpp,0,0,12,False,0,0,0,0
+03 Formats and stream components,stream/wire_reconciliation_capture.hpp,0,0,12,False,0,0,0,0
+03 Formats and stream components,stream/wire_messages.hpp,0,0,11,False,0,0,0,0
+03 Formats and stream components,stream/wire_reconciliation_messages.hpp,0,0,11,False,0,0,0,0
+03 Formats and stream components,formats/collection_codecs.hpp,0,0,10,True,0,0,0,0
+03 Formats and stream components,stream/recursive_record_values.hpp,0,0,10,False,0,0,0,0
+03 Formats and stream components,stream/wire_capture.hpp,0,0,9,False,0,0,0,0
+03 Formats and stream components,stream/wire_mixed_session.hpp,0,0,8,False,0,0,0,0
+03 Formats and stream components,stream/wire_graph.hpp,0,0,7,False,0,0,0,0
+03 Formats and stream components,stream/wire_session.hpp,0,0,7,False,0,0,0,0
+03 Formats and stream components,formats/associative.hpp,0,0,5,True,0,0,0,0
+03 Formats and stream components,stream/graph_envelopes.hpp,0,0,4,True,0,0,0,0
+03 Formats and stream components,formats/graph_table.hpp,0,0,3,True,0,0,0,0
+03 Formats and stream components,formats/value_codecs.hpp,0,0,3,True,0,0,0,0
+03 Formats and stream components,stream/record_blob.hpp,0,0,3,False,0,0,0,0
+03 Formats and stream components,formats/catalog_bindings.hpp,0,0,2,True,0,0,0,0
+03 Formats and stream components,formats/registry.hpp,0,0,2,True,0,0,0,0
+03 Formats and stream components,formats/sessions.hpp,0,0,2,True,0,0,0,0
+03 Formats and stream components,formats/asset_context.hpp,0,0,1,True,0,0,0,0
+03 Formats and stream components,formats/context.hpp,0,0,1,True,0,0,0,0
+03 Formats and stream components,stream/unicode_scalar.hpp,0,0,1,True,0,0,0,0
+03 Formats and stream components,detail/bounded_stream.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/binary.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/binary_scalar.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/byte_io.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/contracts.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/descriptor.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/envelope.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/factory.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/field_dispatch.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/generic_dispatch.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/identity.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/identity_bindings.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/integer_io.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/integer_shape.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/legacy_text.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/limits.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/native_collection_codec.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/native_scalar_codec.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/numbers.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/opaque.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/opaque_data.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/options.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/read_resolution.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/result_dispatch.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/sequence.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/string_result_dispatch.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_evidence.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_fields.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_graph_reference.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_graph_scan.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_layout.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_scalar_read.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_sequence.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,formats/text_write.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,physical/declarations.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,physical_profiles.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/array_transforms.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/base64.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/bit_components.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/bit_cursor.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/bit_frames.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/booleans.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/boundaries.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/bounded_bits.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/byte_regions.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/checksum_fields.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/checksums.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/collections.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/deflate_transform.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/dictionary.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/framed_values.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/indented_fields.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/integer_values.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/integers.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/knowledge.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/ordered_lines.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/record_layout.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/record_locals.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/record_values.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/region_checksums.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/region_digest_values.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/string_pool.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/unicode.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/unicode_index.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/values.hpp,0,0,0,True,0,0,0,0
+03 Formats and stream components,stream/variable_integers.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/wire_class_dictionary.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/wire_dictionary.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/wire_reconciliation.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream/wire_reconciliation_session.hpp,0,0,0,False,0,0,0,0
+03 Formats and stream components,stream_components.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/recovered_metadata.hpp,1,5,0,True,1,5,0,8
+04 Serialization and Binary,serialization/recovery_candidates.hpp,2,6,0,True,1,3,0,5
+04 Serialization and Binary,serialization/text_dynamic_extension.hpp,1,2,13,True,1,2,13,43
+04 Serialization and Binary,binary/document_transport.hpp,1,1,21,True,1,1,21,27
+04 Serialization and Binary,binary/document.hpp,0,0,24,True,0,0,24,61
+04 Serialization and Binary,serialization/modes.hpp,0,0,23,True,0,0,23,33
+04 Serialization and Binary,serialization/generic_values.hpp,0,0,15,True,0,0,15,24
+04 Serialization and Binary,serialization/generic_edits.hpp,0,0,9,True,0,0,9,3
+04 Serialization and Binary,binary/session.hpp,0,0,8,True,0,0,8,26
+04 Serialization and Binary,serialization/dynamic_fields.hpp,0,0,7,True,0,0,7,25
+04 Serialization and Binary,serialization/asset_evidence.hpp,0,0,6,True,0,0,6,11
+04 Serialization and Binary,serialization/inline_objects.hpp,0,0,6,True,0,0,6,10
+04 Serialization and Binary,serialization/object_read.hpp,0,0,5,True,0,0,5,16
+04 Serialization and Binary,detail/recovery_scan.hpp,0,0,3,True,0,0,3,11
+04 Serialization and Binary,serialization/population.hpp,0,0,3,True,0,0,3,11
+04 Serialization and Binary,serialization/property_overrides.hpp,0,0,3,True,0,0,3,6
+04 Serialization and Binary,serialization/field_selection.hpp,0,0,6,True,0,0,2,4
+04 Serialization and Binary,serialization/asset_context.hpp,0,0,2,True,0,0,2,2
+04 Serialization and Binary,serialization/asset_values.hpp,0,0,2,True,0,0,2,4
+04 Serialization and Binary,detail/transaction_rollback.hpp,2,2,2,True,0,0,0,0
+04 Serialization and Binary,binary/io.hpp,1,1,0,True,0,0,0,0
+04 Serialization and Binary,text_runtime_schema.hpp,0,0,18,False,0,0,0,0
+04 Serialization and Binary,detail/text_class_layouts.hpp,0,0,15,False,0,0,0,0
+04 Serialization and Binary,serialization/ordered_object_values.hpp,0,0,10,False,0,0,0,0
+04 Serialization and Binary,binary/resource_mapping_validation.hpp,0,0,9,False,0,0,0,0
+04 Serialization and Binary,serialization/binary_object_values.hpp,0,0,9,False,0,0,0,0
+04 Serialization and Binary,serialization/text_object.hpp,0,0,7,False,0,0,0,0
+04 Serialization and Binary,detail/text_runtime_declarations.hpp,0,0,6,False,0,0,0,0
+04 Serialization and Binary,serialization/external_record_schema.hpp,0,0,6,False,0,0,0,0
+04 Serialization and Binary,text_schema_configuration.hpp,0,0,5,False,0,0,0,0
+04 Serialization and Binary,binary/class_dictionary_storage.hpp,0,0,1,False,0,0,0,0
+04 Serialization and Binary,binary/dictionary_storage.hpp,0,0,1,False,0,0,0,0
+04 Serialization and Binary,schema_definitions.hpp,0,0,1,False,0,0,0,0
+04 Serialization and Binary,binary/class_dictionary.hpp,0,0,0,True,0,0,0,13
+04 Serialization and Binary,binary/class_metadata_codec.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/configuration.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/dictionary_providers.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/digest_io.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/header.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/layouts.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/plan.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/policies.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/reader_knowledge.hpp,0,0,0,True,0,0,0,1
+04 Serialization and Binary,binary/recovery.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/scalar_description.hpp,0,0,0,True,0,0,0,2
+04 Serialization and Binary,binary/schema_fingerprints.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/string_dictionary.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/string_section.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/type_description.hpp,0,0,0,True,0,0,0,2
+04 Serialization and Binary,binary/type_layout_codec.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,binary/version_resolution.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,configured_binary.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,detail/reconstruction_context.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/binary_inline_dispatch.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/metadata_coverage.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/object_write.hpp,0,0,0,True,0,0,0,8
+04 Serialization and Binary,serialization/read_options.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/read_policy.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/record_binding.hpp,0,0,0,True,0,0,0,1
+04 Serialization and Binary,serialization/record_layout.hpp,0,0,0,True,0,0,0,52
+04 Serialization and Binary,serialization/record_ownership.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/supplementary_metadata.hpp,0,0,0,True,0,0,0,6
+04 Serialization and Binary,serialization/text_body_dispatch.hpp,0,0,0,True,0,0,0,0
+04 Serialization and Binary,serialization/text_class_name.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,graph/inline_write.hpp,1,1,9,True,1,1,9,20
+05 Graph and tree reconstruction,graph/write.hpp,0,0,16,True,0,0,16,26
+05 Graph and tree reconstruction,tree/read_session.hpp,0,0,12,True,0,0,12,28
+05 Graph and tree reconstruction,tree/write.hpp,0,0,11,True,0,0,11,24
+05 Graph and tree reconstruction,graph/read_session.hpp,0,0,7,True,0,0,5,21
+05 Graph and tree reconstruction,tree/discovery.hpp,0,0,5,True,0,0,5,9
+05 Graph and tree reconstruction,tree/read.hpp,0,0,5,True,0,0,5,12
+05 Graph and tree reconstruction,graph/recovery.hpp,0,0,3,True,0,0,3,9
+05 Graph and tree reconstruction,tree/framing.hpp,0,0,3,True,0,0,3,5
+05 Graph and tree reconstruction,graph/records.hpp,0,0,1,True,0,0,1,3
+05 Graph and tree reconstruction,detail/merge_text_graph.hpp,0,0,0,False,0,0,0,0
+05 Graph and tree reconstruction,graph.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,graph/identity.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,graph/object_graph.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,graph/options.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,graph/plan.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,graph/read.hpp,0,0,0,True,0,0,0,5
+05 Graph and tree reconstruction,graph/record_preflight.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,tree.hpp,0,0,0,True,0,0,0,0
+05 Graph and tree reconstruction,tree/capture.hpp,0,0,0,True,0,0,0,0
+06 Editor,editor/detail/session_context.hpp,0,0,9,True,0,0,9,6
+06 Editor,editor/detail/session_edits.hpp,0,0,9,True,0,0,9,9
+06 Editor,editor/detail/session_navigation.hpp,0,0,9,True,0,0,9,14
+06 Editor,editor/detail/session_collections.hpp,0,0,6,True,0,0,6,15
+06 Editor,editor/registry.hpp,0,0,6,True,0,0,6,1
+06 Editor,editor/detail/session_controls.hpp,0,0,4,True,0,0,4,3
+06 Editor,editor/detail/history.hpp,0,0,3,True,0,0,3,8
+06 Editor,editor/detail/session_methods.hpp,0,0,3,True,0,0,3,2
+06 Editor,editor/detail/collection_path.hpp,0,0,2,True,0,0,2,3
+06 Editor,editor/detail/change.hpp,1,3,3,True,0,0,0,0
+06 Editor,editor.hpp,0,0,0,True,0,0,0,0
+06 Editor,editor/backend.hpp,0,0,0,True,0,0,0,0
+06 Editor,editor/command_model.hpp,0,0,0,True,0,0,0,0
+06 Editor,editor/detail/command_syntax.hpp,0,0,0,True,0,0,0,0
+06 Editor,editor/detail/session_declaration.hpp,0,0,0,True,0,0,0,1
+06 Editor,editor/session.hpp,0,0,0,True,0,0,0,0
+06 Editor,editor/stream_backend.hpp,0,0,0,True,0,0,0,0
+07 Scripting,scripting/session.hpp,0,0,23,True,0,0,23,19
+07 Scripting,scripting/detail/value_conversion.hpp,0,0,22,True,0,0,22,22
+07 Scripting,scripting/detail/numeric_conversion.hpp,0,0,7,True,0,0,7,1
+07 Scripting,scripting/detail/object_bindings.hpp,0,0,5,True,0,0,5,0
+07 Scripting,scripting/native_boundary.hpp,1,2,7,False,0,0,0,0
+07 Scripting,script_class_declarations.hpp,0,0,19,False,0,0,0,0
+07 Scripting,scripting.hpp,0,0,0,True,0,0,0,0
+07 Scripting,scripting/detail/method_resolution.hpp,0,0,0,True,0,0,0,2
+07 Scripting,scripting/value.hpp,0,0,0,True,0,0,0,0
+08 Optional adapters,physfs.hpp,1,1,13,False,0,0,0,0
+08 Optional adapters,backends/imgui.hpp,0,0,0,False,0,0,0,0
+08 Optional adapters,backends/ncurses.hpp,0,0,0,False,0,0,0,0
+08 Optional adapters,backends/qt.hpp,0,0,0,False,0,0,0,0
+08 Optional adapters,duktape.hpp,0,0,0,False,0,0,0,0
+08 Optional adapters,lua.hpp,0,0,0,False,0,0,0,0
+08 Optional adapters,node.hpp,0,0,0,False,0,0,0,0
