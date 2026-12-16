@@ -164,7 +164,15 @@ void direct() {
     }).hasValue());
     CCoordinates checked_object;
     const auto checked_bytes = checked.encodeObject(checked_object);
+    auto native_bytes = checked.tryEncodeObject(checked_object);
+    check(native_bytes.hasValue() && native_bytes.value() == checked_bytes);
+    CRecordRollback wrong_record_object;
+    check(checked.tryEncodeObject(wrong_record_object).encounteredError());
+    CContext no_depth;
+    no_depth.limits().m_maxDepth = 0;
+    check(checked.tryEncodeObject(checked_object, no_depth).encounteredError());
     checked_object.m_x = 4;
+    check(checked.tryEncodeObject(checked_object).encounteredError());
     rejects([&] { (void)checked.encodeObject(checked_object); });
     std::istringstream accepted(checked_bytes);
     checked.readObject(accepted, checked_bytes.size(), checked_object);

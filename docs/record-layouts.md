@@ -477,6 +477,14 @@ these tasks; the implementation follows the declaration and private state.
 | Reuse a body in another layout | `asValue<T>()`, `asTextValue<T>()`, `asUniqueValue()`, `asSharedValue<T>()` |
 | Execute or select it | `encodeObject()` / `readObject()` directly, or `registry.registerClassLayout(mode, layout)` for a named mode |
 
+For native checked field codecs and properties, `tryEncodeObject(object, context)`
+stages the bytes and returns a `CResult<std::string>`. Class mismatch,
+incomplete bindings, metadata coverage, budget and checked validation failures
+are propagated as errors, with no partially encoded body returned. The
+`encodeObject` compatibility entry point delegates to this path. Custom
+legacy callbacks and nested owning or inline bodies not yet migrated can still
+use their original exception contract.
+
 You need only the operations for your chosen storage and grammar. An ordinary
 fixed byte record does not require Text envelopes, supplementary metadata,
 recursive factories or document-level dispatch. The builder may execute directly

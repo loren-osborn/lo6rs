@@ -474,6 +474,8 @@ public:
 
     // Execute a direct or supplemented operation.
     /// Stage the complete standalone body; return bytes only on success.
+    [[nodiscard]] CResult<std::string> tryEncodeObject(const CObject& object,
+                                                       const CContext& c = {}) const;
     std::string encodeObject(const CObject& object, const CContext& c = {}) const;
     /// Read exactly the supplied byte extent, leaving following bytes untouched.
     /// On failure registered state is restored; arbitrary setter side effects
@@ -571,10 +573,15 @@ private:
         const auto& active_ptr = c.m_recordSupplementaryState.m_pActive;
         return active_ptr && *active_ptr;
     }
-    static void requireOrdinaryEntry(const CContext& c) {
+    static CResult<std::monostate> ordinaryEntryImpl(const CContext& c,
+                                                      CCallStackDebugContext& ctx) {
         if (c.m_recordSupplementaryState.m_pActive)
-            throw CLegacyException(
-                "supplementary metadata context is private to its record operation");
+            LO6RS_FAIL(ctx, CError("supplementary metadata context is private to its record operation"));
+        return std::monostate{};
+    }
+    static void requireOrdinaryEntry(const CContext& c) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(ordinaryEntryImpl(c, ctx));
     }
     void requireSupplementaryOptions(const CContext& c) const {
         requireOrdinaryEntry(c);
@@ -936,18 +943,27 @@ private:
     void requireComplete() const {
         (void)detail::legacy_result_value(tryValidateBindings());
     }
-    void requireObject(const CObject& object, const CContext& c) const {
-        requireComplete();
+    CResult<std::monostate> requireObjectImpl(const CObject& object, const CContext& c,
+                                              CCallStackDebugContext& ctx) const {
+        if (auto valid = tryValidateBindings(); valid.encounteredError())
+            return valid;
         if (&object.GetClassInfo() != m_class.get() || object.definitionObject())
-            throw CLegacyException("reflected record class mismatch");
-        requireEffectiveDefinition(c);
-        if (supplementaryActive(c) && !textFramed())
-            CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
-                .requireSupported(object);
-        else
-            metadataCoverage().requireSupported(object);
-        (void)detail::legacy_result_value(tryValidateOperation(c));
+            LO6RS_FAIL(ctx, CError("reflected record class mismatch"));
+        if (auto valid = tryValidateEffectiveDefinition(c); valid.encounteredError())
+            return valid;
+        const auto coverage = supplementaryActive(c) && !textFramed()
+                                  ? CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
+                                  : metadataCoverage();
+        if (auto valid = coverage.validateSupportedImpl(object, ctx); valid.encounteredError())
+            return valid;
+        if (auto valid = tryValidateOperation(c); valid.encounteredError())
+            return valid;
         checkInline(object, c, false);
+        return std::monostate{};
+    }
+    void requireObject(const CObject& object, const CContext& c) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(requireObjectImpl(object, c, ctx));
     }
     // The caller owns transaction setup and the total byte-budget checks.
     CRecord readExactRecord(std::istream& in, std::size_t size, CContext& options) const {
@@ -959,12 +975,22 @@ private:
             throw CLegacyException("reflected record extent mismatch");
         return record;
     }
-    CRecord sourceRecord(const CObject& object) const {
-        for (auto property_ptr : m_properties)
-            property_ptr->validate(object);
+    CResult<CRecord> sourceRecordImpl(const CObject& object, CCallStackDebugContext& ctx) const {
+        for (auto property_ptr : m_properties) {
+            if (property_ptr->supportsResultOperations()) {
+                if (auto valid = property_ptr->validateImpl(object, ctx); valid.encounteredError())
+                    return CResult<CRecord>::propagateFailure(valid);
+            } else
+                property_ptr->validate(object); // Legacy descriptor or property callback.
+        }
         CRecord record{&object, {}};
-        validateValues(record);
+        if (auto valid = validateValuesImpl(record, ctx); valid.encounteredError())
+            return CResult<CRecord>::propagateFailure(valid);
         return record;
+    }
+    CRecord sourceRecord(const CObject& object) const {
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(sourceRecordImpl(object, ctx));
     }
     // Native failures remain values until rollback completes. Legacy format
     // callbacks and unmigrated descriptors retain their existing contracts.
@@ -1049,7 +1075,8 @@ private:
                 } else
                     property_ptr->validate(std::as_const(object));
             }
-            requireObject(object, c);
+            if (auto valid = requireObjectImpl(object, c, ctx); valid.encounteredError())
+                return valid;
             if (auto valid = validateValuesImpl(CRecord{&object, {}}, ctx);
                 valid.encounteredError())
                 return valid;
@@ -1612,15 +1639,27 @@ CStreamRecordValue<T> CReflectedRecordLayout::asTextValue(CTextKnownClassName id
             }};
 }
 
-inline std::string CReflectedRecordLayout::encodeObject(const CObject& object,
-                                                        const CContext& c) const {
-    requireOrdinaryEntry(c);
-    requireObject(object, c);
+inline CResult<std::string>
+CReflectedRecordLayout::tryEncodeObject(const CObject& object, const CContext& c) const {
+    using Result = CResult<std::string>;
+    CCallStackDebugContext ctx;
+    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError())
+        return Result::propagateFailure(valid);
+    if (auto valid = requireObjectImpl(object, c, ctx); valid.encounteredError())
+        return Result::propagateFailure(valid);
     stream_detail::CRecordTreeWriteScope scope(c);
     if (!scope.valid())
-        throw CLegacyException("expired structural tree write scope");
-    scope.options().claimRecordObject(object);
-    return m_layout.encode(sourceRecord(object), scope.options());
+        LO6RS_FAIL(ctx, CError("expired structural tree write scope"));
+    if (auto claimed = scope.options().tryClaimRecordObject(object); claimed.encounteredError())
+        return Result::propagateFailure(claimed);
+    auto record = sourceRecordImpl(object, ctx);
+    if (record.encounteredError())
+        return Result::propagateFailure(record);
+    return m_layout.tryEncode(record.value(), scope.options());
+}
+inline std::string CReflectedRecordLayout::encodeObject(const CObject& object,
+                                                        const CContext& c) const {
+    return ::lo6rs::detail::legacy_property_result(tryEncodeObject(object, c));
 }
 
 template <class F>
