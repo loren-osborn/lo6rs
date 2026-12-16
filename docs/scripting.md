@@ -700,3 +700,16 @@ another that borrows the same Session. Engine-specific wrappers translate
 arguments, and registry invocation uses the registered callable instance
 rather than copying its mutable state. See the
 [developer adapter map](development/source-layout.md#optional-adapters).
+
+### Checked ILCPL calls
+
+Use `try_to_native_boundary` and `try_from_native_boundary` to convert single
+values, or `try_invoke_native(session, handle, arguments)` to convert, invoke
+and project the return. Check the returned LO6RS result before reading its
+value. A failed conversion stops before dispatch. A rejected call reports
+`NATIVE_INVOCATION_FAILED` with the engine message or ILCPL fallback and any
+argument index in the diagnostic context. The neutral API retains conversion
+and invocation categories separately. The script projection maps both void
+and explicit null to the script null alternative. Foreign, expired and
+unexposed object handles cannot grant access. The session's object registry
+execution scope covers the entire conversion and call.

@@ -147,6 +147,9 @@ struct CErrorReflectionBuilder {
              {"INVALID_OBJECT_FACTORY_RESULT", "INVALID_OBJECT_FACTORY_RESULT"}},
             {ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
              {"INVALID_DOCUMENT_CONSTRUCTION", "INVALID_DOCUMENT_CONSTRUCTION"}},
+            {ErrorCode::NATIVE_INVOCATION_FAILED,
+             {"NATIVE_INVOCATION_FAILED", "NATIVE_INVOCATION_FAILED"}},
+            {ErrorCode::EXPIRED_SCRIPT_OBJECT, {"EXPIRED_SCRIPT_OBJECT", "EXPIRED_SCRIPT_OBJECT"}},
         });
     }
     static const CClassInfo& contextInfo() {

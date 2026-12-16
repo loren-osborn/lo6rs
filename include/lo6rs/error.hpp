@@ -75,7 +75,9 @@ enum class ErrorCode {
     UNKNOWN_GRAPH_CLASS,
     REJECTED_GRAPH_CLASS,
     INVALID_OBJECT_FACTORY_RESULT,
-    INVALID_DOCUMENT_CONSTRUCTION
+    INVALID_DOCUMENT_CONSTRUCTION,
+    NATIVE_INVOCATION_FAILED,
+    EXPIRED_SCRIPT_OBJECT
 };
 /// A diagnostic frame describes one operation surrounding the original failure.
 /// Byte counts are relative to this operation, not absolute stream positions.

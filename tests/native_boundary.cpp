@@ -139,6 +139,16 @@ static void callable_bridge() {
     LO6RS_TEST_CHECK(result && std::get<ilcpl::CObjectHandle>(*result.m_value).id() ==
                                    session_ptr->nativeHandle(token).id());
     auto imported = import_native_callable(session_ptr, exported);
+    const auto checked = try_invoke_native(*session_ptr, exported, {});
+    LO6RS_TEST_CHECK(checked.encounteredError() &&
+                     checked.getError()->code() == ErrorCode::NATIVE_INVOCATION_FAILED &&
+                     checked.describeError().find("expected one token") != std::string::npos);
+    const auto invalid_handle = try_invoke_native(*session_ptr, {}, {});
+    LO6RS_TEST_CHECK(invalid_handle.encounteredError());
+    LO6RS_TEST_CHECK(try_to_native_boundary(*session_ptr, CObjectToken{999}).encounteredError());
+    LO6RS_TEST_CHECK(try_from_native_boundary(*session_ptr, ilcpl::CObjectHandle{}).encounteredError());
+    LO6RS_TEST_CHECK(try_to_native_boundary(*session_ptr, Array{}).encounteredError());
+    LO6RS_TEST_CHECK(try_invoke_native(*session_ptr, exported, {Array{}}).encounteredError());
     LO6RS_TEST_CHECK(std::get<CObjectToken>(imported({token})) == token);
     LO6RS_TEST_CHECK(ilcpl::invoke_callable(exported, {}).m_error ==
                      ilcpl::InvocationError::SCRIPT_EXCEPTION);
@@ -160,6 +170,8 @@ static void callable_bridge() {
            std::pmr::memory_resource*) -> ilcpl::CInvocationResult { return {}; });
     LO6RS_TEST_CHECK(std::holds_alternative<std::monostate>(
         import_native_callable(session_ptr, void_callable)({})));
+    const auto empty = try_invoke_native(*session_ptr, void_callable, {});
+    LO6RS_TEST_CHECK(empty.hasValue() && std::holds_alternative<std::monostate>(empty.value()));
     session_ptr.reset();
     LO6RS_TEST_CHECK(ilcpl::invoke_callable(exported, arguments).m_error ==
                      ilcpl::InvocationError::INVALID_CALLABLE);

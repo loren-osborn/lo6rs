@@ -225,6 +225,12 @@ public:
     /// Recover a local script token from an already exposed native identity.
     /// A const alias may be created; foreign, expired and unexposed handles
     /// are rejected. No new ownership or mutable privilege is granted.
+    CResult<CObjectToken> tryNativeToken(const ilcpl::CObjectHandle& handle) const {
+        return m_bindings.tryNativeToken(handle);
+    }
+    CResult<ilcpl::CObjectHandle> tryNativeHandle(CObjectToken token) const {
+        return m_bindings.tryNativeHandle(token);
+    }
     CObjectToken nativeToken(const ilcpl::CObjectHandle& handle) const {
         return m_bindings.nativeToken(handle);
     }
