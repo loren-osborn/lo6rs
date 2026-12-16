@@ -208,18 +208,34 @@ template <class T> SchemaArgument number(T value) {
     else
         return static_cast<double>(value);
 }
-inline void check_class_name(const CName& name) {
-    name.validate();
+inline CResult<std::monostate> check_class_name_impl(const CName& name,
+                                                     CCallStackDebugContext& ctx) {
+    auto valid = name.validateImpl(ctx);
+    if (valid.encounteredError())
+        return valid;
     if (std::string_view(name.m_programmatic).starts_with("lo6rs::"))
-        throw CLegacyException("schema cannot define a reserved library class");
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                               "schema cannot define a reserved library class"));
     for (const auto* cls_ptr : class_registry())
         if (cls_ptr->name().m_programmatic == name.m_programmatic ||
             cls_ptr->name().m_human == name.m_human)
-            throw CLegacyException("schema cannot shadow a globally published class");
+            LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_CLASS_NAME,
+                                   "schema cannot shadow a globally published class"));
+    return std::monostate{};
+}
+inline void check_class_name(const CName& name) {
+    CCallStackDebugContext ctx;
+    (void)serialization::detail::legacy_result_value(check_class_name_impl(name, ctx));
+}
+inline CResult<std::monostate> check_clean_impl(const CObject& object, CCallStackDebugContext& ctx) {
+    if (object.genericData() || !object.dynamicProperties().empty())
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                               "schema records cannot contain supplemental fields"));
+    return std::monostate{};
 }
 inline void check_clean(const CObject& object) {
-    if (object.genericData() || !object.dynamicProperties().empty())
-        throw CLegacyException("schema records cannot contain supplemental fields");
+    CCallStackDebugContext ctx;
+    (void)serialization::detail::legacy_result_value(check_clean_impl(object, ctx));
 }
 } // namespace detail
 
@@ -503,6 +519,46 @@ validate_schema_installation_impl(const CSchemaDocument& document,
             if (bases[j].m_pClass->name().m_programmatic == base.m_pClass->name().m_programmatic)
                 LO6RS_FAIL(ctx, CError("duplicate trusted schema base"));
     }
+    // Validate the complete ancestry and names before invoking user codecs.
+    if (options.compatibilityMode() == serialization::CompatibilityMode::STRICT ||
+        options.knowledge().m_pAssetContext->frozen())
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                               "schema installation requires mutable translated or permissive context"));
+    std::map<std::string, std::size_t, std::less<>> depths;
+    for (const auto& declaration : document.m_classes) {
+        CCallStackDebugContext::CFrame frame(ctx, {"validate schema class", {}, {},
+                                                  declaration.m_programmatic});
+        if (auto clean = check_clean_impl(declaration, ctx); clean.encounteredError())
+            return clean;
+        if (auto valid = check_class_name_impl({declaration.m_programmatic, declaration.m_human}, ctx);
+            valid.encounteredError())
+            return valid;
+        std::size_t depth = 0;
+        if (declaration.m_bParentLocal) {
+            auto parent = depths.find(declaration.m_parent);
+            if (parent == depths.end())
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                                       "schema parent must precede its child"));
+            depth = parent->second;
+        } else if (std::none_of(bases.begin(), bases.end(), [&](const auto& base) {
+                       return std::string_view(base.m_pClass->name().m_programmatic) ==
+                              declaration.m_parent;
+                   }))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                                   "schema native base not authorized"));
+        if (depth >= options.limits().m_maxDepth)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                                   "schema inheritance depth limit exceeded"));
+        if (!depths.emplace(declaration.m_programmatic, depth + 1).second)
+            LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_CLASS_NAME,
+                                   "duplicate runtime schema class"));
+        for (const auto& property : declaration.m_properties) {
+            if (auto valid = check_clean_impl(property, ctx); valid.encounteredError())
+                return valid;
+            if (auto valid = check_clean_impl(property.m_type, ctx); valid.encounteredError())
+                return valid;
+        }
+    }
     return std::monostate{};
 }
 
@@ -513,11 +569,11 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
                                         bool reuse_existing_bool) {
     using namespace serialization;
     CCallStackDebugContext ctx;
+    (void)CSchemaDocument::GetStaticClassInfo();
     (void)serialization::detail::legacy_result_value(
         validate_schema_installation_impl(document, options, bases, ctx));
     // Use the outer asset read if present; a private class inventory below
     // prevents a failed batch from leaking into that transaction.
-    (void)CSchemaDocument::GetStaticClassInfo();
     serialization::detail::CAssetReadScope scope(options);
     const auto& active = scope.options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT ||
@@ -532,24 +588,15 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     };
     std::map<std::string, CInstalled, std::less<>> installed;
     for (const auto& declaration : document.m_classes) {
-        detail::check_clean(declaration);
         CInstalled parent{};
         if (declaration.m_bParentLocal) {
-            auto it = installed.find(declaration.m_parent);
-            if (it == installed.end())
-                throw CLegacyException("schema parent must precede its child");
-            parent = it->second;
+            parent = installed.find(declaration.m_parent)->second;
         } else {
             for (const auto& base : bases)
                 if (std::string_view(base.m_pClass->name().m_programmatic) == declaration.m_parent)
                     parent = {base.m_pClass, base.m_factory, 0};
-            if (!parent.m_pClass)
-                throw CLegacyException("schema native base not authorized");
         }
-        if (parent.m_depth >= active.limits().m_maxDepth)
-            throw CLegacyException("schema inheritance depth limit exceeded");
         CName name{declaration.m_programmatic, declaration.m_human};
-        detail::check_class_name(name);
         auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(std::move(name), parent.m_pClass);
         for (const auto& property : declaration.m_properties) {
             codecs.addProperty(*cls_ptr, property);
@@ -568,11 +615,8 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         }
         const auto& cls =
             existing_ptr ? *existing_ptr : batch.addClass(std::move(cls_ptr), parent.m_factory);
-        if (!installed
-                 .emplace(declaration.m_programmatic,
-                          CInstalled{&cls, parent.m_factory, parent.m_depth + 1})
-                 .second)
-            throw CLegacyException("duplicate runtime schema class");
+        installed.emplace(declaration.m_programmatic,
+                          CInstalled{&cls, parent.m_factory, parent.m_depth + 1});
     }
     batch.commit();
     scope.commit();

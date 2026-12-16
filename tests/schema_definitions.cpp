@@ -65,6 +65,31 @@ void native_layout_envelope() {
     const CSchemaNativeBase duplicate[] = {trusted, trusted};
     check(tryValidateSchemaInstallation(empty, options, duplicate).encounteredError(),
           "duplicate native bridge");
+    check(tryValidateSchemaInstallation(empty, environment(CompatibilityMode::STRICT),
+                                       {&trusted, 1}).encounteredError(),
+          "strict context cannot install schema");
+    CSchemaDocument ancestry;
+    auto& parent = ancestry.m_classes.emplace_back();
+    parent.m_programmatic = "Sprint42Parent";
+    parent.m_human = "Sprint 42 Parent";
+    parent.m_parent = std::string(trusted.m_pClass->name().m_programmatic);
+    check(tryValidateSchemaInstallation(ancestry, options, {&trusted, 1}).hasValue(),
+          "authorized native schema parent");
+    auto& child = ancestry.m_classes.emplace_back();
+    child.m_programmatic = "Sprint42Child";
+    child.m_human = "Sprint 42 Child";
+    child.m_bParentLocal = true;
+    child.m_parent = "Sprint42Parent";
+    check(tryValidateSchemaInstallation(ancestry, options, {&trusted, 1}).hasValue(),
+          "ordered schema inheritance");
+    child.m_parent = "missing";
+    check(tryValidateSchemaInstallation(ancestry, options, {&trusted, 1}).encounteredError(),
+          "unresolved local parent");
+    child.m_parent = "Sprint42Parent";
+    auto shallow = options;
+    shallow.limits().m_maxDepth = 1;
+    check(tryValidateSchemaInstallation(ancestry, shallow, {&trusted, 1}).encounteredError(),
+          "schema inheritance depth");
     CSchemaDocument sample;
     CContext limits;
     limits.limits().m_maxCollection = 1;
