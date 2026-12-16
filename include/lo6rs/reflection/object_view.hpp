@@ -73,6 +73,5 @@ public:
         return *result.value();
     }
 #endif
-
 };
 } // namespace lo6rs

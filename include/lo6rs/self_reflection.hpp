@@ -17,7 +17,8 @@
 namespace lo6rs::detail {
 struct CSelfReflectionBuilder {
     template <class T> static CNormalClassInfo* begin(CStaticClassBuild& guard, CName name) {
-        auto info_ptr = guard.construct(std::move(name), &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
+        auto info_ptr =
+            guard.construct(std::move(name), &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
         info_ptr->markInspectionOnly();
         info_ptr->template setNativeObjectType<T>();
         // This describes the definition object, not the mutability of an
@@ -117,9 +118,8 @@ struct CSelfReflectionBuilder {
         result_ptr->addMethod({"isConst", "Const Receiver"}, &CMethod::isConst, boolean_type());
         result_ptr->addMethod({"runtimeExtensible", "Runtime Extensible"},
                               &CMethod::isRuntimeExtensible, boolean_type());
-        result_ptr->addMethod(
-            {"requiresRuntimeImplementation", "Requires Runtime Implementation"},
-            &CMethod::requiresRuntimeImplementation, boolean_type());
+        result_ptr->addMethod({"requiresRuntimeImplementation", "Requires Runtime Implementation"},
+                              &CMethod::requiresRuntimeImplementation, boolean_type());
         result_ptr->addMethod({"requiredParameters", "Required Parameters"},
                               &CMethod::requiredParameters, integer_type<std::size_t>());
         register_builtin_class(*result_ptr);
@@ -201,8 +201,7 @@ struct CSelfReflectionBuilder {
                               object_pointer_type<const CClassInfo>());
         result_ptr->addMethod({"pointeeConst", "Const Pointee"}, &CType::pointeeConst,
                               boolean_type());
-        result_ptr->addMethod({"orderedKeys", "Ordered Keys"}, &CType::orderedKeys,
-                              boolean_type());
+        result_ptr->addMethod({"orderedKeys", "Ordered Keys"}, &CType::orderedKeys, boolean_type());
         result_ptr->addMethod({"objectReferenceKind", "Object Reference Kind"},
                               &CType::objectReferenceKind,
                               enum_type<ObjectReferenceKind>(
@@ -216,8 +215,8 @@ struct CSelfReflectionBuilder {
         result_ptr->addMethod({"elementType", "Element Type"}, &CType::elementType, child_ptr);
         result_ptr->addMethod({"keyType", "Key Type"}, &CType::keyType, child_ptr);
         result_ptr->addMethod({"mappedType", "Mapped Type"}, &CType::mappedType, child_ptr);
-        result_ptr->addMethod({"alternativeCount", "Alternative Count"},
-                              &CType::alternativeCount, size_ptr);
+        result_ptr->addMethod({"alternativeCount", "Alternative Count"}, &CType::alternativeCount,
+                              size_ptr);
         result_ptr->addMethod({"alternativeType", "Alternative Type"}, &CType::alternativeType,
                               child_ptr, size_ptr);
         result_ptr->addMethod({"supportsOwnedValue", "Supports Owned Value"},
@@ -290,7 +289,8 @@ const CClassInfo& register_type_descriptor_class_impl(CName name, Configure conf
 
 template <SelfReflectableDescriptor D, class Configure>
 const CClassInfo& register_type_descriptor_class(CName name, Configure configure) {
-    return detail::register_type_descriptor_class_impl<false, D>(std::move(name), std::move(configure));
+    return detail::register_type_descriptor_class_impl<false, D>(std::move(name),
+                                                                 std::move(configure));
 }
 
 namespace detail {

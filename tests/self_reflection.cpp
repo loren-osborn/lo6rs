@@ -43,9 +43,12 @@ void live_descriptors() {
     static_assert(std::derived_from<CMethod, CObject>);
     static_assert(std::derived_from<CParameter, CObject>);
     const auto before = class_registry().size();
-    check(CType::GetStaticClassInfo().isPublished() && CProperty::GetStaticClassInfo().isPublished() &&
-              CClassInfo::GetStaticClassInfo().isPublished() && CMethod::GetStaticClassInfo().isPublished() &&
-              CParameter::GetStaticClassInfo().isPublished() && CIntegerType<int>::GetStaticClassInfo().isPublished(),
+    check(CType::GetStaticClassInfo().isPublished() &&
+              CProperty::GetStaticClassInfo().isPublished() &&
+              CClassInfo::GetStaticClassInfo().isPublished() &&
+              CMethod::GetStaticClassInfo().isPublished() &&
+              CParameter::GetStaticClassInfo().isPublished() &&
+              CIntegerType<int>::GetStaticClassInfo().isPublished(),
           "standard metaclasses not published at startup");
     check(class_registry().size() == before, "metaclass lookup changed startup registry");
     const auto& cls = CExample::GetStaticClassInfo();
@@ -70,7 +73,8 @@ void live_descriptors() {
           "portable schema declaration became immutable");
     rejects([&] { const_cast<CClassInfo&>(cls).setDynamicProperties({}); });
     rejects([&] { const_cast<CProperty&>(prop).setDynamicProperties({}); });
-    check(&cls.GetClassInfo() == &meta && &meta.GetClassInfo() == &meta, "metaclass bootstrap identity");
+    check(&cls.GetClassInfo() == &meta && &meta.GetClassInfo() == &meta,
+          "metaclass bootstrap identity");
     check(&prop.GetClassInfo() == &CProperty::GetStaticClassInfo(), "property metaclass identity");
     check(type.GetClassInfo().isA(CType::GetStaticClassInfo()) &&
               &type.GetClassInfo() == &CIntegerType<int>::GetStaticClassInfo(),
@@ -135,7 +139,8 @@ void live_descriptors() {
     const auto count = class_registry().size();
     initialize_self_reflection();
     check(class_registry().size() == count, "duplicate metaclass registration");
-    for (const auto* cls_ptr : {&meta, &CProperty::GetStaticClassInfo(), &CType::GetStaticClassInfo()}) {
+    for (const auto* cls_ptr :
+         {&meta, &CProperty::GetStaticClassInfo(), &CType::GetStaticClassInfo()}) {
         check(cls_ptr->inspectionOnly() && !cls_ptr->constructible(),
               "metaclass permits object construction");
         rejects([&] { cls_ptr->create(); });
@@ -256,12 +261,11 @@ void concrete_registration() {
     const auto count = class_registry().size();
     const CName name{"lo6rs::CIntSequenceType", "Integer Sequence Type"};
     rejects([&] {
-        register_type_descriptor_class<Descriptor>(
-            name, [](CClassInfo& info) {
-                check(&Descriptor::GetStaticClassInfo() == &info,
-                      "provisional concrete descriptor identity unavailable");
-                throw std::runtime_error("failed metaclass configuration");
-            });
+        register_type_descriptor_class<Descriptor>(name, [](CClassInfo& info) {
+            check(&Descriptor::GetStaticClassInfo() == &info,
+                  "provisional concrete descriptor identity unavailable");
+            throw std::runtime_error("failed metaclass configuration");
+        });
     });
     check(class_registry().size() == count && !descriptor_cast<Descriptor>(sequence_ptr.get()),
           "failed metaclass construction published identity");

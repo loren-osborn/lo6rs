@@ -75,8 +75,10 @@ struct CNumericCapability {
 };
 struct CEnumerationCapability {
     std::vector<CName> (*m_pChoices)(const CType&) = nullptr;
-    CResult<std::string> (*m_pEnumNameImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pEnumValueImpl)(const CType&, std::string_view, CCallStackDebugContext&) = nullptr;
+    CResult<std::string> (*m_pEnumNameImpl)(const CType&, const memory::any&,
+                                            CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pEnumValueImpl)(const CType&, std::string_view,
+                                             CCallStackDebugContext&) = nullptr;
 };
 struct CBitfieldCapability {
     std::span<const CBitfieldMember> (*m_pBitfieldMembers)(const CType&) noexcept = nullptr;
@@ -84,9 +86,10 @@ struct CBitfieldCapability {
     memory::any (*m_pBitfieldSet)(const CType&, const memory::any&, std::string_view,
                                   const memory::any&) = nullptr;
     CResult<memory::any> (*m_pBitfieldGetImpl)(const CType&, const memory::any&, std::string_view,
-                                             CCallStackDebugContext&) = nullptr;
+                                               CCallStackDebugContext&) = nullptr;
     CResult<memory::any> (*m_pBitfieldSetImpl)(const CType&, const memory::any&, std::string_view,
-                                             const memory::any&, CCallStackDebugContext&) = nullptr;
+                                               const memory::any&,
+                                               CCallStackDebugContext&) = nullptr;
 };
 struct CElementTypeCapability {
     const CType* (*m_pElementType)(const CType&) noexcept = nullptr;
@@ -98,11 +101,16 @@ struct CCollectionCapability {
     std::size_t (*m_pElementCount)(const CType&, const void*) = nullptr;
     const void* (*m_pConstElementAddress)(const CType&, const void*, std::size_t) = nullptr;
     void* (*m_pMutableElementAddress)(const CType&, void*, std::size_t) = nullptr;
-    CResult<std::vector<memory::any>> (*m_pElementsImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pComposeImpl)(const CType&, const std::vector<memory::any>&, CCallStackDebugContext&) = nullptr;
-    CResult<std::size_t> (*m_pElementCountImpl)(const CType&, const void*, CCallStackDebugContext&) = nullptr;
-    CResult<const void*> (*m_pConstElementAddressImpl)(const CType&, const void*, std::size_t, CCallStackDebugContext&) = nullptr;
-    CResult<void*> (*m_pMutableElementAddressImpl)(const CType&, void*, std::size_t, CCallStackDebugContext&) = nullptr;
+    CResult<std::vector<memory::any>> (*m_pElementsImpl)(const CType&, const memory::any&,
+                                                         CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pComposeImpl)(const CType&, const std::vector<memory::any>&,
+                                           CCallStackDebugContext&) = nullptr;
+    CResult<std::size_t> (*m_pElementCountImpl)(const CType&, const void*,
+                                                CCallStackDebugContext&) = nullptr;
+    CResult<const void*> (*m_pConstElementAddressImpl)(const CType&, const void*, std::size_t,
+                                                       CCallStackDebugContext&) = nullptr;
+    CResult<void*> (*m_pMutableElementAddressImpl)(const CType&, void*, std::size_t,
+                                                   CCallStackDebugContext&) = nullptr;
 };
 struct CAssociativeCapability {
     const CType* (*m_pKeyType)(const CType&) noexcept = nullptr;
@@ -116,11 +124,16 @@ struct CAssociativeCapability {
     memory::any (*m_pMapRename)(const CType&, const memory::any&, const memory::any&,
                                 const memory::any&) = nullptr;
     void (*m_pVisitMappedValues)(const CType&, void*, const std::function<void(void*)>&) = nullptr;
-    CResult<AssociativeEntries> (*m_pEntriesImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pComposeEntriesImpl)(const CType&, const AssociativeEntries&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pMapSetImpl)(const CType&, const memory::any&, const memory::any&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pMapEraseImpl)(const CType&, const memory::any&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pMapRenameImpl)(const CType&, const memory::any&, const memory::any&, const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<AssociativeEntries> (*m_pEntriesImpl)(const CType&, const memory::any&,
+                                                  CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pComposeEntriesImpl)(const CType&, const AssociativeEntries&,
+                                                  CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pMapSetImpl)(const CType&, const memory::any&, const memory::any&,
+                                          const memory::any&, CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pMapEraseImpl)(const CType&, const memory::any&, const memory::any&,
+                                            CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pMapRenameImpl)(const CType&, const memory::any&, const memory::any&,
+                                             const memory::any&, CCallStackDebugContext&) = nullptr;
 };
 struct CObjectCapability {
     ObjectReferenceKind (*m_pObjectReferenceKind)(const CType&) noexcept = nullptr;
@@ -129,8 +142,10 @@ struct CObjectCapability {
     bool (*m_pCanFollowUnboundObject)(const CType&) noexcept = nullptr;
     const CObject* (*m_pObjectFromValue)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pObjectValue)(const CType&, const CObject*, bool) = nullptr;
-    CResult<const CObject*> (*m_pObjectFromValueImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pObjectValueImpl)(const CType&, const CObject*, bool, CCallStackDebugContext&) = nullptr;
+    CResult<const CObject*> (*m_pObjectFromValueImpl)(const CType&, const memory::any&,
+                                                      CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pObjectValueImpl)(const CType&, const CObject*, bool,
+                                               CCallStackDebugContext&) = nullptr;
 };
 struct CListCapability {
     const CListBase* (*m_pTargetList)(const CType&) = nullptr;
@@ -156,12 +171,18 @@ struct CVariantCapability {
     memory::any (*m_pAlternativeValue)(const CType&, const memory::any&) = nullptr;
     memory::any (*m_pComposeAlternative)(const CType&, std::size_t, const memory::any&) = nullptr;
     void* (*m_pAlternativeAddress)(const CType&, void*) = nullptr;
-    CResult<const CType*> (*m_pAlternativeTypeImpl)(const CType&, std::size_t, CCallStackDebugContext&) = nullptr;
-    CResult<std::size_t> (*m_pActiveAlternativeImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<std::size_t> (*m_pAlternativeIndexImpl)(const CType&, const void*, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pAlternativeValueImpl)(const CType&, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<memory::any> (*m_pComposeAlternativeImpl)(const CType&, std::size_t, const memory::any&, CCallStackDebugContext&) = nullptr;
-    CResult<void*> (*m_pAlternativeAddressImpl)(const CType&, void*, CCallStackDebugContext&) = nullptr;
+    CResult<const CType*> (*m_pAlternativeTypeImpl)(const CType&, std::size_t,
+                                                    CCallStackDebugContext&) = nullptr;
+    CResult<std::size_t> (*m_pActiveAlternativeImpl)(const CType&, const memory::any&,
+                                                     CCallStackDebugContext&) = nullptr;
+    CResult<std::size_t> (*m_pAlternativeIndexImpl)(const CType&, const void*,
+                                                    CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pAlternativeValueImpl)(const CType&, const memory::any&,
+                                                    CCallStackDebugContext&) = nullptr;
+    CResult<memory::any> (*m_pComposeAlternativeImpl)(const CType&, std::size_t, const memory::any&,
+                                                      CCallStackDebugContext&) = nullptr;
+    CResult<void*> (*m_pAlternativeAddressImpl)(const CType&, void*,
+                                                CCallStackDebugContext&) = nullptr;
 };
 struct CResourceTraversalCapability {
     void (*m_pVisitResourceReferences)(const CType&, const void*,
@@ -200,8 +221,14 @@ concept NumericDescriptor = requires(const D& descriptor) {
 template <class D>
 concept EnumerationDescriptor = requires(const D& descriptor) {
     { descriptor.capChoices() } -> std::same_as<std::vector<CName>>;
-    { descriptor.capEnumNameImpl(std::declval<const memory::any&>(), std::declval<CCallStackDebugContext&>()) } -> std::same_as<CResult<std::string>>;
-    { descriptor.capEnumValueImpl(std::declval<std::string_view>(), std::declval<CCallStackDebugContext&>()) } -> std::same_as<CResult<memory::any>>;
+    {
+        descriptor.capEnumNameImpl(std::declval<const memory::any&>(),
+                                   std::declval<CCallStackDebugContext&>())
+    } -> std::same_as<CResult<std::string>>;
+    {
+        descriptor.capEnumValueImpl(std::declval<std::string_view>(),
+                                    std::declval<CCallStackDebugContext&>())
+    } -> std::same_as<CResult<memory::any>>;
 };
 template <class D>
 concept BitfieldDescriptor = requires(const D& descriptor) {

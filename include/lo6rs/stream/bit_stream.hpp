@@ -29,7 +29,9 @@ class CStreamBitWriter final : private stream_detail::CBitCursorState {
 #if LO6RS_HAS_EXCEPTIONS
         try {
             m_out.put(static_cast<char>(m_octet));
-        } catch (const std::ios_base::failure&) { return m_error; }
+        } catch (const std::ios_base::failure&) {
+            return m_error;
+        }
 #else
         m_out.put(static_cast<char>(m_octet));
 #endif
@@ -83,10 +85,14 @@ public:
             m_error = StreamBitError::IO_FAILURE;
 #if LO6RS_HAS_EXCEPTIONS
             try {
-                m_out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(count));
-            } catch (const std::ios_base::failure&) { return m_error; }
+                m_out.write(reinterpret_cast<const char*>(bytes.data()),
+                            static_cast<std::streamsize>(count));
+            } catch (const std::ios_base::failure&) {
+                return m_error;
+            }
 #else
-            m_out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(count));
+            m_out.write(reinterpret_cast<const char*>(bytes.data()),
+                        static_cast<std::streamsize>(count));
 #endif
             if (!m_out)
                 return m_error;
@@ -166,8 +172,11 @@ class CStreamBitReader final : private stream_detail::CBitCursorState {
         m_error = StreamBitError::IO_FAILURE;
         int byte;
 #if LO6RS_HAS_EXCEPTIONS
-        try { byte = m_in.get(); }
-        catch (const std::ios_base::failure&) { return m_error; }
+        try {
+            byte = m_in.get();
+        } catch (const std::ios_base::failure&) {
+            return m_error;
+        }
 #else
         byte = m_in.get();
 #endif
@@ -221,8 +230,11 @@ public:
             m_error = StreamBitError::IO_FAILURE;
 #if LO6RS_HAS_EXCEPTIONS
             try {
-                m_in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(count));
-            } catch (const std::ios_base::failure&) { return m_error; }
+                m_in.read(reinterpret_cast<char*>(bytes.data()),
+                          static_cast<std::streamsize>(count));
+            } catch (const std::ios_base::failure&) {
+                return m_error;
+            }
 #else
             m_in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(count));
 #endif

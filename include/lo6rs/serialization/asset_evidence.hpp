@@ -146,8 +146,8 @@ inline CUnknownPropertySet object_observation(const CObject& object) {
                              ? std::string_view(*data.m_unknownClassName)
                              : std::string_view(object.GetClassInfo().name().m_programmatic);
     result.m_format = data.m_format;
-    result.m_nativeClass = data.m_unknownClassName ? data.m_unknownBase
-                                                  : CClassReference(&object.GetClassInfo());
+    result.m_nativeClass =
+        data.m_unknownClassName ? data.m_unknownBase : CClassReference(&object.GetClassInfo());
     result.m_bUnresolvedClass = data.m_unknownClassName.has_value();
     for (const auto& field : data.m_properties) {
         CUnknownProperty description{field.m_key, 1, {}, {}};
@@ -188,13 +188,15 @@ inline void CContext::validateObservation(const CUnknownPropertySet& observation
                 detail::add_observed_type(alternatives, type_ptr);
         }
         if (!known_field_bool || (property.m_bOpaqueObserved && !opaque_bool))
-            throw CLegacyException("frozen compatibility context does not recognize recovered field");
+            throw CLegacyException(
+                "frozen compatibility context does not recognize recovered field");
         for (const auto& type_ptr : property.m_alternateTypes)
             if (std::none_of(alternatives.begin(), alternatives.end(), [&](const auto& prior_ptr) {
                     return detail::contains_observed(*prior_ptr, *type_ptr);
                 }))
-                throw CLegacyException("frozen compatibility context does not recognize alternate field type "
-                             "or range");
+                throw CLegacyException(
+                    "frozen compatibility context does not recognize alternate field type "
+                    "or range");
     }
 }
 inline void

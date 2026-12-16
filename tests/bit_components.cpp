@@ -49,12 +49,13 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::FIXED_BITS, {}, 3};
     }
-    lo6rs::CResult<std::monostate> writeImpl(std::ostream&, std::uint64_t, CStreamIntegerShape,
-                                            lo6rs::CCallStackDebugContext& context) const override {
+    lo6rs::CResult<std::monostate>
+    writeImpl(std::ostream&, std::uint64_t, CStreamIntegerShape,
+              lo6rs::CCallStackDebugContext& context) const override {
         LO6RS_FAIL(context, CError("unexpected write"));
     }
     lo6rs::CResult<std::uint64_t> readImpl(std::istream&, CStreamIntegerShape,
-                                          lo6rs::CCallStackDebugContext& context) const override {
+                                           lo6rs::CCallStackDebugContext& context) const override {
         LO6RS_FAIL(context, CError("unexpected read"));
     }
 };

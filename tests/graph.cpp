@@ -99,15 +99,18 @@ void test_result_preflight() {
     CCallStackDebugContext ctx;
     CContext c;
     const auto& f = format<CLegacyText>();
-    const CGraphOperationPlan plan{GraphEnvelope::FORMAT_RECORDS, ObjectIdentityEncoding::SEQUENTIAL};
+    const CGraphOperationPlan plan{GraphEnvelope::FORMAT_RECORDS,
+                                   ObjectIdentityEncoding::SEQUENTIAL};
     memory::Vector<CInlineGraphRecord> records;
     auto empty = validate_graph_records_impl(records, c, plan, ctx);
-    LO6RS_TEST_CHECK(empty.encounteredError() && empty.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
+    LO6RS_TEST_CHECK(empty.encounteredError() &&
+                     empty.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
     records.push_back({{"Graph Node", "1"}, "{}"});
     LO6RS_TEST_CHECK(!validate_graph_records_impl(records, c, plan, ctx).encounteredError());
     c.limits().m_maxGraphBytes = 1;
     auto oversized = validate_graph_records_impl(records, c, plan, ctx);
-    LO6RS_TEST_CHECK(oversized.encounteredError() && oversized.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
+    LO6RS_TEST_CHECK(oversized.encounteredError() &&
+                     oversized.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
     c = CContext{};
     const auto constructed = CTestNode::sm_constructions;
     memory::Vector<std::string> names{"Graph Node", "Missing graph class"};
@@ -117,15 +120,20 @@ void test_result_preflight() {
         ++requests;
     };
     auto missing = authorize_graph_classes_impl(names, f, c, ctx);
-    LO6RS_TEST_CHECK(missing.encounteredError() && missing.getError()->code() == ErrorCode::UNKNOWN_GRAPH_CLASS);
-    LO6RS_TEST_CHECK(missing.getError()->describe().find("Missing graph class") != std::string::npos);
+    LO6RS_TEST_CHECK(missing.encounteredError() &&
+                     missing.getError()->code() == ErrorCode::UNKNOWN_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(missing.getError()->describe().find("Missing graph class") !=
+                     std::string::npos);
     LO6RS_TEST_CHECK(requests == 1 && CTestNode::sm_constructions == constructed);
     c.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
     auto preserved = authorize_graph_classes_impl(names, f, c, ctx);
-    LO6RS_TEST_CHECK(!preserved.encounteredError() && preserved.value()[0] == &CTestNode::GetStaticClassInfo() && !preserved.value()[1]);
+    LO6RS_TEST_CHECK(!preserved.encounteredError() &&
+                     preserved.value()[0] == &CTestNode::GetStaticClassInfo() &&
+                     !preserved.value()[1]);
     c.policy().m_allowGraphClass = [](const CClassInfo&) { return false; };
     auto denied = authorize_graph_classes_impl(names, f, c, ctx);
-    LO6RS_TEST_CHECK(denied.encounteredError() && denied.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(denied.encounteredError() &&
+                     denied.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
     LO6RS_TEST_CHECK(CTestNode::sm_constructions == constructed);
     CContext aliases;
     aliases.policy().m_unknownClasses = UnknownClassPolicy::PRESERVE;
@@ -135,15 +143,19 @@ void test_result_preflight() {
     const auto alias = graph_class_impl("Old Special", f, aliases, ctx);
     LO6RS_TEST_CHECK(alias.hasValue() && alias.value() == &CSpecial::GetStaticClassInfo());
     const auto excluded = authorize_graph_classes_impl({"Special Node"}, f, aliases, ctx);
-    LO6RS_TEST_CHECK(excluded.encounteredError() && excluded.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(excluded.encounteredError() &&
+                     excluded.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
     LO6RS_TEST_CHECK(loads == 0 && excluded.context());
     aliases.select(CSpecial::GetStaticClassInfo(), "collision");
     const auto ambiguous = authorize_graph_classes_impl({"Graph Node"}, f, aliases, ctx);
-    LO6RS_TEST_CHECK(ambiguous.encounteredError() && ambiguous.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
+    LO6RS_TEST_CHECK(ambiguous.encounteredError() &&
+                     ambiguous.getError()->code() == ErrorCode::REJECTED_GRAPH_CLASS);
     LO6RS_TEST_CHECK(loads == 0);
-    aliases.knowledge().m_profiles[CClassReference(&CSpecial::GetStaticClassInfo())] = "no such profile";
+    aliases.knowledge().m_profiles[CClassReference(&CSpecial::GetStaticClassInfo())] =
+        "no such profile";
     const auto invalid = authorize_graph_classes_impl({"Graph Node"}, f, aliases, ctx);
-    LO6RS_TEST_CHECK(invalid.encounteredError() && invalid.getError()->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE);
+    LO6RS_TEST_CHECK(invalid.encounteredError() &&
+                     invalid.getError()->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE);
     LO6RS_TEST_CHECK(loads == 0);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);

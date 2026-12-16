@@ -34,13 +34,12 @@ inline const CClassInfo& CPhysicalBinding::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalBinding", "Physical Component Binding"},
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::serialization::CPhysicalBinding", "Physical Component Binding"},
         &CObject::GetStaticClassInfo, &CPhysicalBinding::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalBinding>();
     cls_ptr->addProperty({"slot", "Slot"}, &CPhysicalBinding::m_slot, string_type());
-    cls_ptr->addProperty({"component", "Component"}, &CPhysicalBinding::m_component,
-                         string_type());
+    cls_ptr->addProperty({"component", "Component"}, &CPhysicalBinding::m_component, string_type());
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -54,19 +53,19 @@ inline const CClassInfo& CPhysicalProfile::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalProfile", "Physical Profile"},
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::serialization::CPhysicalProfile", "Physical Profile"},
         &CObject::GetStaticClassInfo, &CPhysicalProfile::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalProfile>();
     cls_ptr->addProperty({"version", "Version"}, &CPhysicalProfile::m_version,
                          integer_type<std::uint32_t>());
     cls_ptr->addProperty({"base", "Base"}, &CPhysicalProfile::m_base, string_type());
-    cls_ptr->addProperty({"binaryRevision", "Binary Revision"},
-                         &CPhysicalProfile::m_binaryRevision, integer_type<std::uint32_t>());
+    cls_ptr->addProperty({"binaryRevision", "Binary Revision"}, &CPhysicalProfile::m_binaryRevision,
+                         integer_type<std::uint32_t>());
     cls_ptr->addProperty({"bindings", "Bindings"}, &CPhysicalProfile::m_bindings,
                          sequence_type(object_type<CPhysicalBinding>()));
-    cls_ptr->addProperty({"extraSections", "Extra Sections"},
-                         &CPhysicalProfile::m_extraSections, sequence_type(string_type()));
+    cls_ptr->addProperty({"extraSections", "Extra Sections"}, &CPhysicalProfile::m_extraSections,
+                         sequence_type(string_type()));
     cls_ptr->addProperty({"sectionOrder", "Section Order"}, &CPhysicalProfile::m_sectionOrder,
                          sequence_type(string_type()));
     lo6rs::detail::register_native_class(*cls_ptr, true);
@@ -232,13 +231,13 @@ inline const CClassInfo& CPhysicalComponentDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr =
-        std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::serialization::CPhysicalComponentDefinition",
-                                           "Physical Component Definition"},
-                                     &CObject::GetStaticClassInfo, &CPhysicalComponentDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalComponentDefinition",
+              "Physical Component Definition"},
+        &CObject::GetStaticClassInfo, &CPhysicalComponentDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalComponentDefinition>();
-    cls_ptr->addProperty({"id", "Identity"}, &CPhysicalComponentDefinition::m_id,
-                         string_type());
+    cls_ptr->addProperty({"id", "Identity"}, &CPhysicalComponentDefinition::m_id, string_type());
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -251,18 +250,18 @@ inline const CClassInfo& CPhysicalFixedIntegerDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalFixedIntegerDefinition",
-              "Fixed Integer Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalFixedIntegerDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalFixedIntegerDefinition", "Fixed Integer Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalFixedIntegerDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalFixedIntegerDefinition>();
     cls_ptr->addProperty({"bytes", "Physical Bytes"}, &CPhysicalFixedIntegerDefinition::m_bytes,
                          integer_type<std::uint32_t>());
-    cls_ptr->addProperty(
-        {"order", "Byte Order"}, &CPhysicalFixedIntegerDefinition::m_order,
-        enum_type<StreamByteOrder>(
-            {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
-             {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+    cls_ptr->addProperty({"order", "Byte Order"}, &CPhysicalFixedIntegerDefinition::m_order,
+                         enum_type<StreamByteOrder>(
+                             {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                              {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -275,16 +274,16 @@ inline const CClassInfo& CPhysicalBooleanDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalBooleanDefinition", "Boolean Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalBooleanDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::serialization::CPhysicalBooleanDefinition", "Boolean Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalBooleanDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalBooleanDefinition>();
-    cls_ptr->addProperty({"integer", "Integer Component"},
-                         &CPhysicalBooleanDefinition::m_integer, string_type());
+    cls_ptr->addProperty({"integer", "Integer Component"}, &CPhysicalBooleanDefinition::m_integer,
+                         string_type());
     cls_ptr->addProperty({"bytes", "Semantic Bytes"}, &CPhysicalBooleanDefinition::m_bytes,
                          integer_type<std::uint32_t>());
-    cls_ptr->addProperty({"falseBits", "False Pattern"},
-                         &CPhysicalBooleanDefinition::m_falseBits,
+    cls_ptr->addProperty({"falseBits", "False Pattern"}, &CPhysicalBooleanDefinition::m_falseBits,
                          integer_type<std::uint64_t>());
     cls_ptr->addProperty({"trueBits", "True Pattern"}, &CPhysicalBooleanDefinition::m_trueBits,
                          integer_type<std::uint64_t>());
@@ -300,10 +299,11 @@ inline const CClassInfo& CPhysicalBase64FieldDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalBase64FieldDefinition",
-              "Base64 Field Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalBase64FieldDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalBase64FieldDefinition", "Base64 Field Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalBase64FieldDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalBase64FieldDefinition>();
     cls_ptr->addProperty({"outer", "Outer Field"}, &CPhysicalBase64FieldDefinition::m_outer,
                          string_type());
@@ -319,13 +319,15 @@ inline const CClassInfo& CPhysicalFramedIntegerDefinition::GetStaticClassInfo() 
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalFramedIntegerDefinition",
               "Framed Integer Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalFramedIntegerDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalFramedIntegerDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalFramedIntegerDefinition>();
-    cls_ptr->addProperty({"integer", "Integer Codec"},
-                         &CPhysicalFramedIntegerDefinition::m_integer, string_type());
+    cls_ptr->addProperty({"integer", "Integer Codec"}, &CPhysicalFramedIntegerDefinition::m_integer,
+                         string_type());
     cls_ptr->addProperty({"frame", "Field Frame"}, &CPhysicalFramedIntegerDefinition::m_frame,
                          string_type());
     lo6rs::detail::register_native_class(*cls_ptr, true);
@@ -340,15 +342,16 @@ inline const CClassInfo& CPhysicalFixedIndexDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalFixedIndexDefinition", "Fixed Index Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalFixedIndexDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalFixedIndexDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalFixedIndexDefinition>();
-    cls_ptr->addProperty(
-        {"order", "Byte Order"}, &CPhysicalFixedIndexDefinition::m_order,
-        enum_type<StreamByteOrder>(
-            {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
-             {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+    cls_ptr->addProperty({"order", "Byte Order"}, &CPhysicalFixedIndexDefinition::m_order,
+                         enum_type<StreamByteOrder>(
+                             {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                              {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -361,8 +364,8 @@ inline const CClassInfo& CPhysicalEscapeMapping::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalEscapeMapping", "Escape Mapping"},
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::serialization::CPhysicalEscapeMapping", "Escape Mapping"},
         &CObject::GetStaticClassInfo, &CPhysicalEscapeMapping::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalEscapeMapping>();
     cls_ptr->addProperty({"decoded", "Decoded Byte"}, &CPhysicalEscapeMapping::m_decoded,
@@ -381,14 +384,15 @@ inline const CClassInfo& CPhysicalDelimitedFieldDefinition::GetStaticClassInfo()
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalDelimitedFieldDefinition",
               "Delimited Field Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalDelimitedFieldDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalDelimitedFieldDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalDelimitedFieldDefinition>();
     cls_ptr->addProperty({"open", "Opening Byte (-1 absent)"},
-                         &CPhysicalDelimitedFieldDefinition::m_open,
-                         integer_type<std::int32_t>());
+                         &CPhysicalDelimitedFieldDefinition::m_open, integer_type<std::int32_t>());
     cls_ptr->addProperty({"close", "Closing Byte"}, &CPhysicalDelimitedFieldDefinition::m_close,
                          integer_type<std::uint32_t>());
     cls_ptr->addProperty({"escape", "Escape Byte (-1 absent)"},
@@ -409,10 +413,11 @@ inline const CClassInfo& CPhysicalFramedIndexDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalFramedIndexDefinition",
-              "Framed Index Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalFramedIndexDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalFramedIndexDefinition", "Framed Index Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalFramedIndexDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalFramedIndexDefinition>();
     cls_ptr->addProperty({"index", "Index Codec"}, &CPhysicalFramedIndexDefinition::m_index,
                          string_type());
@@ -430,10 +435,11 @@ inline const CClassInfo& CPhysicalLengthStringDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalLengthStringDefinition",
-              "Length String Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalLengthStringDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalLengthStringDefinition", "Length String Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalLengthStringDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalLengthStringDefinition>();
     cls_ptr->addProperty({"length", "Length Codec"}, &CPhysicalLengthStringDefinition::m_length,
                          string_type());
@@ -449,10 +455,11 @@ inline const CClassInfo& CPhysicalLengthFieldDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalLengthFieldDefinition",
-              "Length Field Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalLengthFieldDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalLengthFieldDefinition", "Length Field Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalLengthFieldDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalLengthFieldDefinition>();
     cls_ptr->addProperty({"length", "Length Codec"}, &CPhysicalLengthFieldDefinition::m_length,
                          string_type());
@@ -468,13 +475,15 @@ inline const CClassInfo& CPhysicalCountedCollectionDefinition::GetStaticClassInf
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalCountedCollectionDefinition",
               "Counted Collection Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalCountedCollectionDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalCountedCollectionDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalCountedCollectionDefinition>();
-    cls_ptr->addProperty({"count", "Count Codec"},
-                         &CPhysicalCountedCollectionDefinition::m_count, string_type());
+    cls_ptr->addProperty({"count", "Count Codec"}, &CPhysicalCountedCollectionDefinition::m_count,
+                         string_type());
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -487,10 +496,12 @@ inline const CClassInfo& CPhysicalIndexedResourceDefinition::GetStaticClassInfo(
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalIndexedResourceDefinition",
               "Indexed Resource Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalIndexedResourceDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalIndexedResourceDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalIndexedResourceDefinition>();
     cls_ptr->addProperty({"name", "Section Name"}, &CPhysicalIndexedResourceDefinition::m_name,
                          string_type());
@@ -512,16 +523,17 @@ inline const CClassInfo& CPhysicalBase128IntegerDefinition::GetStaticClassInfo()
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalBase128IntegerDefinition",
               "Base-128 Integer Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalBase128IntegerDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalBase128IntegerDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalBase128IntegerDefinition>();
-    cls_ptr->addProperty(
-        {"order", "Order"}, &CPhysicalBase128IntegerDefinition::m_order,
-        enum_type<StreamByteOrder>(
-            {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
-             {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+    cls_ptr->addProperty({"order", "Order"}, &CPhysicalBase128IntegerDefinition::m_order,
+                         enum_type<StreamByteOrder>(
+                             {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                              {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -534,16 +546,16 @@ inline const CClassInfo& CPhysicalBase128IndexDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalBase128IndexDefinition",
-              "Base-128 Index Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalBase128IndexDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalBase128IndexDefinition", "Base-128 Index Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalBase128IndexDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalBase128IndexDefinition>();
-    cls_ptr->addProperty(
-        {"order", "Order"}, &CPhysicalBase128IndexDefinition::m_order,
-        enum_type<StreamByteOrder>(
-            {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
-             {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
+    cls_ptr->addProperty({"order", "Order"}, &CPhysicalBase128IndexDefinition::m_order,
+                         enum_type<StreamByteOrder>(
+                             {{StreamByteOrder::LITTLE_ENDIAN_ORDER, {"little", "Little Endian"}},
+                              {StreamByteOrder::BIG_ENDIAN_ORDER, {"big", "Big Endian"}}}));
     lo6rs::detail::register_native_class(*cls_ptr, true);
     owner_ptr = std::move(cls_ptr);
     guard.m_bComplete = true;
@@ -556,10 +568,12 @@ inline const CClassInfo& CPhysicalUnicodeScalarIndexDefinition::GetStaticClassIn
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition",
               "Unicode Scalar Index Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalUnicodeScalarIndexDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalUnicodeScalarIndexDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalUnicodeScalarIndexDefinition>();
     cls_ptr->addProperty({"encoding", "Encoding"},
                          &CPhysicalUnicodeScalarIndexDefinition::m_encoding,
@@ -579,15 +593,16 @@ inline const CClassInfo& CPhysicalUnicodeStringDefinition::GetStaticClassInfo() 
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalUnicodeStringDefinition",
               "Unicode String Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalUnicodeStringDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalUnicodeStringDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalUnicodeStringDefinition>();
-    cls_ptr->addProperty({"length", "Length Codec"},
-                         &CPhysicalUnicodeStringDefinition::m_length, string_type());
-    cls_ptr->addProperty({"encoding", "Encoding"},
-                         &CPhysicalUnicodeStringDefinition::m_encoding,
+    cls_ptr->addProperty({"length", "Length Codec"}, &CPhysicalUnicodeStringDefinition::m_length,
+                         string_type());
+    cls_ptr->addProperty({"encoding", "Encoding"}, &CPhysicalUnicodeStringDefinition::m_encoding,
                          enum_type<StreamCharacterEncoding>(
                              {{StreamCharacterEncoding::UTF8, {"utf8", "UTF-8"}},
                               {StreamCharacterEncoding::UTF16_LE, {"utf16le", "UTF-16 LE"}},
@@ -610,10 +625,12 @@ inline const CClassInfo& CPhysicalIndentedFieldDefinition::GetStaticClassInfo() 
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalIndentedFieldDefinition",
               "Indented Field Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalIndentedFieldDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalIndentedFieldDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalIndentedFieldDefinition>();
     cls_ptr->addProperty({"indent", "Indentation"}, &CPhysicalIndentedFieldDefinition::m_indent,
                          string_type());
@@ -629,10 +646,11 @@ inline const CClassInfo& CPhysicalFramedStringDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalFramedStringDefinition",
-              "Framed String Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalFramedStringDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalFramedStringDefinition", "Framed String Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalFramedStringDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalFramedStringDefinition>();
     cls_ptr->addProperty({"frame", "Field Frame"}, &CPhysicalFramedStringDefinition::m_frame,
                          string_type());
@@ -648,9 +666,11 @@ inline const CClassInfo& CPhysicalTextSyntaxDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CPhysicalTextSyntaxDefinition", "Text Syntax Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalTextSyntaxDefinition::GetStaticClassInfo);
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalTextSyntaxDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalTextSyntaxDefinition>();
     cls_ptr->addProperty({"swapEnclosures", "Swap Enclosures"},
                          &CPhysicalTextSyntaxDefinition::m_bSwapEnclosures, boolean_type());
@@ -672,8 +692,8 @@ inline const CClassInfo& CPhysicalClassVersion::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalClassVersion", "External Class Version"},
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::serialization::CPhysicalClassVersion", "External Class Version"},
         &CObject::GetStaticClassInfo, &CPhysicalClassVersion::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalClassVersion>();
     cls_ptr->addProperty({"name", "Class Name"}, &CPhysicalClassVersion::m_name, string_type());
@@ -691,10 +711,11 @@ inline const CClassInfo& CPhysicalBinaryLayoutDefinition::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::serialization::CPhysicalBinaryLayoutDefinition",
-              "Binary Layout Definition"},
-        &CPhysicalComponentDefinition::GetStaticClassInfo, &CPhysicalBinaryLayoutDefinition::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CPhysicalBinaryLayoutDefinition", "Binary Layout Definition"},
+        &CPhysicalComponentDefinition::GetStaticClassInfo,
+        &CPhysicalBinaryLayoutDefinition::GetStaticClassInfo);
     cls_ptr->setFactory<CPhysicalBinaryLayoutDefinition>();
     cls_ptr->addProperty({"magic", "Magic"}, &CPhysicalBinaryLayoutDefinition::m_magic,
                          string_type());
@@ -720,23 +741,22 @@ inline const CClassInfo& CPhysicalBinaryLayoutDefinition::GetStaticClassInfo() {
         enum_type<BinaryReferenceEncoding>(
             {{BinaryReferenceEncoding::LEGACY_STRING, {"legacyString", "Legacy String"}},
              {BinaryReferenceEncoding::NUMERIC, {"numeric", "Numeric"}}}));
-    cls_ptr->addProperty({"schemas", "Schema Source"},
-                         &CPhysicalBinaryLayoutDefinition::m_schemas,
-                         enum_type<BinarySchemaSource>(
-                             {{BinarySchemaSource::EXTERNAL, {"external", "External"}},
-                              {BinarySchemaSource::VERSIONED_EXTERNAL,
-                               {"versionedExternal", "Versioned External"}},
-                              {BinarySchemaSource::EMBEDDED, {"embedded", "Embedded"}}}));
+    cls_ptr->addProperty(
+        {"schemas", "Schema Source"}, &CPhysicalBinaryLayoutDefinition::m_schemas,
+        enum_type<BinarySchemaSource>(
+            {{BinarySchemaSource::EXTERNAL, {"external", "External"}},
+             {BinarySchemaSource::VERSIONED_EXTERNAL, {"versionedExternal", "Versioned External"}},
+             {BinarySchemaSource::EMBEDDED, {"embedded", "Embedded"}}}));
     cls_ptr->addProperty(
         {"framing", "Field Framing"}, &CPhysicalBinaryLayoutDefinition::m_framing,
         enum_type<BinaryFieldFraming>(
             {{BinaryFieldFraming::POSITIONAL, {"positional", "Positional"}},
              {BinaryFieldFraming::LENGTH_PREFIXED, {"lengthPrefixed", "Length Prefixed"}}}));
-    cls_ptr->addProperty(
-        {"evolution", "Schema Evolution"}, &CPhysicalBinaryLayoutDefinition::m_evolution,
-        enum_type<BinarySchemaEvolution>(
-            {{BinarySchemaEvolution::EXACT, {"exact", "Exact"}},
-             {BinarySchemaEvolution::COMPATIBLE, {"compatible", "Compatible"}}}));
+    cls_ptr->addProperty({"evolution", "Schema Evolution"},
+                         &CPhysicalBinaryLayoutDefinition::m_evolution,
+                         enum_type<BinarySchemaEvolution>(
+                             {{BinarySchemaEvolution::EXACT, {"exact", "Exact"}},
+                              {BinarySchemaEvolution::COMPATIBLE, {"compatible", "Compatible"}}}));
     cls_ptr->addProperty({"classVersions", "External Class Versions"},
                          &CPhysicalBinaryLayoutDefinition::m_classVersions,
                          sequence_type(object_type<CPhysicalClassVersion>()));
@@ -774,7 +794,8 @@ inline const CClassInfo& CParameterizedPhysicalProfile::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CParameterizedPhysicalProfile",
               "Parameterized Physical Profile"},
         &CObject::GetStaticClassInfo, &CParameterizedPhysicalProfile::GetStaticClassInfo);

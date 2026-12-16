@@ -32,14 +32,17 @@ int main() {
     check(CStreamSectionPlan::tryCreate({{"a", {"b", "b"}}, {"b", {}}}).encounteredError());
     const CKnowledgeFact schema{{KnowledgeKind::CLASS_SCHEMA, "schema"}, KnowledgeFidelity::EXACT};
     const CKnowledgeFact value{{KnowledgeKind::SEMANTIC_VALUE, "value"}, KnowledgeFidelity::EXACT};
-    const auto knowledge = CKnowledgePlan::tryCreate({{"decode", {schema}, {value}, {}, {}, false}});
+    const auto knowledge =
+        CKnowledgePlan::tryCreate({{"decode", {schema}, {value}, {}, {}, false}});
     check(knowledge.hasValue());
     const auto blocked = knowledge.value().tryAnalyze({});
     check(blocked.hasValue() && !blocked.value().complete());
     const auto complete = knowledge.value().tryAnalyze({schema});
     check(complete.hasValue() && complete.value().complete() && complete.value().has(value));
     check(CKnowledgePlan::tryCreate({{"", {}, {}, {}, {}, false}}).encounteredError());
-    check(knowledge.value().tryAnalyze({{{KnowledgeKind::CLASS_SCHEMA, ""}, KnowledgeFidelity::EXACT}}).encounteredError());
+    check(knowledge.value()
+              .tryAnalyze({{{KnowledgeKind::CLASS_SCHEMA, ""}, KnowledgeFidelity::EXACT}})
+              .encounteredError());
     CStreamSectionStates states;
     auto state = std::make_unique<State>();
     auto* original = state.get();

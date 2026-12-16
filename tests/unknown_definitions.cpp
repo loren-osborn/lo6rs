@@ -75,7 +75,8 @@ int main() {
                          first_ptr->m_pUnknownClass == empty_ptr->m_pUnknownClass);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass != different_ptr->m_pUnknownClass);
         LO6RS_TEST_CHECK(first_ptr->m_pUnknownClass->name() == "Missing A");
-        LO6RS_TEST_CHECK(&first_ptr->m_pUnknownClass->nativeBase() == &CObject::GetStaticClassInfo());
+        LO6RS_TEST_CHECK(&first_ptr->m_pUnknownClass->nativeBase() ==
+                         &CObject::GetStaticClassInfo());
         auto definition_ptr = first_ptr->m_pUnknownDefinitions;
         LO6RS_TEST_CHECK(definition_ptr == second_ptr->m_pUnknownDefinitions &&
                          definition_ptr == empty_ptr->m_pUnknownDefinitions);
@@ -251,15 +252,16 @@ int main() {
         auto restored = edited_object.tryReplaceGenericProperty(snapshot);
         LO6RS_TEST_CHECK(!restored.encounteredError() &&
                          edited_object.genericProperties()[0].m_pPromoted == snapshot.m_pPromoted);
-        lo6rs::detail::legacy_edit_generic_property(edited_object, "Extra",
-                                          parse_generic_value("99", format<CLegacyText>()));
+        lo6rs::detail::legacy_edit_generic_property(
+            edited_object, "Extra", parse_generic_value("99", format<CLegacyText>()));
         LO6RS_TEST_CHECK(!edited_object.genericProperties()[0].m_pPromoted);
         // Exercise a native override without corrupting the original read's evidence.
         CSample sample;
         auto data_ptr = std::make_unique<CGenericData>();
         data_ptr->m_properties.emplace_back("Value",
                                             parse_generic_value("42", format<CLegacyText>()));
-        data_ptr->m_properties[0].m_pOverrideNative = CSample::GetStaticClassInfo().properties().front();
+        data_ptr->m_properties[0].m_pOverrideNative =
+            CSample::GetStaticClassInfo().properties().front();
         sample.replaceGenericData(std::move(data_ptr));
         auto denied = sample.tryEditGenericProperty(
             "Value", parse_generic_value("43", format<CLegacyText>()));
@@ -269,7 +271,8 @@ int main() {
                          sample.genericProperties()[0].m_value.render() == "42");
         bool typed_rejection_bool = false;
         try {
-            lo6rs::detail::legacy_edit_generic_property(sample, "Value", parse_generic_value("43", format<CLegacyText>()));
+            lo6rs::detail::legacy_edit_generic_property(
+                sample, "Value", parse_generic_value("43", format<CLegacyText>()));
         } catch (const std::invalid_argument&) {
             typed_rejection_bool = true;
         }

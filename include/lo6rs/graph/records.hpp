@@ -13,15 +13,16 @@ namespace lo6rs::serialization::detail {
 /// parent's staged body. Physical input has its own bound in either case.
 // Transitional dispatch: legacy-only custom hooks can still throw. Native
 // paths do not adapt their failures until the outer reconstruction boundary.
-inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_records_impl(
-    std::istream& in, const CFormat& f, const CContext& c,
-    const CGraphOperationPlan& plan, CCallStackDebugContext& ctx) {
+inline CResult<memory::Vector<CInlineGraphRecord>>
+read_graph_records_impl(std::istream& in, const CFormat& f, const CContext& c,
+                        const CGraphOperationPlan& plan, CCallStackDebugContext& ctx) {
     using Result = CResult<memory::Vector<CInlineGraphRecord>>;
     if (plan.inlineDefinitions() && f.m_pResultInlineGraph)
         return read_inline_graph_records_impl(in, f, c, plan, ctx);
     if (plan.m_envelope == GraphEnvelope::POSITIONAL_TABLE && supports_result_graph_table(f, c))
         return read_positional_graph_records_impl(in, f, c, plan, ctx);
-    if (plan.componentEnvelope() && context_execution(c).m_pStreamGraphEnvelope->supportsResultRead(f, c))
+    if (plan.componentEnvelope() &&
+        context_execution(c).m_pStreamGraphEnvelope->supportsResultRead(f, c))
         return read_component_graph_records_impl(in, f, c, plan, ctx);
     auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
         switch (plan.m_envelope) {
@@ -38,9 +39,11 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_records_impl(
         throw CLegacyException("invalid graph envelope plan");
     }();
     const auto valid = validate_graph_records_impl(records, c, plan, ctx);
-    if (valid.encounteredError()) return Result::propagateFailure(valid);
+    if (valid.encounteredError())
+        return Result::propagateFailure(valid);
     if (!in)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "graph envelope read failed or byte budget exceeded"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE,
+                               "graph envelope read failed or byte budget exceeded"));
     return records;
 }
 } // namespace lo6rs::serialization::detail

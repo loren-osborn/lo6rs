@@ -116,7 +116,7 @@ public:
         return true;
     }
     CResult<std::optional<bool>> readBooleanImpl(std::istream& in,
-                                                   CCallStackDebugContext& context) const override {
+                                                 CCallStackDebugContext& context) const override {
         bool value = false;
         if (&in != m_pStream || !m_pReader || !in ||
             m_booleans.read(*m_pReader, value) != StreamBitError::NONE)

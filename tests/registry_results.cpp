@@ -4,7 +4,10 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
-void check(bool good) { if (!good) std::abort(); }
+void check(bool good) {
+    if (!good)
+        std::abort();
+}
 using Map = std::map<int, std::variant<int, std::string>>;
 static_assert(FullySerializable<Map>);
 void test_registry() {
@@ -19,14 +22,16 @@ void test_registry() {
         check(result.hasValue() && result.value() == value);
         auto copy = *f;
         std::ostringstream rejected;
-        check(write_dispatch_impl(copy, rejected, value, c, ctx).encounteredError() && rejected.str().empty());
+        check(write_dispatch_impl(copy, rejected, value, c, ctx).encounteredError() &&
+              rejected.str().empty());
         std::istringstream copied(out.str());
-        check(read_dispatch_impl<Map>(copy, copied, c, ctx).encounteredError() && copied.tellg() == 0);
+        check(read_dispatch_impl<Map>(copy, copied, c, ctx).encounteredError() &&
+              copied.tellg() == 0);
         std::istringstream empty;
         check(read_dispatch_impl<Map>(*f, empty, c, ctx).encounteredError());
     }
 }
-template<class F> void test_table() {
+template <class F> void test_table() {
     CContext c;
     c.limits().m_maxCollection = 1; // Envelope count codec does not apply property limits.
     CCallStackDebugContext ctx;
@@ -52,5 +57,11 @@ template<class F> void test_table() {
     std::istringstream empty;
     check(serialization::detail::table_count_read_impl(empty, f, c, ctx).encounteredError());
 }
+} // namespace
+int main() {
+    test_registry();
+    test_table<CBinary>();
+    test_table<CWire>();
+    test_table<CText>();
+    test_table<CLegacyText>();
 }
-int main() { test_registry(); test_table<CBinary>(); test_table<CWire>(); test_table<CText>(); test_table<CLegacyText>(); }

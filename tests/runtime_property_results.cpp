@@ -3,7 +3,10 @@
 #include <cstdlib>
 using namespace lo6rs;
 namespace {
-void check(bool value) { if (!value) std::abort(); }
+void check(bool value) {
+    if (!value)
+        std::abort();
+}
 struct CBase : CObject {
     LO6RS_DECLARE_CLASS(CBase, CObject);
 };
@@ -16,7 +19,7 @@ const CClassInfo& define(std::string_view name) {
         return std::make_unique<CRuntimeDefined<CBase>>(descriptor);
     });
 }
-}
+} // namespace
 int main() {
     const auto& one = define("RuntimePropertyOne");
     const auto& two = define("RuntimePropertyTwo");
@@ -43,23 +46,32 @@ int main() {
     check(prop.get<int>(*object) == 4);
     for (auto* bad : {other.get(), native.get()}) {
         auto failure = prop.copyImpl(*bad, ctx);
-        check(failure.encounteredError() && failure.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
+        check(failure.encounteredError() &&
+              failure.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
         check(prop.assignImpl(*bad, 6, ctx).encounteredError());
         const auto rejected = lo6rs::detail::CPropertySnapshot::captureImpl(prop, *bad, ctx);
-        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
+        check(rejected.encounteredError() &&
+              rejected.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
         const auto restore = snapshot.value().restoreImpl(*bad, ctx);
-        check(restore.encounteredError() && restore.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
+        check(restore.encounteredError() &&
+              restore.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE);
         bool caught = false;
-        try { (void)prop.address(*bad); }
-        catch (const std::invalid_argument&) { caught = true; }
+        try {
+            (void)prop.address(*bad);
+        } catch (const std::invalid_argument&) {
+            caught = true;
+        }
         check(caught);
     }
     check(two.property("value").get<int>(*other) == 4);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
-    try { (void)prop.assignImpl(*other, 5, throwing); }
-    catch (const CException& error) { caught = error.error().code() == ErrorCode::INVALID_PROPERTY_STORAGE; }
+    try {
+        (void)prop.assignImpl(*other, 5, throwing);
+    } catch (const CException& error) {
+        caught = error.error().code() == ErrorCode::INVALID_PROPERTY_STORAGE;
+    }
     check(caught);
 #endif
 }

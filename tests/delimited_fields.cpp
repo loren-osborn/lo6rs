@@ -124,8 +124,12 @@ void errors() {
     out << '!';
     rejects([&] { write(*unescaped_ptr, out, context, "a]b"); }, "unescaped delimiter in payload");
     check(out.str() == "!", "rejected writer published partial frame");
-    rejects([&] { frame_ptr->write(out, context, [](std::ostream&) { throw CLegacyException("failure"); }); },
-            "failed callback accepted");
+    rejects(
+        [&] {
+            frame_ptr->write(out, context,
+                             [](std::ostream&) { throw CLegacyException("failure"); });
+        },
+        "failed callback accepted");
     check(out.str() == "!", "failed callback published partial frame");
     context.limits().m_maxGraphBytes = 2;
     rejects([&] { write(*frame_ptr, out, context, "abc"); }, "oversized write");

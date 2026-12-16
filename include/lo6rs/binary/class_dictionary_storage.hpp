@@ -24,36 +24,42 @@ class CStoredClassDictionaryCodec {
                                 std::shared_ptr<const CStreamStringCodec> text_ptr)
         : m_pCount(std::move(count_ptr)), m_pText(std::move(text_ptr)) {}
     Status putCountImpl(std::ostream& out, std::size_t count, const CContext& c,
-        CCallStackDebugContext& ctx) const {
+                        CCallStackDebugContext& ctx) const {
         if (count > c.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("stored class dictionary collection limit exceeded"));
         const auto status = m_pCount->writeImpl(out, count, ctx);
         if (status.encounteredError())
             return status;
         if (!out)
-            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "stored class dictionary count write failed"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE,
+                                   "stored class dictionary count write failed"));
         return std::monostate{};
     }
-    CResult<std::size_t> getCountImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const {
+    CResult<std::size_t> getCountImpl(std::istream& in, const CContext& c,
+                                      CCallStackDebugContext& ctx) const {
         const auto count = binary_detail::read_dictionary_count_impl(in, *m_pCount, c, ctx);
         if (count.encounteredError())
             return count;
         if (!in)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "invalid stored class dictionary count"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INPUT_FAILURE, "invalid stored class dictionary count"));
         return count;
     }
     Status putTextImpl(std::ostream& out, std::string_view text, const CContext& c,
-        CCallStackDebugContext& ctx) const {
+                       CCallStackDebugContext& ctx) const {
         if (text.size() > c.limits().m_maxString)
-            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stored class metadata string limit exceeded"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                   "stored class metadata string limit exceeded"));
         const auto status = m_pText->writeImpl(out, text, c, {}, ctx);
         if (status.encounteredError())
             return status;
         if (!out)
-            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "stored class metadata write failed"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::OUTPUT_FAILURE, "stored class metadata write failed"));
         return std::monostate{};
     }
-    CResult<std::string> getTextImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const {
+    CResult<std::string> getTextImpl(std::istream& in, const CContext& c,
+                                     CCallStackDebugContext& ctx) const {
         auto result = m_pText->readImpl(in, c, {}, ctx);
         if (result.encounteredError())
             return result;
@@ -62,11 +68,11 @@ class CStoredClassDictionaryCodec {
         return result;
     }
     static Status validateImpl(std::span<const CBinaryClassLayout> entries, const CContext& c,
-        CCallStackDebugContext& ctx) {
+                               CCallStackDebugContext& ctx) {
         if (entries.size() > c.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("stored class dictionary count limit exceeded"));
-        const auto canonical = canonical_class_dictionary_impl(entries,
-            {c.limits().m_maxGraphBytes, c.limits().m_maxDepth}, ctx);
+        const auto canonical = canonical_class_dictionary_impl(
+            entries, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth}, ctx);
         if (canonical.encounteredError())
             return Status::propagateFailure(canonical);
         memory::Vector<std::size_t> flattened;
@@ -80,10 +86,11 @@ class CStoredClassDictionaryCodec {
     }
 
 public:
-    static CResult<CStoredClassDictionaryCodec> createImpl(
-        std::shared_ptr<const CStreamIndexCodec> count_ptr,
-        std::shared_ptr<const CStreamStringCodec> text_ptr, CCallStackDebugContext& ctx) {
-        const auto valid = binary_detail::validate_stored_dictionary_codecs_impl(count_ptr, text_ptr, ctx);
+    static CResult<CStoredClassDictionaryCodec>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> count_ptr,
+               std::shared_ptr<const CStreamStringCodec> text_ptr, CCallStackDebugContext& ctx) {
+        const auto valid =
+            binary_detail::validate_stored_dictionary_codecs_impl(count_ptr, text_ptr, ctx);
         if (valid.encounteredError())
             return CResult<CStoredClassDictionaryCodec>::propagateFailure(valid);
         return CStoredClassDictionaryCodec(CValidated{}, std::move(count_ptr), std::move(text_ptr));
@@ -99,7 +106,7 @@ public:
         return binary_detail::stored_dictionary_representation(*m_pCount, *m_pText);
     }
     CResult<std::string> encodeImpl(const Mapping& entries, const CContext& c,
-        CCallStackDebugContext& ctx) const {
+                                    CCallStackDebugContext& ctx) const {
         using Result = CResult<std::string>;
         CCallStackDebugContext::CFrame frame(ctx, {"encode stored class dictionary"});
         if (const auto valid = validateImpl(entries, c, ctx); valid.encounteredError())
@@ -108,7 +115,8 @@ public:
         auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
-        if (const auto status = putCountImpl(out, entries.size(), c, ctx); status.encounteredError())
+        if (const auto status = putCountImpl(out, entries.size(), c, ctx);
+            status.encounteredError())
             return Result::propagateFailure(status);
         auto write_text = [&](std::ostream& stream, std::string_view text) {
             return putTextImpl(stream, text, c, ctx);
@@ -116,15 +124,19 @@ public:
         for (const auto& entry : entries) {
             if (const auto status = write_text(out, entry.m_name); status.encounteredError())
                 return Result::propagateFailure(status);
-            if (const auto status = putCountImpl(out, entry.m_parent ? *entry.m_parent + 1 : 0, c, ctx); status.encounteredError())
+            if (const auto status =
+                    putCountImpl(out, entry.m_parent ? *entry.m_parent + 1 : 0, c, ctx);
+                status.encounteredError())
                 return Result::propagateFailure(status);
-            if (const auto status = putCountImpl(out, entry.m_properties.size(), c, ctx); status.encounteredError())
+            if (const auto status = putCountImpl(out, entry.m_properties.size(), c, ctx);
+                status.encounteredError())
                 return Result::propagateFailure(status);
             for (const auto& property : entry.m_properties) {
                 if (const auto status = write_text(out, property.m_name); status.encounteredError())
                     return Result::propagateFailure(status);
-                if (const auto status = binary_detail::write_type_layout_impl(out, property.m_type,
-                    *m_pCount, c, c.limits().m_maxDepth, write_text, ctx); status.encounteredError())
+                if (const auto status = binary_detail::write_type_layout_impl(
+                        out, property.m_type, *m_pCount, c, c.limits().m_maxDepth, write_text, ctx);
+                    status.encounteredError())
                     return Result::propagateFailure(status);
             }
         }
@@ -132,7 +144,7 @@ public:
     }
     /// Stage before output; transport failure may publish a partial byte sequence.
     Status writeImpl(std::ostream& out, const Mapping& entries, const CContext& c,
-        CCallStackDebugContext& ctx) const {
+                     CCallStackDebugContext& ctx) const {
         const auto encoded = encodeImpl(entries, c, ctx);
         if (encoded.encounteredError())
             return Status::propagateFailure(encoded);
@@ -140,7 +152,7 @@ public:
     }
     /// Read exactly one bounded extent; no seek or native class installation.
     MappingResult readImpl(std::istream& in, std::size_t extent, const CContext& c,
-        CCallStackDebugContext& ctx) const {
+                           CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"read stored class dictionary"});
         if (!in || extent > c.limits().m_maxGraphBytes)
             LO6RS_FAIL(ctx, CError("stored class dictionary physical limit exceeded"));
@@ -161,7 +173,9 @@ public:
             if (name.value().empty() || parent.value() > i)
                 LO6RS_FAIL(ctx, CError("invalid stored class identity or parent"));
             CBinaryClassLayout entry{::lo6rs::detail::take_fresh_success(std::move(name)),
-                parent.value() ? std::optional<std::size_t>(parent.value() - 1) : std::nullopt, {}};
+                                     parent.value() ? std::optional<std::size_t>(parent.value() - 1)
+                                                    : std::nullopt,
+                                     {}};
             const auto count = getCountImpl(bounded, c, ctx);
             if (count.encounteredError())
                 return MappingResult::propagateFailure(count);
@@ -169,12 +183,13 @@ public:
                 auto field = read_text(bounded);
                 if (field.encounteredError())
                     return MappingResult::propagateFailure(field);
-                auto type = binary_detail::read_type_layout_impl(bounded, *m_pCount, c,
-                    c.limits().m_maxDepth, read_text, ctx);
+                auto type = binary_detail::read_type_layout_impl(
+                    bounded, *m_pCount, c, c.limits().m_maxDepth, read_text, ctx);
                 if (type.encounteredError())
                     return MappingResult::propagateFailure(type);
-                entry.m_properties.push_back({::lo6rs::detail::take_fresh_success(std::move(field)),
-                    ::lo6rs::detail::take_fresh_success(std::move(type))});
+                entry.m_properties.push_back(
+                    {::lo6rs::detail::take_fresh_success(std::move(field)),
+                     ::lo6rs::detail::take_fresh_success(std::move(type))});
             }
             result.push_back(std::move(entry));
         }
@@ -186,7 +201,8 @@ public:
             return MappingResult::propagateFailure(valid);
         return result;
     }
-    MappingResult decodeImpl(std::string_view bytes, const CContext& c, CCallStackDebugContext& ctx) const {
+    MappingResult decodeImpl(std::string_view bytes, const CContext& c,
+                             CCallStackDebugContext& ctx) const {
         if (bytes.size() > c.limits().m_maxGraphBytes)
             LO6RS_FAIL(ctx, CError("stored class dictionary physical limit exceeded"));
         std::istringstream in{std::string(bytes)};

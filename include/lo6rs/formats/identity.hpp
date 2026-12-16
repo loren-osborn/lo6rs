@@ -11,15 +11,15 @@ namespace lo6rs::serialization {
 namespace detail {
 /// Parse the canonical unsigned decimal address identity. The empty spelling
 /// denotes the reserved null identity; explicit zero and leading zeros fail.
-[[nodiscard]] inline CResult<std::uint32_t> parse_address_identity_impl(std::string_view id, CCallStackDebugContext& context) {
+[[nodiscard]] inline CResult<std::uint32_t>
+parse_address_identity_impl(std::string_view id, CCallStackDebugContext& context) {
     if (id.empty())
         return 0;
     std::uint32_t n{};
     auto parsed = std::from_chars(id.data(), id.data() + id.size(), n);
-    if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n ||
-        id.front() == '0')
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
-                                   "invalid 32-bit object identity"));
+    if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n || id.front() == '0')
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INVALID_OBJECT_IDENTITY, "invalid 32-bit object identity"));
     return n;
 }
 } // namespace detail

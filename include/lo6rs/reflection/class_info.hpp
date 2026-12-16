@@ -13,19 +13,21 @@ namespace lo6rs {
 // Normalize metadata into a fresh vector. No supplied value or type binding is
 // changed before all keys, constraints and copies have succeeded.
 namespace detail {
-inline CResult<MetadataValues> prepare_metadata_impl(
-    const CMetadataSchema& schema, const MetadataValues& values, MetadataTarget target,
-    std::string_view owner, bool require_keys_bool, CCallStackDebugContext& ctx,
-    [[maybe_unused]] bool allow_legacy_bool = false) {
+inline CResult<MetadataValues>
+prepare_metadata_impl(const CMetadataSchema& schema, const MetadataValues& values,
+                      MetadataTarget target, std::string_view owner, bool require_keys_bool,
+                      CCallStackDebugContext& ctx,
+                      [[maybe_unused]] bool allow_legacy_bool = false) {
     MetadataValues staged;
     staged.reserve(values.size());
     for (const auto& value : values) {
         const auto prefix = std::string(owner) + " metadata '" + std::string(value.m_key) + "': ";
-        CCallStackDebugContext::CFrame frame(ctx, {"validate metadata", {}, std::string(value.m_key),
-                                                   std::string(owner)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"validate metadata", {}, std::string(value.m_key), std::string(owner)});
         const auto* definition_ptr = schema.find(value.m_key, target);
         if (!definition_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION, prefix + "undeclared key or wrong target"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION,
+                                   prefix + "undeclared key or wrong target"));
         if (find_metadata_value(staged, value.m_key))
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, prefix + "duplicate key"));
         const auto& type = *definition_ptr->m_pType;
@@ -35,11 +37,13 @@ inline CResult<MetadataValues> prepare_metadata_impl(
         if (allow_legacy_bool && !type.supportsResultValueOperations()) {
             try {
                 type.validateBoxed(value.m_value);
-                staged.push_back({value.m_key, type.copyBoxed(value.m_value), definition_ptr->m_pType});
+                staged.push_back(
+                    {value.m_key, type.copyBoxed(value.m_value), definition_ptr->m_pType});
             } catch (const std::bad_alloc&) {
                 throw;
             } catch (const std::exception& error) {
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION, prefix + error.what()));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::INVALID_METADATA_DEFINITION, prefix + error.what()));
             }
             continue;
         }
@@ -50,16 +54,22 @@ inline CResult<MetadataValues> prepare_metadata_impl(
         auto copied = type.copyBoxedImpl(value.m_value, ctx);
         if (copied.encounteredError())
             return CResult<MetadataValues>::propagateFailure(copied);
-        staged.push_back({value.m_key, take_fresh_success(std::move(copied)), definition_ptr->m_pType});
+        staged.push_back(
+            {value.m_key, take_fresh_success(std::move(copied)), definition_ptr->m_pType});
     }
     for (const auto& definition : schema.definitions())
         if (require_keys_bool && definition.m_bRequired &&
             metadata_applies(definition.m_target, target) &&
             !find_metadata_value(staged, definition.m_name.m_programmatic)) {
-            CCallStackDebugContext::CFrame frame(ctx, {"validate metadata", {},
-                std::string(definition.m_name.m_programmatic), std::string(owner)});
-            LO6RS_FAIL(ctx, CError(ErrorCode::MISSING_METADATA_VALUE, std::string(owner) + " metadata '" +
-                std::string(definition.m_name.m_programmatic) + "': required key missing"));
+            CCallStackDebugContext::CFrame frame(ctx,
+                                                 {"validate metadata",
+                                                  {},
+                                                  std::string(definition.m_name.m_programmatic),
+                                                  std::string(owner)});
+            LO6RS_FAIL(ctx, CError(ErrorCode::MISSING_METADATA_VALUE,
+                                   std::string(owner) + " metadata '" +
+                                       std::string(definition.m_name.m_programmatic) +
+                                       "': required key missing"));
         }
     return staged;
 }
@@ -69,11 +79,14 @@ namespace detail {
 #if LO6RS_HAS_EXCEPTIONS
 inline void register_class(CClassInfo&, bool internal_bool = false);
 #endif
-inline CResult<std::monostate> register_class_impl(CClassInfo&, bool, CCallStackDebugContext&, bool);
-inline CResult<std::monostate> publish_class_impl(CClassInfo&, const CMetadataSchema& (*)(), bool, CCallStackDebugContext&, bool);
+inline CResult<std::monostate> register_class_impl(CClassInfo&, bool, CCallStackDebugContext&,
+                                                   bool);
+inline CResult<std::monostate> publish_class_impl(CClassInfo&, const CMetadataSchema& (*)(), bool,
+                                                  CCallStackDebugContext&, bool);
 inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CClassInfo>,
-    RuntimeClassFactory, CCallStackDebugContext&, bool);
-}
+                                                              RuntimeClassFactory,
+                                                              CCallStackDebugContext&, bool);
+} // namespace detail
 /** A native or authoritative runtime class definition.
  * Build before publication; inherited descriptors remain owned by their
  * declaring classes. Factories and metadata are executable-local bindings.
@@ -83,10 +96,12 @@ class CClassInfo : public CObject {
     struct CDeferredParent {};
     CClassInfo(CDeferredParent, CName name)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pParent(nullptr) {}
-    friend CResult<std::monostate> detail::publish_class_impl(CClassInfo&, const CMetadataSchema& (*)(), bool,
-        CCallStackDebugContext&, bool);
-    friend CResult<const CClassInfo*> detail::register_runtime_class_impl(std::unique_ptr<CClassInfo>,
-        RuntimeClassFactory, CCallStackDebugContext&, bool);
+    friend CResult<std::monostate> detail::publish_class_impl(CClassInfo&,
+                                                              const CMetadataSchema& (*)(), bool,
+                                                              CCallStackDebugContext&, bool);
+    friend CResult<const CClassInfo*>
+    detail::register_runtime_class_impl(std::unique_ptr<CClassInfo>, RuntimeClassFactory,
+                                        CCallStackDebugContext&, bool);
     friend struct detail::CSelfReflectionBuilder;
     friend class serialization::CAssetContext;
     // Context-local class descriptors are retained by their instances and
@@ -101,18 +116,23 @@ class CClassInfo : public CObject {
         MetadataValues m_classValues;
         std::vector<MetadataValues> m_propertyValues;
     };
-    CResult<CPublicationMetadata> preparePublicationImpl(const CMetadataSchema& schema, bool require_keys_bool,
-        CCallStackDebugContext& ctx, bool allow_legacy_bool) const {
-        auto class_values = detail::prepare_metadata_impl(schema, m_metadata,
-            MetadataTarget::CLASS_DEFINITION, m_name.m_programmatic, require_keys_bool, ctx, allow_legacy_bool);
+    CResult<CPublicationMetadata> preparePublicationImpl(const CMetadataSchema& schema,
+                                                         bool require_keys_bool,
+                                                         CCallStackDebugContext& ctx,
+                                                         bool allow_legacy_bool) const {
+        auto class_values = detail::prepare_metadata_impl(
+            schema, m_metadata, MetadataTarget::CLASS_DEFINITION, m_name.m_programmatic,
+            require_keys_bool, ctx, allow_legacy_bool);
         if (class_values.encounteredError())
             return CResult<CPublicationMetadata>::propagateFailure(class_values);
         CPublicationMetadata staged{detail::take_fresh_success(std::move(class_values)), {}};
         staged.m_propertyValues.reserve(m_properties.size());
         for (const auto& property : m_properties) {
-            auto values = detail::prepare_metadata_impl(schema, property.m_metadata,
-                MetadataTarget::PROPERTY, std::string(m_name.m_programmatic) + "::" +
-                std::string(property.name().m_programmatic), require_keys_bool, ctx, allow_legacy_bool);
+            auto values =
+                detail::prepare_metadata_impl(schema, property.m_metadata, MetadataTarget::PROPERTY,
+                                              std::string(m_name.m_programmatic) + "::" +
+                                                  std::string(property.name().m_programmatic),
+                                              require_keys_bool, ctx, allow_legacy_bool);
             if (values.encounteredError())
                 return CResult<CPublicationMetadata>::propagateFailure(values);
             staged.m_propertyValues.push_back(detail::take_fresh_success(std::move(values)));
@@ -157,7 +177,8 @@ class CClassInfo : public CObject {
     }
     detail::UnknownMaker m_pGeneratedUnknown = nullptr;
     RuntimeClassFactory m_generatedRuntime;
-    virtual CResult<std::monostate> validateRuntimeInstanceImpl(CObject&, CCallStackDebugContext&) const {
+    virtual CResult<std::monostate> validateRuntimeInstanceImpl(CObject&,
+                                                                CCallStackDebugContext&) const {
         return std::monostate{};
     }
     virtual CResult<std::monostate> validateRuntimeDefinitionImpl(CCallStackDebugContext&) const {
@@ -228,7 +249,9 @@ public:
         return m_pLocalOwner.lock();
     }
     /// Non-null for metadata owned by a normal static class accessor.
-    ClassAccessor staticClassAccessor() const noexcept { return m_pStaticAccessor; }
+    ClassAccessor staticClassAccessor() const noexcept {
+        return m_pStaticAccessor;
+    }
     bool nativeDefinition() const noexcept {
         return m_pNativeObjectType != nullptr;
     }
@@ -329,12 +352,15 @@ public:
     }
     /// Construct and validate a candidate before attaching contextual ownership.
     CResult<std::unique_ptr<CObject>> createImpl(CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"construct object", {}, {}, std::string(name().m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"construct object", {}, {}, std::string(name().m_programmatic)});
         if (!constructible())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "class has no public default factory"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                                   "class has no public default factory"));
         auto object_ptr = m_factory();
         if (!object_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "factory returned an incompatible object: null"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                                   "factory returned an incompatible object: null"));
         const auto checked = validateFactoryResultImpl(*object_ptr, ctx);
         if (checked.encounteredError())
             return CResult<std::unique_ptr<CObject>>::propagateFailure(checked);
@@ -342,11 +368,14 @@ public:
     }
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.
-    CResult<std::monostate> validateFactoryResultImpl(CObject& object, CCallStackDebugContext& ctx) const {
+    CResult<std::monostate> validateFactoryResultImpl(CObject& object,
+                                                      CCallStackDebugContext& ctx) const {
         if (m_bInspectionOnly)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "inspection-only class cannot be reconstructed"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                                   "inspection-only class cannot be reconstructed"));
         if (&object.GetClassInfo() != this)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT, "factory returned an incompatible object"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
+                                   "factory returned an incompatible object"));
         const auto valid = validateRuntimeInstanceImpl(object, ctx);
         if (valid.encounteredError())
             return valid;
@@ -406,10 +435,12 @@ public:
                 return &p;
         return nullptr;
     }
-    CResult<const CProperty*> propertyImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+    CResult<const CProperty*> propertyImpl(std::string_view name,
+                                           CCallStackDebugContext& ctx) const {
         if (const auto* ptr = findProperty(name))
             return ptr;
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown property: " + std::string(name)));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNKNOWN_PROPERTY, "unknown property: " + std::string(name)));
     }
 #if LO6RS_HAS_EXCEPTIONS
     const CProperty& property(std::string_view name) const {
@@ -451,14 +482,14 @@ public:
     }
     /// Checked lookup requires an unambiguous single signature.
     CResult<const CMethod*> methodImpl(std::string_view n, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"lookup method", {}, std::string(n),
-                                                   std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"lookup method", {}, std::string(n), std::string(m_name.m_programmatic)});
         const auto group = methodOverloads(n);
         if (group.empty())
             LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_METHOD, "unknown method"));
         if (group.size() != 1)
             LO6RS_FAIL(ctx, CError(ErrorCode::AMBIGUOUS_METHOD,
-                                    "ambiguous method name; inspect methodOverloads"));
+                                   "ambiguous method name; inspect methodOverloads"));
         return group.front();
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -555,15 +586,18 @@ public:
         return nullptr;
     }
     CResult<const CCompatibilityProfile*> profileImpl(std::string_view name,
-        CCallStackDebugContext& ctx) const {
+                                                      CCallStackDebugContext& ctx) const {
         if (const auto* ptr = findProfile(name))
             return ptr;
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE, "unknown compatibility profile"));
+        LO6RS_FAIL(
+            ctx, CError(ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE, "unknown compatibility profile"));
     }
     CResult<std::monostate> validateProfileImpl(const CCompatibilityProfile& profile,
-        CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"validate compatibility profile", {},
-            std::string(profile.m_name.m_programmatic), std::string(m_name.m_programmatic)});
+                                                CCallStackDebugContext& ctx) const {
+        CCallStackDebugContext::CFrame frame(ctx, {"validate compatibility profile",
+                                                   {},
+                                                   std::string(profile.m_name.m_programmatic),
+                                                   std::string(m_name.m_programmatic)});
         const auto name = profile.m_name.validateImpl(ctx);
         if (name.encounteredError())
             return name;
@@ -576,31 +610,38 @@ public:
         if (profile.m_pTranslation &&
             (!profile.m_pTranslation->m_createSource || !profile.m_pTranslation->m_projectSource ||
              !profile.m_pTranslation->m_applySource || fields.empty()))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "incomplete class translation"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE,
+                                   "incomplete class translation"));
         for (std::size_t i = 0; i < fields.size(); ++i) {
             auto& f = fields[i];
             if (profile.m_pTranslation &&
                 (!f.m_property.empty() || !f.m_customWrite || !f.m_customStage || !f.m_pType))
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "class translation requires source field adapters"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE,
+                                       "class translation requires source field adapters"));
             bool found = false;
             for (auto& p : m_properties)
                 if (p.name().m_programmatic == std::string_view(f.m_property))
                     found = true;
             if ((!found && !(f.m_customWrite && f.m_customStage && f.m_pType)) || f.m_human.empty())
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "invalid profile field"));
+                LO6RS_FAIL(
+                    ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "invalid profile field"));
             // An incomplete custom adapter must never be selected by the writer.
             if (bool(f.m_customWrite) != bool(f.m_customStage) || (f.m_customWrite && !f.m_pType))
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "incomplete profile field adapter"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE,
+                                       "incomplete profile field adapter"));
             for (std::size_t j = 0; j < i; ++j)
                 if (fields[j].m_human == f.m_human ||
                     (!f.m_property.empty() && fields[j].m_property == f.m_property))
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "duplicate profile field"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE,
+                                           "duplicate profile field"));
         }
         return std::monostate{};
     }
-    CResult<std::monostate> addProfileImpl(CCompatibilityProfile profile, CCallStackDebugContext& ctx) {
+    CResult<std::monostate> addProfileImpl(CCompatibilityProfile profile,
+                                           CCallStackDebugContext& ctx) {
         if (m_bPublished)
-            LO6RS_FAIL(ctx, CError(ErrorCode::CLASS_DEFINITION_PUBLISHED, "class definition already published"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::CLASS_DEFINITION_PUBLISHED,
+                                   "class definition already published"));
         if (findProfile(profile.m_name.m_programmatic))
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_COMPATIBILITY_PROFILE, "duplicate profile"));
         const auto status = validateProfileImpl(profile, ctx);
@@ -629,7 +670,8 @@ public:
     }
     void addProfile(CName name, std::vector<CSerializedField> fields,
                     std::optional<CName> serialized_class_name = {}) {
-        auto result = tryAddProfile({std::move(name), std::move(fields), std::move(serialized_class_name)});
+        auto result =
+            tryAddProfile({std::move(name), std::move(fields), std::move(serialized_class_name)});
         if (result.encounteredError()) {
             if (result.getError()->code() == ErrorCode::CLASS_DEFINITION_PUBLISHED)
                 throw std::logic_error(result.getError()->what());
@@ -683,8 +725,9 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!type_ptr || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
-                property.hasFieldType() || type_ptr->nativeType() != property.type().nativeType())
+            if (!type_ptr || property.isRuntime() || property.readOnly() ||
+                property.hasManagedSetter() || property.hasFieldType() ||
+                type_ptr->nativeType() != property.type().nativeType())
                 throw std::invalid_argument("invalid native property field type");
             property.m_pFieldType = std::move(type_ptr);
             return;
@@ -698,8 +741,8 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!type_ptr || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
-                property.m_pInteractionType ||
+            if (!type_ptr || property.isRuntime() || property.readOnly() ||
+                property.hasManagedSetter() || property.m_pInteractionType ||
                 type_ptr->nativeType() != property.type().nativeType())
                 throw std::invalid_argument("invalid native property interaction type");
             property.m_pInteractionType = std::move(type_ptr);
@@ -718,8 +761,8 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!constraint || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
-                property.hasConstraint() ||
+            if (!constraint || property.isRuntime() || property.readOnly() ||
+                property.hasManagedSetter() || property.hasConstraint() ||
                 property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
                 throw std::invalid_argument("invalid native property constraint");
             property.m_constraint = [constraint = std::move(constraint)](const void* ptr) {
@@ -744,11 +787,14 @@ public:
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
-            if (!constraint || property.isRuntime() || property.readOnly() || property.hasManagedSetter() ||
-                property.hasConstraint() || property.type().nativeType() != ilcpl::type_id<T>())
+            if (!constraint || property.isRuntime() || property.readOnly() ||
+                property.hasManagedSetter() || property.hasConstraint() ||
+                property.type().nativeType() != ilcpl::type_id<T>())
                 throw std::invalid_argument("invalid native property constraint");
-            property.m_resultConstraint = [constraint = std::move(constraint)](const void* ptr,
-                    CCallStackDebugContext& ctx) { return constraint(*static_cast<const T*>(ptr), ctx); };
+            property.m_resultConstraint =
+                [constraint = std::move(constraint)](const void* ptr, CCallStackDebugContext& ctx) {
+                    return constraint(*static_cast<const T*>(ptr), ctx);
+                };
             property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
                 return memory::any_cast<T>(&value);
             };
@@ -767,8 +813,8 @@ public:
             "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           (std::is_invocable_v<Setter, C&, const T&> ||
-                           std::is_invocable_r_v<CType::OperationResult, const Setter&, C&, const T&,
-                                                 CCallStackDebugContext&>),
+                           std::is_invocable_r_v<CType::OperationResult, const Setter&, C&,
+                                                 const T&, CCallStackDebugContext&>),
                       "managed property requires copy snapshots and a typed setter");
         for (auto ptr : properties())
             if (ptr->name().m_programmatic == n.m_programmatic || ptr->name().m_human == n.m_human)
@@ -804,20 +850,25 @@ inline CClassReference::CClassReference(const CClassInfo* ptr) : m_value(ptr) {
     }
 }
 inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropertyBag next,
-        CCallStackDebugContext& ctx) {
+                                                                 CCallStackDebugContext& ctx) {
     CCallStackDebugContext::CFrame frame(ctx, {"publish dynamic properties"});
     if (definitionObject())
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "read-only definition cannot have dynamic properties"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "read-only definition cannot have dynamic properties"));
     if (!next.empty() && !dynamic_property_schema())
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "dynamic property mode disabled"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "dynamic property mode disabled"));
     for (const auto& entry : next.entries()) {
-        CCallStackDebugContext::CFrame field_frame(ctx, {"validate dynamic property", {}, std::string(entry.m_key)});
+        CCallStackDebugContext::CFrame field_frame(
+            ctx, {"validate dynamic property", {}, std::string(entry.m_key)});
         for (auto ptr : GetClassInfo().properties())
             if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "dynamic property collides with declared property"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY,
+                                       "dynamic property collides with declared property"));
         for (const auto& field : genericProperties())
             if (field.m_key == entry.m_key)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "dynamic property collides with recovered property"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY,
+                                       "dynamic property collides with recovered property"));
         const auto address = entry.m_value.addressImpl(ctx);
         if (address.encounteredError())
             return CType::OperationResult::propagateFailure(address);
@@ -825,7 +876,8 @@ inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropert
         if (valid.encounteredError())
             return valid;
     }
-    auto staged_ptr = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
+    auto staged_ptr =
+        next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
     replaceDynamicData(std::move(staged_ptr));
     return std::monostate{};
 }

@@ -20,9 +20,10 @@ class CBitUnsignedCodec final {
     struct CUnchecked {};
     CBitUnsignedCodec(CUnchecked, unsigned width, StreamValueBitOrder order) noexcept
         : m_width(width), m_order(order) {}
+
 public:
     static CResult<CBitUnsignedCodec> createImpl(unsigned width, StreamValueBitOrder order,
-                                                CCallStackDebugContext& ctx) {
+                                                 CCallStackDebugContext& ctx) {
         if (!width || width > 64)
             LO6RS_FAIL(ctx, CError("invalid fixed bit integer width"));
         if (order != StreamValueBitOrder::MOST_SIGNIFICANT_FIRST &&
@@ -30,7 +31,8 @@ public:
             LO6RS_FAIL(ctx, CError("invalid fixed bit integer order"));
         return CBitUnsignedCodec(CUnchecked{}, width, order);
     }
-    [[nodiscard]] static CResult<CBitUnsignedCodec> tryCreate(unsigned width, StreamValueBitOrder order) {
+    [[nodiscard]] static CResult<CBitUnsignedCodec> tryCreate(unsigned width,
+                                                              StreamValueBitOrder order) {
         CCallStackDebugContext ctx;
         return createImpl(width, order, ctx);
     }
@@ -73,7 +75,7 @@ public:
 template <class Writer>
     requires(std::same_as<Writer, CBitWriter> || std::same_as<Writer, CStreamBitWriter>)
 FieldStatus write_aligned_payload_impl(Writer& writer, std::size_t byte_count,
-                                      const FieldWriter& write, CCallStackDebugContext& ctx) {
+                                       const FieldWriter& write, CCallStackDebugContext& ctx) {
     CCallStackDebugContext::CFrame frame(ctx, {"aligned bit payload write"});
     if (writer.byteWriteStatus(byte_count) != StreamBitError::NONE)
         LO6RS_FAIL(ctx, CError("invalid aligned byte write extent"));
@@ -94,7 +96,7 @@ FieldStatus write_aligned_payload_impl(Writer& writer, std::size_t byte_count,
  * transaction. The continuation must not reenter or retain the cursor/stream.
  */
 inline FieldStatus read_aligned_payload_impl(CBitReader& reader, std::size_t byte_count,
-                                            const FieldReader& read, CCallStackDebugContext& ctx) {
+                                             const FieldReader& read, CCallStackDebugContext& ctx) {
     CCallStackDebugContext::CFrame frame(ctx, {"aligned bit payload read"});
     std::span<const std::byte> bytes;
     if (reader.peekBytes(byte_count, bytes) != StreamBitError::NONE)
@@ -114,9 +116,10 @@ inline FieldStatus read_aligned_payload_impl(CBitReader& reader, std::size_t byt
  * Callback failure cannot rewind the stream. Abandon the enclosing operation.
  */
 inline FieldStatus read_aligned_payload_impl(CStreamBitReader& reader, std::size_t byte_count,
-                                            const FieldReader& read, CCallStackDebugContext& ctx) {
+                                             const FieldReader& read, CCallStackDebugContext& ctx) {
     CCallStackDebugContext::CFrame frame(ctx, {"aligned streaming payload read"});
-    if (reader.byteReadStatus(byte_count) != StreamBitError::NONE || byte_count > std::string{}.max_size())
+    if (reader.byteReadStatus(byte_count) != StreamBitError::NONE ||
+        byte_count > std::string{}.max_size())
         LO6RS_FAIL(ctx, CError("invalid aligned byte read extent"));
     std::string staged(byte_count, '\0');
     if (reader.readBytes(std::as_writable_bytes(std::span(staged))) != StreamBitError::NONE)
@@ -132,16 +135,26 @@ template <class Writer>
 void write_aligned_payload(Writer& writer, std::size_t byte_count,
                            const std::function<void(std::ostream&)>& write) {
     CCallStackDebugContext ctx;
-    (void)detail::legacy_result_value(write_aligned_payload_impl(writer, byte_count,
-        [&](std::ostream& out) -> FieldStatus { write(out); return std::monostate{}; }, ctx));
+    (void)detail::legacy_result_value(write_aligned_payload_impl(
+        writer, byte_count,
+        [&](std::ostream& out) -> FieldStatus {
+            write(out);
+            return std::monostate{};
+        },
+        ctx));
 }
 template <class Reader>
     requires(std::same_as<Reader, CBitReader> || std::same_as<Reader, CStreamBitReader>)
 void read_aligned_payload(Reader& reader, std::size_t byte_count,
                           const std::function<void(std::istream&)>& read) {
     CCallStackDebugContext ctx;
-    (void)detail::legacy_result_value(read_aligned_payload_impl(reader, byte_count,
-        [&](std::istream& in) -> FieldStatus { read(in); return std::monostate{}; }, ctx));
+    (void)detail::legacy_result_value(read_aligned_payload_impl(
+        reader, byte_count,
+        [&](std::istream& in) -> FieldStatus {
+            read(in);
+            return std::monostate{};
+        },
+        ctx));
 }
 #endif
 } // namespace lo6rs::serialization

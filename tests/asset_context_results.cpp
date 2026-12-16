@@ -23,9 +23,11 @@ void check(bool condition, std::source_location location = std::source_location:
         std::abort();
     }
 }
-}
+} // namespace
 struct CContextObject : CObject {
-    const CClassInfo& GetClassInfo() const override { std::abort(); }
+    const CClassInfo& GetClassInfo() const override {
+        std::abort();
+    }
 };
 void nesting() {
     CContext context;
@@ -71,19 +73,20 @@ void transactions() {
     auto asset_ptr = created.value();
     context.knowledge().m_pAssetContext = asset_ptr;
     int calls = 0;
-    context.policy().m_tryPrepareAssetRead = [&](const CContext& active, CCallStackDebugContext& debug)
-        -> CResult<std::monostate> {
+    context.policy().m_tryPrepareAssetRead =
+        [&](const CContext& active, CCallStackDebugContext& debug) -> CResult<std::monostate> {
         ++calls;
         check(active.hasActiveAssetRead());
         check(active.tryTransitionCompatibility(Mode::TRANSLATED).hasValue());
         LO6RS_FAIL(debug, CError("reject preparation"));
     };
     auto failed = Scope::tryBegin(context);
-    check(failed.encounteredError() && failed.describeError().find("begin asset read transaction") != std::string::npos);
+    check(failed.encounteredError() &&
+          failed.describeError().find("begin asset read transaction") != std::string::npos);
     check(calls == 1 && asset_ptr->mode() == Mode::STRICT);
     check(asset_ptr->tryFreeze().hasValue()); // active-read lock was released
-    context.policy().m_tryPrepareAssetRead = [&](const CContext& active, CCallStackDebugContext&)
-        -> CResult<std::monostate> {
+    context.policy().m_tryPrepareAssetRead =
+        [&](const CContext& active, CCallStackDebugContext&) -> CResult<std::monostate> {
         ++calls;
         return active.tryTransitionCompatibility(Mode::TRANSLATED);
     };
@@ -99,7 +102,8 @@ void transactions() {
         {
             auto nested = Scope::tryBegin(active);
             check(nested.hasValue() && !nested.value()->ownsTransaction());
-            check(nested.value()->options().tryTransitionCompatibility(Mode::PERMISSIVE).hasValue());
+            check(
+                nested.value()->options().tryTransitionCompatibility(Mode::PERMISSIVE).hasValue());
             nested.value()->commit(); // nested commit cannot publish parent state
         }
         check(calls == 2 && asset_ptr->mode() == Mode::STRICT);
@@ -118,10 +122,15 @@ void transactions() {
     check(Scope::tryBegin(context).encounteredError());
     context.policy().m_unknownFields = UnknownFieldPolicy::REJECT;
 #if LO6RS_HAS_EXCEPTIONS
-    context.policy().m_prepareAssetRead = [](const CContext&) { throw std::runtime_error("foreign failure"); };
+    context.policy().m_prepareAssetRead = [](const CContext&) {
+        throw std::runtime_error("foreign failure");
+    };
     bool caught = false;
-    try { Scope scope(context); }
-    catch (const std::runtime_error&) { caught = true; }
+    try {
+        Scope scope(context);
+    } catch (const std::runtime_error&) {
+        caught = true;
+    }
     check(caught && asset_ptr->tryFreeze().hasValue());
 #endif
     context.policy().m_prepareAssetRead = {};
@@ -138,8 +147,8 @@ void binary_dictionary_results() {
     const std::string embedded("a\0b", 3);
     for (auto offset : {Offset::FIXED32, Offset::FIXED64}) {
         const unsigned width = offset == Offset::FIXED32 ? 4 : 8;
-        for (const auto& codec_ptr : {little_endian_index32(), varuint_index(),
-                                      network_index32(), decimal_index()}) {
+        for (const auto& codec_ptr :
+             {little_endian_index32(), varuint_index(), network_index32(), decimal_index()}) {
             CStringDictionary writer(offset, *codec_ptr);
             check(value(writer.tryInternString("", context)) == 0);
             check(value(writer.tryInternString("ab", context)) == 1);
@@ -156,7 +165,8 @@ void binary_dictionary_results() {
             CStringDictionary reader(offset, *codec_ptr);
             // Every truncation must leave the same reader reusable.
             for (std::size_t i = 0; i < expected.size(); ++i) {
-                check(reader.tryDecodeStrings(std::string_view(expected).substr(0, i), context).encounteredError());
+                check(reader.tryDecodeStrings(std::string_view(expected).substr(0, i), context)
+                          .encounteredError());
                 check(reader.snapshot().empty());
             }
             check(reader.tryDecodeStrings(expected + "!", context).encounteredError());
@@ -210,8 +220,9 @@ void binary_dictionary_results() {
     CCallStackDebugContext::CFrame outer(debug, {"outer document"});
     CStringDictionary damaged(Offset::FIXED32, *little_endian_index32());
     auto failure = damaged.decodeStringsImpl("x", context, debug);
-    check(failure.encounteredError() && failure.describeError().find(
-        "outer document: decode Binary string dictionary: stream index") == 0);
+    check(failure.encounteredError() &&
+          failure.describeError().find(
+              "outer document: decode Binary string dictionary: stream index") == 0);
 #if LO6RS_ENABLE_EXCEPTIONS
     bool caught = false;
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
@@ -234,11 +245,12 @@ void binary_digest_results() {
     check(write_digest_evidence_impl(out, *algorithm, "123456789", c, context).hasValue());
     const auto bytes = out.str();
     const std::string name(algorithm->identity());
-    check(bytes == std::string(1, static_cast<char>(name.size())) + std::string(3, '\0') +
-                       name + std::string("\x04\0\0\0\xcb\xf4\x39\x26", 8));
+    check(bytes == std::string(1, static_cast<char>(name.size())) + std::string(3, '\0') + name +
+                       std::string("\x04\0\0\0\xcb\xf4\x39\x26", 8));
     for (std::size_t n = 0; n < bytes.size(); ++n) {
         std::istringstream in(bytes.substr(0, n));
-        check(read_verified_digest_impl(in, *algorithm, "123456789", c, context).encounteredError());
+        check(
+            read_verified_digest_impl(in, *algorithm, "123456789", c, context).encounteredError());
     }
     std::istringstream valid(bytes);
     check(read_verified_digest_impl(valid, *algorithm, "123456789", c, context).hasValue());
@@ -250,12 +262,14 @@ void binary_digest_results() {
     check(read_digest_record_impl(wrong, *adler32_digest(), c, context).encounteredError());
     std::istringstream mismatch(bytes);
     const auto failure = read_verified_digest_impl(mismatch, *algorithm, "wrong", c, context);
-    check(failure.encounteredError() && failure.describeError().find("outer section: verify Binary schema digest") == 0);
+    check(failure.encounteredError() &&
+          failure.describeError().find("outer section: verify Binary schema digest") == 0);
     std::ostringstream invalid;
     check(write_digest_record_impl(invalid, {name, {}}, c, context).encounteredError());
     check(invalid.str().empty());
     c.limits().m_maxString = name.size() - 1;
-    check(write_digest_evidence_impl(invalid, *algorithm, "123456789", c, context).encounteredError());
+    check(write_digest_evidence_impl(invalid, *algorithm, "123456789", c, context)
+              .encounteredError());
     check(invalid.str().empty());
     std::istringstream limited(bytes);
     check(read_digest_record_impl(limited, *algorithm, c, context).encounteredError());
@@ -265,8 +279,11 @@ void binary_digest_results() {
     CCallStackDebugContext::CFrame throwing_outer(throwing, {"outer section"});
     std::istringstream wrong_value(bytes);
     bool caught = false;
-    try { (void)read_verified_digest_impl(wrong_value, *algorithm, "wrong", c, throwing); }
-    catch (const CSpecificException<CError>& error) { caught = error.describe() == failure.describeError(); }
+    try {
+        (void)read_verified_digest_impl(wrong_value, *algorithm, "wrong", c, throwing);
+    } catch (const CSpecificException<CError>& error) {
+        caught = error.describe() == failure.describeError();
+    }
     check(caught);
 #endif
 }
@@ -285,7 +302,8 @@ template <class F> void nativeScalarResults() {
     check(boolean.hasValue() && !boolean.value());
     std::istringstream empty;
     const auto failed = CCodec<std::int32_t, F>::tryRead(empty, field);
-    check(failed.encounteredError() && failed.describeError().find("test scalar") != std::string::npos);
+    check(failed.encounteredError() &&
+          failed.describeError().find("test scalar") != std::string::npos);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext debug(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
@@ -323,7 +341,8 @@ void textEvidenceResults() {
     for (std::size_t i = 0; i <= value.size(); ++i) {
         std::istringstream truncated(value.substr(0, i));
         auto result = serialization::detail::CGenericParser(truncated, c).parseImpl(debug);
-        check(result.encounteredError() && result.describeError().find("outer evidence") != std::string::npos);
+        check(result.encounteredError() &&
+              result.describeError().find("outer evidence") != std::string::npos);
     }
     for (const auto* invalid : {";", "[1};", "\"abc\\"}) {
         std::istringstream bad(invalid);
@@ -331,11 +350,15 @@ void textEvidenceResults() {
     }
     for (int i = 0; i < 3; ++i) {
         CContext limited;
-        if (i == 0) limited.limits().m_maxString = value.size() - 1;
-        if (i == 1) limited.limits().m_maxCollection = 1;
-        if (i == 2) limited.limits().m_maxDepth = 1;
+        if (i == 0)
+            limited.limits().m_maxString = value.size() - 1;
+        if (i == 1)
+            limited.limits().m_maxCollection = 1;
+        if (i == 2)
+            limited.limits().m_maxDepth = 1;
         std::istringstream bounded(value + ";");
-        check(serialization::detail::CGenericParser(bounded, limited).tryParse().encounteredError());
+        check(
+            serialization::detail::CGenericParser(bounded, limited).tryParse().encounteredError());
     }
     auto compare = [&](std::string_view a, std::string_view b) {
         return serialization::detail::text_candidate_equivalent_impl(a, b, c, debug);
@@ -388,7 +411,8 @@ void configuredCollectionResults() {
     check(counted->beginReadImpl(excess, c, debug).encounteredError());
     std::istringstream truncated(out.str().substr(0, 3));
     auto failure = counted->beginReadImpl(truncated, c, debug);
-    check(failure.encounteredError() && failure.describeError().find("outer collection") != std::string::npos);
+    check(failure.encounteredError() &&
+          failure.describeError().find("outer collection") != std::string::npos);
 
     const auto marked_result = tryMarkedCollection('[', '+', ']');
     check(marked_result.hasValue());
@@ -473,12 +497,14 @@ template <class F> void nativeCollectionResults() {
     for (std::size_t i = 0; i < bytes.size(); ++i) {
         std::istringstream truncated(bytes.substr(0, i));
         auto result = Vector::tryRead(truncated, field);
-        check(result.encounteredError() && result.describeError().find("samples") != std::string::npos);
+        check(result.encounteredError() &&
+              result.describeError().find("samples") != std::string::npos);
     }
     CContext limited = field;
     limited.limits().m_maxCollection = 2;
     std::ostringstream rejected;
-    check(Vector::tryWrite(rejected, expected, limited).encounteredError() && rejected.str().empty());
+    check(Vector::tryWrite(rejected, expected, limited).encounteredError() &&
+          rejected.str().empty());
     std::istringstream excess(bytes);
     check(Vector::tryRead(excess, limited).encounteredError());
     if constexpr (std::same_as<F, CText>)
@@ -557,7 +583,8 @@ template <class F> void nativeCollectionResults() {
         malformed[malformed.find('7')] = 'x';
     std::istringstream bad(malformed);
     auto failure = Vector::tryRead(bad, field);
-    check(failure.encounteredError() && failure.describeError().find("read collection element 2") != std::string::npos);
+    check(failure.encounteredError() &&
+          failure.describeError().find("read collection element 2") != std::string::npos);
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
     try {
@@ -571,9 +598,24 @@ template <class F> void nativeCollectionResults() {
 }
 template <class F> void erasedCollectionResults() {
     using namespace serialization::detail;
-    CFormat format{ilcpl::type_id<F>(), "test", "test", false,
-                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    CFormat format{ilcpl::type_id<F>(),
+                   "test",
+                   "test",
+                   false,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr};
     CContext c;
     CCallStackDebugContext context;
     std::istringstream unsupported("untouched");
@@ -669,7 +711,8 @@ template <bool Legacy> void nativeFieldResults() {
     check(preserved.hasValue() && preserved.value() && preserved.value()->m_key == "a");
     check(preserved.value()->m_spelling == "\"\\x61\"\t = \t" && encoded.peek() == '7');
     std::ostringstream reject;
-    check(Fields::writeHeader(reject, "b", preserved.value()->m_spelling, c, ctx).encounteredError());
+    check(
+        Fields::writeHeader(reject, "b", preserved.value()->m_spelling, c, ctx).encounteredError());
     check(reject.str().empty());
     check(Fields::writeHeader(reject, "a", "\"a\"=1;", c, ctx).encounteredError());
     check(reject.str().empty());
@@ -705,7 +748,8 @@ template <bool Legacy> void nativeFieldResults() {
         std::istringstream read(configured.str());
         check(Fields::beginRead(read, c, ctx).hasValue());
         auto name = Fields::nextHeader(read, c, ctx);
-        check(name.hasValue() && name.value() && name.value()->m_key == "a" && name.value()->m_spelling.empty());
+        check(name.hasValue() && name.value() && name.value()->m_key == "a" &&
+              name.value()->m_spelling.empty());
         auto decoded = tryReadTextNumber<int>(read);
         check(decoded.hasValue() && decoded.value() == 7);
         check(Fields::fieldEndRead(read, c, ctx).hasValue());
@@ -716,16 +760,34 @@ template <bool Legacy> void nativeFieldResults() {
     std::istringstream a("\"bad\\q\" = 0"), b(a.str());
     auto result = Fields::nextHeader(a, CContext{}, ctx);
     bool caught = false;
-    try { (void)Fields::nextHeader(b, CContext{}, throwing); }
-    catch (const CSpecificException<CError>& e) { caught = e.describe() == result.describeError(); }
+    try {
+        (void)Fields::nextHeader(b, CContext{}, throwing);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == result.describeError();
+    }
     check(caught);
 #endif
 }
 template <class F> void erasedFieldResults() {
     using namespace serialization::detail;
-    CFormat format{ilcpl::type_id<F>(), "test", "test", false,
-                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    CFormat format{ilcpl::type_id<F>(),
+                   "test",
+                   "test",
+                   false,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr};
     CContext c;
     CCallStackDebugContext ctx;
     std::ostringstream rejected;
@@ -739,7 +801,8 @@ template <class F> void erasedFieldResults() {
     check(object_field_read_impl(unread, format, "a", c, ctx).encounteredError());
     check(object_field_end_read_impl(unread, format, c, ctx).encounteredError());
     check(object_next_header_impl(unread, format, c, ctx).encounteredError());
-    check(object_preserved_header_impl(rejected, format, "a", "\"a\" = ", c, ctx).encounteredError());
+    check(
+        object_preserved_header_impl(rejected, format, "a", "\"a\" = ", c, ctx).encounteredError());
     check(rejected.str().empty() && unread.peek() == 'u');
     format.m_pResultFields = &native_field_result_codec<F>();
     std::ostringstream out;
@@ -763,7 +826,8 @@ template <class F> void erasedFieldResults() {
         check(tryWriteTextNumber(preserved, 7).hasValue());
         check(layout.m_pFieldEnd(preserved, ctx).hasValue());
         check(layout.m_pEnd(preserved, "\n", c, ctx).hasValue());
-        check(preserved.str() == (std::same_as<F, CText> ? "{\n\t\"\\x61\"\t= 7;\n}" : "{\n\t\"\\x61\"\t= 7;\n}\n"));
+        check(preserved.str() ==
+              (std::same_as<F, CText> ? "{\n\t\"\\x61\"\t= 7;\n}" : "{\n\t\"\\x61\"\t= 7;\n}\n"));
         std::istringstream captured(preserved.str());
         check(object_begin_read_impl(captured, format, c, ctx).hasValue());
         auto space = layout.m_pReadSpace(captured, 2, ctx);
@@ -781,9 +845,24 @@ template <class F> void erasedFieldResults() {
 }
 template <class F> void erasedStringResults() {
     using namespace serialization::detail;
-    CFormat format{ilcpl::type_id<F>(), "test", "test", false,
-                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-                   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    CFormat format{ilcpl::type_id<F>(),
+                   "test",
+                   "test",
+                   false,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr};
     CContext c;
     CCallStackDebugContext ctx;
     const std::string value("a\0b", 3);
@@ -797,7 +876,8 @@ template <class F> void erasedStringResults() {
     c.limits().m_maxString = 2;
     std::stringstream rejected;
     const auto status = write_string_result(rejected, value, format, c, ctx);
-    check(status.encounteredError() && status.getError()->code() == ErrorCode::STRING_LIMIT_EXCEEDED);
+    check(status.encounteredError() &&
+          status.getError()->code() == ErrorCode::STRING_LIMIT_EXCEEDED);
     check(rejected.str().empty());
     std::stringstream oversized(bytes.str());
     check(read_string_result(oversized, std::string{}, format, c, ctx).encounteredError());
@@ -854,8 +934,11 @@ int main() {
 #if LO6RS_ENABLE_EXCEPTIONS
     bool caught = false;
     auto expected = CAssetContext::tryCreate(Mode::PERMISSIVE, Mode::STRICT);
-    try { (void)CAssetContext::create(Mode::PERMISSIVE, Mode::STRICT); }
-    catch (const CSpecificException<CError>& e) { caught = e.describe() == expected.describeError(); }
+    try {
+        (void)CAssetContext::create(Mode::PERMISSIVE, Mode::STRICT);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == expected.describeError();
+    }
     check(caught);
 #endif
 }

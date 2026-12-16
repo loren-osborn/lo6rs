@@ -127,11 +127,13 @@ void check_result_scalar_contract() {
     check(type.supportsResultValueOperations());
     int target = 3;
     const auto invalid = type.assignValueImpl(&target, memory::any(9), ctx);
-    check(invalid.encounteredError() && invalid.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+    check(invalid.encounteredError() &&
+          invalid.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
     check(invalid.context() && invalid.context()->m_operation == "property transaction");
     check(target == 3);
     const auto wrong = type.assignValueImpl(&target, memory::any(4.0), ctx);
-    check(wrong.encounteredError() && wrong.getError()->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE);
+    check(wrong.encounteredError() &&
+          wrong.getError()->code() == ErrorCode::INVALID_BOXED_PROPERTY_TYPE);
     check(target == 3);
     check(type.assignValueImpl(&target, memory::any(5), ctx).hasValue() && target == 5);
     check(type.restoreValueImpl(&target, memory::any(9), ctx).hasValue() && target == 9);
@@ -154,16 +156,19 @@ void check_result_scalar_contract() {
         check(type.writeImpl(bytes, &valid, *format_ptr, c, ctx).hasValue());
         const auto decoded = type.readValueImpl(bytes, &target, *format_ptr, c, ctx);
         check(decoded.hasValue() && memory::any_cast<int>(decoded.value()) == 4 && target == 9);
-        bytes.clear(); bytes.seekg(0);
+        bytes.clear();
+        bytes.seekg(0);
         check(type.readImpl(bytes, &target, *format_ptr, c, ctx).hasValue() && target == 4);
         std::stringstream truncated;
-        check(type.readImpl(truncated, &target, *format_ptr, c, ctx).encounteredError() && target == 4);
+        check(type.readImpl(truncated, &target, *format_ptr, c, ctx).encounteredError() &&
+              target == 4);
         std::stringstream out_of_range;
         const auto plain = value_type<int>();
         const int bad = 9;
         check(plain->writeImpl(out_of_range, &bad, *format_ptr, c, ctx).hasValue());
         const auto rejected = type.readImpl(out_of_range, &target, *format_ptr, c, ctx);
-        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        check(rejected.encounteredError() &&
+              rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
         check(target == 4);
         target = 9;
     }
@@ -215,14 +220,15 @@ template <class S> void check_result_strings() {
 void check_result_enumerations() {
     using namespace serialization;
     enum class Choice : int { FIRST = -2, SECOND = 7 };
-    const auto type = enum_type<Choice>({{Choice::FIRST, {"first", "First"}},
-                                         {Choice::SECOND, {"second", "Second"}}});
+    const auto type = enum_type<Choice>(
+        {{Choice::FIRST, {"first", "First"}}, {Choice::SECOND, {"second", "Second"}}});
     const auto plain = value_type<Choice>();
     CCallStackDebugContext ctx;
     Choice target = Choice::FIRST;
     check(type->supportsResultValueOperations());
     check(type->assignValueImpl(&target, memory::any(Choice::SECOND), ctx).hasValue());
-    check(type->assignValueImpl(&target, memory::any(static_cast<Choice>(9)), ctx).encounteredError());
+    check(type->assignValueImpl(&target, memory::any(static_cast<Choice>(9)), ctx)
+              .encounteredError());
     check(target == Choice::SECOND);
     check(type->validateImpl(nullptr, ctx).encounteredError());
     for (auto f : formats()) {
@@ -263,10 +269,12 @@ void check_result_collections() {
     check(type.supportsResultValueOperations());
     Storage target{3};
     const auto wrong = type.assignValueImpl(&target, memory::any(invalid), ctx);
-    check(wrong.encounteredError() && wrong.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+    check(wrong.encounteredError() &&
+          wrong.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
     check(target == Storage{3});
     check(type.assignValueImpl(&target, memory::any(values), ctx).hasValue() && target == values);
-    check(type.restoreValueImpl(&target, memory::any(invalid), ctx).hasValue() && target == invalid);
+    check(type.restoreValueImpl(&target, memory::any(invalid), ctx).hasValue() &&
+          target == invalid);
     const auto snapshot = type.copyValueImpl(&target, ctx);
     check(snapshot.hasValue() && memory::any_cast<Storage>(snapshot.value()) == invalid);
     check(!sequence_type(make_type<CCustomDefault>(3))->supportsResultValueOperations());
@@ -282,7 +290,8 @@ void check_result_collections() {
         std::stringstream invalid_bytes;
         check(plain_ptr->writeImpl(invalid_bytes, &invalid, *format_ptr, c, ctx).hasValue());
         const auto rejected = type.readImpl(invalid_bytes, &target, *format_ptr, c, ctx);
-        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        check(rejected.encounteredError() &&
+              rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
         check(rejected.describeError().find("read collection element 1") != std::string::npos);
         check(target == values);
         std::stringstream no_output;
@@ -317,7 +326,8 @@ void check_result_collections() {
         std::stringstream two_bytes;
         check(vector_ptr->writeImpl(two_bytes, &two, *format_ptr, c, ctx).hasValue());
         std::optional<int> optional_target{3};
-        check(optional->readImpl(two_bytes, &optional_target, *format_ptr, c, ctx).encounteredError());
+        check(optional->readImpl(two_bytes, &optional_target, *format_ptr, c, ctx)
+                  .encounteredError());
         check(optional_target == 3);
     }
 }
@@ -335,11 +345,13 @@ void check_result_arrays() {
     check(type->assignValueImpl(&target, memory::any(invalid), ctx).encounteredError());
     check(target == Storage{3, 4});
     check(type->assignValueImpl(&target, memory::any(valid), ctx).hasValue() && target == valid);
-    check(type->restoreValueImpl(&target, memory::any(invalid), ctx).hasValue() && target == invalid);
+    check(type->restoreValueImpl(&target, memory::any(invalid), ctx).hasValue() &&
+          target == invalid);
     check(type->assignValueImpl(&target, memory::any(1), ctx).encounteredError());
     check(type->restoreValueImpl(nullptr, memory::any(valid), ctx).encounteredError());
     check(!array_type<int, 2>(make_type<CCustomDefault>(3))->supportsResultValueOperations());
-    check(!array_type<std::vector<int>, 2>(sequence_type(bounded))->supportsResultValueOperations());
+    check(
+        !array_type<std::vector<int>, 2>(sequence_type(bounded))->supportsResultValueOperations());
     const auto nested = array_type<Storage, 2>(type);
     check(nested->supportsResultValueOperations());
     for (auto format_ptr : formats()) {
@@ -358,7 +370,8 @@ void check_result_arrays() {
         std::stringstream bad;
         check(plain->writeImpl(bad, &invalid, *format_ptr, c, ctx).hasValue());
         const auto rejected = type->readImpl(bad, &target, *format_ptr, c, ctx);
-        check(rejected.encounteredError() && rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+        check(rejected.encounteredError() &&
+              rejected.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
         check(rejected.describeError().find("read collection element 1") != std::string::npos);
         check(target == valid);
         std::stringstream no_output;
@@ -366,7 +379,8 @@ void check_result_arrays() {
         check(no_output.str().empty());
         for (const std::vector<int>& wrong : {std::vector<int>{1}, std::vector<int>{1, 2, 3}}) {
             std::stringstream cardinality;
-            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *format_ptr, cardinality, wrong, c);
+            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *format_ptr, cardinality,
+                           wrong, c);
             check(type->readImpl(cardinality, &target, *format_ptr, c, ctx).encounteredError());
             check(target == valid);
         }

@@ -420,7 +420,8 @@ void prefix() {
     std::istringstream rejected(body + "!");
     target = Point{7, 8};
     rejects([&] {
-        layout.readTextPrefix(rejected, target, {}, [] { throw CLegacyException("outer extent mismatch"); });
+        layout.readTextPrefix(rejected, target, {},
+                              [] { throw CLegacyException("outer extent mismatch"); });
     });
     check(target == Point(7, 8) && target.dynamicProperties().empty(),
           "extent check committed partial record");

@@ -37,11 +37,13 @@ template <class Derived, class Entry, class Codec, class Canonical> class CDicti
     using Status = CResult<std::monostate>;
 
     static Status validateConfigurationImpl(std::string_view scope, const Codec* codec_ptr,
-        const CStreamDigest* digest_ptr, const CContext& limits, CCallStackDebugContext& ctx) {
+                                            const CStreamDigest* digest_ptr, const CContext& limits,
+                                            CCallStackDebugContext& ctx) {
         if (scope.empty() || scope.size() > limits.limits().m_maxString || !codec_ptr ||
             !digest_ptr || digest_ptr->identity().empty() ||
             digest_ptr->identity().size() > limits.limits().m_maxString)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid Wire dictionary contract"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid Wire dictionary contract"));
         return std::monostate{};
     }
 
@@ -49,7 +51,8 @@ protected:
     struct CValidated {};
     CDictionaryContract(CValidated, std::string scope, std::shared_ptr<const Codec> codec_ptr,
                         std::shared_ptr<const CStreamDigest> digest_ptr, const CContext& limits)
-        : m_scope(std::move(scope)), m_pCodec(std::move(codec_ptr)), m_pDigest(std::move(digest_ptr)) {
+        : m_scope(std::move(scope)), m_pCodec(std::move(codec_ptr)),
+          m_pDigest(std::move(digest_ptr)) {
         // Retain only resource ceilings, not borrowed services or asset transactions.
         m_limits.limits().m_maxDepth = limits.limits().m_maxDepth;
         m_limits.limits().m_maxString = limits.limits().m_maxString;
@@ -61,22 +64,29 @@ protected:
 public:
     using Mapping = memory::Vector<Entry>;
     static CResult<Derived> createImpl(std::string scope, std::shared_ptr<const Codec> codec_ptr,
-        std::shared_ptr<const CStreamDigest> digest_ptr, const CContext& limits,
-        CCallStackDebugContext& ctx) {
-        const auto valid = validateConfigurationImpl(scope, codec_ptr.get(), digest_ptr.get(), limits, ctx);
+                                       std::shared_ptr<const CStreamDigest> digest_ptr,
+                                       const CContext& limits, CCallStackDebugContext& ctx) {
+        const auto valid =
+            validateConfigurationImpl(scope, codec_ptr.get(), digest_ptr.get(), limits, ctx);
         if (valid.encounteredError())
             return CResult<Derived>::propagateFailure(valid);
-        return Derived(CValidated{}, std::move(scope), std::move(codec_ptr), std::move(digest_ptr), limits);
+        return Derived(CValidated{}, std::move(scope), std::move(codec_ptr), std::move(digest_ptr),
+                       limits);
     }
 #if LO6RS_HAS_EXCEPTIONS
     CDictionaryContract(std::string scope, std::shared_ptr<const Codec> codec_ptr,
-                        std::shared_ptr<const CStreamDigest> digest_ptr, const CContext& limits = {})
-        : CDictionaryContract(CValidated{}, std::move(scope), std::move(codec_ptr), std::move(digest_ptr), limits) {
+                        std::shared_ptr<const CStreamDigest> digest_ptr,
+                        const CContext& limits = {})
+        : CDictionaryContract(CValidated{}, std::move(scope), std::move(codec_ptr),
+                              std::move(digest_ptr), limits) {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(validateConfigurationImpl(m_scope, m_pCodec.get(), m_pDigest.get(), m_limits, ctx));
+        (void)detail::legacy_result_value(
+            validateConfigurationImpl(m_scope, m_pCodec.get(), m_pDigest.get(), m_limits, ctx));
     }
 #endif
-    std::string_view scope() const noexcept { return m_scope; }
+    std::string_view scope() const noexcept {
+        return m_scope;
+    }
     /// Validate scope and digest algorithm before examining a candidate mapping.
     Status validateImpl(const CWireDictionaryToken& token, CCallStackDebugContext& ctx) const {
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||
@@ -87,34 +97,39 @@ public:
         return std::monostate{};
     }
     Status requireSameImpl(const CWireDictionaryToken& expected,
-        const CWireDictionaryToken& supplied, CCallStackDebugContext& ctx) const {
+                           const CWireDictionaryToken& supplied,
+                           CCallStackDebugContext& ctx) const {
         if (const auto valid = validateImpl(supplied, ctx); valid.encounteredError())
             return valid;
         if (expected.m_evidence.m_digest != supplied.m_evidence.m_digest)
             LO6RS_FAIL(ctx, CError("Wire dictionary reply does not match pending offer"));
         return std::monostate{};
     }
-    CResult<CWireDictionaryToken> evidenceImpl(const Mapping& mapping, CCallStackDebugContext& ctx) const {
+    CResult<CWireDictionaryToken> evidenceImpl(const Mapping& mapping,
+                                               CCallStackDebugContext& ctx) const {
         using Result = CResult<CWireDictionaryToken>;
         const auto canonical = Canonical{}(mapping, m_limits, ctx);
         if (canonical.encounteredError())
             return Result::propagateFailure(canonical);
-        auto evidence = stream_detail::make_digest_evidence_impl(*m_pDigest, canonical.value(), ctx);
+        auto evidence =
+            stream_detail::make_digest_evidence_impl(*m_pDigest, canonical.value(), ctx);
         if (evidence.encounteredError())
             return Result::propagateFailure(evidence);
-        CWireDictionaryToken token{m_scope, ::lo6rs::detail::take_fresh_success(std::move(evidence))};
+        CWireDictionaryToken token{m_scope,
+                                   ::lo6rs::detail::take_fresh_success(std::move(evidence))};
         if (const auto valid = validateImpl(token, ctx); valid.encounteredError())
             return Result::propagateFailure(valid);
         return token;
     }
     CResult<bool> matchesImpl(const CWireDictionaryToken& token, const Mapping& mapping,
-        CCallStackDebugContext& ctx) const {
+                              CCallStackDebugContext& ctx) const {
         if (const auto valid = validateImpl(token, ctx); valid.encounteredError())
             return CResult<bool>::propagateFailure(valid);
         const auto canonical = Canonical{}(mapping, m_limits, ctx);
         if (canonical.encounteredError())
             return CResult<bool>::propagateFailure(canonical);
-        return verify_digest(*m_pDigest, token.m_evidence, canonical.value()) == DigestVerification::MATCH;
+        return verify_digest(*m_pDigest, token.m_evidence, canonical.value()) ==
+               DigestVerification::MATCH;
     }
     CResult<std::string> encodeImpl(const Mapping& mapping, CCallStackDebugContext& ctx) const {
         return m_pCodec->encodeImpl(mapping, m_limits, ctx);
@@ -127,7 +142,8 @@ public:
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateImpl(token, ctx));
     }
-    void requireSame(const CWireDictionaryToken& expected, const CWireDictionaryToken& supplied) const {
+    void requireSame(const CWireDictionaryToken& expected,
+                     const CWireDictionaryToken& supplied) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(requireSameImpl(expected, supplied, ctx));
     }
@@ -151,22 +167,25 @@ public:
 };
 struct CStringCanonical {
     CResult<std::string> operator()(const memory::Vector<std::string>& entries,
-        const CContext& limits, CCallStackDebugContext& ctx) const {
+                                    const CContext& limits, CCallStackDebugContext& ctx) const {
         if (entries.size() > limits.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("Wire dictionary count limit exceeded"));
         for (const auto& entry : entries)
             if (entry.size() > limits.limits().m_maxString)
-                LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "Wire dictionary entry limit exceeded"));
-        return canonical_string_dictionary_impl(entries,
-            {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth}, ctx);
+                LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                       "Wire dictionary entry limit exceeded"));
+        return canonical_string_dictionary_impl(
+            entries, {limits.limits().m_maxGraphBytes, limits.limits().m_maxDepth}, ctx);
     }
 };
 } // namespace wire_detail
 /// Fixed contract for an ordered string dictionary.
 class CWireStringDictionaryContract
-    : public wire_detail::CDictionaryContract<CWireStringDictionaryContract, std::string, CStoredStringDictionaryCodec,
+    : public wire_detail::CDictionaryContract<CWireStringDictionaryContract, std::string,
+                                              CStoredStringDictionaryCodec,
                                               wire_detail::CStringCanonical> {
-    using Base = wire_detail::CDictionaryContract<CWireStringDictionaryContract, std::string, CStoredStringDictionaryCodec,
+    using Base = wire_detail::CDictionaryContract<CWireStringDictionaryContract, std::string,
+                                                  CStoredStringDictionaryCodec,
                                                   wire_detail::CStringCanonical>;
 
 public:
@@ -189,20 +208,23 @@ template <class Derived, class Contract> class CDictionaryAuthority {
 protected:
     struct CValidated {};
     CDictionaryAuthority(CValidated, Contract contract, Mapping mapping, CWireDictionaryToken token)
-        : m_contract(std::move(contract)), m_mapping(std::move(mapping)), m_token(std::move(token)) {}
+        : m_contract(std::move(contract)), m_mapping(std::move(mapping)),
+          m_token(std::move(token)) {}
 
 public:
     static CResult<std::shared_ptr<Derived>> createImpl(Contract contract, Mapping mapping,
-        CCallStackDebugContext& ctx) {
+                                                        CCallStackDebugContext& ctx) {
         auto token = contract.evidenceImpl(mapping, ctx);
         if (token.encounteredError())
             return CResult<std::shared_ptr<Derived>>::propagateFailure(token);
-        return std::shared_ptr<Derived>(new Derived(CValidated{}, std::move(contract), std::move(mapping),
-            ::lo6rs::detail::take_fresh_success(std::move(token))));
+        return std::shared_ptr<Derived>(
+            new Derived(CValidated{}, std::move(contract), std::move(mapping),
+                        ::lo6rs::detail::take_fresh_success(std::move(token))));
     }
 #if LO6RS_HAS_EXCEPTIONS
     CDictionaryAuthority(Contract contract, Mapping mapping)
-        : m_contract(std::move(contract)), m_mapping(std::move(mapping)), m_token(m_contract.evidence(m_mapping)) {}
+        : m_contract(std::move(contract)), m_mapping(std::move(mapping)),
+          m_token(m_contract.evidence(m_mapping)) {}
 #endif
     CDictionaryAuthority(const CDictionaryAuthority&) = delete;
     CDictionaryAuthority& operator=(const CDictionaryAuthority&) = delete;
@@ -215,11 +237,12 @@ public:
     }
     /// Nullopt means the matching branch needs no dictionary transfer.
     CResult<std::optional<CWireDictionaryTransfer>> respondImpl(const CWireDictionaryReply& reply,
-        CCallStackDebugContext& ctx) {
+                                                                CCallStackDebugContext& ctx) {
         using Result = CResult<std::optional<CWireDictionaryTransfer>>;
         if (m_state != State::WAIT_REPLY)
             LO6RS_FAIL(ctx, CError("Wire dictionary reply out of order"));
-        if (const auto valid = m_contract.requireSameImpl(m_token, reply.m_token, ctx); valid.encounteredError())
+        if (const auto valid = m_contract.requireSameImpl(m_token, reply.m_token, ctx);
+            valid.encounteredError())
             return Result::propagateFailure(valid);
         if (reply.m_decision == WireDictionaryDecision::MATCH) {
             m_state = State::READY;
@@ -230,22 +253,33 @@ public:
         auto encoded = m_contract.encodeImpl(m_mapping, ctx);
         if (encoded.encounteredError())
             return Result::propagateFailure(encoded);
-        CWireDictionaryTransfer transfer{m_token, ::lo6rs::detail::take_fresh_success(std::move(encoded))};
+        CWireDictionaryTransfer transfer{m_token,
+                                         ::lo6rs::detail::take_fresh_success(std::move(encoded))};
         m_state = State::WAIT_CONFIRMATION;
         return std::optional<CWireDictionaryTransfer>(std::move(transfer));
     }
-    Status confirmImpl(const CWireDictionaryConfirmation& confirmation, CCallStackDebugContext& ctx) {
+    Status confirmImpl(const CWireDictionaryConfirmation& confirmation,
+                       CCallStackDebugContext& ctx) {
         if (m_state != State::WAIT_CONFIRMATION)
             LO6RS_FAIL(ctx, CError("Wire dictionary confirmation out of order"));
-        if (const auto valid = m_contract.requireSameImpl(m_token, confirmation.m_token, ctx); valid.encounteredError())
+        if (const auto valid = m_contract.requireSameImpl(m_token, confirmation.m_token, ctx);
+            valid.encounteredError())
             return valid;
         m_state = State::READY;
         return std::monostate{};
     }
-    std::string_view scope() const noexcept { return m_contract.scope(); }
-    bool initial() const noexcept { return m_state == State::INITIAL; }
-    bool ready() const noexcept { return m_state == State::READY; }
-    const Mapping* mappingIfReady() const noexcept { return ready() ? &m_mapping : nullptr; }
+    std::string_view scope() const noexcept {
+        return m_contract.scope();
+    }
+    bool initial() const noexcept {
+        return m_state == State::INITIAL;
+    }
+    bool ready() const noexcept {
+        return m_state == State::READY;
+    }
+    const Mapping* mappingIfReady() const noexcept {
+        return ready() ? &m_mapping : nullptr;
+    }
     /// The authority must not encode dependent indices before peer agreement.
     CResult<const Mapping*> mappingImpl(CCallStackDebugContext& ctx) const {
         if (!ready())
@@ -289,14 +323,15 @@ protected:
         : m_contract(std::move(contract)), m_mapping(std::move(candidate)) {}
 
 public:
-    static CResult<std::shared_ptr<Derived>> createImpl(Contract contract, std::optional<Mapping> candidate,
-        CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<Derived>>
+    createImpl(Contract contract, std::optional<Mapping> candidate, CCallStackDebugContext& ctx) {
         if (candidate) {
             const auto valid = contract.evidenceImpl(*candidate, ctx);
             if (valid.encounteredError())
                 return CResult<std::shared_ptr<Derived>>::propagateFailure(valid);
         }
-        return std::shared_ptr<Derived>(new Derived(CValidated{}, std::move(contract), std::move(candidate)));
+        return std::shared_ptr<Derived>(
+            new Derived(CValidated{}, std::move(contract), std::move(candidate)));
     }
 #if LO6RS_HAS_EXCEPTIONS
     explicit CDictionaryReceiver(Contract contract, std::optional<Mapping> candidate = std::nullopt)
@@ -307,7 +342,8 @@ public:
 #endif
     CDictionaryReceiver(const CDictionaryReceiver&) = delete;
     CDictionaryReceiver& operator=(const CDictionaryReceiver&) = delete;
-    CResult<CWireDictionaryReply> answerImpl(const CWireDictionaryToken& offer, CCallStackDebugContext& ctx) {
+    CResult<CWireDictionaryReply> answerImpl(const CWireDictionaryToken& offer,
+                                             CCallStackDebugContext& ctx) {
         using Result = CResult<CWireDictionaryReply>;
         if (m_state != State::INITIAL)
             LO6RS_FAIL(ctx, CError("Wire dictionary offer out of order"));
@@ -320,16 +356,19 @@ public:
                 return Result::propagateFailure(matches);
             matches_bool = matches.value();
         }
-        CWireDictionaryReply reply{offer, matches_bool ? WireDictionaryDecision::MATCH : WireDictionaryDecision::REQUEST};
+        CWireDictionaryReply reply{offer, matches_bool ? WireDictionaryDecision::MATCH
+                                                       : WireDictionaryDecision::REQUEST};
         m_token = offer;
         m_state = matches_bool ? State::READY : State::WAIT_TRANSFER;
         return reply;
     }
-    CResult<CWireDictionaryConfirmation> acceptImpl(const CWireDictionaryTransfer& transfer, CCallStackDebugContext& ctx) {
+    CResult<CWireDictionaryConfirmation> acceptImpl(const CWireDictionaryTransfer& transfer,
+                                                    CCallStackDebugContext& ctx) {
         using Result = CResult<CWireDictionaryConfirmation>;
         if (m_state != State::WAIT_TRANSFER)
             LO6RS_FAIL(ctx, CError("Wire dictionary transfer out of order"));
-        if (const auto valid = m_contract.requireSameImpl(*m_token, transfer.m_token, ctx); valid.encounteredError())
+        if (const auto valid = m_contract.requireSameImpl(*m_token, transfer.m_token, ctx);
+            valid.encounteredError())
             return Result::propagateFailure(valid);
         auto mapping = m_contract.decodeImpl(transfer.m_bytes, ctx);
         if (mapping.encounteredError())
@@ -344,10 +383,18 @@ public:
         m_state = State::READY;
         return confirmation;
     }
-    std::string_view scope() const noexcept { return m_contract.scope(); }
-    bool initial() const noexcept { return m_state == State::INITIAL; }
-    bool ready() const noexcept { return m_state == State::READY; }
-    const Mapping* mappingIfReady() const noexcept { return ready() ? &*m_mapping : nullptr; }
+    std::string_view scope() const noexcept {
+        return m_contract.scope();
+    }
+    bool initial() const noexcept {
+        return m_state == State::INITIAL;
+    }
+    bool ready() const noexcept {
+        return m_state == State::READY;
+    }
+    const Mapping* mappingIfReady() const noexcept {
+        return ready() ? &*m_mapping : nullptr;
+    }
     CResult<const Mapping*> mappingImpl(CCallStackDebugContext& ctx) const {
         if (!ready())
             LO6RS_FAIL(ctx, CError("Wire dictionary agreement not established"));
@@ -371,15 +418,19 @@ public:
 } // namespace wire_detail
 /// Authoritative ordered string dictionary exchange.
 class CWireStringDictionaryAuthority
-    : public wire_detail::CDictionaryAuthority<CWireStringDictionaryAuthority, CWireStringDictionaryContract> {
+    : public wire_detail::CDictionaryAuthority<CWireStringDictionaryAuthority,
+                                               CWireStringDictionaryContract> {
 public:
-    using wire_detail::CDictionaryAuthority<CWireStringDictionaryAuthority, CWireStringDictionaryContract>::CDictionaryAuthority;
+    using wire_detail::CDictionaryAuthority<CWireStringDictionaryAuthority,
+                                            CWireStringDictionaryContract>::CDictionaryAuthority;
 };
 /// Receiver of an ordered string dictionary exchange.
 class CWireStringDictionaryReceiver
-    : public wire_detail::CDictionaryReceiver<CWireStringDictionaryReceiver, CWireStringDictionaryContract> {
+    : public wire_detail::CDictionaryReceiver<CWireStringDictionaryReceiver,
+                                              CWireStringDictionaryContract> {
 public:
-    using wire_detail::CDictionaryReceiver<CWireStringDictionaryReceiver, CWireStringDictionaryContract>::CDictionaryReceiver;
+    using wire_detail::CDictionaryReceiver<CWireStringDictionaryReceiver,
+                                           CWireStringDictionaryContract>::CDictionaryReceiver;
 };
 namespace wire_detail {
 template <class Entry, class Endpoint>
@@ -388,7 +439,8 @@ provider_impl(std::shared_ptr<const Endpoint> endpoint_ptr, CCallStackDebugConte
     using Provider = std::function<std::optional<memory::Vector<Entry>>(const CContext&)>;
     if (!endpoint_ptr)
         LO6RS_FAIL(ctx, CError("missing Wire dictionary endpoint"));
-    return Provider([endpoint_ptr = std::move(endpoint_ptr)](const CContext&) -> std::optional<memory::Vector<Entry>> {
+    return Provider([endpoint_ptr = std::move(endpoint_ptr)](
+                        const CContext&) -> std::optional<memory::Vector<Entry>> {
         if (const auto* mapping_ptr = endpoint_ptr->mappingIfReady())
             return *mapping_ptr;
         return std::nullopt;
@@ -409,10 +461,11 @@ provider(std::shared_ptr<const Endpoint> endpoint_ptr) {
 /// state machine is not thread-safe. The dependent document verifies its own
 /// digest as usual, independently of the negotiation evidence.
 template <class Endpoint>
-    requires (std::same_as<Endpoint, CWireStringDictionaryAuthority> ||
-              std::same_as<Endpoint, CWireStringDictionaryReceiver>)
-CResult<CExternalStringDictionaryProvider> negotiated_string_dictionary_provider_impl(
-    std::shared_ptr<const Endpoint> endpoint_ptr, CCallStackDebugContext& ctx) {
+    requires(std::same_as<Endpoint, CWireStringDictionaryAuthority> ||
+             std::same_as<Endpoint, CWireStringDictionaryReceiver>)
+CResult<CExternalStringDictionaryProvider>
+negotiated_string_dictionary_provider_impl(std::shared_ptr<const Endpoint> endpoint_ptr,
+                                           CCallStackDebugContext& ctx) {
     return wire_detail::provider_impl<std::string>(std::move(endpoint_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS

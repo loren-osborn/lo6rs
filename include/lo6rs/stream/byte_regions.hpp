@@ -25,30 +25,35 @@ struct CByteRegionSpec {
  */
 namespace stream_detail {
 inline CResult<std::string_view> byte_region_impl(std::string_view containing, CByteRegionSpec spec,
-                                                CCallStackDebugContext& context) {
+                                                  CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"select byte region"});
     if (!spec.m_offsetUnitBytes || !spec.m_extentUnitBytes || !spec.m_alignmentBytes ||
         spec.m_baseBytes > containing.size())
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "invalid byte region specification"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INVALID_BYTE_REGION, "invalid byte region specification"));
     if (spec.m_offset > (containing.size() - spec.m_baseBytes) / spec.m_offsetUnitBytes)
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "byte region offset outside containing extent"));
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION,
+                                   "byte region offset outside containing extent"));
     const auto offset = spec.m_baseBytes + spec.m_offset * spec.m_offsetUnitBytes;
     if (offset % spec.m_alignmentBytes)
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "misaligned byte region offset"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INVALID_BYTE_REGION, "misaligned byte region offset"));
     if (spec.m_extent > (containing.size() - offset) / spec.m_extentUnitBytes)
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_BYTE_REGION, "byte region exceeds containing extent"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INVALID_BYTE_REGION, "byte region exceeds containing extent"));
     return containing.substr(offset, spec.m_extent * spec.m_extentUnitBytes);
 }
 } // namespace stream_detail
 [[nodiscard]] inline CResult<std::string_view> trySelectByteRegion(std::string_view containing,
-                                                                  CByteRegionSpec spec) {
+                                                                   CByteRegionSpec spec) {
     CCallStackDebugContext context;
     return stream_detail::byte_region_impl(containing, spec, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
 inline std::string_view selectByteRegion(std::string_view containing, CByteRegionSpec spec) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    return ::lo6rs::detail::take_fresh_success(stream_detail::byte_region_impl(containing, spec, context));
+    return ::lo6rs::detail::take_fresh_success(
+        stream_detail::byte_region_impl(containing, spec, context));
 }
 #endif
 #if LO6RS_HAS_EXCEPTIONS

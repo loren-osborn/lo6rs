@@ -14,21 +14,27 @@ namespace detail {
 // Only choose this path when the element itself implements the result contract.
 // Legacy/custom formats and legacy-only element codecs retain their grammar.
 template <class T, class F>
-concept NativeResultSequenceElement = NativeSequence<F> &&
+concept NativeResultSequenceElement =
+    NativeSequence<F> &&
     // Direct-only codecs cannot replace legacy collection codecs that still
     // dispatch document-local traversal. Remove this marker when traversal migrates.
     (!requires { CCodec<T, F>::RESULT_DIRECT_BINDINGS_ONLY; }) &&
     requires(std::ostream& out, std::istream& in, const T& value, const CContext& c,
              CCallStackDebugContext& context) {
-        { CCodec<T, F>::writeImpl(out, value, c, context) } -> std::same_as<CResult<std::monostate>>;
+        {
+            CCodec<T, F>::writeImpl(out, value, c, context)
+        } -> std::same_as<CResult<std::monostate>>;
         { CCodec<T, F>::readImpl(in, c, context) } -> std::same_as<CResult<T>>;
     };
 
-template <class T, class F> requires NativeResultSequenceElement<T, F>
+template <class T, class F>
+    requires NativeResultSequenceElement<T, F>
 CResult<std::monostate> write_native_sequence_impl(std::ostream& out, std::span<const T> values,
-    const CContext& c, CCallStackDebugContext& context) {
+                                                   const CContext& c,
+                                                   CCallStackDebugContext& context) {
     using Status = CResult<std::monostate>;
-    CCallStackDebugContext::CFrame frame(context, {"native collection write", {}, std::string(c.field().m_name)});
+    CCallStackDebugContext::CFrame frame(
+        context, {"native collection write", {}, std::string(c.field().m_name)});
     auto nested = c.sequenceElementImpl(context);
     if (nested.encounteredError())
         return Status::propagateFailure(nested);
@@ -38,7 +44,8 @@ CResult<std::monostate> write_native_sequence_impl(std::ostream& out, std::span<
         return opening;
     std::size_t index = 0;
     for (const auto& value : values) {
-        CCallStackDebugContext::CFrame item_frame(context, {"write collection element " + std::to_string(index)});
+        CCallStackDebugContext::CFrame item_frame(
+            context, {"write collection element " + std::to_string(index)});
         auto begin = sequence_item_begin_impl<F>(out, c, index++, context);
         if (begin.encounteredError())
             return begin;
@@ -52,10 +59,12 @@ CResult<std::monostate> write_native_sequence_impl(std::ostream& out, std::span<
     return sequence_end_impl<F>(out, c, context);
 }
 
-template <class T, class F> requires NativeResultSequenceElement<T, F>
-CResult<T> read_native_item_impl(std::istream& in, CSequenceReader& sequence,
-    const CContext& child, std::size_t index, CCallStackDebugContext& context) {
-    CCallStackDebugContext::CFrame frame(context, {"read collection element " + std::to_string(index)});
+template <class T, class F>
+    requires NativeResultSequenceElement<T, F>
+CResult<T> read_native_item_impl(std::istream& in, CSequenceReader& sequence, const CContext& child,
+                                 std::size_t index, CCallStackDebugContext& context) {
+    CCallStackDebugContext::CFrame frame(context,
+                                         {"read collection element " + std::to_string(index)});
     auto begin = sequence.beginItemImpl(context);
     if (begin.encounteredError())
         return CResult<T>::propagateFailure(begin);
@@ -92,17 +101,19 @@ template <class Derived, class T> struct CNativeCollectionEntryPoints {
 };
 } // namespace detail
 
-template <class T, std::size_t N, class F> requires detail::NativeResultSequenceElement<T, F>
+template <class T, std::size_t N, class F>
+    requires detail::NativeResultSequenceElement<T, F>
 struct CCodec<std::array<T, N>, F>
     : detail::CNativeCollectionEntryPoints<CCodec<std::array<T, N>, F>, std::array<T, N>> {
     using Storage = std::array<T, N>;
     using Result = CResult<Storage>;
-    static CResult<std::monostate> writeImpl(std::ostream& out, const Storage& v,
-        const CContext& c, CCallStackDebugContext& context) {
+    static CResult<std::monostate> writeImpl(std::ostream& out, const Storage& v, const CContext& c,
+                                             CCallStackDebugContext& context) {
         return detail::write_native_sequence_impl<T, F>(out, v, c, context);
     }
     static Result readImpl(std::istream& in, const CContext& c, CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native array read", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            context, {"native array read", {}, std::string(c.field().m_name)});
         auto nested = c.sequenceElementImpl(context);
         if (nested.encounteredError())
             return Result::propagateFailure(nested);
@@ -120,7 +131,8 @@ struct CCodec<std::array<T, N>, F>
                 return Result::propagateFailure(more);
             if (!more.value())
                 LO6RS_FAIL(context, CError("array size mismatch"));
-            auto value = detail::read_native_item_impl<T, F>(in, sequence, nested.value(), i, context);
+            auto value =
+                detail::read_native_item_impl<T, F>(in, sequence, nested.value(), i, context);
             if (value.encounteredError())
                 return Result::propagateFailure(value);
             values[i].emplace(::lo6rs::detail::take_fresh_success(std::move(value)));
@@ -142,12 +154,13 @@ struct CCodec<std::vector<T, A>, F>
     : detail::CNativeCollectionEntryPoints<CCodec<std::vector<T, A>, F>, std::vector<T, A>> {
     using Storage = std::vector<T, A>;
     using Result = CResult<Storage>;
-    static CResult<std::monostate> writeImpl(std::ostream& out, const Storage& v,
-        const CContext& c, CCallStackDebugContext& context) {
+    static CResult<std::monostate> writeImpl(std::ostream& out, const Storage& v, const CContext& c,
+                                             CCallStackDebugContext& context) {
         return detail::write_native_sequence_impl<T, F>(out, v, c, context);
     }
     static Result readImpl(std::istream& in, const CContext& c, CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native vector read", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            context, {"native vector read", {}, std::string(c.field().m_name)});
         auto nested = c.sequenceElementImpl(context);
         if (nested.encounteredError())
             return Result::propagateFailure(nested);
@@ -172,7 +185,8 @@ struct CCodec<std::vector<T, A>, F>
                 break;
             if (values.size() == values.max_size())
                 LO6RS_FAIL(context, CError("collection allocation extent exceeded"));
-            auto value = detail::read_native_item_impl<T, F>(in, sequence, nested.value(), values.size(), context);
+            auto value = detail::read_native_item_impl<T, F>(in, sequence, nested.value(),
+                                                             values.size(), context);
             if (value.encounteredError())
                 return Result::propagateFailure(value);
             values.push_back(::lo6rs::detail::take_fresh_success(std::move(value)));
@@ -184,22 +198,25 @@ struct CCodec<std::vector<T, A>, F>
     }
 };
 
-template <class T, class F> requires detail::NativeResultSequenceElement<T, F>
+template <class T, class F>
+    requires detail::NativeResultSequenceElement<T, F>
 struct CCodec<std::optional<T>, F>
     : detail::CNativeCollectionEntryPoints<CCodec<std::optional<T>, F>, std::optional<T>> {
     using Storage = std::optional<T>;
     using Result = CResult<Storage>;
-    static CResult<std::monostate> writeImpl(std::ostream& out, const Storage& v,
-        const CContext& c, CCallStackDebugContext& context) {
-        return detail::write_native_sequence_impl<T, F>(out,
-            std::span<const T>(v ? std::addressof(*v) : nullptr, v ? 1u : 0u), c, context);
+    static CResult<std::monostate> writeImpl(std::ostream& out, const Storage& v, const CContext& c,
+                                             CCallStackDebugContext& context) {
+        return detail::write_native_sequence_impl<T, F>(
+            out, std::span<const T>(v ? std::addressof(*v) : nullptr, v ? 1u : 0u), c, context);
     }
     static Result readImpl(std::istream& in, const CContext& c, CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native optional read", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            context, {"native optional read", {}, std::string(c.field().m_name)});
         auto nested = c.sequenceElementImpl(context);
         if (nested.encounteredError())
             return Result::propagateFailure(nested);
-        auto opened = detail::sequence_reader_impl<F>(in, c.limits().m_maxCollection ? 1 : 0, c, context);
+        auto opened =
+            detail::sequence_reader_impl<F>(in, c.limits().m_maxCollection ? 1 : 0, c, context);
         if (opened.encounteredError())
             return Result::propagateFailure(opened);
         auto sequence = ::lo6rs::detail::take_fresh_success(std::move(opened));
@@ -208,7 +225,8 @@ struct CCodec<std::optional<T>, F>
         if (more.encounteredError())
             return Result::propagateFailure(more);
         if (more.value()) {
-            auto item = detail::read_native_item_impl<T, F>(in, sequence, nested.value(), 0, context);
+            auto item =
+                detail::read_native_item_impl<T, F>(in, sequence, nested.value(), 0, context);
             if (item.encounteredError())
                 return Result::propagateFailure(item);
             value.emplace(::lo6rs::detail::take_fresh_success(std::move(item)));

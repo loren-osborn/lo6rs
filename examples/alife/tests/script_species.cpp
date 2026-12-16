@@ -11,11 +11,12 @@ void test_script_species() {
     const auto& cls = g_pScriptSpeciesHost->find("AlertScout");
     const auto& parent = g_pScriptSpeciesHost->find("RoamingGrazer");
     auto active_context = context();
-    require(active_context.policy().m_allowGraphClass(cls) &&
-                active_context.policy().m_allowGraphClass(parent) &&
-                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()) &&
-                !active_context.policy().m_loadGraphClass,
-            "species document authorization changed");
+    require(
+        active_context.policy().m_allowGraphClass(cls) &&
+            active_context.policy().m_allowGraphClass(parent) &&
+            !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()) &&
+            !active_context.policy().m_loadGraphClass,
+        "species document authorization changed");
     require(cls.parent() == &parent && parent.parent() == &CGeneticCreature::GetStaticClassInfo(),
             "script class hierarchy lost");
     require(&cls.property("threshold") == &parent.property("threshold") &&

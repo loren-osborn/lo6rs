@@ -31,26 +31,29 @@ public:
         return {};
     }
     virtual CResult<std::monostate> writeImpl(std::ostream&, std::string_view, const CContext&,
-        const CStreamStringServices&, CCallStackDebugContext&) const = 0;
+                                              const CStreamStringServices&,
+                                              CCallStackDebugContext&) const = 0;
     virtual CResult<std::string> readImpl(std::istream&, const CContext&,
-        const CStreamStringServices&, CCallStackDebugContext&) const = 0;
-    [[nodiscard]] CResult<std::monostate> tryWrite(std::ostream& out, std::string_view value,
-        const CContext& c, const CStreamStringServices& services = {}) const {
+                                          const CStreamStringServices&,
+                                          CCallStackDebugContext&) const = 0;
+    [[nodiscard]] CResult<std::monostate>
+    tryWrite(std::ostream& out, std::string_view value, const CContext& c,
+             const CStreamStringServices& services = {}) const {
         CCallStackDebugContext context;
         return writeImpl(out, value, c, services, context);
     }
     [[nodiscard]] CResult<std::string> tryRead(std::istream& in, const CContext& c,
-        const CStreamStringServices& services = {}) const {
+                                               const CStreamStringServices& services = {}) const {
         CCallStackDebugContext context;
         return readImpl(in, c, services, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
     virtual void write(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices& services) const {
+                       const CStreamStringServices& services) const {
         (void)detail::legacy_result_value(tryWrite(out, value, c, services));
     }
     virtual std::string read(std::istream& in, const CContext& c,
-        const CStreamStringServices& services) const {
+                             const CStreamStringServices& services) const {
         return detail::legacy_result_value(tryRead(in, c, services));
     }
 #endif
@@ -60,10 +63,13 @@ namespace stream_detail {
 // Temporary boundary for legacy field-framing and consumer codecs.
 class CLegacyStringCodec : public CStreamStringCodec {
 public:
-    void write(std::ostream&, std::string_view, const CContext&, const CStreamStringServices&) const override = 0;
-    std::string read(std::istream&, const CContext&, const CStreamStringServices&) const override = 0;
+    void write(std::ostream&, std::string_view, const CContext&,
+               const CStreamStringServices&) const override = 0;
+    std::string read(std::istream&, const CContext&,
+                     const CStreamStringServices&) const override = 0;
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices& services, CCallStackDebugContext& context) const final {
+                                      const CStreamStringServices& services,
+                                      CCallStackDebugContext& context) const final {
         try {
             write(out, value, c, services);
             return std::monostate{};
@@ -72,7 +78,8 @@ public:
         }
     }
     CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices& services, CCallStackDebugContext& context) const final {
+                                  const CStreamStringServices& services,
+                                  CCallStackDebugContext& context) const final {
         try {
             return read(in, c, services);
         } catch (const CLegacyException& error) {
@@ -90,13 +97,15 @@ public:
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices&,
+                                      CCallStackDebugContext& context) const override {
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         return detail::write_quoted_string_impl(out, value, context);
     }
-    CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+    CResult<std::string> readImpl(std::istream& in, const CContext& c, const CStreamStringServices&,
+                                  CCallStackDebugContext& context) const override {
         return detail::read_quoted_string_impl(in, c.limits().m_maxString, std::string{}, context);
     }
 };
@@ -109,9 +118,11 @@ public:
         return StreamRepresentation::BINARY_ONLY;
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices&,
+                                      CCallStackDebugContext& context) const override {
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         if (value.find('\0') != std::string_view::npos)
             LO6RS_FAIL(context, CError("embedded NUL in terminated string"));
         auto status = detail::write_bytes_impl(out, value, context);
@@ -119,8 +130,8 @@ public:
             return status;
         return detail::write_byte_impl(out, 0, context);
     }
-    CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+    CResult<std::string> readImpl(std::istream& in, const CContext& c, const CStreamStringServices&,
+                                  CCallStackDebugContext& context) const override {
         std::string result;
         for (;;) {
             auto ch = detail::read_byte_impl(in, context);
@@ -129,7 +140,8 @@ public:
             if (!ch.value())
                 return result;
             if (result.size() >= c.limits().m_maxString)
-                LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+                LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                           "stream string limit exceeded"));
             result.push_back(ch.value());
         }
     }
@@ -139,9 +151,10 @@ class CLengthString final : public CStreamStringCodec {
 
     explicit CLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr)
         : m_pLength(std::move(length_ptr)) {}
+
 public:
-    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
-            std::shared_ptr<const CStreamIndexCodec> length_ptr, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamStringCodec>>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> length_ptr, CCallStackDebugContext& ctx) {
         using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
         if (!length_ptr)
             LO6RS_FAIL(ctx, CError("missing string length codec"));
@@ -157,46 +170,54 @@ public:
         return StreamRepresentation::BINARY_ONLY;
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices&,
+                                      CCallStackDebugContext& context) const override {
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         auto status = m_pLength->writeImpl(out, value.size(), context);
         if (status.encounteredError())
             return status;
         return detail::write_bytes_impl(out, value, context);
     }
-    CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+    CResult<std::string> readImpl(std::istream& in, const CContext& c, const CStreamStringServices&,
+                                  CCallStackDebugContext& context) const override {
         auto size = m_pLength->readImpl(in, context);
         if (size.encounteredError())
             return CResult<std::string>::propagateFailure(size);
-        return detail::read_sized_string_impl(in, size.value(), c.limits().m_maxString, std::string{}, context);
+        return detail::read_sized_string_impl(in, size.value(), c.limits().m_maxString,
+                                              std::string{}, context);
     }
 };
 class CLengthTerminatedString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamIndexCodec> m_pLength;
     EmbeddedNulPolicy m_policy;
 
-    CResult<std::monostate> validatePayload(std::string_view value, CCallStackDebugContext& context) const {
+    CResult<std::monostate> validatePayload(std::string_view value,
+                                            CCallStackDebugContext& context) const {
         if (m_policy == EmbeddedNulPolicy::REJECT && value.find('\0') != std::string_view::npos)
             LO6RS_FAIL(context, CError("embedded NUL in length-prefixed terminated string"));
         return std::monostate{};
     }
-    static CResult<std::monostate> validateExtent(std::size_t size, std::size_t remaining, const CContext& c,
-        CCallStackDebugContext& context) {
+    static CResult<std::monostate> validateExtent(std::size_t size, std::size_t remaining,
+                                                  const CContext& c,
+                                                  CCallStackDebugContext& context) {
         // Subtraction-free check: one additional byte is mandatory, even for empty strings.
         if (size >= remaining || size > c.limits().m_maxString || size > std::string{}.max_size() ||
             size > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "length-prefixed terminated string exceeds limit"));
+            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                       "length-prefixed terminated string exceeds limit"));
         return std::monostate{};
     }
 
-    CLengthTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr, EmbeddedNulPolicy policy)
+    CLengthTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                            EmbeddedNulPolicy policy)
         : m_pLength(std::move(length_ptr)), m_policy(policy) {}
+
 public:
-    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
-            std::shared_ptr<const CStreamIndexCodec> length_ptr, EmbeddedNulPolicy policy,
-            CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamStringCodec>>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> length_ptr, EmbeddedNulPolicy policy,
+               CCallStackDebugContext& ctx) {
         using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
         if (!length_ptr)
             LO6RS_FAIL(ctx, CError("missing string length codec"));
@@ -205,7 +226,8 @@ public:
             return Result::propagateFailure(valid);
         if (policy != EmbeddedNulPolicy::REJECT && policy != EmbeddedNulPolicy::ALLOW)
             LO6RS_FAIL(ctx, CError("invalid embedded NUL policy"));
-        return std::shared_ptr<const CStreamStringCodec>(new CLengthTerminatedString(std::move(length_ptr), policy));
+        return std::shared_ptr<const CStreamStringCodec>(
+            new CLengthTerminatedString(std::move(length_ptr), policy));
     }
     CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
@@ -214,29 +236,34 @@ public:
         return StreamRepresentation::BINARY_ONLY;
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices&,
+                                      CCallStackDebugContext& context) const override {
         if (!out)
             LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "invalid string output stream"));
         auto status = validatePayload(value, context);
         if (status.encounteredError())
             return status;
         auto remaining = c.limits().m_maxGraphBytes;
-        if (const auto status = validateExtent(value.size(), remaining, c, context); status.encounteredError())
+        if (const auto status = validateExtent(value.size(), remaining, c, context);
+            status.encounteredError())
             return status;
         detail::CLimitedOutput bound(out.rdbuf(), remaining);
         std::ostream bounded(&bound);
-        if (const auto status = m_pLength->writeImpl(bounded, value.size(), context); status.encounteredError())
+        if (const auto status = m_pLength->writeImpl(bounded, value.size(), context);
+            status.encounteredError())
             return status;
         if (!bounded)
             LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "string length write failed"));
-        if (const auto status = validateExtent(value.size(), remaining, c, context); status.encounteredError())
+        if (const auto status = validateExtent(value.size(), remaining, c, context);
+            status.encounteredError())
             return status;
-        if (const auto status = detail::write_bytes_impl(bounded, value, context); status.encounteredError())
+        if (const auto status = detail::write_bytes_impl(bounded, value, context);
+            status.encounteredError())
             return status;
         return detail::write_byte_impl(bounded, 0, context);
     }
-    CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+    CResult<std::string> readImpl(std::istream& in, const CContext& c, const CStreamStringServices&,
+                                  CCallStackDebugContext& context) const override {
         if (!in)
             LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "invalid string input stream"));
         detail::CLimitedInput bound(in.rdbuf(), c.limits().m_maxGraphBytes);
@@ -249,7 +276,8 @@ public:
         auto status = validateExtent(size.value(), bound.remaining(), c, context);
         if (status.encounteredError())
             return CResult<std::string>::propagateFailure(status);
-        auto result = detail::read_sized_string_impl(bounded, size.value(), c.limits().m_maxString, std::string{}, context);
+        auto result = detail::read_sized_string_impl(bounded, size.value(), c.limits().m_maxString,
+                                                     std::string{}, context);
         if (result.encounteredError())
             return result;
         if (const auto status = validatePayload(result.value(), context); status.encounteredError())
@@ -273,18 +301,21 @@ public:
         return StreamPoolRequirement::STRING_POOL;
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices& s, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices& s,
+                                      CCallStackDebugContext& context) const override {
         if (!s.m_pPool || !s.m_pIndices)
             LO6RS_FAIL(context, CError("missing stream string pool service"));
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         auto id = s.m_pPool->internStringImpl(value, c, context);
         if (id.encounteredError())
             return CResult<std::monostate>::propagateFailure(id);
         return s.m_pIndices->writeImpl(out, id.value(), context);
     }
     CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices& s, CCallStackDebugContext& context) const override {
+                                  const CStreamStringServices& s,
+                                  CCallStackDebugContext& context) const override {
         if (!s.m_pPool || !s.m_pIndices)
             LO6RS_FAIL(context, CError("missing stream string pool service"));
         auto id = s.m_pIndices->readImpl(in, context);
@@ -294,7 +325,8 @@ public:
         if (value.encounteredError())
             return CResult<std::string>::propagateFailure(value);
         if (value.value().size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         return std::string(value.value());
     }
 };
@@ -303,9 +335,10 @@ class CHexString final : public CStreamStringCodec {
 
     explicit CHexString(std::shared_ptr<const CStreamStringCodec> inner_ptr)
         : m_pInner(std::move(inner_ptr)) {}
+
 public:
-    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
-            std::shared_ptr<const CStreamStringCodec> inner_ptr, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamStringCodec>>
+    createImpl(std::shared_ptr<const CStreamStringCodec> inner_ptr, CCallStackDebugContext& ctx) {
         if (!inner_ptr)
             LO6RS_FAIL(ctx, CError("missing inner stream string codec"));
         return std::shared_ptr<const CStreamStringCodec>(new CHexString(std::move(inner_ptr)));
@@ -323,9 +356,11 @@ public:
         return m_pInner->sectionDependencies();
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices& s, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices& s,
+                                      CCallStackDebugContext& context) const override {
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         std::stringbuf buffer;
         auto remaining = c.limits().m_maxGraphBytes / 2;
         detail::CLimitedOutput bounded(&buffer, remaining);
@@ -335,19 +370,24 @@ public:
             return status;
         if (!raw)
             LO6RS_FAIL(context, CError("hex adapter payload limit exceeded"));
-        if (const auto status = detail::write_byte_impl(out, '"', context); status.encounteredError())
+        if (const auto status = detail::write_byte_impl(out, '"', context);
+            status.encounteredError())
             return status;
         constexpr char DIGITS[] = "0123456789abcdef";
         for (unsigned char b : buffer.view()) {
             const char digits[] = {DIGITS[b >> 4], DIGITS[b & 15]};
-            if (const auto status = detail::write_bytes_impl(out, std::string_view(digits, 2), context); status.encounteredError())
+            if (const auto status =
+                    detail::write_bytes_impl(out, std::string_view(digits, 2), context);
+                status.encounteredError())
                 return status;
         }
         return detail::write_byte_impl(out, '"', context);
     }
     CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices& s, CCallStackDebugContext& context) const override {
-        auto parsed = detail::read_quoted_string_impl(in, c.limits().m_maxGraphBytes, std::string{}, context);
+                                  const CStreamStringServices& s,
+                                  CCallStackDebugContext& context) const override {
+        auto parsed =
+            detail::read_quoted_string_impl(in, c.limits().m_maxGraphBytes, std::string{}, context);
         if (parsed.encounteredError())
             return parsed;
         const auto& hex = parsed.value();
@@ -394,8 +434,9 @@ inline auto tryLengthPrefixedString(std::shared_ptr<const CStreamIndexCodec> len
     return stream_detail::CLengthString::createImpl(std::move(length_ptr), ctx);
 }
 /// Byte count excludes the mandatory trailing NUL. Embedded NULs require opt-in.
-inline auto tryLengthPrefixedTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
-        EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
+inline auto
+tryLengthPrefixedTerminatedString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                                  EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
     CCallStackDebugContext ctx;
     return stream_detail::CLengthTerminatedString::createImpl(std::move(length_ptr), policy, ctx);
 }
@@ -411,7 +452,8 @@ length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_terminated_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                                   EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
-    return detail::legacy_result_value(tryLengthPrefixedTerminatedString(std::move(length_ptr), policy));
+    return detail::legacy_result_value(
+        tryLengthPrefixedTerminatedString(std::move(length_ptr), policy));
 }
 #endif
 inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {

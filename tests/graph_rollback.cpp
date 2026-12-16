@@ -42,27 +42,28 @@ builder_ptr->addManagedProperty(CName{"marker", "Marker"}, &CRollbackNode::m_mar
                                     }
                                     node.m_marker = value;
                                 });
-builder_ptr->addManagedProperty(CName{"resultMarker", "Result Marker"}, &CRollbackNode::m_resultMarker,
-                                integer_type<int>(), [](CRollbackNode& node, const int& value,
-                                    CCallStackDebugContext& ctx) -> CResult<std::monostate> {
-                                    if (CRollbackNode::sm_bRejectRead && value == 1) {
-                                        CResult<std::monostate> failure = lo6rs::detail::prepare_failure(ctx,
-                                            CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected body failure"));
-                                        CRollbackNode::sm_pReadFailure = failure.shareError();
-                                        return failure;
-                                    }
-                                    if (CRollbackNode::sm_bBlockResultRestore && node.m_resultMarker == 1 &&
-                                        value == 0) {
-                                        ++CRollbackNode::sm_failedResultRestores;
-                                        CResult<std::monostate> failure = lo6rs::detail::prepare_failure(ctx,
-                                            CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "injected result restoration failure"));
-                                        if (!CRollbackNode::sm_pFirstResultFailure)
-                                            CRollbackNode::sm_pFirstResultFailure = failure.shareError();
-                                        return failure;
-                                    }
-                                    node.m_resultMarker = value;
-                                    return std::monostate{};
-                                });
+builder_ptr->addManagedProperty(
+    CName{"resultMarker", "Result Marker"}, &CRollbackNode::m_resultMarker, integer_type<int>(),
+    [](CRollbackNode& node, const int& value,
+       CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+        if (CRollbackNode::sm_bRejectRead && value == 1) {
+            CResult<std::monostate> failure = lo6rs::detail::prepare_failure(
+                ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected body failure"));
+            CRollbackNode::sm_pReadFailure = failure.shareError();
+            return failure;
+        }
+        if (CRollbackNode::sm_bBlockResultRestore && node.m_resultMarker == 1 && value == 0) {
+            ++CRollbackNode::sm_failedResultRestores;
+            CResult<std::monostate> failure =
+                lo6rs::detail::prepare_failure(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                                           "injected result restoration failure"));
+            if (!CRollbackNode::sm_pFirstResultFailure)
+                CRollbackNode::sm_pFirstResultFailure = failure.shareError();
+            return failure;
+        }
+        node.m_resultMarker = value;
+        return std::monostate{};
+    });
 LO6RS_END_CLASS()
 
 template <class Operation> static void rejects_reference(Operation&& operation) {
@@ -299,18 +300,21 @@ static void check_direct_rollback() {
         CRollbackNode::sm_pFirstResultFailure.reset();
         bool rejected = false;
         try {
-            lo6rs::serialization::detail::read_object_checked(bytes, target,
-                format<CLegacyText>(), {}, {}, [] { throw CLegacyException("reject publication"); });
+            lo6rs::serialization::detail::read_object_checked(
+                bytes, target, format<CLegacyText>(), {}, {},
+                [] { throw CLegacyException("reject publication"); });
         } catch (const CLegacyException& error) {
             rejected = true;
-            LO6RS_TEST_CHECK(std::string_view(error.what()).find(mode ? "rollback failed" : "reject publication") != std::string_view::npos);
+            LO6RS_TEST_CHECK(std::string_view(error.what())
+                                 .find(mode ? "rollback failed" : "reject publication") !=
+                             std::string_view::npos);
         }
         LO6RS_TEST_CHECK(rejected && target.m_marker == ((mode & 1) ? 1 : 0) &&
-            target.m_resultMarker == ((mode & 2) ? 1 : 0));
+                         target.m_resultMarker == ((mode & 2) ? 1 : 0));
         LO6RS_TEST_CHECK(CRollbackNode::sm_failedRestores == ((mode & 1) ? 1 : 0) &&
-            CRollbackNode::sm_failedResultRestores == ((mode & 2) ? 1 : 0));
+                         CRollbackNode::sm_failedResultRestores == ((mode & 2) ? 1 : 0));
         LO6RS_TEST_CHECK(target.genericData() && target.genericProperties().size() == 1 &&
-            target.genericProperties()[0].m_key == "prior");
+                         target.genericProperties()[0].m_key == "prior");
     }
     CRollbackNode::sm_bBlockRestore = CRollbackNode::sm_bBlockResultRestore = false;
     CRollbackNode::sm_pFirstResultFailure.reset();
@@ -358,8 +362,8 @@ int main() try {
         const auto plan = serialization::detail::graph_plan(f, options);
         CCallStackDebugContext ctx;
         std::istringstream input(bytes);
-        auto result = serialization::detail::CGraphReadSession::reconstructImpl(
-            input, f, options, plan, ctx);
+        auto result =
+            serialization::detail::CGraphReadSession::reconstructImpl(input, f, options, plan, ctx);
         LO6RS_TEST_CHECK(result.hasValue() && result.value().size() == 2);
         auto graph = lo6rs::detail::take_fresh_success(std::move(result));
         auto& node = static_cast<CRollbackNode&>(graph.root());
@@ -369,7 +373,8 @@ int main() try {
         invalid.setstate(std::ios::failbit);
         const auto failed = serialization::detail::CGraphReadSession::reconstructImpl(
             invalid, f, options, plan, ctx);
-        LO6RS_TEST_CHECK(failed.encounteredError() && failed.getError()->code() == ErrorCode::INPUT_FAILURE);
+        LO6RS_TEST_CHECK(failed.encounteredError() &&
+                         failed.getError()->code() == ErrorCode::INPUT_FAILURE);
     }
     LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
     // A result-native setter failure travels through the actual body reader
@@ -382,9 +387,10 @@ int main() try {
     } catch (const CLegacyException& error) {
         rejected_body = true;
         LO6RS_TEST_CHECK(error.shareError() == CRollbackNode::sm_pReadFailure &&
-            error.code() == ErrorCode::INVALID_DOCUMENT_CONSTRUCTION && error.context() &&
-            error.context()->m_operation == "read graph body" && error.context()->m_fieldName == "1" &&
-            error.context()->m_pInner && error.context()->m_pInner->m_operation == "read reflected object");
+                         error.code() == ErrorCode::INVALID_DOCUMENT_CONSTRUCTION &&
+                         error.context() && error.context()->m_operation == "read graph body" &&
+                         error.context()->m_fieldName == "1" && error.context()->m_pInner &&
+                         error.context()->m_pInner->m_operation == "read reflected object");
     }
     {
         const CContext options;
@@ -394,8 +400,8 @@ int main() try {
         const auto failed = serialization::detail::CGraphReadSession::reconstructImpl(
             input, f, options, serialization::detail::graph_plan(f, options), ctx);
         LO6RS_TEST_CHECK(failed.encounteredError() &&
-            failed.shareError() == CRollbackNode::sm_pReadFailure &&
-            failed.context() && failed.context()->m_operation == "read graph body");
+                         failed.shareError() == CRollbackNode::sm_pReadFailure &&
+                         failed.context() && failed.context()->m_operation == "read graph body");
         LO6RS_TEST_CHECK(CRollbackNode::sm_living == 0);
     }
     CRollbackNode::sm_bRejectRead = false;
@@ -415,9 +421,12 @@ int main() try {
         const auto failed = serialization::detail::CGraphReadSession::reconstructImpl(
             input, f, options, serialization::detail::graph_plan(f, options), ctx);
         LO6RS_TEST_CHECK(failed.encounteredError() && failed.getError()->cause() &&
-            failed.describeError().find("graph rollback failed") != std::string::npos &&
-            failed.describeError().find("injected result restoration failure") != std::string::npos);
-        LO6RS_TEST_CHECK(CRollbackNode::sm_failedResultRestores == 2 && CRollbackNode::sm_living == 0);
+                         failed.describeError().find("graph rollback failed") !=
+                             std::string::npos &&
+                         failed.describeError().find("injected result restoration failure") !=
+                             std::string::npos);
+        LO6RS_TEST_CHECK(CRollbackNode::sm_failedResultRestores == 2 &&
+                         CRollbackNode::sm_living == 0);
         CRollbackNode::sm_bBlockResultRestore = false;
     }
     for (int mode : {0, 1, 2, 3}) {
@@ -435,12 +444,16 @@ int main() try {
         } catch (const CLegacyException& e) {
             rejected_bool = true;
             if (!mode) {
-                LO6RS_TEST_CHECK(e.context() && e.context()->m_operation == "finish graph document");
+                LO6RS_TEST_CHECK(e.context() &&
+                                 e.context()->m_operation == "finish graph document");
             }
             if (fail_result_bool) {
-                LO6RS_TEST_CHECK(e.shareError()->shareCause() == CRollbackNode::sm_pFirstResultFailure);
-                LO6RS_TEST_CHECK(e.shareError()->cause()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
-                LO6RS_TEST_CHECK(std::string_view(e.what()).find("rollback graph population") != std::string_view::npos);
+                LO6RS_TEST_CHECK(e.shareError()->shareCause() ==
+                                 CRollbackNode::sm_pFirstResultFailure);
+                LO6RS_TEST_CHECK(e.shareError()->cause()->code() ==
+                                 ErrorCode::PROPERTY_RANGE_VIOLATION);
+                LO6RS_TEST_CHECK(std::string_view(e.what()).find("rollback graph population") !=
+                                 std::string_view::npos);
             }
             if (fail_restore_bool || fail_result_bool) {
                 LO6RS_TEST_CHECK(std::string_view(e.what()).find("graph rollback failed") !=

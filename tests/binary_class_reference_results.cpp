@@ -7,18 +7,26 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
 void check(bool good, std::source_location loc = std::source_location::current()) {
-    if (!good) { std::fprintf(stderr, "check failed at %s:%u\n", loc.file_name(), loc.line()); std::abort(); }
+    if (!good) {
+        std::fprintf(stderr, "check failed at %s:%u\n", loc.file_name(), loc.line());
+        std::abort();
+    }
 }
 class CWideTestIndex final : public CStreamIndexCodec {
 public:
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::BINARY_ONLY; }
-    CResult<std::monostate> writeImpl(std::ostream& out, std::size_t n, CCallStackDebugContext& ctx) const override {
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::BINARY_ONLY;
+    }
+    CResult<std::monostate> writeImpl(std::ostream& out, std::size_t n,
+                                      CCallStackDebugContext& ctx) const override {
         return CBinary::scalarWriteImpl(out, static_cast<std::uint64_t>(n), ctx);
     }
     CResult<std::size_t> readImpl(std::istream& in, CCallStackDebugContext& ctx) const override {
         const auto n = CBinary::scalarReadImpl<std::uint64_t>(in, ctx);
-        if (n.encounteredError()) return CResult<std::size_t>::propagateFailure(n);
-        if (!std::in_range<std::size_t>(n.value())) LO6RS_FAIL(ctx, CError("test index exceeds native size"));
+        if (n.encounteredError())
+            return CResult<std::size_t>::propagateFailure(n);
+        if (!std::in_range<std::size_t>(n.value()))
+            LO6RS_FAIL(ctx, CError("test index exceeds native size"));
         return static_cast<std::size_t>(n.value());
     }
 };
@@ -31,12 +39,11 @@ void dictionarySectionResults() {
     const auto index = little_endian_index32();
     const auto framing = positional_field();
     CCompiledStreamValues plan(binary_detail::value_configuration(config),
-        StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+                               StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
     CStreamValueSession values(plan);
     binary_detail::CClassMetadataCodec metadata(*index, values);
-    const memory::Vector<CBinaryClassLayout> classes{
-        {"Base", {}, {{"a", {"int", {}, {}}}}},
-        {"Child", 0, {{"b", {"int", {}, {}}}}}};
+    const memory::Vector<CBinaryClassLayout> classes{{"Base", {}, {{"a", {"int", {}, {}}}}},
+                                                     {"Child", 0, {{"b", {"int", {}, {}}}}}};
     auto encode = [&](const memory::Vector<CBinaryClassLayout>& entries) {
         std::ostringstream out;
         check(index->writeImpl(out, entries.size(), ctx).hasValue());
@@ -100,7 +107,7 @@ void dictionarySectionResults() {
     check(decode(external_bytes.value()).encounteredError());
 }
 
-}
+} // namespace
 int main() {
     dictionarySectionResults();
     auto config = CBinaryConfiguration::packed();
@@ -115,7 +122,7 @@ int main() {
             config.m_sections = {BinarySection::CLASSES, BinarySection::OBJECTS};
         config.m_classVersions["Node"] = 7;
         CCompiledStreamValues plan(binary_detail::value_configuration(config),
-            StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+                                   StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
         const auto layout = binary_detail::section_layout(config, plan);
         binary_detail::CSession session(config, plan, layout, *index, *index, *framing,
                                         StreamDirection::READ, c);
@@ -127,27 +134,31 @@ int main() {
         if (schemas == BinarySchemaSource::EMBEDDED)
             check(index->writeImpl(null_id, 0, ctx).hasValue());
         else
-            check(doc.writeStringImpl(null_id, "", c, ctx, StreamStringRole::CLASS_NAME).hasValue());
+            check(
+                doc.writeStringImpl(null_id, "", c, ctx, StreamStringRole::CLASS_NAME).hasValue());
         const auto null_class = read(null_id);
         check(null_class.hasValue() && null_class.value().empty());
         if (schemas == BinarySchemaSource::EMBEDDED) {
             std::stringstream invalid;
             check(index->writeImpl(invalid, 1, ctx).hasValue());
             const auto result = read(invalid);
-            check(result.encounteredError() && result.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
+            check(result.encounteredError() &&
+                  result.getError()->code() == ErrorCode::INVALID_GRAPH_ENVELOPE);
             continue;
         }
         int callbacks = 0;
         bool allow = false;
         c.policy().m_authorizeBinaryVersionMismatch = [&](const CBinaryVersionMismatch& evidence) {
             ++callbacks;
-            check(evidence.m_className == "Node" && evidence.m_stored == 8 && evidence.m_expected == 7);
+            check(evidence.m_className == "Node" && evidence.m_stored == 8 &&
+                  evidence.m_expected == 7);
             return allow;
         };
         auto name = [&](std::string_view n, std::optional<std::size_t> version) {
             std::stringstream bytes;
             check(doc.writeStringImpl(bytes, n, c, ctx, StreamStringRole::CLASS_NAME).hasValue());
-            if (version) check(index->writeImpl(bytes, *version, ctx).hasValue());
+            if (version)
+                check(index->writeImpl(bytes, *version, ctx).hasValue());
             return bytes;
         };
         const bool versioned = schemas == BinarySchemaSource::VERSIONED_EXTERNAL;
@@ -166,7 +177,8 @@ int main() {
         check(read(missing).encounteredError() && callbacks == 0);
         auto rejected = name("Node", 8);
         const auto failure = read(rejected);
-        check(failure.encounteredError() && failure.getError()->code() == ErrorCode::BINARY_VERSION_MISMATCH && callbacks == 1);
+        check(failure.encounteredError() &&
+              failure.getError()->code() == ErrorCode::BINARY_VERSION_MISMATCH && callbacks == 1);
         allow = true;
         auto accepted = name("Node", 8);
         const auto approved = read(accepted);
@@ -174,15 +186,20 @@ int main() {
         if constexpr (sizeof(std::size_t) > sizeof(std::uint32_t)) {
             auto overflow = name("Node", static_cast<std::size_t>(UINT64_C(0x100000000)));
             const auto error = read(overflow);
-            check(error.encounteredError() && error.getError()->code() == ErrorCode::BINARY_VERSION_OUT_OF_RANGE && callbacks == 2);
+            check(error.encounteredError() &&
+                  error.getError()->code() == ErrorCode::BINARY_VERSION_OUT_OF_RANGE &&
+                  callbacks == 2);
         }
 #if LO6RS_ENABLE_EXCEPTIONS
         allow = false;
         auto denied = name("Node", 8);
         CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
         bool caught = false;
-        try { (void)doc.readClassImpl(denied, c, throwing); }
-        catch (const CException& e) { caught = e.error().code() == ErrorCode::BINARY_VERSION_MISMATCH; }
+        try {
+            (void)doc.readClassImpl(denied, c, throwing);
+        } catch (const CException& e) {
+            caught = e.error().code() == ErrorCode::BINARY_VERSION_MISMATCH;
+        }
         check(caught && callbacks == 3);
 #endif
         c.policy().m_authorizeBinaryVersionMismatch = {};

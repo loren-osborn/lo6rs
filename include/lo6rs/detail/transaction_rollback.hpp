@@ -12,22 +12,24 @@ namespace lo6rs::detail {
 // without duplicating the rollback and publication control flow.
 struct CCompoundPublicationFailure {
     CResult<std::monostate> operator()(const CResult<std::monostate>& primary,
-        const CResult<std::monostate>& restoration, CCallStackDebugContext& ctx,
-        std::string_view message) const {
+                                       const CResult<std::monostate>& restoration,
+                                       CCallStackDebugContext& ctx,
+                                       std::string_view message) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSPECIFIED,
-            std::string(message) + ": " + restoration.describeError(), primary.shareError()));
+                               std::string(message) + ": " + restoration.describeError(),
+                               primary.shareError()));
     }
 };
 #if LO6RS_HAS_EXCEPTIONS
 struct CLegacyNestedPublicationFailure {
     CResult<std::monostate> operator()(const CResult<std::monostate>& primary,
-        const CResult<std::monostate>& restoration, CCallStackDebugContext&,
-        std::string_view message) const {
+                                       const CResult<std::monostate>& restoration,
+                                       CCallStackDebugContext&, std::string_view message) const {
         try {
             throw CLegacyException(primary.shareError(), primary.shareContext());
         } catch (...) {
-            std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
-                std::string(message) + ": " + restoration.describeError(),
+            std::throw_with_nested(CLegacyException(
+                ErrorCode::UNSPECIFIED, std::string(message) + ": " + restoration.describeError(),
                 restoration.shareError()));
         }
     }
@@ -41,9 +43,10 @@ struct CLegacyNestedPublicationFailure {
 /// The current single-cause CError retains the primary result and includes
 /// the restoration diagnostic in the compound failure message.
 template <class Apply, class Restore, class CompoundFailure = CCompoundPublicationFailure>
-[[nodiscard]] CResult<std::monostate> publish_with_rollback_impl(
-    Apply&& apply, Restore&& restore, CCallStackDebugContext& ctx,
-    std::string_view rollback_message = "rollback failed", CompoundFailure compound_failure = {}) {
+[[nodiscard]] CResult<std::monostate>
+publish_with_rollback_impl(Apply&& apply, Restore&& restore, CCallStackDebugContext& ctx,
+                           std::string_view rollback_message = "rollback failed",
+                           CompoundFailure compound_failure = {}) {
     using Status = CResult<std::monostate>;
     auto rollback = [&]() -> Status {
         LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
@@ -59,8 +62,9 @@ template <class Apply, class Restore, class CompoundFailure = CCompoundPublicati
             const auto restored = rollback();
             if (restored.encounteredError())
                 std::throw_with_nested(CLegacyException(ErrorCode::UNSPECIFIED,
-                    std::string(rollback_message) + ": " + restored.describeError(),
-                    restored.shareError()));
+                                                        std::string(rollback_message) + ": " +
+                                                            restored.describeError(),
+                                                        restored.shareError()));
             throw;
         }
 #endif

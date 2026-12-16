@@ -12,21 +12,26 @@ void check(bool condition, std::source_location where = std::source_location::cu
         std::abort();
     }
 }
-template<class T> T value(CResult<T> result) {
+template <class T> T value(CResult<T> result) {
     check(result.hasValue());
     return result.value();
 }
 class CNonseekableInput : public std::stringbuf {
 public:
     explicit CNonseekableInput(std::string bytes) : std::stringbuf(std::move(bytes)) {}
+
 private:
     pos_type seekoff(off_type, std::ios_base::seekdir, std::ios_base::openmode) override {
         return pos_type(off_type(-1));
     }
-    pos_type seekpos(pos_type, std::ios_base::openmode) override { return pos_type(off_type(-1)); }
+    pos_type seekpos(pos_type, std::ios_base::openmode) override {
+        return pos_type(off_type(-1));
+    }
 };
 class CFailingOutput : public std::streambuf {
-    std::streamsize xsputn(const char*, std::streamsize) override { return 0; }
+    std::streamsize xsputn(const char*, std::streamsize) override {
+        return 0;
+    }
 };
 void run() {
     CCallStackDebugContext ctx;
@@ -58,7 +63,8 @@ void run() {
     check(records[2].parent() == 0 && records[2].depth() == 1);
     check(value(records[2].nameImpl(ctx)) == "X" && value(records[2].valueImpl(ctx)) == "a::b");
     check(records[3].kind() == OrderedLineKind::NULL_FIELD);
-    check(records[4].kind() == OrderedLineKind::OPAQUE && records[4].nameImpl(ctx).encounteredError());
+    check(records[4].kind() == OrderedLineKind::OPAQUE &&
+          records[4].nameImpl(ctx).encounteredError());
     const auto next = grammar.readFieldImpl(input, 9, c, ctx);
     check(next.hasValue() && value(next.value().nameImpl(ctx)) == "Next");
     const auto extracted = grammar.blockBodyImpl(block.value(), c, ctx);
@@ -104,10 +110,17 @@ void run() {
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
-    try { std::istringstream malformed("}\r\n"); (void)grammar.readImpl(malformed, 3, c, throwing); }
-    catch (const CException& error) { caught = error.context() != nullptr; }
+    try {
+        std::istringstream malformed("}\r\n");
+        (void)grammar.readImpl(malformed, 3, c, throwing);
+    } catch (const CException& error) {
+        caught = error.context() != nullptr;
+    }
     check(caught);
 #endif
 }
+} // namespace
+int main() {
+    run();
+    std::cout << "ordered line results PASS\n";
 }
-int main() { run(); std::cout << "ordered line results PASS\n"; }

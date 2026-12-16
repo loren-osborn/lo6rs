@@ -28,12 +28,19 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 
 namespace lo6rs::serialization {
-template <class S> concept HasThrowingBinaryScalarRead = requires(S& stream) { readBinaryScalar<int>(stream); };
-template <class S> concept HasThrowingWireScalarRead = requires(S& stream) { readWireScalar<int>(stream); };
-template <class S> concept HasThrowingBinaryScalarWrite = requires(S& stream) { writeBinaryScalar(stream, 1); };
-template <class S> concept HasThrowingWireScalarWrite = requires(S& stream) { writeWireScalar(stream, 1); };
-template <class S> concept HasThrowingAddressIdentity = requires(S id) { parseAddressIdentity32(id); };
-template <class S> concept HasThrowingVersionAuthorization = requires(S evidence) { authorizeBinaryVersion(evidence); };
+template <class S>
+concept HasThrowingBinaryScalarRead = requires(S& stream) { readBinaryScalar<int>(stream); };
+template <class S>
+concept HasThrowingWireScalarRead = requires(S& stream) { readWireScalar<int>(stream); };
+template <class S>
+concept HasThrowingBinaryScalarWrite = requires(S& stream) { writeBinaryScalar(stream, 1); };
+template <class S>
+concept HasThrowingWireScalarWrite = requires(S& stream) { writeWireScalar(stream, 1); };
+template <class S>
+concept HasThrowingAddressIdentity = requires(S id) { parseAddressIdentity32(id); };
+template <class S>
+concept HasThrowingVersionAuthorization =
+    requires(S evidence) { authorizeBinaryVersion(evidence); };
 static_assert(std::derived_from<lo6rs::CError, lo6rs::CObject>);
 static_assert(std::derived_from<lo6rs::CErrorContext, lo6rs::CObject>);
 static_assert(HasThrowingBinaryScalarRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
@@ -41,41 +48,58 @@ static_assert(HasThrowingWireScalarRead<std::istream> == bool(LO6RS_ENABLE_EXCEP
 static_assert(HasThrowingBinaryScalarWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingWireScalarWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingAddressIdentity<std::string_view> == bool(LO6RS_ENABLE_EXCEPTIONS));
-static_assert(HasThrowingVersionAuthorization<CBinaryVersionMismatch> == bool(LO6RS_ENABLE_EXCEPTIONS));
-template <class S> concept HasThrowingByteRead = requires(S& stream) { readByte(stream); };
-template <class S> concept HasThrowingStringRead = requires(S& stream) { readWireString(stream, 5); };
-template <class S> concept HasThrowingByteWrite = requires(S& stream) { writeByte(stream, 'x'); };
-template <class S> concept HasThrowingTextNumberRead = requires(S& stream) { readTextNumber<int>(stream); };
-template <class S> concept HasThrowingTextBooleanRead = requires(S& stream) { readTextBoolean(stream); };
-template <class S> concept HasThrowingTextNumberWrite = requires(S& stream) { writeTextNumber(stream, 1); };
-template <class S> concept HasThrowingTextBooleanWrite = requires(S& stream) { writeTextBoolean(stream, true); };
+static_assert(HasThrowingVersionAuthorization<CBinaryVersionMismatch> ==
+              bool(LO6RS_ENABLE_EXCEPTIONS));
+template <class S>
+concept HasThrowingByteRead = requires(S& stream) { readByte(stream); };
+template <class S>
+concept HasThrowingStringRead = requires(S& stream) { readWireString(stream, 5); };
+template <class S>
+concept HasThrowingByteWrite = requires(S& stream) { writeByte(stream, 'x'); };
+template <class S>
+concept HasThrowingTextNumberRead = requires(S& stream) { readTextNumber<int>(stream); };
+template <class S>
+concept HasThrowingTextBooleanRead = requires(S& stream) { readTextBoolean(stream); };
+template <class S>
+concept HasThrowingTextNumberWrite = requires(S& stream) { writeTextNumber(stream, 1); };
+template <class S>
+concept HasThrowingTextBooleanWrite = requires(S& stream) { writeTextBoolean(stream, true); };
 static_assert(HasThrowingTextNumberRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingTextBooleanRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingTextNumberWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingTextBooleanWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
-template <class S> concept HasThrowingQuotedRead = requires(S& stream) { readQuotedString(stream, 5); };
-template <class S> concept HasThrowingQuotedWrite = requires(S& stream) { writeQuotedString(stream, "a"); };
-template <class S> concept HasThrowingNameRead = requires(S& stream) { readRequiredTextName(stream, 5); };
-template <class S> concept HasThrowingOptionalNameRead = requires(S& stream) { readOptionalTextName(stream, 5); };
-template <class S> concept HasThrowingNameWrite = requires(S& stream) { writeTextName(stream, "a", 5); };
+template <class S>
+concept HasThrowingQuotedRead = requires(S& stream) { readQuotedString(stream, 5); };
+template <class S>
+concept HasThrowingQuotedWrite = requires(S& stream) { writeQuotedString(stream, "a"); };
+template <class S>
+concept HasThrowingNameRead = requires(S& stream) { readRequiredTextName(stream, 5); };
+template <class S>
+concept HasThrowingOptionalNameRead = requires(S& stream) { readOptionalTextName(stream, 5); };
+template <class S>
+concept HasThrowingNameWrite = requires(S& stream) { writeTextName(stream, "a", 5); };
 static_assert(HasThrowingQuotedRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingQuotedWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingNameRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingOptionalNameRead<std::istream> == bool(LO6RS_ENABLE_EXCEPTIONS));
 static_assert(HasThrowingNameWrite<std::ostream> == bool(LO6RS_ENABLE_EXCEPTIONS));
-template <class S> concept HasThrowingFixedWidthRead = requires(S& stream) {
-    readFixedWidthInteger(stream, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
-                          1, StreamByteOrder::LITTLE_ENDIAN_ORDER);
+template <class S>
+concept HasThrowingFixedWidthRead = requires(S& stream) {
+    readFixedWidthInteger(stream, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE}, 1,
+                          StreamByteOrder::LITTLE_ENDIAN_ORDER);
 };
-template <class S> concept HasThrowingBase128Read = requires(S& stream) {
+template <class S>
+concept HasThrowingBase128Read = requires(S& stream) {
     readBase128Integer(stream, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
                        StreamByteOrder::LITTLE_ENDIAN_ORDER);
 };
-template <class S> concept HasThrowingFixedWidthWrite = requires(S& stream) {
-    writeFixedWidthInteger(stream, 0, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
-                           1, StreamByteOrder::LITTLE_ENDIAN_ORDER);
+template <class S>
+concept HasThrowingFixedWidthWrite = requires(S& stream) {
+    writeFixedWidthInteger(stream, 0, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE}, 1,
+                           StreamByteOrder::LITTLE_ENDIAN_ORDER);
 };
-template <class S> concept HasThrowingBase128Write = requires(S& stream) {
+template <class S>
+concept HasThrowingBase128Write = requires(S& stream) {
     writeBase128Integer(stream, 0, CStreamIntegerShape{1, StreamSignedness::UNSIGNED_VALUE},
                         StreamByteOrder::LITTLE_ENDIAN_ORDER);
 };
@@ -126,7 +150,8 @@ void virtual_boolean_results() {
     const auto& codec = *created.value();
     std::ostringstream out;
     check(codec.tryWrite(out, false).hasValue() && codec.tryWrite(out, true).hasValue() &&
-              out.str() == std::string("\x34\x12\xcd\xab", 4), "Boolean representation changed");
+              out.str() == std::string("\x34\x12\xcd\xab", 4),
+          "Boolean representation changed");
     std::istringstream in(out.str() + "!");
     value(codec.tryRead(in), false);
     value(codec.tryRead(in), true);
@@ -137,9 +162,12 @@ void virtual_boolean_results() {
     std::istringstream truncated("\x34");
     error(codec.tryRead(truncated), ErrorCode::UNEXPECTED_END_OF_INPUT);
     check(tryCreateIntegerBoolean(nullptr, 1, 0, 1).encounteredError(), "null Boolean codec");
-    check(tryCreateIntegerBoolean(little_endian_integer(), 1, 1, 1).encounteredError(), "duplicate Boolean patterns");
-    check(tryCreateIntegerBoolean(little_endian_integer(), 1, 0, 256).encounteredError(), "oversized Boolean pattern");
-    check(tryCreateIntegerBoolean(little_endian_integer(), 3, 0, 1).encounteredError(), "invalid Boolean width");
+    check(tryCreateIntegerBoolean(little_endian_integer(), 1, 1, 1).encounteredError(),
+          "duplicate Boolean patterns");
+    check(tryCreateIntegerBoolean(little_endian_integer(), 1, 0, 256).encounteredError(),
+          "oversized Boolean pattern");
+    check(tryCreateIntegerBoolean(little_endian_integer(), 3, 0, 1).encounteredError(),
+          "invalid Boolean width");
 }
 void virtual_integer_results() {
     const auto codecs = {little_endian_integer(), zigzag_integer(), decimal_integer(),
@@ -151,7 +179,8 @@ void virtual_integer_results() {
                 const CStreamIntegerShape shape{bytes, sign};
                 for (std::uint64_t bits : {UINT64_C(0), UINT64_C(1), max / 2, max / 2 + 1, max}) {
                     std::ostringstream out;
-                    check(codec_ptr->tryWrite(out, bits, shape).hasValue(), "virtual integer write");
+                    check(codec_ptr->tryWrite(out, bits, shape).hasValue(),
+                          "virtual integer write");
                     std::istringstream in(out.str() + " ");
                     value(codec_ptr->tryRead(in, shape), bits);
                     check(in.peek() == ' ', "virtual integer consumed next value");
@@ -166,14 +195,15 @@ void virtual_integer_results() {
                 }
                 if (bytes != 8) {
                     std::ostringstream out;
-                    error(codec_ptr->tryWrite(out, max + 1, shape), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+                    error(codec_ptr->tryWrite(out, max + 1, shape),
+                          ErrorCode::INTEGER_WIDTH_EXCEEDED);
                     check(out.str().empty(), "oversized virtual integer emitted bytes");
                 }
             }
         }
         for (const auto shape : {CStreamIntegerShape{0, StreamSignedness::UNSIGNED_VALUE},
-                                  CStreamIntegerShape{3, StreamSignedness::SIGNED_VALUE},
-                                  CStreamIntegerShape{1, static_cast<StreamSignedness>(-1)}}) {
+                                 CStreamIntegerShape{3, StreamSignedness::SIGNED_VALUE},
+                                 CStreamIntegerShape{1, static_cast<StreamSignedness>(-1)}}) {
             std::ostringstream out;
             error(codec_ptr->tryWrite(out, 0, shape), ErrorCode::INVALID_INTEGER_SHAPE);
             check(out.str().empty(), "invalid virtual shape emitted bytes");
@@ -185,7 +215,8 @@ void virtual_integer_results() {
     std::istringstream bad("17!");
     CCallStackDebugContext context;
     CCallStackDebugContext::CFrame frame(context, {"caller"});
-    auto result = delimited_decimal_integer()->readImpl(bad, {4, StreamSignedness::UNSIGNED_VALUE}, context);
+    auto result =
+        delimited_decimal_integer()->readImpl(bad, {4, StreamSignedness::UNSIGNED_VALUE}, context);
     check(result.encounteredError() && result.describeError().find("caller") != std::string::npos &&
               result.describeError().find("delimited decimal integer") != std::string::npos,
           "virtual integer discarded diagnostics");
@@ -194,8 +225,10 @@ void virtual_integer_results() {
     CCallStackDebugContext throwing_context(ErrorPropagation::THROW_EXCEPTION);
     CCallStackDebugContext::CFrame throwing_frame(throwing_context, {"caller"});
     bool caught = false;
-    try { (void)delimited_decimal_integer()->readImpl(throwing, {4, StreamSignedness::UNSIGNED_VALUE}, throwing_context); }
-    catch (const CException& exception) {
+    try {
+        (void)delimited_decimal_integer()->readImpl(throwing, {4, StreamSignedness::UNSIGNED_VALUE},
+                                                    throwing_context);
+    } catch (const CException& exception) {
         caught = true;
         check(exception.describe() == result.describeError(), "virtual integer diagnostics differ");
     }
@@ -215,7 +248,8 @@ void unicode_scalar_results() {
             check(tryWriteUnicodeScalar(out, encoding, scalar).hasValue(), "Unicode write failed");
             std::ostringstream index_out;
             check(codec.tryWrite(index_out, static_cast<std::size_t>(scalar)).hasValue() &&
-                      index_out.str() == out.str(), "Unicode index encoding differs");
+                      index_out.str() == out.str(),
+                  "Unicode index encoding differs");
             const auto encoded = out.str();
             std::istringstream in(encoded + "!");
             auto remaining = encoded.size();
@@ -232,7 +266,8 @@ void unicode_scalar_results() {
                 check(static_cast<std::size_t>(bounded.tellg()) <= i,
                       "Unicode read exceeded its extent");
                 std::istringstream truncated(encoded.substr(0, i));
-                check(codec.tryRead(truncated).encounteredError(), "truncated Unicode index accepted");
+                check(codec.tryRead(truncated).encounteredError(),
+                      "truncated Unicode index accepted");
             }
         }
         for (auto invalid : {std::size_t{0xd800}, std::size_t{0xdfff}, std::size_t{0x110000},
@@ -244,9 +279,10 @@ void unicode_scalar_results() {
     }
     check(tryCreateUnicodeScalarIndex(static_cast<Encoding>(-1)).encounteredError(),
           "invalid Unicode encoding accepted");
-    for (const auto malformed : {std::string_view("\xc0\x80", 2), std::string_view("\xe0\x80\x80", 3),
-                                std::string_view("\xed\xa0\x80", 3), std::string_view("\xf4\x90\x80\x80", 4),
-                                std::string_view("\xc2!", 2)}) {
+    for (const auto malformed :
+         {std::string_view("\xc0\x80", 2), std::string_view("\xe0\x80\x80", 3),
+          std::string_view("\xed\xa0\x80", 3), std::string_view("\xf4\x90\x80\x80", 4),
+          std::string_view("\xc2!", 2)}) {
         std::istringstream in{std::string(malformed)};
         auto remaining = malformed.size();
         check(tryReadUnicodeScalar(in, Encoding::UTF8, remaining).encounteredError(),
@@ -254,15 +290,18 @@ void unicode_scalar_results() {
     }
     for (auto encoding : {Encoding::UTF16_LE, Encoding::UTF16_BE}) {
         const std::string malformed = encoding == Encoding::UTF16_LE
-            ? std::string("\x00\xd8\x41\x00", 4) : std::string("\xd8\x00\x00\x41", 4);
+                                          ? std::string("\x00\xd8\x41\x00", 4)
+                                          : std::string("\xd8\x00\x00\x41", 4);
         std::istringstream in(malformed);
         auto remaining = malformed.size();
-        check(tryReadUnicodeScalar(in, encoding, remaining).encounteredError(), "bad surrogate pair accepted");
+        check(tryReadUnicodeScalar(in, encoding, remaining).encounteredError(),
+              "bad surrogate pair accepted");
     }
     std::istringstream invalid("!");
     auto remaining = std::size_t{1};
     check(tryReadUnicodeScalar(invalid, static_cast<Encoding>(-1), remaining).encounteredError() &&
-              remaining == 1 && invalid.peek() == '!', "invalid encoding consumed input");
+              remaining == 1 && invalid.peek() == '!',
+          "invalid encoding consumed input");
 #if LO6RS_ENABLE_EXCEPTIONS
     std::istringstream returned("\xc2!");
     remaining = 2;
@@ -270,8 +309,9 @@ void unicode_scalar_results() {
     std::istringstream thrown("\xc2!");
     remaining = 2;
     bool caught = false;
-    try { (void)readUnicodeScalar(thrown, Encoding::UTF8, remaining); }
-    catch (const CException& exception) {
+    try {
+        (void)readUnicodeScalar(thrown, Encoding::UTF8, remaining);
+    } catch (const CException& exception) {
         caught = true;
         check(exception.describe() == failure.describeError(), "Unicode diagnostics differ");
     }
@@ -380,7 +420,7 @@ void version_resolution() {
 }
 // Access a frame only after validating that the expected error exists.
 CErrorFrame frame(const CErrorContext* ptr, std::string_view operation,
-                         std::optional<std::size_t> bytes = {}) {
+                  std::optional<std::size_t> bytes = {}) {
     check(ptr && ptr->m_operation == operation && ptr->m_bytesConsumed == bytes,
           "incorrect error context");
     return ptr->frame();
@@ -568,7 +608,8 @@ void scalar_composition_diagnostics() {
     error(result, ErrorCode::UNEXPECTED_END_OF_INPUT);
     frame(result.context(), "caller");
     frame(result.context()->m_pInner.get(), "varint", 1);
-    auto rejected = lo6rs::serialization::detail::authorize_binary_version_impl({"Example", 1, 2}, {}, context);
+    auto rejected =
+        lo6rs::serialization::detail::authorize_binary_version_impl({"Example", 1, 2}, {}, context);
     frame(rejected.context(), "caller");
     check(rejected.context()->m_pInner->m_className == "Example", "lost version class");
     auto identity = lo6rs::serialization::detail::parse_address_identity_impl("01", context);
@@ -576,8 +617,9 @@ void scalar_composition_diagnostics() {
 #if LO6RS_ENABLE_EXCEPTIONS
     std::istringstream invalid("\x02");
     bool caught = false;
-    try { (void)readWireScalar<bool>(invalid); }
-    catch (const CSpecificException<CInvalidBooleanError>& e) {
+    try {
+        (void)readWireScalar<bool>(invalid);
+    } catch (const CSpecificException<CInvalidBooleanError>& e) {
         caught = e.error().code() == ErrorCode::INVALID_BOOLEAN;
     }
     check(caught, "scalar composition lost typed exception");
@@ -586,12 +628,16 @@ void scalar_composition_diagnostics() {
     writeWireScalar(out, std::int16_t{-129});
     std::istringstream roundtrip(out.str());
     check(readBinaryScalar<std::uint16_t>(roundtrip) == 300 &&
-          readWireScalar<std::int16_t>(roundtrip) == -129, "throwing scalar roundtrip failed");
+              readWireScalar<std::int16_t>(roundtrip) == -129,
+          "throwing scalar roundtrip failed");
     check(parseAddressIdentity32("123") == 123, "throwing identity failed");
     authorizeBinaryVersion({"Example", 1, 1});
     caught = false;
-    try { authorizeBinaryVersion({"Example", 1, 2}); }
-    catch (const CException& e) { caught = e.error().code() == ErrorCode::BINARY_VERSION_MISMATCH; }
+    try {
+        authorizeBinaryVersion({"Example", 1, 2});
+    } catch (const CException& e) {
+        caught = e.error().code() == ErrorCode::BINARY_VERSION_MISMATCH;
+    }
     check(caught, "version did not throw");
 #endif
 }
@@ -609,7 +655,8 @@ void configurable_integer_results() {
                 for (auto bits : {UINT64_C(0), UINT64_C(1), mask >> 1, (mask >> 1) + 1, mask}) {
                     for (unsigned physical = width; physical <= 8; ++physical) {
                         std::ostringstream out;
-                        value(tryWriteFixedWidthInteger(out, bits, shape, physical, order), std::monostate{});
+                        value(tryWriteFixedWidthInteger(out, bits, shape, physical, order),
+                              std::monostate{});
                         check(out.str().size() == physical, "wrong fixed physical extent");
                         std::istringstream in(out.str() + '!');
                         value(tryReadFixedWidthInteger(in, shape, physical, order), bits);
@@ -624,38 +671,54 @@ void configurable_integer_results() {
             }
         }
         std::ostringstream golden;
-        value(tryWriteFixedWidthInteger(golden, 0x123456, {4, UNSIGNED}, 3, order), std::monostate{});
-        check(golden.str() == (order == LE ? "\x56\x34\x12" : "\x12\x34\x56"), "fixed golden bytes changed");
+        value(tryWriteFixedWidthInteger(golden, 0x123456, {4, UNSIGNED}, 3, order),
+              std::monostate{});
+        check(golden.str() == (order == LE ? "\x56\x34\x12" : "\x12\x34\x56"),
+              "fixed golden bytes changed");
         golden.str({});
         value(tryWriteBase128Integer(golden, 624485, {4, UNSIGNED}, order), std::monostate{});
-        check(golden.str() == (order == LE ? "\xe5\x8e\x26" : "\xa6\x8e\x65"), "base128 golden bytes changed");
+        check(golden.str() == (order == LE ? "\xe5\x8e\x26" : "\xa6\x8e\x65"),
+              "base128 golden bytes changed");
         std::ostringstream rejected;
-        error(tryWriteFixedWidthInteger(rejected, 256, byte_shape, 2, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
-        error(tryWriteFixedWidthInteger(rejected, 128, {2, SIGNED}, 1, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
-        error(tryWriteFixedWidthInteger(rejected, 1, byte_shape, 0, order), ErrorCode::INVALID_INTEGER_REPRESENTATION);
-        error(tryWriteFixedWidthInteger(rejected, 1, byte_shape, 9, order), ErrorCode::INVALID_INTEGER_REPRESENTATION);
-        error(tryWriteBase128Integer(rejected, 256, byte_shape, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
-        error(tryWriteBase128Integer(rejected, 0, {3, UNSIGNED}, order), ErrorCode::INVALID_INTEGER_SHAPE);
+        error(tryWriteFixedWidthInteger(rejected, 256, byte_shape, 2, order),
+              ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        error(tryWriteFixedWidthInteger(rejected, 128, {2, SIGNED}, 1, order),
+              ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        error(tryWriteFixedWidthInteger(rejected, 1, byte_shape, 0, order),
+              ErrorCode::INVALID_INTEGER_REPRESENTATION);
+        error(tryWriteFixedWidthInteger(rejected, 1, byte_shape, 9, order),
+              ErrorCode::INVALID_INTEGER_REPRESENTATION);
+        error(tryWriteBase128Integer(rejected, 256, byte_shape, order),
+              ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        error(tryWriteBase128Integer(rejected, 0, {3, UNSIGNED}, order),
+              ErrorCode::INVALID_INTEGER_SHAPE);
         check(rejected.str().empty(), "invalid configurable integer emitted output");
         std::istringstream invalid_shape("!");
-        error(tryReadFixedWidthInteger(invalid_shape, {0, UNSIGNED}, 1, order), ErrorCode::INVALID_INTEGER_SHAPE);
-        error(tryReadBase128Integer(invalid_shape, {1, static_cast<StreamSignedness>(-1)}, order), ErrorCode::INVALID_INTEGER_SHAPE);
+        error(tryReadFixedWidthInteger(invalid_shape, {0, UNSIGNED}, 1, order),
+              ErrorCode::INVALID_INTEGER_SHAPE);
+        error(tryReadBase128Integer(invalid_shape, {1, static_cast<StreamSignedness>(-1)}, order),
+              ErrorCode::INVALID_INTEGER_SHAPE);
         value(tryReadByte(invalid_shape), '!');
-        std::istringstream overflow(order == LE ? std::string("\x80\x02!", 3) : std::string("\x82\x00!", 3));
+        std::istringstream overflow(order == LE ? std::string("\x80\x02!", 3)
+                                                : std::string("\x82\x00!", 3));
         auto bad = tryReadBase128Integer(overflow, byte_shape, order);
         error(bad, ErrorCode::VARINT_OVERFLOW);
         frame(bad.context(), "base128 integer", 2);
         value(tryReadByte(overflow), '!');
         std::istringstream noncanonical(std::string("\x80\0!", 3));
-        error(tryReadBase128Integer(noncanonical, byte_shape, order), ErrorCode::NONCANONICAL_VARINT);
+        error(tryReadBase128Integer(noncanonical, byte_shape, order),
+              ErrorCode::NONCANONICAL_VARINT);
         if (order == BE)
             value(tryReadByte(noncanonical), '\0');
         value(tryReadByte(noncanonical), '!');
-        std::istringstream narrow(order == LE ? std::string("\0\x01!", 3) : std::string("\x01\0!", 3));
-        error(tryReadFixedWidthInteger(narrow, byte_shape, 2, order), ErrorCode::INTEGER_WIDTH_EXCEEDED);
+        std::istringstream narrow(order == LE ? std::string("\0\x01!", 3)
+                                              : std::string("\x01\0!", 3));
+        error(tryReadFixedWidthInteger(narrow, byte_shape, 2, order),
+              ErrorCode::INTEGER_WIDTH_EXCEEDED);
         value(tryReadByte(narrow), '!');
         std::istringstream truncated("\x80");
-        error(tryReadBase128Integer(truncated, byte_shape, order), order == LE ? ErrorCode::UNEXPECTED_END_OF_INPUT : ErrorCode::NONCANONICAL_VARINT);
+        error(tryReadBase128Integer(truncated, byte_shape, order),
+              order == LE ? ErrorCode::UNEXPECTED_END_OF_INPUT : ErrorCode::NONCANONICAL_VARINT);
         std::istringstream short_fixed("a");
         const auto short_result = tryReadFixedWidthInteger(short_fixed, byte_shape, 2, order);
         error(short_result, ErrorCode::UNEXPECTED_END_OF_INPUT);
@@ -666,9 +729,12 @@ void configurable_integer_results() {
         fixed_out.exceptions(std::ios::badbit | std::ios::failbit);
         base_out.exceptions(std::ios::badbit | std::ios::failbit);
 #endif
-        error(tryWriteFixedWidthInteger(fixed_out, 0x1234, {2, UNSIGNED}, 2, order), ErrorCode::OUTPUT_FAILURE);
-        error(tryWriteBase128Integer(base_out, 624485, {4, UNSIGNED}, order), ErrorCode::OUTPUT_FAILURE);
-        check(fixed_sink.data().size() == 1 && base_sink.data().size() == 1, "integer output exceeded sink extent");
+        error(tryWriteFixedWidthInteger(fixed_out, 0x1234, {2, UNSIGNED}, 2, order),
+              ErrorCode::OUTPUT_FAILURE);
+        error(tryWriteBase128Integer(base_out, 624485, {4, UNSIGNED}, order),
+              ErrorCode::OUTPUT_FAILURE);
+        check(fixed_sink.data().size() == 1 && base_sink.data().size() == 1,
+              "integer output exceeded sink extent");
 #if LO6RS_ENABLE_EXCEPTIONS
         std::ostringstream throwing;
         writeFixedWidthInteger(throwing, 0x1234, {2, UNSIGNED}, 2, order);
@@ -683,18 +749,21 @@ void configurable_integer_results() {
         try {
             (void)readFixedWidthInteger(throwing_in, byte_shape, 2, order);
         } catch (const CException& ex) {
-            caught = ex.error().describe() == failure.describeError() && ex.error().code() == failure.getError()->code();
+            caught = ex.error().describe() == failure.describeError() &&
+                     ex.error().code() == failure.getError()->code();
         }
         check(caught, "configurable integer error mode changed diagnostics");
 #endif
     }
     std::istringstream invalid_order("!");
-    error(tryReadBase128Integer(invalid_order, byte_shape, static_cast<StreamByteOrder>(-1)), ErrorCode::INVALID_INTEGER_REPRESENTATION);
+    error(tryReadBase128Integer(invalid_order, byte_shape, static_cast<StreamByteOrder>(-1)),
+          ErrorCode::INVALID_INTEGER_REPRESENTATION);
     value(tryReadByte(invalid_order), '!');
 #if !LO6RS_HAS_EXCEPTIONS
     std::istringstream masked("!");
     masked.exceptions(std::ios::badbit);
-    error(tryReadFixedWidthInteger(masked, byte_shape, 1, LE), ErrorCode::INVALID_STREAM_CONFIGURATION);
+    error(tryReadFixedWidthInteger(masked, byte_shape, 1, LE),
+          ErrorCode::INVALID_STREAM_CONFIGURATION);
     error(tryReadBase128Integer(masked, byte_shape, LE), ErrorCode::INVALID_STREAM_CONFIGURATION);
     check(masked.rdbuf()->sgetc() == '!', "masked configurable integer consumed input");
 #endif
@@ -1116,7 +1185,8 @@ void address_identity_results() {
     value(tryParseAddressIdentity32("4294967295"), UINT32_MAX);
     for (const auto id : {"0", "00", "01", "-1", "+1", " 1", "1 ", "1x", "4294967296"})
         error(tryParseAddressIdentity32(id), ErrorCode::INVALID_OBJECT_IDENTITY);
-    error(tryParseAddressIdentity32(std::string_view("1\0", 2)), ErrorCode::INVALID_OBJECT_IDENTITY);
+    error(tryParseAddressIdentity32(std::string_view("1\0", 2)),
+          ErrorCode::INVALID_OBJECT_IDENTITY);
 #if LO6RS_HAS_EXCEPTIONS
     check(lo6rs::serialization::detail::address_identity("123") == 123,
           "legacy address identity changed");
@@ -1414,13 +1484,14 @@ struct COtherError : CError {
 };
 static_assert(std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>,
                                     CResult<int, CPreparedError>>);
-static_assert(std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>,
-                                    CResult<double>>);
+static_assert(
+    std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>, CResult<double>>);
 static_assert(!std::is_convertible_v<lo6rs::detail::CReportedFailure<CPreparedError>,
                                      CResult<double, COtherError>>);
 static_assert(!std::is_copy_constructible_v<CCallStackDebugContext>);
 static_assert(!std::is_move_constructible_v<CCallStackDebugContext::CFrame>);
-template <class T> concept HasPropagationScope = requires { typename T::CPropagationScope; };
+template <class T>
+concept HasPropagationScope = requires { typename T::CPropagationScope; };
 static_assert(HasPropagationScope<CCallStackDebugContext> == bool(LO6RS_ENABLE_EXCEPTIONS));
 #if LO6RS_ENABLE_EXCEPTIONS
 static_assert(!std::is_copy_constructible_v<CCallStackDebugContext::CPropagationScope>);
@@ -1443,15 +1514,14 @@ void source_site_reporting() {
     const auto outcome = [&] {
         CCallStackDebugContext::CFrame outer(context, {"outer", {}, {}, "Object"});
         const auto result = prepared_failure(context, calls);
-        check(context.snapshot()->m_operation == "outer" &&
-                  !context.snapshot()->m_pInner,
+        check(context.snapshot()->m_operation == "outer" && !context.snapshot()->m_pInner,
               "inner scope was not removed");
         return result;
     }();
-    check(calls == 2 && outcome.getError()->m_evidence == 42 &&
-              !context.snapshot() && outcome.context() == outcome.getError()->context() &&
-              outcome.describeError() ==
-                  "outer [class: Object]: prepared [field: field] [bytes consumed: 3]: prepared diagnostic",
+    check(calls == 2 && outcome.getError()->m_evidence == 42 && !context.snapshot() &&
+              outcome.context() == outcome.getError()->context() &&
+              outcome.describeError() == "outer [class: Object]: prepared [field: field] [bytes "
+                                         "consumed: 3]: prepared diagnostic",
           "source reporting lost typed evidence, scope or snapshot");
     const auto widened = CResult<double>::propagateFailure(outcome);
     check(widened.getError() == outcome.getError() && widened.context() == outcome.context(),
@@ -1460,8 +1530,7 @@ void source_site_reporting() {
         CCallStackDebugContext::CFrame frame(context, {"mutable frame", 1});
         const auto snapshot = context.snapshot();
         frame.setBytesConsumed(2);
-        check(snapshot->m_bytesConsumed == 1 &&
-                  context.snapshot()->m_bytesConsumed == 2,
+        check(snapshot->m_bytesConsumed == 1 && context.snapshot()->m_bytesConsumed == 2,
               "captured frame was not immutable");
     }
     std::istringstream delimiters("  ;!");
@@ -1526,7 +1595,8 @@ void source_site_reporting() {
     }
     check(!throwing.snapshot(), "exception leaked active frames");
     std::istringstream encoded("xy");
-    check(readByte(encoded) == 'x' && readByte(encoded) == 'y', "throwing read consumed extra data");
+    check(readByte(encoded) == 'x' && readByte(encoded) == 'y',
+          "throwing read consumed extra data");
     std::istringstream invalid("\x07");
     bool typed = false;
     try {
@@ -1585,8 +1655,7 @@ void propagation_storage_contract() {
             LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context);
             check(context.propagation() == ErrorPropagation::RETURN_ERROR,
                   "nested return scope changed mode");
-            check(context.snapshot()->m_operation == "outer",
-                  "return scope lost diagnostic frame");
+            check(context.snapshot()->m_operation == "outer", "return scope lost diagnostic frame");
         }
         check(context.propagation() == ErrorPropagation::RETURN_ERROR,
               "inner return scope changed mode on exit");
@@ -1626,8 +1695,10 @@ void causal_diagnostics() {
     };
     const auto failure = report(cause_ptr);
     check(failure.getError()->cause() == underlying.getError() &&
-          failure.getError()->shareCause() == cause_ptr, "cause identity was lost");
-    check(failure.describeError() == "load resource: cannot load resource\nCaused by: Boolean [bytes consumed: 1]: invalid boolean",
+              failure.getError()->shareCause() == cause_ptr,
+          "cause identity was lost");
+    check(failure.describeError() == "load resource: cannot load resource\nCaused by: Boolean "
+                                     "[bytes consumed: 1]: invalid boolean",
           "causal diagnostic rendering changed");
     auto next = CResult<bool>::propagateFailure(failure);
     check(next.getError() == failure.getError() && next.getError()->cause() == cause_ptr.get(),
@@ -1641,7 +1712,8 @@ void causal_diagnostics() {
         weak = leaf.shareError();
         CError middle(ErrorCode::INPUT_FAILURE, "middle", leaf.shareError());
         CError top(ErrorCode::INPUT_FAILURE, "top", std::make_shared<CError>(middle));
-        check(top.describe() == "top\nCaused by: middle\nCaused by: leaf", "nested causal description failed");
+        check(top.describe() == "top\nCaused by: middle\nCaused by: leaf",
+              "nested causal description failed");
         check(!weak.expired(), "cause expired while owned");
     }
     check(weak.expired(), "cause owner leaked");
@@ -1715,28 +1787,44 @@ void stream_index_results() {
     using Boundary = StreamBoundaryKind;
     using Scope = StreamBoundaryContext;
     check(tryRequireStreamRepresentation(StreamRepresentation::TEXT_COMPATIBLE,
-                                         StreamDocumentKind::TEXT).hasValue(), "text representation");
+                                         StreamDocumentKind::TEXT)
+              .hasValue(),
+          "text representation");
+    check(
+        tryRequireStreamRepresentation(StreamRepresentation::BINARY_ONLY, StreamDocumentKind::TEXT)
+            .encounteredError(),
+        "binary in text");
     check(tryRequireStreamRepresentation(StreamRepresentation::BINARY_ONLY,
-                                         StreamDocumentKind::TEXT).encounteredError(), "binary in text");
-    check(tryRequireStreamRepresentation(StreamRepresentation::BINARY_ONLY,
-                                         static_cast<StreamDocumentKind>(99)).encounteredError(), "invalid kind");
+                                         static_cast<StreamDocumentKind>(99))
+              .encounteredError(),
+          "invalid kind");
     check(tryValidateStreamBoundary({Boundary::FIXED_BYTES, 4}).hasValue(), "valid byte width");
     check(tryValidateStreamBoundary({Boundary::FIXED_BYTES, 0}).encounteredError(), "zero width");
     check(tryValidateStreamBoundary({Boundary::FIXED_BITS, 4, 4}).encounteredError(), "two widths");
-    check(tryValidateStreamBoundary({Boundary::INTRINSIC, 4}).encounteredError(), "unexpected width");
-    check(tryValidateStreamBoundary({static_cast<Boundary>(99)}).encounteredError(), "invalid boundary");
-    check(tryRequireStreamBoundary({Boundary::DELEGATED}, Scope::PAYLOAD_FRAME).hasValue(), "bounded delegate");
-    check(tryRequireStreamBoundary({Boundary::DELEGATED}, Scope::CONSECUTIVE_VALUES).encounteredError(), "unbounded delegate");
-    check(tryRequireStreamBoundary({Boundary::GRAMMAR_SEPARATOR}, Scope::GRAMMAR_SEPARATED).hasValue(), "grammar boundary");
-    check(tryRequireStreamBoundary({Boundary::REMAINING_EXTENT}, Scope::CONSECUTIVE_VALUES).encounteredError(), "remaining extent");
-    check(tryRequireStreamIndexBoundary({Boundary::SCHEMA_EXTENT}).encounteredError(), "schema index");
-    check(tryRequireStreamIndexBoundary({Boundary::FIXED_BITS, {}, 4}).encounteredError(), "bit index");
+    check(tryValidateStreamBoundary({Boundary::INTRINSIC, 4}).encounteredError(),
+          "unexpected width");
+    check(tryValidateStreamBoundary({static_cast<Boundary>(99)}).encounteredError(),
+          "invalid boundary");
+    check(tryRequireStreamBoundary({Boundary::DELEGATED}, Scope::PAYLOAD_FRAME).hasValue(),
+          "bounded delegate");
+    check(tryRequireStreamBoundary({Boundary::DELEGATED}, Scope::CONSECUTIVE_VALUES)
+              .encounteredError(),
+          "unbounded delegate");
+    check(tryRequireStreamBoundary({Boundary::GRAMMAR_SEPARATOR}, Scope::GRAMMAR_SEPARATED)
+              .hasValue(),
+          "grammar boundary");
+    check(tryRequireStreamBoundary({Boundary::REMAINING_EXTENT}, Scope::CONSECUTIVE_VALUES)
+              .encounteredError(),
+          "remaining extent");
+    check(tryRequireStreamIndexBoundary({Boundary::SCHEMA_EXTENT}).encounteredError(),
+          "schema index");
+    check(tryRequireStreamIndexBoundary({Boundary::FIXED_BITS, {}, 4}).encounteredError(),
+          "bit index");
     const std::pair<std::shared_ptr<const CStreamIndexCodec>, std::string> fixtures[] = {
         {little_endian_index32(), std::string("\xac\x02\0\0", 4)},
         {network_index32(), std::string("\0\0\x02\xac", 4)},
         {varuint_index(), std::string("\xac\x05", 2)},
-        {decimal_index(), "684;"}
-    };
+        {decimal_index(), "684;"}};
     for (const auto& [codec_ptr, encoded] : fixtures) {
         std::ostringstream out;
         check(codec_ptr->tryWrite(out, 684).hasValue() && out.str() == encoded, "index wire bytes");
@@ -1746,13 +1834,16 @@ void stream_index_results() {
         for (std::size_t i = 0; i < encoded.size(); ++i) {
             std::istringstream truncated(encoded.substr(0, i));
             auto failure = codec_ptr->tryRead(truncated);
-            check(failure.encounteredError() && failure.describeError().find("stream index") != std::string::npos,
+            check(failure.encounteredError() &&
+                      failure.describeError().find("stream index") != std::string::npos,
                   "index truncation context");
         }
         if constexpr (sizeof(std::size_t) > sizeof(std::uint32_t)) {
             std::ostringstream rejected;
-            check(codec_ptr->tryWrite(rejected, static_cast<std::size_t>(UINT64_C(0x100000000))).encounteredError() &&
-                      rejected.str().empty(), "index overflow before output");
+            check(codec_ptr->tryWrite(rejected, static_cast<std::size_t>(UINT64_C(0x100000000)))
+                          .encounteredError() &&
+                      rejected.str().empty(),
+                  "index overflow before output");
         }
         std::ostringstream failed_out;
         failed_out.setstate(std::ios::badbit);
@@ -1766,14 +1857,16 @@ void stream_index_results() {
     CCallStackDebugContext context;
     CCallStackDebugContext::CFrame frame(context, {"outer dictionary"});
     auto failed = little_endian_index32()->readImpl(truncated, context);
-    check(failed.encounteredError() && failed.describeError().find("outer dictionary: stream index") == 0,
+    check(failed.encounteredError() &&
+              failed.describeError().find("outer dictionary: stream index") == 0,
           "index propagates caller context");
 #if LO6RS_ENABLE_EXCEPTIONS
     bool caught = false;
     try {
         requireStreamIndexBoundary({Boundary::SCHEMA_EXTENT});
     } catch (const CSpecificException<CError>& error) {
-        caught = error.describe() == tryRequireStreamIndexBoundary({Boundary::SCHEMA_EXTENT}).describeError();
+        caught = error.describe() ==
+                 tryRequireStreamIndexBoundary({Boundary::SCHEMA_EXTENT}).describeError();
     }
     check(caught, "boundary exception equivalence");
     caught = false;

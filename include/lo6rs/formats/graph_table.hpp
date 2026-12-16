@@ -14,8 +14,9 @@ inline std::string graph_id(std::size_t i) {
 inline bool supports_result_graph_table(const CFormat& f, const CContext& c) noexcept {
     const auto* table = f.m_pResultTableCount;
     const auto* fields = f.m_pResultFields;
-    return table && table->m_pRead && table->m_pItemRead && table->m_pEndRead &&
-           fields && fields->m_pBeginRead && fields->m_pFieldRead && fields->m_pFieldEndRead && fields->m_pEndRead &&
+    return table && table->m_pRead && table->m_pItemRead && table->m_pEndRead && fields &&
+           fields->m_pBeginRead && fields->m_pFieldRead && fields->m_pFieldEndRead &&
+           fields->m_pEndRead &&
            ((f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument) ||
             supports_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f)) &&
            (c.identityEncoding() != ObjectIdentityEncoding::ADDRESS32 ||
@@ -24,14 +25,17 @@ inline bool supports_result_graph_table(const CFormat& f, const CContext& c) noe
 }
 /// Acquire physical class/identity headers, leaving the first body unread.
 /// No partial record vector escapes, but input consumption is not reversible.
-inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_table_impl(
-    std::istream& in, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<memory::Vector<CInlineGraphRecord>>
+read_graph_table_impl(std::istream& in, const CFormat& f, const CContext& c,
+                      CCallStackDebugContext& ctx) {
     using Result = CResult<memory::Vector<CInlineGraphRecord>>;
     CCallStackDebugContext::CFrame frame(ctx, {"read positional graph table"});
     if (!supports_result_graph_table(f, c))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph table grammar"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph table grammar"));
     const auto configured = check_format_impl(f, ctx);
-    if (configured.encounteredError()) return Result::propagateFailure(configured);
+    if (configured.encounteredError())
+        return Result::propagateFailure(configured);
     const auto& fields = *f.m_pResultFields;
     const auto& table = *f.m_pResultTableCount;
     if (const auto status = fields.m_pBeginRead(in, c, ctx); status.encounteredError())
@@ -39,7 +43,8 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_table_impl(
     if (const auto status = fields.m_pFieldRead(in, "Classes", c, ctx); status.encounteredError())
         return Result::propagateFailure(status);
     const auto count = table_count_read_impl(in, f, c, ctx);
-    if (count.encounteredError()) return Result::propagateFailure(count);
+    if (count.encounteredError())
+        return Result::propagateFailure(count);
     const auto n = count.value();
     memory::Vector<CInlineGraphRecord> records;
     if (!n || n > c.limits().m_maxCollection || n > records.max_size())
@@ -47,32 +52,38 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_table_impl(
     records.resize(n);
     for (auto& record : records) {
         auto name = f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument
-            ? context_execution(c).m_pBinaryDocument->readClassImpl(in, c, ctx)
-            : read_dispatch_impl<std::string>(f, in, c, ctx);
-        if (name.encounteredError()) return Result::propagateFailure(name);
+                        ? context_execution(c).m_pBinaryDocument->readClassImpl(in, c, ctx)
+                        : read_dispatch_impl<std::string>(f, in, c, ctx);
+        if (name.encounteredError())
+            return Result::propagateFailure(name);
         record.m_reference.m_name = name.value();
         if (const auto status = table.m_pItemRead(in, ctx); status.encounteredError())
             return Result::propagateFailure(status);
     }
     const auto endField = [&]() -> CResult<std::monostate> {
         const auto end = table.m_pEndRead(in, ctx);
-        if (end.encounteredError()) return end;
+        if (end.encounteredError())
+            return end;
         return fields.m_pFieldEndRead(in, c, ctx);
     };
     if (const auto status = endField(); status.encounteredError())
         return Result::propagateFailure(status);
     if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
-        if (const auto status = fields.m_pFieldRead(in, "Identities", c, ctx); status.encounteredError())
+        if (const auto status = fields.m_pFieldRead(in, "Identities", c, ctx);
+            status.encounteredError())
             return Result::propagateFailure(status);
         const auto identities = table_count_read_impl(in, f, c, ctx);
-        if (identities.encounteredError()) return Result::propagateFailure(identities);
+        if (identities.encounteredError())
+            return Result::propagateFailure(identities);
         if (identities.value() != n)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph identity count mismatch"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph identity count mismatch"));
         for (auto& record : records) {
             // Positional address tables encode uint32 directly, not the
             // configured ordinary object-reference representation.
             const auto id = read_dispatch_impl<std::uint32_t>(f, in, c, ctx);
-            if (id.encounteredError()) return Result::propagateFailure(id);
+            if (id.encounteredError())
+                return Result::propagateFailure(id);
             record.m_reference.m_identity = id.value() ? std::to_string(id.value()) : std::string{};
             if (const auto status = table.m_pItemRead(in, ctx); status.encounteredError())
                 return Result::propagateFailure(status);
@@ -86,7 +97,8 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_table_impl(
     if (const auto status = fields.m_pFieldRead(in, "Objects", c, ctx); status.encounteredError())
         return Result::propagateFailure(status);
     const auto bodies = table_count_read_impl(in, f, c, ctx);
-    if (bodies.encounteredError()) return Result::propagateFailure(bodies);
+    if (bodies.encounteredError())
+        return Result::propagateFailure(bodies);
     if (bodies.value() != n)
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph body count mismatch"));
     if (!in)
@@ -94,18 +106,23 @@ inline CResult<memory::Vector<CInlineGraphRecord>> read_graph_table_impl(
     return records;
 }
 inline CResult<std::monostate> finish_graph_table_body_impl(std::istream& in, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                                            const CContext& c,
+                                                            CCallStackDebugContext& ctx) {
     if (!supports_result_graph_table(f, c))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph table grammar"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph table grammar"));
     return f.m_pResultTableCount->m_pItemRead(in, ctx);
 }
 inline CResult<std::monostate> finish_graph_table_impl(std::istream& in, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                                       const CContext& c,
+                                                       CCallStackDebugContext& ctx) {
     if (!supports_result_graph_table(f, c))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph table grammar"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing native graph table grammar"));
     if (const auto status = f.m_pResultTableCount->m_pEndRead(in, ctx); status.encounteredError())
         return status;
-    if (const auto status = f.m_pResultFields->m_pFieldEndRead(in, c, ctx); status.encounteredError())
+    if (const auto status = f.m_pResultFields->m_pFieldEndRead(in, c, ctx);
+        status.encounteredError())
         return status;
     return f.m_pResultFields->m_pEndRead(in, c, ctx);
 }

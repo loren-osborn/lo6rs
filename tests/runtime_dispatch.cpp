@@ -95,7 +95,7 @@ static int run() {
         a_ptr->implementMethod(
             "adjust", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 self.read().GetClassInfo().property("rank").set(self.get(),
-                                                             memory::any_cast<int>(args.at(0)));
+                                                                memory::any_cast<int>(args.at(0)));
                 return {};
             });
         a_ptr->implementMethod(

@@ -6,17 +6,19 @@
 #include <ilcpl/type_identity.hpp>
 
 namespace lo6rs::serialization {
-namespace detail { class CSequenceReader; }
+namespace detail {
+class CSequenceReader;
+}
 /// Complete result-native collection framing contract. All callbacks are
 /// required; a descriptor without this contract can still use an explicitly
 /// configured CStreamCollectionAccess, or the legacy exception-only path.
 struct CSequenceResultCodec {
     CResult<detail::CSequenceReader> (*m_pRead)(std::istream&, std::size_t, const CContext&,
-                                               CCallStackDebugContext&);
+                                                CCallStackDebugContext&);
     CResult<std::monostate> (*m_pBegin)(std::ostream&, std::size_t, const CContext&,
-                                      CCallStackDebugContext&);
+                                        CCallStackDebugContext&);
     CResult<std::monostate> (*m_pItemBegin)(std::ostream&, const CContext&, std::size_t,
-                                          CCallStackDebugContext&);
+                                            CCallStackDebugContext&);
     CResult<std::monostate> (*m_pItemEnd)(std::ostream&, const CContext&, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pEnd)(std::ostream&, const CContext&, CCallStackDebugContext&);
 };
@@ -25,59 +27,71 @@ struct CNamedFieldResultLayoutCodec {
     CResult<std::string> (*m_pReadSpace)(std::istream&, std::size_t, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pBegin)(std::ostream&, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pField)(std::ostream&, std::string_view, std::string_view,
-                                      std::string_view, const CContext&, CCallStackDebugContext&);
+                                        std::string_view, const CContext&, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pFieldEnd)(std::ostream&, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pEnd)(std::ostream&, std::string_view, const CContext&,
-                                    CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pNewField)(std::ostream&, std::string_view, CCallStackDebugContext&){};
+                                      CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pNewField)(std::ostream&, std::string_view,
+                                           CCallStackDebugContext&){};
 };
 /// Result-native ordinary field framing. The eight framing hooks are required;
 /// named and preserved headers are optional capabilities. The table is borrowed
 /// for the lifetime of its descriptor. A legacy-only grammar is never invoked
 /// by a result operation.
 struct CFieldResultCodec {
-    CResult<std::monostate> (*m_pBeginWrite)(std::ostream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pBeginWrite)(std::ostream&, const CContext&,
+                                             CCallStackDebugContext&);
     CResult<std::monostate> (*m_pEndWrite)(std::ostream&, const CContext&, CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pFieldWrite)(std::ostream&, std::string_view, const CContext&, CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pFieldEndWrite)(std::ostream&, const CContext&, CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pBeginRead)(std::istream&, const CContext&, CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldWrite)(std::ostream&, std::string_view, const CContext&,
+                                             CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldEndWrite)(std::ostream&, const CContext&,
+                                                CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pBeginRead)(std::istream&, const CContext&,
+                                            CCallStackDebugContext&);
     CResult<std::monostate> (*m_pEndRead)(std::istream&, const CContext&, CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pFieldRead)(std::istream&, std::string_view, const CContext&, CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pFieldEndRead)(std::istream&, const CContext&, CCallStackDebugContext&);
-    CResult<std::optional<CFieldHeader>> (*m_pNextHeader)(std::istream&, const CContext&, CCallStackDebugContext&){};
-    CResult<std::monostate> (*m_pPreservedHeader)(std::ostream&, std::string_view, std::string_view, const CContext&, CCallStackDebugContext&){};
+    CResult<std::monostate> (*m_pFieldRead)(std::istream&, std::string_view, const CContext&,
+                                            CCallStackDebugContext&);
+    CResult<std::monostate> (*m_pFieldEndRead)(std::istream&, const CContext&,
+                                               CCallStackDebugContext&);
+    CResult<std::optional<CFieldHeader>> (*m_pNextHeader)(std::istream&, const CContext&,
+                                                          CCallStackDebugContext&){};
+    CResult<std::monostate> (*m_pPreservedHeader)(std::ostream&, std::string_view, std::string_view,
+                                                  const CContext&, CCallStackDebugContext&){};
     const CNamedFieldResultLayoutCodec* m_pLayout{};
-    CResult<std::optional<std::string>> (*m_pNextField)(std::istream&, const CContext&, CCallStackDebugContext&){};
+    CResult<std::optional<std::string>> (*m_pNextField)(std::istream&, const CContext&,
+                                                        CCallStackDebugContext&){};
 };
 /// Complete result-native opaque value contract. The same captured lexical
 /// bytes are used by the ordinary parser and graph-aware replay.
 struct CGenericResultCodec {
     CResult<CGenericValue> (*m_pRead)(std::istream&, const CContext&, CCallStackDebugContext&);
     CResult<std::monostate> (*m_pWrite)(std::ostream&, const CGenericValue&, const CContext&,
-                                       CCallStackDebugContext&);
+                                        CCallStackDebugContext&);
     CResult<bool> (*m_pComplete)(std::istream&, CCallStackDebugContext&);
-    CResult<bool> (*m_pCandidateEquivalent)(const CRuntimeValue&, std::string_view, std::string_view,
-                                           const CContext&, CCallStackDebugContext&){};
+    CResult<bool> (*m_pCandidateEquivalent)(const CRuntimeValue&, std::string_view,
+                                            std::string_view, const CContext&,
+                                            CCallStackDebugContext&){};
 };
 /// Result-native physical inline graph discovery and references (not native
 /// object reconstruction or publication).
 struct CInlineGraphResultCodec {
     CResult<std::monostate> (*m_pWriteReference)(std::ostream&, const CInlineGraphReference&,
-                                                const CContext&, CCallStackDebugContext&);
+                                                 const CContext&, CCallStackDebugContext&);
     CResult<CInlineGraphReference> (*m_pReadReference)(std::istream&, const CContext&,
-                                                      CCallStackDebugContext&);
+                                                       CCallStackDebugContext&);
     CResult<std::monostate> (*m_pDefinitionSeparator)(std::ostream&, CCallStackDebugContext&);
     CResult<memory::Vector<CInlineGraphRecord>> (*m_pReadDocument)(std::istream&, const CContext&,
-                                                                  CCallStackDebugContext&);
+                                                                   CCallStackDebugContext&);
 };
 /// Result-native physical tree class headers, with optional document delimiters.
 struct CTreeResultCodec {
     CResult<std::monostate> (*m_pClassWrite)(std::ostream&, std::string_view, const CContext&,
-                                            CCallStackDebugContext&);
+                                             CCallStackDebugContext&);
     CResult<std::string> (*m_pClassRead)(std::istream&, const CContext&, CCallStackDebugContext&);
-    CResult<std::monostate> (*m_pFinishWrite)(std::ostream&, const CContext&, CCallStackDebugContext&){};
+    CResult<std::monostate> (*m_pFinishWrite)(std::ostream&, const CContext&,
+                                              CCallStackDebugContext&){};
     CResult<std::monostate> (*m_pSectionSeparatorRead)(std::istream&, const CContext&,
-                                                     CCallStackDebugContext&){};
+                                                       CCallStackDebugContext&){};
 };
 /// Envelope table opening is distinct from configurable property collections.
 /// The callbacks retain the format's ordinary count representation.

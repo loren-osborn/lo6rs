@@ -34,7 +34,8 @@ template <class T> struct CEditAttempt {
 #if LO6RS_HAS_EXCEPTIONS
                 m_pLegacy,
 #endif
-                {}, {}};
+                {},
+                {}};
     }
 };
 
@@ -46,8 +47,8 @@ CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& ope
     try {
         return CEditAttempt<T>(CResult<T>(std::invoke(std::forward<Operation>(operation))));
     } catch (const CLegacyException& error) {
-        auto diagnostic = ::lo6rs::detail::prepare_failure(ctx,
-            CError(error.code(), error.what(), error.shareError()));
+        auto diagnostic = ::lo6rs::detail::prepare_failure(
+            ctx, CError(error.code(), error.what(), error.shareError()));
         CEditAttempt<T> attempt{static_cast<CResult<T>>(diagnostic)};
         attempt.m_pLegacy = std::current_exception();
         return attempt;
@@ -59,7 +60,8 @@ CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& ope
     } catch (...) {
         if constexpr (!CaptureNonStandard)
             throw;
-        auto diagnostic = ::lo6rs::detail::prepare_failure(ctx, CError("legacy editor callback failed"));
+        auto diagnostic =
+            ::lo6rs::detail::prepare_failure(ctx, CError("legacy editor callback failed"));
         CEditAttempt<T> attempt{static_cast<CResult<T>>(diagnostic)};
         attempt.m_pLegacy = std::current_exception();
         return attempt;
@@ -70,11 +72,14 @@ CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& ope
 // failed rollback, including typed native diagnostics and arbitrary exceptions.
 class CEditRollbackException final : public CLegacyException {
     CEditFailure m_failure;
+
 public:
     explicit CEditRollbackException(CEditFailure failure)
         : CLegacyException(failure.m_status.shareError(), failure.m_status.shareContext()),
           m_failure(std::move(failure)) {}
-    const CEditFailure& failure() const noexcept { return m_failure; }
+    const CEditFailure& failure() const noexcept {
+        return m_failure;
+    }
 };
 
 [[noreturn]] inline void raise_edit_failure(CEditFailure failure) {
@@ -92,8 +97,10 @@ public:
 
 inline CEditFailure edit_rollback_failure(CEditFailure primary, CEditFailure restoration,
                                           CCallStackDebugContext& ctx, std::string_view message) {
-    auto diagnostic = ::lo6rs::detail::prepare_failure(ctx, CError(ErrorCode::UNSPECIFIED,
-        std::string(message) + ": " + restoration.m_status.describeError(), primary.m_status.shareError()));
+    auto diagnostic = ::lo6rs::detail::prepare_failure(
+        ctx, CError(ErrorCode::UNSPECIFIED,
+                    std::string(message) + ": " + restoration.m_status.describeError(),
+                    primary.m_status.shareError()));
     return {static_cast<EditStatus>(diagnostic),
 #if LO6RS_HAS_EXCEPTIONS
             {},
@@ -139,9 +146,8 @@ inline CEditAttempt<memory::any> CChange::snapshotImpl(CCallStackDebugContext& c
         const auto& p = **target_ptr;
 #if LO6RS_HAS_EXCEPTIONS
         if (!p.supportsResultOperations())
-            return legacy_edit_attempt<memory::any>(ctx, [&] {
-                return ::lo6rs::detail::copy_property_value(p, o);
-            });
+            return legacy_edit_attempt<memory::any>(
+                ctx, [&] { return ::lo6rs::detail::copy_property_value(p, o); });
 #endif
         return CEditAttempt<memory::any>(p.copyImpl(o, ctx));
     }
@@ -152,21 +158,25 @@ inline CEditAttempt<memory::any> CChange::snapshotImpl(CCallStackDebugContext& c
 #if LO6RS_HAS_EXCEPTIONS
         for (const auto& entry : o.dynamicProperties())
             if (!entry.m_value.descriptor()->supportsResultValueOperations())
-                return legacy_edit_attempt<memory::any>(ctx, [&] { return memory::any(o.dynamicSnapshot()); });
+                return legacy_edit_attempt<memory::any>(
+                    ctx, [&] { return memory::any(o.dynamicSnapshot()); });
 #endif
         auto snapshot = o.dynamicSnapshotImpl(ctx);
         if (snapshot.encounteredError())
             return CEditAttempt<memory::any>(CResult<memory::any>::propagateFailure(snapshot));
-        return CEditAttempt<memory::any>(memory::any(::lo6rs::detail::take_fresh_success(std::move(snapshot))));
+        return CEditAttempt<memory::any>(
+            memory::any(::lo6rs::detail::take_fresh_success(std::move(snapshot))));
     }
     for (auto& field : o.genericProperties())
         if (field.m_key == std::string_view(std::get<std::string>(m_target)))
             return CEditAttempt<memory::any>(memory::any(field));
-    auto diagnostic = ::lo6rs::detail::prepare_failure(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown generic property"));
+    auto diagnostic = ::lo6rs::detail::prepare_failure(
+        ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown generic property"));
     return CEditAttempt<memory::any>(static_cast<CResult<memory::any>>(diagnostic));
 }
 inline CEditAttempt<std::monostate> CChange::applyValueImpl(const memory::any& value,
-        bool restore_bool, CCallStackDebugContext& ctx) const {
+                                                            bool restore_bool,
+                                                            CCallStackDebugContext& ctx) const {
     LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
     const auto object = m_object.getImpl(ctx);
     if (object.encounteredError())
@@ -211,11 +221,13 @@ inline CEditAttempt<std::monostate> CChange::applyValueImpl(const memory::any& v
     } else if (const auto* field_ptr = memory::any_cast<serialization::CGenericProperty>(&value)) {
         return CEditAttempt<std::monostate>(o.replaceGenericPropertyImpl(*field_ptr, ctx));
     }
-    auto diagnostic = ::lo6rs::detail::prepare_failure(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong editor snapshot type"));
+    auto diagnostic = ::lo6rs::detail::prepare_failure(
+        ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong editor snapshot type"));
     return CEditAttempt<std::monostate>(static_cast<EditStatus>(diagnostic));
 }
 inline std::optional<CEditFailure> CChange::applyImpl(const memory::any& value,
-        const memory::any& current, bool restore_bool, CCallStackDebugContext& ctx) const {
+                                                      const memory::any& current, bool restore_bool,
+                                                      CCallStackDebugContext& ctx) const {
     const auto applied = applyValueImpl(value, restore_bool, ctx);
     if (applied.m_result.hasValue())
         return std::nullopt;
@@ -223,7 +235,8 @@ inline std::optional<CEditFailure> CChange::applyImpl(const memory::any& value,
         !m_object.readOnly()) {
         const auto restored = applyValueImpl(current, true, ctx);
         if (restored.m_result.encounteredError())
-            return edit_rollback_failure(applied.failure(), restored.failure(), ctx, "editor rollback failed");
+            return edit_rollback_failure(applied.failure(), restored.failure(), ctx,
+                                         "editor rollback failed");
     }
     return applied.failure();
 }

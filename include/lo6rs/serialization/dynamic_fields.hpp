@@ -9,7 +9,8 @@ namespace lo6rs::serialization::detail {
 // Result-native section framing. Read returns a private bag; the outer object
 // transaction, not the section parser, decides when to publish it.
 inline CType::OperationResult write_dynamic_section_impl(std::ostream& out, const CObject& object,
-    const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+                                                         const CFormat& f, const CContext& c,
+                                                         CCallStackDebugContext& ctx) {
     using Status = CType::OperationResult;
     CCallStackDebugContext::CFrame frame(ctx, {"write dynamic properties"});
     const auto entries = object.dynamicProperties();
@@ -25,13 +26,15 @@ inline CType::OperationResult write_dynamic_section_impl(std::ostream& out, cons
     memory::Vector<const CDynamicProperty*> sorted;
     sorted.reserve(entries.size());
     for (const auto& property : entries) {
-        CCallStackDebugContext::CFrame field_frame(ctx, {"validate dynamic property", {}, std::string(property.m_key)});
+        CCallStackDebugContext::CFrame field_frame(
+            ctx, {"validate dynamic property", {}, std::string(property.m_key)});
         const auto address = property.m_value.addressImpl(ctx);
         if (address.encounteredError())
             return Status::propagateFailure(address);
         const auto& type = *property.m_value.descriptor();
         if (!type.supportsResultIO(f, item.value()))
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "dynamic property codec not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "dynamic property codec not migrated"));
         const auto valid = type.validateImpl(address.value(), ctx);
         if (valid.encounteredError())
             return valid;
@@ -43,7 +46,8 @@ inline CType::OperationResult write_dynamic_section_impl(std::ostream& out, cons
         return opening;
     std::size_t index = 0;
     for (auto property_ptr : sorted) {
-        CCallStackDebugContext::CFrame field_frame(ctx, {"write dynamic property", {}, std::string(property_ptr->m_key)});
+        CCallStackDebugContext::CFrame field_frame(
+            ctx, {"write dynamic property", {}, std::string(property_ptr->m_key)});
         const auto outer_begin = sequence_item_begin_impl(out, f, c, index++, ctx);
         if (outer_begin.encounteredError())
             return outer_begin;
@@ -73,7 +77,8 @@ inline CType::OperationResult write_dynamic_section_impl(std::ostream& out, cons
             const auto address = property_ptr->m_value.addressImpl(ctx);
             if (address.encounteredError())
                 return Status::propagateFailure(address);
-            return property_ptr->m_value.descriptor()->writeImpl(out, address.value(), f, item.value(), ctx);
+            return property_ptr->m_value.descriptor()->writeImpl(out, address.value(), f,
+                                                                 item.value(), ctx);
         });
         if (payload.encounteredError())
             return payload;
@@ -88,12 +93,14 @@ inline CType::OperationResult write_dynamic_section_impl(std::ostream& out, cons
 }
 template <class Visit>
 CType::OperationResult read_dynamic_entries_impl(std::istream& in, const CFormat& f,
-    const CContext& c, Visit visit, CCallStackDebugContext& ctx) {
+                                                 const CContext& c, Visit visit,
+                                                 CCallStackDebugContext& ctx) {
     using Status = CType::OperationResult;
     CCallStackDebugContext::CFrame frame(ctx, {"read dynamic properties"});
     const auto* schema_ptr = dynamic_property_schema();
     if (!schema_ptr)
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "dynamic property mode disabled"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "dynamic property mode disabled"));
     const auto entry = c.sequenceElementImpl(ctx);
     if (entry.encounteredError())
         return Status::propagateFailure(entry);
@@ -121,25 +128,34 @@ CType::OperationResult read_dynamic_entries_impl(std::istream& in, const CFormat
             return Status::propagateFailure(triple_opened);
         auto triple = ::lo6rs::detail::take_fresh_success(std::move(triple_opened));
         auto read_string = [&](const CContext& child) {
-            return read_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, in, child, ctx);
+            return read_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f,
+                                                     in, child, ctx);
         };
-        const auto key = read_framed_item_impl(triple, read_string, item.value(),
-            "read dynamic property key", "missing dynamic property key", ctx);
+        const auto key =
+            read_framed_item_impl(triple, read_string, item.value(), "read dynamic property key",
+                                  "missing dynamic property key", ctx);
         if (key.encounteredError())
             return Status::propagateFailure(key);
         CCallStackDebugContext::CFrame field_frame(ctx, {"read dynamic property", {}, key.value()});
-        const auto tag = read_framed_item_impl(triple, read_string, item.value(),
-            "read dynamic property tag", "missing dynamic property tag", ctx);
+        const auto tag =
+            read_framed_item_impl(triple, read_string, item.value(), "read dynamic property tag",
+                                  "missing dynamic property tag", ctx);
         if (tag.encounteredError())
             return Status::propagateFailure(tag);
-        if (key.value().empty() || key.value() == DYNAMIC_SECTION_NAME || !keys.insert(memory::String(key.value())).second)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY, "invalid or duplicate dynamic property name"));
+        if (key.value().empty() || key.value() == DYNAMIC_SECTION_NAME ||
+            !keys.insert(memory::String(key.value())).second)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY,
+                                   "invalid or duplicate dynamic property name"));
         const auto* type_ptr = schema_ptr->find(tag.value());
         if (!type_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION, "unregistered dynamic property type: " + tag.value()));
-        const auto value = read_framed_item_impl(triple, [&](const CContext& child) {
-            return visit(key.value(), tag.value(), *type_ptr->m_pType, child);
-        }, item.value(), "read dynamic property value", "missing dynamic property value", ctx);
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION,
+                                   "unregistered dynamic property type: " + tag.value()));
+        const auto value = read_framed_item_impl(
+            triple,
+            [&](const CContext& child) {
+                return visit(key.value(), tag.value(), *type_ptr->m_pType, child);
+            },
+            item.value(), "read dynamic property value", "missing dynamic property value", ctx);
         if (value.encounteredError())
             return value;
         const auto triple_end = triple.finishImpl(ctx);
@@ -152,15 +168,19 @@ CType::OperationResult read_dynamic_entries_impl(std::istream& in, const CFormat
     return outer.finishImpl(ctx);
 }
 inline CResult<CDynamicPropertyBag> read_dynamic_section_impl(std::istream& in, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                                              const CContext& c,
+                                                              CCallStackDebugContext& ctx) {
     CDynamicPropertyBag bag;
-    const auto read = read_dynamic_entries_impl(in, f, c,
-        [&](const std::string& key, const std::string& tag, const CType& type, const CContext& item) -> CType::OperationResult {
+    const auto read = read_dynamic_entries_impl(
+        in, f, c,
+        [&](const std::string& key, const std::string& tag, const CType& type,
+            const CContext& item) -> CType::OperationResult {
             auto value = type.readDefaultImpl(in, f, item, ctx);
             if (value.encounteredError())
                 return CType::OperationResult::propagateFailure(value);
             return bag.addImpl(key, tag, value.value(), ctx);
-        }, ctx);
+        },
+        ctx);
     if (read.encounteredError())
         return CResult<CDynamicPropertyBag>::propagateFailure(read);
     return bag;
@@ -169,7 +189,7 @@ inline CResult<CDynamicPropertyBag> read_dynamic_section_impl(std::istream& in, 
 // participating descriptors and format support it. A legacy custom descriptor
 // is not silently replaced by a different codec, nor is a failed read retried.
 inline bool supports_dynamic_section_result(const CFormat& f, const CContext& c,
-        const CContext& entry) {
+                                            const CContext& entry) {
     return has_result_sequence(f, c) && has_result_sequence(f, entry) &&
            supports_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f);
 }
@@ -261,7 +281,8 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
 }
 inline CDynamicPropertyBag read_dynamic_section(std::istream& in, const CFormat& f,
                                                 const CContext& c) {
-    if (const auto* schema_ptr = dynamic_property_schema(); schema_ptr && has_result_sequence(f, c)) {
+    if (const auto* schema_ptr = dynamic_property_schema();
+        schema_ptr && has_result_sequence(f, c)) {
         const auto entry = c.sequenceElement();
         const auto item = entry.sequenceElement();
         const auto types = schema_ptr->types();

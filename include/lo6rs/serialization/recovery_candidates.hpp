@@ -86,11 +86,14 @@ template <class Decode> std::optional<memory::any> legacy_candidate_decode(Decod
 // document stream. No graph traversal or class loading may be enabled by the
 // caller's probe context. A successful empty optional means ordinary nonmatch.
 inline CandidateDecode probe_candidate_decode_impl(const CType& type, std::string_view bytes,
-    const CFormat& f, const CContext& probe, CandidateExtent extent,
-    CCallStackDebugContext& ctx, const void* current_ptr = nullptr) {
+                                                   const CFormat& f, const CContext& probe,
+                                                   CandidateExtent extent,
+                                                   CCallStackDebugContext& ctx,
+                                                   const void* current_ptr = nullptr) {
     CCallStackDebugContext::CFrame frame(ctx, {"probe recovered value"});
     if (type.supportsResultIO(f, probe) && type.supportsResultValueOperations() &&
-        (extent == CandidateExtent::EXACT_BYTES || (f.m_pResultGeneric && f.m_pResultGeneric->m_pComplete))) {
+        (extent == CandidateExtent::EXACT_BYTES ||
+         (f.m_pResultGeneric && f.m_pResultGeneric->m_pComplete))) {
         LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
         const auto reject = [](const auto& failure) -> CandidateDecode {
             if (candidate_decode_mismatch(failure.getError()->code()))
@@ -133,7 +136,8 @@ inline CandidateDecode probe_candidate_decode_impl(const CType& type, std::strin
         return value;
     });
 #else
-    LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "candidate decoder not migrated"));
+    LO6RS_FAIL(ctx,
+               CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "candidate decoder not migrated"));
 #endif
 }
 inline std::shared_ptr<const CFallbackValue> decode_candidate(const TypePtr& type,

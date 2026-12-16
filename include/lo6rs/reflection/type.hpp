@@ -99,18 +99,24 @@ public:
         return {};
     }
     CResult<memory::any> bitfieldGetImpl(const memory::any& value, std::string_view name,
-                                        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldGetImpl)
+                                         CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CBitfieldCapability>();
+            ops_ptr && ops_ptr->m_pBitfieldGetImpl)
             return ops_ptr->m_pBitfieldGetImpl(*this, value, name, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native bitfield get"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native bitfield get"));
     }
     CResult<memory::any> bitfieldSetImpl(const memory::any& value, std::string_view name,
-                                        const memory::any& next, CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CBitfieldCapability>(); ops_ptr && ops_ptr->m_pBitfieldSetImpl)
+                                         const memory::any& next,
+                                         CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CBitfieldCapability>();
+            ops_ptr && ops_ptr->m_pBitfieldSetImpl)
             return ops_ptr->m_pBitfieldSetImpl(*this, value, name, next, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native bitfield set"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native bitfield set"));
     }
-    CResult<const CBitfieldMember*> bitfieldMemberImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+    CResult<const CBitfieldMember*> bitfieldMemberImpl(std::string_view name,
+                                                       CCallStackDebugContext& ctx) const {
         for (const auto& member : bitfieldMembers())
             if (member.m_name.m_programmatic == name)
                 return &member;
@@ -178,34 +184,44 @@ public:
         return false;
     }
     CResult<AssociativeEntries> entriesImpl(const memory::any& value,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pEntriesImpl)
+                                            CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pEntriesImpl)
             return ops_ptr->m_pEntriesImpl(*this, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native associative operation"));
     }
     CResult<memory::any> composeEntriesImpl(const AssociativeEntries& entries,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pComposeEntriesImpl)
+                                            CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pComposeEntriesImpl)
             return ops_ptr->m_pComposeEntriesImpl(*this, entries, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native associative operation"));
     }
-    CResult<memory::any> mapSetImpl(const memory::any& current, const memory::any& key, const memory::any& value,
-        CCallStackDebugContext& ctx) const {
+    CResult<memory::any> mapSetImpl(const memory::any& current, const memory::any& key,
+                                    const memory::any& value, CCallStackDebugContext& ctx) const {
         if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapSetImpl)
             return ops_ptr->m_pMapSetImpl(*this, current, key, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native associative operation"));
     }
     CResult<memory::any> mapEraseImpl(const memory::any& current, const memory::any& key,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapEraseImpl)
+                                      CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pMapEraseImpl)
             return ops_ptr->m_pMapEraseImpl(*this, current, key, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native associative operation"));
     }
-    CResult<memory::any> mapRenameImpl(const memory::any& current, const memory::any& old_key, const memory::any& new_key,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pMapRenameImpl)
+    CResult<memory::any> mapRenameImpl(const memory::any& current, const memory::any& old_key,
+                                       const memory::any& new_key,
+                                       CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CAssociativeCapability>();
+            ops_ptr && ops_ptr->m_pMapRenameImpl)
             return ops_ptr->m_pMapRenameImpl(*this, current, old_key, new_key, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native associative operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native associative operation"));
     }
     AssociativeEntries entries(const memory::any& value) const {
         if (auto* ops_ptr = capability<CAssociativeCapability>(); ops_ptr && ops_ptr->m_pEntries)
@@ -296,16 +312,21 @@ public:
         return false;
     }
     /// Checked reference inspection; null is a successful null observation.
-    CResult<const CObject*> objectFromValueImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectFromValueImpl)
+    CResult<const CObject*> objectFromValueImpl(const memory::any& value,
+                                                CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CObjectCapability>();
+            ops_ptr && ops_ptr->m_pObjectFromValueImpl)
             return ops_ptr->m_pObjectFromValueImpl(*this, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native object reference inspection"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native object reference inspection"));
     }
     /// Compose a borrowed, shared or weak value without manufacturing ownership.
-    CResult<memory::any> objectValueImpl(const CObject* object_ptr, bool read_only_bool, CCallStackDebugContext& ctx) const {
+    CResult<memory::any> objectValueImpl(const CObject* object_ptr, bool read_only_bool,
+                                         CCallStackDebugContext& ctx) const {
         if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectValueImpl)
             return ops_ptr->m_pObjectValueImpl(*this, object_ptr, read_only_bool, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native object reference composition"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native object reference composition"));
     }
     const CObject* objectFromValue(const memory::any& value) const {
         if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectFromValue)
@@ -344,34 +365,43 @@ public:
     }
 
     CResult<std::vector<memory::any>> elementsImpl(const memory::any& value,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElementsImpl)
+                                                   CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pElementsImpl)
             return ops_ptr->m_pElementsImpl(*this, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native collection operation"));
     }
     CResult<memory::any> composeImpl(const std::vector<memory::any>& values,
-        CCallStackDebugContext& ctx) const {
+                                     CCallStackDebugContext& ctx) const {
         if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pComposeImpl)
             return ops_ptr->m_pComposeImpl(*this, values, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native collection operation"));
     }
     CResult<std::size_t> elementCountImpl(const void* storage_ptr,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElementCountImpl)
+                                          CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pElementCountImpl)
             return ops_ptr->m_pElementCountImpl(*this, storage_ptr, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native collection operation"));
     }
     CResult<const void*> elementAddressImpl(const void* storage_ptr, std::size_t index,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pConstElementAddressImpl)
+                                            CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pConstElementAddressImpl)
             return ops_ptr->m_pConstElementAddressImpl(*this, storage_ptr, index, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native collection operation"));
     }
     CResult<void*> elementAddressImpl(void* storage_ptr, std::size_t index,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pMutableElementAddressImpl)
+                                      CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CCollectionCapability>();
+            ops_ptr && ops_ptr->m_pMutableElementAddressImpl)
             return ops_ptr->m_pMutableElementAddressImpl(*this, storage_ptr, index, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native collection operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native collection operation"));
     }
     std::vector<memory::any> elements(const memory::any& value) const {
         if (auto* ops_ptr = capability<CCollectionCapability>(); ops_ptr && ops_ptr->m_pElements)
@@ -385,12 +415,14 @@ public:
     }
     /// Convert between boxed enum values and canonical programmatic names.
     CResult<std::string> enumNameImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumNameImpl)
+        if (auto* ops_ptr = capability<CEnumerationCapability>();
+            ops_ptr && ops_ptr->m_pEnumNameImpl)
             return ops_ptr->m_pEnumNameImpl(*this, value, ctx);
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "not an enumeration"));
     }
     CResult<memory::any> enumValueImpl(std::string_view name, CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CEnumerationCapability>(); ops_ptr && ops_ptr->m_pEnumValueImpl)
+        if (auto* ops_ptr = capability<CEnumerationCapability>();
+            ops_ptr && ops_ptr->m_pEnumValueImpl)
             return ops_ptr->m_pEnumValueImpl(*this, name, ctx);
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "not an enumeration"));
     }
@@ -443,40 +475,51 @@ public:
         return 0;
     }
     CResult<const CType*> alternativeTypeImpl(std::size_t index,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeTypeImpl)
+                                              CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>();
+            ops_ptr && ops_ptr->m_pAlternativeTypeImpl)
             return ops_ptr->m_pAlternativeTypeImpl(*this, index, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native variant operation"));
     }
     CResult<std::size_t> activeAlternativeImpl(const memory::any& value,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pActiveAlternativeImpl)
+                                               CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>();
+            ops_ptr && ops_ptr->m_pActiveAlternativeImpl)
             return ops_ptr->m_pActiveAlternativeImpl(*this, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native variant operation"));
     }
     CResult<std::size_t> alternativeIndexImpl(const void* storage_ptr,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeIndexImpl)
+                                              CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>();
+            ops_ptr && ops_ptr->m_pAlternativeIndexImpl)
             return ops_ptr->m_pAlternativeIndexImpl(*this, storage_ptr, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native variant operation"));
     }
     CResult<memory::any> alternativeValueImpl(const memory::any& value,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeValueImpl)
+                                              CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>();
+            ops_ptr && ops_ptr->m_pAlternativeValueImpl)
             return ops_ptr->m_pAlternativeValueImpl(*this, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native variant operation"));
     }
     CResult<memory::any> composeAlternativeImpl(std::size_t index, const memory::any& value,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pComposeAlternativeImpl)
+                                                CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>();
+            ops_ptr && ops_ptr->m_pComposeAlternativeImpl)
             return ops_ptr->m_pComposeAlternativeImpl(*this, index, value, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native variant operation"));
     }
-    CResult<void*> alternativeAddressImpl(void* storage_ptr,
-        CCallStackDebugContext& ctx) const {
-        if (auto* ops_ptr = capability<CVariantCapability>(); ops_ptr && ops_ptr->m_pAlternativeAddressImpl)
+    CResult<void*> alternativeAddressImpl(void* storage_ptr, CCallStackDebugContext& ctx) const {
+        if (auto* ops_ptr = capability<CVariantCapability>();
+            ops_ptr && ops_ptr->m_pAlternativeAddressImpl)
             return ops_ptr->m_pAlternativeAddressImpl(*this, storage_ptr, ctx);
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "no result-native variant operation"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "no result-native variant operation"));
     }
     const CType* alternativeType(std::size_t index) const {
         if (auto* ops_ptr = capability<CVariantCapability>())
@@ -521,26 +564,36 @@ public:
     // Result operations are opt-in: a legacy descriptor must never acquire a
     // native implementation that bypasses its semantic overrides.
     using OperationResult = CResult<std::monostate>;
-    virtual bool supportsResultValueOperations() const noexcept { return false; }
-    virtual bool supportsResultIO(const serialization::CFormat&,
-                                  const serialization::CContext&) const noexcept { return false; }
-    virtual OperationResult validateImpl(const void*, CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "validation not migrated"));
+    virtual bool supportsResultValueOperations() const noexcept {
+        return false;
     }
-    virtual OperationResult validateBoxedImpl(const memory::any&, CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed validation not migrated"));
+    virtual bool supportsResultIO(const serialization::CFormat&,
+                                  const serialization::CContext&) const noexcept {
+        return false;
+    }
+    virtual OperationResult validateImpl(const void*, CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "validation not migrated"));
+    }
+    virtual OperationResult validateBoxedImpl(const memory::any&,
+                                              CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "boxed validation not migrated"));
     }
     virtual CResult<memory::any> copyValueImpl(const void*, CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "copy not migrated"));
     }
     /// Snapshot a boxed value using the descriptor's allocator/lifetime contract.
-    virtual CResult<memory::any> copyBoxedImpl(const memory::any&, CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed copy not migrated"));
+    virtual CResult<memory::any> copyBoxedImpl(const memory::any&,
+                                               CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed copy not migrated"));
     }
     /// A semantic default is explicitly supplied by each migrated descriptor.
     /// Never infer it from native storage identity or a legacy default hook.
     virtual CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "semantic default not migrated"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "semantic default not migrated"));
     }
     OperationResult resetValueImpl(void* ptr, CCallStackDebugContext& ctx) const {
         auto value = defaultValueImpl(ctx);
@@ -548,52 +601,63 @@ public:
             return OperationResult::propagateFailure(value);
         return assignValueImpl(ptr, value.value(), ctx);
     }
-    virtual OperationResult constructDefaultOwnedValueImpl(void* ptr, CCallStackDebugContext& ctx) const {
+    virtual OperationResult constructDefaultOwnedValueImpl(void* ptr,
+                                                           CCallStackDebugContext& ctx) const {
         auto value = defaultValueImpl(ctx);
         if (value.encounteredError())
             return OperationResult::propagateFailure(value);
         return constructOwnedValueImpl(ptr, value.value(), ctx);
     }
-    virtual OperationResult copyConstructOwnedValueImpl(void* destination_ptr, const void* source_ptr,
-        CCallStackDebugContext& ctx) const {
+    virtual OperationResult copyConstructOwnedValueImpl(void* destination_ptr,
+                                                        const void* source_ptr,
+                                                        CCallStackDebugContext& ctx) const {
         auto value = copyValueImpl(source_ptr, ctx);
         if (value.encounteredError())
             return OperationResult::propagateFailure(value);
         return constructOwnedValueImpl(destination_ptr, value.value(), ctx);
     }
     virtual OperationResult constructOwnedValueImpl(void*, const memory::any&,
-                                                     CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "construction not migrated"));
+                                                    CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "construction not migrated"));
     }
     virtual OperationResult assignValueImpl(void*, const memory::any&,
                                             CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "assignment not migrated"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "assignment not migrated"));
     }
     virtual OperationResult restoreValueImpl(void*, const memory::any&,
                                              CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "restoration not migrated"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "restoration not migrated"));
     }
     virtual CResult<memory::any> readDefaultImpl(std::istream&, const serialization::CFormat&,
-          const serialization::CContext&, CCallStackDebugContext& ctx) const {
+                                                 const serialization::CContext&,
+                                                 CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "read not migrated"));
     }
-    virtual OperationResult requireReadReplacementImpl(const void*, CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "replacement not migrated"));
+    virtual OperationResult requireReadReplacementImpl(const void*,
+                                                       CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "replacement not migrated"));
     }
     virtual CResult<memory::any> readValueImpl(std::istream& in, const void* current_ptr,
-          const serialization::CFormat& f, const serialization::CContext& c,
-          CCallStackDebugContext& ctx) const {
+                                               const serialization::CFormat& f,
+                                               const serialization::CContext& c,
+                                               CCallStackDebugContext& ctx) const {
         const auto replacement = requireReadReplacementImpl(current_ptr, ctx);
         if (replacement.encounteredError())
             return CResult<memory::any>::propagateFailure(replacement);
         return readDefaultImpl(in, f, c, ctx);
     }
     virtual OperationResult writeImpl(std::ostream&, const void*, const serialization::CFormat&,
-          const serialization::CContext&, CCallStackDebugContext& ctx) const {
+                                      const serialization::CContext&,
+                                      CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "write not migrated"));
     }
     virtual OperationResult readImpl(std::istream& in, void* ptr, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const {
+                                     const serialization::CContext& c,
+                                     CCallStackDebugContext& ctx) const {
         const auto value = readValueImpl(in, ptr, f, c, ctx);
         if (value.encounteredError())
             return OperationResult::propagateFailure(value);

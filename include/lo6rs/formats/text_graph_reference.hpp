@@ -48,18 +48,20 @@ inline CResult<std::string> merge_hex_read_impl(std::istream& in, std::string& s
         else if (ch >= 'A' && ch <= 'F')
             digit = static_cast<unsigned>(ch - 'A' + 10);
         else
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "invalid hexadecimal graph identity"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
+                                   "invalid hexadecimal graph identity"));
         id = (id << 4) | digit;
     }
     int next;
     if (!peek_text_token(in, next))
         LO6RS_FAIL(ctx, byte_read_error(in));
     if (!id || !merge_reference_boundary(next, c))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "zero or malformed hexadecimal graph identity"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
+                               "zero or malformed hexadecimal graph identity"));
     return std::to_string(id);
 }
-inline CResult<CInlineGraphReference> merge_reference_read_impl(std::istream& in,
-    const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<CInlineGraphReference> merge_reference_read_impl(std::istream& in, const CContext& c,
+                                                                CCallStackDebugContext& ctx) {
     using Result = CResult<CInlineGraphReference>;
     CCallStackDebugContext::CFrame frame(ctx, {"read Text graph reference"});
     int next;
@@ -103,7 +105,9 @@ inline CResult<CInlineGraphReference> merge_reference_read_impl(std::istream& in
                                  ::lo6rs::detail::take_fresh_success(std::move(id))};
 }
 inline CResult<std::monostate> merge_reference_write_impl(std::ostream& out,
-    const CInlineGraphReference& ref, const CContext& c, CCallStackDebugContext& ctx) {
+                                                          const CInlineGraphReference& ref,
+                                                          const CContext& c,
+                                                          CCallStackDebugContext& ctx) {
     using Status = CResult<std::monostate>;
     CCallStackDebugContext::CFrame frame(ctx, {"write Text graph reference"});
     if (ref.m_identity.empty()) {
@@ -131,7 +135,8 @@ inline CInlineGraphReference merge_reference_read(std::istream& in, const CConte
     CCallStackDebugContext ctx;
     return legacy_result_value(merge_reference_read_impl(in, c, ctx));
 }
-inline void merge_reference_write(std::ostream& out, const CInlineGraphReference& ref, const CContext& c) {
+inline void merge_reference_write(std::ostream& out, const CInlineGraphReference& ref,
+                                  const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(merge_reference_write_impl(out, ref, c, ctx));
 }

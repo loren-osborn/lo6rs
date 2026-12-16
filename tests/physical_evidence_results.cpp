@@ -52,20 +52,26 @@ void exact_evidence() {
 }
 class CEmptyDigest final : public CStreamDigest {
 public:
-    std::string_view identity() const noexcept override { return {}; }
-    std::string digest(std::string_view) const override { std::abort(); }
+    std::string_view identity() const noexcept override {
+        return {};
+    }
+    std::string digest(std::string_view) const override {
+        std::abort();
+    }
 };
 void digest_evidence() {
     const auto crc = crc32_digest();
     auto evidence = tryMakeDigestEvidence(*crc, "123456789");
     check(evidence.hasValue() && evidence.value().m_digest == std::string("\xcb\xf4\x39\x26", 4));
-    check(tryMakeDigestEvidence(CEmptyDigest{}, "x").getError()->code() == ErrorCode::INVALID_DIGEST_ALGORITHM);
+    check(tryMakeDigestEvidence(CEmptyDigest{}, "x").getError()->code() ==
+          ErrorCode::INVALID_DIGEST_ALGORITHM);
     auto selected = trySelectByteRegion("abcdef", {1, 2, 2, 1, 0, 2});
     check(selected.hasValue() && selected.value() == "cd");
     check(trySelectByteRegion("abcdef", {SIZE_MAX, 0, SIZE_MAX}).encounteredError());
     check(trySelectByteRegion("abcdef", {1, 0, 1, 1, 0, 2}).encounteredError());
     check(trySelectByteRegion("abcdef", {6, 0}).hasValue());
-    const std::array<CByteDigestRegion, 3> regions{{{"456123", {3, 3}}, {"456123", {0, 3}}, {"789", {0, 3}}}};
+    const std::array<CByteDigestRegion, 3> regions{
+        {{"456123", {3, 3}}, {"456123", {0, 3}}, {"789", {0, 3}}}};
     CSerializationLimits limits;
     limits.m_maxCollection = 3;
     limits.m_maxBlobBytes = 9;
@@ -77,19 +83,26 @@ void digest_evidence() {
     bad.back().m_region.m_extent = 4;
     auto failed = tryVerifyRegionDigest(*crc, combined.value(), bad, limits);
     check(failed.encounteredError() && failed.getError()->code() == ErrorCode::INVALID_BYTE_REGION);
-    check(failed.describeError().find("verify region digest evidence: gather digest regions: select byte region") != std::string::npos);
+    check(failed.describeError().find(
+              "verify region digest evidence: gather digest regions: select byte region") !=
+          std::string::npos);
     auto wrong = tryVerifyRegionDigest(*adler32_digest(), combined.value(), bad, limits);
     check(wrong.hasValue() && wrong.value() == DigestVerification::WRONG_ALGORITHM);
     --limits.m_maxBlobBytes;
-    check(tryMakeRegionDigestEvidence(*crc, regions, limits).getError()->code() == ErrorCode::DIGEST_REGION_LIMIT);
+    check(tryMakeRegionDigestEvidence(*crc, regions, limits).getError()->code() ==
+          ErrorCode::DIGEST_REGION_LIMIT);
     --limits.m_maxCollection;
-    check(tryMakeRegionDigestEvidence(*crc, regions, limits).getError()->code() == ErrorCode::DIGEST_REGION_LIMIT);
+    check(tryMakeRegionDigestEvidence(*crc, regions, limits).getError()->code() ==
+          ErrorCode::DIGEST_REGION_LIMIT);
 #if LO6RS_ENABLE_EXCEPTIONS
     ++limits.m_maxCollection;
     ++limits.m_maxBlobBytes;
     bool caught = false;
-    try { (void)verifyRegionDigest(*crc, combined.value(), bad, limits); }
-    catch (const CSpecificException<CError>& e) { caught = e.describe() == failed.describeError(); }
+    try {
+        (void)verifyRegionDigest(*crc, combined.value(), bad, limits);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == failed.describeError();
+    }
     check(caught);
 #endif
 }

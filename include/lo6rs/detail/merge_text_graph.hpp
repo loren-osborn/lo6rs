@@ -8,7 +8,8 @@ inline const CInlineGraphFraming& CText::inlineGraphCodec() {
         [](std::ostream& out) { detail::put(out, ' '); },
         [](std::istream& in, const CContext& c) {
             CCallStackDebugContext ctx;
-            return detail::legacy_result_value(detail::CMergeGraphScanner(in, c, true).documentImpl(ctx));
+            return detail::legacy_result_value(
+                detail::CMergeGraphScanner(in, c, true).documentImpl(ctx));
         }};
     return codec;
 }

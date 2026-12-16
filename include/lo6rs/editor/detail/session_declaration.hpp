@@ -173,7 +173,7 @@ public:
     std::vector<CEditorRegistry::CComposite> composites() const;
     std::vector<std::string> compositeText(std::string_view name) const;
     CResult<std::vector<std::string>> compositeTextImpl(std::string_view name,
-                                                       CCallStackDebugContext& ctx) const;
+                                                        CCallStackDebugContext& ctx) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
     void editComposite(std::string_view name, const std::vector<memory::any>& values,
                        const std::function<void()>& validate = {});

@@ -42,10 +42,12 @@ public:
         return {};
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+                                      const CStreamStringServices&,
+                                      CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"Unicode string output"});
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "Unicode string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "Unicode string limit exceeded"));
         std::istringstream source{std::string(value)};
         std::stringbuf buffer;
         auto budget = c.limits().m_maxGraphBytes;
@@ -54,10 +56,12 @@ public:
         auto remaining = value.size();
         std::size_t scalars = 0;
         while (remaining) {
-            const auto scalar = read_unicode_scalar_impl(source, StreamCharacterEncoding::UTF8, remaining, context);
+            const auto scalar =
+                read_unicode_scalar_impl(source, StreamCharacterEncoding::UTF8, remaining, context);
             if (scalar.encounteredError())
                 return CResult<std::monostate>::propagateFailure(scalar);
-            const auto status = write_unicode_scalar_impl(payload, m_encoding, scalar.value(), context);
+            const auto status =
+                write_unicode_scalar_impl(payload, m_encoding, scalar.value(), context);
             if (status.encounteredError())
                 return status;
             ++scalars;
@@ -71,8 +75,8 @@ public:
             return status;
         return detail::write_bytes_impl(out, buffer.view(), context);
     }
-    CResult<std::string> readImpl(std::istream& in, const CContext& c,
-        const CStreamStringServices&, CCallStackDebugContext& context) const override {
+    CResult<std::string> readImpl(std::istream& in, const CContext& c, const CStreamStringServices&,
+                                  CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"Unicode string"});
         const auto length = m_pLength->readImpl(in, context);
         if (length.encounteredError())
@@ -101,7 +105,8 @@ public:
             const auto scalar = read_unicode_scalar_impl(in, m_encoding, remaining, context);
             if (scalar.encounteredError())
                 return CResult<std::string>::propagateFailure(scalar);
-            const auto status = write_unicode_scalar_impl(result, StreamCharacterEncoding::UTF8, scalar.value(), context);
+            const auto status = write_unicode_scalar_impl(result, StreamCharacterEncoding::UTF8,
+                                                          scalar.value(), context);
             if (status.encounteredError())
                 return CResult<std::string>::propagateFailure(status);
             ++scalars;

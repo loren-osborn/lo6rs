@@ -11,26 +11,28 @@ namespace lo6rs::serialization::detail {
 // of document require the same exact class and native factory contract.
 using ParameterFactory = std::unique_ptr<CObject> (*)(std::istream&, const CClassInfo&,
                                                       const CContext&);
-inline CResult<std::unique_ptr<CObject>> construct_document_object_impl(
-    std::istream& in, const CClassInfo& cls, ParameterFactory factory_ptr,
-    const CContext& c, CCallStackDebugContext& ctx) {
-    CCallStackDebugContext::CFrame frame(ctx, {"construct document object", {}, {}, std::string(cls.name().m_programmatic)});
+inline CResult<std::unique_ptr<CObject>>
+construct_document_object_impl(std::istream& in, const CClassInfo& cls,
+                               ParameterFactory factory_ptr, const CContext& c,
+                               CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(
+        ctx, {"construct document object", {}, {}, std::string(cls.name().m_programmatic)});
     if (cls.inspectionOnly())
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-                             "live metadata definitions cannot be reconstructed"));
+                               "live metadata definitions cannot be reconstructed"));
     if (!factory_ptr) {
         auto created = cls.createImpl(ctx);
         if (created.encounteredError())
             return created;
         if (!in)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-                                 "invalid document construction result or parameters"));
+                                   "invalid document construction result or parameters"));
         return created;
     }
     auto object_ptr = factory_ptr(in, cls, c);
     if (!in || !object_ptr || &object_ptr->GetClassInfo() != &cls)
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-                             "invalid document construction result or parameters"));
+                               "invalid document construction result or parameters"));
     const auto checked = cls.validateFactoryResultImpl(*object_ptr, ctx);
     if (checked.encounteredError())
         return CResult<std::unique_ptr<CObject>>::propagateFailure(checked);
@@ -56,13 +58,14 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
 
 /// Create a compatible placeholder and attach the original serialized class evidence.
 /// The caller must first authorize the missing class and choose its native base.
-[[nodiscard]] inline CResult<std::shared_ptr<CObject>> construct_unknown_object_impl(
-    std::string_view name, const CClassInfo& base, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
-    CCallStackDebugContext::CFrame frame(ctx, {"recover document object", {}, {}, std::string(name)});
+[[nodiscard]] inline CResult<std::shared_ptr<CObject>>
+construct_unknown_object_impl(std::string_view name, const CClassInfo& base, const CFormat& f,
+                              const CContext& c, CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx,
+                                         {"recover document object", {}, {}, std::string(name)});
     if (has_selected_profile(base, c))
         LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
-                              "selected class profile cannot reconstruct an unknown class"));
+                               "selected class profile cannot reconstruct an unknown class"));
     auto result = ::lo6rs::detail::make_unknown_impl(base, ctx);
     if (result.encounteredError())
         return CResult<std::shared_ptr<CObject>>::propagateFailure(result);
@@ -70,7 +73,7 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in, cons
     if (!object_ptr || !object_ptr->GetClassInfo().isA(base) ||
         has_selected_profile(object_ptr->GetClassInfo(), c))
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
-                              "rejected unknown placeholder: " + std::string(name)));
+                               "rejected unknown placeholder: " + std::string(name)));
     auto data_ptr = std::make_unique<CGenericData>();
     data_ptr->m_format = f.m_id;
     data_ptr->m_unknownClassName = name;

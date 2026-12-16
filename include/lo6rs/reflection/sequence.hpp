@@ -17,13 +17,17 @@ class CSequenceType final
     Status stageRead(std::istream& in, Storage& next, const serialization::CFormat& f,
                      const serialization::CContext& c, CCallStackDebugContext& ctx) const {
         if constexpr (detail::CResultNativeStorage<Storage>::value) {
-            const auto status = detail::read_reflected_items<T>(in, *m_pElement, c.limits().m_maxCollection,
-                f, c, ctx, [&](std::size_t count) {
-                    if (count > next.max_size()) return false;
+            const auto status = detail::read_reflected_items<T>(
+                in, *m_pElement, c.limits().m_maxCollection, f, c, ctx,
+                [&](std::size_t count) {
+                    if (count > next.max_size())
+                        return false;
                     next.reserve(count);
                     return true;
-                }, [&](T&& value) {
-                    if (next.size() == next.max_size()) return false;
+                },
+                [&](T&& value) {
+                    if (next.size() == next.max_size())
+                        return false;
                     next.emplace_back(std::move(value));
                     return true;
                 });
@@ -31,7 +35,8 @@ class CSequenceType final
                 return status;
             return validateImpl(&next, ctx);
         } else
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "sequence storage not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "sequence storage not migrated"));
     }
 
 public:
@@ -64,29 +69,31 @@ public:
         return std::size_t(static_cast<const Storage*>(ptr)->size());
     }
     CResult<const void*> capElementAddressImpl(const void* ptr, std::size_t index,
-        CCallStackDebugContext& ctx) const {
+                                               CCallStackDebugContext& ctx) const {
         const auto count = capElementCountImpl(ptr, ctx);
         if (count.encounteredError())
             return CResult<const void*>::propagateFailure(count);
         if (index >= count.value())
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
         return std::addressof((*static_cast<const Storage*>(ptr))[index]);
     }
     CResult<void*> capElementAddressImpl(void* ptr, std::size_t index,
-        CCallStackDebugContext& ctx) const {
+                                         CCallStackDebugContext& ctx) const {
         const auto count = capElementCountImpl(ptr, ctx);
         if (count.encounteredError())
             return CResult<void*>::propagateFailure(count);
         if (index >= count.value())
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
         return std::addressof((*static_cast<Storage*>(ptr))[index]);
     }
     CResult<std::vector<memory::any>> capElementsImpl(const memory::any& boxed,
-        CCallStackDebugContext& ctx) const {
+                                                      CCallStackDebugContext& ctx) const {
         return detail::collection_elements_impl<Storage>(*this, boxed, ctx);
     }
     CResult<memory::any> capComposeImpl(const std::vector<memory::any>& values,
-        CCallStackDebugContext& ctx) const {
+                                        CCallStackDebugContext& ctx) const {
         using Result = CResult<memory::any>;
         if constexpr (std::is_copy_constructible_v<T>) {
             Storage next = [] {
@@ -96,10 +103,12 @@ public:
                     return Storage{};
             }();
             if (values.size() > next.max_size())
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "sequence extent exceeded"));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "sequence extent exceeded"));
             next.reserve(values.size());
             for (std::size_t i = 0; i < values.size(); ++i) {
-                CCallStackDebugContext::CFrame frame(ctx, {"compose sequence element " + std::to_string(i)});
+                CCallStackDebugContext::CFrame frame(
+                    ctx, {"compose sequence element " + std::to_string(i)});
                 auto value = detail::copy_collection_element_impl<T>(*m_pElement, values[i], ctx);
                 if (value.encounteredError())
                     return Result::propagateFailure(value);
@@ -107,7 +116,8 @@ public:
             }
             return memory::any(std::move(next));
         } else
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "collection elements cannot be copied"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "collection elements cannot be copied"));
     }
     std::vector<memory::any> capElements(const memory::any& a) const {
         using Storage = std::vector<T, A>;
@@ -156,44 +166,52 @@ public:
         return CType::defaultValueImpl(ctx);
     }
     bool supportsResultValueOperations() const noexcept override {
-        return detail::CResultNativeStorage<Storage>::value && m_pElement->supportsResultValueOperations();
+        return detail::CResultNativeStorage<Storage>::value &&
+               m_pElement->supportsResultValueOperations();
     }
     bool supportsResultIO(const serialization::CFormat& f,
                           const serialization::CContext& c) const noexcept override {
-        return supportsResultValueOperations() && serialization::detail::has_result_sequence(f, c) &&
+        return supportsResultValueOperations() &&
+               serialization::detail::has_result_sequence(f, c) &&
                m_pElement->supportsResultIO(f, c);
     }
     Status validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations() || !ptr)
             return CNativeTypeBase<Storage>::validateImpl(ptr, ctx);
         const auto& values = *static_cast<const Storage*>(ptr);
-        return detail::validate_reflected_items(*m_pElement, values.size(),
-            [&](std::size_t i) { return std::addressof(values[i]); }, ctx, false);
+        return detail::validate_reflected_items(
+            *m_pElement, values.size(), [&](std::size_t i) { return std::addressof(values[i]); },
+            ctx, false);
     }
     Status requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations() || !ptr)
             return CNativeTypeBase<Storage>::requireReadReplacementImpl(ptr, ctx);
         const auto& values = *static_cast<const Storage*>(ptr);
-        return detail::validate_reflected_items(*m_pElement, values.size(),
-            [&](std::size_t i) { return std::addressof(values[i]); }, ctx, true);
+        return detail::validate_reflected_items(
+            *m_pElement, values.size(), [&](std::size_t i) { return std::addressof(values[i]); },
+            ctx, true);
     }
     Status writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                     const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
         if (!supportsResultIO(f, c))
             return CType::writeImpl(out, ptr, f, c, ctx);
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
         const auto& values = *static_cast<const Storage*>(ptr);
-        return detail::write_reflected_items(out, *m_pElement, values.size(),
+        return detail::write_reflected_items(
+            out, *m_pElement, values.size(),
             [&](std::size_t i) { return std::addressof(values[i]); }, f, c, ctx);
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                                         const serialization::CContext& c,
+                                         CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<Storage>::value) {
             if (supportsResultIO(f, c)) {
                 Storage next = [] {
-                    if constexpr (memory::is_pmr_allocator<A, T>) return Storage(memory::resource());
-                    else return Storage{};
+                    if constexpr (memory::is_pmr_allocator<A, T>)
+                        return Storage(memory::resource());
+                    else
+                        return Storage{};
                 }();
                 const auto status = stageRead(in, next, f, c, ctx);
                 if (status.encounteredError())
@@ -204,9 +222,10 @@ public:
         return CType::readDefaultImpl(in, f, c, ctx);
     }
     Status readImpl(std::istream& in, void* ptr, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                    const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
         if (!supportsResultIO(f, c))
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "sequence read not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "sequence read not migrated"));
         const auto replace = requireReadReplacementImpl(ptr, ctx);
         if (replace.encounteredError())
             return replace;

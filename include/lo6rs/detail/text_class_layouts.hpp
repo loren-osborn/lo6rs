@@ -41,7 +41,8 @@ inline const CClassInfo& CTextClassLayoutMismatch::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CTextClassLayoutMismatch", "Text Class Layout Mismatch"},
         &CEvent::GetStaticClassInfo, &CTextClassLayoutMismatch::GetStaticClassInfo);
     builder_ptr->markInspectionOnly();
@@ -52,7 +53,8 @@ inline const CClassInfo& CTextClassLayoutMismatch::GetStaticClassInfo() {
     return *info_ptr;
 }
 namespace detail {
-[[maybe_unused]] inline const bool TEXT_LAYOUT_MISMATCH_REGISTRATION = ((void)CTextClassLayoutMismatch::GetStaticClassInfo(), true);
+[[maybe_unused]] inline const bool TEXT_LAYOUT_MISMATCH_REGISTRATION =
+    ((void)CTextClassLayoutMismatch::GetStaticClassInfo(), true);
 }
 /// Synchronous trusted handler; use the active context to stage a shim.
 using TextClassLayoutMismatchHandler =
@@ -282,7 +284,8 @@ class CTextClassLayouts {
                 return;
             if (action == TextClassLayoutMismatchAction::ACCEPT && !has_selected_profile(cls, c)) {
                 m_accepted.insert_or_assign(
-                    CClassReference(&cls), std::make_pair(std::move(parent), std::move(properties)));
+                    CClassReference(&cls),
+                    std::make_pair(std::move(parent), std::move(properties)));
                 return;
             }
         }
@@ -380,7 +383,8 @@ public:
     /// its unknown logical class. Do not describe the implementation placeholder.
     static const CClassInfo& supplementaryClass(const CObject& object) {
         if (const auto* data_ptr = object.genericData(); data_ptr && data_ptr->m_unknownClassName) {
-            if (!data_ptr->m_unknownBase.get() || !object.GetClassInfo().isA(*data_ptr->m_unknownBase.get()))
+            if (!data_ptr->m_unknownBase.get() ||
+                !object.GetClassInfo().isA(*data_ptr->m_unknownBase.get()))
                 throw CLegacyException("invalid recovered Text class base");
             return *data_ptr->m_unknownBase.get();
         }

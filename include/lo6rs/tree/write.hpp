@@ -48,7 +48,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                 !detail::recoverable_tree_class(f) || data_ptr->m_format != f.m_id || !base_ptr ||
                 !cls.isA(*base_ptr) || (declared_ptr && !base_ptr->isA(*declared_ptr)) ||
                 !detail::allow_unknown_class(name, *base_ptr, child))
-                throw CLegacyException("unresolved tree class cannot be written: " + std::string(name));
+                throw CLegacyException("unresolved tree class cannot be written: " +
+                                       std::string(name));
             detail::remember_tree_unknown_base(unknown_bases, name, *base_ptr);
             detail::tree_header_write(out, f, name, declared_ptr, child);
             detail::write_tree_body(out, *object_ptr, f, child);

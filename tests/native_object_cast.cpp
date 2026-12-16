@@ -43,9 +43,9 @@ static_assert(std::same_as<decltype(object_cast<CDerived>(static_cast<const CObj
 static_assert(std::same_as<decltype(object_cast<const CDerived>(static_cast<CObject*>(nullptr))),
                            const CDerived*>);
 static_assert(noexcept(object_cast<CDerived>(nullptr)));
-template <class T> concept HasExactIdentity = requires(const CObject& object) {
-    detail::has_exact_native_class<T>(object);
-};
+template <class T>
+concept HasExactIdentity =
+    requires(const CObject& object) { detail::has_exact_native_class<T>(object); };
 static_assert(!HasExactIdentity<CUndeclared>);
 } // namespace
 int main() {

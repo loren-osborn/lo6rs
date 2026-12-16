@@ -26,7 +26,7 @@ public:
         return m_programmatic.contains(name);
     }
     CResult<std::int32_t> findImpl(std::string_view name, bool human_bool,
-        CCallStackDebugContext& ctx) const {
+                                   CCallStackDebugContext& ctx) const {
         const auto& domain = human_bool ? m_human : m_programmatic;
         auto i = domain.find(name);
         if (i == domain.end())

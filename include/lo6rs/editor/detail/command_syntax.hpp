@@ -9,7 +9,8 @@
 namespace lo6rs::editor::internal {
 // A command path is dot (the root) or slash-separated unsigned indices.
 // No partial index, overflow, empty segment or trailing separator is valid.
-inline CResult<std::size_t> command_index_impl(std::string_view token, CCallStackDebugContext& ctx) {
+inline CResult<std::size_t> command_index_impl(std::string_view token,
+                                               CCallStackDebugContext& ctx) {
     if (token.empty())
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_TEXT_NUMBER, "invalid path index"));
     std::size_t index{};
@@ -19,7 +20,7 @@ inline CResult<std::size_t> command_index_impl(std::string_view token, CCallStac
     return index;
 }
 inline CResult<std::vector<std::size_t>> command_path_impl(std::string_view token,
-                                                  CCallStackDebugContext& ctx) {
+                                                           CCallStackDebugContext& ctx) {
     std::vector<std::size_t> path;
     if (token == ".")
         return path;

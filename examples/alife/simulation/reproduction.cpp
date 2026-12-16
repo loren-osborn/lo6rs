@@ -19,7 +19,8 @@ bool mating_ready(const CReproductiveCreature& c) {
 }
 bool compatible(const CReproductiveCreature& a, const CReproductiveCreature& b) {
     return &a != &b && mating_ready(a) && mating_ready(b) && a.m_matingType != b.m_matingType &&
-           a.m_livingType.index() == b.m_livingType.index() && &a.GetClassInfo() == &b.GetClassInfo();
+           a.m_livingType.index() == b.m_livingType.index() &&
+           &a.GetClassInfo() == &b.GetClassInfo();
 }
 // Separate phase: both mates have finished moving and aging. Newborns cannot
 // mate in this phase, and cooldown prevents either parent from being reused.

@@ -20,11 +20,11 @@ public:
     std::function<CObject*(std::string_view, const CClassInfo&)> m_resolveObject;
 
     [[nodiscard]] CResult<std::monostate> bindImpl(std::string id, CObject& obj,
-        CCallStackDebugContext& ctx) {
+                                                   CCallStackDebugContext& ctx) {
         return bindIdentity(std::move(id), obj, m_objects, ctx);
     }
     [[nodiscard]] CResult<std::monostate> bindImpl(std::string id, const CObject& obj,
-        CCallStackDebugContext& ctx) {
+                                                   CCallStackDebugContext& ctx) {
         return bindIdentity(std::move(id), obj, m_constObjects, ctx);
     }
     [[nodiscard]] CResult<std::monostate> tryBind(std::string id, CObject& obj) {
@@ -38,11 +38,13 @@ public:
 #if LO6RS_ENABLE_EXCEPTIONS
     void bind(std::string id, CObject& obj) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-        (void)lo6rs::detail::take_fresh_success(bindIdentity(std::move(id), obj, m_objects, context));
+        (void)lo6rs::detail::take_fresh_success(
+            bindIdentity(std::move(id), obj, m_objects, context));
     }
     void bind(std::string id, const CObject& obj) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-        (void)lo6rs::detail::take_fresh_success(bindIdentity(std::move(id), obj, m_constObjects, context));
+        (void)lo6rs::detail::take_fresh_success(
+            bindIdentity(std::move(id), obj, m_constObjects, context));
     }
 #endif
     bool empty() const noexcept {
@@ -53,12 +55,12 @@ public:
 private:
     template <class Object, class Map>
     CResult<std::monostate> bindIdentity(std::string id, Object& obj, Map& identities,
-                                       CCallStackDebugContext& context) {
+                                         CCallStackDebugContext& context) {
         CCallStackDebugContext::CFrame frame(context, {"bind object identity", {}, id});
         if (id.empty() || m_objects.contains(id) || m_constObjects.contains(id) ||
             m_objectIds.contains(&obj))
             LO6RS_FAIL(context, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
-                                      "duplicate or empty object identity"));
+                                       "duplicate or empty object identity"));
         auto [position, inserted] = identities.emplace(id, &obj);
         if (!inserted)
             std::terminate();
@@ -75,7 +77,7 @@ private:
         } rollback{identities, position};
         if (!m_objectIds.emplace(&obj, std::move(id)).second)
             LO6RS_FAIL(context, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
-                                      "duplicate or empty object identity"));
+                                       "duplicate or empty object identity"));
         rollback.m_bCommitted = true;
         return std::monostate{};
     }

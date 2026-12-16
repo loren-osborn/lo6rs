@@ -42,7 +42,8 @@ inline bool write_byte(std::ostream& s, char c) {
 /// Write one byte. Anticipated ios_base::failure is translated.
 /// Without compiler exceptions, reject a nonempty mask before touching output.
 /// A failed write may leave partial output; no rewind or retry is implied.
-inline CResult<std::monostate> write_byte_impl(std::ostream& s, char c, CCallStackDebugContext& context) {
+inline CResult<std::monostate> write_byte_impl(std::ostream& s, char c,
+                                               CCallStackDebugContext& context) {
     if (!detail::output_configuration_supported(s) || !detail::write_byte(s, c))
         LO6RS_FAIL(context, output_error(s));
     return std::monostate{};
@@ -58,7 +59,8 @@ inline CResult<std::monostate> write_bytes_impl(std::ostream& s, std::string_vie
     bool written = false;
 #if LO6RS_HAS_EXCEPTIONS
     try {
-        written = static_cast<bool>(s.write(bytes.data(), static_cast<std::streamsize>(bytes.size())));
+        written =
+            static_cast<bool>(s.write(bytes.data(), static_cast<std::streamsize>(bytes.size())));
     } catch (const std::ios_base::failure&) {
         // Report at this operation's terminal failure site, outside the catch.
     }
@@ -201,26 +203,26 @@ inline CResult<std::monostate> tryWriteWireString(std::ostream& s, std::string_v
 #if LO6RS_ENABLE_EXCEPTIONS
 inline void writeBinaryLength(std::ostream& s, std::size_t n) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    const auto result = detail::write_native_length(s, n, detail::write_fixed_impl<std::uint32_t>,
-                                                    context);
+    const auto result =
+        detail::write_native_length(s, n, detail::write_fixed_impl<std::uint32_t>, context);
     (void)result.value();
 }
 inline void writeWireLength(std::ostream& s, std::size_t n) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    const auto result = detail::write_native_length(s, n, detail::write_varint_impl<std::uint32_t>,
-                                                    context);
+    const auto result =
+        detail::write_native_length(s, n, detail::write_varint_impl<std::uint32_t>, context);
     (void)result.value();
 }
 inline void writeBinaryString(std::ostream& s, std::string_view v) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::write_prefixed_string(s, v, detail::write_fixed_impl<std::uint32_t>,
-                                                       "Binary string output", context);
+                                                      "Binary string output", context);
     (void)result.value();
 }
 inline void writeWireString(std::ostream& s, std::string_view v) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    const auto result = detail::write_prefixed_string(s, v, detail::write_varint_impl<std::uint32_t>,
-                                                       "Wire string output", context);
+    const auto result = detail::write_prefixed_string(
+        s, v, detail::write_varint_impl<std::uint32_t>, "Wire string output", context);
     (void)result.value();
 }
 #endif

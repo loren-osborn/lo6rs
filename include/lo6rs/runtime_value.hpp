@@ -28,18 +28,20 @@ class CRuntimeValue {
         auto release_storage = [size, alignment](void* ptr) noexcept {
             memory::deallocate(ptr, size, alignment);
         };
-        return std::unique_ptr<void, decltype(release_storage)>(
-            memory::allocate(size, alignment), release_storage);
+        return std::unique_ptr<void, decltype(release_storage)>(memory::allocate(size, alignment),
+                                                                release_storage);
     }
     template <class Construct> void initializeWith(Construct construct) {
         auto storage_ptr = allocateStorage();
         construct(storage_ptr.get());
         m_pStorage = storage_ptr.release();
     }
-    template <class Construct> CType::OperationResult initializeWithImpl(
-        const Construct& construct, CCallStackDebugContext& ctx) {
+    template <class Construct>
+    CType::OperationResult initializeWithImpl(const Construct& construct,
+                                              CCallStackDebugContext& ctx) {
         if (!detail::valid_owned_value_layout(m_pType))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "unsupported runtime value layout"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                   "unsupported runtime value layout"));
         auto storage_ptr = allocateStorage();
         auto status = construct(storage_ptr.get());
         if (status.encounteredError())
@@ -62,12 +64,11 @@ public:
     /// The descriptor must support native results; allocation exhaustion remains
     /// governed by the application provider contract.
     static CResult<CRuntimeValue> createImpl(TypePtr type, const memory::any& value,
-                                            CCallStackDebugContext& ctx) {
+                                             CCallStackDebugContext& ctx) {
         CCallStackDebugContext::CFrame frame(ctx, {"construct runtime value"});
         CRuntimeValue next(CUninitialized{}, std::move(type));
-        const auto status = next.initializeWithImpl([&](void* ptr) {
-            return next.m_pType->constructOwnedValueImpl(ptr, value, ctx);
-        }, ctx);
+        const auto status = next.initializeWithImpl(
+            [&](void* ptr) { return next.m_pType->constructOwnedValueImpl(ptr, value, ctx); }, ctx);
         if (status.encounteredError())
             return CResult<CRuntimeValue>::propagateFailure(status);
         return next;
@@ -76,9 +77,8 @@ public:
     static CResult<CRuntimeValue> createDefaultImpl(TypePtr type, CCallStackDebugContext& ctx) {
         CCallStackDebugContext::CFrame frame(ctx, {"construct runtime default"});
         CRuntimeValue next(CUninitialized{}, std::move(type));
-        const auto status = next.initializeWithImpl([&](void* ptr) {
-            return next.m_pType->constructDefaultOwnedValueImpl(ptr, ctx);
-        }, ctx);
+        const auto status = next.initializeWithImpl(
+            [&](void* ptr) { return next.m_pType->constructDefaultOwnedValueImpl(ptr, ctx); }, ctx);
         if (status.encounteredError())
             return CResult<CRuntimeValue>::propagateFailure(status);
         return next;
@@ -89,9 +89,9 @@ public:
         if (!m_pStorage)
             return CRuntimeValue(CUninitialized{}, m_pType);
         CRuntimeValue next(CUninitialized{}, m_pType);
-        const auto status = next.initializeWithImpl([&](void* ptr) {
-            return m_pType->copyConstructOwnedValueImpl(ptr, m_pStorage, ctx);
-        }, ctx);
+        const auto status = next.initializeWithImpl(
+            [&](void* ptr) { return m_pType->copyConstructOwnedValueImpl(ptr, m_pStorage, ctx); },
+            ctx);
         if (status.encounteredError())
             return CResult<CRuntimeValue>::propagateFailure(status);
         return next;

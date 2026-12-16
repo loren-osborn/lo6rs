@@ -42,13 +42,15 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
     // Explicit checked entry points: do not advertise raw collection result
     // dispatch until the owning collection's retention/copy contract migrates.
     static CResult<std::monostate> writeChecked(std::ostream& s, const Ref& r, const CContext& c,
-                                               CCallStackDebugContext& ctx) {
+                                                CCallStackDebugContext& ctx) {
         if (!supportsCheckedCodec(c))
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource codec not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "resource codec not migrated"));
         auto catalog_ptr = c.catalog<Catalog>();
         if (c.knowledge().m_pAssetContext && r &&
             &r.catalog() != (catalog_ptr ? catalog_ptr.get() : &A()))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "resource belongs to a different asset catalog"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                   "resource belongs to a different asset catalog"));
         std::string name;
         if (r) {
             const auto named = r.catalog().itemNameImpl(r.index(), ctx);
@@ -56,33 +58,39 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
                 return CResult<std::monostate>::propagateFailure(named);
             name = useHumanName(c) ? named.value()->m_human : named.value()->m_programmatic;
         } else if constexpr (!N)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty nonnullable resource reference"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                   "empty nonnullable resource reference"));
         if constexpr (std::same_as<F, CBinary>)
             if (auto* document_ptr = detail::context_execution(c).m_pBinaryDocument)
-                return document_ptr->writeResourceNameImpl(s,
-                    (catalog_ptr ? *catalog_ptr : r.catalog()).name().m_programmatic, name, c, ctx);
+                return document_ptr->writeResourceNameImpl(
+                    s, (catalog_ptr ? *catalog_ptr : r.catalog()).name().m_programmatic, name, c,
+                    ctx);
         return detail::write_native_string_result(s, name, ilcpl::type_id<F>(), c, ctx);
     }
-    static CResult<Ref> readChecked(std::istream& s, const CContext& c, CCallStackDebugContext& ctx) {
+    static CResult<Ref> readChecked(std::istream& s, const CContext& c,
+                                    CCallStackDebugContext& ctx) {
         if (!supportsCheckedCodec(c))
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource codec not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "resource codec not migrated"));
         auto catalog_ptr = c.catalog<Catalog>();
         auto decoded = [&] {
             if constexpr (std::same_as<F, CBinary>)
                 if (auto* document_ptr = detail::context_execution(c).m_pBinaryDocument)
-                    return document_ptr->readResourceNameImpl(s,
-                        (catalog_ptr ? *catalog_ptr : A()).name().m_programmatic, c, ctx);
+                    return document_ptr->readResourceNameImpl(
+                        s, (catalog_ptr ? *catalog_ptr : A()).name().m_programmatic, c, ctx);
             return detail::read_native_string_result(s, std::string{}, ilcpl::type_id<F>(), c, ctx);
         }();
         if (decoded.encounteredError())
             return CResult<Ref>::propagateFailure(decoded);
         if (decoded.value().empty()) {
             if constexpr (!N)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty nonnullable resource reference"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "empty nonnullable resource reference"));
             else
                 return Ref::createImpl(resources::NULL_RESOURCE_INDEX, std::move(catalog_ptr), ctx);
         }
-        const auto index = (catalog_ptr ? *catalog_ptr : A()).findIdImpl(decoded.value(), useHumanName(c), ctx);
+        const auto index =
+            (catalog_ptr ? *catalog_ptr : A()).findIdImpl(decoded.value(), useHumanName(c), ctx);
         if (index.encounteredError())
             return CResult<Ref>::propagateFailure(index);
         return Ref::createImpl(index.value(), std::move(catalog_ptr), ctx);

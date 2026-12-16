@@ -63,7 +63,8 @@ class CCompiledBinaryFormat {
     }
     void fresh(const CContext& c) const {
         if (detail::context_execution(c).m_pTextClassBodies)
-            throw CLegacyException("Text class body selection is not supported by configured Binary");
+            throw CLegacyException(
+                "Text class body selection is not supported by configured Binary");
         if (c.hasRepresentationServices())
             throw CLegacyException("nested configured binary document session");
         if (detail::context_execution(c).m_pBinaryInlineBodies) {
@@ -71,7 +72,8 @@ class CCompiledBinaryFormat {
             if (!binaryInlineBodies() ||
                 detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions() !=
                     dictionaryInlineBodies())
-                throw CLegacyException("selected inline bodies require their matching Binary profile");
+                throw CLegacyException(
+                    "selected inline bodies require their matching Binary profile");
             detail::require_binary_inline_format(format<CBinary>(), c);
         }
     }

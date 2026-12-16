@@ -4,15 +4,19 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
-void check(bool good) { if (!good) std::abort(); }
+void check(bool good) {
+    if (!good)
+        std::abort();
+}
 using Choice = std::variant<int, std::string, int>;
 template <class F> void test() {
     using Codec = CCodec<Choice, F>;
     static_assert(SerializableIn<Choice, F>);
     CContext c;
     CCallStackDebugContext ctx;
-    for (const Choice& value : {Choice(std::in_place_index<0>, 37), Choice(std::in_place_index<1>, "hello"),
-                               Choice(std::in_place_index<2>, 37)}) {
+    for (const Choice& value :
+         {Choice(std::in_place_index<0>, 37), Choice(std::in_place_index<1>, "hello"),
+          Choice(std::in_place_index<2>, 37)}) {
         std::ostringstream out;
         check(Codec::writeImpl(out, value, c, ctx).hasValue());
         std::istringstream in(out.str());
@@ -31,11 +35,15 @@ template <class F> void test() {
     check(Codec::readImpl(wrong, c, ctx).encounteredError());
     c.limits().m_maxCollection = 1;
     std::ostringstream limited;
-    check(Codec::writeImpl(limited, Choice(std::in_place_index<0>, 5), c, ctx).encounteredError() && limited.str().empty());
+    check(Codec::writeImpl(limited, Choice(std::in_place_index<0>, 5), c, ctx).encounteredError() &&
+          limited.str().empty());
     std::istringstream limited_in(invalid.str());
     check(Codec::readImpl(limited_in, c, ctx).encounteredError());
 }
-}
+} // namespace
 int main() {
-    test<CText>(); test<CLegacyText>(); test<CBinary>(); test<CWire>();
+    test<CText>();
+    test<CLegacyText>();
+    test<CBinary>();
+    test<CWire>();
 }

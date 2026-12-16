@@ -131,27 +131,33 @@ class CClassDictionary {
         auto entries = m_configuration.m_externalClasses(c);
         if (!entries || entries->size() > c.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("external class dictionary unavailable or excessive"));
-        const auto canonical = canonical_class_dictionary_impl(*entries,
-            {c.limits().m_maxGraphBytes, c.limits().m_maxDepth}, ctx);
-        if (canonical.encounteredError()) return Status::propagateFailure(canonical);
+        const auto canonical = canonical_class_dictionary_impl(
+            *entries, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth}, ctx);
+        if (canonical.encounteredError())
+            return Status::propagateFailure(canonical);
         m_classes = std::move(*entries);
         for (std::size_t i = 0; i < m_classes.size(); ++i) {
             const auto& cls = m_classes[i];
             if (cls.m_name.size() > c.limits().m_maxString ||
                 cls.m_properties.size() > c.limits().m_maxCollection)
                 LO6RS_FAIL(ctx, CError("external class dictionary entry limit exceeded"));
-            const auto appended = m_classIds.appendImpl(cls.m_name, c.limits().m_maxCollection, ctx);
-            if (appended.encounteredError()) return Status::propagateFailure(appended);
+            const auto appended =
+                m_classIds.appendImpl(cls.m_name, c.limits().m_maxCollection, ctx);
+            if (appended.encounteredError())
+                return Status::propagateFailure(appended);
             for (const auto& property : cls.m_properties) {
                 if (property.m_name.size() > c.limits().m_maxString ||
                     (dynamic_enabled_bool && property.m_name == DYNAMIC_SECTION_NAME))
                     LO6RS_FAIL(ctx, CError("invalid external class property name"));
-                const auto valid = validateExternalTypeImpl(property.m_type, c, c.limits().m_maxDepth, ctx);
-                if (valid.encounteredError()) return valid;
+                const auto valid =
+                    validateExternalTypeImpl(property.m_type, c, c.limits().m_maxDepth, ctx);
+                if (valid.encounteredError())
+                    return valid;
             }
             memory::Vector<const CBinaryPropertyLayout*> flattened;
             const auto valid = flattenImpl(i, flattened, c, c.limits().m_maxDepth, ctx);
-            if (valid.encounteredError()) return valid;
+            if (valid.encounteredError())
+                return valid;
         }
         return std::monostate{};
     }
@@ -161,7 +167,8 @@ class CClassDictionary {
     }
     void emitClass(const CBinaryClassLayout& entry, const CContext& c) {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(classMetadata().writeClassImpl(m_classOut, entry, c, ctx));
+        (void)detail::legacy_result_value(
+            classMetadata().writeClassImpl(m_classOut, entry, c, ctx));
     }
     std::size_t registerClass(const CClassInfo& cls, const CContext& c, std::size_t depth,
                               const CRecoveryProvenance* recovery_ptr) {
@@ -199,12 +206,13 @@ class CClassDictionary {
         return id;
     }
     CResult<const CClassInfo*> knownClassImpl(std::string_view name, const CContext& c,
-                                            CCallStackDebugContext& ctx) const {
+                                              CCallStackDebugContext& ctx) const {
         auto cls = detail::graph_class_impl(name, format<CBinary>(), c, ctx);
         if (cls.encounteredError())
             return cls;
         if (!cls.value())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_GRAPH_CLASS, "unknown binary class: " + std::string(name)));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_GRAPH_CLASS,
+                                   "unknown binary class: " + std::string(name)));
         return cls;
     }
     CResult<std::uint32_t> versionImpl(std::string_view name, const CContext& c,
@@ -236,12 +244,14 @@ class CClassDictionary {
         if (id >= m_classes.size())
             LO6RS_FAIL(ctx, CError("binary class index out of range"));
         const auto& cls = m_classes[id];
-        CCallStackDebugContext::CFrame frame(ctx, {"validate Binary class ancestry", {}, {}, cls.m_name});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"validate Binary class ancestry", {}, {}, cls.m_name});
         if (cls.m_parent) {
             if (*cls.m_parent >= id)
                 LO6RS_FAIL(ctx, CError("invalid binary class parent"));
             const auto status = flattenImpl(*cls.m_parent, fields, names, c, depth - 1, ctx);
-            if (status.encounteredError()) return status;
+            if (status.encounteredError())
+                return status;
         }
         for (auto& p : cls.m_properties) {
             if (fields.size() >= c.limits().m_maxCollection)
@@ -300,19 +310,22 @@ public:
             if (!id.value())
                 return std::string{};
             if (id.value() > m_classes.size())
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid binary class index"));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid binary class index"));
             return m_classes[id.value() - 1].m_name;
         }
         auto name = m_values.readStringImpl(in, c, ctx, StreamStringRole::CLASS_NAME);
         if (name.encounteredError())
             return name;
-        if (!name.value().empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
+        if (!name.value().empty() &&
+            m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
             auto stored = m_index.readImpl(in, ctx);
             if (stored.encounteredError())
                 return Result::propagateFailure(stored);
             if (stored.value() > std::numeric_limits<std::uint32_t>::max())
-                LO6RS_FAIL(ctx, CError(ErrorCode::BINARY_VERSION_OUT_OF_RANGE,
-                             "external binary class version out of range: " + name.value()));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::BINARY_VERSION_OUT_OF_RANGE,
+                                  "external binary class version out of range: " + name.value()));
             const auto expected = versionImpl(name.value(), c, ctx);
             if (expected.encounteredError())
                 return Result::propagateFailure(expected);
@@ -333,7 +346,8 @@ public:
     }
     const CBinaryRecoveredField* recoveredField(const CClassInfo& cls,
                                                 std::string_view name) const {
-        if (auto plan = m_recoveryPlans.find(CClassReference(&cls)); plan != m_recoveryPlans.end()) {
+        if (auto plan = m_recoveryPlans.find(CClassReference(&cls));
+            plan != m_recoveryPlans.end()) {
             auto i = plan->second.find(std::string(name));
             if (i != plan->second.end())
                 return &i->second;
@@ -403,8 +417,9 @@ public:
                     throw CLegacyException("unrecognized binary property: " + ptr->m_name);
                 if (recovery_ptr && recovery_ptr->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
                     !direct_opaque_shape(ptr->m_type, c.limits().m_maxDepth))
-                    throw CLegacyException("opaque direct-object field may depend on external identities: " +
-                                 ptr->m_name);
+                    throw CLegacyException(
+                        "opaque direct-object field may depend on external identities: " +
+                        ptr->m_name);
                 if (typed_recovery_bool)
                     if (auto type_ptr = scalar_descriptor(ptr->m_type))
                         recovery_plan.emplace(ptr->m_name,
@@ -464,14 +479,15 @@ public:
         if (known_order_mismatch_bool && direction == StreamDirection::READ &&
             !c.allowsBinaryKnownFieldMismatch()) {
             if (!c.policy().m_authorizeBinarySchemaMismatch)
-                throw CLegacyException("binary class schema mismatch requires application authorization: " +
-                             name);
+                throw CLegacyException(
+                    "binary class schema mismatch requires application authorization: " + name);
             memory::Vector<CBinaryPropertyLayout> actual;
             actual.reserve(stored.size());
             for (const auto* property_ptr : stored)
                 actual.push_back(*property_ptr);
             if (!c.policy().m_authorizeBinarySchemaMismatch({name, actual, expected}))
-                throw CLegacyException("application rejected binary class schema mismatch: " + name);
+                throw CLegacyException("application rejected binary class schema mismatch: " +
+                                       name);
         }
         m_recoveryPlans.emplace(CClassReference(&cls), std::move(recovery_plan));
         auto [i, inserted] = m_plans.emplace(CClassReference(&cls), std::move(order));
@@ -488,12 +504,16 @@ public:
         std::ostream out(&bounded);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             if (const auto status = metadata.index().writeImpl(out, m_externalEvidence.size(), ctx);
-                status.encounteredError()) return Result::propagateFailure(status);
+                status.encounteredError())
+                return Result::propagateFailure(status);
             for (const auto& [name, evidence] : m_externalEvidence) {
-                if (const auto status = metadata.writeStringImpl(out, name, c, StreamStringRole::CLASS_NAME, ctx);
-                    status.encounteredError()) return Result::propagateFailure(status);
+                if (const auto status =
+                        metadata.writeStringImpl(out, name, c, StreamStringRole::CLASS_NAME, ctx);
+                    status.encounteredError())
+                    return Result::propagateFailure(status);
                 if (const auto status = write_digest_record_impl(out, evidence, c, ctx);
-                    status.encounteredError()) return Result::propagateFailure(status);
+                    status.encounteredError())
+                    return Result::propagateFailure(status);
             }
             if (!out)
                 LO6RS_FAIL(ctx, CError("binary external class evidence byte limit exceeded"));
@@ -501,44 +521,60 @@ public:
         }
         if (!m_configuration.m_externalClasses) {
             if (const auto status = metadata.index().writeImpl(out, m_classes.size(), ctx);
-                status.encounteredError()) return Result::propagateFailure(status);
-            if (const auto status = detail::write_bytes_impl(out, std::move(m_classBuffer).str(), ctx);
-                status.encounteredError()) return Result::propagateFailure(status);
+                status.encounteredError())
+                return Result::propagateFailure(status);
+            if (const auto status =
+                    detail::write_bytes_impl(out, std::move(m_classBuffer).str(), ctx);
+                status.encounteredError())
+                return Result::propagateFailure(status);
         }
         auto schema_ptr = dynamic_property_schema();
         auto types = schema_ptr ? schema_ptr->types() : std::span<const CDynamicPropertyType>{};
         if (types.size() > c.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("binary dynamic type count exceeded"));
         if (const auto status = metadata.index().writeImpl(out, types.size(), ctx);
-            status.encounteredError()) return Result::propagateFailure(status);
+            status.encounteredError())
+            return Result::propagateFailure(status);
         memory::Vector<CBinaryPropertyLayout> vocabulary;
         for (auto& t : types) {
-            if (const auto status = metadata.writeStringImpl(out, t.m_tag, c, StreamStringRole::SCHEMA, ctx);
-                status.encounteredError()) return Result::propagateFailure(status);
+            if (const auto status =
+                    metadata.writeStringImpl(out, t.m_tag, c, StreamStringRole::SCHEMA, ctx);
+                status.encounteredError())
+                return Result::propagateFailure(status);
             // Native descriptor description remains a legacy semantic contract.
             auto type = describe(*t.m_pType, m_configuration, c, c.limits().m_maxDepth);
-            if (const auto status = metadata.writeTypeImpl(out, type, c, c.limits().m_maxDepth, ctx);
-                status.encounteredError()) return Result::propagateFailure(status);
+            if (const auto status =
+                    metadata.writeTypeImpl(out, type, c, c.limits().m_maxDepth, ctx);
+                status.encounteredError())
+                return Result::propagateFailure(status);
             if (m_configuration.m_pDynamicVocabularyDigest)
                 vocabulary.push_back({std::string(t.m_tag), std::move(type)});
         }
         const CSchemaFingerprintLimits limits{c.limits().m_maxGraphBytes, c.limits().m_maxDepth};
-        const auto write_evidence = [&](const CStreamDigest& digest, const Result& candidate) -> Status {
-            if (candidate.encounteredError()) return Status::propagateFailure(candidate);
+        const auto write_evidence = [&](const CStreamDigest& digest,
+                                        const Result& candidate) -> Status {
+            if (candidate.encounteredError())
+                return Status::propagateFailure(candidate);
             return write_digest_evidence_impl(out, digest, candidate.value(), c, ctx);
         };
         if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest) {
-            const auto status = write_evidence(*digest_ptr, canonical_class_dictionary_impl(m_classes, limits, ctx));
-            if (status.encounteredError()) return Result::propagateFailure(status);
+            const auto status = write_evidence(
+                *digest_ptr, canonical_class_dictionary_impl(m_classes, limits, ctx));
+            if (status.encounteredError())
+                return Result::propagateFailure(status);
         }
         if (const auto& digest_ptr = m_configuration.m_pClassDescriptionDigest)
             for (std::size_t i = 0; i < m_classes.size(); ++i) {
-                const auto status = write_evidence(*digest_ptr, canonical_class_description_impl(m_classes, i, limits, ctx));
-                if (status.encounteredError()) return Result::propagateFailure(status);
+                const auto status = write_evidence(
+                    *digest_ptr, canonical_class_description_impl(m_classes, i, limits, ctx));
+                if (status.encounteredError())
+                    return Result::propagateFailure(status);
             }
         if (const auto& digest_ptr = m_configuration.m_pDynamicVocabularyDigest) {
-            const auto status = write_evidence(*digest_ptr, canonical_dynamic_vocabulary_impl(vocabulary, limits, ctx));
-            if (status.encounteredError()) return Result::propagateFailure(status);
+            const auto status = write_evidence(
+                *digest_ptr, canonical_dynamic_vocabulary_impl(vocabulary, limits, ctx));
+            if (status.encounteredError())
+                return Result::propagateFailure(status);
         }
         if (!out)
             LO6RS_FAIL(ctx, CError("binary class dictionary byte limit exceeded"));
@@ -557,75 +593,99 @@ public:
             LO6RS_FAIL(ctx, CError("binary class dictionary byte limit exceeded"));
         const auto metadata = classMetadata();
         std::istringstream in{std::string(bytes)};
-        const auto n = m_configuration.m_externalClasses ? CResult<std::size_t>(std::size_t{0})
-            : read_dictionary_count_impl(in, metadata.index(), c, ctx);
-        if (n.encounteredError()) return Status::propagateFailure(n);
+        const auto n = m_configuration.m_externalClasses
+                           ? CResult<std::size_t>(std::size_t{0})
+                           : read_dictionary_count_impl(in, metadata.index(), c, ctx);
+        if (n.encounteredError())
+            return Status::propagateFailure(n);
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
             if (n.value() && !m_configuration.m_pClassDescriptionDigest)
                 LO6RS_FAIL(ctx, CError("missing external class digest algorithm"));
             for (std::size_t i = 0; i < n.value(); ++i) {
                 auto name = metadata.readStringImpl(in, c, StreamStringRole::CLASS_NAME, ctx);
-                if (name.encounteredError()) return Status::propagateFailure(name);
+                if (name.encounteredError())
+                    return Status::propagateFailure(name);
                 if (name.value().empty() || m_externalEvidence.contains(name.value()))
                     LO6RS_FAIL(ctx, CError("empty or duplicate external class evidence identity"));
-                auto evidence = read_digest_record_impl(in, *m_configuration.m_pClassDescriptionDigest, c, ctx);
-                if (evidence.encounteredError()) return Status::propagateFailure(evidence);
-                m_externalEvidence.emplace(::lo6rs::detail::take_fresh_success(std::move(name)),
+                auto evidence =
+                    read_digest_record_impl(in, *m_configuration.m_pClassDescriptionDigest, c, ctx);
+                if (evidence.encounteredError())
+                    return Status::propagateFailure(evidence);
+                m_externalEvidence.emplace(
+                    ::lo6rs::detail::take_fresh_success(std::move(name)),
                     ::lo6rs::detail::take_fresh_success(std::move(evidence)));
             }
             return require_end_impl(in, ctx);
         }
         if (m_configuration.m_externalClasses) {
             const auto status = installExternalClassesImpl(c, dynamic_enabled_bool, ctx);
-            if (status.encounteredError()) return status;
+            if (status.encounteredError())
+                return status;
         }
         for (std::size_t i = 0; i < n.value(); ++i) {
-            auto cls = metadata.readClassImpl(in, i, c,
-                dynamic_enabled_bool ? std::string_view(DYNAMIC_SECTION_NAME) : std::string_view{}, ctx);
-            if (cls.encounteredError()) return Status::propagateFailure(cls);
-            const auto appended = m_classIds.appendImpl(cls.value().m_name, c.limits().m_maxCollection, ctx);
-            if (appended.encounteredError()) return Status::propagateFailure(appended);
+            auto cls = metadata.readClassImpl(
+                in, i, c,
+                dynamic_enabled_bool ? std::string_view(DYNAMIC_SECTION_NAME) : std::string_view{},
+                ctx);
+            if (cls.encounteredError())
+                return Status::propagateFailure(cls);
+            const auto appended =
+                m_classIds.appendImpl(cls.value().m_name, c.limits().m_maxCollection, ctx);
+            if (appended.encounteredError())
+                return Status::propagateFailure(appended);
             m_classes.push_back(::lo6rs::detail::take_fresh_success(std::move(cls)));
             memory::Vector<const CBinaryPropertyLayout*> flattened;
             const auto valid = flattenImpl(i, flattened, c, c.limits().m_maxDepth, ctx);
-            if (valid.encounteredError()) return valid;
+            if (valid.encounteredError())
+                return valid;
         }
         const auto types = read_dictionary_count_impl(in, metadata.index(), c, ctx);
-        if (types.encounteredError()) return Status::propagateFailure(types);
+        if (types.encounteredError())
+            return Status::propagateFailure(types);
         memory::UnorderedSet<std::string> tags;
         for (std::size_t i = 0; i < types.value(); ++i) {
             auto tag = metadata.readStringImpl(in, c, StreamStringRole::SCHEMA, ctx);
-            if (tag.encounteredError()) return Status::propagateFailure(tag);
+            if (tag.encounteredError())
+                return Status::propagateFailure(tag);
             if (tag.value().empty() || !tags.insert(tag.value()).second)
                 LO6RS_FAIL(ctx, CError("invalid binary dynamic type tag"));
             auto type = metadata.readTypeImpl(in, c, c.limits().m_maxDepth, ctx);
-            if (type.encounteredError()) return Status::propagateFailure(type);
+            if (type.encounteredError())
+                return Status::propagateFailure(type);
             m_dynamicTypes.push_back({::lo6rs::detail::take_fresh_success(std::move(tag)),
-                ::lo6rs::detail::take_fresh_success(std::move(type))});
+                                      ::lo6rs::detail::take_fresh_success(std::move(type))});
         }
         if (!dynamic_enabled_bool && !m_dynamicTypes.empty())
             LO6RS_FAIL(ctx, CError("unexpected binary dynamic vocabulary"));
         const CSchemaFingerprintLimits limits{c.limits().m_maxGraphBytes, c.limits().m_maxDepth};
-        const auto read_evidence = [&](const CStreamDigest& digest, const CResult<std::string>& candidate)
-            -> CResult<CDigestEvidence> {
-            if (candidate.encounteredError()) return CResult<CDigestEvidence>::propagateFailure(candidate);
+        const auto read_evidence =
+            [&](const CStreamDigest& digest,
+                const CResult<std::string>& candidate) -> CResult<CDigestEvidence> {
+            if (candidate.encounteredError())
+                return CResult<CDigestEvidence>::propagateFailure(candidate);
             return read_verified_digest_impl(in, digest, candidate.value(), c, ctx);
         };
         if (const auto& digest_ptr = m_configuration.m_pClassDictionaryDigest) {
-            auto evidence = read_evidence(*digest_ptr, canonical_class_dictionary_impl(m_classes, limits, ctx));
-            if (evidence.encounteredError()) return Status::propagateFailure(evidence);
+            auto evidence =
+                read_evidence(*digest_ptr, canonical_class_dictionary_impl(m_classes, limits, ctx));
+            if (evidence.encounteredError())
+                return Status::propagateFailure(evidence);
             m_classDictionaryEvidence = ::lo6rs::detail::take_fresh_success(std::move(evidence));
         }
         if (const auto& digest_ptr = m_configuration.m_pClassDescriptionDigest)
             for (std::size_t i = 0; i < m_classes.size(); ++i) {
-                auto evidence = read_evidence(*digest_ptr, canonical_class_description_impl(m_classes, i, limits, ctx));
-                if (evidence.encounteredError()) return Status::propagateFailure(evidence);
-                m_classDescriptionEvidence.emplace(m_classes[i].m_name,
-                    ::lo6rs::detail::take_fresh_success(std::move(evidence)));
+                auto evidence = read_evidence(
+                    *digest_ptr, canonical_class_description_impl(m_classes, i, limits, ctx));
+                if (evidence.encounteredError())
+                    return Status::propagateFailure(evidence);
+                m_classDescriptionEvidence.emplace(
+                    m_classes[i].m_name, ::lo6rs::detail::take_fresh_success(std::move(evidence)));
             }
         if (const auto& digest_ptr = m_configuration.m_pDynamicVocabularyDigest) {
-            auto evidence = read_evidence(*digest_ptr, canonical_dynamic_vocabulary_impl(m_dynamicTypes, limits, ctx));
-            if (evidence.encounteredError()) return Status::propagateFailure(evidence);
+            auto evidence = read_evidence(
+                *digest_ptr, canonical_dynamic_vocabulary_impl(m_dynamicTypes, limits, ctx));
+            if (evidence.encounteredError())
+                return Status::propagateFailure(evidence);
             m_dynamicVocabularyEvidence = ::lo6rs::detail::take_fresh_success(std::move(evidence));
         }
         return require_end_impl(in, ctx);

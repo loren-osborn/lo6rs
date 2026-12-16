@@ -19,10 +19,12 @@ void check(bool condition, std::source_location loc = std::source_location::curr
 int main() {
     check(tryLengthPrefixedString(nullptr).encounteredError());
     check(tryLengthPrefixedTerminatedString(nullptr).encounteredError());
-    check(tryLengthPrefixedTerminatedString(varuint_index(), static_cast<EmbeddedNulPolicy>(-1)).encounteredError());
+    check(tryLengthPrefixedTerminatedString(varuint_index(), static_cast<EmbeddedNulPolicy>(-1))
+              .encounteredError());
     check(tryHexTextString(nullptr).encounteredError());
     const auto length = tryLengthPrefixedString(varuint_index());
-    const auto terminated = tryLengthPrefixedTerminatedString(varuint_index(), EmbeddedNulPolicy::ALLOW);
+    const auto terminated =
+        tryLengthPrefixedTerminatedString(varuint_index(), EmbeddedNulPolicy::ALLOW);
     check(length.hasValue() && terminated.hasValue());
     const auto hex = tryHexTextString(length.value());
     check(hex.hasValue());

@@ -51,7 +51,7 @@ public:
     CStringDictionary(BinaryOffsetEncoding offsets_encoding, const CStreamIndexCodec& index)
         : m_offsetsEncoding(offsets_encoding), m_index(index) {}
     CResult<std::size_t> internStringImpl(std::string_view value, const CContext& c,
-                                         CCallStackDebugContext& context) override {
+                                          CCallStackDebugContext& context) override {
         CCallStackDebugContext::CFrame frame(context, {"intern Binary string"});
         if (value.size() > c.limits().m_maxString)
             LO6RS_FAIL(context, CError("binary string limit exceeded"));
@@ -100,7 +100,7 @@ public:
     /// Install an ordered, immutable logical mapping in a fresh session.
     /// Reject duplicates and limits before publishing the candidate.
     CResult<std::monostate> installFixedImpl(const memory::Vector<std::string>& entries,
-                                            const CContext& c, CCallStackDebugContext& context) {
+                                             const CContext& c, CCallStackDebugContext& context) {
         CCallStackDebugContext::CFrame frame(context, {"install fixed Binary string dictionary"});
         if (initialized())
             LO6RS_FAIL(context, CError("binary string dictionary already initialized"));
@@ -132,8 +132,7 @@ public:
             return CResult<std::string>::propagateFailure(width_result);
         const auto width = width_result.value();
         const auto limit = std::min(c.limits().m_maxGraphBytes, std::string{}.max_size());
-        if (m_offsets.size() > c.limits().m_maxCollection ||
-            m_offsets.size() >= limit / width ||
+        if (m_offsets.size() > c.limits().m_maxCollection || m_offsets.size() >= limit / width ||
             m_blob.size() > limit - (m_offsets.size() + 1) * width)
             LO6RS_FAIL(context, CError("binary string dictionary byte limit exceeded"));
         if (width == 4 && m_blob.size() > UINT32_MAX)
@@ -147,8 +146,9 @@ public:
             return CResult<std::string>::propagateFailure(status);
         // N starts plus terminal offset. Equal adjacent offsets encode empty strings.
         auto put_offset = [&](std::size_t offset) {
-            return width == 4 ? detail::write_fixed_impl(out, static_cast<std::uint32_t>(offset), context)
-                              : detail::write_fixed_impl(out, static_cast<std::uint64_t>(offset), context);
+            return width == 4
+                       ? detail::write_fixed_impl(out, static_cast<std::uint32_t>(offset), context)
+                       : detail::write_fixed_impl(out, static_cast<std::uint64_t>(offset), context);
         };
         for (auto offset : m_offsets) {
             auto result = put_offset(offset);
@@ -166,7 +166,7 @@ public:
     /// Decode and validate a complete section before publishing a fixed reader pool.
     /// Failure leaves the original pool untouched, including its initialization state.
     CResult<std::monostate> decodeStringsImpl(std::string_view bytes, const CContext& c,
-                                             CCallStackDebugContext& context) {
+                                              CCallStackDebugContext& context) {
         CCallStackDebugContext::CFrame frame(context, {"decode Binary string dictionary"});
         if (initialized())
             LO6RS_FAIL(context, CError("binary string dictionary already initialized"));
@@ -213,7 +213,7 @@ public:
             (n ? end.value() < candidate.m_offsets.back() : end.value() != 0))
             LO6RS_FAIL(context, CError("invalid terminal string offset or section extent"));
         auto payload = bytes_read_impl(in, static_cast<std::size_t>(end.value()),
-                                      c.limits().m_maxGraphBytes, context);
+                                       c.limits().m_maxGraphBytes, context);
         if (payload.encounteredError())
             return CResult<std::monostate>::propagateFailure(payload);
         candidate.m_blob = ::lo6rs::detail::take_fresh_success(std::move(payload));
@@ -228,8 +228,8 @@ public:
         publish(candidate);
         return std::monostate{};
     }
-    [[nodiscard]] CResult<std::monostate> tryInstallFixed(const memory::Vector<std::string>& entries,
-                                                        const CContext& c) {
+    [[nodiscard]] CResult<std::monostate>
+    tryInstallFixed(const memory::Vector<std::string>& entries, const CContext& c) {
         CCallStackDebugContext context;
         return installFixedImpl(entries, c, context);
     }
@@ -237,7 +237,8 @@ public:
         CCallStackDebugContext context;
         return encodeStringsImpl(c, context);
     }
-    [[nodiscard]] CResult<std::monostate> tryDecodeStrings(std::string_view bytes, const CContext& c) {
+    [[nodiscard]] CResult<std::monostate> tryDecodeStrings(std::string_view bytes,
+                                                           const CContext& c) {
         CCallStackDebugContext context;
         return decodeStringsImpl(bytes, c, context);
     }

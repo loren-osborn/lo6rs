@@ -90,7 +90,8 @@ class CTreeDiscovery {
         while (auto key = m_format.m_pNextField(in, c)) {
             if (record_ptr->m_fields.size() >= c.limits().m_maxCollection ||
                 !keys.insert(*key).second)
-                throw CLegacyException("duplicate tree field or field limit exceeded during discovery");
+                throw CLegacyException(
+                    "duplicate tree field or field limit exceeded during discovery");
             record_ptr->m_fields.push_back({std::move(*key), m_format.m_pReadGeneric(in, opaque)});
             m_format.m_pFieldEndRead(in);
         }

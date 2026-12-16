@@ -110,7 +110,8 @@ void errors() {
     }
     std::ostringstream result_out;
     check(codec_ptr->tryWrite(result_out, "\xe2", context).encounteredError() &&
-              result_out.str().empty(), "result malformed source is not published");
+              result_out.str().empty(),
+          "result malformed source is not published");
     std::istringstream result_split("1;\xe2!");
     check(codec_ptr->tryRead(result_split, context).encounteredError() && result_split.get() == '!',
           "result malformed extent leaves following field alone");

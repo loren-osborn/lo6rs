@@ -33,19 +33,23 @@ class CChecksumField final : public CNativeFieldCodec {
             std::reverse(result.begin(), result.end());
         return result;
     }
-    CResult<std::string> read_checked(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const {
+    CResult<std::string> read_checked(std::istream& in, const CContext& c,
+                                      CCallStackDebugContext& ctx) const {
         const auto checked = check(c, ctx);
         if (checked.encounteredError())
             return CResult<std::string>::propagateFailure(checked);
         std::string bytes;
-        const auto read = read_framed_value_impl(*m_pFrame, in, c, [&](std::istream& field) -> FieldStatus {
-            for (auto ch = field.rdbuf()->sbumpc(); ch != EOF; ch = field.rdbuf()->sbumpc()) {
-                if (bytes.size() == c.limits().m_maxGraphBytes)
-                    LO6RS_FAIL(ctx, CError("checksum field exceeds byte limit"));
-                bytes.push_back(static_cast<char>(ch));
-            }
-            return std::monostate{};
-        }, ctx);
+        const auto read = read_framed_value_impl(
+            *m_pFrame, in, c,
+            [&](std::istream& field) -> FieldStatus {
+                for (auto ch = field.rdbuf()->sbumpc(); ch != EOF; ch = field.rdbuf()->sbumpc()) {
+                    if (bytes.size() == c.limits().m_maxGraphBytes)
+                        LO6RS_FAIL(ctx, CError("checksum field exceeds byte limit"));
+                    bytes.push_back(static_cast<char>(ch));
+                }
+                return std::monostate{};
+            },
+            ctx);
         if (read.encounteredError())
             return CResult<std::string>::propagateFailure(read);
         if (bytes.size() < m_digestBytes)
@@ -68,10 +72,12 @@ class CChecksumField final : public CNativeFieldCodec {
                    DigestPlacement placement, DigestByteOrder byte_order)
         : m_pFrame(std::move(frame_ptr)), m_pDigest(std::move(digest_ptr)),
           m_digestBytes(digest_bytes), m_placement(placement), m_byteOrder(byte_order) {}
+
 public:
     static FrameResult createImpl(std::shared_ptr<const CStreamFieldCodec> frame_ptr,
-        std::shared_ptr<const CStreamDigest> digest_ptr, std::size_t digest_bytes,
-        DigestPlacement placement, DigestByteOrder byte_order, CCallStackDebugContext& ctx) {
+                                  std::shared_ptr<const CStreamDigest> digest_ptr,
+                                  std::size_t digest_bytes, DigestPlacement placement,
+                                  DigestByteOrder byte_order, CCallStackDebugContext& ctx) {
         const auto frame = require_payload_frame_impl(frame_ptr, ctx);
         if (frame.encounteredError())
             return FrameResult::propagateFailure(frame);
@@ -113,19 +119,22 @@ public:
         const auto evidence = digest(body.value(), ctx);
         if (evidence.encounteredError())
             return FieldStatus::propagateFailure(evidence);
-        return write_framed_value_impl(*m_pFrame, out, c, [&](std::ostream& payload) -> FieldStatus {
-            if (m_placement == DigestPlacement::PREFIX) {
-                const auto prefix = detail::write_bytes_impl(payload, evidence.value(), ctx);
-                if (prefix.encounteredError())
-                    return prefix;
-            }
-            const auto data = detail::write_bytes_impl(payload, body.value(), ctx);
-            if (data.encounteredError())
-                return data;
-            if (m_placement == DigestPlacement::TRAILER)
-                return detail::write_bytes_impl(payload, evidence.value(), ctx);
-            return std::monostate{};
-        }, ctx);
+        return write_framed_value_impl(
+            *m_pFrame, out, c,
+            [&](std::ostream& payload) -> FieldStatus {
+                if (m_placement == DigestPlacement::PREFIX) {
+                    const auto prefix = detail::write_bytes_impl(payload, evidence.value(), ctx);
+                    if (prefix.encounteredError())
+                        return prefix;
+                }
+                const auto data = detail::write_bytes_impl(payload, body.value(), ctx);
+                if (data.encounteredError())
+                    return data;
+                if (m_placement == DigestPlacement::TRAILER)
+                    return detail::write_bytes_impl(payload, evidence.value(), ctx);
+                return std::monostate{};
+            },
+            ctx);
     }
     FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
                          CCallStackDebugContext& ctx) const override {
@@ -140,7 +149,8 @@ public:
             LO6RS_FAIL(ctx, CError("unconsumed checksum field payload"));
         return std::monostate{};
     }
-    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+    FieldStatus skipImpl(std::istream& in, const CContext& c,
+                         CCallStackDebugContext& ctx) const override {
         const auto decoded = read_checked(in, c, ctx);
         if (decoded.encounteredError())
             return FieldStatus::propagateFailure(decoded);
@@ -157,20 +167,22 @@ public:
  * as produced by the algorithm or reversed; no implicit numeric conversion.
  */
 inline auto tryChecksummedField(std::shared_ptr<const CStreamFieldCodec> frame_ptr,
-    std::shared_ptr<const CStreamDigest> digest_ptr, std::size_t digest_bytes,
-    DigestPlacement placement = DigestPlacement::TRAILER,
-    DigestByteOrder byte_order = DigestByteOrder::AS_PRODUCED) {
+                                std::shared_ptr<const CStreamDigest> digest_ptr,
+                                std::size_t digest_bytes,
+                                DigestPlacement placement = DigestPlacement::TRAILER,
+                                DigestByteOrder byte_order = DigestByteOrder::AS_PRODUCED) {
     CCallStackDebugContext ctx;
     return stream_detail::CChecksumField::createImpl(std::move(frame_ptr), std::move(digest_ptr),
-        digest_bytes, placement, byte_order, ctx);
+                                                     digest_bytes, placement, byte_order, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
-inline std::shared_ptr<const CStreamFieldCodec> checksummed_field(std::shared_ptr<const CStreamFieldCodec> frame_ptr,
-    std::shared_ptr<const CStreamDigest> digest_ptr, std::size_t digest_bytes,
-    DigestPlacement placement = DigestPlacement::TRAILER,
-    DigestByteOrder byte_order = DigestByteOrder::AS_PRODUCED) {
-    return detail::legacy_result_value(tryChecksummedField(std::move(frame_ptr), std::move(digest_ptr),
-        digest_bytes, placement, byte_order));
+inline std::shared_ptr<const CStreamFieldCodec>
+checksummed_field(std::shared_ptr<const CStreamFieldCodec> frame_ptr,
+                  std::shared_ptr<const CStreamDigest> digest_ptr, std::size_t digest_bytes,
+                  DigestPlacement placement = DigestPlacement::TRAILER,
+                  DigestByteOrder byte_order = DigestByteOrder::AS_PRODUCED) {
+    return detail::legacy_result_value(tryChecksummedField(
+        std::move(frame_ptr), std::move(digest_ptr), digest_bytes, placement, byte_order));
 }
 #endif
 } // namespace lo6rs::serialization

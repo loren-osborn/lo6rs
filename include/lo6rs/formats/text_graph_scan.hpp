@@ -111,12 +111,15 @@ class CMergeGraphScanner {
             return opening;
         return walk(body, '}', depth, ctx);
     }
-    Status definition(const CInlineGraphReference& ref, std::size_t depth, CCallStackDebugContext& ctx) {
-        CCallStackDebugContext::CFrame frame(ctx, {"discover Text graph definition", {}, {}, ref.m_name});
+    Status definition(const CInlineGraphReference& ref, std::size_t depth,
+                      CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"discover Text graph definition", {}, {}, ref.m_name});
         auto status = note(ref, ctx);
         if (status.encounteredError())
             return status;
-        if (m_records.size() >= m_context.limits().m_maxCollection || m_definitions.contains(ref.m_identity))
+        if (m_records.size() >= m_context.limits().m_maxCollection ||
+            m_definitions.contains(ref.m_identity))
             LO6RS_FAIL(ctx, CError("duplicate graph definition or node limit exceeded"));
         auto index = m_records.size();
         m_definitions.emplace(ref.m_identity, index);
@@ -131,8 +134,11 @@ class CMergeGraphScanner {
         if (opening.encounteredError())
             return opening;
         const auto close = open == '(' ? ')' : open == '[' ? ']' : '}';
-        auto body_status = walk(body, context_execution(m_context).m_pTextClassBodies ? close :
-                      text_syntax(m_context).m_objectClose, depth, ctx);
+        auto body_status = walk(body,
+                                context_execution(m_context).m_pTextClassBodies
+                                    ? close
+                                    : text_syntax(m_context).m_objectClose,
+                                depth, ctx);
         if (body_status.encounteredError())
             return body_status;
         if (context_execution(m_context).m_pTextClassBodies) {
@@ -185,7 +191,8 @@ class CMergeGraphScanner {
         if (id.encounteredError())
             return Status::propagateFailure(id);
         std::istringstream name_stream(raw);
-        auto name = read_quoted_string_impl(name_stream, m_context.limits().m_maxString, std::string{}, ctx);
+        auto name = read_quoted_string_impl(name_stream, m_context.limits().m_maxString,
+                                            std::string{}, ctx);
         if (name.encounteredError())
             return Status::propagateFailure(name);
         CInlineGraphReference ref{::lo6rs::detail::take_fresh_success(std::move(name)),

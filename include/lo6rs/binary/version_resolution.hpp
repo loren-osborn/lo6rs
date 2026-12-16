@@ -22,12 +22,15 @@ namespace detail {
 /// Evidence is borrowed for the synchronous call; the selected layout is not changed.
 [[nodiscard]] inline CResult<std::monostate>
 authorize_binary_version_impl(const CBinaryVersionMismatch& evidence,
-                              const BinaryVersionResolver& resolver, CCallStackDebugContext& context) {
+                              const BinaryVersionResolver& resolver,
+                              CCallStackDebugContext& context) {
     if (evidence.m_stored == evidence.m_expected || (resolver && resolver(evidence)))
         return std::monostate{};
-    CCallStackDebugContext::CFrame frame(context, {"external Binary version", {}, {}, std::string(evidence.m_className)});
+    CCallStackDebugContext::CFrame frame(
+        context, {"external Binary version", {}, {}, std::string(evidence.m_className)});
     LO6RS_FAIL(context, CError(ErrorCode::BINARY_VERSION_MISMATCH,
-                              "external binary class version mismatch: " + std::string(evidence.m_className)));
+                               "external binary class version mismatch: " +
+                                   std::string(evidence.m_className)));
 }
 } // namespace detail
 [[nodiscard]] inline CResult<std::monostate>
@@ -40,7 +43,8 @@ tryAuthorizeBinaryVersion(const CBinaryVersionMismatch& evidence,
 inline void authorizeBinaryVersion(const CBinaryVersionMismatch& evidence,
                                    const BinaryVersionResolver& resolver = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    (void)::lo6rs::detail::take_fresh_success(detail::authorize_binary_version_impl(evidence, resolver, context));
+    (void)::lo6rs::detail::take_fresh_success(
+        detail::authorize_binary_version_impl(evidence, resolver, context));
 }
 #endif
 } // namespace lo6rs::serialization

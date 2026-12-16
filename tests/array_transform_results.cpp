@@ -6,7 +6,10 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
 void check(bool condition, std::source_location location = std::source_location::current()) {
-    if (!condition) { std::fprintf(stderr, "failed at %u\n", location.line()); std::abort(); }
+    if (!condition) {
+        std::fprintf(stderr, "failed at %u\n", location.line());
+        std::abort();
+    }
 }
 void test() {
     CCallStackDebugContext ctx;
@@ -38,5 +41,7 @@ void test() {
     invalid.setstate(std::ios::badbit);
     check(transform.value()->encodeImpl("aAbBxcCdDy", invalid, ctx).encounteredError());
 }
+} // namespace
+int main() {
+    test();
 }
-int main() { test(); }

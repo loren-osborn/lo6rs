@@ -26,7 +26,8 @@ int main() {
     check(zero.hasValue() && zero.value() == 0);
     for (const auto* bad_ptr : {"", "-1", "+1", "1a", " 2", "1/2"}) {
         const auto result = command_index_impl(bad_ptr, ctx);
-        check(result.encounteredError() && result.getError()->code() == ErrorCode::INVALID_TEXT_NUMBER);
+        check(result.encounteredError() &&
+              result.getError()->code() == ErrorCode::INVALID_TEXT_NUMBER);
     }
     check(command_index_impl(std::string_view{}, ctx).encounteredError());
     check(command_index_impl(std::to_string(max_index) + "0", ctx).encounteredError());
@@ -50,19 +51,23 @@ int main() {
     check(escaped_name.hasValue() && escaped_name.value() == "quote\"here");
     std::istringstream missing(" ");
     const auto missing_name = command_field_name_impl(missing, ctx);
-    check(missing_name.encounteredError() && missing_name.getError()->code() == ErrorCode::MISSING_TEXT_NAME);
+    check(missing_name.encounteredError() &&
+          missing_name.getError()->code() == ErrorCode::MISSING_TEXT_NAME);
     std::istringstream invalid("\"bad\\q\"");
     const auto invalid_name = command_field_name_impl(invalid, ctx);
-    check(invalid_name.encounteredError() && invalid_name.getError()->code() == ErrorCode::INVALID_TEXT_ESCAPE);
+    check(invalid_name.encounteredError() &&
+          invalid_name.getError()->code() == ErrorCode::INVALID_TEXT_ESCAPE);
     std::istringstream truncated("\"unfinished");
     check(command_field_name_impl(truncated, ctx).encounteredError());
     std::istringstream masked("name");
     masked.exceptions(std::ios::failbit);
     const auto mask = command_field_name_impl(masked, ctx);
-    check(mask.encounteredError() && mask.getError()->code() == ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(mask.encounteredError() &&
+          mask.getError()->code() == ErrorCode::INVALID_STREAM_CONFIGURATION);
     std::istringstream oversized("\"" + std::string(4097, 'x') + "\"");
     const auto limited = command_field_name_impl(oversized, ctx);
-    check(limited.encounteredError() && limited.getError()->code() == ErrorCode::STRING_LIMIT_EXCEEDED);
+    check(limited.encounteredError() &&
+          limited.getError()->code() == ErrorCode::STRING_LIMIT_EXCEEDED);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;

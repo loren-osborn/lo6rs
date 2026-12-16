@@ -256,53 +256,75 @@ template <class F> const CFormat& format() {
 #endif
         if constexpr (detail::NativeSequence<F>)
             result.m_pResultSequence = &detail::native_sequence_result_codec<F>();
-        else if constexpr (requires { { F::sequenceResultCodec() } -> std::same_as<const CSequenceResultCodec&>; })
+        else if constexpr (requires {
+                               {
+                                   F::sequenceResultCodec()
+                               } -> std::same_as<const CSequenceResultCodec&>;
+                           })
             result.m_pResultSequence = &F::sequenceResultCodec();
         if constexpr (detail::NativeCountedSequence<F>) {
-            static const CTableCountResultCodec table{&F::sequenceBeginWriteImpl, &F::sequenceBeginReadImpl,
-                [](std::istream&, CCallStackDebugContext&) -> CResult<std::monostate> { return std::monostate{}; },
-                [](std::istream&, CCallStackDebugContext&) -> CResult<std::monostate> { return std::monostate{}; }};
+            static const CTableCountResultCodec table{
+                &F::sequenceBeginWriteImpl, &F::sequenceBeginReadImpl,
+                [](std::istream&, CCallStackDebugContext&) -> CResult<std::monostate> {
+                    return std::monostate{};
+                },
+                [](std::istream&, CCallStackDebugContext&) -> CResult<std::monostate> {
+                    return std::monostate{};
+                }};
             result.m_pResultTableCount = &table;
         } else if constexpr (detail::NativeTextSequence<F>) {
             // Ordinary Text opening deliberately ignores property-specific configuration.
             static const CTableCountResultCodec table{
                 [](std::ostream& out, std::size_t n, CCallStackDebugContext& ctx) {
-                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().beginWriteImpl(
-                        out, n, CContext{}, ctx);
+                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance()
+                        .beginWriteImpl(out, n, CContext{}, ctx);
                 },
                 [](std::istream& in, CCallStackDebugContext& ctx) -> CResult<std::size_t> {
-                    auto count = detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().beginReadImpl(
-                        in, CContext{}, ctx);
+                    auto count =
+                        detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance()
+                            .beginReadImpl(in, CContext{}, ctx);
                     if (count.encounteredError())
                         return CResult<std::size_t>::propagateFailure(count);
                     return count.value().value_or(0);
                 },
                 [](std::istream& in, CCallStackDebugContext& ctx) {
-                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().itemEndReadImpl(in, CContext{}, ctx);
+                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance()
+                        .itemEndReadImpl(in, CContext{}, ctx);
                 },
                 [](std::istream& in, CCallStackDebugContext& ctx) {
-                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance().endReadImpl(in, CContext{}, ctx);
+                    return detail::CNativeTextSequence<std::same_as<F, CLegacyText>>::instance()
+                        .endReadImpl(in, CContext{}, ctx);
                 }};
             result.m_pResultTableCount = &table;
-        } else if constexpr (requires { { F::tableCountResultCodec() } -> std::same_as<const CTableCountResultCodec&>; })
+        } else if constexpr (requires {
+                                 {
+                                     F::tableCountResultCodec()
+                                 } -> std::same_as<const CTableCountResultCodec&>;
+                             })
             result.m_pResultTableCount = &F::tableCountResultCodec();
         if constexpr (detail::NativeFieldFormat<F>)
             result.m_pResultFields = &detail::native_field_result_codec<F>();
-        else if constexpr (requires { { F::fieldResultCodec() } -> std::same_as<const CFieldResultCodec&>; })
+        else if constexpr (requires {
+                               { F::fieldResultCodec() } -> std::same_as<const CFieldResultCodec&>;
+                           })
             result.m_pResultFields = &F::fieldResultCodec();
         if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>) {
-            static const CGenericResultCodec generic{&F::readGenericImpl, &F::writeGenericImpl,
-                &F::completeGenericValueImpl,
+            static const CGenericResultCodec generic{
+                &F::readGenericImpl, &F::writeGenericImpl, &F::completeGenericValueImpl,
                 [](const CRuntimeValue&, std::string_view a, std::string_view b, const CContext& c,
                    CCallStackDebugContext& ctx) {
                     return detail::text_candidate_equivalent_impl(a, b, c, ctx);
                 }};
             result.m_pResultGeneric = &generic;
-        } else if constexpr (requires { { F::genericResultCodec() } -> std::same_as<const CGenericResultCodec&>; })
+        } else if constexpr (requires {
+                                 {
+                                     F::genericResultCodec()
+                                 } -> std::same_as<const CGenericResultCodec&>;
+                             })
             result.m_pResultGeneric = &F::genericResultCodec();
         if constexpr (std::same_as<F, CText>) {
-            static const CInlineGraphResultCodec graph{&detail::merge_reference_write_impl,
-                &detail::merge_reference_read_impl,
+            static const CInlineGraphResultCodec graph{
+                &detail::merge_reference_write_impl, &detail::merge_reference_read_impl,
                 [](std::ostream& out, CCallStackDebugContext& ctx) {
                     return detail::write_byte_impl(out, ' ', ctx);
                 },
@@ -311,24 +333,34 @@ template <class F> const CFormat& format() {
                 }};
             result.m_pResultInlineGraph = &graph;
             static const CTreeResultCodec tree{&F::treeClassWriteImpl, &F::treeClassReadImpl,
-                &F::treeFinishWriteImpl, &F::treeSectionSeparatorReadImpl};
+                                               &F::treeFinishWriteImpl,
+                                               &F::treeSectionSeparatorReadImpl};
             result.m_pResultTree = &tree;
         } else if constexpr (std::same_as<F, CBinary> || std::same_as<F, CWire>) {
-            static const CTreeResultCodec tree{
-                [](std::ostream& out, std::string_view name, const CContext& c, CCallStackDebugContext& ctx) {
-                    return CCodec<std::string, F>::writeImpl(out, std::string(name), c, ctx);
-                },
-                &CCodec<std::string, F>::readImpl};
+            static const CTreeResultCodec tree{[](std::ostream& out, std::string_view name,
+                                                  const CContext& c, CCallStackDebugContext& ctx) {
+                                                   return CCodec<std::string, F>::writeImpl(
+                                                       out, std::string(name), c, ctx);
+                                               },
+                                               &CCodec<std::string, F>::readImpl};
             result.m_pResultTree = &tree;
-        } else if constexpr (requires { { F::treeResultCodec() } -> std::same_as<const CTreeResultCodec&>; })
+        } else if constexpr (requires {
+                                 { F::treeResultCodec() } -> std::same_as<const CTreeResultCodec&>;
+                             })
             result.m_pResultTree = &F::treeResultCodec();
-        if constexpr (requires { { F::inlineGraphResultCodec() } -> std::same_as<const CInlineGraphResultCodec&>; })
+        if constexpr (requires {
+                          {
+                              F::inlineGraphResultCodec()
+                          } -> std::same_as<const CInlineGraphResultCodec&>;
+                      })
             result.m_pResultInlineGraph = &F::inlineGraphResultCodec();
 #if !LO6RS_HAS_EXCEPTIONS
-        static_assert(detail::NativeFieldFormat<F> || requires { F::fieldResultCodec(); },
-                      "compiler-disabled formats require a result-native field grammar");
-        static_assert(detail::NativeSequence<F> || requires { F::sequenceResultCodec(); },
-                      "compiler-disabled formats require a result-native collection grammar");
+        static_assert(
+            detail::NativeFieldFormat<F> || requires { F::fieldResultCodec(); },
+            "compiler-disabled formats require a result-native field grammar");
+        static_assert(
+            detail::NativeSequence<F> || requires { F::sequenceResultCodec(); },
+            "compiler-disabled formats require a result-native collection grammar");
 #endif
         return result;
     }();

@@ -80,14 +80,15 @@ public:
         return const_cast<T&>(std::as_const(*this).at(i));
     }
     CResult<std::int32_t> findIdImpl(std::string_view n, bool human_bool,
-        CCallStackDebugContext& ctx) const override {
+                                     CCallStackDebugContext& ctx) const override {
         for (std::size_t i = 0; i < m_entries.size(); ++i)
             if (m_entries[i]) {
                 const auto& name = m_entries[i]->m_name;
                 if ((human_bool ? name.m_human : name.m_programmatic) == n)
                     return static_cast<std::int32_t>(i);
             }
-        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown list item: " + std::string(n)));
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                               "unknown list item: " + std::string(n)));
     }
     std::int32_t findId(std::string_view n, bool human_bool = false) const override {
         CCallStackDebugContext ctx;

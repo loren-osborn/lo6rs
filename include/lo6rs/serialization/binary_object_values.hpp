@@ -45,7 +45,8 @@ CStreamRecordValue<Pointer> record_binary_object_value(
     return {
         [name_codec, entries_ptr, nullable](auto& in, Pointer& value, const CContext& c) {
             if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                throw CLegacyException("binary object requires an enclosing asset read transaction");
+                throw CLegacyException(
+                    "binary object requires an enclosing asset read transaction");
             std::string name;
             auto options = c;
             options.limits().m_maxString = std::min(c.limits().m_maxString, in.remaining());

@@ -19,7 +19,7 @@ namespace lo6rs::serialization::detail {
 /// failure into success, even if it discards the continuation's result.
 template <class... Args, class Hook, class Next>
 CResult<std::monostate> checked_continuation_impl(Hook&& hook, Next&& next,
-                                                CCallStackDebugContext& ctx) {
+                                                  CCallStackDebugContext& ctx) {
     using Status = CResult<std::monostate>;
     bool invoked_bool = false, completed_bool = false, repeated_bool = false;
     std::optional<Status> failure;

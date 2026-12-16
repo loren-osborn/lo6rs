@@ -39,7 +39,7 @@ void check_static_storage_rollback() {
     }
     check(!storage && !info_ptr && class_registry().size() == count);
 }
-}
+} // namespace
 int main() {
     const auto startup_count = class_registry().size();
     check_static_storage_rollback();

@@ -372,7 +372,8 @@ void session_result_contracts() {
     auto config = CStreamValueConfiguration::wire();
     config.m_pFloatingBits = little_endian_integer();
     config.m_pBooleans = integer_boolean(little_endian_integer(), 1, 7, 9);
-    const CCompiledStreamValues values(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+    const CCompiledStreamValues values(config, StreamDocumentKind::BINARY,
+                                       StreamPoolAvailability::ABSENT);
     const CStreamValueSession session(values);
     const CStreamValueAccess& access = session;
     lo6rs::CCallStackDebugContext context;
@@ -388,44 +389,56 @@ void session_result_contracts() {
     auto integer = access.readIntegerImpl(in, {2, SIGNED}, context);
     check(integer.hasValue() && integer.value() == 0xffff, "result integer read");
     auto boolean = access.readBooleanImpl(in, context);
-    check(boolean.hasValue() && boolean.value() == std::optional<bool>{false}, "result Boolean read");
+    check(boolean.hasValue() && boolean.value() == std::optional<bool>{false},
+          "result Boolean read");
     auto floating = access.readFloatingBitsImpl(in, 4, context);
-    check(floating.hasValue() && floating.value() == UINT32_C(0x80000000) && in.peek() == '!', "result float read");
+    check(floating.hasValue() && floating.value() == UINT32_C(0x80000000) && in.peek() == '!',
+          "result float read");
     std::istringstream truncated("\x80");
     const auto failed = access.readIntegerImpl(truncated, {4, UNSIGNED}, context);
-    check(failed.encounteredError() && failed.describeError().find("outer operation") != std::string::npos &&
+    check(failed.encounteredError() &&
+              failed.describeError().find("outer operation") != std::string::npos &&
               failed.describeError().find("configured integer") != std::string::npos,
           "session lost diagnostic context");
     const auto before = out.str();
-    check(access.writeFloatingBitsImpl(out, UINT64_MAX, 4, context).encounteredError() && out.str() == before,
+    check(access.writeFloatingBitsImpl(out, UINT64_MAX, 4, context).encounteredError() &&
+              out.str() == before,
           "invalid configured float emitted output");
     CContext scalar_context;
     lo6rs::serialization::detail::context_execution(scalar_context).m_pStreamValues = &session;
     auto field = scalar_context.atField({nullptr, nullptr, nullptr, "configured scalar", 0});
     std::ostringstream scalar_out;
-    check(CCodec<std::int16_t, CBinary>::tryWrite(scalar_out, -1, field).hasValue(), "scalar override write");
-    check(CCodec<bool, CBinary>::tryWrite(scalar_out, false, field).hasValue(), "Boolean override write");
-    check(CCodec<float, CBinary>::tryWrite(scalar_out, -0.0f, field).hasValue(), "float override write");
+    check(CCodec<std::int16_t, CBinary>::tryWrite(scalar_out, -1, field).hasValue(),
+          "scalar override write");
+    check(CCodec<bool, CBinary>::tryWrite(scalar_out, false, field).hasValue(),
+          "Boolean override write");
+    check(CCodec<float, CBinary>::tryWrite(scalar_out, -0.0f, field).hasValue(),
+          "float override write");
     check(scalar_out.str() == out.str(), "scalar dispatch changed representation");
     std::istringstream scalar_in(scalar_out.str());
     const auto scalar_integer = CCodec<std::int16_t, CBinary>::tryRead(scalar_in, field);
     const auto scalar_boolean = CCodec<bool, CBinary>::tryRead(scalar_in, field);
     const auto scalar_float = CCodec<float, CBinary>::tryRead(scalar_in, field);
-    check(scalar_integer.hasValue() && scalar_integer.value() == -1 &&
-              scalar_boolean.hasValue() && !scalar_boolean.value() && scalar_float.hasValue() &&
-              std::bit_cast<std::uint32_t>(scalar_float.value()) == UINT32_C(0x80000000), "scalar override read");
+    check(scalar_integer.hasValue() && scalar_integer.value() == -1 && scalar_boolean.hasValue() &&
+              !scalar_boolean.value() && scalar_float.hasValue() &&
+              std::bit_cast<std::uint32_t>(scalar_float.value()) == UINT32_C(0x80000000),
+          "scalar override read");
     std::istringstream scalar_bad("\x80");
     const auto scalar_failed = CCodec<int, CBinary>::tryRead(scalar_bad, field);
-    check(scalar_failed.encounteredError() && scalar_failed.describeError().find("configured scalar") != std::string::npos &&
-              scalar_failed.describeError().find("configured integer") != std::string::npos, "scalar lost child diagnostics");
+    check(scalar_failed.encounteredError() &&
+              scalar_failed.describeError().find("configured scalar") != std::string::npos &&
+              scalar_failed.describeError().find("configured integer") != std::string::npos,
+          "scalar lost child diagnostics");
     config.m_pBooleans.reset();
     config.m_pFloatingBits.reset();
-    const CCompiledStreamValues native(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+    const CCompiledStreamValues native(config, StreamDocumentKind::BINARY,
+                                       StreamPoolAvailability::ABSENT);
     const CStreamValueSession native_session(native);
     const auto unhandled = native_session.readBooleanImpl(in, context);
     const auto unhandled_float = native_session.readFloatingBitsImpl(in, 4, context);
-    check(unhandled.hasValue() && !unhandled.value() && unhandled_float.hasValue() && !unhandled_float.value() &&
-              in.peek() == '!', "absent override must not consume input");
+    check(unhandled.hasValue() && !unhandled.value() && unhandled_float.hasValue() &&
+              !unhandled_float.value() && in.peek() == '!',
+          "absent override must not consume input");
 }
 void floating_bits() {
     auto configuration = CStreamValueConfiguration::wire();

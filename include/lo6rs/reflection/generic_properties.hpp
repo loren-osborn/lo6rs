@@ -10,19 +10,20 @@ namespace lo6rs {
 // cannot throw. Allocation and copying remain subject to the provider contract.
 static_assert(std::is_nothrow_move_assignable_v<serialization::CGenericValue>);
 static_assert(std::is_nothrow_move_assignable_v<serialization::CGenericProperty>);
-inline CResult<std::monostate>
-CObject::editGenericPropertyImpl(std::string_view key, serialization::CGenericValue value,
-                                 CCallStackDebugContext& context) {
+inline CResult<std::monostate> CObject::editGenericPropertyImpl(std::string_view key,
+                                                                serialization::CGenericValue value,
+                                                                CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"edit generic property", {}, std::string(key)});
     if (m_pGeneric && m_pGeneric->m_pStreamProvenance)
-        LO6RS_FAIL(context, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
-                                  "opaque dictionary-backed fields cannot be edited as raw bytes"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                          "opaque dictionary-backed fields cannot be edited as raw bytes"));
     if (m_pGeneric)
         for (auto& p : m_pGeneric->m_properties)
             if (p.m_key == key) {
                 if (p.m_pOverrideNative)
                     LO6RS_FAIL(context, CError(ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT,
-                                              "use typed editing for a native property override"));
+                                               "use typed editing for a native property override"));
                 p.m_value = std::move(value);
                 p.m_pPromoted.reset();
                 return std::monostate{};
@@ -32,7 +33,8 @@ CObject::editGenericPropertyImpl(std::string_view key, serialization::CGenericVa
 inline CResult<std::monostate>
 CObject::replaceGenericPropertyImpl(serialization::CGenericProperty value,
                                     CCallStackDebugContext& context) {
-    CCallStackDebugContext::CFrame frame(context, {"replace generic property", {}, std::string(value.m_key)});
+    CCallStackDebugContext::CFrame frame(
+        context, {"replace generic property", {}, std::string(value.m_key)});
     if (m_pGeneric)
         for (auto& p : m_pGeneric->m_properties)
             if (p.m_key == value.m_key) {
@@ -41,8 +43,8 @@ CObject::replaceGenericPropertyImpl(serialization::CGenericProperty value,
             }
     LO6RS_FAIL(context, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown generic property"));
 }
-inline CResult<std::monostate>
-CObject::tryEditGenericProperty(std::string_view key, serialization::CGenericValue value) {
+inline CResult<std::monostate> CObject::tryEditGenericProperty(std::string_view key,
+                                                               serialization::CGenericValue value) {
     CCallStackDebugContext context;
     return editGenericPropertyImpl(key, std::move(value), context);
 }
@@ -79,7 +81,8 @@ inline void legacy_edit_generic_property(CObject& object, std::string_view key,
         throw CLegacyException(result.shareError(), result.shareContext());
     }
 }
-inline void legacy_replace_generic_property(CObject& object, serialization::CGenericProperty value) {
+inline void legacy_replace_generic_property(CObject& object,
+                                            serialization::CGenericProperty value) {
     auto result = object.tryReplaceGenericProperty(std::move(value));
     if (result.encounteredError())
         throw std::out_of_range(result.getError()->what());

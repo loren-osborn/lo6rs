@@ -998,7 +998,8 @@ void selected_schema_envelope() {
               "explicit omission required unsupported portable codec");
         std::istringstream known_input(known_out.str());
         auto known_ptr = writer.readTree(known_input, codecs, bases, source);
-        check(&known_ptr->GetClassInfo() == &unused, "omitted declaration lost known class identity");
+        check(&known_ptr->GetClassInfo() == &unused,
+              "omitted declaration lost known class identity");
     }
 
     const auto legacy = CTextRuntimeSchemaEnvelope::withScalarAndBitfieldLayouts();
@@ -1424,8 +1425,8 @@ void type_codecs() {
 }
 void schema_round_trip() {
     auto source = environment();
-    auto parent_ptr =
-        std::make_unique<CRuntimeDefinedClass>(CName{"Local", "Local"}, &CBase::GetStaticClassInfo());
+    auto parent_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"Local", "Local"},
+                                                             &CBase::GetStaticClassInfo());
     parent_ptr->addRuntimeProperty({"signed", "Signed"},
                                    integer_type<std::int64_t>(INT64_MIN, INT64_MAX, INT64_MIN));
     parent_ptr->addRuntimeProperty({"unsigned", "Unsigned"},

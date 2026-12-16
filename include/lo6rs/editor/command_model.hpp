@@ -72,6 +72,7 @@ public:
         "PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | "
         "select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | "
         "quit";
+
 private:
     static CCommandResult commandError(std::string_view message) {
         return {true, "Error: " + std::string(message)};
@@ -198,9 +199,8 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
         // Remaining session action APIs are legacy. Parse errors and native
         // result rendering no longer travel through this boundary.
-        const auto attempt = internal::legacy_edit_attempt<CCommandResult, false>(ctx, [&] {
-            return executeImpl(line, ctx);
-        });
+        const auto attempt = internal::legacy_edit_attempt<CCommandResult, false>(
+            ctx, [&] { return executeImpl(line, ctx); });
         return attempt.m_result.hasValue() ? attempt.m_result.value()
                                            : commandError(attempt.m_result.getError()->what());
 #else

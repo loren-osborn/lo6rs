@@ -38,20 +38,28 @@ class CStreamValueAccess {
 public:
     virtual ~CStreamValueAccess() = default;
     virtual CResult<std::monostate> writeIntegerImpl(std::ostream&, std::uint64_t,
-        CStreamIntegerShape, CCallStackDebugContext&) const = 0;
+                                                     CStreamIntegerShape,
+                                                     CCallStackDebugContext&) const = 0;
     virtual CResult<std::uint64_t> readIntegerImpl(std::istream&, CStreamIntegerShape,
-        CCallStackDebugContext&) const = 0;
+                                                   CCallStackDebugContext&) const = 0;
     /// Optional IEEE bit-pattern encoding. False/nullopt leaves the stream
     /// untouched and selects the native format's floating representation.
     virtual CResult<bool> writeFloatingBitsImpl(std::ostream&, std::uint64_t, unsigned,
-        CCallStackDebugContext&) const { return false; }
-    virtual CResult<std::optional<std::uint64_t>> readFloatingBitsImpl(std::istream&, unsigned,
-        CCallStackDebugContext&) const { return std::optional<std::uint64_t>{}; }
+                                                CCallStackDebugContext&) const {
+        return false;
+    }
+    virtual CResult<std::optional<std::uint64_t>>
+    readFloatingBitsImpl(std::istream&, unsigned, CCallStackDebugContext&) const {
+        return std::optional<std::uint64_t>{};
+    }
     /// Optional Boolean binding; absent hooks leave the stream untouched.
-    virtual CResult<bool> writeBooleanImpl(std::ostream&, bool,
-        CCallStackDebugContext&) const { return false; }
+    virtual CResult<bool> writeBooleanImpl(std::ostream&, bool, CCallStackDebugContext&) const {
+        return false;
+    }
     virtual CResult<std::optional<bool>> readBooleanImpl(std::istream&,
-        CCallStackDebugContext&) const { return std::optional<bool>{}; }
+                                                         CCallStackDebugContext&) const {
+        return std::optional<bool>{};
+    }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary wrappers for the old format dispatch. New callers pass the
     // active context to the virtual Impl functions, never catch/rethrow here.
@@ -80,10 +88,12 @@ public:
         return detail::legacy_result_value(readBooleanImpl(in, context));
     }
 #endif
-    virtual CResult<std::monostate> writeStringImpl(std::ostream&, std::string_view, const CContext&,
-        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) const = 0;
-    virtual CResult<std::string> readStringImpl(std::istream&, const CContext&,
-        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) const = 0;
+    virtual CResult<std::monostate>
+    writeStringImpl(std::ostream&, std::string_view, const CContext&, CCallStackDebugContext&,
+                    StreamStringRole = StreamStringRole::VALUE) const = 0;
+    virtual CResult<std::string>
+    readStringImpl(std::istream&, const CContext&, CCallStackDebugContext&,
+                   StreamStringRole = StreamStringRole::VALUE) const = 0;
 #if LO6RS_HAS_EXCEPTIONS
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) const {
@@ -106,24 +116,27 @@ class CStreamCollectionAccess {
 public:
     virtual ~CStreamCollectionAccess() = default;
     // Shared result contracts; the same diagnostic context follows the collection.
-    virtual CResult<std::monostate> beginWriteImpl(std::ostream& out, std::size_t n, const CContext& c,
-        CCallStackDebugContext&) const = 0;
-    virtual CResult<std::monostate> itemBeginWriteImpl(std::ostream& out, const CContext& c, std::size_t index,
-        CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> beginWriteImpl(std::ostream& out, std::size_t n,
+                                                   const CContext& c,
+                                                   CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> itemBeginWriteImpl(std::ostream& out, const CContext& c,
+                                                       std::size_t index,
+                                                       CCallStackDebugContext&) const = 0;
     virtual CResult<std::monostate> itemEndWriteImpl(std::ostream& out, const CContext& c,
-        CCallStackDebugContext&) const = 0;
+                                                     CCallStackDebugContext&) const = 0;
     virtual CResult<std::monostate> endWriteImpl(std::ostream& out, const CContext& c,
-        CCallStackDebugContext&) const = 0;
+                                                 CCallStackDebugContext&) const = 0;
     virtual CResult<std::optional<std::size_t>> beginReadImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext&) const = 0;
+                                                              CCallStackDebugContext&) const = 0;
     virtual CResult<bool> hasItemImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext&) const = 0;
-    virtual CResult<std::monostate> itemBeginReadImpl(std::istream& in, const CContext& c, std::size_t index,
-        CCallStackDebugContext&) const = 0;
+                                      CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> itemBeginReadImpl(std::istream& in, const CContext& c,
+                                                      std::size_t index,
+                                                      CCallStackDebugContext&) const = 0;
     virtual CResult<std::monostate> itemEndReadImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext&) const = 0;
+                                                    CCallStackDebugContext&) const = 0;
     virtual CResult<std::monostate> endReadImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext&) const = 0;
+                                                CCallStackDebugContext&) const = 0;
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary wrappers for legacy collection and record traversal.
     void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const {
@@ -175,22 +188,26 @@ public:
     }
     // Streamed envelopes return only record headers, leaving the stream at
     // the first body. The engine invokes these boundaries after decoding.
-    virtual bool supportsResultRead(const CFormat&, const CContext&) const noexcept { return true; }
-    virtual CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream&, const CFormat&,
-        const CContext&, CCallStackDebugContext&) const = 0;
-    virtual CResult<std::monostate> finishBodyImpl(std::istream&, const CFormat&,
-        const CContext&, CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing streamed graph body boundary"));
+    virtual bool supportsResultRead(const CFormat&, const CContext&) const noexcept {
+        return true;
     }
-    virtual CResult<std::monostate> finishImpl(std::istream&, const CFormat&,
-        const CContext&, CCallStackDebugContext& ctx) const {
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing streamed graph end boundary"));
+    virtual CResult<memory::Vector<CInlineGraphRecord>>
+    readImpl(std::istream&, const CFormat&, const CContext&, CCallStackDebugContext&) const = 0;
+    virtual CResult<std::monostate> finishBodyImpl(std::istream&, const CFormat&, const CContext&,
+                                                   CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(
+            ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing streamed graph body boundary"));
+    }
+    virtual CResult<std::monostate> finishImpl(std::istream&, const CFormat&, const CContext&,
+                                               CCallStackDebugContext& ctx) const {
+        LO6RS_FAIL(
+            ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing streamed graph end boundary"));
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional virtual adapters: built-in components preserve legacy-only
     // custom format grammars here, never inside the native result contract.
     virtual memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
-        const CContext& c) const {
+                                                    const CContext& c) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, f, c, ctx));
     }
@@ -219,7 +236,7 @@ public:
     virtual ~CBinaryDocumentSession() = default;
     virtual BinaryIntegerEncoding integerEncoding() const noexcept = 0;
     virtual CResult<std::monostate> writeCountImpl(std::ostream&, std::size_t,
-                                                  CCallStackDebugContext&) = 0;
+                                                   CCallStackDebugContext&) = 0;
     virtual CResult<std::size_t> readCountImpl(std::istream&, CCallStackDebugContext&) = 0;
 #if LO6RS_HAS_EXCEPTIONS
     void writeCount(std::ostream& out, std::size_t count) {
@@ -231,10 +248,11 @@ public:
         return detail::legacy_result_value(readCountImpl(in, context));
     }
 #endif
-    virtual CResult<std::monostate> writeReferenceImpl(std::ostream&, std::string_view, const CContext&,
-        CCallStackDebugContext&) = 0;
+    virtual CResult<std::monostate> writeReferenceImpl(std::ostream&, std::string_view,
+                                                       const CContext&,
+                                                       CCallStackDebugContext&) = 0;
     virtual CResult<std::string> readReferenceImpl(std::istream&, const CContext&,
-        CCallStackDebugContext&) = 0;
+                                                   CCallStackDebugContext&) = 0;
 #if LO6RS_HAS_EXCEPTIONS
     void writeReference(std::ostream& out, std::string_view id, const CContext& c) {
         CCallStackDebugContext context;
@@ -246,10 +264,12 @@ public:
     }
 #endif
     virtual bool requiresDocumentEnd() const noexcept = 0;
-    virtual CResult<std::monostate> writeStringImpl(std::ostream&, std::string_view, const CContext&,
-        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) = 0;
+    virtual CResult<std::monostate> writeStringImpl(std::ostream&, std::string_view,
+                                                    const CContext&, CCallStackDebugContext&,
+                                                    StreamStringRole = StreamStringRole::VALUE) = 0;
     virtual CResult<std::string> readStringImpl(std::istream&, const CContext&,
-        CCallStackDebugContext&, StreamStringRole = StreamStringRole::VALUE) = 0;
+                                                CCallStackDebugContext&,
+                                                StreamStringRole = StreamStringRole::VALUE) = 0;
 #if LO6RS_HAS_EXCEPTIONS
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) {
@@ -263,19 +283,26 @@ public:
     }
 #endif
     /// Native callers must not bypass a legacy catalog-specific override.
-    virtual bool supportsResultResourceNames() const noexcept { return false; }
+    virtual bool supportsResultResourceNames() const noexcept {
+        return false;
+    }
     /// Native implementations may use the ordinary resource-name string role.
     virtual CResult<std::monostate> writeResourceNameImpl(std::ostream& out,
-        [[maybe_unused]] std::string_view catalog, std::string_view name, const CContext& c,
-        CCallStackDebugContext& ctx) {
+                                                          [[maybe_unused]] std::string_view catalog,
+                                                          std::string_view name, const CContext& c,
+                                                          CCallStackDebugContext& ctx) {
         if (!supportsResultResourceNames())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource-name session not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "resource-name session not migrated"));
         return writeStringImpl(out, name, c, ctx, StreamStringRole::RESOURCE_NAME);
     }
     virtual CResult<std::string> readResourceNameImpl(std::istream& in,
-        [[maybe_unused]] std::string_view catalog, const CContext& c, CCallStackDebugContext& ctx) {
+                                                      [[maybe_unused]] std::string_view catalog,
+                                                      const CContext& c,
+                                                      CCallStackDebugContext& ctx) {
         if (!supportsResultResourceNames())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "resource-name session not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "resource-name session not migrated"));
         return readStringImpl(in, c, ctx, StreamStringRole::RESOURCE_NAME);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -290,7 +317,7 @@ public:
 #endif
     virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
     virtual CResult<std::string> readClassImpl(std::istream&, const CContext&,
-        CCallStackDebugContext&) = 0;
+                                               CCallStackDebugContext&) = 0;
 #if LO6RS_HAS_EXCEPTIONS
     std::string readClass(std::istream& in, const CContext& c) {
         CCallStackDebugContext ctx;

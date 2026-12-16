@@ -85,7 +85,8 @@ public:
         /// Resolve an explicitly declared dependency in the required family.
         template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
             if (std::find(m_ids.begin(), m_ids.end(), id) == m_ids.end())
-                throw CLegacyException("undeclared physical component dependency: " + std::string(id));
+                throw CLegacyException("undeclared physical component dependency: " +
+                                       std::string(id));
             return m_registry.resolve<Interface>(id);
         }
     };
@@ -272,7 +273,8 @@ public:
                     throw CLegacyException("null physical component from definition factory");
                 return Component(std::move(component_ptr));
             }};
-        if (!m_definitionFactories.emplace(CClassReference(&Definition::GetStaticClassInfo), std::move(factory))
+        if (!m_definitionFactories
+                 .emplace(CClassReference(&Definition::GetStaticClassInfo), std::move(factory))
                  .second)
             throw CLegacyException("duplicate physical component definition factory");
     }
@@ -608,7 +610,8 @@ public:
             validateId(id);
             if (id.starts_with("lo6rs.") || m_components.contains(id) ||
                 !identities.emplace(id, nodes.size()).second)
-                throw CLegacyException("reserved or duplicate physical component definition identity");
+                throw CLegacyException(
+                    "reserved or duplicate physical component definition identity");
             const auto factory = m_definitionFactories.find(&definition_ptr->GetClassInfo());
             if (factory == m_definitionFactories.end())
                 throw CLegacyException("unsupported physical component definition class");

@@ -36,14 +36,15 @@ void test_local_contracts() {
     test_allocation_profile();
     const auto ordinary_context = context();
     const auto canonical_context = context(true);
-    require(ordinary_context.identityEncoding() == ObjectIdentityEncoding::ADDRESS32 &&
-                canonical_context.identityEncoding() == ObjectIdentityEncoding::SEQUENTIAL &&
-                ordinary_context.limits().m_maxCollection == 8192 &&
-                ordinary_context.limits().m_maxDepth == 8 * MAX_POPULATION + 32 &&
-                ordinary_context.limits().m_maxGraphBytes == MAX_SAVE_BYTES &&
-                ordinary_context.policy().m_allowGraphClass(CGame::GetStaticClassInfo()) &&
-                !ordinary_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()),
-            "document identity, limits or class authorization changed");
+    require(
+        ordinary_context.identityEncoding() == ObjectIdentityEncoding::ADDRESS32 &&
+            canonical_context.identityEncoding() == ObjectIdentityEncoding::SEQUENTIAL &&
+            ordinary_context.limits().m_maxCollection == 8192 &&
+            ordinary_context.limits().m_maxDepth == 8 * MAX_POPULATION + 32 &&
+            ordinary_context.limits().m_maxGraphBytes == MAX_SAVE_BYTES &&
+            ordinary_context.policy().m_allowGraphClass(CGame::GetStaticClassInfo()) &&
+            !ordinary_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()),
+        "document identity, limits or class authorization changed");
     require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
     require(format<CText>().m_pInlineGraph && format<CText>().m_pTreeClassRead &&
                 format<CText>().m_pSequenceHasItem &&
@@ -95,7 +96,8 @@ void test_local_contracts() {
         bool rejected_bool = false;
         try {
             std::istringstream strict(bytes);
-            (void)read_tree_strict(strict, format<CText>(), context(), CLevel::GetStaticClassInfo());
+            (void)read_tree_strict(strict, format<CText>(), context(),
+                                   CLevel::GetStaticClassInfo());
         } catch (const CLegacyException&) {
             rejected_bool = true;
         }

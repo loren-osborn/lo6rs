@@ -19,10 +19,12 @@ struct CStreamValueConfiguration {
     /// Null selects the native Boolean representation.
     std::shared_ptr<const CStreamBooleanCodec> m_pBooleans{};
     CResult<std::monostate> bindStringImpl(StreamStringRole role,
-        std::shared_ptr<const CStreamStringCodec> codec_ptr, CCallStackDebugContext& ctx) {
+                                           std::shared_ptr<const CStreamStringCodec> codec_ptr,
+                                           CCallStackDebugContext& ctx) {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_roles.size())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string role"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string role"));
         m_roles[i] = std::move(codec_ptr);
         return std::monostate{};
     }
@@ -69,22 +71,29 @@ class CCompiledStreamValues {
 
     struct CUnchecked {};
     explicit CCompiledStreamValues(CUnchecked, const CStreamValueConfiguration& c)
-        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits), m_pBooleans(c.m_pBooleans) {}
-    CResult<std::monostate> initializeImpl(const CStreamValueConfiguration& c, StreamDocumentKind kind,
-        StreamPoolAvailability pool_available, CCallStackDebugContext& ctx) {
+        : m_pIntegers(c.m_pIntegers), m_pFloatingBits(c.m_pFloatingBits),
+          m_pBooleans(c.m_pBooleans) {}
+    CResult<std::monostate> initializeImpl(const CStreamValueConfiguration& c,
+                                           StreamDocumentKind kind,
+                                           StreamPoolAvailability pool_available,
+                                           CCallStackDebugContext& ctx) {
         CCallStackDebugContext::CFrame frame(ctx, {"compile stream value configuration"});
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream document kind"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid stream document kind"));
         if (!m_pIntegers || !c.m_pStrings)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing stream value binding"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "missing stream value binding"));
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
         const auto validate = [&](const auto& codec) -> CResult<std::monostate> {
-            if (const auto status = stream_detail::require_representation_impl(codec.representation(), kind, ctx);
+            if (const auto status =
+                    stream_detail::require_representation_impl(codec.representation(), kind, ctx);
                 status.encounteredError())
                 return status;
-            return stream_detail::require_boundary_impl(codec.boundaryContract(), boundary_context, ctx);
+            return stream_detail::require_boundary_impl(codec.boundaryContract(), boundary_context,
+                                                        ctx);
         };
         if (const auto status = validate(*m_pIntegers); status.encounteredError())
             return status;
@@ -99,7 +108,10 @@ class CCompiledStreamValues {
             if (const auto status = validate(*m_strings[i]); status.encounteredError())
                 return status;
             if (m_strings[i]->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "stream string requires an extent not supplied by its semantic API"));
+                LO6RS_FAIL(
+                    ctx,
+                    CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                           "stream string requires an extent not supplied by its semantic API"));
             m_dependencies[i] = m_strings[i]->sectionDependencies();
             switch (m_strings[i]->poolRequirement()) {
             case StreamPoolRequirement::NONE:
@@ -108,19 +120,25 @@ class CCompiledStreamValues {
                 m_bNeedsPool = true;
                 break;
             default:
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string pool requirement"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                       "invalid stream string pool requirement"));
             }
         }
-        if (pool_available != StreamPoolAvailability::ABSENT && pool_available != StreamPoolAvailability::AVAILABLE)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream pool availability"));
+        if (pool_available != StreamPoolAvailability::ABSENT &&
+            pool_available != StreamPoolAvailability::AVAILABLE)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid stream pool availability"));
         if (m_bNeedsPool && pool_available != StreamPoolAvailability::AVAILABLE)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "string codec requires missing dictionary"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "string codec requires missing dictionary"));
         return std::monostate{};
     }
 
 public:
     static CResult<CCompiledStreamValues> compileImpl(const CStreamValueConfiguration& c,
-        StreamDocumentKind kind, StreamPoolAvailability pool_available, CCallStackDebugContext& ctx) {
+                                                      StreamDocumentKind kind,
+                                                      StreamPoolAvailability pool_available,
+                                                      CCallStackDebugContext& ctx) {
         CCompiledStreamValues staged(CUnchecked{}, c);
         const auto status = staged.initializeImpl(c, kind, pool_available, ctx);
         if (status.encounteredError())
@@ -136,7 +154,7 @@ public:
     }
 #endif
     CResult<const CStreamStringCodec*> stringImpl(StreamStringRole role,
-        CCallStackDebugContext& context) const {
+                                                  CCallStackDebugContext& context) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_strings.size())
             LO6RS_FAIL(context, CError("invalid stream string role"));
@@ -162,11 +180,12 @@ public:
     bool needsPool() const noexcept {
         return m_bNeedsPool;
     }
-    CResult<const memory::Vector<std::string>*> dependenciesImpl(StreamStringRole role,
-        CCallStackDebugContext& ctx) const {
+    CResult<const memory::Vector<std::string>*>
+    dependenciesImpl(StreamStringRole role, CCallStackDebugContext& ctx) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_dependencies.size())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string role"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid stream string role"));
         return &m_dependencies[i];
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -184,18 +203,23 @@ class CStreamValueSession : public CStreamValueAccess {
     StreamOpaquePolicy m_opaque;
 
     struct CValidated {};
-    CStreamValueSession(CValidated, const CCompiledStreamValues& values, CStreamStringServices services,
-        StreamOpaquePolicy opaque) : m_values(values), m_services(services), m_opaque(opaque) {}
+    CStreamValueSession(CValidated, const CCompiledStreamValues& values,
+                        CStreamStringServices services, StreamOpaquePolicy opaque)
+        : m_values(values), m_services(services), m_opaque(opaque) {}
     static CResult<std::monostate> validateImpl(const CCompiledStreamValues& values,
-        const CStreamStringServices& services, CCallStackDebugContext& ctx) {
+                                                const CStreamStringServices& services,
+                                                CCallStackDebugContext& ctx) {
         if (values.needsPool() && (!services.m_pPool || !services.m_pIndices))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing stream session dictionary services"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "missing stream session dictionary services"));
         return std::monostate{};
     }
 
 public:
     static CResult<CStreamValueSession> createImpl(const CCompiledStreamValues& values,
-        CStreamStringServices services, StreamOpaquePolicy opaque, CCallStackDebugContext& ctx) {
+                                                   CStreamStringServices services,
+                                                   StreamOpaquePolicy opaque,
+                                                   CCallStackDebugContext& ctx) {
         const auto valid = validateImpl(values, services, ctx);
         if (valid.encounteredError())
             return CResult<CStreamValueSession>::propagateFailure(valid);
@@ -216,13 +240,15 @@ public:
         return m_opaque == StreamOpaquePolicy::PRESERVE_COMPATIBLE;
     }
     CResult<std::monostate> writeIntegerImpl(std::ostream& out, std::uint64_t bits,
-        CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+                                             CStreamIntegerShape shape,
+                                             CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"configured integer output"});
         const auto max = stream_detail::integer_max_impl(shape, context);
         if (max.encounteredError())
             return CResult<std::monostate>::propagateFailure(max);
         if (bits > max.value())
-            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
         const auto status = m_values.integer().writeImpl(out, bits, shape, context);
         if (status.encounteredError())
             return status;
@@ -231,7 +257,7 @@ public:
         return std::monostate{};
     }
     CResult<std::uint64_t> readIntegerImpl(std::istream& in, CStreamIntegerShape shape,
-        CCallStackDebugContext& context) const override {
+                                           CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"configured integer"});
         const auto max = stream_detail::integer_max_impl(shape, context);
         if (max.encounteredError())
@@ -244,19 +270,21 @@ public:
         return bits.value();
     }
     CResult<bool> writeFloatingBitsImpl(std::ostream& out, std::uint64_t bits, unsigned bytes,
-        CCallStackDebugContext& context) const override {
+                                        CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.floatingBits();
         if (!codec_ptr)
             return false;
         CCallStackDebugContext::CFrame frame(context, {"configured floating bits output"});
         if (bytes != 4 && bytes != 8)
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid floating storage width"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid floating storage width"));
         const CStreamIntegerShape shape{bytes, StreamSignedness::UNSIGNED_VALUE};
         const auto max = stream_detail::integer_max_impl(shape, context);
         if (max.encounteredError())
             return CResult<bool>::propagateFailure(max);
         if (bits > max.value())
-            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream floating bit width exceeded"));
+            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED,
+                                       "stream floating bit width exceeded"));
         const auto status = codec_ptr->writeImpl(out, bits, shape, context);
         if (status.encounteredError())
             return CResult<bool>::propagateFailure(status);
@@ -264,14 +292,16 @@ public:
             LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "stream floating write failed"));
         return true;
     }
-    CResult<std::optional<std::uint64_t>> readFloatingBitsImpl(std::istream& in, unsigned bytes,
-        CCallStackDebugContext& context) const override {
+    CResult<std::optional<std::uint64_t>>
+    readFloatingBitsImpl(std::istream& in, unsigned bytes,
+                         CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.floatingBits();
         if (!codec_ptr)
             return std::optional<std::uint64_t>{};
         CCallStackDebugContext::CFrame frame(context, {"configured floating bits"});
         if (bytes != 4 && bytes != 8)
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid floating storage width"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid floating storage width"));
         const CStreamIntegerShape shape{bytes, StreamSignedness::UNSIGNED_VALUE};
         const auto max = stream_detail::integer_max_impl(shape, context);
         if (max.encounteredError())
@@ -284,7 +314,7 @@ public:
         return std::optional<std::uint64_t>{bits.value()};
     }
     CResult<bool> writeBooleanImpl(std::ostream& out, bool value,
-        CCallStackDebugContext& context) const override {
+                                   CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.boolean();
         if (!codec_ptr)
             return false;
@@ -297,7 +327,7 @@ public:
         return true;
     }
     CResult<std::optional<bool>> readBooleanImpl(std::istream& in,
-        CCallStackDebugContext& context) const override {
+                                                 CCallStackDebugContext& context) const override {
         const auto* codec_ptr = m_values.boolean();
         if (!codec_ptr)
             return std::optional<bool>{};
@@ -309,11 +339,15 @@ public:
             LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "stream Boolean read failed"));
         return std::optional<bool>{value.value()};
     }
-    CResult<std::monostate> writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
-        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) const override {
-        CCallStackDebugContext::CFrame frame(context, {"configured string output", {}, std::string(c.field().m_name)});
+    CResult<std::monostate>
+    writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
+                    CCallStackDebugContext& context,
+                    StreamStringRole role = StreamStringRole::VALUE) const override {
+        CCallStackDebugContext::CFrame frame(
+            context, {"configured string output", {}, std::string(c.field().m_name)});
         if (value.size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         const auto codec = m_values.stringImpl(role, context);
         if (codec.encounteredError())
             return CResult<std::monostate>::propagateFailure(codec);
@@ -324,9 +358,11 @@ public:
             LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "stream string write failed"));
         return std::monostate{};
     }
-    CResult<std::string> readStringImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) const override {
-        CCallStackDebugContext::CFrame frame(context, {"configured string", {}, std::string(c.field().m_name)});
+    CResult<std::string>
+    readStringImpl(std::istream& in, const CContext& c, CCallStackDebugContext& context,
+                   StreamStringRole role = StreamStringRole::VALUE) const override {
+        CCallStackDebugContext::CFrame frame(
+            context, {"configured string", {}, std::string(c.field().m_name)});
         const auto codec = m_values.stringImpl(role, context);
         if (codec.encounteredError())
             return CResult<std::string>::propagateFailure(codec);
@@ -334,7 +370,8 @@ public:
         if (value.encounteredError())
             return value;
         if (value.value().size() > c.limits().m_maxString)
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
         if (in.bad() || in.fail())
             LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "invalid stream string"));
         return value;

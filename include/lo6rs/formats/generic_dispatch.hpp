@@ -11,7 +11,8 @@ namespace lo6rs::serialization::detail {
 /// Synthetic field boundaries use the format's ordinary (default-context)
 /// grammar, just as the original independent value parser did.
 inline CResult<CGenericValue> parse_generic_value_impl(std::string_view value, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                                       const CContext& c,
+                                                       CCallStackDebugContext& ctx) {
     using Result = CResult<CGenericValue>;
     CCallStackDebugContext::CFrame frame(ctx, {"parse independent opaque value"});
     if (!f.m_pResultGeneric || !f.m_pResultFields)

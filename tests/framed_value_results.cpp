@@ -15,7 +15,6 @@ void check(bool condition, std::source_location loc = std::source_location::curr
 }
 } // namespace
 
-
 int main() {
     const auto frame = tryLengthFramedField(varuint_index());
     check(frame.hasValue());
@@ -33,7 +32,9 @@ int main() {
     check(strings.value()->tryWrite(wire, text, c).hasValue());
     check(ints.value()->tryWrite(wire, 0x1234, shape).hasValue());
     check(indices.value()->tryWrite(wire, 128).hasValue());
-    check(wire.str() == std::string("\x03" "a\0b\x02\x34\x12\x02\x80\x01", 10));
+    check(wire.str() == std::string("\x03"
+                                    "a\0b\x02\x34\x12\x02\x80\x01",
+                                    10));
     const auto str = strings.value()->tryRead(wire, c);
     const auto integer = ints.value()->tryRead(wire, shape);
     const auto index = indices.value()->tryRead(wire);
@@ -52,7 +53,8 @@ int main() {
     c.limits().m_maxString = 2;
     auto too_long = strings.value()->tryWrite(out, text, c);
     check(too_long.encounteredError() && out.str().empty());
-    std::istringstream long_input("\x03" "abc");
+    std::istringstream long_input("\x03"
+                                  "abc");
     check(strings.value()->tryRead(long_input, c).encounteredError());
     // Composed count codec remains independently bounded.
     const auto nested = tryLengthPrefixedString(indices.value());

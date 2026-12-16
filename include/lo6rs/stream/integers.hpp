@@ -30,15 +30,16 @@ public:
         return {static_cast<StreamBoundaryKind>(-1)};
     }
     virtual CResult<std::monostate> writeImpl(std::ostream&, std::uint64_t, CStreamIntegerShape,
-                                             CCallStackDebugContext&) const = 0;
+                                              CCallStackDebugContext&) const = 0;
     virtual CResult<std::uint64_t> readImpl(std::istream&, CStreamIntegerShape,
-                                           CCallStackDebugContext&) const = 0;
+                                            CCallStackDebugContext&) const = 0;
     [[nodiscard]] CResult<std::monostate> tryWrite(std::ostream& out, std::uint64_t bits,
                                                    CStreamIntegerShape shape) const {
         CCallStackDebugContext context;
         return writeImpl(out, bits, shape, context);
     }
-    [[nodiscard]] CResult<std::uint64_t> tryRead(std::istream& in, CStreamIntegerShape shape) const {
+    [[nodiscard]] CResult<std::uint64_t> tryRead(std::istream& in,
+                                                 CStreamIntegerShape shape) const {
         CCallStackDebugContext context;
         return readImpl(in, shape, context);
     }
@@ -83,10 +84,11 @@ template <IntegerMode Mode> class CIntegerCodec final : public CStreamIntegerCod
             return detail::read_wire_scalar_impl<T>(in, context);
     }
     template <class U>
-    static CResult<std::monostate> put(std::ostream& out, std::uint64_t bits,
-                                      StreamSignedness sign, CCallStackDebugContext& context) {
+    static CResult<std::monostate> put(std::ostream& out, std::uint64_t bits, StreamSignedness sign,
+                                       CCallStackDebugContext& context) {
         if (sign == StreamSignedness::SIGNED_VALUE)
-            return writeScalar(out, std::bit_cast<std::make_signed_t<U>>(static_cast<U>(bits)), context);
+            return writeScalar(out, std::bit_cast<std::make_signed_t<U>>(static_cast<U>(bits)),
+                               context);
         return writeScalar(out, static_cast<U>(bits), context);
     }
     template <class U>
@@ -107,11 +109,11 @@ template <IntegerMode Mode> class CIntegerCodec final : public CStreamIntegerCod
 public:
     StreamRepresentation representation() const noexcept override {
         return Mode == IntegerMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
-                                      : StreamRepresentation::BINARY_ONLY;
+                                            : StreamRepresentation::BINARY_ONLY;
     }
     StreamTokenBoundary boundary() const noexcept override {
         return Mode == IntegerMode::DECIMAL ? StreamTokenBoundary::GRAMMAR_SEPARATOR
-                                      : StreamTokenBoundary::SELF_DELIMITING;
+                                            : StreamTokenBoundary::SELF_DELIMITING;
     }
     CStreamBoundary boundaryContract() const noexcept override {
         if constexpr (Mode == IntegerMode::DECIMAL)
@@ -122,39 +124,50 @@ public:
             return {StreamBoundaryKind::INTRINSIC};
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
-            CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+                                      CStreamIntegerShape shape,
+                                      CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"stream integer output"});
         const auto maximum = integer_max_impl(shape, context);
         if (maximum.encounteredError())
             return CResult<std::monostate>::propagateFailure(maximum);
         if (bits > maximum.value())
-            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
         switch (shape.m_bytes) {
-        case 1: return put<std::uint8_t>(out, bits, shape.m_signedness, context);
-        case 2: return put<std::uint16_t>(out, bits, shape.m_signedness, context);
-        case 4: return put<std::uint32_t>(out, bits, shape.m_signedness, context);
-        case 8: return put<std::uint64_t>(out, bits, shape.m_signedness, context);
+        case 1:
+            return put<std::uint8_t>(out, bits, shape.m_signedness, context);
+        case 2:
+            return put<std::uint16_t>(out, bits, shape.m_signedness, context);
+        case 4:
+            return put<std::uint32_t>(out, bits, shape.m_signedness, context);
+        case 8:
+            return put<std::uint64_t>(out, bits, shape.m_signedness, context);
         }
         std::terminate(); // integer_max_impl already checked the shape.
     }
     CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
-                                   CCallStackDebugContext& context) const override {
+                                    CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"stream integer"});
         const auto maximum = integer_max_impl(shape, context);
         if (maximum.encounteredError())
             return maximum;
         switch (shape.m_bytes) {
-        case 1: return get<std::uint8_t>(in, shape.m_signedness, context);
-        case 2: return get<std::uint16_t>(in, shape.m_signedness, context);
-        case 4: return get<std::uint32_t>(in, shape.m_signedness, context);
-        case 8: return get<std::uint64_t>(in, shape.m_signedness, context);
+        case 1:
+            return get<std::uint8_t>(in, shape.m_signedness, context);
+        case 2:
+            return get<std::uint16_t>(in, shape.m_signedness, context);
+        case 4:
+            return get<std::uint32_t>(in, shape.m_signedness, context);
+        case 8:
+            return get<std::uint64_t>(in, shape.m_signedness, context);
         }
         std::terminate();
     }
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamIntegerCodec> decimal_integer() {
-    static const auto v_ptr = std::make_shared<stream_detail::CIntegerCodec<stream_detail::IntegerMode::DECIMAL>>();
+    static const auto v_ptr =
+        std::make_shared<stream_detail::CIntegerCodec<stream_detail::IntegerMode::DECIMAL>>();
     return v_ptr;
 }
 namespace stream_detail {
@@ -167,7 +180,8 @@ public:
         return {StreamBoundaryKind::TERMINATOR};
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
-            CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+                                      CStreamIntegerShape shape,
+                                      CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"delimited decimal integer output"});
         const auto status = decimal_integer()->writeImpl(out, bits, shape, context);
         if (status.encounteredError())
@@ -175,7 +189,7 @@ public:
         return detail::write_byte_impl(out, ';', context);
     }
     CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
-                                   CCallStackDebugContext& context) const override {
+                                    CCallStackDebugContext& context) const override {
         CCallStackDebugContext::CFrame frame(context, {"delimited decimal integer"});
         const auto bits = decimal_integer()->readImpl(in, shape, context);
         if (bits.encounteredError())
@@ -192,11 +206,13 @@ inline std::shared_ptr<const CStreamIntegerCodec> delimited_decimal_integer() {
     return v_ptr;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> little_endian_integer() {
-    static const auto v_ptr = std::make_shared<stream_detail::CIntegerCodec<stream_detail::IntegerMode::FIXED>>();
+    static const auto v_ptr =
+        std::make_shared<stream_detail::CIntegerCodec<stream_detail::IntegerMode::FIXED>>();
     return v_ptr;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> zigzag_integer() {
-    static const auto v_ptr = std::make_shared<stream_detail::CIntegerCodec<stream_detail::IntegerMode::ZIGZAG>>();
+    static const auto v_ptr =
+        std::make_shared<stream_detail::CIntegerCodec<stream_detail::IntegerMode::ZIGZAG>>();
     return v_ptr;
 }
 } // namespace lo6rs::serialization

@@ -16,7 +16,6 @@ void check(bool condition, std::source_location loc = std::source_location::curr
 }
 } // namespace
 
-
 int main() {
     check(tryBase64Field(nullptr).encounteredError());
     check(tryBase64Field(positional_field()).encounteredError());
@@ -35,11 +34,13 @@ int main() {
     const auto integer = ints.value()->tryRead(encoded, shape);
     check(value.hasValue() && value.value() == "foo");
     check(integer.hasValue() && integer.value() == 123456);
-    for (auto malformed : {"\"A\"", "\"AB==\"", "\"AAB=\"", "\"AA==AAAA\"", "\"AA-_\"", "\"AA A\"", "\"AA=="}) {
+    for (auto malformed :
+         {"\"A\"", "\"AB==\"", "\"AAB=\"", "\"AA==AAAA\"", "\"AA-_\"", "\"AA A\"", "\"AA=="}) {
         bool called = false;
         std::istringstream input(malformed), skip(malformed);
         const auto read = tryReadFramedValue(*frame.value(), input, c, [&](auto&) -> FieldStatus {
-            called = true; return std::monostate{};
+            called = true;
+            return std::monostate{};
         });
         check(read.encounteredError() && !called);
         check(trySkipFramedValue(*frame.value(), skip, c).encounteredError());

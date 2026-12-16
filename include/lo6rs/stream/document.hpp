@@ -61,7 +61,8 @@ class CCompiledStreamFormat {
                 throw CLegacyException("mixed stream plan requires a bit-framed direct object");
             if (detail::context_execution(options).m_pTextClassBodies) {
                 if (!format.nativeTextClassBodies())
-                    throw CLegacyException("selected bodies require the native Text document profile");
+                    throw CLegacyException(
+                        "selected bodies require the native Text document profile");
                 detail::require_text_body_options(options);
             }
             if (detail::context_execution(options).m_pBinaryInlineBodies) {
@@ -115,7 +116,8 @@ public:
         if (m_configuration.m_bitObject) {
             if (m_configuration.m_grammar != StreamGrammar::WIRE ||
                 m_configuration.m_values.m_pBooleans)
-                throw CLegacyException("mixed direct objects require Wire and no byte Boolean binding");
+                throw CLegacyException(
+                    "mixed direct objects require Wire and no byte Boolean binding");
             (void)m_configuration.m_bitObject->frame();
         }
         if (m_configuration.m_textSyntax) {
@@ -151,7 +153,8 @@ public:
         // advertise overrides that would only affect some of their occurrences.
         for (std::size_t i = 1; i < m_configuration.m_values.m_roles.size(); ++i)
             if (m_configuration.m_values.m_roles[i])
-                throw CLegacyException("structural string roles require the composed Binary grammar");
+                throw CLegacyException(
+                    "structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
         m_bOpaqueCompatible =
             m_configuration.m_grammar == StreamGrammar::TEXT &&

@@ -29,7 +29,7 @@ struct CBinary {
     static void fieldEndRead(std::istream&) {}
     template <detail::NativeBinaryScalar T>
     static CResult<std::monostate> scalarWriteImpl(std::ostream& s, T value,
-                                                  CCallStackDebugContext& context) {
+                                                   CCallStackDebugContext& context) {
         return detail::write_binary_scalar_impl(s, value, context);
     }
     template <detail::NativeBinaryScalar T>
@@ -37,7 +37,7 @@ struct CBinary {
         return detail::read_binary_scalar_impl<T>(s, context);
     }
     static CResult<std::monostate> sequenceBeginWriteImpl(std::ostream& s, std::size_t n,
-                                                         CCallStackDebugContext& context) {
+                                                          CCallStackDebugContext& context) {
         return detail::write_native_length(s, n, detail::write_fixed_impl<std::uint32_t>, context);
     }
     static CResult<std::size_t> sequenceBeginReadImpl(std::istream& s,
@@ -74,13 +74,14 @@ struct CBinary {
     static void sequenceEndRead(std::istream&) {}
     static CResult<std::monostate> stringWriteImpl(std::ostream& s, std::string_view v,
                                                    CCallStackDebugContext& context) {
-        return detail::write_prefixed_string(s, v, detail::write_fixed_impl<std::uint32_t>, "Binary string output", context);
+        return detail::write_prefixed_string(s, v, detail::write_fixed_impl<std::uint32_t>,
+                                             "Binary string output", context);
     }
     template <class S>
     static CResult<S> stringReadIntoImpl(std::istream& s, std::size_t max, S v,
-                                        CCallStackDebugContext& context) {
-        return detail::read_prefixed_string(s, max, std::move(v),
-                                            detail::read_fixed_impl<std::uint32_t>, "Binary string", context);
+                                         CCallStackDebugContext& context) {
+        return detail::read_prefixed_string(
+            s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>, "Binary string", context);
     }
 #if LO6RS_HAS_EXCEPTIONS
     static void stringWrite(std::ostream& s, std::string_view v) {
@@ -100,7 +101,7 @@ struct CWire : CBinary {
     static constexpr std::string_view ID = "wire", LABEL = "Network Wire";
     template <detail::NativeBinaryScalar T>
     static CResult<std::monostate> scalarWriteImpl(std::ostream& s, T value,
-                                                  CCallStackDebugContext& context) {
+                                                   CCallStackDebugContext& context) {
         return detail::write_wire_scalar_impl(s, value, context);
     }
     template <detail::NativeBinaryScalar T>
@@ -108,7 +109,7 @@ struct CWire : CBinary {
         return detail::read_wire_scalar_impl<T>(s, context);
     }
     static CResult<std::monostate> sequenceBeginWriteImpl(std::ostream& s, std::size_t n,
-                                                         CCallStackDebugContext& context) {
+                                                          CCallStackDebugContext& context) {
         return detail::write_native_length(s, n, detail::write_varint_impl<std::uint32_t>, context);
     }
     static CResult<std::size_t> sequenceBeginReadImpl(std::istream& s,
@@ -141,13 +142,14 @@ struct CWire : CBinary {
 #endif
     static CResult<std::monostate> stringWriteImpl(std::ostream& s, std::string_view v,
                                                    CCallStackDebugContext& context) {
-        return detail::write_prefixed_string(s, v, detail::write_varint_impl<std::uint32_t>, "Wire string output", context);
+        return detail::write_prefixed_string(s, v, detail::write_varint_impl<std::uint32_t>,
+                                             "Wire string output", context);
     }
     template <class S>
     static CResult<S> stringReadIntoImpl(std::istream& s, std::size_t max, S v,
-                                        CCallStackDebugContext& context) {
-        return detail::read_prefixed_string(s, max, std::move(v),
-                                            detail::read_varint_impl<std::uint32_t>, "Wire string", context);
+                                         CCallStackDebugContext& context) {
+        return detail::read_prefixed_string(
+            s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context);
     }
 #if LO6RS_HAS_EXCEPTIONS
     static void stringWrite(std::ostream& s, std::string_view v) {

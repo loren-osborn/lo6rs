@@ -43,7 +43,7 @@ struct CTextScalarToken {
     }
 };
 inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScalarToken& token,
-                                                    CCallStackDebugContext& context) {
+                                                      CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"Text scalar token", 0});
     if (!skip_text_whitespace(s))
         LO6RS_FAIL(context, byte_read_error(s));
@@ -57,7 +57,8 @@ inline CResult<std::monostate> read_text_scalar_token(std::istream& s, CTextScal
             (boundary && (c == (boundary & 255) || ((boundary >> 8) && c == (boundary >> 8)))))
             break;
         if (token.m_size == token.m_bytes.size())
-            LO6RS_FAIL(context, CError(ErrorCode::TEXT_TOKEN_LIMIT_EXCEEDED, "numeric token too long"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::TEXT_TOKEN_LIMIT_EXCEEDED, "numeric token too long"));
         char next{};
         if (!read_byte(s, next))
             LO6RS_FAIL(context, byte_read_error(s));

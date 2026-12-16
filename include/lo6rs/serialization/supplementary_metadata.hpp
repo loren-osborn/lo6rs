@@ -43,7 +43,8 @@ class CSupplementaryInventory {
               (type.kind() == TypeKind::VALUE &&
                (type.nativeType() == ilcpl::type_id<std::string>() ||
                 type.nativeType() == ilcpl::type_id<bool>()))))
-            throw CLegacyException("supplementary metadata requires a scalar or native string value");
+            throw CLegacyException(
+                "supplementary metadata requires a scalar or native string value");
     }
     static void requireString(std::string_view value, const CContext& c) {
         if (value.size() > c.limits().m_maxString)
@@ -54,7 +55,8 @@ class CSupplementaryInventory {
         for (const auto& entry : bag.entries()) {
             const auto* type_ptr = schema_ptr ? schema_ptr->find(entry.m_tag) : nullptr;
             if (!type_ptr || type_ptr->m_pType != entry.m_value.descriptor())
-                throw CLegacyException("supplementary metadata requires its registered type definition");
+                throw CLegacyException(
+                    "supplementary metadata requires its registered type definition");
             requireType(entry.m_value.type());
             requireString(entry.m_key, c);
             requireString(entry.m_tag, c);
@@ -180,10 +182,10 @@ public:
                     bag.add(key, tag, type_ptr->m_pType->readDefault(source, format<F>(), c));
                 } catch (const std::out_of_range& error) {
                     throw CLegacyException("invalid supplementary metadata value: " +
-                                 std::string(error.what()));
+                                           std::string(error.what()));
                 } catch (const std::invalid_argument& error) {
                     throw CLegacyException("invalid supplementary metadata value: " +
-                                 std::string(error.what()));
+                                           std::string(error.what()));
                 }
             }
             result.insert(std::move(path), std::move(cls), std::move(bag), c);

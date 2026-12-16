@@ -5,9 +5,15 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
-void check(bool value) { if (!value) std::abort(); }
-template<class T> T success(CResult<T> result) { check(result.hasValue()); return result.value(); }
+void check(bool value) {
+    if (!value)
+        std::abort();
 }
+template <class T> T success(CResult<T> result) {
+    check(result.hasValue());
+    return result.value();
+}
+} // namespace
 int main() {
     CCallStackDebugContext ctx;
     CContext context;
@@ -19,8 +25,11 @@ int main() {
     check(mapping.nameForImpl(1, ctx).getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
     check(mapping.nameForImpl(99, ctx).encounteredError());
     check(mapping.codeForImpl("absent", ctx).encounteredError());
-    auto section = indexed_resource_mapping_section("mapping", "numbers", crc32_digest(),
-        [](const CContext&) -> std::optional<ResourceMapping> { return ResourceMapping{std::nullopt, "two", "one"}; });
+    auto section =
+        indexed_resource_mapping_section("mapping", "numbers", crc32_digest(),
+                                         [](const CContext&) -> std::optional<ResourceMapping> {
+                                             return ResourceMapping{std::nullopt, "two", "one"};
+                                         });
     auto unprepared = section->create(StreamDirection::READ, context);
     check(unprepared->resourceNameImpl(2, ctx).encounteredError());
     check(unprepared->resourceCodeImpl("two", ctx).encounteredError());
@@ -28,12 +37,14 @@ int main() {
     cfg.m_revision = 4;
     cfg.m_extraSections.push_back(section);
     CCompiledStreamValues plan(binary_detail::value_configuration(cfg), StreamDocumentKind::BINARY,
-        StreamPoolAvailability::ABSENT);
+                               StreamPoolAvailability::ABSENT);
     auto layout = binary_detail::section_layout(cfg, plan);
     auto index = varuint_index();
     auto frame = positional_field();
-    binary_detail::CSession writer(cfg, plan, layout, *index, *index, *frame, StreamDirection::WRITE, context);
-    binary_detail::CSession reader(cfg, plan, layout, *index, *index, *frame, StreamDirection::READ, context);
+    binary_detail::CSession writer(cfg, plan, layout, *index, *index, *frame,
+                                   StreamDirection::WRITE, context);
+    binary_detail::CSession reader(cfg, plan, layout, *index, *index, *frame, StreamDirection::READ,
+                                   context);
     reader.decodeExtra("mapping", writer.encodeExtra("mapping", context), context);
     std::ostringstream out;
     check(writer.writeResourceNameImpl(out, "numbers", "one", context, ctx).hasValue());
@@ -54,12 +65,16 @@ int main() {
     check(success(reader.readResourceNameImpl(ordinary, "ordinary", context, ctx)) == "name");
     CContext bounded;
     bounded.limits().m_maxString = 2;
-    check(writer.writeResourceNameImpl(out, "numbers", "one", bounded, ctx).getError()->code() == ErrorCode::STRING_LIMIT_EXCEEDED);
+    check(writer.writeResourceNameImpl(out, "numbers", "one", bounded, ctx).getError()->code() ==
+          ErrorCode::STRING_LIMIT_EXCEEDED);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
-    try { (void)writer.writeResourceNameImpl(out, "numbers", "missing", context, throwing); }
-    catch (const CException& e) { caught = e.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION; }
+    try {
+        (void)writer.writeResourceNameImpl(out, "numbers", "missing", context, throwing);
+    } catch (const CException& e) {
+        caught = e.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION;
+    }
     check(caught);
 #endif
 }

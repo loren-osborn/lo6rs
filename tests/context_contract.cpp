@@ -119,7 +119,8 @@ struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
         throw std::logic_error("unexpected envelope write");
     }
     CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream&, const CFormat&,
-        const CContext&, CCallStackDebugContext&) const override {
+                                                         const CContext&,
+                                                         CCallStackDebugContext&) const override {
         throw std::logic_error("unexpected envelope read");
     }
 };
@@ -174,16 +175,17 @@ struct CCountingEnvelope : CStreamGraphEnvelopeAccess {
                const CContext& c) const override {
         m_implementation.write(out, records, f, c);
     }
-    CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<memory::Vector<CInlineGraphRecord>>
+    readImpl(std::istream& in, const CFormat& f, const CContext& c,
+             CCallStackDebugContext& ctx) const override {
         return m_implementation.readImpl(in, f, c, ctx);
     }
-    CResult<std::monostate> finishBodyImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<std::monostate> finishBodyImpl(std::istream& in, const CFormat& f, const CContext& c,
+                                           CCallStackDebugContext& ctx) const override {
         return m_implementation.finishBodyImpl(in, f, c, ctx);
     }
-    CResult<std::monostate> finishImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<std::monostate> finishImpl(std::istream& in, const CFormat& f, const CContext& c,
+                                       CCallStackDebugContext& ctx) const override {
         return m_implementation.finishImpl(in, f, c, ctx);
     }
 };

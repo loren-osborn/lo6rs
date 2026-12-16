@@ -98,7 +98,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
             if (detail::context_execution(c).m_pBinaryInlineBodies &&
                 detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions()) {
                 if (!detail::context_execution(c).m_pBinaryDocument)
-                    throw CLegacyException("dictionary embedded schema requires a document session");
+                    throw CLegacyException(
+                        "dictionary embedded schema requires a document session");
                 const auto& description =
                     detail::context_execution(c).m_pBinaryDocument->inlineClassDescription(
                         *class_ptr, c);
@@ -155,7 +156,8 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
           integer.template operator()<unsigned long long>()})
         if (v)
             return std::move(*v);
-    throw CLegacyException("no stable binary description for property type; configure describe_type");
+    throw CLegacyException(
+        "no stable binary description for property type; configure describe_type");
 }
 
 } // namespace lo6rs::serialization::binary_detail

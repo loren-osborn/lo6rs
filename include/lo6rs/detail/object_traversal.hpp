@@ -98,8 +98,9 @@ public:
         } else if (m_topology == TraversalTopology::GRAPH)
             throw CLegacyException("graph definition requires a discovered identity");
         if (m_definitions >= limit)
-            throw CLegacyException(m_topology == TraversalTopology::TREE ? "tree object limit exceeded"
-                                                               : "graph node limit exceeded");
+            throw CLegacyException(m_topology == TraversalTopology::TREE
+                                       ? "tree object limit exceeded"
+                                       : "graph node limit exceeded");
         if (it == m_entries.end())
             it = m_entries.try_emplace(&object).first;
         it->second.m_state = State::DEFINED;

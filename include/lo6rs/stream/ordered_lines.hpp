@@ -178,7 +178,8 @@ class COrderedLineGrammar {
         else
             LO6RS_FAIL(ctx, CError("unrecognized ordered line"));
         const auto valid = checkIndentImpl(record, ctx);
-        if (valid.encounteredError()) return valid;
+        if (valid.encounteredError())
+            return valid;
         document.m_records.push_back(std::move(record));
         return std::monostate{};
     }
@@ -190,7 +191,8 @@ class COrderedLineGrammar {
         bool pending_cr = false;
         while (remaining) {
             const auto byte = detail::read_byte_impl(in, ctx);
-            if (byte.encounteredError()) return CResult<std::string>::propagateFailure(byte);
+            if (byte.encounteredError())
+                return CResult<std::string>::propagateFailure(byte);
             --remaining;
             const auto ch = byte.value();
             if (ch == '\n') {
@@ -216,10 +218,13 @@ class COrderedLineGrammar {
                           std::istream& in, std::size_t& remaining, const CContext& c,
                           CCallStackDebugContext& ctx) const {
         auto line = readLineImpl(in, remaining, c, ctx);
-        if (line.encounteredError()) return Status::propagateFailure(line);
-        return appendImpl(document, parents, ::lo6rs::detail::take_fresh_success(std::move(line)), c, ctx);
+        if (line.encounteredError())
+            return Status::propagateFailure(line);
+        return appendImpl(document, parents, ::lo6rs::detail::take_fresh_success(std::move(line)),
+                          c, ctx);
     }
-    CResult<std::size_t> validateDocumentImpl(const COrderedLineDocument& document, const CContext& c,
+    CResult<std::size_t> validateDocumentImpl(const COrderedLineDocument& document,
+                                              const CContext& c,
                                               CCallStackDebugContext& ctx) const {
         if (document.m_options != m_options || !c.limits().m_maxDepth ||
             document.m_records.size() > c.limits().m_maxCollection)
@@ -250,7 +255,8 @@ public:
                                                                  CCallStackDebugContext& ctx) {
         COrderedLineGrammar grammar(std::move(options), CValidatedOptions{});
         const auto valid = grammar.validateOptionsImpl(ctx);
-        if (valid.encounteredError()) return CResult<COrderedLineGrammar>::propagateFailure(valid);
+        if (valid.encounteredError())
+            return CResult<COrderedLineGrammar>::propagateFailure(valid);
         return grammar;
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -271,7 +277,8 @@ public:
         std::vector<std::size_t> parents;
         while (size) {
             const auto status = appendLineImpl(result, parents, in, size, c, ctx);
-            if (status.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(status);
+            if (status.encounteredError())
+                return CResult<COrderedLineDocument>::propagateFailure(status);
         }
         if (!parents.empty())
             LO6RS_FAIL(ctx, CError("unterminated ordered line document"));
@@ -295,9 +302,11 @@ public:
     }
     /// Bound the lexical payload independently of its label and terminator.
     CResult<std::size_t> fieldValueBudgetImpl(std::string_view name, std::size_t remaining,
-                                              const CContext& c, CCallStackDebugContext& ctx) const {
+                                              const CContext& c,
+                                              CCallStackDebugContext& ctx) const {
         const auto valid = validateFieldNameImpl(name, ctx);
-        if (valid.encounteredError()) return CResult<std::size_t>::propagateFailure(valid);
+        if (valid.encounteredError())
+            return CResult<std::size_t>::propagateFailure(valid);
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (!c.limits().m_maxDepth || !c.limits().m_maxCollection ||
             name.size() > c.limits().m_maxString || name.size() > remaining ||
@@ -313,7 +322,8 @@ public:
     /// Consume exactly one standalone field occurrence. The remaining budget
     /// may include later fields; neither their bytes nor their semantics are read.
     CResult<COrderedLineRecord> readFieldImpl(std::istream& in, std::size_t remaining,
-                                              const CContext& c, CCallStackDebugContext& ctx) const {
+                                              const CContext& c,
+                                              CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"read ordered field"});
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (!in || !c.limits().m_maxDepth || !c.limits().m_maxCollection)
@@ -321,7 +331,8 @@ public:
         COrderedLineDocument document;
         std::vector<std::size_t> parents;
         const auto status = appendLineImpl(document, parents, in, remaining, c, ctx);
-        if (status.encounteredError()) return CResult<COrderedLineRecord>::propagateFailure(status);
+        if (status.encounteredError())
+            return CResult<COrderedLineRecord>::propagateFailure(status);
         if (!document.m_records.front().isField())
             LO6RS_FAIL(ctx, CError("expected ordered line field"));
         return std::move(document.m_records.front());
@@ -330,7 +341,8 @@ public:
     /// explicit null field. The budget may include later sibling occurrences;
     /// neither seeking nor reading beyond the matching closing line is needed.
     CResult<COrderedLineDocument> readBlockImpl(std::istream& in, std::size_t remaining,
-                                                const CContext& c, CCallStackDebugContext& ctx) const {
+                                                const CContext& c,
+                                                CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"read ordered block"});
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (!in || !c.limits().m_maxDepth || !c.limits().m_maxCollection)
@@ -340,7 +352,8 @@ public:
         std::vector<std::size_t> parents;
         {
             const auto status = appendLineImpl(result, parents, in, remaining, c, ctx);
-            if (status.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(status);
+            if (status.encounteredError())
+                return CResult<COrderedLineDocument>::propagateFailure(status);
         }
         const auto kind = result.m_records.front().kind();
         if (kind == OrderedLineKind::NULL_FIELD)
@@ -349,13 +362,15 @@ public:
             LO6RS_FAIL(ctx, CError("expected ordered block header"));
         {
             const auto status = appendLineImpl(result, parents, in, remaining, c, ctx);
-            if (status.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(status);
+            if (status.encounteredError())
+                return CResult<COrderedLineDocument>::propagateFailure(status);
         }
         if (result.m_records.back().kind() != OrderedLineKind::OPEN)
             LO6RS_FAIL(ctx, CError("expected ordered block opening"));
         while (!parents.empty()) {
             const auto status = appendLineImpl(result, parents, in, remaining, c, ctx);
-            if (status.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(status);
+            if (status.encounteredError())
+                return CResult<COrderedLineDocument>::propagateFailure(status);
         }
         return result;
     }
@@ -364,7 +379,8 @@ public:
     CResult<std::string> blockBodyImpl(const COrderedLineDocument& document, const CContext& c,
                                        CCallStackDebugContext& ctx) const {
         const auto valid = validateDocumentImpl(document, c, ctx);
-        if (valid.encounteredError()) return CResult<std::string>::propagateFailure(valid);
+        if (valid.encounteredError())
+            return CResult<std::string>::propagateFailure(valid);
         const auto& records = document.m_records;
         if (records.size() < 3 || records.front().kind() != OrderedLineKind::FIELD ||
             records[1].kind() != OrderedLineKind::OPEN || records[1].parent() != 0 ||
@@ -383,18 +399,20 @@ public:
     /// Wrap a complete standalone child document in a non-null named block.
     /// Validate the combined physical line count, depth, strings and byte size
     /// before emitting anything; the child cannot escape its enclosing block.
-    CResult<std::string> encodeBlockImpl(std::string_view name, std::string_view tag, std::string_view body,
-                                         std::size_t remaining, const CContext& c,
-                                         CCallStackDebugContext& ctx) const {
+    CResult<std::string> encodeBlockImpl(std::string_view name, std::string_view tag,
+                                         std::string_view body, std::size_t remaining,
+                                         const CContext& c, CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"encode ordered block"});
         remaining = std::min(remaining, c.limits().m_maxGraphBytes);
         if (body.size() > remaining)
             LO6RS_FAIL(ctx, CError("ordered block body exceeds byte limit"));
         std::istringstream source{std::string(body)};
         const auto child = readImpl(source, body.size(), c, ctx);
-        if (child.encounteredError()) return CResult<std::string>::propagateFailure(child);
+        if (child.encounteredError())
+            return CResult<std::string>::propagateFailure(child);
         auto field = encodeFieldImpl(name, tag, remaining, c, ctx);
-        if (field.encounteredError()) return field;
+        if (field.encounteredError())
+            return field;
         auto result = ::lo6rs::detail::take_fresh_success(std::move(field));
         auto add_line = [&](std::string_view prefix, std::string_view line) -> Status {
             auto budget = remaining - result.size();
@@ -407,25 +425,31 @@ public:
             return std::monostate{};
         };
         const auto opened = add_line({}, m_options.m_open);
-        if (opened.encounteredError()) return CResult<std::string>::propagateFailure(opened);
+        if (opened.encounteredError())
+            return CResult<std::string>::propagateFailure(opened);
         for (const auto& record : child.value().records()) {
             const auto status = add_line(m_options.m_indentUnit, record.bytes());
-            if (status.encounteredError()) return CResult<std::string>::propagateFailure(status);
+            if (status.encounteredError())
+                return CResult<std::string>::propagateFailure(status);
         }
         const auto closed = add_line({}, m_options.m_close);
-        if (closed.encounteredError()) return CResult<std::string>::propagateFailure(closed);
+        if (closed.encounteredError())
+            return CResult<std::string>::propagateFailure(closed);
         std::istringstream combined(result);
         const auto checked = readImpl(combined, result.size(), c, ctx);
-        if (checked.encounteredError()) return CResult<std::string>::propagateFailure(checked);
+        if (checked.encounteredError())
+            return CResult<std::string>::propagateFailure(checked);
         return result;
     }
     /// Construct one canonical field line. Disengaged value means an explicit
     /// null, not an absent field. A present value cannot spell the null token.
-    CResult<std::string> encodeFieldImpl(std::string_view name, std::optional<std::string_view> value,
+    CResult<std::string> encodeFieldImpl(std::string_view name,
+                                         std::optional<std::string_view> value,
                                          std::size_t remaining, const CContext& c,
                                          CCallStackDebugContext& ctx) const {
         const auto budget = fieldValueBudgetImpl(name, remaining, c, ctx);
-        if (budget.encounteredError()) return CResult<std::string>::propagateFailure(budget);
+        if (budget.encounteredError())
+            return CResult<std::string>::propagateFailure(budget);
         if ((!value && !m_options.m_nullToken) ||
             (value &&
              (!clean(*value) || (m_options.m_nullToken && *value == *m_options.m_nullToken))))
@@ -441,11 +465,13 @@ public:
     }
     /// Checked lexical edit of one occurrence; no native setter is invoked.
     /// Revalidate structure (e.g. a block header cannot become a null field).
-    CResult<COrderedLineDocument> withValueImpl(const COrderedLineDocument& document, std::size_t index,
-                                                std::string_view value, const CContext& c,
+    CResult<COrderedLineDocument> withValueImpl(const COrderedLineDocument& document,
+                                                std::size_t index, std::string_view value,
+                                                const CContext& c,
                                                 CCallStackDebugContext& ctx) const {
         const auto remaining = validateDocumentImpl(document, c, ctx);
-        if (remaining.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(remaining);
+        if (remaining.encounteredError())
+            return CResult<COrderedLineDocument>::propagateFailure(remaining);
         if (index >= document.m_records.size() || !document.m_records[index].isField() ||
             !clean(value))
             LO6RS_FAIL(ctx, CError("invalid ordered line value edit"));
@@ -465,28 +491,33 @@ public:
                 bytes.append(value);
             }
             const auto status = appendImpl(result, parents, std::move(bytes), c, ctx);
-            if (status.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(status);
+            if (status.encounteredError())
+                return CResult<COrderedLineDocument>::propagateFailure(status);
         }
         if (!parents.empty())
             LO6RS_FAIL(ctx, CError("unterminated ordered line document"));
         const auto valid = validateDocumentImpl(result, c, ctx);
-        if (valid.encounteredError()) return CResult<COrderedLineDocument>::propagateFailure(valid);
+        if (valid.encounteredError())
+            return CResult<COrderedLineDocument>::propagateFailure(valid);
         return result;
     }
     /// Validate policy and limits before writing; output I/O failure itself
     /// cannot be rolled back. Unedited documents replay exact lexical bytes.
-    Status writeImpl(std::ostream& out, const COrderedLineDocument& document,
-                     const CContext& c, CCallStackDebugContext& ctx) const {
+    Status writeImpl(std::ostream& out, const COrderedLineDocument& document, const CContext& c,
+                     CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"write ordered line document"});
         const auto valid = validateDocumentImpl(document, c, ctx);
-        if (valid.encounteredError()) return Status::propagateFailure(valid);
+        if (valid.encounteredError())
+            return Status::propagateFailure(valid);
         if (!out)
             LO6RS_FAIL(ctx, CError("unwritable ordered line stream"));
         for (const auto& record : document.m_records) {
             const auto body = detail::write_bytes_impl(out, record.m_bytes, ctx);
-            if (body.encounteredError()) return body;
+            if (body.encounteredError())
+                return body;
             const auto end = detail::write_bytes_impl(out, m_options.m_lineEnding, ctx);
-            if (end.encounteredError()) return end;
+            if (end.encounteredError())
+                return end;
         }
         return std::monostate{};
     }
@@ -500,15 +531,18 @@ public:
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateFieldNameImpl(name, ctx));
     }
-    std::size_t fieldValueBudget(std::string_view name, std::size_t remaining, const CContext& c = {}) const {
+    std::size_t fieldValueBudget(std::string_view name, std::size_t remaining,
+                                 const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(fieldValueBudgetImpl(name, remaining, c, ctx));
     }
-    COrderedLineRecord readField(std::istream& in, std::size_t remaining, const CContext& c = {}) const {
+    COrderedLineRecord readField(std::istream& in, std::size_t remaining,
+                                 const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readFieldImpl(in, remaining, c, ctx));
     }
-    COrderedLineDocument readBlock(std::istream& in, std::size_t remaining, const CContext& c = {}) const {
+    COrderedLineDocument readBlock(std::istream& in, std::size_t remaining,
+                                   const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readBlockImpl(in, remaining, c, ctx));
     }
@@ -531,7 +565,8 @@ public:
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(withValueImpl(document, index, value, c, ctx));
     }
-    void write(std::ostream& out, const COrderedLineDocument& document, const CContext& c = {}) const {
+    void write(std::ostream& out, const COrderedLineDocument& document,
+               const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeImpl(out, document, c, ctx));
     }

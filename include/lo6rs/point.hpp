@@ -71,8 +71,8 @@ template <ReflectedCoordinate T> const CClassInfo& CPoint<T>::GetStaticClassInfo
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
     const std::string suffix(detail::point_coordinate_name<T>());
-    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::CPoint<" + suffix + ">", "Point (" + suffix + ")"},
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::CPoint<" + suffix + ">", "Point (" + suffix + ")"},
         &CObject::GetStaticClassInfo, &CPoint<T>::GetStaticClassInfo);
     auto coordinate_ptr = detail::point_coordinate_type<T>();
     builder_ptr->addProperty({"m_x", "X"}, &CPoint::m_x, coordinate_ptr);

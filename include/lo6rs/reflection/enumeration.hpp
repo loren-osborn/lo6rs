@@ -54,7 +54,8 @@ public:
     CResult<std::string> capEnumNameImpl(const memory::any& a, CCallStackDebugContext& ctx) const {
         const auto* value_ptr = memory::any_cast<T>(&a);
         if (!value_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed enumeration type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed enumeration type"));
         for (const auto& [value, name] : m_choices)
             if (value == *value_ptr)
                 return std::string(name.m_programmatic);
@@ -88,7 +89,9 @@ public:
         auto p = object_cast<const CEnumeratedType>(&r);
         return p && p->m_choices == m_choices && p->m_default == m_default;
     }
-    bool supportsResultValueOperations() const noexcept override { return true; }
+    bool supportsResultValueOperations() const noexcept override {
+        return true;
+    }
     bool supportsResultIO(const serialization::CFormat& f,
                           const serialization::CContext& c) const noexcept override {
         if (f.m_bHumanReadable || f.m_bNamedEnumerations)
@@ -98,37 +101,42 @@ public:
     typename CType::OperationResult validateImpl(const void* ptr,
                                                  CCallStackDebugContext& ctx) const override {
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null enumeration storage"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null enumeration storage"));
         for (const auto& choice : m_choices)
             if (choice.first == *static_cast<const T*>(ptr))
                 return std::monostate{};
         LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid enum value"));
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
-        const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                                         const serialization::CContext& c,
+                                         CCallStackDebugContext& ctx) const override {
         if (!f.m_bHumanReadable && !f.m_bNamedEnumerations)
             return CNativeTypeBase<T>::readDefaultImpl(in, f, c, ctx);
-        const auto name = serialization::detail::read_string_result(in, std::string{}, f, c, ctx,
-            serialization::StreamStringRole::ENUM_NAME);
+        const auto name = serialization::detail::read_string_result(
+            in, std::string{}, f, c, ctx, serialization::StreamStringRole::ENUM_NAME);
         if (name.encounteredError())
             return CResult<memory::any>::propagateFailure(name);
         for (const auto& choice : m_choices)
-            if (std::string_view(name.value()) == (f.m_bHumanReadable ? choice.second.m_human : choice.second.m_programmatic))
+            if (std::string_view(name.value()) ==
+                (f.m_bHumanReadable ? choice.second.m_human : choice.second.m_programmatic))
                 return memory::any(choice.first);
         LO6RS_FAIL(ctx, CError("unknown enum choice"));
     }
     typename CType::OperationResult writeImpl(std::ostream& out, const void* ptr,
-        const serialization::CFormat& f, const serialization::CContext& c,
-        CCallStackDebugContext& ctx) const override {
+                                              const serialization::CFormat& f,
+                                              const serialization::CContext& c,
+                                              CCallStackDebugContext& ctx) const override {
         if (!f.m_bHumanReadable && !f.m_bNamedEnumerations)
             return CNativeTypeBase<T>::writeImpl(out, ptr, f, c, ctx);
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null enumeration storage"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null enumeration storage"));
         for (const auto& choice : m_choices)
             if (choice.first == *static_cast<const T*>(ptr))
-                return serialization::detail::write_string_result(out,
-                    f.m_bHumanReadable ? choice.second.m_human : choice.second.m_programmatic, f, c, ctx,
-                    serialization::StreamStringRole::ENUM_NAME);
+                return serialization::detail::write_string_result(
+                    out, f.m_bHumanReadable ? choice.second.m_human : choice.second.m_programmatic,
+                    f, c, ctx, serialization::StreamStringRole::ENUM_NAME);
         LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid enum value"));
     }
     void validate(const void* ptr) const override {

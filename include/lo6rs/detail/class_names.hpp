@@ -18,9 +18,10 @@ inline CResult<const CName*> graph_class_name_impl(const CClassInfo& cls, const 
 /// spellings excluded by the selected profile are errors, never load/recovery
 /// candidates. The caller retains authority over genuine unknown names.
 inline CResult<const CClassInfo*> graph_class_impl(std::string_view name, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                                   const CContext& c, CCallStackDebugContext& ctx) {
     using Result = CResult<const CClassInfo*>;
-    CCallStackDebugContext::CFrame frame(ctx, {"resolve serialized class", {}, {}, std::string(name)});
+    CCallStackDebugContext::CFrame frame(ctx,
+                                         {"resolve serialized class", {}, {}, std::string(name)});
     const CClassInfo* result_ptr = nullptr;
     for (const auto& class_ptr : c.contextualClasses()) {
         const auto names = graph_class_name_impl(*class_ptr, c, ctx);
@@ -29,7 +30,8 @@ inline CResult<const CClassInfo*> graph_class_impl(std::string_view name, const 
         const auto& n = *names.value();
         if ((f.m_bHumanReadable ? n.m_human : n.m_programmatic) == name) {
             if (result_ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS, "ambiguous contextual serialized class name"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
+                                       "ambiguous contextual serialized class name"));
             result_ptr = class_ptr.get();
         }
     }
@@ -45,7 +47,8 @@ inline CResult<const CClassInfo*> graph_class_impl(std::string_view name, const 
         const auto& n = *names.value();
         if ((f.m_bHumanReadable ? n.m_human : n.m_programmatic) == name) {
             if (result_ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS, "ambiguous serialized class name"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
+                                       "ambiguous serialized class name"));
             result_ptr = class_ptr;
         }
     }
@@ -64,14 +67,16 @@ inline CResult<const CClassInfo*> graph_class_impl(std::string_view name, const 
             if (rejected.encounteredError())
                 return Result::propagateFailure(rejected);
             if (rejected.value())
-                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS, "native class name excluded by selected profile"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
+                                       "native class name excluded by selected profile"));
         }
         for (auto class_ptr : class_registry()) {
             const auto rejected = excluded(*class_ptr);
             if (rejected.encounteredError())
                 return Result::propagateFailure(rejected);
             if (rejected.value())
-                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS, "native class name excluded by selected profile"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::REJECTED_GRAPH_CLASS,
+                                       "native class name excluded by selected profile"));
         }
     }
     return result_ptr;
@@ -87,7 +92,8 @@ inline const CName& graph_class_name(const CClassInfo& cls, const CContext& c) {
 inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, const CContext& c) {
     CCallStackDebugContext ctx;
     const auto result = graph_class_impl(name, f, c, ctx);
-    if (result.encounteredError() && result.getError()->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE)
+    if (result.encounteredError() &&
+        result.getError()->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE)
         throw std::out_of_range(result.getError()->what());
     return legacy_result_value(result);
 }

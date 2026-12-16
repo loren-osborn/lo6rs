@@ -113,7 +113,7 @@ int main() {
         LO6RS_TEST_CHECK(b.m_health == 83);
         const auto before = b.m_health;
         for (const auto* bad_ptr : {"set", "set \"health", "set \"health\\q\" 3", "edit health",
-                                   "follow other -1", "set health 101"}) {
+                                    "follow other -1", "set health 101"}) {
             const auto failure = model.execute(bad_ptr);
             LO6RS_TEST_CHECK(failure.m_bKeepOpen && failure.m_message.starts_with("Error:"));
             LO6RS_TEST_CHECK(b.m_health == before);
@@ -121,7 +121,8 @@ int main() {
         LO6RS_TEST_CHECK(model.execute("set \"health\" 83").m_message.empty());
         LO6RS_TEST_CHECK(model.execute("list").m_bKeepOpen);
         LO6RS_TEST_CHECK(!model.execute("quit").m_bKeepOpen);
-        LO6RS_TEST_CHECK(s.create("Node", "created").GetClassInfo().name().m_programmatic == "Node");
+        LO6RS_TEST_CHECK(s.create("Node", "created").GetClassInfo().name().m_programmatic ==
+                         "Node");
         LO6RS_TEST_CHECK(s.selected().GetClassInfo().name().m_human == "Node");
         LO6RS_TEST_CHECK(s.objectNames().size() == 3);
         std::istringstream input("set health 25\nundo\nredo\nquit\n");

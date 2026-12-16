@@ -81,20 +81,22 @@ struct CRecordRollback : CObject {
 };
 LO6RS_BEGIN_CLASS(CRecordRollback, "Record Rollback")
 builder_ptr->addManagedProperty(CName{"m_first", "First"}, &Lo6rsSelf::m_first,
-    integer_type<std::int32_t>(), [](auto& object, const std::int32_t& value,
-                                    CCallStackDebugContext& ctx) -> CResult<std::monostate> {
-        if (object.m_bRejectRestore && value == 1)
-            LO6RS_FAIL(ctx, CError("injected restoration failure"));
-        object.m_first = value;
-        return std::monostate{};
-    });
+                                integer_type<std::int32_t>(),
+                                [](auto& object, const std::int32_t& value,
+                                   CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+                                    if (object.m_bRejectRestore && value == 1)
+                                        LO6RS_FAIL(ctx, CError("injected restoration failure"));
+                                    object.m_first = value;
+                                    return std::monostate{};
+                                });
 LO6RS_PROPERTY(m_middle, "Middle", integer_type<std::int32_t>());
-builder_ptr->addManagedProperty(CName{"m_last", "Last"}, &Lo6rsSelf::m_last,
-    integer_type<std::int32_t>(), [](auto& object, const std::int32_t& value,
-                                    CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+builder_ptr->addManagedProperty(
+    CName{"m_last", "Last"}, &Lo6rsSelf::m_last, integer_type<std::int32_t>(),
+    [](auto& object, const std::int32_t& value,
+       CCallStackDebugContext& ctx) -> CResult<std::monostate> {
         if (object.m_bReject && value == 9) {
-            CResult<std::monostate> failure = lo6rs::detail::prepare_failure(ctx,
-                CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected record failure"));
+            CResult<std::monostate> failure = lo6rs::detail::prepare_failure(
+                ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected record failure"));
             object.m_pFailure = failure.shareError();
             return failure;
         }
@@ -104,7 +106,8 @@ builder_ptr->addManagedProperty(CName{"m_last", "Last"}, &Lo6rsSelf::m_last,
 LO6RS_END_CLASS()
 void resultPublication() {
     CReflectedRecordLayout builder(CRecordRollback::GetStaticClassInfo());
-    builder.value("m_first", coordinate_codec()).value("m_middle", coordinate_codec())
+    builder.value("m_first", coordinate_codec())
+        .value("m_middle", coordinate_codec())
         .value("m_last", coordinate_codec());
     CRecordRollback source;
     source.m_first = 7;

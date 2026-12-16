@@ -44,9 +44,10 @@ struct CGraphOperationPlan {
 
 /// Normalize the plan without touching a stream or calling a native factory.
 /// The ordinary-table component identity is supplied by the component owner.
-inline CResult<CGraphOperationPlan> graph_plan_impl(const CFormat& f, const CContext& options,
-    const CStreamGraphEnvelopeAccess* ordinary_table_ptr, CCallStackDebugContext& ctx,
-    bool legacy_bool = false) {
+inline CResult<CGraphOperationPlan>
+graph_plan_impl(const CFormat& f, const CContext& options,
+                const CStreamGraphEnvelopeAccess* ordinary_table_ptr, CCallStackDebugContext& ctx,
+                bool legacy_bool = false) {
     using Result = CResult<CGraphOperationPlan>;
     CCallStackDebugContext::CFrame frame(ctx, {"prepare graph operation"});
     const auto configured = check_format_impl(f, ctx);
@@ -66,13 +67,15 @@ inline CResult<CGraphOperationPlan> graph_plan_impl(const CFormat& f, const CCon
     const bool inline_bool = f.m_pInlineGraph || (!legacy_bool && f.m_pResultInlineGraph);
     if (options.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.m_pGraphAllocateIdentity)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "format does not allocate custom graph identities"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                               "format does not allocate custom graph identities"));
     CGraphOperationPlan plan{GraphEnvelope::POSITIONAL_TABLE,
                              f.m_pGraphAllocateIdentity ? ObjectIdentityEncoding::FORMAT_DEFINED
                                                         : options.identityEncoding()};
     if (detail::context_execution(options).m_pStreamGraphEnvelope) {
         if (inline_bool || f.m_pGraphEnvelopeWrite || f.m_pGraphEnvelopeRead)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "conflicting graph envelope components"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                                   "conflicting graph envelope components"));
         switch (detail::context_execution(options).m_pStreamGraphEnvelope->bodyMode()) {
         case StreamGraphBodyMode::STAGED:
             plan.m_envelope = GraphEnvelope::COMPONENT_RECORDS;
@@ -81,20 +84,23 @@ inline CResult<CGraphOperationPlan> graph_plan_impl(const CFormat& f, const CCon
             plan.m_envelope = GraphEnvelope::COMPONENT_STREAMED;
             break;
         default:
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid graph envelope body mode"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid graph envelope body mode"));
         }
     } else if (inline_bool)
         plan.m_envelope = GraphEnvelope::INLINE_DEFINITIONS;
     else if (f.m_pGraphEnvelopeRead || f.m_pGraphEnvelopeWrite)
         plan.m_envelope = GraphEnvelope::FORMAT_RECORDS;
-    else if (f.m_pSequenceHasItem || (!legacy_bool && !f.m_pResultTableCount && !f.m_pSequenceBeginRead))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "count-free format needs a compatible graph envelope"));
+    else if (f.m_pSequenceHasItem ||
+             (!legacy_bool && !f.m_pResultTableCount && !f.m_pSequenceBeginRead))
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                               "count-free format needs a compatible graph envelope"));
     if (detail::context_execution(options).m_pBinaryInlineBodies &&
         (plan.inlineDefinitions() || plan.m_envelope == GraphEnvelope::FORMAT_RECORDS ||
          (detail::context_execution(options).m_pStreamGraphEnvelope &&
-          detail::context_execution(options).m_pStreamGraphEnvelope !=
-              ordinary_table_ptr)))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "selected binary bodies require an ordinary table graph envelope"));
+          detail::context_execution(options).m_pStreamGraphEnvelope != ordinary_table_ptr)))
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                               "selected binary bodies require an ordinary table graph envelope"));
     return plan;
 }
 } // namespace lo6rs::serialization::detail

@@ -24,11 +24,12 @@ public:
         return {StreamBoundaryKind::INTRINSIC};
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
-            CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+                                      CStreamIntegerShape shape,
+                                      CCallStackDebugContext& context) const override {
         return write_base128_integer_impl(out, bits, shape, m_order, context);
     }
     CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
-                                   CCallStackDebugContext& context) const override {
+                                    CCallStackDebugContext& context) const override {
         return read_base128_integer_impl(in, shape, m_order, context);
     }
 };
@@ -47,17 +48,17 @@ public:
         return {StreamBoundaryKind::INTRINSIC};
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::size_t value,
-                                     CCallStackDebugContext& context) const override {
+                                      CCallStackDebugContext& context) const override {
         if (value > UINT32_MAX)
-            LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED,
-                                      "stream index exceeds 32 bits"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream index exceeds 32 bits"));
         return write_base128_integer_impl(out, value, {4, StreamSignedness::UNSIGNED_VALUE},
                                           m_order, context);
     }
     CResult<std::size_t> readImpl(std::istream& in,
                                   CCallStackDebugContext& context) const override {
-        const auto result = read_base128_integer_impl(in, {4, StreamSignedness::UNSIGNED_VALUE},
-                                                      m_order, context);
+        const auto result =
+            read_base128_integer_impl(in, {4, StreamSignedness::UNSIGNED_VALUE}, m_order, context);
         if (result.encounteredError())
             return CResult<std::size_t>::propagateFailure(result);
         return static_cast<std::size_t>(result.value());

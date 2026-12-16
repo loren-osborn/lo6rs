@@ -55,7 +55,8 @@ public:
                                                    classes)) {}
     void write(std::ostream& out, const CObject& root, const CContext& options = {}) const {
         if (!m_ready() || !out)
-            throw CLegacyException("Wire graph output unavailable before agreement or invalid stream");
+            throw CLegacyException(
+                "Wire graph output unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
         const auto bytes = stream_detail::stage_payload(
             child, [&](std::ostream& staged) { m_format.writeGraph(staged, root, child); });
@@ -89,7 +90,8 @@ public:
                                                    classes)) {}
     CObjectGraph read(std::istream& in, const CContext& options = {}) const {
         if (!m_ready() || !in)
-            throw CLegacyException("Wire graph input unavailable before agreement or invalid stream");
+            throw CLegacyException(
+                "Wire graph input unavailable before agreement or invalid stream");
         auto child = wire_detail::graphPayloadLimits(options);
         if (detail::sized_string_read(in, 4, 4, std::string{}) != "LWG1")
             throw CLegacyException("invalid Wire graph frame header");

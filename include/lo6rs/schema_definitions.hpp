@@ -38,11 +38,11 @@ struct CSchemaDocument final : CObject {
 namespace detail {
 template <class T, class Configure>
 const CClassInfo& record_class(CNormalClassInfo*& info_ptr,
-                               std::unique_ptr<CNormalClassInfo>& owner_ptr,
-                               CName name, Configure configure) {
+                               std::unique_ptr<CNormalClassInfo>& owner_ptr, CName name,
+                               Configure configure) {
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto builder_ptr = std::make_unique<CNormalClassInfo>(&info_ptr, std::move(name),
-                                                         &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, std::move(name), &CObject::GetStaticClassInfo, &T::GetStaticClassInfo);
     builder_ptr->template setFactory<T>();
     configure(*builder_ptr);
     lo6rs::detail::register_native_class(*builder_ptr, true);
@@ -64,8 +64,7 @@ inline const CClassInfo& CSchemaType::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     return detail::record_class<CSchemaType>(
-        info_ptr, owner_ptr,
-        {"lo6rs::schema::CSchemaType", "Schema Type"}, [](CClassInfo& cls) {
+        info_ptr, owner_ptr, {"lo6rs::schema::CSchemaType", "Schema Type"}, [](CClassInfo& cls) {
             cls.addProperty({"kind", "Kind"}, &CSchemaType::m_kind, string_type());
             cls.addProperty({"arguments", "Arguments"}, &CSchemaType::m_arguments,
                             sequence_type(variant_type(integer_type<std::uint64_t>(),
@@ -80,8 +79,8 @@ inline const CClassInfo& CSchemaProperty::GetStaticClassInfo() {
         return *info_ptr;
     (void)CSchemaType::GetStaticClassInfo();
     return detail::record_class<CSchemaProperty>(
-        info_ptr, owner_ptr,
-        {"lo6rs::schema::CSchemaProperty", "Schema Property"}, [](CClassInfo& cls) {
+        info_ptr, owner_ptr, {"lo6rs::schema::CSchemaProperty", "Schema Property"},
+        [](CClassInfo& cls) {
             cls.addProperty({"programmatic", "Programmatic"}, &CSchemaProperty::m_programmatic,
                             string_type());
             cls.addProperty({"human", "Human"}, &CSchemaProperty::m_human, string_type());
@@ -98,8 +97,7 @@ inline const CClassInfo& CSchemaClass::GetStaticClassInfo() {
         return *info_ptr;
     (void)CSchemaProperty::GetStaticClassInfo();
     return detail::record_class<CSchemaClass>(
-        info_ptr, owner_ptr,
-        {"lo6rs::schema::CSchemaClass", "Schema Class"}, [](CClassInfo& cls) {
+        info_ptr, owner_ptr, {"lo6rs::schema::CSchemaClass", "Schema Class"}, [](CClassInfo& cls) {
             cls.addProperty({"programmatic", "Programmatic"}, &CSchemaClass::m_programmatic,
                             string_type());
             cls.addProperty({"human", "Human"}, &CSchemaClass::m_human, string_type());
@@ -118,8 +116,8 @@ inline const CClassInfo& CSchemaDocument::GetStaticClassInfo() {
         return *info_ptr;
     (void)CSchemaClass::GetStaticClassInfo();
     return detail::record_class<CSchemaDocument>(
-        info_ptr, owner_ptr,
-        {"lo6rs::schema::CSchemaDocument", "Schema Document"}, [](CClassInfo& cls) {
+        info_ptr, owner_ptr, {"lo6rs::schema::CSchemaDocument", "Schema Document"},
+        [](CClassInfo& cls) {
             cls.addProperty({"version", "Version"}, &CSchemaDocument::m_version,
                             integer_type<std::uint32_t>());
             cls.addProperty({"classes", "Classes"}, &CSchemaDocument::m_classes,
@@ -271,7 +269,8 @@ public:
                 detail::argument_count(args, 1);
                 const auto* text_ptr = std::get_if<std::string>(&args[0]);
                 if (!text_ptr)
-                    throw serialization::CLegacyException("schema string default requires a string argument");
+                    throw serialization::CLegacyException(
+                        "schema string default requires a string argument");
                 return value_type(*text_ptr);
             });
         addType<localization::CLocalizedString>(
@@ -464,7 +463,8 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     const auto& active = scope.options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT ||
         options.knowledge().m_pAssetContext->frozen())
-        throw CLegacyException("schema installation requires mutable translated or permissive context");
+        throw CLegacyException(
+            "schema installation requires mutable translated or permissive context");
     serialization::detail::CAssetClassBatch batch(active);
     struct CInstalled {
         const CClassInfo* m_pClass;

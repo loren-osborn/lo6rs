@@ -22,12 +22,15 @@ class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNati
     using BoxedResult = CResult<memory::any>;
     Status checkEntries(const void* ptr, CCallStackDebugContext& ctx, bool replacement_bool) const {
         if (!supportsResultValueOperations())
-            return replacement_bool ? CType::requireReadReplacementImpl(ptr, ctx) : CType::validateImpl(ptr, ctx);
+            return replacement_bool ? CType::requireReadReplacementImpl(ptr, ctx)
+                                    : CType::validateImpl(ptr, ctx);
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null associative storage"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null associative storage"));
         std::size_t index = 0;
         for (const auto& [key, value] : *static_cast<const M*>(ptr)) {
-            CCallStackDebugContext::CFrame frame(ctx, {"associative entry " + std::to_string(index++)});
+            CCallStackDebugContext::CFrame frame(ctx,
+                                                 {"associative entry " + std::to_string(index++)});
             {
                 CCallStackDebugContext::CFrame field(ctx, {"associative key"});
                 auto valid = replacement_bool ? m_pKey->requireReadReplacementImpl(&key, ctx)
@@ -45,20 +48,22 @@ class CAssociativeType final : public CCapabilityType<CAssociativeType<M>, CNati
     }
     Status stageRead(std::istream& in, M& next, const serialization::CFormat& f,
                      const serialization::CContext& c, CCallStackDebugContext& ctx) const {
-        auto status = serialization::detail::read_associative_impl(in, f, c,
-            [&](const auto& child) { return m_pKey->readDefaultImpl(in, f, child, ctx); },
+        auto status = serialization::detail::read_associative_impl(
+            in, f, c, [&](const auto& child) { return m_pKey->readDefaultImpl(in, f, child, ctx); },
             [&](const auto& child) { return m_pMapped->readDefaultImpl(in, f, child, ctx); },
             [&](memory::any key, memory::any value) -> Status {
                 auto* key_ptr = memory::any_cast<K>(&key);
                 auto* value_ptr = memory::any_cast<V>(&value);
                 if (!key_ptr || !value_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong decoded associative type"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong decoded associative type"));
                 if (next.size() == next.max_size())
                     LO6RS_FAIL(ctx, CError("associative allocation extent exceeded"));
                 if (!next.emplace(std::move(*key_ptr), std::move(*value_ptr)).second)
                     LO6RS_FAIL(ctx, CError("duplicate associative key"));
                 return std::monostate{};
-            }, ctx);
+            },
+            ctx);
         if (status.encounteredError())
             return status;
         return validateImpl(&next, ctx);
@@ -104,8 +109,9 @@ public:
     }
     bool supportsResultIO(const serialization::CFormat& f,
                           const serialization::CContext& c) const noexcept override {
-        return supportsResultValueOperations() && serialization::detail::has_result_sequence(f, c) &&
-               m_pKey->supportsResultIO(f, c) && m_pMapped->supportsResultIO(f, c);
+        return supportsResultValueOperations() &&
+               serialization::detail::has_result_sequence(f, c) && m_pKey->supportsResultIO(f, c) &&
+               m_pMapped->supportsResultIO(f, c);
     }
     Status validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
         return checkEntries(ptr, ctx, false);
@@ -120,12 +126,19 @@ public:
         auto valid = validateImpl(ptr, ctx);
         if (valid.encounteredError())
             return valid;
-        return serialization::detail::write_associative_impl(out, *static_cast<const M*>(ptr), f, c,
-            [&](const K& key, const auto& child) { return m_pKey->writeImpl(out, &key, f, child, ctx); },
-            [&](const V& value, const auto& child) { return m_pMapped->writeImpl(out, &value, f, child, ctx); }, ctx);
+        return serialization::detail::write_associative_impl(
+            out, *static_cast<const M*>(ptr), f, c,
+            [&](const K& key, const auto& child) {
+                return m_pKey->writeImpl(out, &key, f, child, ctx);
+            },
+            [&](const V& value, const auto& child) {
+                return m_pMapped->writeImpl(out, &value, f, child, ctx);
+            },
+            ctx);
     }
     BoxedResult readDefaultImpl(std::istream& in, const serialization::CFormat& f,
-                                const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                                const serialization::CContext& c,
+                                CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<M>::value) {
             if (supportsResultIO(f, c)) {
                 auto next = serialization::detail::make_associative<M>();
@@ -138,7 +151,8 @@ public:
         return CType::readDefaultImpl(in, f, c, ctx);
     }
     BoxedResult readValueImpl(std::istream& in, const void* ptr, const serialization::CFormat& f,
-                              const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                              const serialization::CContext& c,
+                              CCallStackDebugContext& ctx) const override {
         if (ptr)
             return CType::readValueImpl(in, ptr, f, c, ctx);
         return readDefaultImpl(in, f, c, ctx);
@@ -159,7 +173,8 @@ public:
                 return std::monostate{};
             }
         }
-        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "associative read not migrated"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "associative read not migrated"));
     }
     void requireReadReplacement(const void* ptr) const override {
         if (supportsResultValueOperations()) {
@@ -192,13 +207,15 @@ public:
             visit(&value);
     }
     CResult<AssociativeEntries> capEntriesImpl(const memory::any& value,
-                                                CCallStackDebugContext& ctx) const {
+                                               CCallStackDebugContext& ctx) const {
         using Result = CResult<AssociativeEntries>;
         if (!supportsResultValueOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "legacy associative descriptor"));
         const auto* ptr = memory::any_cast<M>(&value);
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed associative type"));
         AssociativeEntries result;
         result.reserve(ptr->size());
         for (auto entry : serialization::detail::sorted_entries(*ptr)) {
@@ -215,19 +232,23 @@ public:
     BoxedResult capComposeEntriesImpl(const AssociativeEntries& entries,
                                       CCallStackDebugContext& ctx) const {
         if (!supportsResultValueOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "legacy associative descriptor"));
         auto result = serialization::detail::make_associative<M>();
         std::size_t index = 0;
         for (const auto& [key, value] : entries) {
-            CCallStackDebugContext::CFrame frame(ctx, {"compose associative entry " + std::to_string(index++)});
+            CCallStackDebugContext::CFrame frame(
+                ctx, {"compose associative entry " + std::to_string(index++)});
             auto key_status = m_pKey->validateBoxedImpl(key, ctx);
             if (key_status.encounteredError())
                 return BoxedResult::propagateFailure(key_status);
             auto value_status = m_pMapped->validateBoxedImpl(value, ctx);
             if (value_status.encounteredError())
                 return BoxedResult::propagateFailure(value_status);
-            if (!result.emplace(memory::any_cast<const K&>(key), memory::any_cast<const V&>(value)).second)
-                LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY, "duplicate associative key"));
+            if (!result.emplace(memory::any_cast<const K&>(key), memory::any_cast<const V&>(value))
+                     .second)
+                LO6RS_FAIL(
+                    ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY, "duplicate associative key"));
         }
         return memory::any(std::move(result));
     }
@@ -235,9 +256,11 @@ public:
                               const memory::any& value, CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"set associative entry"});
         if (!supportsResultValueOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "legacy associative descriptor"));
         if (!memory::any_cast<M>(&current))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed associative type"));
         auto key_status = m_pKey->validateBoxedImpl(key, ctx);
         if (key_status.encounteredError())
             return BoxedResult::propagateFailure(key_status);
@@ -256,9 +279,11 @@ public:
                                 CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"erase associative entry"});
         if (!supportsResultValueOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "legacy associative descriptor"));
         if (!memory::any_cast<M>(&current))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed associative type"));
         auto key_status = m_pKey->validateBoxedImpl(key, ctx);
         if (key_status.encounteredError())
             return BoxedResult::propagateFailure(key_status);
@@ -274,9 +299,11 @@ public:
                                  const memory::any& new_key, CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"rename associative key"});
         if (!supportsResultValueOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy associative descriptor"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "legacy associative descriptor"));
         if (!memory::any_cast<M>(&current))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed associative type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed associative type"));
         auto old_status = m_pKey->validateBoxedImpl(old_key, ctx);
         if (old_status.encounteredError())
             return BoxedResult::propagateFailure(old_status);
@@ -290,7 +317,8 @@ public:
         const auto& replacement = memory::any_cast<const K&>(new_key);
         if (found->first != replacement) {
             if (!result.emplace(replacement, found->second).second)
-                LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY, "duplicate associative key"));
+                LO6RS_FAIL(
+                    ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY, "duplicate associative key"));
             result.erase(memory::any_cast<const K&>(old_key));
         }
         auto valid = validateImpl(&result, ctx);

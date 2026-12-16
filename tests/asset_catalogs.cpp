@@ -100,7 +100,6 @@ void check_catalog_binding_types() {
     check(frozen.hasValue() && frozen.value()->catalog<Catalog>() == catalog_ptr);
     check(frozen.value()->tryBindCatalog(names_ptr).encounteredError());
     check(!frozen.value()->catalog<NamedList>());
-
 }
 void check_named_lists() {
     auto a_ptr = std::make_shared<NamedList>(CName{"names", "Names"}, value_type<std::string>(),

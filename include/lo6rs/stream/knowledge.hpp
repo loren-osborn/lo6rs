@@ -98,8 +98,10 @@ class CKnowledgePlan {
 
     struct CValidated {};
     CKnowledgePlan(CValidated, std::vector<CKnowledgeStep> steps) : m_steps(std::move(steps)) {}
+
 public:
-    static CResult<CKnowledgePlan> createImpl(std::vector<CKnowledgeStep> steps, CCallStackDebugContext& ctx) {
+    static CResult<CKnowledgePlan> createImpl(std::vector<CKnowledgeStep> steps,
+                                              CCallStackDebugContext& ctx) {
         using Result = CResult<CKnowledgePlan>;
         std::set<std::string> ids;
         for (const auto& step : steps) {
@@ -132,7 +134,8 @@ public:
     const auto& steps() const noexcept {
         return m_steps;
     }
-    CResult<CKnowledgeReport> analyzeImpl(const std::vector<CKnowledgeFact>& initial, CCallStackDebugContext& ctx) const {
+    CResult<CKnowledgeReport> analyzeImpl(const std::vector<CKnowledgeFact>& initial,
+                                          CCallStackDebugContext& ctx) const {
         CKnowledgeReport result;
         for (const auto& fact : initial) {
             const auto status = validate(fact, ctx);

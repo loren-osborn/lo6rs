@@ -12,7 +12,7 @@ namespace stream_detail {
 inline void require_bit_success(StreamBitError error) {
     if (error != StreamBitError::NONE)
         throw CLegacyException("bit record operation failed (StreamBitError " +
-                     std::to_string(static_cast<int>(error)) + ")");
+                               std::to_string(static_cast<int>(error)) + ")");
 }
 inline std::size_t record_bit_budget(std::size_t remaining, const CContext& c) {
     return std::min({remaining, c.limits().m_maxGraphBytes,
@@ -211,7 +211,8 @@ template <class Access, class Factory> struct CBitMember {
             std::invoke(m_factory, std::as_const(record), c)
                 .read(in, std::invoke(m_access, record), c);
         } catch (const CLegacyException& error) {
-            throw CLegacyException(m_name + " at bit " + std::to_string(in.position()) + ": " + error.what());
+            throw CLegacyException(m_name + " at bit " + std::to_string(in.position()) + ": " +
+                                   error.what());
         }
     }
     template <class Record>
@@ -220,7 +221,7 @@ template <class Access, class Factory> struct CBitMember {
             std::invoke(m_factory, record, c).write(out, std::invoke(m_access, record), c);
         } catch (const CLegacyException& error) {
             throw CLegacyException(m_name + " at bit " + std::to_string(out.position()) + ": " +
-                         error.what());
+                                   error.what());
         }
     }
 };

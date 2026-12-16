@@ -190,11 +190,12 @@ public:
         return {StreamBoundaryKind::FIXED_BYTES, m_bytes};
     }
     CResult<std::monostate> writeImpl(std::ostream& out, std::uint64_t bits,
-            CStreamIntegerShape shape, CCallStackDebugContext& context) const override {
+                                      CStreamIntegerShape shape,
+                                      CCallStackDebugContext& context) const override {
         return write_fixed_width_integer_impl(out, bits, shape, m_bytes, m_order, context);
     }
     CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
-                                   CCallStackDebugContext& context) const override {
+                                    CCallStackDebugContext& context) const override {
         return read_fixed_width_integer_impl(in, shape, m_bytes, m_order, context);
     }
 };

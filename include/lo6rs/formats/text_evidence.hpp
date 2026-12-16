@@ -26,7 +26,7 @@ class CGenericParser {
         return CGenericValue{kind, {}, {}};
     }
     CResult<CGenericValue> group(CGenericValue::Kind kind, char close, std::size_t depth,
-                                CCallStackDebugContext& context) {
+                                 CCallStackDebugContext& context) {
         using Result = CResult<CGenericValue>;
         if (depth >= m_context.limits().m_maxDepth)
             LO6RS_FAIL(context, CError("opaque value depth limit exceeded"));
@@ -57,13 +57,17 @@ class CGenericParser {
                 auto child = group(ch == '{'   ? CGenericValue::Kind::OBJECT
                                    : ch == '[' ? CGenericValue::Kind::SEQUENCE
                                                : CGenericValue::Kind::GROUP,
-                                   ch == '{' ? '}' : ch == '[' ? ']' : ')', depth + 1, context);
+                                   ch == '{'   ? '}'
+                                   : ch == '[' ? ']'
+                                               : ')',
+                                   depth + 1, context);
                 if (child.encounteredError())
                     return child;
                 result.m_children.push_back(::lo6rs::detail::take_fresh_success(std::move(child)));
             } else {
-                auto child = node(ch == '"' ? CGenericValue::Kind::QUOTED
-                                            : CGenericValue::Kind::FRAGMENT, context);
+                auto child =
+                    node(ch == '"' ? CGenericValue::Kind::QUOTED : CGenericValue::Kind::FRAGMENT,
+                         context);
                 if (child.encounteredError())
                     return child;
                 auto text = ::lo6rs::detail::take_fresh_success(std::move(child));
@@ -198,7 +202,7 @@ inline bool evidence_delimiter(char ch) {
     return std::string_view("{}[]();,=").find(ch) != std::string_view::npos;
 }
 inline CResult<std::string_view> next_evidence_token_impl(std::string_view& text,
-                                                         CCallStackDebugContext& context) {
+                                                          CCallStackDebugContext& context) {
     while (!text.empty() && evidence_space(text.front()))
         text.remove_prefix(1);
     if (text.empty())
@@ -228,8 +232,8 @@ inline CResult<std::string_view> next_evidence_token_impl(std::string_view& text
 /// Exact token/value comparison; a mismatch is a successful false result.
 /// Unterminated tokens and failed quoted decoding are diagnostic failures.
 inline CResult<bool> text_candidate_equivalent_impl(std::string_view original,
-                                                   std::string_view witness, const CContext& c,
-                                                   CCallStackDebugContext& context) {
+                                                    std::string_view witness, const CContext& c,
+                                                    CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"compare Text evidence"});
     for (;;) {
         auto left_token = next_evidence_token_impl(original, context);

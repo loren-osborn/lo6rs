@@ -186,8 +186,8 @@ template <bool Legacy> struct CNativeTextFields {
             return Header::propagateFailure(trailing);
         return std::optional{std::move(header)};
     }
-    static Status validateHeader(std::string_view key, std::string_view spelling,
-                                 const CContext& c, CCallStackDebugContext& ctx) {
+    static Status validateHeader(std::string_view key, std::string_view spelling, const CContext& c,
+                                 CCallStackDebugContext& ctx) {
         std::istringstream check{std::string(spelling)};
         // Preserved spelling is a native grammar capability, not a custom token grammar.
         auto header = CNativeTextFields<true>::nextHeader(check, c, ctx);
@@ -286,6 +286,5 @@ template <bool Legacy> struct CNativeTextFields {
                                  CCallStackDebugContext& ctx) {
         return fieldWrite(out, name, CContext{}, ctx);
     }
-
 };
 } // namespace lo6rs::serialization::detail

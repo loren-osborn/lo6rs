@@ -40,33 +40,36 @@ public:
         return std::size_t(static_cast<const Value*>(ptr)->has_value() ? 1u : 0u);
     }
     CResult<const void*> capElementAddressImpl(const void* ptr, std::size_t index,
-        CCallStackDebugContext& ctx) const {
+                                               CCallStackDebugContext& ctx) const {
         const auto count = capElementCountImpl(ptr, ctx);
         if (count.encounteredError())
             return CResult<const void*>::propagateFailure(count);
         if (index >= count.value())
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
         return std::addressof(**static_cast<const Value*>(ptr));
     }
     CResult<void*> capElementAddressImpl(void* ptr, std::size_t index,
-        CCallStackDebugContext& ctx) const {
+                                         CCallStackDebugContext& ctx) const {
         const auto count = capElementCountImpl(ptr, ctx);
         if (count.encounteredError())
             return CResult<void*>::propagateFailure(count);
         if (index >= count.value())
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "collection index out of range"));
         return std::addressof(**static_cast<Value*>(ptr));
     }
     CResult<std::vector<memory::any>> capElementsImpl(const memory::any& boxed,
-        CCallStackDebugContext& ctx) const {
+                                                      CCallStackDebugContext& ctx) const {
         return detail::collection_elements_impl<Value>(*this, boxed, ctx);
     }
     CResult<memory::any> capComposeImpl(const std::vector<memory::any>& values,
-        CCallStackDebugContext& ctx) const {
+                                        CCallStackDebugContext& ctx) const {
         using Result = CResult<memory::any>;
         if constexpr (std::is_copy_constructible_v<T>) {
             if (values.size() > 1)
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "optional size mismatch"));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "optional size mismatch"));
             if (values.empty())
                 return memory::any(Value{});
             auto value = detail::copy_collection_element_impl<T>(*m_pElement, values.front(), ctx);
@@ -74,7 +77,8 @@ public:
                 return Result::propagateFailure(value);
             return memory::any(Value{detail::take_fresh_success(std::move(value))});
         } else
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "collection elements cannot be copied"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "collection elements cannot be copied"));
     }
     std::vector<memory::any> capElements(const memory::any& a) const {
         using Storage = std::optional<T>;
@@ -118,11 +122,13 @@ public:
         return CType::defaultValueImpl(ctx);
     }
     bool supportsResultValueOperations() const noexcept override {
-        return detail::CResultNativeStorage<Value>::value && m_pElement->supportsResultValueOperations();
+        return detail::CResultNativeStorage<Value>::value &&
+               m_pElement->supportsResultValueOperations();
     }
     bool supportsResultIO(const serialization::CFormat& f,
                           const serialization::CContext& c) const noexcept override {
-        return supportsResultValueOperations() && serialization::detail::has_result_sequence(f, c) &&
+        return supportsResultValueOperations() &&
+               serialization::detail::has_result_sequence(f, c) &&
                m_pElement->supportsResultIO(f, c);
     }
     Status validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
@@ -130,8 +136,8 @@ public:
             return CNativeTypeBase<Value>::validateImpl(ptr, ctx);
         const auto& value = *static_cast<const Value*>(ptr);
         if (value)
-            return detail::validate_reflected_items(*m_pElement, 1,
-                [&](std::size_t) { return std::addressof(*value); }, ctx, false);
+            return detail::validate_reflected_items(
+                *m_pElement, 1, [&](std::size_t) { return std::addressof(*value); }, ctx, false);
         return std::monostate{};
     }
     Status requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
@@ -139,29 +145,33 @@ public:
             return CNativeTypeBase<Value>::requireReadReplacementImpl(ptr, ctx);
         const auto& value = *static_cast<const Value*>(ptr);
         if (value)
-            return detail::validate_reflected_items(*m_pElement, 1,
-                [&](std::size_t) { return std::addressof(*value); }, ctx, true);
+            return detail::validate_reflected_items(
+                *m_pElement, 1, [&](std::size_t) { return std::addressof(*value); }, ctx, true);
         return std::monostate{};
     }
     Status writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                     const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
         if (!supportsResultIO(f, c))
             return CType::writeImpl(out, ptr, f, c, ctx);
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
         const auto& value = *static_cast<const Value*>(ptr);
-        return detail::write_reflected_items(out, *m_pElement, value ? 1 : 0,
-            [&](std::size_t) { return std::addressof(*value); }, f, c, ctx);
+        return detail::write_reflected_items(
+            out, *m_pElement, value ? 1 : 0, [&](std::size_t) { return std::addressof(*value); }, f,
+            c, ctx);
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                                         const serialization::CContext& c,
+                                         CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<Value>::value) {
             if (supportsResultIO(f, c)) {
                 Value next;
-                const auto status = detail::read_reflected_items<T>(in, *m_pElement,
-                    c.limits().m_maxCollection ? 1 : 0, f, c, ctx,
-                    [](std::size_t count) { return count <= 1; }, [&](T&& value) {
-                        if (next) return false;
+                const auto status = detail::read_reflected_items<T>(
+                    in, *m_pElement, c.limits().m_maxCollection ? 1 : 0, f, c, ctx,
+                    [](std::size_t count) { return count <= 1; },
+                    [&](T&& value) {
+                        if (next)
+                            return false;
                         next.emplace(std::move(value));
                         return true;
                     });
@@ -176,14 +186,15 @@ public:
         return CType::readDefaultImpl(in, f, c, ctx);
     }
     CResult<memory::any> readValueImpl(std::istream& in, const void* ptr,
-          const serialization::CFormat& f, const serialization::CContext& c,
-          CCallStackDebugContext& ctx) const override {
+                                       const serialization::CFormat& f,
+                                       const serialization::CContext& c,
+                                       CCallStackDebugContext& ctx) const override {
         if (ptr)
             return CType::readValueImpl(in, ptr, f, c, ctx);
         return readDefaultImpl(in, f, c, ctx);
     }
     Status readImpl(std::istream& in, void* ptr, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                    const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
         return CType::readImpl(in, ptr, f, c, ctx);

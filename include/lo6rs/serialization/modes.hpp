@@ -170,7 +170,8 @@ class CRegisteredTextClassBodies final : public CTextClassBodyDispatch {
         }
         auto layout_ptr = plan_ptr->inlineLayout();
         if (!layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.GetClassInfo())
-            throw CLegacyException("selected class body must be an exact framed native Text layout");
+            throw CLegacyException(
+                "selected class body must be an exact framed native Text layout");
         return layout_ptr;
     }
     static CContext bodyOptions(const CContext& c) {
@@ -179,7 +180,8 @@ class CRegisteredTextClassBodies final : public CTextClassBodyDispatch {
         lo6rs::serialization::detail::context_execution(child).m_bStructuralTextDocumentBody = true;
         if (child.hasTraversalServices() || child.hasIdentityBindings()) {
             if (!lo6rs::serialization::detail::context_execution(child).m_observeStructuralEmbedded)
-                throw CLegacyException("selected body requires a qualified embedded traversal observer");
+                throw CLegacyException(
+                    "selected body requires a qualified embedded traversal observer");
             lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge = {};
             lo6rs::serialization::detail::context_execution(child).m_readObjectEdge = {};
             lo6rs::serialization::detail::context_execution(child).m_readObjectValue = {};
@@ -226,12 +228,14 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
         auto plan_ptr = m_registry.select(object, m_mode);
         if (!plan_ptr->directOnly()) {
             if (plan_ptr != m_registry.lookup(m_mode))
-                throw CLegacyException("selected document profile cannot replace an embedded binary body");
+                throw CLegacyException(
+                    "selected document profile cannot replace an embedded binary body");
             return {};
         }
         auto layout_ptr = plan_ptr->inlineLayout();
         if (layout_ptr->textFramed() || &layout_ptr->targetClass() != &object.GetClassInfo())
-            throw CLegacyException("selected embedded body requires an exact non-Text record layout");
+            throw CLegacyException(
+                "selected embedded body requires an exact non-Text record layout");
         return layout_ptr;
     }
     static std::optional<CBinaryTypeLayout>
@@ -240,7 +244,8 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
             return {};
         auto description = layout_ptr->binaryDescription();
         if (!description)
-            throw CLegacyException("selected embedded record lacks a stable physical Binary description");
+            throw CLegacyException(
+                "selected embedded record lacks a stable physical Binary description");
         return description;
     }
     void verifySelection(const CObject& object,
@@ -262,7 +267,8 @@ class CRegisteredBinaryInlineBodies final : public CBinaryInlineBodyDispatch {
         // the traversal observer, including for nested structural records.
         if (child.hasTraversalServices() || child.hasIdentityBindings()) {
             if (!lo6rs::serialization::detail::context_execution(child).m_observeStructuralEmbedded)
-                throw CLegacyException("selected body requires a qualified embedded traversal observer");
+                throw CLegacyException(
+                    "selected body requires a qualified embedded traversal observer");
             lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge = {};
             lo6rs::serialization::detail::context_execution(child).m_readObjectEdge = {};
             lo6rs::serialization::detail::context_execution(child).m_readObjectValue = {};
@@ -304,7 +310,8 @@ public:
             if (override_ptr == m_registry.lookup(m_mode))
                 return {};
             if (!override_ptr->directOnly())
-                throw CLegacyException("selected document profile cannot replace an embedded binary body");
+                throw CLegacyException(
+                    "selected document profile cannot replace an embedded binary body");
             return describeLayout(override_ptr->inlineLayout());
         }
         if (!cls.constructible())
@@ -352,8 +359,9 @@ inline CContext CSerializationRegistry::binaryInlineContext(unsigned int mode,
         options.hasRepresentationServices() || options.hasTraversalServices() ||
         options.hasIdentityBindings() ||
         lo6rs::serialization::detail::context_execution(options).m_observeStructuralEmbedded)
-        throw CLegacyException("binary inline selection requires a fresh eligible Binary or byte-oriented "
-                     "Wire context");
+        throw CLegacyException(
+            "binary inline selection requires a fresh eligible Binary or byte-oriented "
+            "Wire context");
     auto c = options;
     lo6rs::serialization::detail::context_execution(c).m_pBinaryInlineBodies =
         std::make_shared<const detail::CRegisteredBinaryInlineBodies>(
@@ -368,7 +376,8 @@ inline CContext CSerializationRegistry::textDocumentContext(unsigned int mode,
         lo6rs::serialization::detail::context_execution(options).m_pBinaryInlineBodies ||
         options.hasTraversalServices() ||
         lo6rs::serialization::detail::context_execution(options).m_observeStructuralEmbedded)
-        throw CLegacyException("Text class selection requires a fresh native Text document context");
+        throw CLegacyException(
+            "Text class selection requires a fresh native Text document context");
     auto c = options;
     lo6rs::serialization::detail::context_execution(c).m_pTextClassBodies =
         std::make_shared<const detail::CRegisteredTextClassBodies>(*this, mode);

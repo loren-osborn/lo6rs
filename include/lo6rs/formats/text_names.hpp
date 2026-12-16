@@ -62,7 +62,7 @@ template <bool Required>
 using TextNameValue = std::conditional_t<Required, std::string, std::optional<std::string>>;
 template <bool Required>
 CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t max,
-                                               CCallStackDebugContext& context) {
+                                                CCallStackDebugContext& context) {
     using Result = CResult<TextNameValue<Required>>;
     CCallStackDebugContext::CFrame frame(context, {"Text name"});
     const auto lookahead = text_name_lookahead_impl(in, context);
@@ -91,8 +91,8 @@ CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t ma
     while (text_name_continue(ch)) {
         if (name.size() >= max || name.size() >= name.max_size()) {
             frame.setBytesConsumed(name.size());
-            LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
-                                      "Text name exceeds string limit"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "Text name exceeds string limit"));
         }
         if (!text_name_buffer_read(*buffer_ptr, ch, true) || ch == std::char_traits<char>::eof())
             LO6RS_FAIL(context, CError(ErrorCode::INPUT_FAILURE, "Text name read failed"));
@@ -109,34 +109,34 @@ CResult<TextNameValue<Required>> read_text_name(std::istream& in, std::size_t ma
 /// Read an optional bare ASCII identifier or quoted name. A missing token is
 /// successful nullopt, leaving the first nonspace byte and EOF flags untouched.
 /// Leading locale whitespace is consumed. Empty quoted names are errors.
-[[nodiscard]] inline CResult<std::optional<std::string>>
-tryReadOptionalTextName(std::istream& in, std::size_t max) {
+[[nodiscard]] inline CResult<std::optional<std::string>> tryReadOptionalTextName(std::istream& in,
+                                                                                 std::size_t max) {
     CCallStackDebugContext context;
     return detail::read_text_name<false>(in, max, context);
 }
 /// Read the same lexical grammar, but reject an absent token as an error.
-[[nodiscard]] inline CResult<std::string> tryReadRequiredTextName(std::istream& in, std::size_t max) {
+[[nodiscard]] inline CResult<std::string> tryReadRequiredTextName(std::istream& in,
+                                                                  std::size_t max) {
     CCallStackDebugContext context;
     return detail::read_text_name<true>(in, max, context);
 }
 namespace detail {
 inline CResult<std::monostate> write_text_name_impl(std::ostream& out, std::string_view name,
-                                                   std::size_t max,
-                                                   CCallStackDebugContext& context) {
+                                                    std::size_t max,
+                                                    CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"Text name output"});
     if (name.empty() || name.size() > max)
         LO6RS_FAIL(context, CError(name.empty() ? ErrorCode::INVALID_TEXT_NAME
-                                              : ErrorCode::STRING_LIMIT_EXCEEDED,
-                                  "invalid Text name length"));
+                                                : ErrorCode::STRING_LIMIT_EXCEEDED,
+                                   "invalid Text name length"));
     return bare_text_name(name) ? write_bytes_impl(out, name, context)
                                 : write_quoted_string_impl(out, name, context);
 }
 } // namespace detail
 /// Emit the canonical bare or quoted spelling. Invalid lengths fail before
 /// writing any bytes; an external stream failure may leave a partial prefix.
-[[nodiscard]] inline CResult<std::monostate> tryWriteTextName(std::ostream& out,
-                                                            std::string_view name,
-                                                            std::size_t max) {
+[[nodiscard]] inline CResult<std::monostate>
+tryWriteTextName(std::ostream& out, std::string_view name, std::size_t max) {
     CCallStackDebugContext context;
     return detail::write_text_name_impl(out, name, max, context);
 }

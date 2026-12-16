@@ -34,10 +34,12 @@ public:
     const CObject* capObjectTarget(const void* ptr) const {
         return *static_cast<T* const*>(ptr);
     }
-    CResult<const CObject*> capObjectFromValueImpl(const memory::any& a, CCallStackDebugContext& ctx) const {
+    CResult<const CObject*> capObjectFromValueImpl(const memory::any& a,
+                                                   CCallStackDebugContext& ctx) const {
         const auto* value_ptr = memory::any_cast<T*>(&a);
         if (!value_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed object pointer type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed object pointer type"));
         return *value_ptr;
     }
     const CObject* capObjectFromValue(const memory::any& a) const {
@@ -47,12 +49,15 @@ public:
     bool capPointeeConst() const noexcept {
         return std::is_const_v<T>;
     }
-    CResult<memory::any> capObjectValueImpl(const CObject* obj_ptr, bool read_only_bool, CCallStackDebugContext& ctx) const {
+    CResult<memory::any> capObjectValueImpl(const CObject* obj_ptr, bool read_only_bool,
+                                            CCallStackDebugContext& ctx) const {
         if (obj_ptr && read_only_bool && !std::is_const_v<T>)
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "read-only object cannot convert to mutable pointer"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                   "read-only object cannot convert to mutable pointer"));
         auto p = object_cast<const Base>(obj_ptr);
         if (obj_ptr && !p)
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "incompatible object type"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "incompatible object type"));
         T* result_ptr;
         if constexpr (std::is_const_v<T>)
             result_ptr = p;
@@ -74,10 +79,14 @@ public:
         auto p = object_cast<const CObjectPointerType>(&r);
         return p && p->m_bNullable == m_bNullable;
     }
-    bool supportsResultValueOperations() const noexcept override { return true; }
-    CType::OperationResult validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+    bool supportsResultValueOperations() const noexcept override {
+        return true;
+    }
+    CType::OperationResult validateImpl(const void* ptr,
+                                        CCallStackDebugContext& ctx) const override {
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null object pointer storage"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null object pointer storage"));
         if (!m_bNullable && !*static_cast<T* const*>(ptr))
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "null object reference"));
         return std::monostate{};
@@ -150,22 +159,29 @@ public:
     bool capCanFollowUnboundObject() const noexcept {
         return true;
     }
-    CResult<const CObject*> capObjectFromValueImpl(const memory::any& v, CCallStackDebugContext& ctx) const {
+    CResult<const CObject*> capObjectFromValueImpl(const memory::any& v,
+                                                   CCallStackDebugContext& ctx) const {
         const auto* value_ptr = memory::any_cast<Storage>(&v);
         if (!value_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed smart object reference type"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "wrong boxed smart object reference type"));
         return lock(*value_ptr).get();
     }
     const CObject* capObjectFromValue(const memory::any& v) const {
         CCallStackDebugContext ctx;
         return detail::legacy_property_result(capObjectFromValueImpl(v, ctx));
     }
-    bool supportsResultValueOperations() const noexcept override { return true; }
-    CType::OperationResult validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+    bool supportsResultValueOperations() const noexcept override {
+        return true;
+    }
+    CType::OperationResult validateImpl(const void* ptr,
+                                        CCallStackDebugContext& ctx) const override {
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null smart object storage"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null smart object storage"));
         if (!m_bNullable && !lock(*static_cast<const Storage*>(ptr)))
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "null or expired smart object reference"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                   "null or expired smart object reference"));
         return std::monostate{};
     }
     CResult<memory::any> defaultValueImpl(CCallStackDebugContext& ctx) const override {
@@ -198,23 +214,28 @@ public:
         validate(&typed_ptr);
         return typed_ptr;
     }
-    CResult<memory::any> capObjectValueImpl(const CObject* o_ptr, bool read_only_bool, CCallStackDebugContext& ctx) const {
+    CResult<memory::any> capObjectValueImpl(const CObject* o_ptr, bool read_only_bool,
+                                            CCallStackDebugContext& ctx) const {
         if (o_ptr && read_only_bool && !std::is_const_v<T>)
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "read-only object cannot convert to mutable smart pointer"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                   "read-only object cannot convert to mutable smart pointer"));
         std::shared_ptr<T> value;
         if (o_ptr) {
             auto p = object_cast<const Base>(o_ptr);
             if (!p)
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "incompatible smart object reference"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                       "incompatible smart object reference"));
             if constexpr (std::is_const_v<T>) {
                 auto owner_ptr = o_ptr->weak_from_this().lock();
                 if (!owner_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "object has no shared owner"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                           "object has no shared owner"));
                 value = std::shared_ptr<T>(std::move(owner_ptr), p);
             } else {
                 auto owner_ptr = const_cast<CObject*>(o_ptr)->weak_from_this().lock();
                 if (!owner_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "object has no shared owner"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                           "object has no shared owner"));
                 value = std::shared_ptr<T>(std::move(owner_ptr), const_cast<Base*>(p));
             }
         }

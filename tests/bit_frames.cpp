@@ -181,8 +181,9 @@ void errors() {
     rejects([&] { frame.read(incomplete, context, read); }, "unconsumed bits accepted");
     check(called_bool && incomplete.get() == '!', "reader crossed frame boundary");
     std::istringstream failed("\x03\xa0!");
-    rejects([&] { frame.read(failed, context, [](CBitReader&) { throw CLegacyException("fail"); }); },
-            "reader exception swallowed");
+    rejects(
+        [&] { frame.read(failed, context, [](CBitReader&) { throw CLegacyException("fail"); }); },
+        "reader exception swallowed");
     check(failed.get() == '!', "failed reader crossed frame boundary");
     std::istringstream exact("\x08\xff!");
     frame.skip(exact, context);

@@ -36,7 +36,8 @@ class CDeflateTransform final : public CNativeByteTransform {
                 (void)inflateEnd(&m_stream);
         }
     };
-    CResult<std::size_t> apply(std::string_view bytes, std::ostream& out, bool forward, CCallStackDebugContext& ctx) const {
+    CResult<std::size_t> apply(std::string_view bytes, std::ostream& out, bool forward,
+                               CCallStackDebugContext& ctx) const {
         if (forward && m_expectedDecodedBytes && bytes.size() != *m_expectedDecodedBytes)
             LO6RS_FAIL(ctx, CError("DEFLATE decoded extent mismatch"));
         z_stream stream{};
@@ -72,8 +73,8 @@ class CDeflateTransform final : public CNativeByteTransform {
                 (!forward && m_expectedDecodedBytes && count > *m_expectedDecodedBytes - produced))
                 LO6RS_FAIL(ctx, CError("DEFLATE decoded extent exceeded"));
             produced += count;
-            const auto written = detail::write_bytes_impl(out,
-                std::string_view(reinterpret_cast<const char*>(buffer.data()), count), ctx);
+            const auto written = detail::write_bytes_impl(
+                out, std::string_view(reinterpret_cast<const char*>(buffer.data()), count), ctx);
             if (written.encounteredError())
                 return CResult<std::size_t>::propagateFailure(written);
             if (status == Z_STREAM_END) {
@@ -90,20 +91,25 @@ class CDeflateTransform final : public CNativeByteTransform {
 
     CDeflateTransform(int window, int level, std::optional<std::size_t> expected_decoded_bytes)
         : m_windowBits(window), m_level(level), m_expectedDecodedBytes(expected_decoded_bytes) {}
+
 public:
-    static CResult<std::shared_ptr<const CByteTransform>> createImpl(DeflateWrapper wrapper, int level,
-        std::optional<std::size_t> expected_decoded_bytes, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CByteTransform>>
+    createImpl(DeflateWrapper wrapper, int level, std::optional<std::size_t> expected_decoded_bytes,
+               CCallStackDebugContext& ctx) {
         const auto window = window_bits(wrapper, ctx);
         if (window.encounteredError())
             return CResult<std::shared_ptr<const CByteTransform>>::propagateFailure(window);
         if (level < Z_DEFAULT_COMPRESSION || level > Z_BEST_COMPRESSION)
             LO6RS_FAIL(ctx, CError("invalid DEFLATE compression level"));
-        return std::shared_ptr<const CByteTransform>(new CDeflateTransform(window.value(), level, expected_decoded_bytes));
+        return std::shared_ptr<const CByteTransform>(
+            new CDeflateTransform(window.value(), level, expected_decoded_bytes));
     }
-    CResult<std::size_t> encodeImpl(std::string_view bytes, std::ostream& out, CCallStackDebugContext& ctx) const override {
+    CResult<std::size_t> encodeImpl(std::string_view bytes, std::ostream& out,
+                                    CCallStackDebugContext& ctx) const override {
         return apply(bytes, out, true, ctx);
     }
-    CResult<std::size_t> decodeImpl(std::string_view bytes, std::ostream& out, CCallStackDebugContext& ctx) const override {
+    CResult<std::size_t> decodeImpl(std::string_view bytes, std::ostream& out,
+                                    CCallStackDebugContext& ctx) const override {
         return apply(bytes, out, false, ctx);
     }
 };
@@ -115,13 +121,15 @@ public:
  * across backend releases. The caller supplies independent pipeline limits.
  */
 inline auto tryDeflateTransform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
-    std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
+                                std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
     CCallStackDebugContext ctx;
-    return stream_detail::CDeflateTransform::createImpl(wrapper, level, expected_decoded_bytes, ctx);
+    return stream_detail::CDeflateTransform::createImpl(wrapper, level, expected_decoded_bytes,
+                                                        ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
-inline std::shared_ptr<const CByteTransform> deflate_transform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
-    std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
+inline std::shared_ptr<const CByteTransform>
+deflate_transform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
+                  std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {
     return detail::legacy_result_value(tryDeflateTransform(wrapper, level, expected_decoded_bytes));
 }
 #endif

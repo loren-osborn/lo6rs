@@ -61,8 +61,8 @@ class CHistory {
                 break;
             }
             auto previous = ::lo6rs::detail::take_fresh_success(std::move(snapshot.m_result));
-            if (auto rejected = c.applyImpl(forward_bool ? c.m_after : c.m_before,
-                                            previous, false, ctx)) {
+            if (auto rejected =
+                    c.applyImpl(forward_bool ? c.m_after : c.m_before, previous, false, ctx)) {
                 failure.emplace(std::move(*rejected));
                 break;
             }
@@ -75,8 +75,8 @@ class CHistory {
         for (auto i = applied.rbegin(); i != applied.rend(); ++i) {
             const auto restored = batch[i->m_index].applyValueImpl(i->m_previous, true, ctx);
             if (restored.m_result.encounteredError()) {
-                auto combined = edit_rollback_failure(std::move(*failure), restored.failure(),
-                                                      ctx, "editor batch rollback failed");
+                auto combined = edit_rollback_failure(std::move(*failure), restored.failure(), ctx,
+                                                      "editor batch rollback failed");
                 failure.emplace(std::move(combined));
             }
         }
@@ -95,8 +95,8 @@ class CHistory {
             if (!failure)
                 failure.emplace(restored.failure());
             else {
-                auto combined = edit_rollback_failure(std::move(*failure), restored.failure(),
-                                                      ctx, "additional editor restoration failed");
+                auto combined = edit_rollback_failure(std::move(*failure), restored.failure(), ctx,
+                                                      "additional editor restoration failed");
                 failure.emplace(std::move(combined));
             }
         }
@@ -152,7 +152,8 @@ public:
             m_pending.clear();
             if (restored)
                 raise_edit_failure(edit_rollback_failure(edited.failure(), std::move(*restored),
-                    ctx, "editor transaction rollback failed"));
+                                                         ctx,
+                                                         "editor transaction rollback failed"));
             raise_edit_failure(edited.failure());
         }
         if (!m_pending.empty() && m_retention == HistoryRetention::RETAIN) {

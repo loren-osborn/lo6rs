@@ -56,12 +56,14 @@ public:
     bool supportsResultValueOperations() const noexcept override {
         return serialization::detail::NativeBinaryScalar<T>;
     }
-    typename CType::OperationResult validateImpl(const void* value_ptr, CCallStackDebugContext& ctx) const override {
+    typename CType::OperationResult validateImpl(const void* value_ptr,
+                                                 CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations() || !value_ptr)
             return CNativeTypeBase<T>::validateImpl(value_ptr, ctx);
         const T v = *static_cast<const T*>(value_ptr);
         if (v < m_min || v > m_max)
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "integer outside semantic range"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "integer outside semantic range"));
         return std::monostate{};
     }
     void validate(const void* value_ptr) const override {
@@ -129,12 +131,14 @@ public:
     bool supportsResultValueOperations() const noexcept override {
         return serialization::detail::NativeBinaryScalar<T>;
     }
-    typename CType::OperationResult validateImpl(const void* v_ptr, CCallStackDebugContext& ctx) const override {
+    typename CType::OperationResult validateImpl(const void* v_ptr,
+                                                 CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations() || !v_ptr)
             return CNativeTypeBase<T>::validateImpl(v_ptr, ctx);
         const auto x = *static_cast<const T*>(v_ptr);
         if (!(x >= m_min && x <= m_max))
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "float outside semantic range"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "float outside semantic range"));
         return std::monostate{};
     }
     void validate(const void* v_ptr) const override {

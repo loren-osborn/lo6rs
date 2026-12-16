@@ -30,7 +30,8 @@ class CRuntimeDefinedClass final : public CClassInfo {
 
     friend memory::any dispatch_runtime_method(CObjectView, std::string_view,
                                                const std::vector<memory::any>&);
-    CResult<std::monostate> validateRuntimeDefinitionImpl(CCallStackDebugContext& ctx) const override {
+    CResult<std::monostate>
+    validateRuntimeDefinitionImpl(CCallStackDebugContext& ctx) const override {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
         if (parent())
@@ -45,13 +46,15 @@ class CRuntimeDefinedClass final : public CClassInfo {
         for (const auto* method_ptr : methods())
             if (method_ptr->requiresRuntimeImplementation() && !findImplementation(*method_ptr))
                 LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
-                    "missing required runtime method: " + std::string(method_ptr->name().m_programmatic)));
+                                       "missing required runtime method: " +
+                                           std::string(method_ptr->name().m_programmatic)));
         return std::monostate{};
     }
-    CResult<std::monostate> validateRuntimeInstanceImpl(CObject& object, CCallStackDebugContext& ctx) const override {
+    CResult<std::monostate>
+    validateRuntimeInstanceImpl(CObject& object, CCallStackDebugContext& ctx) const override {
         if (!detail::CObjectCastAccess::runtimeProperties(object))
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_FACTORY_RESULT,
-                                  "runtime class factory requires a runtime-defined bridge"));
+                                   "runtime class factory requires a runtime-defined bridge"));
         for (auto property_ptr : properties()) {
             if (!property_ptr->isRuntime())
                 continue;

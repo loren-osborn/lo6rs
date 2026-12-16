@@ -29,7 +29,8 @@ namespace detail {
 inline void require_legacy_geometry_metadata(const CObject& object) {
     serialization::CObjectMetadataCoverage::fixedFields().requireSupported(object);
     if (object.definitionObject() || object.GetClassInfo().inspectionOnly())
-        throw serialization::CLegacyException("legacy geometry cannot represent inspection-only values");
+        throw serialization::CLegacyException(
+            "legacy geometry cannot represent inspection-only values");
 }
 
 // The historical CType, not the projection, specifies the physical grammar,

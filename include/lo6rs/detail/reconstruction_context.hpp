@@ -10,7 +10,8 @@ inline CResult<std::monostate> graph_context_impl(const CContext& c, CCallStackD
     if (c.hasIdentityBindings() || c.hasTraversalServices() ||
         detail::context_execution(c).m_observeStructuralEmbedded ||
         detail::context_execution(c).m_bStructuralTextDocumentBody)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph requires an independent identity context"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                               "graph requires an independent identity context"));
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS

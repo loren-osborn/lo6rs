@@ -50,7 +50,8 @@ record_ordered_object(COrderedLineGrammar grammar, std::string name, const CClas
     return {[grammar, name, alternatives_ptr, nullable](auto& in, std::unique_ptr<CObject>& value,
                                                         const CContext& c) {
                 if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                    throw CLegacyException("ordered object requires an enclosing asset read transaction");
+                    throw CLegacyException(
+                        "ordered object requires an enclosing asset read transaction");
                 auto child = c.nested();
                 const auto block = grammar.readBlock(in.m_stream, in.remaining(), c);
                 const auto& header = block.records().front();

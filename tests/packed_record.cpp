@@ -128,10 +128,10 @@ void exercise() {
               input.get() == '!');
         target.m_index = 3;
         const auto edited = plan_ptr->encodeObject(target, opts);
-        check(edited ==
-              golden(opts.knowledge().m_profiles.at(CClassReference(&CPacked::GetStaticClassInfo())) == "fixed"
-                         ? 0x0b
-                         : 0x07));
+        check(edited == golden(opts.knowledge().m_profiles.at(
+                                   CClassReference(&CPacked::GetStaticClassInfo())) == "fixed"
+                                   ? 0x0b
+                                   : 0x07));
         for (std::size_t n = 0; n < bytes.size(); ++n) {
             std::istringstream truncated(bytes.substr(0, n));
             rejects([&] { plan_ptr->readObject(truncated, bytes.size(), target, opts); });

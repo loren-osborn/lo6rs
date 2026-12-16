@@ -90,11 +90,11 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         CHero h;
         CActor a;
         COther other;
-        LO6RS_TEST_CHECK(memory::any_cast<int>(h.GetClassInfo().method("scale_int").invoke(h, {5})) ==
-                         10);
-        LO6RS_TEST_CHECK(memory::any_cast<double>(
-                             h.GetClassInfo().method("scale_float").invoke(std::as_const(h), {4.0})) ==
-                         2.0);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(h.GetClassInfo().method("scale_int").invoke(h, {5})) == 10);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<double>(
+                h.GetClassInfo().method("scale_float").invoke(std::as_const(h), {4.0})) == 2.0);
         LO6RS_TEST_THROWS(h.GetClassInfo().method("scale_int").invoke(h, {5.0}));
         auto& dmg = h.GetClassInfo().method("damage");
         LO6RS_TEST_CHECK(dmg.name().m_human == "Damage");
@@ -108,8 +108,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         LO6RS_TEST_CHECK(h.m_health == 70);
         const CHero& ch = h;
         LO6RS_TEST_THROWS(dmg.invoke(ch, {memory::any(1)}));
-        LO6RS_TEST_CHECK(memory::any_cast<int>(h.GetClassInfo().method("get_health").invoke(ch, {})) ==
-                         70);
+        LO6RS_TEST_CHECK(
+            memory::any_cast<int>(h.GetClassInfo().method("get_health").invoke(ch, {})) == 70);
         auto& set = h.GetClassInfo().method("set_target");
         set.invoke(a, {CObjectRef{&h, false}});
         LO6RS_TEST_CHECK(a.m_pTarget == &h);
@@ -135,8 +135,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CL
         LO6RS_TEST_CHECK(h.GetClassInfo().method("const_target").returnType().pointeeConst());
         LO6RS_TEST_CHECK(memory::any_cast<const CActor*>(
                              h.GetClassInfo().method("const_target").invoke(a, {})) == &h);
-        LO6RS_TEST_CHECK(memory::any_cast<int>(
-                             h.GetClassInfo().method("see").invoke(ch, {CObjectRef{&h, true}})) == 70);
+        LO6RS_TEST_CHECK(memory::any_cast<int>(h.GetClassInfo().method("see").invoke(
+                             ch, {CObjectRef{&h, true}})) == 70);
         LO6RS_TEST_CHECK(&memory::any_cast<std::reference_wrapper<CActor>>(
                               h.GetClassInfo().method("self").invoke(h, {}))
                               .get() == &h);

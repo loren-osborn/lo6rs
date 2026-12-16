@@ -65,7 +65,8 @@ int main() {
     initialize_error_reflection();
     check(class_registry().size() == registered, "duplicate diagnostic registration");
     check(CErrorContext::GetStaticClassInfo().property("inner").type().referencedClass() ==
-              &CErrorContext::GetStaticClassInfo(), "recursive context class lost identity");
+              &CErrorContext::GetStaticClassInfo(),
+          "recursive context class lost identity");
     for (const auto* format_ptr : formats()) {
         if (serialization::detail::tree_headers(*format_ptr)) {
             std::stringstream tree;
@@ -89,10 +90,12 @@ int main() {
         *first_ptr, memory::any(std::shared_ptr<const CError>(second_ptr)), ctx);
     check(rejected_cause.encounteredError() &&
               rejected_cause.getError()->code() == ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN &&
-              !first_ptr->cause(), "result-native cause validation lost diagnostic or mutated destination");
+              !first_ptr->cause(),
+          "result-native cause validation lost diagnostic or mutated destination");
     const auto accepted_cause = info.property("cause").assignImpl(
         *second_ptr, memory::any(std::shared_ptr<const CError>{}), ctx);
-    check(!accepted_cause.encounteredError() && !second_ptr->cause(), "valid cause clearing failed");
+    check(!accepted_cause.encounteredError() && !second_ptr->cause(),
+          "valid cause clearing failed");
     second_ptr = std::make_shared<CError>(ErrorCode::INPUT_FAILURE, "second", first_ptr);
     bool rejected_bool = false;
     try {
@@ -106,7 +109,8 @@ int main() {
         *context_ptr, memory::any(std::shared_ptr<const CErrorContext>(context_ptr)), ctx);
     check(rejected_inner.encounteredError() &&
               rejected_inner.getError()->code() == ErrorCode::CYCLIC_DIAGNOSTIC_CHAIN &&
-              !context_ptr->m_pInner, "result-native context cycle validation failed");
+              !context_ptr->m_pInner,
+          "result-native context cycle validation failed");
     rejected_bool = false;
     try {
         CErrorContext::GetStaticClassInfo().property("inner").set(

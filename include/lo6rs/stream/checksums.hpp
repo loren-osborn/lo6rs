@@ -76,26 +76,27 @@ inline std::shared_ptr<const CStreamDigest> adler32_digest() {
 }
 namespace stream_detail {
 inline CResult<CDigestEvidence> make_digest_evidence_impl(const CStreamDigest& algorithm,
-                                                        std::string_view bytes,
-                                                        CCallStackDebugContext& context) {
+                                                          std::string_view bytes,
+                                                          CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"make digest evidence"});
     if (algorithm.identity().empty())
         LO6RS_FAIL(context, CError(ErrorCode::INVALID_DIGEST_ALGORITHM,
-                                  "empty stream digest algorithm identity"));
+                                   "empty stream digest algorithm identity"));
     return CDigestEvidence{std::string(algorithm.identity()), algorithm.digest(bytes)};
 }
 } // namespace stream_detail
 /// The configured digest implementation is trusted application code; its own
 /// exceptions, if any, are not automatically translated by this interface.
 [[nodiscard]] inline CResult<CDigestEvidence> tryMakeDigestEvidence(const CStreamDigest& algorithm,
-                                                                  std::string_view bytes) {
+                                                                    std::string_view bytes) {
     CCallStackDebugContext context;
     return stream_detail::make_digest_evidence_impl(algorithm, bytes, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
 inline CDigestEvidence makeDigestEvidence(const CStreamDigest& algorithm, std::string_view bytes) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    return ::lo6rs::detail::take_fresh_success(stream_detail::make_digest_evidence_impl(algorithm, bytes, context));
+    return ::lo6rs::detail::take_fresh_success(
+        stream_detail::make_digest_evidence_impl(algorithm, bytes, context));
 }
 #endif
 #if LO6RS_HAS_EXCEPTIONS

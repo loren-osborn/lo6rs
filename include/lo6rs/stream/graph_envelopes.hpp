@@ -27,16 +27,17 @@ public:
     bool supportsResultRead(const CFormat& f, const CContext& c) const noexcept override {
         return detail::supports_result_graph_table(f, c);
     }
-    CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<memory::Vector<CInlineGraphRecord>>
+    readImpl(std::istream& in, const CFormat& f, const CContext& c,
+             CCallStackDebugContext& ctx) const override {
         return detail::read_graph_table_impl(in, f, c, ctx);
     }
-    CResult<std::monostate> finishBodyImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<std::monostate> finishBodyImpl(std::istream& in, const CFormat& f, const CContext& c,
+                                           CCallStackDebugContext& ctx) const override {
         return detail::finish_graph_table_body_impl(in, f, c, ctx);
     }
-    CResult<std::monostate> finishImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<std::monostate> finishImpl(std::istream& in, const CFormat& f, const CContext& c,
+                                       CCallStackDebugContext& ctx) const override {
         return detail::finish_graph_table_impl(in, f, c, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -63,17 +64,21 @@ class CFramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
     CFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                          std::shared_ptr<const CStreamFieldCodec> body_ptr)
         : m_pCount(std::move(count_ptr)), m_pBody(std::move(body_ptr)) {}
+
 public:
-    static CResult<std::shared_ptr<const CStreamGraphEnvelopeCodec>> createImpl(
-        std::shared_ptr<const CStreamIndexCodec> count_ptr,
-        std::shared_ptr<const CStreamFieldCodec> body_ptr, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamGraphEnvelopeCodec>>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> count_ptr,
+               std::shared_ptr<const CStreamFieldCodec> body_ptr, CCallStackDebugContext& ctx) {
         using Result = CResult<std::shared_ptr<const CStreamGraphEnvelopeCodec>>;
         if (!count_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing graph record count codec"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "missing graph record count codec"));
         const auto count = require_index_boundary_impl(count_ptr->boundaryContract(), ctx);
-        if (count.encounteredError()) return Result::propagateFailure(count);
+        if (count.encounteredError())
+            return Result::propagateFailure(count);
         const auto body = require_payload_frame_impl(body_ptr, ctx);
-        if (body.encounteredError()) return Result::propagateFailure(body);
+        if (body.encounteredError())
+            return Result::propagateFailure(body);
         return std::shared_ptr<const CStreamGraphEnvelopeCodec>(
             new CFramedGraphEnvelope(std::move(count_ptr), std::move(body_ptr)));
     }
@@ -84,63 +89,84 @@ public:
     }
     bool supportsResultRead(const CFormat& f, const CContext& c) const noexcept override {
         return !detail::context_execution(c).m_readGraphReference && !f.m_pGraphReferenceRead &&
-            (detail::context_execution(c).m_pBinaryDocument ||
-             detail::supports_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f)) &&
-            (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32
-                ? detail::supports_result_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f)
-                : detail::supports_result_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f));
+               (detail::context_execution(c).m_pBinaryDocument ||
+                detail::supports_result_dispatch<std::string>(
+                    static_cast<ConfiguredFormats*>(nullptr), f)) &&
+               (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32
+                    ? detail::supports_result_dispatch<std::uint32_t>(
+                          static_cast<ConfiguredFormats*>(nullptr), f)
+                    : detail::supports_result_dispatch<std::string>(
+                          static_cast<ConfiguredFormats*>(nullptr), f));
     }
-    CResult<memory::Vector<CInlineGraphRecord>> readImpl(std::istream& in, const CFormat& f,
-        const CContext& c, CCallStackDebugContext& ctx) const override {
+    CResult<memory::Vector<CInlineGraphRecord>>
+    readImpl(std::istream& in, const CFormat& f, const CContext& c,
+             CCallStackDebugContext& ctx) const override {
         using Result = CResult<memory::Vector<CInlineGraphRecord>>;
         CCallStackDebugContext::CFrame frame(ctx, {"read framed graph envelope"});
         if (!supportsResultRead(f, c))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "legacy graph envelope grammar"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "legacy graph envelope grammar"));
         const auto configured = detail::check_format_impl(f, ctx);
-        if (configured.encounteredError()) return Result::propagateFailure(configured);
+        if (configured.encounteredError())
+            return Result::propagateFailure(configured);
         const auto count = m_pCount->readImpl(in, ctx);
-        if (count.encounteredError()) return Result::propagateFailure(count);
+        if (count.encounteredError())
+            return Result::propagateFailure(count);
         memory::Vector<CInlineGraphRecord> records;
-        if (!count.value() || count.value() > c.limits().m_maxCollection || count.value() > records.max_size())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid graph record count"));
+        if (!count.value() || count.value() > c.limits().m_maxCollection ||
+            count.value() > records.max_size())
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "invalid graph record count"));
         auto remaining = c.limits().m_maxGraphBytes;
         for (std::size_t i = 0; i < count.value(); ++i) {
             CInlineGraphRecord record;
-            auto name = detail::context_execution(c).m_pBinaryDocument
-                ? detail::context_execution(c).m_pBinaryDocument->readClassImpl(in, c, ctx)
-                : read_dispatch_impl<std::string>(f, in, c, ctx);
-            if (name.encounteredError()) return Result::propagateFailure(name);
+            auto name =
+                detail::context_execution(c).m_pBinaryDocument
+                    ? detail::context_execution(c).m_pBinaryDocument->readClassImpl(in, c, ctx)
+                    : read_dispatch_impl<std::string>(f, in, c, ctx);
+            if (name.encounteredError())
+                return Result::propagateFailure(name);
             record.m_reference.m_name = ::lo6rs::detail::take_fresh_success(std::move(name));
             auto identity = [&]() -> CResult<std::string> {
                 // Envelope identities use the raw format representation, not
                 // the configured ordinary property reference codec.
                 if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
                     const auto id = read_dispatch_impl<std::uint32_t>(f, in, c, ctx);
-                    if (id.encounteredError()) return CResult<std::string>::propagateFailure(id);
+                    if (id.encounteredError())
+                        return CResult<std::string>::propagateFailure(id);
                     return id.value() ? std::to_string(id.value()) : std::string{};
                 }
                 return read_dispatch_impl<std::string>(f, in, c, ctx);
             }();
-            if (identity.encounteredError()) return Result::propagateFailure(identity);
-            record.m_reference.m_identity = ::lo6rs::detail::take_fresh_success(std::move(identity));
-            for (auto size : {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {
+            if (identity.encounteredError())
+                return Result::propagateFailure(identity);
+            record.m_reference.m_identity =
+                ::lo6rs::detail::take_fresh_success(std::move(identity));
+            for (auto size :
+                 {record.m_reference.m_name.size(), record.m_reference.m_identity.size()}) {
                 if (size > remaining)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph envelope staging limit exceeded"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                                           "graph envelope staging limit exceeded"));
                 remaining -= size;
             }
             auto limit = c;
             limit.limits().m_maxGraphBytes = remaining;
-            const auto status = read_framed_value_impl(*m_pBody, in, limit,
+            const auto status = read_framed_value_impl(
+                *m_pBody, in, limit,
                 [&](std::istream& payload) -> FieldStatus {
-                    for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
+                    for (auto b = payload.rdbuf()->sbumpc(); b != EOF;
+                         b = payload.rdbuf()->sbumpc()) {
                         if (!remaining)
-                            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE, "graph envelope staging limit exceeded"));
+                            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_GRAPH_ENVELOPE,
+                                                   "graph envelope staging limit exceeded"));
                         --remaining;
                         record.m_body.push_back(static_cast<char>(b));
                     }
                     return std::monostate{};
-                }, ctx);
-            if (status.encounteredError()) return Result::propagateFailure(status);
+                },
+                ctx);
+            if (status.encounteredError())
+                return Result::propagateFailure(status);
             records.push_back(std::move(record));
         }
         return records;
@@ -207,17 +233,19 @@ inline std::shared_ptr<const CStreamGraphEnvelopeCodec> table_graph_envelope() {
     return table_ptr;
 }
 /// Construct a framed envelope without requiring the exception API.
-inline CResult<std::shared_ptr<const CStreamGraphEnvelopeCodec>> tryFramedGraphEnvelope(
-    std::shared_ptr<const CStreamIndexCodec> count_ptr,
-    std::shared_ptr<const CStreamFieldCodec> body_ptr) {
+inline CResult<std::shared_ptr<const CStreamGraphEnvelopeCodec>>
+tryFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
+                       std::shared_ptr<const CStreamFieldCodec> body_ptr) {
     CCallStackDebugContext ctx;
-    return stream_detail::CFramedGraphEnvelope::createImpl(std::move(count_ptr), std::move(body_ptr), ctx);
+    return stream_detail::CFramedGraphEnvelope::createImpl(std::move(count_ptr),
+                                                           std::move(body_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec>
 framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                       std::shared_ptr<const CStreamFieldCodec> body_ptr) {
-    return detail::legacy_result_value(tryFramedGraphEnvelope(std::move(count_ptr), std::move(body_ptr)));
+    return detail::legacy_result_value(
+        tryFramedGraphEnvelope(std::move(count_ptr), std::move(body_ptr)));
 }
 #endif
 } // namespace lo6rs::serialization

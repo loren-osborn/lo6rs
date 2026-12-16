@@ -49,7 +49,8 @@ inline void CSession::requireNativeExtensionEditing() const {
         throw std::invalid_argument("native extension editing is not part of the selected profile");
 }
 inline CName CSession::className() const {
-    return serialization::detail::graph_class_name(inspect().GetClassInfo(), m_compatibilityContext);
+    return serialization::detail::graph_class_name(inspect().GetClassInfo(),
+                                                   m_compatibilityContext);
 }
 inline const CProperty& CSession::property(std::string_view n) const {
     if (hasSelectedProfile()) {

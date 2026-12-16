@@ -35,17 +35,21 @@ CSerializationOptions context(bool canonical_bool, bool legacy_level_bool) {
             return true;
         return &t == &CLevel::GetStaticClassInfo() || &t == &CWall::GetStaticClassInfo() ||
                &t == &CFood::GetStaticClassInfo() || &t == &CHazard::GetStaticClassInfo() ||
-               &t == &CFertilityZone::GetStaticClassInfo() || &t == &CSpring::GetStaticClassInfo() ||
-               &t == &CGame::GetStaticClassInfo() || &t == &CTrailGame::GetStaticClassInfo() ||
+               &t == &CFertilityZone::GetStaticClassInfo() ||
+               &t == &CSpring::GetStaticClassInfo() || &t == &CGame::GetStaticClassInfo() ||
+               &t == &CTrailGame::GetStaticClassInfo() ||
                &t == &CReproductiveGame::GetStaticClassInfo() ||
-               &t == &CFounderBroodGame::GetStaticClassInfo() || &t == &CCreature::GetStaticClassInfo() ||
+               &t == &CFounderBroodGame::GetStaticClassInfo() ||
+               &t == &CCreature::GetStaticClassInfo() ||
                &t == &CCooperativeCreature::GetStaticClassInfo() ||
                &t == &CEcologicalCreature::GetStaticClassInfo() ||
                &t == &CEvolvingTrailCreature::GetStaticClassInfo() ||
                &t == &CReproductiveCreature::GetStaticClassInfo() ||
-               &t == &CGeneticCreature::GetStaticClassInfo() || &t == &CGenome::GetStaticClassInfo() ||
+               &t == &CGeneticCreature::GetStaticClassInfo() ||
+               &t == &CGenome::GetStaticClassInfo() ||
                &t == &CEvolutionExperiment::GetStaticClassInfo() ||
-               &t == &CBookmark::GetStaticClassInfo() || &t == &CTerrainPreview::GetStaticClassInfo();
+               &t == &CBookmark::GetStaticClassInfo() ||
+               &t == &CTerrainPreview::GetStaticClassInfo();
     };
     return c;
 }

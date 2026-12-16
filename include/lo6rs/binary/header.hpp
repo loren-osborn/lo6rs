@@ -29,7 +29,7 @@ public:
     }
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual CResult<std::monostate> writeImpl(std::ostream&, const CStreamBinaryHeader&,
-                                             CCallStackDebugContext& ctx) const {
+                                              CCallStackDebugContext& ctx) const {
         LO6RS_FAIL(ctx, CError("legacy Binary header write contract"));
     }
     virtual CResult<CStreamBinaryHeader> readImpl(std::istream&, std::size_t,
@@ -64,27 +64,35 @@ public:
         return StreamRepresentation::BINARY_ONLY;
     }
     CResult<std::monostate> writeImpl(std::ostream& out, const CStreamBinaryHeader& h,
-                                     CCallStackDebugContext& ctx) const override {
+                                      CCallStackDebugContext& ctx) const override {
         using Status = CResult<std::monostate>;
         CCallStackDebugContext::CFrame frame(ctx, {"write Binary header"});
         if (h.m_magic.size() != 4 || h.m_offsets.size() < 3)
             LO6RS_FAIL(ctx, CError("invalid binary header shape"));
         const auto extra = h.m_offsets.size() - 3;
         const auto extent = extentImpl(extra, ctx);
-        if (extent.encounteredError()) return Status::propagateFailure(extent);
-        if (const auto status = detail::write_bytes_impl(out, h.m_magic, ctx); status.encounteredError())
+        if (extent.encounteredError())
+            return Status::propagateFailure(extent);
+        if (const auto status = detail::write_bytes_impl(out, h.m_magic, ctx);
+            status.encounteredError())
             return status;
         const auto put = [&](auto value) { return detail::write_fixed_impl(out, value, ctx); };
-        if (const auto status = put(h.m_revision); status.encounteredError()) return status;
-        if (const auto status = put(h.m_flags); status.encounteredError()) return status;
+        if (const auto status = put(h.m_revision); status.encounteredError())
+            return status;
+        if (const auto status = put(h.m_flags); status.encounteredError())
+            return status;
         for (std::size_t i = 0; i < 3; ++i)
-            if (const auto status = put(h.m_offsets[i]); status.encounteredError()) return status;
-        if (const auto status = put(h.m_total); status.encounteredError()) return status;
+            if (const auto status = put(h.m_offsets[i]); status.encounteredError())
+                return status;
+        if (const auto status = put(h.m_total); status.encounteredError())
+            return status;
         if (extra) {
-            if (const auto status = put(static_cast<std::uint32_t>(extra)); status.encounteredError())
+            if (const auto status = put(static_cast<std::uint32_t>(extra));
+                status.encounteredError())
                 return status;
             for (std::size_t i = 3; i < h.m_offsets.size(); ++i)
-                if (const auto status = put(h.m_offsets[i]); status.encounteredError()) return status;
+                if (const auto status = put(h.m_offsets[i]); status.encounteredError())
+                    return status;
         }
         return std::monostate{};
     }
@@ -93,22 +101,27 @@ public:
         using Result = CResult<CStreamBinaryHeader>;
         CCallStackDebugContext::CFrame frame(ctx, {"read Binary header"});
         const auto extent = extentImpl(extra, ctx);
-        if (extent.encounteredError()) return Result::propagateFailure(extent);
+        if (extent.encounteredError())
+            return Result::propagateFailure(extent);
         CStreamBinaryHeader h;
         auto magic = detail::read_sized_string_impl(in, 4, 4, std::string{}, ctx);
-        if (magic.encounteredError()) return Result::propagateFailure(magic);
+        if (magic.encounteredError())
+            return Result::propagateFailure(magic);
         h.m_magic = ::lo6rs::detail::take_fresh_success(std::move(magic));
         const auto revision = detail::read_fixed_impl<std::uint32_t>(in, ctx);
-        if (revision.encounteredError()) return Result::propagateFailure(revision);
+        if (revision.encounteredError())
+            return Result::propagateFailure(revision);
         h.m_revision = revision.value();
         const auto flags = detail::read_fixed_impl<std::uint32_t>(in, ctx);
-        if (flags.encounteredError()) return Result::propagateFailure(flags);
+        if (flags.encounteredError())
+            return Result::propagateFailure(flags);
         h.m_flags = flags.value();
         if (extra > h.m_offsets.max_size() - 3)
             LO6RS_FAIL(ctx, CError("binary header offset count overflow"));
         const auto read_offset = [&]() -> CResult<std::monostate> {
             const auto value = detail::read_fixed_impl<std::uint64_t>(in, ctx);
-            if (value.encounteredError()) return CResult<std::monostate>::propagateFailure(value);
+            if (value.encounteredError())
+                return CResult<std::monostate>::propagateFailure(value);
             h.m_offsets.push_back(value.value());
             return std::monostate{};
         };
@@ -116,11 +129,13 @@ public:
             if (const auto status = read_offset(); status.encounteredError())
                 return Result::propagateFailure(status);
         const auto total = detail::read_fixed_impl<std::uint64_t>(in, ctx);
-        if (total.encounteredError()) return Result::propagateFailure(total);
+        if (total.encounteredError())
+            return Result::propagateFailure(total);
         h.m_total = total.value();
         if (extra) {
             const auto count = detail::read_fixed_impl<std::uint32_t>(in, ctx);
-            if (count.encounteredError()) return Result::propagateFailure(count);
+            if (count.encounteredError())
+                return Result::propagateFailure(count);
             if (count.value() != extra)
                 LO6RS_FAIL(ctx, CError("custom stream section count mismatch"));
             for (std::size_t i = 0; i < extra; ++i)

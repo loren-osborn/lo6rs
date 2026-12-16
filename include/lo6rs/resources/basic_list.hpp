@@ -250,7 +250,7 @@ public:
         return *catalog_detail::legacy_retention_result(itemNameImpl(i, ctx));
     }
     CResult<std::int32_t> findIdImpl(std::string_view s, bool human_bool,
-        CCallStackDebugContext& ctx) const override {
+                                     CCallStackDebugContext& ctx) const override {
         const auto id = m_names.findImpl(s, human_bool, ctx);
         if (id.encounteredError())
             return id;
@@ -344,7 +344,9 @@ public:
         e.m_load = {};
         e.m_count = DELETED_REFCOUNT;
     }
-    bool supportsResultRetention() const noexcept override { return true; }
+    bool supportsResultRetention() const noexcept override {
+        return true;
+    }
     CResult<std::monostate> retainImpl(std::int32_t i, CCallStackDebugContext& ctx) override {
         const auto dependency = catalog_detail::check_dependency_impl(*this, ctx);
         if (dependency.encounteredError())

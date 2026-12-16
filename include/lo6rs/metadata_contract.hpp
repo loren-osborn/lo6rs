@@ -19,8 +19,7 @@ struct CName {
 
 private:
     struct CUnchecked {};
-    CName(CUnchecked, std::string_view p, std::string_view h)
-        : m_programmatic(p), m_human(h) {}
+    CName(CUnchecked, std::string_view p, std::string_view h) : m_programmatic(p), m_human(h) {}
     CName(CUnchecked, std::string_view p) : m_programmatic(p) {
         for (std::size_t i = 0; i < p.size(); ++i) {
             char c = p[i];
@@ -41,10 +40,12 @@ private:
     [[nodiscard]] bool valid() const noexcept {
         return !m_programmatic.empty() && !m_human.empty();
     }
+
 public:
     CResult<std::monostate> validateImpl(CCallStackDebugContext& context) const {
         if (!valid())
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_REFLECTION_NAME, "empty reflection name"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INVALID_REFLECTION_NAME, "empty reflection name"));
         return std::monostate{};
     }
 
@@ -107,8 +108,9 @@ struct CMetadataDefinition {
 class CMetadataSchema {
     memory::Vector<CMetadataDefinition> m_definitions;
 
-    static CResult<CMetadataSchema> createImpl(
-        std::initializer_list<CMetadataDefinition> definitions, CCallStackDebugContext& context) {
+    static CResult<CMetadataSchema>
+    createImpl(std::initializer_list<CMetadataDefinition> definitions,
+               CCallStackDebugContext& context) {
         CMetadataSchema schema;
         CCallStackDebugContext::CFrame frame(context, {"metadata schema"});
         for (const auto& definition : definitions) {
@@ -119,14 +121,16 @@ class CMetadataSchema {
                                         definition.m_target != MetadataTarget::PROPERTY &&
                                         definition.m_target != MetadataTarget::BOTH))
                 LO6RS_FAIL(context, CError(ErrorCode::INVALID_METADATA_DEFINITION,
-                    "invalid metadata definition: " + std::string(definition.m_name.m_programmatic)));
+                                           "invalid metadata definition: " +
+                                               std::string(definition.m_name.m_programmatic)));
             for (const auto& existing : schema.m_definitions)
                 if ((metadata_applies(existing.m_target, definition.m_target) ||
                      metadata_applies(definition.m_target, existing.m_target)) &&
                     (existing.m_name.m_programmatic == definition.m_name.m_programmatic ||
                      existing.m_name.m_human == definition.m_name.m_human))
                     LO6RS_FAIL(context, CError(ErrorCode::DUPLICATE_METADATA_DEFINITION,
-                        "duplicate metadata definition: " + std::string(definition.m_name.m_programmatic)));
+                                               "duplicate metadata definition: " +
+                                                   std::string(definition.m_name.m_programmatic)));
             schema.m_definitions.push_back(definition);
         }
         return schema;
@@ -134,13 +138,14 @@ class CMetadataSchema {
 
 public:
     CMetadataSchema() = default;
-    [[nodiscard]] static CResult<CMetadataSchema> tryCreate(
-        std::initializer_list<CMetadataDefinition> definitions) {
+    [[nodiscard]] static CResult<CMetadataSchema>
+    tryCreate(std::initializer_list<CMetadataDefinition> definitions) {
         CCallStackDebugContext context;
         return createImpl(definitions, context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
-    [[nodiscard]] static CMetadataSchema create(std::initializer_list<CMetadataDefinition> definitions) {
+    [[nodiscard]] static CMetadataSchema
+    create(std::initializer_list<CMetadataDefinition> definitions) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
         return detail::take_fresh_success(createImpl(definitions, context));
     }
@@ -189,44 +194,50 @@ inline const CMetadataValue* find_metadata_value(const MetadataValues& values,
     return nullptr;
 }
 namespace detail {
-inline CResult<const CMetadataValue*> require_metadata_value_impl(
-    const MetadataValues& values, std::string_view key, CCallStackDebugContext& context) {
+inline CResult<const CMetadataValue*> require_metadata_value_impl(const MetadataValues& values,
+                                                                  std::string_view key,
+                                                                  CCallStackDebugContext& context) {
     if (auto value_ptr = find_metadata_value(values, key))
         return value_ptr;
-    LO6RS_FAIL(context, CError(ErrorCode::MISSING_METADATA_VALUE,
-                              "absent metadata: " + std::string(key)));
+    LO6RS_FAIL(context,
+               CError(ErrorCode::MISSING_METADATA_VALUE, "absent metadata: " + std::string(key)));
 }
-inline CResult<std::monostate> append_metadata_impl(
-    MetadataValues& values, std::string_view key, memory::any value, std::string_view owner,
-    CCallStackDebugContext& context) {
+inline CResult<std::monostate> append_metadata_impl(MetadataValues& values, std::string_view key,
+                                                    memory::any value, std::string_view owner,
+                                                    CCallStackDebugContext& context) {
     if (key.empty() || find_metadata_value(values, key))
         LO6RS_FAIL(context, CError(ErrorCode::INVALID_METADATA_KEY,
-            std::string(owner) + " metadata '" + std::string(key) + "': empty or duplicate key"));
+                                   std::string(owner) + " metadata '" + std::string(key) +
+                                       "': empty or duplicate key"));
     values.push_back({memory::String(key), std::move(value), {}});
     return std::monostate{};
 }
 } // namespace detail
 /// Missing keys produce a failure, never a null successful value. Borrowed
 /// values have the same lifetime/invalidation rules as the underlying vector.
-[[nodiscard]] inline CResult<const CMetadataValue*> tryRequireMetadataValue(
-    const MetadataValues& values, std::string_view key) {
+[[nodiscard]] inline CResult<const CMetadataValue*>
+tryRequireMetadataValue(const MetadataValues& values, std::string_view key) {
     CCallStackDebugContext context;
     return detail::require_metadata_value_impl(values, key, context);
 }
-[[nodiscard]] inline CResult<std::monostate> tryAppendMetadata(
-    MetadataValues& values, std::string_view key, memory::any value, std::string_view owner) {
+[[nodiscard]] inline CResult<std::monostate> tryAppendMetadata(MetadataValues& values,
+                                                               std::string_view key,
+                                                               memory::any value,
+                                                               std::string_view owner) {
     CCallStackDebugContext context;
     return detail::append_metadata_impl(values, key, std::move(value), owner, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
-inline const CMetadataValue& requireMetadataValue(const MetadataValues& values, std::string_view key) {
+inline const CMetadataValue& requireMetadataValue(const MetadataValues& values,
+                                                  std::string_view key) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return *detail::take_fresh_success(detail::require_metadata_value_impl(values, key, context));
 }
 inline void appendMetadata(MetadataValues& values, std::string_view key, memory::any value,
                            std::string_view owner) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    (void)detail::take_fresh_success(detail::append_metadata_impl(values, key, std::move(value), owner, context));
+    (void)detail::take_fresh_success(
+        detail::append_metadata_impl(values, key, std::move(value), owner, context));
 }
 #endif
 // Legacy reflection callers still require these native exception categories.

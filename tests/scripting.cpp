@@ -164,7 +164,8 @@ static void check_overloads() {
     auto readonly = session.bind(std::as_const(probe));
     const auto& cls = probe.GetClassInfo();
     LO6RS_TEST_CHECK(cls.methodOverloads("pick").size() == 2);
-    CClassInfo builder(CName{"OverloadBuilder", "Overload Builder"}, &CObject::GetStaticClassInfo());
+    CClassInfo builder(CName{"OverloadBuilder", "Overload Builder"},
+                       &CObject::GetStaticClassInfo());
     builder.addNativeMethod(CName{"pick", "Pick"},
                             static_cast<int (COverloadProbe::*)(int) const>(&COverloadProbe::pick));
     LO6RS_TEST_THROWS(builder.addNativeMethod(

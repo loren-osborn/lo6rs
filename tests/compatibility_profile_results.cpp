@@ -35,7 +35,8 @@ void test_selection() {
     const auto inherited = derived.propertyImpl("value", ctx);
     check(inherited.hasValue() && inherited.value() == base.findProperty("value"));
     check(derived.propertyImpl("missing", ctx).encounteredError());
-    check(base.profileImpl("missing", ctx).getError()->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE);
+    check(base.profileImpl("missing", ctx).getError()->code() ==
+          ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE);
     CContext c;
     const auto initial = c.selectedProfileImpl(base, ctx);
     check(initial.hasValue() && initial.value() == nullptr);
@@ -48,16 +49,21 @@ void test_selection() {
     check(fields.hasValue() && fields.value().size() == 2);
     check(fields.value()[0].m_name == "Old Value" && fields.value()[1].m_name == "Other");
     check(c.trySelect(derived, "conflict").hasValue());
-    check(serialization::detail::fieldsImpl(derived, c, ctx).getError()->code() == ErrorCode::INVALID_COMPATIBILITY_PROFILE);
+    check(serialization::detail::fieldsImpl(derived, c, ctx).getError()->code() ==
+          ErrorCode::INVALID_COMPATIBILITY_PROFILE);
     check(c.trySelect(base, "empty").hasValue());
     const auto exclusive = serialization::detail::fieldsImpl(derived, c, ctx);
-    check(exclusive.hasValue() && exclusive.value().size() == 1 && exclusive.value()[0].m_name == "Old Value");
-    CCompatibilityProfile invalid{CName{"invalid", "Invalid"}, {{"value", "A"}, {"value", "B"}}, {}};
+    check(exclusive.hasValue() && exclusive.value().size() == 1 &&
+          exclusive.value()[0].m_name == "Old Value");
+    CCompatibilityProfile invalid{
+        CName{"invalid", "Invalid"}, {{"value", "A"}, {"value", "B"}}, {}};
     const auto duplicate = base.validateProfileImpl(invalid, ctx);
-    check(duplicate.encounteredError() && duplicate.getError()->code() == ErrorCode::INVALID_COMPATIBILITY_PROFILE);
+    check(duplicate.encounteredError() &&
+          duplicate.getError()->code() == ErrorCode::INVALID_COMPATIBILITY_PROFILE);
     check(duplicate.describeError().find("validate compatibility profile") != std::string::npos);
     invalid.m_fields.pop_back();
-    invalid.m_fields[0].m_customWrite = [](std::ostream&, const CObject&, const CFormat&, const CContext&) {};
+    invalid.m_fields[0].m_customWrite = [](std::ostream&, const CObject&, const CFormat&,
+                                           const CContext&) {};
     check(base.validateProfileImpl(invalid, ctx).encounteredError());
     CClassInfo pending(CName{"PendingProfile", "Pending Profile"}, &base);
     CCompatibilityProfile empty{CName{"empty", "Empty"}, {}, {}};
@@ -110,7 +116,9 @@ void test_asset() {
 struct CLocalBridge : CBase {
     const CClassInfo& m_descriptor;
     explicit CLocalBridge(const CClassInfo& descriptor) : m_descriptor(descriptor) {}
-    const CClassInfo& GetClassInfo() const override { return m_descriptor; }
+    const CClassInfo& GetClassInfo() const override {
+        return m_descriptor;
+    }
 };
 void test_contextual_classes() {
     using Mode = CompatibilityMode;
@@ -119,7 +127,9 @@ void test_contextual_classes() {
     auto definition = [&](std::string_view name, const CClassInfo* parent = nullptr) {
         return std::make_unique<CClassInfo>(CName{name}, parent ? parent : &base);
     };
-    auto factory = [](const CClassInfo& descriptor) { return std::make_unique<CLocalBridge>(descriptor); };
+    auto factory = [](const CClassInfo& descriptor) {
+        return std::make_unique<CLocalBridge>(descriptor);
+    };
     const auto registry_count = class_registry().size();
     auto created = CAssetContext::tryCreate(Mode::STRICT, Mode::TRANSLATED);
     check(created.hasValue());
@@ -134,7 +144,8 @@ void test_contextual_classes() {
         const auto& active = scope.value()->options();
         check(active.tryTransitionCompatibility(Mode::TRANSLATED).hasValue());
         auto pending = active.tryAddCompatibilityClass(definition("DiscardedClass"), factory);
-        check(pending.hasValue() && active.contextualClasses().size() == 1 && c.contextualClasses().empty());
+        check(pending.hasValue() && active.contextualClasses().size() == 1 &&
+              c.contextualClasses().empty());
         check(asset->tryAddClass(definition("BusyRejected"), factory).encounteredError());
     }
     check(c.contextualClasses().empty() && asset->mode() == Mode::STRICT);
@@ -149,8 +160,10 @@ void test_contextual_classes() {
         check(parent.hasValue());
         parent_owner = parent.value()->contextOwner();
         auto duplicate = active.tryAddCompatibilityClass(definition("LocalParent"), factory);
-        check(duplicate.encounteredError() && duplicate.getError()->code() == ErrorCode::DUPLICATE_CLASS_NAME);
-        auto child = active.tryAddCompatibilityClass(definition("LocalChild", parent.value()), factory);
+        check(duplicate.encounteredError() &&
+              duplicate.getError()->code() == ErrorCode::DUPLICATE_CLASS_NAME);
+        auto child =
+            active.tryAddCompatibilityClass(definition("LocalChild", parent.value()), factory);
         check(child.hasValue());
         child_ptr = child.value();
         check(child_ptr->parent() == parent.value() && c.contextualClasses().empty());
@@ -160,7 +173,8 @@ void test_contextual_classes() {
     auto instance = child_ptr->create();
     check(instance && &instance->GetClassInfo() == child_ptr && !parent_owner.expired());
     auto frozen = asset->tryFreeze();
-    check(frozen.hasValue() && frozen.value()->tryAddClass(definition("FrozenRejected"), factory).encounteredError());
+    check(frozen.hasValue() &&
+          frozen.value()->tryAddClass(definition("FrozenRejected"), factory).encounteredError());
     auto other = CAssetContext::tryCreate(Mode::TRANSLATED);
     check(other.hasValue());
     auto invisible = other.value()->tryAddClass(definition("InvisibleParent", child_ptr), factory);
@@ -169,7 +183,7 @@ void test_contextual_classes() {
     check(independent.hasValue() && independent.value() != child_ptr->parent());
 }
 
-}
+} // namespace
 int main() {
     test_selection();
     test_asset();

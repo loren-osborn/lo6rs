@@ -103,8 +103,7 @@ public:
 
     public:
         CPropagationScope(CCallStackDebugContext& context, ErrorPropagation propagation) noexcept
-            : m_context(context), m_depth(context.m_modeDepth),
-              m_previous(context.m_propagation) {
+            : m_context(context), m_depth(context.m_modeDepth), m_previous(context.m_propagation) {
             validateMode(propagation);
             m_context.m_propagation = propagation;
             ++m_context.m_modeDepth;
@@ -125,8 +124,8 @@ public:
     [[nodiscard]] std::shared_ptr<const CErrorContext>
     snapshot(std::shared_ptr<const CErrorContext> inner_ptr = {}) const {
         for (auto it = m_frames.rbegin(); it != m_frames.rend(); ++it)
-            inner_ptr = std::make_shared<const CErrorContext>(
-                CErrorContext{*it, std::move(inner_ptr)});
+            inner_ptr =
+                std::make_shared<const CErrorContext>(CErrorContext{*it, std::move(inner_ptr)});
         return inner_ptr;
     }
 };
@@ -138,10 +137,10 @@ public:
 #if LO6RS_ENABLE_EXCEPTIONS
 #define LO6RS_DETAIL_PROPAGATION_JOIN2(a, b) a##b
 #define LO6RS_DETAIL_PROPAGATION_JOIN(a, b) LO6RS_DETAIL_PROPAGATION_JOIN2(a, b)
-#define LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)                                                \
+#define LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)                                                 \
     [[maybe_unused]] ::lo6rs::CCallStackDebugContext::CPropagationScope                            \
-        LO6RS_DETAIL_PROPAGATION_JOIN(lo6rs_return_errors_scope_, __COUNTER__)(                    \
-            (context), ::lo6rs::ErrorPropagation::RETURN_ERROR)
+    LO6RS_DETAIL_PROPAGATION_JOIN(lo6rs_return_errors_scope_,                                      \
+                                  __COUNTER__)((context), ::lo6rs::ErrorPropagation::RETURN_ERROR)
 #else
 #define LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)
 #endif

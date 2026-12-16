@@ -14,8 +14,9 @@ namespace lo6rs::serialization {
 enum class StreamRepresentation { TEXT_COMPATIBLE, BINARY_ONLY };
 enum class StreamDocumentKind { TEXT, BINARY };
 namespace stream_detail {
-inline CResult<std::monostate> require_representation_impl(StreamRepresentation r, StreamDocumentKind kind,
-    CCallStackDebugContext& context) {
+inline CResult<std::monostate> require_representation_impl(StreamRepresentation r,
+                                                           StreamDocumentKind kind,
+                                                           CCallStackDebugContext& context) {
     if (r != StreamRepresentation::TEXT_COMPATIBLE && r != StreamRepresentation::BINARY_ONLY)
         LO6RS_FAIL(context, CError("invalid stream representation capability"));
     if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
@@ -51,7 +52,8 @@ struct CStreamBoundary {
     std::optional<std::size_t> m_fixedBits = std::nullopt;
 };
 namespace stream_detail {
-inline CResult<std::monostate> validate_boundary_impl(CStreamBoundary b, CCallStackDebugContext& context) {
+inline CResult<std::monostate> validate_boundary_impl(CStreamBoundary b,
+                                                      CCallStackDebugContext& context) {
     switch (b.m_kind) {
     case StreamBoundaryKind::FIXED_BYTES:
         if (!b.m_fixedBytes || !*b.m_fixedBytes || b.m_fixedBits)
@@ -87,7 +89,7 @@ namespace stream_detail {
 // Reject boundaries which cannot be consumed in the given byte-stream context.
 // This validates declared contracts, not arbitrary consumer implementations.
 inline CResult<std::monostate> require_boundary_impl(CStreamBoundary b, StreamBoundaryContext scope,
-    CCallStackDebugContext& context) {
+                                                     CCallStackDebugContext& context) {
     auto status = validate_boundary_impl(b, context);
     if (status.encounteredError())
         return status;
@@ -106,7 +108,8 @@ inline CResult<std::monostate> require_boundary_impl(CStreamBoundary b, StreamBo
         LO6RS_FAIL(context, CError("stream value requires a grammar separator"));
     return std::monostate{};
 }
-inline CResult<std::monostate> require_index_boundary_impl(CStreamBoundary b, CCallStackDebugContext& context) {
+inline CResult<std::monostate> require_index_boundary_impl(CStreamBoundary b,
+                                                           CCallStackDebugContext& context) {
     auto status = require_boundary_impl(b, StreamBoundaryContext::CONSECUTIVE_VALUES, context);
     if (status.encounteredError())
         return status;
@@ -120,8 +123,8 @@ inline CResult<std::monostate> require_index_boundary_impl(CStreamBoundary b, CC
 } // namespace stream_detail
 
 /// Checked representation and framing declarations, before any stream I/O.
-[[nodiscard]] inline CResult<std::monostate> tryRequireStreamRepresentation(
-    StreamRepresentation representation, StreamDocumentKind kind) {
+[[nodiscard]] inline CResult<std::monostate>
+tryRequireStreamRepresentation(StreamRepresentation representation, StreamDocumentKind kind) {
     CCallStackDebugContext context;
     return stream_detail::require_representation_impl(representation, kind, context);
 }
@@ -129,17 +132,19 @@ inline CResult<std::monostate> require_index_boundary_impl(CStreamBoundary b, CC
     CCallStackDebugContext context;
     return stream_detail::validate_boundary_impl(boundary, context);
 }
-[[nodiscard]] inline CResult<std::monostate> tryRequireStreamBoundary(
-    CStreamBoundary boundary, StreamBoundaryContext scope) {
+[[nodiscard]] inline CResult<std::monostate> tryRequireStreamBoundary(CStreamBoundary boundary,
+                                                                      StreamBoundaryContext scope) {
     CCallStackDebugContext context;
     return stream_detail::require_boundary_impl(boundary, scope, context);
 }
-[[nodiscard]] inline CResult<std::monostate> tryRequireStreamIndexBoundary(CStreamBoundary boundary) {
+[[nodiscard]] inline CResult<std::monostate>
+tryRequireStreamIndexBoundary(CStreamBoundary boundary) {
     CCallStackDebugContext context;
     return stream_detail::require_index_boundary_impl(boundary, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
-inline void requireStreamRepresentation(StreamRepresentation representation, StreamDocumentKind kind) {
+inline void requireStreamRepresentation(StreamRepresentation representation,
+                                        StreamDocumentKind kind) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(
         stream_detail::require_representation_impl(representation, kind, context));

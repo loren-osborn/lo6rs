@@ -79,14 +79,13 @@ inline std::vector<std::string> CSession::compositeText(std::string_view name) c
     return result;
 }
 
-inline CResult<std::vector<std::string>> CSession::compositeTextImpl(
-    std::string_view name, CCallStackDebugContext& ctx) const {
+inline CResult<std::vector<std::string>>
+CSession::compositeTextImpl(std::string_view name, CCallStackDebugContext& ctx) const {
     using Result = CResult<std::vector<std::string>>;
     CCallStackDebugContext::CFrame frame(ctx, {"render editor composite", {}, std::string(name)});
 #if LO6RS_HAS_EXCEPTIONS
-    const auto composite = internal::legacy_edit_attempt<CEditorRegistry::CComposite, false>(ctx, [&] {
-        return compositeNamed(name);
-    });
+    const auto composite = internal::legacy_edit_attempt<CEditorRegistry::CComposite, false>(
+        ctx, [&] { return compositeNamed(name); });
     if (composite.m_result.encounteredError())
         return Result::propagateFailure(composite.m_result);
     const auto& components = composite.m_result.value().m_components;
@@ -99,14 +98,15 @@ inline CResult<std::vector<std::string>> CSession::compositeTextImpl(
         return Result::propagateFailure(object);
     std::vector<std::string> values;
     for (auto component_ptr : components) {
-        CCallStackDebugContext::CFrame component_frame(ctx,
+        CCallStackDebugContext::CFrame component_frame(
+            ctx,
             {"render composite component", {}, std::string(component_ptr->name().m_programmatic)});
         const auto storage = [&]() -> CResult<const void*> {
 #if LO6RS_HAS_EXCEPTIONS
             if (component_ptr->readOnly())
-                return internal::legacy_edit_attempt<const void*, false>(ctx, [&] {
-                    return component_ptr->address(*object.value());
-                }).m_result;
+                return internal::legacy_edit_attempt<const void*, false>(
+                           ctx, [&] { return component_ptr->address(*object.value()); })
+                    .m_result;
 #endif
             return component_ptr->addressImpl(*object.value(), ctx);
         }();

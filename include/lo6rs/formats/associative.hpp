@@ -39,9 +39,11 @@ template <class M> auto sorted_entries(const M& values) {
 // Callbacks receive the same active diagnostic context as the enclosing operation.
 template <class M, class KeyWriter, class ValueWriter>
 CResult<std::monostate> write_associative_impl(std::ostream& out, const M& values, const CFormat& f,
-    const CContext& c, KeyWriter key, ValueWriter value, CCallStackDebugContext& ctx) {
+                                               const CContext& c, KeyWriter key, ValueWriter value,
+                                               CCallStackDebugContext& ctx) {
     using Status = CResult<std::monostate>;
-    CCallStackDebugContext::CFrame frame(ctx, {"write associative collection", {}, std::string(c.field().m_name)});
+    CCallStackDebugContext::CFrame frame(
+        ctx, {"write associative collection", {}, std::string(c.field().m_name)});
     if (values.size() > c.limits().m_maxCollection ||
         (!values.empty() && c.limits().m_maxCollection < 2))
         LO6RS_FAIL(ctx, CError("associative collection limit exceeded"));
@@ -56,7 +58,8 @@ CResult<std::monostate> write_associative_impl(std::ostream& out, const M& value
         return opening;
     std::size_t index = 0;
     for (auto p : sorted_entries(values)) {
-        CCallStackDebugContext::CFrame entry_frame(ctx, {"write associative entry " + std::to_string(index)});
+        CCallStackDebugContext::CFrame entry_frame(
+            ctx, {"write associative entry " + std::to_string(index)});
         auto outer_begin = sequence_item_begin_impl(out, f, c, index++, ctx);
         if (outer_begin.encounteredError())
             return outer_begin;
@@ -64,7 +67,8 @@ CResult<std::monostate> write_associative_impl(std::ostream& out, const M& value
         if (pair_begin.encounteredError())
             return pair_begin;
         auto write_item = [&](std::size_t ordinal, auto&& action) -> Status {
-            CCallStackDebugContext::CFrame item_frame(ctx, {ordinal == 0 ? "write associative key" : "write associative value"});
+            CCallStackDebugContext::CFrame item_frame(
+                ctx, {ordinal == 0 ? "write associative key" : "write associative value"});
             auto begin = sequence_item_begin_impl(out, f, entry.value(), ordinal, ctx);
             if (begin.encounteredError())
                 return begin;
@@ -90,9 +94,11 @@ CResult<std::monostate> write_associative_impl(std::ostream& out, const M& value
 }
 template <class KeyReader, class ValueReader, class Insert>
 CResult<std::monostate> read_associative_impl(std::istream& in, const CFormat& f, const CContext& c,
-    KeyReader key, ValueReader value, Insert insert, CCallStackDebugContext& ctx) {
+                                              KeyReader key, ValueReader value, Insert insert,
+                                              CCallStackDebugContext& ctx) {
     using Status = CResult<std::monostate>;
-    CCallStackDebugContext::CFrame frame(ctx, {"read associative collection", {}, std::string(c.field().m_name)});
+    CCallStackDebugContext::CFrame frame(
+        ctx, {"read associative collection", {}, std::string(c.field().m_name)});
     auto entry = c.sequenceElementImpl(ctx);
     if (entry.encounteredError())
         return Status::propagateFailure(entry);
@@ -110,7 +116,8 @@ CResult<std::monostate> read_associative_impl(std::istream& in, const CFormat& f
             return Status::propagateFailure(more);
         if (!more.value())
             break;
-        CCallStackDebugContext::CFrame entry_frame(ctx, {"read associative entry " + std::to_string(index++)});
+        CCallStackDebugContext::CFrame entry_frame(
+            ctx, {"read associative entry " + std::to_string(index++)});
         auto outer_begin = outer.beginItemImpl(ctx);
         if (outer_begin.encounteredError())
             return outer_begin;
@@ -120,10 +127,12 @@ CResult<std::monostate> read_associative_impl(std::istream& in, const CFormat& f
         if (pair_opened.encounteredError())
             return Status::propagateFailure(pair_opened);
         auto pair = ::lo6rs::detail::take_fresh_success(std::move(pair_opened));
-        auto k = read_framed_item_impl(pair, key, item.value(), "read associative key", "missing associative key", ctx);
+        auto k = read_framed_item_impl(pair, key, item.value(), "read associative key",
+                                       "missing associative key", ctx);
         if (k.encounteredError())
             return Status::propagateFailure(k);
-        auto v = read_framed_item_impl(pair, value, item.value(), "read associative value", "missing associative value", ctx);
+        auto v = read_framed_item_impl(pair, value, item.value(), "read associative value",
+                                       "missing associative value", ctx);
         if (v.encounteredError())
             return Status::propagateFailure(v);
         auto pair_end = pair.finishImpl(ctx);
@@ -141,20 +150,28 @@ CResult<std::monostate> read_associative_impl(std::istream& in, const CFormat& f
 }
 template <class M, class F>
 concept NativeAssociativeCodec = NativeResultSequenceElement<typename M::key_type, F> &&
-    NativeResultSequenceElement<typename M::mapped_type, F>;
-template <class M, class F> requires NativeAssociativeCodec<M, F>
+                                 NativeResultSequenceElement<typename M::mapped_type, F>;
+template <class M, class F>
+    requires NativeAssociativeCodec<M, F>
 struct CNativeAssociativeCodec : CNativeCollectionEntryPoints<CNativeAssociativeCodec<M, F>, M> {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     static CResult<std::monostate> writeImpl(std::ostream& s, const M& v, const CContext& c,
-                                           CCallStackDebugContext& ctx) {
-        return write_associative_impl(s, v, format<F>(), c,
-            [&](const K& key, const CContext& child) { return CCodec<K, F>::writeImpl(s, key, child, ctx); },
-            [&](const V& value, const CContext& child) { return CCodec<V, F>::writeImpl(s, value, child, ctx); }, ctx);
+                                             CCallStackDebugContext& ctx) {
+        return write_associative_impl(
+            s, v, format<F>(), c,
+            [&](const K& key, const CContext& child) {
+                return CCodec<K, F>::writeImpl(s, key, child, ctx);
+            },
+            [&](const V& value, const CContext& child) {
+                return CCodec<V, F>::writeImpl(s, value, child, ctx);
+            },
+            ctx);
     }
     static CResult<M> readImpl(std::istream& s, const CContext& c, CCallStackDebugContext& ctx) {
         auto result = make_associative<M>();
-        auto read = read_associative_impl(s, format<F>(), c,
+        auto read = read_associative_impl(
+            s, format<F>(), c,
             [&](const CContext& child) { return CCodec<K, F>::readImpl(s, child, ctx); },
             [&](const CContext& child) { return CCodec<V, F>::readImpl(s, child, ctx); },
             [&](K key, V value) -> CResult<std::monostate> {
@@ -163,7 +180,8 @@ struct CNativeAssociativeCodec : CNativeCollectionEntryPoints<CNativeAssociative
                 if (!result.emplace(std::move(key), std::move(value)).second)
                     LO6RS_FAIL(ctx, CError("duplicate associative key"));
                 return std::monostate{};
-            }, ctx);
+            },
+            ctx);
         if (read.encounteredError())
             return CResult<M>::propagateFailure(read);
         return result;
@@ -246,10 +264,12 @@ template <class M, class F> struct CLegacyAssociativeCodec {
 };
 #endif // LO6RS_HAS_EXCEPTIONS
 template <class M, class F> struct CAssociativeCodec;
-template <class M, class F> requires NativeAssociativeCodec<M, F>
+template <class M, class F>
+    requires NativeAssociativeCodec<M, F>
 struct CAssociativeCodec<M, F> : CNativeAssociativeCodec<M, F> {};
 #if LO6RS_HAS_EXCEPTIONS
-template <class M, class F> requires (!NativeAssociativeCodec<M, F>)
+template <class M, class F>
+    requires(!NativeAssociativeCodec<M, F>)
 struct CAssociativeCodec<M, F> : CLegacyAssociativeCodec<M, F> {};
 #endif
 } // namespace detail

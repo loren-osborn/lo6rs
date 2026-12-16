@@ -15,7 +15,8 @@ void check(bool condition) {
 template <class T> void error(const CResult<T>& result, ErrorCode code) {
     check(result.encounteredError() && result.getError()->code() == code);
 }
-template <class T> concept HasThrowingCreate = requires { T::create("name"); };
+template <class T>
+concept HasThrowingCreate = requires { T::create("name"); };
 static_assert(HasThrowingCreate<CName> == bool(LO6RS_ENABLE_EXCEPTIONS));
 void unknown_definitions() {
     error(CUnknownClass::tryCreate(nullptr), ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION);
@@ -53,24 +54,31 @@ void unknown_definitions() {
     error(tryCheckMetadataCaptureBudget(values, limits, 10), ErrorCode::METADATA_CAPTURE_LIMIT);
 #if LO6RS_ENABLE_EXCEPTIONS
     bool caught = false;
-    try { (void)CUnknownClass::create(nullptr); }
-    catch (const CSpecificException<CError>& e) {
+    try {
+        (void)CUnknownClass::create(nullptr);
+    } catch (const CSpecificException<CError>& e) {
         caught = e.error().code() == ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION;
     }
     check(caught);
     limits.m_maxCollection = 2;
     caught = false;
-    try { (void)checkMetadataCaptureBudget(values, limits, 9); }
-    catch (const CSpecificException<CError>& e) { caught = e.describe() == rejected.describeError(); }
+    try {
+        (void)checkMetadataCaptureBudget(values, limits, 9);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == rejected.describeError();
+    }
     check(caught);
 #endif
 }
 // This probe never accesses class metadata: retained edits operate only on
 // owned recovery data. The reflected integration suite covers real objects.
 struct CEditProbe final : CObject {
-    const CClassInfo& GetClassInfo() const override { std::abort(); }
+    const CClassInfo& GetClassInfo() const override {
+        std::abort();
+    }
 };
-template<class T> concept HasThrowingGenericEdit = requires(T& object) {
+template <class T>
+concept HasThrowingGenericEdit = requires(T& object) {
     object.editGenericProperty("key", serialization::CGenericValue{});
     object.replaceGenericProperty(serialization::CGenericProperty{});
 };
@@ -115,15 +123,19 @@ void retained_edits() {
     check(object.genericProperties().front() == source);
     auto overridden = std::make_unique<CGenericData>(*object.genericData());
     overridden->m_pStreamProvenance.reset();
-    overridden->m_properties.front().m_pOverrideNative = reinterpret_cast<const CProperty*>(&object);
+    overridden->m_properties.front().m_pOverrideNative =
+        reinterpret_cast<const CProperty*>(&object);
     object.replaceGenericData(std::move(overridden));
     const auto denied = object.tryEditGenericProperty("Value", next);
     error(denied, ErrorCode::NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT);
     check(object.genericProperties().front().m_value.render() == "42");
 #if LO6RS_ENABLE_EXCEPTIONS
     bool caught = false;
-    try { object.editGenericProperty("Value", next); }
-    catch (const CSpecificException<CError>& e) { caught = e.describe() == denied.describeError(); }
+    try {
+        object.editGenericProperty("Value", next);
+    } catch (const CSpecificException<CError>& e) {
+        caught = e.describe() == denied.describeError();
+    }
     check(caught);
     object.replaceGenericProperty(source);
     object.editGenericProperty("Value", next);
@@ -179,25 +191,36 @@ int main() {
     appendMetadata(values, "new", 17, "test");
     check(memory::any_cast<int>(requireMetadataValue(values, "new").m_value) == 17);
     bool caught = false;
-    try { (void)CMetadataSchema::create({cls, cls}); }
-    catch (const CException& e) {
+    try {
+        (void)CMetadataSchema::create({cls, cls});
+    } catch (const CException& e) {
         caught = e.error().code() == ErrorCode::DUPLICATE_METADATA_DEFINITION &&
                  e.error().context() && e.error().context()->m_operation == "metadata schema";
     }
     check(caught);
     caught = false;
-    try { (void)CName::create(""); }
-    catch (const CException& e) { caught = e.error().code() == ErrorCode::INVALID_REFLECTION_NAME; }
+    try {
+        (void)CName::create("");
+    } catch (const CException& e) {
+        caught = e.error().code() == ErrorCode::INVALID_REFLECTION_NAME;
+    }
     check(caught);
 #endif
 #if LO6RS_HAS_EXCEPTIONS
     bool legacy = false;
-    try { CMetadataSchema duplicate{cls, cls}; }
-    catch (const std::invalid_argument&) { legacy = true; }
+    try {
+        CMetadataSchema duplicate{cls, cls};
+    } catch (const std::invalid_argument&) {
+        legacy = true;
+    }
     check(legacy);
     legacy = false;
-    try { (void)detail::take_fresh_success(CName::tryCreate("valid")); append_metadata(values, "x", 0, "test"); }
-    catch (const std::invalid_argument&) { legacy = true; }
+    try {
+        (void)detail::take_fresh_success(CName::tryCreate("valid"));
+        append_metadata(values, "x", 0, "test");
+    } catch (const std::invalid_argument&) {
+        legacy = true;
+    }
     check(legacy);
 #endif
     std::cout << "metadata result contracts PASS\n";

@@ -25,7 +25,8 @@ inline CResult<std::uint64_t> integer_max_impl(CStreamIntegerShape shape,
                                                CCallStackDebugContext& context) {
     if (shape.m_signedness != StreamSignedness::SIGNED_VALUE &&
         shape.m_signedness != StreamSignedness::UNSIGNED_VALUE)
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid stream integer signedness"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid stream integer signedness"));
     switch (shape.m_bytes) {
     case 1:
     case 2:
@@ -33,7 +34,8 @@ inline CResult<std::uint64_t> integer_max_impl(CStreamIntegerShape shape,
     case 8:
         return width_mask(shape.m_bytes * 8);
     default:
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid stream integer width"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid stream integer width"));
     }
 }
 inline bool valid_integer_order(StreamByteOrder order) noexcept {
@@ -41,21 +43,22 @@ inline bool valid_integer_order(StreamByteOrder order) noexcept {
            order == StreamByteOrder::BIG_ENDIAN_ORDER;
 }
 inline CResult<std::monostate> validate_fixed_integer(unsigned bytes, StreamByteOrder order,
-                                                       CCallStackDebugContext& context) {
+                                                      CCallStackDebugContext& context) {
     if (!bytes || bytes > 8)
         LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_REPRESENTATION,
-                                  "invalid fixed integer byte width"));
+                                   "invalid fixed integer byte width"));
     if (!valid_integer_order(order))
         LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_REPRESENTATION,
-                                  "invalid fixed integer byte order"));
+                                   "invalid fixed integer byte order"));
     return std::monostate{};
 }
 inline unsigned integer_shift(unsigned index, unsigned bytes, StreamByteOrder order) noexcept {
     return (order == StreamByteOrder::LITTLE_ENDIAN_ORDER ? index : bytes - 1 - index) * 8;
 }
-inline CResult<std::monostate> write_fixed_width_integer_impl(
-    std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape, unsigned bytes,
-    StreamByteOrder order, CCallStackDebugContext& context) {
+inline CResult<std::monostate> write_fixed_width_integer_impl(std::ostream& out, std::uint64_t bits,
+                                                              CStreamIntegerShape shape,
+                                                              unsigned bytes, StreamByteOrder order,
+                                                              CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"fixed width integer output", 0});
     const auto config = validate_fixed_integer(bytes, order, context);
     if (config.encounteredError())
@@ -64,24 +67,28 @@ inline CResult<std::monostate> write_fixed_width_integer_impl(
     if (maximum.encounteredError())
         return CResult<std::monostate>::propagateFailure(maximum);
     if (bits > maximum.value())
-        LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
     const bool b_signed = shape.m_signedness == StreamSignedness::SIGNED_VALUE;
     if (b_signed)
         bits = extend_signed(bits, shape.m_bytes * 8);
     if (!fits_width(bits, bytes * 8, b_signed))
-        LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "fixed integer physical width exceeded"));
+        LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED,
+                                   "fixed integer physical width exceeded"));
     if (!detail::output_configuration_supported(out))
         LO6RS_FAIL(context, detail::output_error(out));
     for (unsigned i = 0; i < bytes; ++i) {
-        if (!detail::write_byte(out, static_cast<char>((bits >> integer_shift(i, bytes, order)) & 0xffu)))
+        if (!detail::write_byte(
+                out, static_cast<char>((bits >> integer_shift(i, bytes, order)) & 0xffu)))
             LO6RS_FAIL(context, detail::output_error(out));
         frame.setBytesConsumed(i + 1);
     }
     return std::monostate{};
 }
-inline CResult<std::uint64_t> read_fixed_width_integer_impl(
-    std::istream& in, CStreamIntegerShape shape, unsigned bytes, StreamByteOrder order,
-    CCallStackDebugContext& context) {
+inline CResult<std::uint64_t> read_fixed_width_integer_impl(std::istream& in,
+                                                            CStreamIntegerShape shape,
+                                                            unsigned bytes, StreamByteOrder order,
+                                                            CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"fixed width integer", 0});
     const auto config = validate_fixed_integer(bytes, order, context);
     if (config.encounteredError())
@@ -95,27 +102,32 @@ inline CResult<std::uint64_t> read_fixed_width_integer_impl(
         if (!detail::read_byte(in, c))
             LO6RS_FAIL(context, detail::byte_read_error(in));
         frame.setBytesConsumed(i + 1);
-        bits |= static_cast<std::uint64_t>(static_cast<unsigned char>(c)) << integer_shift(i, bytes, order);
+        bits |= static_cast<std::uint64_t>(static_cast<unsigned char>(c))
+                << integer_shift(i, bytes, order);
     }
     const bool b_signed = shape.m_signedness == StreamSignedness::SIGNED_VALUE;
     if (b_signed)
         bits = extend_signed(bits, bytes * 8);
     if (!fits_width(bits, shape.m_bytes * 8, b_signed))
-        LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "fixed integer exceeds semantic width"));
+        LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED,
+                                   "fixed integer exceeds semantic width"));
     return bits & maximum.value();
 }
-inline CResult<std::monostate> write_base128_integer_impl(
-    std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape, StreamByteOrder order,
-    CCallStackDebugContext& context) {
+inline CResult<std::monostate> write_base128_integer_impl(std::ostream& out, std::uint64_t bits,
+                                                          CStreamIntegerShape shape,
+                                                          StreamByteOrder order,
+                                                          CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"base128 integer output", 0});
     if (!valid_integer_order(order))
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_REPRESENTATION, "invalid base128 group order"));
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_REPRESENTATION,
+                                   "invalid base128 group order"));
     const auto maximum = integer_max_impl(shape, context);
     if (maximum.encounteredError())
         return CResult<std::monostate>::propagateFailure(maximum);
     const auto mask = maximum.value();
     if (bits > mask)
-        LO6RS_FAIL(context, CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::INTEGER_WIDTH_EXCEEDED, "stream integer width exceeded"));
     if (shape.m_signedness == StreamSignedness::SIGNED_VALUE) {
         const bool b_negative = (bits & (UINT64_C(1) << (shape.m_bytes * 8 - 1))) != 0;
         bits = ((bits << 1) ^ (b_negative ? mask : 0)) & mask;
@@ -137,12 +149,13 @@ inline CResult<std::monostate> write_base128_integer_impl(
         LO6RS_FAIL(context, detail::output_error(out));
     return std::monostate{};
 }
-inline CResult<std::uint64_t> read_base128_integer_impl(
-    std::istream& in, CStreamIntegerShape shape, StreamByteOrder order,
-    CCallStackDebugContext& context) {
+inline CResult<std::uint64_t> read_base128_integer_impl(std::istream& in, CStreamIntegerShape shape,
+                                                        StreamByteOrder order,
+                                                        CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"base128 integer", 0});
     if (!valid_integer_order(order))
-        LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_REPRESENTATION, "invalid base128 group order"));
+        LO6RS_FAIL(context, CError(ErrorCode::INVALID_INTEGER_REPRESENTATION,
+                                   "invalid base128 group order"));
     const auto maximum = integer_max_impl(shape, context);
     if (maximum.encounteredError())
         return maximum;
@@ -163,10 +176,12 @@ inline CResult<std::uint64_t> read_base128_integer_impl(
                 LO6RS_FAIL(context, CError(ErrorCode::VARINT_OVERFLOW, "base128 overflow"));
             bits |= chunk << shift;
             if (i != 0 && !b_more && chunk == 0)
-                LO6RS_FAIL(context, CError(ErrorCode::NONCANONICAL_VARINT, "noncanonical base128 integer"));
+                LO6RS_FAIL(context,
+                           CError(ErrorCode::NONCANONICAL_VARINT, "noncanonical base128 integer"));
         } else {
             if (i == 0 && b_more && chunk == 0)
-                LO6RS_FAIL(context, CError(ErrorCode::NONCANONICAL_VARINT, "noncanonical base128 integer"));
+                LO6RS_FAIL(context,
+                           CError(ErrorCode::NONCANONICAL_VARINT, "noncanonical base128 integer"));
             if (bits > ((mask - chunk) >> 7))
                 LO6RS_FAIL(context, CError(ErrorCode::VARINT_OVERFLOW, "base128 overflow"));
             bits = (bits << 7) | chunk;
@@ -184,48 +199,54 @@ inline CResult<std::uint64_t> read_base128_integer_impl(
 /// Write a native-width bit pattern with an independent 1–8 byte physical width.
 /// Validate both widths, order and signedness before output; transport failure
 /// may leave a prefix. Signed values are two's complement.
-[[nodiscard]] inline CResult<std::monostate> tryWriteFixedWidthInteger(
-    std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape, unsigned bytes,
-    StreamByteOrder order) {
+[[nodiscard]] inline CResult<std::monostate>
+tryWriteFixedWidthInteger(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape,
+                          unsigned bytes, StreamByteOrder order) {
     CCallStackDebugContext context;
     return stream_detail::write_fixed_width_integer_impl(out, bits, shape, bytes, order, context);
 }
 /// Read exactly the physical width; reject values exceeding the semantic width.
 /// Failure does not rewind input.
-[[nodiscard]] inline CResult<std::uint64_t> tryReadFixedWidthInteger(
-    std::istream& in, CStreamIntegerShape shape, unsigned bytes, StreamByteOrder order) {
+[[nodiscard]] inline CResult<std::uint64_t> tryReadFixedWidthInteger(std::istream& in,
+                                                                     CStreamIntegerShape shape,
+                                                                     unsigned bytes,
+                                                                     StreamByteOrder order) {
     CCallStackDebugContext context;
     return stream_detail::read_fixed_width_integer_impl(in, shape, bytes, order, context);
 }
 /// Write a canonical base-128 integer using the requested group order; signed
 /// native bit patterns use ZigZag encoding.
-[[nodiscard]] inline CResult<std::monostate> tryWriteBase128Integer(
-    std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape, StreamByteOrder order) {
+[[nodiscard]] inline CResult<std::monostate> tryWriteBase128Integer(std::ostream& out,
+                                                                    std::uint64_t bits,
+                                                                    CStreamIntegerShape shape,
+                                                                    StreamByteOrder order) {
     CCallStackDebugContext context;
     return stream_detail::write_base128_integer_impl(out, bits, shape, order, context);
 }
 /// Read at most ceil(native bits / 7) octets. Reject truncation, nonminimal
 /// forms and overflow; no rewind or implicit recovery.
-[[nodiscard]] inline CResult<std::uint64_t> tryReadBase128Integer(
-    std::istream& in, CStreamIntegerShape shape, StreamByteOrder order) {
+[[nodiscard]] inline CResult<std::uint64_t>
+tryReadBase128Integer(std::istream& in, CStreamIntegerShape shape, StreamByteOrder order) {
     CCallStackDebugContext context;
     return stream_detail::read_base128_integer_impl(in, shape, order, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
-inline void writeFixedWidthInteger(std::ostream& out, std::uint64_t bits,
-                                   CStreamIntegerShape shape, unsigned bytes, StreamByteOrder order) {
+inline void writeFixedWidthInteger(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape,
+                                   unsigned bytes, StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    const auto result = stream_detail::write_fixed_width_integer_impl(out, bits, shape, bytes, order, context);
+    const auto result =
+        stream_detail::write_fixed_width_integer_impl(out, bits, shape, bytes, order, context);
     (void)result.value();
 }
 inline std::uint64_t readFixedWidthInteger(std::istream& in, CStreamIntegerShape shape,
                                            unsigned bytes, StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    const auto result = stream_detail::read_fixed_width_integer_impl(in, shape, bytes, order, context);
+    const auto result =
+        stream_detail::read_fixed_width_integer_impl(in, shape, bytes, order, context);
     return result.value();
 }
-inline void writeBase128Integer(std::ostream& out, std::uint64_t bits,
-                                CStreamIntegerShape shape, StreamByteOrder order) {
+inline void writeBase128Integer(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape,
+                                StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = stream_detail::write_base128_integer_impl(out, bits, shape, order, context);
     (void)result.value();

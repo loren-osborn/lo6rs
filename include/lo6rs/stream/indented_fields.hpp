@@ -29,9 +29,11 @@ class CIndentedField final : public CNativeFieldCodec {
             return std::monostate{};
         };
         const auto opening = expect('|', "invalid indented field opening");
-        if (opening.encounteredError()) return opening;
+        if (opening.encounteredError())
+            return opening;
         const auto newline = expect('\n', "invalid indented field opening");
-        if (newline.encounteredError()) return newline;
+        if (newline.encounteredError())
+            return newline;
         std::size_t decoded = 0;
         const auto append = [&](char byte) -> FieldStatus {
             if (decoded >= c.limits().m_maxGraphBytes)
@@ -54,11 +56,13 @@ class CIndentedField final : public CNativeFieldCodec {
                 LO6RS_FAIL(ctx, CError("missing field indentation"));
             for (std::size_t i = 1; i < m_indent.size(); ++i) {
                 const auto prefix = expect(m_indent[i], "missing field indentation");
-                if (prefix.encounteredError()) return prefix;
+                if (prefix.encounteredError())
+                    return prefix;
             }
             if (!b_first) {
                 const auto separated = append('\n');
-                if (separated.encounteredError()) return separated;
+                if (separated.encounteredError())
+                    return separated;
             }
             b_first = false;
             for (;;) {
@@ -68,11 +72,13 @@ class CIndentedField final : public CNativeFieldCodec {
                 if (byte.value() == '\n')
                     break;
                 const auto added = append(byte.value());
-                if (added.encounteredError()) return added;
+                if (added.encounteredError())
+                    return added;
             }
         }
     }
     explicit CIndentedField(std::string_view indent) : m_indent(indent) {}
+
 public:
     static FrameResult createImpl(std::string_view indent, CCallStackDebugContext& ctx) {
         if (indent.empty() || indent.size() > 16 ||
@@ -96,15 +102,19 @@ public:
             return FieldStatus::propagateFailure(bytes);
         std::string_view remaining(bytes.value());
         const auto opening = detail::write_bytes_impl(out, "|\n", ctx);
-        if (opening.encounteredError()) return opening;
+        if (opening.encounteredError())
+            return opening;
         for (;;) {
             const auto end = remaining.find('\n');
             const auto prefix = detail::write_bytes_impl(out, m_indent, ctx);
-            if (prefix.encounteredError()) return prefix;
+            if (prefix.encounteredError())
+                return prefix;
             const auto line = detail::write_bytes_impl(out, remaining.substr(0, end), ctx);
-            if (line.encounteredError()) return line;
+            if (line.encounteredError())
+                return line;
             const auto newline = detail::write_bytes_impl(out, "\n", ctx);
-            if (newline.encounteredError()) return newline;
+            if (newline.encounteredError())
+                return newline;
             if (end == std::string_view::npos)
                 break;
             remaining.remove_prefix(end + 1);
@@ -115,15 +125,18 @@ public:
                          CCallStackDebugContext& ctx) const override {
         std::string bytes;
         const auto scanned = scan(in, c, [&](char byte) { bytes.push_back(byte); }, ctx);
-        if (scanned.encounteredError()) return scanned;
+        if (scanned.encounteredError())
+            return scanned;
         std::istringstream field(std::move(bytes));
         const auto status = value(field);
-        if (status.encounteredError()) return status;
+        if (status.encounteredError())
+            return status;
         if (!field || field.rdbuf()->sgetc() != EOF)
             LO6RS_FAIL(ctx, CError("unconsumed indented payload"));
         return std::monostate{};
     }
-    FieldStatus skipImpl(std::istream& in, const CContext& c, CCallStackDebugContext& ctx) const override {
+    FieldStatus skipImpl(std::istream& in, const CContext& c,
+                         CCallStackDebugContext& ctx) const override {
         return scan(in, c, [](char) {}, ctx);
     }
 };

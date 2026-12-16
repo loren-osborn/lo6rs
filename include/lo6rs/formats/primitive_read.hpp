@@ -98,7 +98,8 @@ inline std::unique_ptr<CError> byte_read_error(const std::istream& s) {
 /// Anticipated ios_base::failure is translated; other external exceptions
 /// retain their ordinary behavior.
 /// Without compiler exceptions, a nonempty exception mask is rejected before I/O.
-[[nodiscard]] inline CResult<char> read_byte_impl(std::istream& s, CCallStackDebugContext& context) {
+[[nodiscard]] inline CResult<char> read_byte_impl(std::istream& s,
+                                                  CCallStackDebugContext& context) {
     char c{};
     if (!detail::read_byte(s, c))
         LO6RS_FAIL(context, byte_read_error(s));
@@ -154,9 +155,10 @@ template <std::unsigned_integral U>
 /// may be recovered; the resolver is never called for a valid byte or failed I/O.
 /// The resolver cannot change the input extent. Recovery is explicit and local
 /// to this operation; it does not change any compatibility policy.
-[[nodiscard]] inline CResult<bool>
-read_binary_boolean_impl(std::istream& s, const BooleanResolver& resolver,
-                         std::string_view field_name, CCallStackDebugContext& context) {
+[[nodiscard]] inline CResult<bool> read_binary_boolean_impl(std::istream& s,
+                                                            const BooleanResolver& resolver,
+                                                            std::string_view field_name,
+                                                            CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"Boolean", 0, std::string(field_name)});
     char c{};
     if (!detail::read_byte(s, c))
@@ -173,7 +175,7 @@ read_binary_boolean_impl(std::istream& s, const BooleanResolver& resolver,
     LO6RS_FAIL(context, CInvalidBooleanError(b));
 }
 inline CResult<std::monostate> expect_delimiter_impl(std::istream& s, char expected,
-                                                    CCallStackDebugContext& context) {
+                                                     CCallStackDebugContext& context) {
     if (!input_configuration_supported(s))
         LO6RS_FAIL(context, byte_read_error(s));
 #if LO6RS_HAS_EXCEPTIONS
@@ -224,7 +226,8 @@ template <std::unsigned_integral U>
     return detail::read_binary_boolean_impl(s, resolver, field_name, context);
 }
 /// Skip whitespace and consume a required delimiter, without rewinding on failure.
-[[nodiscard]] inline CResult<std::monostate> tryExpectTextDelimiter(std::istream& s, char expected) {
+[[nodiscard]] inline CResult<std::monostate> tryExpectTextDelimiter(std::istream& s,
+                                                                    char expected) {
     CCallStackDebugContext context;
     return detail::expect_delimiter_impl(s, expected, context);
 }

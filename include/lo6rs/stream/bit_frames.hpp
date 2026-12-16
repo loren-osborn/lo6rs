@@ -54,7 +54,7 @@ class CBitLengthFrame final {
         return std::monostate{};
     }
     CResult<std::string> prefixImpl(std::ostream& out, std::size_t bits,
-                                     CCallStackDebugContext& ctx) const {
+                                    CCallStackDebugContext& ctx) const {
         if (!out || !detail::output_configuration_supported(out))
             LO6RS_FAIL(ctx, detail::output_error(out));
         std::ostringstream prefix;
@@ -69,14 +69,16 @@ class CBitLengthFrame final {
 public:
     /// The prefix must be an independently delimited byte-stream index codec.
     static CResult<CBitLengthFrame> createImpl(std::shared_ptr<const CStreamIndexCodec> length_ptr,
-        StreamBitOrder order, StreamPaddingBit padding, CCallStackDebugContext& ctx) {
+                                               StreamBitOrder order, StreamPaddingBit padding,
+                                               CCallStackDebugContext& ctx) {
         if (!length_ptr)
             LO6RS_FAIL(ctx, CError("missing bit frame length codec"));
-        const auto boundary = stream_detail::require_index_boundary_impl(length_ptr->boundaryContract(), ctx);
+        const auto boundary =
+            stream_detail::require_index_boundary_impl(length_ptr->boundaryContract(), ctx);
         if (boundary.encounteredError())
             return CResult<CBitLengthFrame>::propagateFailure(boundary);
-        const auto representation = stream_detail::require_representation_impl(length_ptr->representation(),
-            StreamDocumentKind::BINARY, ctx);
+        const auto representation = stream_detail::require_representation_impl(
+            length_ptr->representation(), StreamDocumentKind::BINARY, ctx);
         if (representation.encounteredError())
             return CResult<CBitLengthFrame>::propagateFailure(representation);
         if (order != StreamBitOrder::MOST_SIGNIFICANT_FIRST &&
@@ -86,8 +88,9 @@ public:
             LO6RS_FAIL(ctx, CError("invalid bit frame padding"));
         return CBitLengthFrame(CUnchecked{}, std::move(length_ptr), order, padding);
     }
-    [[nodiscard]] static CResult<CBitLengthFrame> tryCreate(std::shared_ptr<const CStreamIndexCodec> length_ptr,
-        StreamBitOrder order, StreamPaddingBit padding) {
+    [[nodiscard]] static CResult<CBitLengthFrame>
+    tryCreate(std::shared_ptr<const CStreamIndexCodec> length_ptr, StreamBitOrder order,
+              StreamPaddingBit padding) {
         CCallStackDebugContext ctx;
         return createImpl(std::move(length_ptr), order, padding, ctx);
     }
@@ -103,7 +106,8 @@ public:
      * failure after publication begins may be partial.
      */
     FieldStatus writeImpl(std::ostream& out, const CContext& c, std::size_t bits,
-        const std::function<FieldStatus(CBitWriter&)>& value, CCallStackDebugContext& ctx) const {
+                          const std::function<FieldStatus(CBitWriter&)>& value,
+                          CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"write bounded bit frame"});
         const auto count = byteCount(bits, c, ctx);
         if (count.encounteredError())
@@ -125,7 +129,8 @@ public:
             return written;
         for (std::size_t offset = 0; offset < bytes.size();) {
             const auto chunk = std::min(bytes.size() - offset, std::size_t{4096});
-            const auto part = detail::write_bytes_impl(out, std::string_view(bytes).substr(offset, chunk), ctx);
+            const auto part =
+                detail::write_bytes_impl(out, std::string_view(bytes).substr(offset, chunk), ctx);
             if (part.encounteredError())
                 return part;
             offset += chunk;
@@ -136,7 +141,8 @@ public:
      * The outer stream is not rewound; semantic effects require their own transaction.
      */
     FieldStatus readImpl(std::istream& in, const CContext& c,
-        const std::function<FieldStatus(CBitReader&)>& value, CCallStackDebugContext& ctx) const {
+                         const std::function<FieldStatus(CBitReader&)>& value,
+                         CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"read bounded bit frame"});
         const auto bits = readLength(in, ctx);
         if (bits.encounteredError())
@@ -144,8 +150,8 @@ public:
         const auto count = byteCount(bits.value(), c, ctx);
         if (count.encounteredError())
             return FieldStatus::propagateFailure(count);
-        const auto bytes = detail::read_sized_string_impl(in, count.value(), c.limits().m_maxGraphBytes,
-            std::string{}, ctx);
+        const auto bytes = detail::read_sized_string_impl(
+            in, count.value(), c.limits().m_maxGraphBytes, std::string{}, ctx);
         if (bytes.encounteredError())
             return FieldStatus::propagateFailure(bytes);
         if (!bytes.value().empty()) {
@@ -165,7 +171,8 @@ public:
      * The prefix and completed octets may already be emitted on failure.
      */
     FieldStatus writeStreamingImpl(std::ostream& out, const CContext& c, std::size_t bits,
-        const std::function<FieldStatus(CStreamBitWriter&)>& value, CCallStackDebugContext& ctx) const {
+                                   const std::function<FieldStatus(CStreamBitWriter&)>& value,
+                                   CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"write streaming bit frame"});
         const auto count = byteCount(bits, c, ctx);
         if (count.encounteredError())
@@ -188,7 +195,8 @@ public:
      * Failed reads are not rewound/drained. Stage callback effects until success.
      */
     FieldStatus readStreamingImpl(std::istream& in, const CContext& c,
-        const std::function<FieldStatus(CStreamBitReader&)>& value, CCallStackDebugContext& ctx) const {
+                                  const std::function<FieldStatus(CStreamBitReader&)>& value,
+                                  CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"read streaming bit frame"});
         const auto bits = readLength(in, ctx);
         if (bits.encounteredError())
@@ -226,33 +234,52 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     CBitLengthFrame(std::shared_ptr<const CStreamIndexCodec> length_ptr, StreamBitOrder order,
                     StreamPaddingBit padding)
-        : CBitLengthFrame(detail::legacy_result_value(tryCreate(std::move(length_ptr), order, padding))) {}
+        : CBitLengthFrame(
+              detail::legacy_result_value(tryCreate(std::move(length_ptr), order, padding))) {}
     // Transitional adapters for existing void-continuation callers.
     void write(std::ostream& out, const CContext& c, std::size_t bits,
                const std::function<void(CBitWriter&)>& value) const {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(writeImpl(out, c, bits, [&](CBitWriter& writer) -> FieldStatus {
-            value(writer); return std::monostate{};
-        }, ctx));
+        (void)detail::legacy_result_value(writeImpl(
+            out, c, bits,
+            [&](CBitWriter& writer) -> FieldStatus {
+                value(writer);
+                return std::monostate{};
+            },
+            ctx));
     }
     void read(std::istream& in, const CContext& c,
               const std::function<void(CBitReader&)>& value) const {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(readImpl(in, c, [&](CBitReader& reader) -> FieldStatus {
-            value(reader); return std::monostate{};
-        }, ctx));
+        (void)detail::legacy_result_value(readImpl(
+            in, c,
+            [&](CBitReader& reader) -> FieldStatus {
+                value(reader);
+                return std::monostate{};
+            },
+            ctx));
     }
     void writeStreaming(std::ostream& out, const CContext& c, std::size_t bits,
                         const std::function<void(CStreamBitWriter&)>& value) const {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(writeStreamingImpl(out, c, bits,
-            [&](CStreamBitWriter& writer) -> FieldStatus { value(writer); return std::monostate{}; }, ctx));
+        (void)detail::legacy_result_value(writeStreamingImpl(
+            out, c, bits,
+            [&](CStreamBitWriter& writer) -> FieldStatus {
+                value(writer);
+                return std::monostate{};
+            },
+            ctx));
     }
     void readStreaming(std::istream& in, const CContext& c,
                        const std::function<void(CStreamBitReader&)>& value) const {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(readStreamingImpl(in, c,
-            [&](CStreamBitReader& reader) -> FieldStatus { value(reader); return std::monostate{}; }, ctx));
+        (void)detail::legacy_result_value(readStreamingImpl(
+            in, c,
+            [&](CStreamBitReader& reader) -> FieldStatus {
+                value(reader);
+                return std::monostate{};
+            },
+            ctx));
     }
     void skip(std::istream& in, const CContext& c) const {
         CCallStackDebugContext ctx;

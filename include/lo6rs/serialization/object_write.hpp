@@ -28,7 +28,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     detail::require_text_body_format(f, c);
     detail::require_binary_inline_format(f, c);
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
-        throw CLegacyException("selected Text document bodies cannot preserve retained generic data");
+        throw CLegacyException(
+            "selected Text document bodies cannot preserve retained generic data");
     if (detail::context_execution(c).m_pTextClassBodies &&
         detail::context_execution(c).m_pTextClassBodies->write(s, o, c))
         return;
@@ -73,10 +74,12 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             !detail::context_execution(c).m_pStreamValues->preservesOpaqueValues())
             throw CLegacyException("opaque values require their original stream components");
         if (detail::context_execution(c).m_bRequireOriginalGraphForOpaque)
-            throw CLegacyException("opaque graph fields require the original ObjectGraph identity order");
+            throw CLegacyException(
+                "opaque graph fields require the original ObjectGraph identity order");
         if (!binary_opaque_bool) {
             if (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id)
-                throw CLegacyException("opaque properties require their original named-field format");
+                throw CLegacyException(
+                    "opaque properties require their original named-field format");
             require_opaque_context(*generic_ptr, f, c);
         }
         memory::UnorderedSet<std::string_view> keys;
@@ -96,7 +99,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                     std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
                         return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
                     }))
-                    throw CLegacyException("property override requires its compatible source schema");
+                    throw CLegacyException(
+                        "property override requires its compatible source schema");
             } else {
                 for (auto& field : fields)
                     if (field.m_name == p.m_key)
@@ -154,7 +158,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField &&
                 spelling.empty()) {
                 if (result_layout_ptr && result_layout_ptr->m_pNewField)
-                    (void)detail::legacy_result_value(result_layout_ptr->m_pNewField(s, name, framing_context));
+                    (void)detail::legacy_result_value(
+                        result_layout_ptr->m_pNewField(s, name, framing_context));
                 else
                     f.m_pFieldLayout->m_pNewField(s, name);
                 return;
@@ -164,16 +169,19 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (!opaque_bool && it != layout_ptr->m_fields.end())
                 spelling = it->second.m_header;
             if (result_layout_ptr)
-                (void)detail::legacy_result_value(result_layout_ptr->m_pField(s, name, prefix, spelling, c, framing_context));
+                (void)detail::legacy_result_value(
+                    result_layout_ptr->m_pField(s, name, prefix, spelling, c, framing_context));
             else
                 f.m_pFieldLayout->m_pField(s, name, prefix, spelling, c);
         } else if (opaque_bool && f.m_pWritePreservedHeader && !spelling.empty()) {
             if (f.m_pResultFields && f.m_pResultFields->m_pPreservedHeader)
-                (void)detail::legacy_result_value(detail::object_preserved_header_impl(s, f, name, spelling, c, framing_context));
+                (void)detail::legacy_result_value(
+                    detail::object_preserved_header_impl(s, f, name, spelling, c, framing_context));
             else
                 f.m_pWritePreservedHeader(s, name, spelling, c);
         } else if (f.m_pResultFields)
-            (void)detail::legacy_result_value(detail::object_field_write_impl(s, f, name, c, framing_context));
+            (void)detail::legacy_result_value(
+                detail::object_field_write_impl(s, f, name, c, framing_context));
         else if (f.m_type == ilcpl::type_id<CText>() &&
                  detail::context_execution(c).m_pStreamTextSyntax)
             detail::text_object_field(s, name, c);
@@ -186,7 +194,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         else if (layout_ptr)
             f.m_pFieldLayout->m_pFieldEnd(s);
         else if (f.m_pResultFields)
-            (void)detail::legacy_result_value(detail::object_field_end_write_impl(s, f, c, framing_context));
+            (void)detail::legacy_result_value(
+                detail::object_field_end_write_impl(s, f, c, framing_context));
         else if (f.m_type == ilcpl::type_id<CText>() &&
                  detail::context_execution(c).m_pStreamTextSyntax)
             detail::put(s, detail::text_syntax(c).m_separator);
@@ -245,7 +254,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                                  [&](const auto& type_ptr) {
                                      return type_ptr->equals(p.m_pPromoted->type());
                                  }))
-                    throw CLegacyException("typed binary field does not match retained source layout");
+                    throw CLegacyException(
+                        "typed binary field does not match retained source layout");
                 binary_ptr->writePayload(
                     s, c, [&](std::ostream& target) { p.m_pPromoted->write(target, f, c); });
             } else {
@@ -264,7 +274,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     else if (layout_ptr)
         f.m_pFieldLayout->m_pBegin(s);
     else if (f.m_pResultFields)
-        (void)detail::legacy_result_value(detail::object_begin_write_impl(s, f, c, framing_context));
+        (void)detail::legacy_result_value(
+            detail::object_begin_write_impl(s, f, c, framing_context));
     else if (f.m_type == ilcpl::type_id<CText>() &&
              detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_begin(s, c);
@@ -333,7 +344,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         end_field();
     }
     if (layout_ptr && result_layout_ptr)
-        (void)detail::legacy_result_value(result_layout_ptr->m_pEnd(s, layout_ptr->m_closing, c, framing_context));
+        (void)detail::legacy_result_value(
+            result_layout_ptr->m_pEnd(s, layout_ptr->m_closing, c, framing_context));
     else if (layout_ptr)
         f.m_pFieldLayout->m_pEnd(s, layout_ptr->m_closing, c);
     else if (f.m_pResultFields)

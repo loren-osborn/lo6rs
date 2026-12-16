@@ -97,8 +97,9 @@ class CReflectedPropertyView {
         return p;
     }
     CReflectedPropertyView(CObjectView o, const CDynamicProperty& p)
-        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(p.m_key, p.m_key),
-          m_pInferredType(p.m_value.descriptor()), m_bDynamic(true), m_dynamicTag(p.m_tag) {}
+        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr),
+          m_name(p.m_key, p.m_key), m_pInferredType(p.m_value.descriptor()), m_bDynamic(true),
+          m_dynamicTag(p.m_tag) {}
     CReflectedPropertyView(CObjectView o, const CProperty& p)
         : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(&p), m_name(p.name()) {}
     CReflectedPropertyView(CObjectView o, const serialization::CGenericProperty& p)
@@ -112,8 +113,8 @@ class CReflectedPropertyView {
         m_bContextual = true;
     }
     CReflectedPropertyView(CObjectView o, CName name, TypePtr type_ptr, const memory::any& value)
-        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr), m_name(std::move(name)),
-          m_pInferredType(type_ptr),
+        : m_object(o), m_class(&o.read().GetClassInfo()), m_pNative(nullptr),
+          m_name(std::move(name)), m_pInferredType(type_ptr),
           m_pProjection(memory::make_shared<CRuntimeValue>(std::move(type_ptr), value)),
           m_bContextual(true) {}
     friend std::vector<CReflectedPropertyView> reflected_properties(CObjectView);
@@ -308,7 +309,8 @@ reflected_properties(CObjectView view, const serialization::CContext& context) {
     for (const auto& field : fields) {
         if (field.m_pAdapter) {
             if (!field.m_pAdapter->m_inspect)
-                throw serialization::CLegacyException("compatibility field lacks an inspection projection");
+                throw serialization::CLegacyException(
+                    "compatibility field lacks an inspection projection");
             if (field.m_pTranslationProfile)
                 translated.prepareWrite(*field.m_pTranslationProfile, object);
             const auto& source = field.m_pTranslationProfile
@@ -327,7 +329,8 @@ reflected_properties(CObjectView view, const serialization::CContext& context) {
         // domain. Ambiguity is an invalid editor description, not a fallback.
         for (std::size_t i = 0; i + 1 < result.size(); ++i)
             if (result[i].name().m_programmatic == result.back().name().m_programmatic)
-                throw serialization::CLegacyException("conflicting contextual editor property names");
+                throw serialization::CLegacyException(
+                    "conflicting contextual editor property names");
     }
     return result;
 }

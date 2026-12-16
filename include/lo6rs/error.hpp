@@ -119,13 +119,25 @@ struct CErrorContext : CObject {
     }
     // Diagnostics preserve the original ordinary global heap contract.
     // No application allocation provider is needed to report a narrow failure.
-    static void* operator new(std::size_t n) { return ::operator new(n); }
-    static void operator delete(void* ptr) noexcept { ::operator delete(ptr); }
-    static void* operator new(std::size_t n, std::align_val_t align) { return ::operator new(n, align); }
-    static void operator delete(void* ptr, std::align_val_t align) noexcept { ::operator delete(ptr, align); }
-    static void* operator new(std::size_t, void* ptr) noexcept { return ptr; }
+    static void* operator new(std::size_t n) {
+        return ::operator new(n);
+    }
+    static void operator delete(void* ptr) noexcept {
+        ::operator delete(ptr);
+    }
+    static void* operator new(std::size_t n, std::align_val_t align) {
+        return ::operator new(n, align);
+    }
+    static void operator delete(void* ptr, std::align_val_t align) noexcept {
+        ::operator delete(ptr, align);
+    }
+    static void* operator new(std::size_t, void* ptr) noexcept {
+        return ptr;
+    }
     static void operator delete(void*, void*) noexcept {}
-    static void* operator new(std::size_t, std::align_val_t, void* ptr) noexcept { return ptr; }
+    static void* operator new(std::size_t, std::align_val_t, void* ptr) noexcept {
+        return ptr;
+    }
     static void operator delete(void*, std::align_val_t, void*) noexcept {}
     using Lo6rsParent = CObject;
     LO6RS_DECLARE_NATIVE_CAST(CErrorContext, CObject);
@@ -150,13 +162,25 @@ private:
 public:
     // Diagnostics preserve the original ordinary global heap contract.
     // No application allocation provider is needed to report a narrow failure.
-    static void* operator new(std::size_t n) { return ::operator new(n); }
-    static void operator delete(void* ptr) noexcept { ::operator delete(ptr); }
-    static void* operator new(std::size_t n, std::align_val_t align) { return ::operator new(n, align); }
-    static void operator delete(void* ptr, std::align_val_t align) noexcept { ::operator delete(ptr, align); }
-    static void* operator new(std::size_t, void* ptr) noexcept { return ptr; }
+    static void* operator new(std::size_t n) {
+        return ::operator new(n);
+    }
+    static void operator delete(void* ptr) noexcept {
+        ::operator delete(ptr);
+    }
+    static void* operator new(std::size_t n, std::align_val_t align) {
+        return ::operator new(n, align);
+    }
+    static void operator delete(void* ptr, std::align_val_t align) noexcept {
+        ::operator delete(ptr, align);
+    }
+    static void* operator new(std::size_t, void* ptr) noexcept {
+        return ptr;
+    }
     static void operator delete(void*, void*) noexcept {}
-    static void* operator new(std::size_t, std::align_val_t, void* ptr) noexcept { return ptr; }
+    static void* operator new(std::size_t, std::align_val_t, void* ptr) noexcept {
+        return ptr;
+    }
     static void operator delete(void*, std::align_val_t, void*) noexcept {}
     LO6RS_DECLARE_NATIVE_CAST(CError, CObject);
     using Lo6rsParent = CObject;
@@ -286,16 +310,30 @@ public:
                      std::shared_ptr<const CErrorContext> context_ptr)
         : std::runtime_error(requireError(error_ptr).what()), m_pError(std::move(error_ptr)),
           m_pContext(std::move(context_ptr)) {}
-    [[nodiscard]] const CError& error() const noexcept { return *m_pError; }
-    [[nodiscard]] std::shared_ptr<const CError> shareError() const noexcept { return m_pError; }
-    [[nodiscard]] ErrorCode code() const noexcept { return m_pError->code(); }
-    [[nodiscard]] const CErrorContext* context() const noexcept { return m_pContext.get(); }
-    [[nodiscard]] std::string describe() const { return m_pError->describe(context()); }
-    [[nodiscard]] const char* what() const noexcept override { return m_pError->what(); }
+    [[nodiscard]] const CError& error() const noexcept {
+        return *m_pError;
+    }
+    [[nodiscard]] std::shared_ptr<const CError> shareError() const noexcept {
+        return m_pError;
+    }
+    [[nodiscard]] ErrorCode code() const noexcept {
+        return m_pError->code();
+    }
+    [[nodiscard]] const CErrorContext* context() const noexcept {
+        return m_pContext.get();
+    }
+    [[nodiscard]] std::string describe() const {
+        return m_pError->describe(context());
+    }
+    [[nodiscard]] const char* what() const noexcept override {
+        return m_pError->what();
+    }
     // Existing legacy-only custom integer/index codecs can still throw.
     // Copy their base diagnostic and complete context when translating back
     // to a result. These adapters will disappear with the legacy contract.
-    [[nodiscard]] CError diagnostic() const { return m_pError->withContextChain(m_pContext); }
+    [[nodiscard]] CError diagnostic() const {
+        return m_pError->withContextChain(m_pContext);
+    }
 };
 } // namespace serialization
 using CLegacyException = serialization::CLegacyException;

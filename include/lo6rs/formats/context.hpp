@@ -85,8 +85,9 @@ struct CContextExecution {
     std::function<void(std::istream&, CObject&, const CContext&)> m_readObjectValue;
     // Physical inline identity decoding also serves the opaque reference scanner.
     std::function<std::string(std::istream&, const CContext&)> m_readGraphReference;
-    std::function<CResult<std::monostate>(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
-                       const CContext&, CCallStackDebugContext&)>
+    std::function<CResult<std::monostate>(std::ostream&, const CInlineGraphReference&,
+                                          std::string_view, bool, const CContext&,
+                                          CCallStackDebugContext&)>
         m_writeOpaqueGraphReference;
     /// Explicit prepared class-body selection for native Text documents.
     std::shared_ptr<const CTextClassBodyDispatch> m_pTextClassBodies{};
@@ -210,12 +211,13 @@ public:
 
     /// Internal structural tree identity claim. This is not a graph reference.
     [[nodiscard]] CResult<std::monostate> tryClaimRecordObject(const CObject& object,
-                                                              bool required = false) const {
+                                                               bool required = false) const {
         CCallStackDebugContext context;
         CCallStackDebugContext::CFrame frame(context, {"claim structural tree identity"});
         if (!m_pRecordTreeWrite) {
             if (required)
-                LO6RS_FAIL(context, CError("owning record body requires a structural tree write scope"));
+                LO6RS_FAIL(context,
+                           CError("owning record body requires a structural tree write scope"));
             return std::monostate{};
         }
         if (!m_pRecordTreeWrite->m_bActive)
@@ -273,32 +275,39 @@ public:
             !m_execution.m_pBinaryDocument && !m_execution.m_pStreamValues->preservesOpaqueValues())
             LO6RS_FAIL(context, CError("configured representation cannot preserve unknown values"));
         return CAssetContext::transitionImpl(*m_assetReadState.m_pState,
-                                            knowledge().m_pAssetContext->ceiling(), mode, context);
+                                             knowledge().m_pAssetContext->ceiling(), mode, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
     void transitionCompatibility(CompatibilityMode mode) const {
         (void)detail::legacy_result_value(tryTransitionCompatibility(mode));
     }
 #endif
-    CResult<std::monostate> selectCompatibilityImpl(const CClassInfo&, std::string, CCallStackDebugContext&) const;
-    CResult<std::monostate> selectCompatibilityImpl(const CClassInfo&, CCompatibilityProfile, CCallStackDebugContext&) const;
-    [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&, std::string) const;
-    [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
+    CResult<std::monostate> selectCompatibilityImpl(const CClassInfo&, std::string,
+                                                    CCallStackDebugContext&) const;
+    CResult<std::monostate> selectCompatibilityImpl(const CClassInfo&, CCompatibilityProfile,
+                                                    CCallStackDebugContext&) const;
+    [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&,
+                                                                 std::string) const;
+    [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&,
+                                                                 CCompatibilityProfile) const;
 #if LO6RS_HAS_EXCEPTIONS
     void selectCompatibility(const CClassInfo&, std::string) const;
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
 #endif
-    CResult<const CClassInfo*> addCompatibilityClassImpl(std::unique_ptr<CClassInfo>,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)>, CCallStackDebugContext&,
-        bool allow_legacy_bool = false) const;
-    [[nodiscard]] CResult<const CClassInfo*> tryAddCompatibilityClass(std::unique_ptr<CClassInfo>,
-        std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
+    CResult<const CClassInfo*>
+    addCompatibilityClassImpl(std::unique_ptr<CClassInfo>,
+                              std::function<std::unique_ptr<CObject>(const CClassInfo&)>,
+                              CCallStackDebugContext&, bool allow_legacy_bool = false) const;
+    [[nodiscard]] CResult<const CClassInfo*>
+        tryAddCompatibilityClass(std::unique_ptr<CClassInfo>,
+                                 std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
 #if LO6RS_HAS_EXCEPTIONS
     const CClassInfo&
         addCompatibilityClass(std::unique_ptr<CClassInfo>,
                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
 #endif
-    CResult<const CCompatibilityProfile*> selectedProfileImpl(const CClassInfo&, CCallStackDebugContext&) const;
+    CResult<const CCompatibilityProfile*> selectedProfileImpl(const CClassInfo&,
+                                                              CCallStackDebugContext&) const;
 #if LO6RS_HAS_EXCEPTIONS
     const CCompatibilityProfile* selectedProfile(const CClassInfo&) const;
 #endif
@@ -318,7 +327,8 @@ public:
         return knowledge().m_pAssetContext ? knowledge().m_pAssetContext->catalog<List>() : nullptr;
     }
     /// Stage catalog selection with version/profile discovery.
-    template <class List> [[nodiscard]] CResult<std::monostate> tryBindCatalog(std::shared_ptr<List> list_ptr) const {
+    template <class List>
+    [[nodiscard]] CResult<std::monostate> tryBindCatalog(std::shared_ptr<List> list_ptr) const {
         CCallStackDebugContext context;
         CCallStackDebugContext::CFrame frame(context, {"bind active asset catalog"});
         if (!hasActiveAssetRead())
@@ -326,7 +336,8 @@ public:
         auto writable = knowledge().m_pAssetContext->checkMutable(context);
         if (writable.encounteredError())
             return writable;
-        return CAssetContext::bindCatalogTo(*m_assetReadState.m_pState, std::move(list_ptr), context);
+        return CAssetContext::bindCatalogTo(*m_assetReadState.m_pState, std::move(list_ptr),
+                                            context);
     }
 #if LO6RS_HAS_EXCEPTIONS
     template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) const {
@@ -403,7 +414,8 @@ public:
     /// Start an independent physical document with inherited semantic knowledge.
     [[nodiscard]] CResult<CContext> tryNestedDocumentInheritingKnowledge() const {
         CCallStackDebugContext context;
-        CCallStackDebugContext::CFrame frame(context, {"enter nested document with inherited knowledge"});
+        CCallStackDebugContext::CFrame frame(context,
+                                             {"enter nested document with inherited knowledge"});
         if (m_assetReadState.m_pState && !hasActiveAssetRead())
             LO6RS_FAIL(context, CError("compatibility changes require an active asset read"));
         if (limits().m_maxDepth < 2)
@@ -419,7 +431,8 @@ public:
         return child;
     }
     /// Start a child using independent reusable options; parent limits remain binding.
-    [[nodiscard]] CResult<CContext> tryNestedDocumentIsolated(const CSerializationOptions& options = {}) const {
+    [[nodiscard]] CResult<CContext>
+    tryNestedDocumentIsolated(const CSerializationOptions& options = {}) const {
         CCallStackDebugContext context;
         CCallStackDebugContext::CFrame frame(context, {"enter isolated nested document"});
         if (limits().m_maxDepth < 2 || !options.limits().m_maxDepth)
@@ -455,14 +468,18 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Unmigrated codecs still use these legacy value-returning helpers.
-    CContext nested() const { return detail::legacy_result_value(tryNested()); }
+    CContext nested() const {
+        return detail::legacy_result_value(tryNested());
+    }
     CContext nestedDocumentInheritingKnowledge() const {
         return detail::legacy_result_value(tryNestedDocumentInheritingKnowledge());
     }
     CContext nestedDocumentIsolated(const CSerializationOptions& options = {}) const {
         return detail::legacy_result_value(tryNestedDocumentIsolated(options));
     }
-    CContext sequenceElement() const { return detail::legacy_result_value(trySequenceElement()); }
+    CContext sequenceElement() const {
+        return detail::legacy_result_value(trySequenceElement());
+    }
 #endif
     CResult<std::monostate> selectImpl(const CClassInfo&, std::string, CCallStackDebugContext&);
     [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, std::string);
@@ -579,10 +596,13 @@ class CAssetReadScope {
             options.policy().m_unknownClasses != UnknownClassPolicy::REJECT ||
             options.policy().m_unknownFallback != UnknownFieldPolicy::REJECT ||
             options.policy().m_loadGraphClass)
-            LO6RS_FAIL(context, CError("legacy global recovery/profile policy conflicts with asset context"));
+            LO6RS_FAIL(
+                context,
+                CError("legacy global recovery/profile policy conflicts with asset context"));
         if (options.policy().m_prepareAssetRead &&
             (!allow_legacy || options.policy().m_tryPrepareAssetRead))
-            LO6RS_FAIL(context, CError("asset read requires a single compatible preparation callback"));
+            LO6RS_FAIL(context,
+                       CError("asset read requires a single compatible preparation callback"));
         m_context = options;
         m_context->m_assetReadState.m_pState =
             memory::make_shared<CAssetContext::CState>(*bubble.m_pState);
@@ -615,9 +635,11 @@ public:
     /// Prepare a scoped transaction without requiring compiler exceptions.
     /// The returned owner must remain on the originating thread and outlive
     /// all nested scopes. A failed preparation never publishes staged state.
-    [[nodiscard]] static CResult<std::unique_ptr<CAssetReadScope>> tryBegin(const CContext& options) {
+    [[nodiscard]] static CResult<std::unique_ptr<CAssetReadScope>>
+    tryBegin(const CContext& options) {
         CCallStackDebugContext context;
-        auto scope_ptr = std::unique_ptr<CAssetReadScope>(new CAssetReadScope(options, CUninitialized{}));
+        auto scope_ptr =
+            std::unique_ptr<CAssetReadScope>(new CAssetReadScope(options, CUninitialized{}));
         auto result = scope_ptr->initialize(context, false);
         if (result.encounteredError())
             return CResult<std::unique_ptr<CAssetReadScope>>::propagateFailure(result);
@@ -635,11 +657,15 @@ public:
     CAssetReadScope(CContext&&) = delete;
     CAssetReadScope(const CAssetReadScope&) = delete;
     CAssetReadScope& operator=(const CAssetReadScope&) = delete;
-    ~CAssetReadScope() { close(); }
+    ~CAssetReadScope() {
+        close();
+    }
     const CContext& options() const noexcept {
         return m_context ? *m_context : m_original;
     }
-    bool ownsTransaction() const noexcept { return m_bOwner; }
+    bool ownsTransaction() const noexcept {
+        return m_bOwner;
+    }
     void commit() noexcept {
         if (m_bOwner)
             m_context->knowledge().m_pAssetContext->m_pState = m_context->m_assetReadState.m_pState;

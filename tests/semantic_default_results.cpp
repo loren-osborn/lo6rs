@@ -14,7 +14,10 @@
 using namespace lo6rs;
 namespace {
 void check(bool condition, std::source_location loc = std::source_location::current()) {
-    if (!condition) { std::fprintf(stderr, "failed at %u\n", loc.line()); std::abort(); }
+    if (!condition) {
+        std::fprintf(stderr, "failed at %u\n", loc.line());
+        std::abort();
+    }
 }
 template <class T> void expect_default(TypePtr type, const T& expected) {
     CCallStackDebugContext ctx;
@@ -27,16 +30,20 @@ template <class T> void expect_default(TypePtr type, const T& expected) {
 // not silently acquire a zero/default construction contract.
 class CNoResultDefault final : public CNativeTypeBase<int> {
 public:
-    bool supportsResultValueOperations() const noexcept override { return true; }
+    bool supportsResultValueOperations() const noexcept override {
+        return true;
+    }
 };
 void test() {
     CCallStackDebugContext ctx;
     auto bounded = integer_type<int>(1, 10, 7);
     expect_default(bounded, 7);
     expect_default(enum_type<int>({{1, {"one", "One"}}, {3, {"three", "Three"}}}, 3), 3);
-    expect_default(bitfield_type<std::uint16_t>({
-        CBitfieldField({"flag", "Flag"}, 0, 1, boolean_type(true)),
-        CBitfieldField({"number", "Number"}, 1, 3, integer_type<unsigned>(0, 7, 3))}), std::uint16_t{7});
+    expect_default(
+        bitfield_type<std::uint16_t>(
+            {CBitfieldField({"flag", "Flag"}, 0, 1, boolean_type(true)),
+             CBitfieldField({"number", "Number"}, 1, 3, integer_type<unsigned>(0, 7, 3))}),
+        std::uint16_t{7});
     expect_default(float_type<double>(1., 5., 2.), 2.);
     expect_default(boolean_type(true), true);
     expect_default(string_type(), std::string{});
@@ -45,7 +52,8 @@ void test() {
     expect_default(array_type<int, 0>(bounded), std::array<int, 0>{});
     expect_default(sequence_type(bounded), std::vector<int>{});
     expect_default(optional_type(bounded), std::optional<int>{});
-    expect_default(variant_type(bounded, string_type()), std::variant<int, std::string>(std::in_place_index<0>, 7));
+    expect_default(variant_type(bounded, string_type()),
+                   std::variant<int, std::string>(std::in_place_index<0>, 7));
     expect_default(map_type(bounded, string_type()), std::map<int, std::string>{});
     auto result = CRuntimeValue::createDefaultImpl(bounded, ctx);
     check(result.hasValue());
@@ -61,10 +69,13 @@ void test() {
     auto custom_owned = detail::take_fresh_success(std::move(custom_value));
     const auto* address = custom_owned.address();
     auto failed_reset = custom_owned.resetImpl(ctx);
-    check(failed_reset.encounteredError() && failed_reset.getError()->code() == ErrorCode::UNSUPPORTED_PROPERTY_OPERATION);
+    check(failed_reset.encounteredError() &&
+          failed_reset.getError()->code() == ErrorCode::UNSUPPORTED_PROPERTY_OPERATION);
     check(custom_owned.address() == address && custom_owned.get<int>() == 42);
     check(CRuntimeValue::createDefaultImpl(custom, ctx).encounteredError());
-    check(array_type<int, 2>(memory::make_shared<CNoResultDefault>())->defaultValueImpl(ctx).encounteredError());
+    check(array_type<int, 2>(memory::make_shared<CNoResultDefault>())
+              ->defaultValueImpl(ctx)
+              .encounteredError());
 
     check(CRuntimeValue::createDefaultImpl({}, ctx).encounteredError());
     check(CRuntimeValue::createDefaultImpl(void_type(), ctx).encounteredError());
@@ -72,9 +83,13 @@ void test() {
     check(bounded->copyConstructOwnedValueImpl(nullptr, owned.address(), ctx).encounteredError());
     auto string = value_type<std::pmr::string>(std::pmr::string(100, 'x'));
     auto pmr = CRuntimeValue::createDefaultImpl(string, ctx);
-    check(pmr.hasValue() && pmr.value().get<std::pmr::string>().get_allocator().resource() == memory::resource());
+    check(pmr.hasValue() &&
+          pmr.value().get<std::pmr::string>().get_allocator().resource() == memory::resource());
     auto copy = pmr.value().copyImpl(ctx);
-    check(copy.hasValue() && copy.value().get<std::pmr::string>().get_allocator().resource() == memory::resource());
+    check(copy.hasValue() &&
+          copy.value().get<std::pmr::string>().get_allocator().resource() == memory::resource());
 }
+} // namespace
+int main() {
+    test();
 }
-int main() { test(); }

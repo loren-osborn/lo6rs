@@ -10,7 +10,7 @@ namespace lo6rs::serialization {
 namespace detail {
 template <class S>
 CResult<S> read_sized_string_impl(std::istream& s, std::size_t n, std::size_t max, S v,
-                                   CCallStackDebugContext& context) {
+                                  CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"string payload", 0});
     if (!input_configuration_supported(s))
         LO6RS_FAIL(context, byte_read_error(s));
@@ -31,8 +31,8 @@ CResult<S> read_sized_string_impl(std::istream& s, std::size_t n, std::size_t ma
         if (!read) {
             frame.setBytesConsumed(static_cast<std::size_t>(s.gcount()));
             LO6RS_FAIL(context, CError(s.eof() && !s.bad() ? ErrorCode::UNEXPECTED_END_OF_INPUT
-                                                          : ErrorCode::INPUT_FAILURE,
-                                        "truncated string"));
+                                                           : ErrorCode::INPUT_FAILURE,
+                                       "truncated string"));
         }
     }
     return v;
@@ -66,15 +66,15 @@ template <class S = std::string>
 template <class S = std::string>
 [[nodiscard]] CResult<S> tryReadBinaryString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context;
-    return detail::read_prefixed_string(s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>,
-                                        "Binary string", context);
+    return detail::read_prefixed_string(
+        s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>, "Binary string", context);
 }
 /// Standard Wire string: canonical uint32 varint length, then raw bytes.
 template <class S = std::string>
 [[nodiscard]] CResult<S> tryReadWireString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context;
-    return detail::read_prefixed_string(s, max, std::move(v), detail::read_varint_impl<std::uint32_t>,
-                                        "Wire string", context);
+    return detail::read_prefixed_string(
+        s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
 template <class S = std::string>
@@ -83,14 +83,12 @@ S readSizedString(std::istream& s, std::size_t n, std::size_t max, S v = {}) {
     return ::lo6rs::detail::take_fresh_success(
         detail::read_sized_string_impl(s, n, max, std::move(v), context));
 }
-template <class S = std::string>
-S readBinaryString(std::istream& s, std::size_t max, S v = {}) {
+template <class S = std::string> S readBinaryString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_prefixed_string(
         s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>, "Binary string", context));
 }
-template <class S = std::string>
-S readWireString(std::istream& s, std::size_t max, S v = {}) {
+template <class S = std::string> S readWireString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_prefixed_string(
         s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context));
@@ -106,7 +104,8 @@ CResult<S> read_quoted_string_impl(std::istream& s, std::size_t max, S v,
         if (!skip_text_whitespace(s) || !read_byte(s, c))
             LO6RS_FAIL(context, byte_read_error(s));
         if (c != '"')
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_DELIMITER, "unexpected text delimiter"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INVALID_TEXT_DELIMITER, "unexpected text delimiter"));
     }
     CCallStackDebugContext::CFrame frame(context, {"quoted string body", 0});
     std::size_t consumed = 0;
@@ -164,7 +163,8 @@ CResult<S> read_quoted_string_impl(std::istream& s, std::size_t max, S v,
                 LO6RS_FAIL(context, CError(ErrorCode::INVALID_TEXT_ESCAPE, "unknown escape"));
             }
         } else if (static_cast<unsigned char>(c) < 32)
-            LO6RS_FAIL(context, CError(ErrorCode::UNESCAPED_CONTROL_CHARACTER, "unescaped control character"));
+            LO6RS_FAIL(context, CError(ErrorCode::UNESCAPED_CONTROL_CHARACTER,
+                                       "unescaped control character"));
         if (v.size() >= max || v.size() >= v.max_size())
             LO6RS_FAIL(context, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "string limit exceeded"));
         v.push_back(c);
@@ -180,8 +180,7 @@ template <class S = std::string>
     return detail::read_quoted_string_impl(s, max, std::move(v), context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
-template <class S = std::string>
-S readQuotedString(std::istream& s, std::size_t max, S v = {}) {
+template <class S = std::string> S readQuotedString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(
         detail::read_quoted_string_impl(s, max, std::move(v), context));

@@ -87,8 +87,9 @@ CStreamRecordValue<CNode> recursive_node(const CContext& c) {
     const auto byte = record_integer<std::uint8_t>(little_endian_integer());
     CReflectedRecordLayout leaf(CLeaf::GetStaticClassInfo(), c);
     leaf.value("Number", byte);
-    auto object = record_binary_object(length_prefixed_terminated_string(little_endian_index32()),
-                                       CObject::GetStaticClassInfo(), {{"L", leaf.prepare()}}, true);
+    auto object =
+        record_binary_object(length_prefixed_terminated_string(little_endian_index32()),
+                             CObject::GetStaticClassInfo(), {{"L", leaf.prepare()}}, true);
     CRecursiveRecordValues definitions;
     auto child = definitions.declare<CNode>("node");
     CStreamRecordLayout<CNode> node;
@@ -154,7 +155,8 @@ void exercise_tree(bool asset) {
     check(stream.get() == '!');
     node_ptr = &restored.m_root;
     for (unsigned i = 0; i < DEPTH; ++i) {
-        check(node_ptr->m_leaf && &node_ptr->m_leaf->GetClassInfo() == &CLeaf::GetStaticClassInfo());
+        check(node_ptr->m_leaf &&
+              &node_ptr->m_leaf->GetClassInfo() == &CLeaf::GetStaticClassInfo());
         auto& leaf = static_cast<CLeaf&>(*node_ptr->m_leaf);
         check(leaf.m_value == i && leaf.m_hidden == 99 && node_ptr->m_tail == i + 100);
         check(node_ptr->m_children.size() == static_cast<std::size_t>(i + 1 < DEPTH));

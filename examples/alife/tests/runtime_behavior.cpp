@@ -10,12 +10,13 @@ void test_runtime_behavior() {
     auto& grazer = g_pBehaviorHost->ensure(BEHAVIOR_DEFINITIONS[0]);
     auto& hunter = g_pBehaviorHost->ensure(BEHAVIOR_DEFINITIONS[1]);
     auto active_context = context();
-    require(active_context.policy().m_loadGraphClass &&
-                active_context.policy().m_allowGraphClass(grazer) &&
-                active_context.policy().m_allowGraphClass(hunter) &&
-                active_context.policy().m_allowGraphClass(CGame::GetStaticClassInfo()) &&
-                !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()),
-            "runtime document authorization changed");
+    require(
+        active_context.policy().m_loadGraphClass &&
+            active_context.policy().m_allowGraphClass(grazer) &&
+            active_context.policy().m_allowGraphClass(hunter) &&
+            active_context.policy().m_allowGraphClass(CGame::GetStaticClassInfo()) &&
+            !active_context.policy().m_allowGraphClass(CArchiveAliasProbe::GetStaticClassInfo()),
+        "runtime document authorization changed");
     require(behavior_definition("Cautious grazer", true) == &BEHAVIOR_DEFINITIONS[0] &&
                 behavior_definition("ALifePatientHunter", false) == &BEHAVIOR_DEFINITIONS[1] &&
                 !behavior_definition("untrusted script.js", true),
@@ -23,7 +24,8 @@ void test_runtime_behavior() {
     auto a_ptr = create(false, &grazer), b_ptr = create(true, &hunter);
     const CCreature& native_a = *a_ptr;
     const CCreature& native_b = *b_ptr;
-    require(typeid(native_a) == typeid(native_b) && &a_ptr->GetClassInfo() != &b_ptr->GetClassInfo(),
+    require(typeid(native_a) == typeid(native_b) &&
+                &a_ptr->GetClassInfo() != &b_ptr->GetClassInfo(),
             "runtime layouts must share one compiled bridge");
     a_ptr->m_energy = b_ptr->m_energy = 25;
     require(a_ptr->permitsMovement() && !b_ptr->permitsMovement(), "runtime dispatch mismatch");

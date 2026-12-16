@@ -23,36 +23,44 @@ struct CSerializedMetadata {
 namespace detail {
 /// Validate the entire capture before advancing the operation's byte budget.
 /// No semantic interpretation, registration, or callback execution occurs here.
-inline CResult<std::size_t> metadata_capture_budget_impl(
-    std::span<const CSerializedMetadata> values, const serialization::CSerializationLimits& limits,
-    std::size_t remaining, CCallStackDebugContext& context) {
+inline CResult<std::size_t>
+metadata_capture_budget_impl(std::span<const CSerializedMetadata> values,
+                             const serialization::CSerializationLimits& limits,
+                             std::size_t remaining, CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"captured metadata budget"});
     if (values.size() > limits.m_maxCollection)
-        LO6RS_FAIL(context, CError(ErrorCode::METADATA_CAPTURE_LIMIT, "metadata entry limit exceeded"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::METADATA_CAPTURE_LIMIT, "metadata entry limit exceeded"));
     for (const auto& value : values) {
-        CCallStackDebugContext::CFrame entry(context, {"metadata entry", {}, std::string(value.m_key)});
+        CCallStackDebugContext::CFrame entry(context,
+                                             {"metadata entry", {}, std::string(value.m_key)});
         if (value.m_key.size() > limits.m_maxString || value.m_key.size() > remaining)
-            LO6RS_FAIL(context, CError(ErrorCode::METADATA_CAPTURE_LIMIT, "metadata key limit exceeded"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::METADATA_CAPTURE_LIMIT, "metadata key limit exceeded"));
         remaining -= value.m_key.size();
         if (value.m_bytes.size() > limits.m_maxString || value.m_bytes.size() > remaining)
-            LO6RS_FAIL(context, CError(ErrorCode::METADATA_CAPTURE_LIMIT, "metadata value byte limit exceeded"));
+            LO6RS_FAIL(context, CError(ErrorCode::METADATA_CAPTURE_LIMIT,
+                                       "metadata value byte limit exceeded"));
         remaining -= value.m_bytes.size();
     }
     return remaining;
 }
 } // namespace detail
 /// Return the remaining byte budget only after all captured entries pass.
-[[nodiscard]] inline CResult<std::size_t> tryCheckMetadataCaptureBudget(
-    std::span<const CSerializedMetadata> values, const serialization::CSerializationLimits& limits,
-    std::size_t remaining) {
+[[nodiscard]] inline CResult<std::size_t>
+tryCheckMetadataCaptureBudget(std::span<const CSerializedMetadata> values,
+                              const serialization::CSerializationLimits& limits,
+                              std::size_t remaining) {
     CCallStackDebugContext context;
     return detail::metadata_capture_budget_impl(values, limits, remaining, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
 inline std::size_t checkMetadataCaptureBudget(std::span<const CSerializedMetadata> values,
-    const serialization::CSerializationLimits& limits, std::size_t remaining) {
+                                              const serialization::CSerializationLimits& limits,
+                                              std::size_t remaining) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
-    return detail::take_fresh_success(detail::metadata_capture_budget_impl(values, limits, remaining, context));
+    return detail::take_fresh_success(
+        detail::metadata_capture_budget_impl(values, limits, remaining, context));
 }
 #endif
 enum class RecoveredMetadataStatus {
@@ -111,6 +119,7 @@ struct CUnknownClass {
     const std::shared_ptr<const CUnknownPropertySet> m_pDefinitions;
     const memory::Vector<memory::String> m_missingRequiredMetadata;
     const RecoveredMetadata m_metadata;
+
 private:
     class CValidated {
         friend struct CUnknownClass;
@@ -120,15 +129,18 @@ private:
         return properties_ptr && properties_ptr->m_nativeClass.hasBinding() &&
                properties_ptr->m_bUnresolvedClass && !properties_ptr->m_className.empty();
     }
-    static CResult<std::shared_ptr<const CUnknownClass>> createImpl(
-        std::shared_ptr<const CUnknownPropertySet> properties_ptr,
-        memory::Vector<memory::String> missing, RecoveredMetadata captured,
-        CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"unknown class definition", {}, {},
-            properties_ptr ? std::string(properties_ptr->m_className) : std::string{}});
+    static CResult<std::shared_ptr<const CUnknownClass>>
+    createImpl(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
+               memory::Vector<memory::String> missing, RecoveredMetadata captured,
+               CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(
+            context, {"unknown class definition",
+                      {},
+                      {},
+                      properties_ptr ? std::string(properties_ptr->m_className) : std::string{}});
         if (!valid(properties_ptr))
             LO6RS_FAIL(context, CError(ErrorCode::INVALID_UNKNOWN_CLASS_DEFINITION,
-                                      "invalid unknown class definition"));
+                                       "invalid unknown class definition"));
         return memory::make_shared<const CUnknownClass>(CValidated{}, std::move(properties_ptr),
                                                         std::move(missing), std::move(captured));
     }
@@ -141,16 +153,17 @@ public:
         : m_pDefinitions(std::move(properties_ptr)), m_missingRequiredMetadata(std::move(missing)),
           m_metadata(std::move(captured)) {}
     /// Retain immutable read-scoped observations; never publish a global class.
-    [[nodiscard]] static CResult<std::shared_ptr<const CUnknownClass>> tryCreate(
-        std::shared_ptr<const CUnknownPropertySet> properties_ptr,
-        memory::Vector<memory::String> missing = {}, RecoveredMetadata captured = {}) {
+    [[nodiscard]] static CResult<std::shared_ptr<const CUnknownClass>>
+    tryCreate(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
+              memory::Vector<memory::String> missing = {}, RecoveredMetadata captured = {}) {
         CCallStackDebugContext context;
-        return createImpl(std::move(properties_ptr), std::move(missing), std::move(captured), context);
+        return createImpl(std::move(properties_ptr), std::move(missing), std::move(captured),
+                          context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
-    [[nodiscard]] static std::shared_ptr<const CUnknownClass> create(
-        std::shared_ptr<const CUnknownPropertySet> properties_ptr,
-        memory::Vector<memory::String> missing = {}, RecoveredMetadata captured = {}) {
+    [[nodiscard]] static std::shared_ptr<const CUnknownClass>
+    create(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
+           memory::Vector<memory::String> missing = {}, RecoveredMetadata captured = {}) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
         return detail::take_fresh_success(createImpl(std::move(properties_ptr), std::move(missing),
                                                      std::move(captured), context));
@@ -160,7 +173,8 @@ public:
     // Temporary declaration adapter for callers of the old constructor.
     CUnknownClass(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
                   memory::Vector<memory::String> missing, RecoveredMetadata captured = {})
-        : CUnknownClass(CValidated{}, std::move(properties_ptr), std::move(missing), std::move(captured)) {
+        : CUnknownClass(CValidated{}, std::move(properties_ptr), std::move(missing),
+                        std::move(captured)) {
         if (!valid(m_pDefinitions))
             throw std::invalid_argument("invalid unknown class definition");
     }

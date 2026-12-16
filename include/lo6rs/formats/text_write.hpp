@@ -15,7 +15,8 @@ CResult<std::monostate> write_text_number_impl(std::ostream& s, T value,
     char buffer[128];
     const auto converted = std::to_chars(buffer, buffer + sizeof(buffer), value);
     if (converted.ec != std::errc{})
-        LO6RS_FAIL(context, CError(ErrorCode::TEXT_NUMBER_OUTPUT_FAILED, "numeric conversion failed"));
+        LO6RS_FAIL(context,
+                   CError(ErrorCode::TEXT_NUMBER_OUTPUT_FAILED, "numeric conversion failed"));
     return write_bytes_impl(s, {buffer, static_cast<std::size_t>(converted.ptr - buffer)}, context);
 }
 inline CResult<std::monostate> write_text_boolean_impl(std::ostream& s, bool value_bool,

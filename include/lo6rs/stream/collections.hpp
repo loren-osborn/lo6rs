@@ -56,11 +56,17 @@ public:
         return m_pCount->writeImpl(out, n, context);
     }
     CollectionStatus itemBeginWriteImpl(std::ostream&, const CContext&, std::size_t,
-                                        CCallStackDebugContext&) const override { return std::monostate{}; }
+                                        CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus itemEndWriteImpl(std::ostream&, const CContext&,
-                                      CCallStackDebugContext&) const override { return std::monostate{}; }
+                                      CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus endWriteImpl(std::ostream&, const CContext&,
-                                  CCallStackDebugContext&) const override { return std::monostate{}; }
+                                  CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionCount beginReadImpl(std::istream& in, const CContext& c,
                                   CCallStackDebugContext& context) const override {
         auto count = m_pCount->readImpl(in, context);
@@ -75,11 +81,17 @@ public:
         LO6RS_FAIL(context, CError("counted collection does not probe markers"));
     }
     CollectionStatus itemBeginReadImpl(std::istream&, const CContext&, std::size_t,
-                                       CCallStackDebugContext&) const override { return std::monostate{}; }
+                                       CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus itemEndReadImpl(std::istream&, const CContext&,
-                                     CCallStackDebugContext&) const override { return std::monostate{}; }
+                                     CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus endReadImpl(std::istream&, const CContext&,
-                                 CCallStackDebugContext&) const override { return std::monostate{}; }
+                                 CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
 };
 // An explicit item marker makes the closing marker unambiguous even when a
 // self-delimiting binary element starts with the closing byte. Only probe
@@ -124,7 +136,9 @@ public:
         return detail::write_byte_impl(out, m_item, context);
     }
     CollectionStatus itemEndWriteImpl(std::ostream&, const CContext&,
-                                      CCallStackDebugContext&) const override { return std::monostate{}; }
+                                      CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus endWriteImpl(std::ostream& out, const CContext&,
                                   CCallStackDebugContext& context) const override {
         return detail::write_byte_impl(out, m_end, context);
@@ -137,7 +151,7 @@ public:
         return std::optional<std::size_t>{};
     }
     CResult<bool> hasItemImpl(std::istream& in, const CContext&,
-                             CCallStackDebugContext& context) const override {
+                              CCallStackDebugContext& context) const override {
         int byte{};
         if (!detail::input_configuration_supported(in) || !detail::peek_text_token(in, byte))
             LO6RS_FAIL(context, detail::byte_read_error(in));
@@ -152,7 +166,9 @@ public:
         return expectByte(in, m_item, context);
     }
     CollectionStatus itemEndReadImpl(std::istream&, const CContext&,
-                                     CCallStackDebugContext&) const override { return std::monostate{}; }
+                                     CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus endReadImpl(std::istream& in, const CContext&,
                                  CCallStackDebugContext& context) const override {
         return expectByte(in, m_end, context);
@@ -197,7 +213,8 @@ public:
         const long depth = out.iword(detail::text_depth_slot());
         if (depth < 0 || depth == std::numeric_limits<long>::max())
             LO6RS_FAIL(context, CError("invalid Text indentation depth"));
-        auto status = detail::write_byte_impl(out, detail::text_syntax(c).m_collectionOpen, context);
+        auto status =
+            detail::write_byte_impl(out, detail::text_syntax(c).m_collectionOpen, context);
         if (status.encounteredError())
             return status;
         out.iword(detail::text_depth_slot()) = depth + 1;
@@ -233,7 +250,8 @@ public:
             if (status.encounteredError())
                 return status;
         }
-        auto status = detail::write_byte_impl(out, detail::text_syntax(c).m_collectionClose, context);
+        auto status =
+            detail::write_byte_impl(out, detail::text_syntax(c).m_collectionClose, context);
         if (status.encounteredError())
             return status;
         out.iword(detail::text_depth_slot()) = depth - 1;
@@ -242,13 +260,14 @@ public:
     }
     CollectionCount beginReadImpl(std::istream& in, const CContext& c,
                                   CCallStackDebugContext& context) const override {
-        auto status = detail::expect_delimiter_impl(in, detail::text_syntax(c).m_collectionOpen, context);
+        auto status =
+            detail::expect_delimiter_impl(in, detail::text_syntax(c).m_collectionOpen, context);
         if (status.encounteredError())
             return CollectionCount::propagateFailure(status);
         return std::optional<std::size_t>{};
     }
     CResult<bool> hasItemImpl(std::istream& in, const CContext& c,
-                             CCallStackDebugContext& context) const override {
+                              CCallStackDebugContext& context) const override {
         int byte{};
         if (!detail::skip_text_whitespace(in) || !detail::peek_text_token(in, byte))
             LO6RS_FAIL(context, detail::byte_read_error(in));
@@ -257,7 +276,9 @@ public:
         return byte != detail::text_syntax(c).m_collectionClose;
     }
     CollectionStatus itemBeginReadImpl(std::istream&, const CContext&, std::size_t,
-                                       CCallStackDebugContext&) const override { return std::monostate{}; }
+                                       CCallStackDebugContext&) const override {
+        return std::monostate{};
+    }
     CollectionStatus itemEndReadImpl(std::istream& in, const CContext& c,
                                      CCallStackDebugContext& context) const override {
         return detail::expect_delimiter_impl(in, detail::text_syntax(c).m_separator, context);
@@ -275,8 +296,8 @@ tryCountedCollection(std::shared_ptr<const CStreamIndexCodec> count_ptr) {
     CCallStackDebugContext context;
     return stream_detail::CCountedCollection::createImpl(std::move(count_ptr), context);
 }
-[[nodiscard]] inline stream_detail::CollectionCodecResult
-tryMarkedCollection(char begin, char item, char end) {
+[[nodiscard]] inline stream_detail::CollectionCodecResult tryMarkedCollection(char begin, char item,
+                                                                              char end) {
     CCallStackDebugContext context;
     return stream_detail::CMarkedCollection::createImpl(begin, item, end, context);
 }

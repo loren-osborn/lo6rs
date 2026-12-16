@@ -49,7 +49,8 @@ struct CCodec<std::array<T, N>, F> {
     }
 };
 template <class T, class A, class F>
-    requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>) && (!std::same_as<T, bool>) && std::default_initializable<A> &&
+    requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>) &&
+             (!std::same_as<T, bool>) && std::default_initializable<A> &&
              (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 struct CCodec<std::vector<T, A>, F> {
     static void write(std::ostream& s, const std::vector<T, A>& v, const CContext& c) {
@@ -128,7 +129,8 @@ decltype(auto) visit_variant_index(std::size_t index, F&& action) {
 /// A discriminated native value uses a two-item sequence: ordinal, payload.
 /// The semantic descriptor uses the same grammar with the selected child CType.
 template <class F, class... T>
-    requires(sizeof...(T) > 0) && (SerializableIn<T, F> && ...) && SerializableIn<std::uint32_t, F> &&
+    requires(sizeof...(T) > 0) && (SerializableIn<T, F> && ...) &&
+            SerializableIn<std::uint32_t, F> &&
             (!(detail::NativeResultSequenceElement<T, F> && ...))
 struct CCodec<std::variant<T...>, F> {
     using Storage = std::variant<T...>;
@@ -187,7 +189,8 @@ struct CCodec<std::variant<T...>, F>
     static_assert(COUNT <= std::numeric_limits<std::uint32_t>::max());
     static Status writeImpl(std::ostream& out, const Storage& value, const CContext& c,
                             CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native variant write", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            context, {"native variant write", {}, std::string(c.field().m_name)});
         if (value.valueless_by_exception() || c.limits().m_maxCollection < 2)
             LO6RS_FAIL(context, CError("invalid variant or collection limit exceeded"));
         auto nested = c.sequenceElementImpl(context);
@@ -196,18 +199,22 @@ struct CCodec<std::variant<T...>, F>
         auto opening = detail::sequence_begin_impl<F>(out, 2, c, context);
         if (opening.encounteredError())
             return opening;
-        auto first = writeItem(out, static_cast<std::uint32_t>(value.index()), c, nested.value(), 0, context);
+        auto first = writeItem(out, static_cast<std::uint32_t>(value.index()), c, nested.value(), 0,
+                               context);
         if (first.encounteredError())
             return first;
-        auto second = std::visit([&](const auto& alternative) {
-            return writeItem(out, alternative, c, nested.value(), 1, context);
-        }, value);
+        auto second = std::visit(
+            [&](const auto& alternative) {
+                return writeItem(out, alternative, c, nested.value(), 1, context);
+            },
+            value);
         if (second.encounteredError())
             return second;
         return detail::sequence_end_impl<F>(out, c, context);
     }
     static Result readImpl(std::istream& in, const CContext& c, CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native variant read", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            context, {"native variant read", {}, std::string(c.field().m_name)});
         if (c.limits().m_maxCollection < 2)
             LO6RS_FAIL(context, CError("variant collection limit exceeded"));
         auto nested = c.sequenceElementImpl(context);
@@ -222,7 +229,8 @@ struct CCodec<std::variant<T...>, F>
             return Result::propagateFailure(first);
         if (!first.value())
             LO6RS_FAIL(context, CError("missing variant alternative index"));
-        auto index = detail::read_native_item_impl<std::uint32_t, F>(in, sequence, nested.value(), 0, context);
+        auto index = detail::read_native_item_impl<std::uint32_t, F>(in, sequence, nested.value(),
+                                                                     0, context);
         if (index.encounteredError())
             return Result::propagateFailure(index);
         if (index.value() >= COUNT)
@@ -240,11 +248,14 @@ struct CCodec<std::variant<T...>, F>
             return Result::propagateFailure(end);
         return value;
     }
+
 private:
     template <class A>
-    static Status writeItem(std::ostream& out, const A& value, const CContext& c, const CContext& child,
-                            std::size_t index, CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"write variant item " + std::to_string(index)});
+    static Status writeItem(std::ostream& out, const A& value, const CContext& c,
+                            const CContext& child, std::size_t index,
+                            CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(context,
+                                             {"write variant item " + std::to_string(index)});
         auto begin = detail::sequence_item_begin_impl<F>(out, c, index, context);
         if (begin.encounteredError())
             return begin;
@@ -254,14 +265,16 @@ private:
         return detail::sequence_item_end_impl<F>(out, c, context);
     }
     template <std::size_t I = 0>
-    static Result readAlternative(std::istream& in, detail::CSequenceReader& sequence, const CContext& child,
-                                  std::uint32_t index, CCallStackDebugContext& context) {
+    static Result readAlternative(std::istream& in, detail::CSequenceReader& sequence,
+                                  const CContext& child, std::uint32_t index,
+                                  CCallStackDebugContext& context) {
         if (index == I) {
             using A = std::variant_alternative_t<I, Storage>;
             auto payload = detail::read_native_item_impl<A, F>(in, sequence, child, 1, context);
             if (payload.encounteredError())
                 return Result::propagateFailure(payload);
-            return Storage(std::in_place_index<I>, ::lo6rs::detail::take_fresh_success(std::move(payload)));
+            return Storage(std::in_place_index<I>,
+                           ::lo6rs::detail::take_fresh_success(std::move(payload)));
         }
         if constexpr (I + 1 < COUNT)
             return readAlternative<I + 1>(in, sequence, child, index, context);

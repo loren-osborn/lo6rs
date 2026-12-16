@@ -146,7 +146,8 @@ void editors() {
     CSession creator(a);
     rejects([&] { creator.create("CActor", "native"); });
     auto& created = creator.create("GameAActor", "game_a");
-    check(&created.GetClassInfo() == &actor.GetClassInfo(), "contextual factory changed native identity");
+    check(&created.GetClassInfo() == &actor.GetClassInfo(),
+          "contextual factory changed native identity");
     // A separately constructed editor freezes selections, not native global metadata.
     CContext evolving;
     evolving.knowledge().m_pAssetContext =

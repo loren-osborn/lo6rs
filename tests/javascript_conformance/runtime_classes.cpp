@@ -54,8 +54,8 @@ void runtime_script_dispatch() {
     LO6RS_TEST_CHECK(a.decide(15) == 2 && b.decide(15) == 3);
     hunter_ptr->GetClassInfo().property("threshold").set(*hunter_ptr, 30);
     LO6RS_TEST_CHECK(a.decide(15) == 1);
-    LO6RS_TEST_CHECK(lo6rs::memory::any_cast<int>(a.GetClassInfo().method("decide").invoke(a, {15})) ==
-                     1);
+    LO6RS_TEST_CHECK(
+        lo6rs::memory::any_cast<int>(a.GetClassInfo().method("decide").invoke(a, {15})) == 1);
     LO6RS_TEST_THROWS(a.decide(101));
     host_ptr->m_engine.evaluate("hunt=function(self,energy){self.threshold=0;return 1;}; void 0;");
     LO6RS_TEST_THROWS(a.decide(15));

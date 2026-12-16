@@ -13,7 +13,8 @@ namespace detail {
 class CRuntimePropertyAccess {
     friend class ::lo6rs::CProperty;
     virtual CResult<void*> runtimeAddressImpl(const CProperty&, CCallStackDebugContext&) = 0;
-    virtual CResult<const void*> runtimeAddressImpl(const CProperty&, CCallStackDebugContext&) const = 0;
+    virtual CResult<const void*> runtimeAddressImpl(const CProperty&,
+                                                    CCallStackDebugContext&) const = 0;
 
 protected:
     virtual ~CRuntimePropertyAccess() = default;
@@ -127,15 +128,18 @@ public:
     CProperty(CName name, T C::* member_ptr, TypedType<T> type, Setter setter,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CProperty(std::move(name), member_ptr, std::move(type), presentation) {
-        if constexpr (std::is_invocable_r_v<Status, const Setter&, C&, const T&, CCallStackDebugContext&>) {
+        if constexpr (std::is_invocable_r_v<Status, const Setter&, C&, const T&,
+                                            CCallStackDebugContext&>) {
             m_resultSetter = [setter = std::move(setter)](CObject& obj, const memory::any& value,
                                                           CCallStackDebugContext& ctx) -> Status {
                 auto* owner_ptr = object_cast<C>(&obj);
                 if (!owner_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
+                    LO6RS_FAIL(ctx,
+                               CError(ErrorCode::INVALID_PROPERTY_STORAGE, "wrong property owner"));
                 const auto* value_ptr = memory::any_cast<T>(&value);
                 if (!value_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong boxed native type"));
                 return std::invoke(setter, *owner_ptr, *value_ptr, ctx);
             };
         } else {
@@ -161,11 +165,13 @@ public:
     }
     CResult<const void*> addressImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
         if (readOnly())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property address not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "property address not migrated"));
         if (m_bRuntime) {
             const auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
             if (!storage_ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "object has no runtime property storage"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "object has no runtime property storage"));
             return storage_ptr->runtimeAddressImpl(*this, ctx);
         }
         const auto* ptr = m_constAddress(obj);
@@ -175,11 +181,13 @@ public:
     }
     CResult<void*> addressImpl(CObject& obj, CCallStackDebugContext& ctx) const {
         if (readOnly())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property address not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "property address not migrated"));
         if (m_bRuntime) {
             auto* storage_ptr = detail::CObjectCastAccess::runtimeProperties(obj);
             if (!storage_ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "object has no runtime property storage"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "object has no runtime property storage"));
             return storage_ptr->runtimeAddressImpl(*this, ctx);
         }
         auto* ptr = m_mutable(obj);
@@ -188,53 +196,64 @@ public:
         return ptr;
     }
     CResult<memory::any> copyImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"copy property", {}, std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"copy property", {}, std::string(m_name.m_programmatic)});
         if (!supportsResultOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property copy not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "property copy not migrated"));
         const auto storage = addressImpl(obj, ctx);
         if (storage.encounteredError())
             return CResult<memory::any>::propagateFailure(storage);
         return m_pType->copyValueImpl(storage.value(), ctx);
     }
     Status validateImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"validate property", {}, std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"validate property", {}, std::string(m_name.m_programmatic)});
         if (!supportsResultOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property validation not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "property validation not migrated"));
         const auto storage = addressImpl(obj, ctx);
         if (storage.encounteredError())
             return Status::propagateFailure(storage);
         const auto valid = m_pType->validateImpl(storage.value(), ctx);
         if (valid.encounteredError())
             return valid;
-        return m_resultConstraint ? m_resultConstraint(storage.value(), ctx) : Status(std::monostate{});
+        return m_resultConstraint ? m_resultConstraint(storage.value(), ctx)
+                                  : Status(std::monostate{});
     }
     /// Validate a boxed candidate before committing any property of a record.
     Status validateBoxedImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"validate boxed property", {}, std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"validate boxed property", {}, std::string(m_name.m_programmatic)});
         if (!supportsResultOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "boxed property validation not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "boxed property validation not migrated"));
         const auto valid = m_pType->validateBoxedImpl(value, ctx);
         if (valid.encounteredError())
             return valid;
         if (m_resultConstraint) {
             const auto* ptr = m_pConstraintAddress(value);
             if (!ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                LO6RS_FAIL(
+                    ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
             return m_resultConstraint(ptr, ctx);
         }
         return std::monostate{};
     }
     Status assignImpl(CObject& obj, const memory::any& value, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"assign property", {}, std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"assign property", {}, std::string(m_name.m_programmatic)});
         if (!supportsResultOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property assignment not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "property assignment not migrated"));
         const auto storage = addressImpl(obj, ctx);
         if (storage.encounteredError())
             return Status::propagateFailure(storage);
         if (m_resultConstraint) {
             const auto* ptr = m_pConstraintAddress(value);
             if (!ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                LO6RS_FAIL(
+                    ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
             const auto valid = m_resultConstraint(ptr, ctx);
             if (valid.encounteredError())
                 return valid;
@@ -248,9 +267,11 @@ public:
         return m_pType->assignValueImpl(storage.value(), value, ctx);
     }
     Status restoreImpl(CObject& obj, const memory::any& value, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"restore property", {}, std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"restore property", {}, std::string(m_name.m_programmatic)});
         if (!supportsResultOperations())
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "property restoration not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "property restoration not migrated"));
         const auto storage = addressImpl(obj, ctx);
         if (storage.encounteredError())
             return Status::propagateFailure(storage);
@@ -358,12 +379,13 @@ public:
                                  CCallStackDebugContext& ctx) const {
         if (!supportsResultInteraction())
             LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
-                                  "property interaction not migrated"));
+                                   "property interaction not migrated"));
         if (m_pInteractionType) {
             const auto storage = addressImpl(obj, ctx);
             if (storage.encounteredError())
                 return Status::propagateFailure(storage);
-            const auto replacement = m_pInteractionType->requireReadReplacementImpl(storage.value(), ctx);
+            const auto replacement =
+                m_pInteractionType->requireReadReplacementImpl(storage.value(), ctx);
             if (replacement.encounteredError())
                 return replacement;
             const auto valid = m_pInteractionType->validateBoxedImpl(value, ctx);
@@ -415,7 +437,8 @@ public:
         return result.value();
     }
     Status resetImpl(CObject& obj, CCallStackDebugContext& ctx) const {
-        CCallStackDebugContext::CFrame frame(ctx, {"reset property", {}, std::string(m_name.m_programmatic)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"reset property", {}, std::string(m_name.m_programmatic)});
         auto value = m_pType->defaultValueImpl(ctx);
         if (value.encounteredError())
             return Status::propagateFailure(value);

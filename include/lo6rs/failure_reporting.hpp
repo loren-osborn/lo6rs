@@ -35,8 +35,8 @@ public:
 /// Transfer an unpublished error, preserving its concrete static type.
 template <class Err>
     requires std::derived_from<Err, CError>
-[[nodiscard]] CReportedFailure<Err>
-prepare_failure(const CCallStackDebugContext& context, std::unique_ptr<Err> error_ptr) {
+[[nodiscard]] CReportedFailure<Err> prepare_failure(const CCallStackDebugContext& context,
+                                                    std::unique_ptr<Err> error_ptr) {
     if (!error_ptr)
         std::terminate();
     auto& error = static_cast<CError&>(*error_ptr);
@@ -58,19 +58,19 @@ template <class Err>
 /// arguments are evaluated once. The throw expression deliberately lives at
 /// the expansion site. Pass a concrete error or an exclusively owned typed pointer.
 #if LO6RS_ENABLE_EXCEPTIONS
-#define LO6RS_FAIL(context_expr, ...)                                                             \
-    do {                                                                                          \
-        const auto& lo6rs_failure_context_ = (context_expr);                                      \
-        auto lo6rs_reported_failure_ =                                                            \
-            ::lo6rs::detail::prepare_failure(lo6rs_failure_context_, (__VA_ARGS__));              \
-        if (lo6rs_failure_context_.propagation() == ::lo6rs::ErrorPropagation::THROW_EXCEPTION)   \
-            throw lo6rs_reported_failure_.exception();                                            \
-        return lo6rs_reported_failure_;                                                           \
+#define LO6RS_FAIL(context_expr, ...)                                                              \
+    do {                                                                                           \
+        const auto& lo6rs_failure_context_ = (context_expr);                                       \
+        auto lo6rs_reported_failure_ =                                                             \
+            ::lo6rs::detail::prepare_failure(lo6rs_failure_context_, (__VA_ARGS__));               \
+        if (lo6rs_failure_context_.propagation() == ::lo6rs::ErrorPropagation::THROW_EXCEPTION)    \
+            throw lo6rs_reported_failure_.exception();                                             \
+        return lo6rs_reported_failure_;                                                            \
     } while (false)
 #else
-#define LO6RS_FAIL(context_expr, ...)                                                             \
-    do {                                                                                          \
-        const auto& lo6rs_failure_context_ = (context_expr);                                      \
-        return ::lo6rs::detail::prepare_failure(lo6rs_failure_context_, (__VA_ARGS__));           \
+#define LO6RS_FAIL(context_expr, ...)                                                              \
+    do {                                                                                           \
+        const auto& lo6rs_failure_context_ = (context_expr);                                       \
+        return ::lo6rs::detail::prepare_failure(lo6rs_failure_context_, (__VA_ARGS__));            \
     } while (false)
 #endif

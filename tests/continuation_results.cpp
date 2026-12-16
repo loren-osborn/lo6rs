@@ -17,7 +17,6 @@ void check(bool condition, std::source_location loc = std::source_location::curr
 }
 } // namespace
 
-
 static void check_transaction_rollback() {
     using lo6rs::detail::publish_with_rollback_impl;
     CCallStackDebugContext ctx;
@@ -26,10 +25,13 @@ static void check_transaction_rollback() {
         ++restorations;
         return std::monostate{};
     };
-    check(publish_with_rollback_impl([&]() -> Status {
-        ++applications;
-        return std::monostate{};
-    }, restore, ctx).hasValue());
+    check(publish_with_rollback_impl(
+              [&]() -> Status {
+                  ++applications;
+                  return std::monostate{};
+              },
+              restore, ctx)
+              .hasValue());
     check(applications == 1 && restorations == 0);
     const Status primary = lo6rs::detail::prepare_failure(ctx, CError("primary"));
     const Status restoration = lo6rs::detail::prepare_failure(ctx, CError("restoration"));
@@ -77,13 +79,16 @@ static void check_transaction_rollback() {
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool source_caught = false;
     try {
-        (void)publish_with_rollback_impl([&]() -> Status {
-            LO6RS_FAIL(throwing, CError(ErrorCode::INPUT_FAILURE, "source-site failure"));
-        }, [&]() -> Status {
-            check(throwing.propagation() == ErrorPropagation::RETURN_ERROR);
-            ++restorations;
-            return std::monostate{};
-        }, throwing);
+        (void)publish_with_rollback_impl(
+            [&]() -> Status {
+                LO6RS_FAIL(throwing, CError(ErrorCode::INPUT_FAILURE, "source-site failure"));
+            },
+            [&]() -> Status {
+                check(throwing.propagation() == ErrorPropagation::RETURN_ERROR);
+                ++restorations;
+                return std::monostate{};
+            },
+            throwing);
     } catch (const CSpecificException<CError>& error) {
         source_caught = error.error().code() == ErrorCode::INPUT_FAILURE;
     }
@@ -102,33 +107,46 @@ int main() {
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "bad continuation value"));
         return std::monostate{};
     };
-    check(checked_continuation_impl<int>([](const auto& once) { return once(7); }, next, ctx).hasValue());
+    check(checked_continuation_impl<int>([](const auto& once) { return once(7); }, next, ctx)
+              .hasValue());
     check(calls == 1);
-    check(checked_continuation_impl<int>([](const auto&) -> Status { return std::monostate{}; }, next, ctx).encounteredError());
+    check(checked_continuation_impl<int>([](const auto&) -> Status { return std::monostate{}; },
+                                         next, ctx)
+              .encounteredError());
     check(calls == 1);
-    auto repeated = checked_continuation_impl<int>([](const auto& once) -> Status {
-        (void)once(7);
-        (void)once(7);
-        return std::monostate{};
-    }, next, ctx);
+    auto repeated = checked_continuation_impl<int>(
+        [](const auto& once) -> Status {
+            (void)once(7);
+            (void)once(7);
+            return std::monostate{};
+        },
+        next, ctx);
     check(repeated.encounteredError() && calls == 2);
     std::shared_ptr<const CError> original;
-    auto swallowed = checked_continuation_impl<int>([&](const auto& once) -> Status {
-        original = once(0).shareError();
-        (void)once(7);
-        return std::monostate{};
-    }, next, ctx);
+    auto swallowed = checked_continuation_impl<int>(
+        [&](const auto& once) -> Status {
+            original = once(0).shareError();
+            (void)once(7);
+            return std::monostate{};
+        },
+        next, ctx);
     check(swallowed.getError() == original.get() && calls == 3);
-    auto hook_failure = checked_continuation_impl<int>([&](const auto&) -> Status {
-        LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "hook failed"));
-    }, next, ctx);
+    auto hook_failure = checked_continuation_impl<int>(
+        [&](const auto&) -> Status {
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "hook failed"));
+        },
+        next, ctx);
     check(hook_failure.getError()->code() == ErrorCode::INPUT_FAILURE && calls == 3);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
     try {
-        (void)checked_continuation_impl<int>([](const auto& once) { return once(0); },
-            [&](int) -> Status { LO6RS_FAIL(throwing, CError(ErrorCode::INPUT_FAILURE, "source")); }, throwing);
+        (void)checked_continuation_impl<int>(
+            [](const auto& once) { return once(0); },
+            [&](int) -> Status {
+                LO6RS_FAIL(throwing, CError(ErrorCode::INPUT_FAILURE, "source"));
+            },
+            throwing);
     } catch (const CSpecificException<CError>& ex) {
         caught = ex.error().code() == ErrorCode::INPUT_FAILURE;
     }

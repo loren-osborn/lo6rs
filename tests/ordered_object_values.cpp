@@ -278,7 +278,8 @@ void exercise(bool asset) {
             active.selectCompatibility(CSecond::GetStaticClassInfo(), "alternate");
         };
         rejects([&] { decode_uncounted(uncounted_bytes, staged); });
-        check(first_live == uncounted_live && !context.selectedProfile(CSecond::GetStaticClassInfo()));
+        check(first_live == uncounted_live &&
+              !context.selectedProfile(CSecond::GetStaticClassInfo()));
     }
     check(decode_uncounted("Children=Array\n{\n}\nTail=19\n", context).m_children.empty());
     rejects([&] { decode_uncounted("Children=NULL\nTail=19\n", context); });
@@ -320,8 +321,9 @@ void exercise(bool asset) {
     rejects([&] {
         record_ordered_object(grammar, "Child", base, {{"a", first_ptr}, {"b", first_ptr}});
     });
-    rejects(
-        [&] { record_ordered_object(grammar, "Child", CSecond::GetStaticClassInfo(), alternatives); });
+    rejects([&] {
+        record_ordered_object(grammar, "Child", CSecond::GetStaticClassInfo(), alternatives);
+    });
     rejects(
         [&] { record_ordered_object(COrderedLineGrammar{}, "Child", base, alternatives, true); });
     auto incomplete =

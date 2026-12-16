@@ -87,7 +87,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         if (auto data_ptr = node_ptr->genericData();
             data_ptr && (!data_ptr->m_properties.empty() || data_ptr->m_unknownClassName)) {
             if (!original_ptr)
-                throw CLegacyException("opaque graph fields require the original ObjectGraph identity order");
+                throw CLegacyException(
+                    "opaque graph fields require the original ObjectGraph identity order");
             if (data_ptr->m_unknownClassName) {
                 if (detail::has_selected_profile(cls, c) ||
                     c.unknownClasses() != UnknownClassPolicy::PRESERVE)
@@ -99,7 +100,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
                     throw CLegacyException("unknown object requires original format");
                 name = *data_ptr->m_unknownClassName;
                 auto& base = data_ptr->m_unknownBase.get() ? *data_ptr->m_unknownBase.get()
-                                                      : (cls.parent() ? *cls.parent() : cls);
+                                                           : (cls.parent() ? *cls.parent() : cls);
                 if (!detail::allow_unknown_class(name, base, c))
                     throw CLegacyException("rejected unknown class");
             }

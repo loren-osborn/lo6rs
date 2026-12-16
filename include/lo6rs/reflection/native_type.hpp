@@ -32,47 +32,60 @@ template <class T> struct CIsVector : std::false_type {};
 template <class T, class A> struct CIsVector<std::vector<T, A>> : std::true_type {};
 // Only known copyable storage families may use the result-native lifetime
 // operations. Custom descriptors must additionally opt in at runtime.
-template <class T> inline constexpr bool result_native_string =
-    std::same_as<T, std::string> || std::same_as<T, memory::String> || std::same_as<T, std::pmr::string>;
-template <class T> inline constexpr bool result_native_scalar =
+template <class T>
+inline constexpr bool result_native_string =
+    std::same_as<T, std::string> || std::same_as<T, memory::String> ||
+    std::same_as<T, std::pmr::string>;
+template <class T>
+inline constexpr bool result_native_scalar =
     serialization::detail::NativeBinaryScalar<T> || std::is_enum_v<T> || result_native_string<T>;
-template <class T> struct CResultNativeStorage
-    : std::bool_constant<result_native_scalar<T>> {};
+template <class T> struct CResultNativeStorage : std::bool_constant<result_native_scalar<T>> {};
 // Compact and contextual ordinary indices are copyable values. The latter
 // retains catalog identity through shared ownership, not a resource setter.
 template <class Tag> struct CResultNativeStorage<CListIndex<Tag>> : std::true_type {};
 template <class Tag> struct CResultNativeStorage<CContextListIndex<Tag>> : std::true_type {};
 template <class T> struct CResultNativeObjectReference : std::false_type {};
-template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CResultNativeObjectReference<T*> : std::true_type {};
-template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CResultNativeObjectReference<std::shared_ptr<T>> : std::true_type {};
-template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CResultNativeObjectReference<std::weak_ptr<T>> : std::true_type {};
-template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CResultNativeStorage<T*> : CResultNativeObjectReference<T*> {};
-template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
-struct CResultNativeStorage<std::shared_ptr<T>> : CResultNativeObjectReference<std::shared_ptr<T>> {};
-template <class T> requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct CResultNativeStorage<std::shared_ptr<T>> : CResultNativeObjectReference<std::shared_ptr<T>> {
+};
+template <class T>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct CResultNativeStorage<std::weak_ptr<T>> : CResultNativeObjectReference<std::weak_ptr<T>> {};
-template <class T, class A> struct CResultNativeStorage<std::vector<T, A>>
+template <class T, class A>
+struct CResultNativeStorage<std::vector<T, A>>
     : std::bool_constant<!std::same_as<T, bool> && CResultNativeStorage<T>::value &&
-        std::default_initializable<A> &&
-        (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)> {};
+                         std::default_initializable<A> &&
+                         (std::allocator_traits<A>::is_always_equal::value ||
+                          memory::is_pmr_allocator<A, T>)> {};
 template <class T> struct CResultNativeStorage<std::optional<T>> : CResultNativeStorage<T> {};
-template <class T, std::size_t N> struct CResultNativeStorage<std::array<T, N>>
+template <class T, std::size_t N>
+struct CResultNativeStorage<std::array<T, N>>
     : std::bool_constant<CResultNativeStorage<T>::value && std::is_nothrow_copy_assignable_v<T>> {};
 template <class K, class V, class C, class A>
 struct CResultNativeStorage<std::map<K, V, C, A>>
     : std::bool_constant<CResultNativeStorage<K>::value && CResultNativeStorage<V>::value &&
-        serialization::detail::AssociativeAllocator<A, K, V> &&
-        (std::same_as<C, std::less<K>> || std::same_as<C, std::less<>>)> {};
+                         serialization::detail::AssociativeAllocator<A, K, V> &&
+                         (std::same_as<C, std::less<K>> || std::same_as<C, std::less<>>)> {};
 template <class K, class V, class H, class E, class A>
 struct CResultNativeStorage<std::unordered_map<K, V, H, E, A>>
     : std::bool_constant<CResultNativeStorage<K>::value && CResultNativeStorage<V>::value &&
-        serialization::detail::AssociativeAllocator<A, K, V> &&
-        std::is_empty_v<H> && std::default_initializable<H> &&
-        (std::same_as<E, std::equal_to<K>> || std::same_as<E, std::equal_to<>>)> {};
+                         serialization::detail::AssociativeAllocator<A, K, V> &&
+                         std::is_empty_v<H> && std::default_initializable<H> &&
+                         (std::same_as<E, std::equal_to<K>> || std::same_as<E, std::equal_to<>>)> {
+};
 template <class T> struct CIsAssociativeContainer : std::false_type {};
 template <class K, class V, class C, class A>
 struct CIsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
@@ -214,14 +227,17 @@ public:
     bool supportsResultIO(const serialization::CFormat& f,
                           const serialization::CContext& c) const noexcept override {
         if constexpr (detail::result_native_string<T>)
-            return supportsResultValueOperations() && serialization::detail::supports_string_result(f, c);
+            return supportsResultValueOperations() &&
+                   serialization::detail::supports_string_result(f, c);
         if constexpr (detail::CResultNativeObjectReference<T>::value)
             if (c.hasTraversalServices())
                 return false; // Document-local legacy traversal must retain its own codec path.
-        if constexpr ((detail::result_native_scalar<T> || detail::CResultNativeObjectReference<T>::value) &&
+        if constexpr ((detail::result_native_scalar<T> ||
+                       detail::CResultNativeObjectReference<T>::value) &&
                       serialization::FullySerializable<T>)
-            return supportsResultValueOperations() && serialization::detail::supports_result_dispatch<T>(
-                static_cast<serialization::ConfiguredFormats*>(nullptr), f);
+            return supportsResultValueOperations() &&
+                   serialization::detail::supports_result_dispatch<T>(
+                       static_cast<serialization::ConfiguredFormats*>(nullptr), f);
         return false;
     }
     OperationResult validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
@@ -231,22 +247,26 @@ public:
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
         return std::monostate{};
     }
-    OperationResult validateBoxedImpl(const memory::any& a, CCallStackDebugContext& ctx) const override {
+    OperationResult validateBoxedImpl(const memory::any& a,
+                                      CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 const auto* ptr = memory::any_cast<T>(&a);
                 if (!ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong boxed native type"));
                 return validateImpl(ptr, ctx);
             }
         }
         return CType::validateBoxedImpl(a, ctx);
     }
-    CResult<memory::any> copyValueImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+    CResult<memory::any> copyValueImpl(const void* ptr,
+                                       CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 if (!ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+                    LO6RS_FAIL(ctx,
+                               CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
                 if constexpr (memory::is_pmr_value<T>)
                     return memory::any(T(*static_cast<const T*>(ptr), memory::resource()));
                 else
@@ -255,18 +275,21 @@ public:
         }
         return CType::copyValueImpl(ptr, ctx);
     }
-    CResult<memory::any> copyBoxedImpl(const memory::any& value, CCallStackDebugContext& ctx) const override {
+    CResult<memory::any> copyBoxedImpl(const memory::any& value,
+                                       CCallStackDebugContext& ctx) const override {
         if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 const auto* ptr = memory::any_cast<T>(&value);
                 if (!ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong boxed native type"));
                 return copyValueImpl(ptr, ctx);
             }
         }
         return CType::copyBoxedImpl(value, ctx);
     }
-    OperationResult requireReadReplacementImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+    OperationResult requireReadReplacementImpl(const void* ptr,
+                                               CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations())
             return CType::requireReadReplacementImpl(ptr, ctx);
         if (!ptr)
@@ -278,11 +301,14 @@ public:
         if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 if (!ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+                    LO6RS_FAIL(ctx,
+                               CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
-                if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong boxed native type"));
+                if constexpr (detail::CIsVector<T>::value ||
+                              detail::CIsAssociativeContainer<T>::value ||
                               detail::result_native_string<T>) {
                     auto& target = *static_cast<T*>(ptr);
                     T next(*value_ptr, target.get_allocator());
@@ -300,7 +326,8 @@ public:
             if (supportsResultValueOperations()) {
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong boxed native type"));
                 const auto valid = validateImpl(value_ptr, ctx);
                 if (valid.encounteredError())
                     return valid;
@@ -314,10 +341,12 @@ public:
         if constexpr (detail::CResultNativeStorage<T>::value) {
             if (supportsResultValueOperations()) {
                 if (!ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
+                    LO6RS_FAIL(ctx,
+                               CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null native storage"));
                 const auto* value_ptr = memory::any_cast<T>(&a);
                 if (!value_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed native type"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                           "wrong boxed native type"));
                 const auto valid = validateImpl(value_ptr, ctx);
                 if (valid.encounteredError())
                     return valid;
@@ -331,15 +360,19 @@ public:
         return CType::constructOwnedValueImpl(ptr, a, ctx);
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
-        if constexpr ((detail::result_native_scalar<T> || detail::CResultNativeObjectReference<T>::value) &&
+                                         const serialization::CContext& c,
+                                         CCallStackDebugContext& ctx) const override {
+        if constexpr ((detail::result_native_scalar<T> ||
+                       detail::CResultNativeObjectReference<T>::value) &&
                       serialization::FullySerializable<T>) {
             if (supportsResultIO(f, c)) {
-                CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar read", {}, std::string(c.field().m_name)});
+                CCallStackDebugContext::CFrame frame(
+                    ctx, {"reflected scalar read", {}, std::string(c.field().m_name)});
                 auto value = [&] {
                     if constexpr (detail::result_native_string<T>) {
                         if constexpr (memory::is_pmr_value<T>)
-                            return serialization::detail::read_string_result(in, T(memory::resource()), f, c, ctx);
+                            return serialization::detail::read_string_result(
+                                in, T(memory::resource()), f, c, ctx);
                         else
                             return serialization::detail::read_string_result(in, T{}, f, c, ctx);
                     } else
@@ -357,16 +390,20 @@ public:
         return CType::readDefaultImpl(in, f, c, ctx);
     }
     OperationResult writeImpl(std::ostream& out, const void* ptr, const serialization::CFormat& f,
-          const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
-        if constexpr ((detail::result_native_scalar<T> || detail::CResultNativeObjectReference<T>::value) &&
+                              const serialization::CContext& c,
+                              CCallStackDebugContext& ctx) const override {
+        if constexpr ((detail::result_native_scalar<T> ||
+                       detail::CResultNativeObjectReference<T>::value) &&
                       serialization::FullySerializable<T>) {
             if (supportsResultIO(f, c)) {
-                CCallStackDebugContext::CFrame frame(ctx, {"reflected scalar write", {}, std::string(c.field().m_name)});
+                CCallStackDebugContext::CFrame frame(
+                    ctx, {"reflected scalar write", {}, std::string(c.field().m_name)});
                 const auto valid = validateImpl(ptr, ctx);
                 if (valid.encounteredError())
                     return valid;
                 if constexpr (detail::result_native_string<T>)
-                    return serialization::detail::write_string_result(out, *static_cast<const T*>(ptr), f, c, ctx);
+                    return serialization::detail::write_string_result(
+                        out, *static_cast<const T*>(ptr), f, c, ctx);
                 else
                     return serialization::detail::write_result_dispatch(
                         static_cast<serialization::ConfiguredFormats*>(nullptr), f, out,

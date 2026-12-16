@@ -18,7 +18,8 @@ public:
     virtual bool read(std::istream&, CObject&, const CContext&) const = 0;
 };
 namespace detail {
-inline CResult<std::monostate> require_binary_inline_options_impl(const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> require_binary_inline_options_impl(const CContext& c,
+                                                                  CCallStackDebugContext& ctx) {
     if (!detail::context_execution(c).m_pBinaryInlineBodies)
         return std::monostate{};
     if (detail::context_execution(c).m_pTextClassBodies ||
@@ -32,25 +33,32 @@ inline CResult<std::monostate> require_binary_inline_options_impl(const CContext
         ((c.hasIdentityBindings() || c.hasTraversalServices()) &&
          !detail::context_execution(c).m_observeStructuralEmbedded))
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-            "bounded binary inline selection requires strict object options and a qualified traversal observer"));
+                               "bounded binary inline selection requires strict object options and "
+                               "a qualified traversal observer"));
     return std::monostate{};
 }
 // Only document-local traversal sessions may add observers or identity services.
-inline CResult<std::monostate> require_binary_inline_fresh_impl(const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> require_binary_inline_fresh_impl(const CContext& c,
+                                                                CCallStackDebugContext& ctx) {
     if (detail::context_execution(c).m_pBinaryInlineBodies &&
         (c.hasIdentityBindings() || c.hasTraversalServices() ||
          detail::context_execution(c).m_observeStructuralEmbedded))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "bounded binary inline selection requires independent document options"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                          "bounded binary inline selection requires independent document options"));
     return std::monostate{};
 }
-inline CResult<std::monostate> require_binary_inline_format_impl(const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> require_binary_inline_format_impl(const CFormat& f,
+                                                                 const CContext& c,
+                                                                 CCallStackDebugContext& ctx) {
     if (!detail::context_execution(c).m_pBinaryInlineBodies)
         return std::monostate{};
     auto checked = require_binary_inline_options_impl(c, ctx);
     if (checked.encounteredError())
         return checked;
     if (&f != &detail::context_execution(c).m_pBinaryInlineBodies->grammar())
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "bounded binary inline selection requires its selected grammar"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "bounded binary inline selection requires its selected grammar"));
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS

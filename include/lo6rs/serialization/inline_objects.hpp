@@ -27,7 +27,8 @@ struct CCodec<T, F> {
         if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge) {
             if (lo6rs::serialization::detail::context_execution(child).m_writeObjectEdge(
                     s, {&v, ObjectEdgeKind::EMBEDDED, &T::GetStaticClassInfo}, child))
-                throw CLegacyException("embedded value cannot be represented by an object identity");
+                throw CLegacyException(
+                    "embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
     }

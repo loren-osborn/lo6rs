@@ -197,7 +197,8 @@ void related_definitions() {
     LO6RS_TEST_CHECK(world.m_objects.size() == 2 && world.m_pAlias == world.m_objects[0]);
     LO6RS_TEST_CHECK(world.m_pWeak.lock() == world.m_objects[1]);
     LO6RS_TEST_CHECK(world.m_objects[0]->score() == 6 && world.m_objects[1]->score() == 20);
-    LO6RS_TEST_CHECK(world.m_objects[1]->GetClassInfo().parent() == &world.m_objects[0]->GetClassInfo());
+    LO6RS_TEST_CHECK(world.m_objects[1]->GetClassInfo().parent() ==
+                     &world.m_objects[0]->GetClassInfo());
 }
 
 void consume(const fs::path& dir) {
@@ -316,13 +317,15 @@ void consume(const fs::path& dir) {
     auto captured_owner = std::make_shared<int>(42);
     std::weak_ptr<int> captured_weak = captured_owner;
     auto rejected_definition = definition("futureText");
-    rejects<std::invalid_argument>([&] {
-        register_runtime_class(std::move(rejected_definition),
-            [owner_ptr = std::move(captured_owner)](const CClassInfo& cls) {
-                (void)owner_ptr;
-                return std::make_unique<CBridge>(cls);
-            });
-    }, "duplicate class name");
+    rejects<std::invalid_argument>(
+        [&] {
+            register_runtime_class(std::move(rejected_definition),
+                                   [owner_ptr = std::move(captured_owner)](const CClassInfo& cls) {
+                                       (void)owner_ptr;
+                                       return std::make_unique<CBridge>(cls);
+                                   });
+        },
+        "duplicate class name");
     LO6RS_TEST_CHECK(captured_weak.expired() && class_registry().size() == size);
     auto parent_index = list.findId("futureText");
     const auto* parent_ptr = &list.get(parent_index);

@@ -121,25 +121,27 @@ inline void CSession::eraseDynamic(std::string_view key) {
     commitDynamicStructure(std::move(before), std::move(after));
 }
 
-inline CResult<std::string> CSession::renderTextImpl(const CType& type,
-    const void* address_ptr, CCallStackDebugContext& ctx) const {
+inline CResult<std::string> CSession::renderTextImpl(const CType& type, const void* address_ptr,
+                                                     CCallStackDebugContext& ctx) const {
     using Result = CResult<std::string>;
     std::ostringstream out;
     if (!m_pReadable)
         LO6RS_FAIL(ctx, CError("no configured human-readable editor format"));
     // Context construction still has legacy binding validation.
 #if LO6RS_HAS_EXCEPTIONS
-    const auto options = internal::legacy_edit_attempt<serialization::CContext, false>(ctx, [&] {
-        return context();
-    });
+    const auto options = internal::legacy_edit_attempt<serialization::CContext, false>(
+        ctx, [&] { return context(); });
     if (options.m_result.encounteredError())
         return Result::propagateFailure(options.m_result);
     const auto& c = options.m_result.value();
     if (!type.supportsResultIO(*m_pReadable, c))
-        return internal::legacy_edit_attempt<std::string, false>(ctx, [&] {
-            type.write(out, address_ptr, *m_pReadable, c);
-            return out.str();
-        }).m_result;
+        return internal::legacy_edit_attempt<std::string, false>(ctx,
+                                                                 [&] {
+                                                                     type.write(out, address_ptr,
+                                                                                *m_pReadable, c);
+                                                                     return out.str();
+                                                                 })
+            .m_result;
 #else
     const auto c = context();
 #endif
@@ -156,15 +158,13 @@ inline CResult<std::string> CSession::textImpl(std::string_view n,
     // Keep the authoritative contextual view alive through rendering (a
     // projected field's address is owned by its view).
 #if LO6RS_HAS_EXCEPTIONS
-    const auto field = internal::legacy_edit_attempt<CReflectedPropertyView, false>(ctx, [&] {
-        return reflected(n);
-    });
+    const auto field = internal::legacy_edit_attempt<CReflectedPropertyView, false>(
+        ctx, [&] { return reflected(n); });
     if (field.m_result.encounteredError())
         return CResult<std::string>::propagateFailure(field.m_result);
     const auto& p = field.m_result.value();
-    const auto storage = internal::legacy_edit_attempt<Storage, false>(ctx, [&] {
-        return Storage{&p.interactionType(), p.address()};
-    });
+    const auto storage = internal::legacy_edit_attempt<Storage, false>(
+        ctx, [&] { return Storage{&p.interactionType(), p.address()}; });
     if (storage.m_result.encounteredError())
         return CResult<std::string>::propagateFailure(storage.m_result);
     const auto [type_ptr, address_ptr] = storage.m_result.value();

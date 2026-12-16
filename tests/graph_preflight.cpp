@@ -97,7 +97,8 @@ static void run(Input mode) {
         rejected_bool = true;
         // Even legacy physical callbacks return their successfully staged
         // records to the same native graph population preflight.
-        LO6RS_TEST_CHECK(error.context() && error.context()->m_operation == "prepare graph population");
+        LO6RS_TEST_CHECK(error.context() &&
+                         error.context()->m_operation == "prepare graph population");
     }
     LO6RS_TEST_CHECK(rejected_bool == (mode != Input::VALID));
     LO6RS_TEST_CHECK(CPreflightNode::sm_constructed == (mode == Input::VALID ? 1 : 0));
@@ -119,11 +120,14 @@ int main(int argc, char** argv_ptr) try {
         rejected.policy().m_allowGraphClass = [](const CClassInfo&) -> bool { std::abort(); };
         bool caught = false;
         const auto before = CPreflightNode::sm_constructed;
-        try { (void)read_graph(invalid, format<CText>(), rejected); }
-        catch (const CLegacyException& error) {
+        try {
+            (void)read_graph(invalid, format<CText>(), rejected);
+        } catch (const CLegacyException& error) {
             caught = true;
-            LO6RS_TEST_CHECK(error.context() && error.context()->m_operation == "prepare graph population" &&
-                error.context()->m_pInner && error.context()->m_pInner->m_operation == "read inline graph envelope");
+            LO6RS_TEST_CHECK(
+                error.context() && error.context()->m_operation == "prepare graph population" &&
+                error.context()->m_pInner &&
+                error.context()->m_pInner->m_operation == "read inline graph envelope");
         }
         LO6RS_TEST_CHECK(caught && CPreflightNode::sm_constructed == before);
         CPreflightNode node;

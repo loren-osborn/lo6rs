@@ -6,9 +6,12 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 namespace {
-void check(bool good) { if (!good) std::abort(); }
+void check(bool good) {
+    if (!good)
+        std::abort();
+}
 using serialization::detail::parse_generic_value_impl;
-template<class F> void fields() {
+template <class F> void fields() {
     const auto& f = format<F>();
     check(f.m_pResultFields && f.m_pResultSequence);
 #if !LO6RS_HAS_EXCEPTIONS
@@ -30,7 +33,7 @@ template<class F> void fields() {
     check(f.m_pResultFields->m_pFieldEndRead(in, c, ctx).hasValue());
     check(f.m_pResultFields->m_pEndRead(in, c, ctx).hasValue());
 }
-template<class F> void generic() {
+template <class F> void generic() {
     const auto& f = format<F>();
     CContext c;
     CCallStackDebugContext ctx;
@@ -42,12 +45,14 @@ template<class F> void generic() {
     check(out.str() == value.value().render());
     for (auto text : {"", "1; 2", "[1;", "[1;}", "\"unterminated"}) {
         auto failed = parse_generic_value_impl(text, f, c, ctx);
-        check(failed.encounteredError() && failed.context()->m_operation == "parse independent opaque value");
+        check(failed.encounteredError() &&
+              failed.context()->m_operation == "parse independent opaque value");
     }
     auto invalid = value.value();
     invalid.m_spelling = "1;";
     out.str("");
-    check(f.m_pResultGeneric->m_pWrite(out, invalid, c, ctx).encounteredError() && out.str().empty());
+    check(f.m_pResultGeneric->m_pWrite(out, invalid, c, ctx).encounteredError() &&
+          out.str().empty());
     c.limits().m_maxString = 2;
     check(parse_generic_value_impl("123", f, c, ctx).encounteredError());
     std::istringstream full(" \n");
@@ -57,7 +62,7 @@ template<class F> void generic() {
     auto partial = f.m_pResultGeneric->m_pComplete(incomplete, ctx);
     check(partial.hasValue() && !partial.value());
 }
-template<class F> void tree() {
+template <class F> void tree() {
     const auto& f = format<F>();
     CCallStackDebugContext ctx;
     CContext c;
@@ -74,13 +79,20 @@ template<class F> void tree() {
     check(name.hasValue() && name.value() == "Node");
     c.limits().m_maxString = 2;
     out.str("");
-    check(f.m_pResultTree->m_pClassWrite(out, "Node", c, ctx).encounteredError() && out.str().empty());
+    check(f.m_pResultTree->m_pClassWrite(out, "Node", c, ctx).encounteredError() &&
+          out.str().empty());
 }
 } // namespace
 int main() {
-    fields<CText>(); fields<CLegacyText>(); fields<CBinary>(); fields<CWire>();
-    generic<CText>(); generic<CLegacyText>();
-    tree<CText>(); tree<CBinary>(); tree<CWire>();
+    fields<CText>();
+    fields<CLegacyText>();
+    fields<CBinary>();
+    fields<CWire>();
+    generic<CText>();
+    generic<CLegacyText>();
+    tree<CText>();
+    tree<CBinary>();
+    tree<CWire>();
     CContext c;
     CCallStackDebugContext ctx;
     check(!format<CBinary>().m_pResultGeneric && !format<CLegacyText>().m_pResultTree);
@@ -88,5 +100,6 @@ int main() {
     const auto& graph = *format<CText>().m_pResultInlineGraph;
     std::istringstream in(R"("Node" 0x00000001 {})");
     auto records = graph.m_pReadDocument(in, c, ctx);
-    check(records.hasValue() && records.value().size() == 1 && records.value().front().m_body == "{}");
+    check(records.hasValue() && records.value().size() == 1 &&
+          records.value().front().m_body == "{}");
 }

@@ -18,7 +18,7 @@ template <class Err>
     requires std::derived_from<Err, CError>
 class CReportedFailure;
 template <class T, class Err> T take_fresh_success(CResult<T, Err> result);
-}
+} // namespace detail
 #if LO6RS_HAS_EXCEPTIONS
 namespace serialization::detail {
 template <class T, class Err> T legacy_result_value(CResult<T, Err> result);
@@ -39,8 +39,7 @@ private:
     template <class E>
         requires std::derived_from<E, CError>
     friend class detail::CReportedFailure;
-    template <class U, class E>
-    friend U detail::take_fresh_success(CResult<U, E> result);
+    template <class U, class E> friend U detail::take_fresh_success(CResult<U, E> result);
 #if LO6RS_HAS_EXCEPTIONS
     template <class U, class E>
     friend U serialization::detail::legacy_result_value(CResult<U, E> result);
@@ -170,7 +169,8 @@ template <class T, class Err> T take_fresh_success(CResult<T, Err> result) {
 namespace serialization::detail {
 // Transitional internal adapter for fresh operation temporaries. The local
 // by-value result is not exposed to callers; moving its private success avoids
-// copying strings (and preserves their allocator). The original diagnostic is retained without slicing.
+// copying strings (and preserves their allocator). The original diagnostic is retained without
+// slicing.
 template <class T, class Err> T legacy_result_value(CResult<T, Err> result) {
     if (result.encounteredError())
         throw CLegacyException(result.shareError(), result.shareContext());

@@ -54,7 +54,8 @@ class CPreparedSerializationPlan {
         return std::visit(
             [&](const auto& plan) -> Result {
                 if constexpr (std::same_as<std::remove_cvref_t<decltype(plan)>, RecordPlan>)
-                    throw CLegacyException("direct record plan does not support document operation");
+                    throw CLegacyException(
+                        "direct record plan does not support document operation");
                 else
                     return std::invoke(action, plan);
             },

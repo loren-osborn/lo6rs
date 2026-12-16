@@ -14,8 +14,8 @@ class CFramedString final : public CStreamStringCodec {
         : m_pFrame(std::move(frame_ptr)) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
-        std::shared_ptr<const CStreamFieldCodec> frame_ptr, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamStringCodec>>
+    createImpl(std::shared_ptr<const CStreamFieldCodec> frame_ptr, CCallStackDebugContext& ctx) {
         const auto valid = require_payload_frame_impl(frame_ptr, ctx);
         if (valid.encounteredError())
             return CResult<std::shared_ptr<const CStreamStringCodec>>::propagateFailure(valid);
@@ -29,30 +29,37 @@ public:
         return m_pFrame->boundaryContract();
     }
     FieldStatus writeImpl(std::ostream& out, std::string_view v, const CContext& c,
-               const CStreamStringServices&, CCallStackDebugContext& ctx) const override {
+                          const CStreamStringServices&,
+                          CCallStackDebugContext& ctx) const override {
         auto limit = c;
         limit.limits().m_maxGraphBytes = std::min(
             c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
         if (v.size() > std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString))
-            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
-        return write_framed_value_impl(*m_pFrame, out, limit,
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
+        return write_framed_value_impl(
+            *m_pFrame, out, limit,
             [&](std::ostream& payload) { return detail::write_bytes_impl(payload, v, ctx); }, ctx);
     }
-    CResult<std::string> readImpl(std::istream& in, const CContext& c,
-                     const CStreamStringServices&, CCallStackDebugContext& ctx) const override {
+    CResult<std::string> readImpl(std::istream& in, const CContext& c, const CStreamStringServices&,
+                                  CCallStackDebugContext& ctx) const override {
         auto limit = c;
         limit.limits().m_maxGraphBytes = std::min(
             c.limits().m_maxGraphBytes, m_pFrame->payloadByteBudget(c.limits().m_maxString));
         const auto decoded_limit = std::min(c.limits().m_maxGraphBytes, c.limits().m_maxString);
         std::string v;
-        const auto status = read_framed_value_impl(*m_pFrame, in, limit, [&](std::istream& payload) -> FieldStatus {
-            for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
-                if (v.size() >= decoded_limit)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stream string limit exceeded"));
-                v.push_back(static_cast<char>(b));
-            }
-            return std::monostate{};
-        }, ctx);
+        const auto status = read_framed_value_impl(
+            *m_pFrame, in, limit,
+            [&](std::istream& payload) -> FieldStatus {
+                for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
+                    if (v.size() >= decoded_limit)
+                        LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                               "stream string limit exceeded"));
+                    v.push_back(static_cast<char>(b));
+                }
+                return std::monostate{};
+            },
+            ctx);
         if (status.encounteredError())
             return CResult<std::string>::propagateFailure(status);
         return v;
@@ -72,10 +79,10 @@ class CFramedInteger final : public CStreamIntegerCodec {
         : m_pInner(std::move(inner_ptr)), m_pFrame(std::move(frame_ptr)), m_maximum(maximum) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamIntegerCodec>> createImpl(
-            std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
-            std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum,
-            CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamIntegerCodec>>
+    createImpl(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
+               std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum,
+               CCallStackDebugContext& ctx) {
         using Result = CResult<std::shared_ptr<const CStreamIntegerCodec>>;
         const auto frame = require_payload_frame_impl(frame_ptr, ctx);
         if (frame.encounteredError())
@@ -89,8 +96,8 @@ public:
         if (boundary.m_kind == StreamBoundaryKind::DELEGATED ||
             boundary.m_kind == StreamBoundaryKind::FIXED_BITS)
             LO6RS_FAIL(ctx, CError("missing or incompatible inner integer byte boundary"));
-        return std::shared_ptr<const CStreamIntegerCodec>(new CFramedInteger(
-            std::move(inner_ptr), std::move(frame_ptr), maximum));
+        return std::shared_ptr<const CStreamIntegerCodec>(
+            new CFramedInteger(std::move(inner_ptr), std::move(frame_ptr), maximum));
     }
     StreamRepresentation representation() const noexcept override {
         return m_pFrame->payloadRepresentation(m_pInner->representation());
@@ -100,20 +107,24 @@ public:
     }
     FieldStatus writeImpl(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape,
                           CCallStackDebugContext& ctx) const override {
-        return write_framed_value_impl(*m_pFrame, out, context(), [&](std::ostream& payload) {
-            return m_pInner->writeImpl(payload, bits, shape, ctx);
-        }, ctx);
+        return write_framed_value_impl(
+            *m_pFrame, out, context(),
+            [&](std::ostream& payload) { return m_pInner->writeImpl(payload, bits, shape, ctx); },
+            ctx);
     }
     CResult<std::uint64_t> readImpl(std::istream& in, CStreamIntegerShape shape,
-                                   CCallStackDebugContext& ctx) const override {
+                                    CCallStackDebugContext& ctx) const override {
         std::uint64_t result = 0;
-        const auto status = read_framed_value_impl(*m_pFrame, in, context(), [&](std::istream& payload) -> FieldStatus {
-            const auto decoded = m_pInner->readImpl(payload, shape, ctx);
-            if (decoded.encounteredError())
-                return FieldStatus::propagateFailure(decoded);
-            result = decoded.value();
-            return std::monostate{};
-        }, ctx);
+        const auto status = read_framed_value_impl(
+            *m_pFrame, in, context(),
+            [&](std::istream& payload) -> FieldStatus {
+                const auto decoded = m_pInner->readImpl(payload, shape, ctx);
+                if (decoded.encounteredError())
+                    return FieldStatus::propagateFailure(decoded);
+                result = decoded.value();
+                return std::monostate{};
+            },
+            ctx);
         if (status.encounteredError())
             return CResult<std::uint64_t>::propagateFailure(status);
         return result;
@@ -133,10 +144,10 @@ class CFramedIndex final : public CStreamIndexCodec {
         : m_pInner(std::move(inner_ptr)), m_pFrame(std::move(frame_ptr)), m_maximum(maximum) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamIndexCodec>> createImpl(
-            std::shared_ptr<const CStreamIndexCodec> inner_ptr,
-            std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum,
-            CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamIndexCodec>>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
+               std::shared_ptr<const CStreamFieldCodec> frame_ptr, std::size_t maximum,
+               CCallStackDebugContext& ctx) {
         using Result = CResult<std::shared_ptr<const CStreamIndexCodec>>;
         const auto frame = require_payload_frame_impl(frame_ptr, ctx);
         if (frame.encounteredError())
@@ -148,8 +159,8 @@ public:
             if (valid.encounteredError())
                 return Result::propagateFailure(valid);
         }
-        return std::shared_ptr<const CStreamIndexCodec>(new CFramedIndex(
-            std::move(inner_ptr), std::move(frame_ptr), maximum));
+        return std::shared_ptr<const CStreamIndexCodec>(
+            new CFramedIndex(std::move(inner_ptr), std::move(frame_ptr), maximum));
     }
     StreamRepresentation representation() const noexcept override {
         return m_pFrame->payloadRepresentation(m_pInner->representation());
@@ -157,20 +168,24 @@ public:
     CStreamBoundary boundaryContract() const noexcept override {
         return m_pFrame->boundaryContract();
     }
-    FieldStatus writeImpl(std::ostream& out, std::size_t value, CCallStackDebugContext& ctx) const override {
-        return write_framed_value_impl(*m_pFrame, out, context(), [&](std::ostream& payload) {
-            return m_pInner->writeImpl(payload, value, ctx);
-        }, ctx);
+    FieldStatus writeImpl(std::ostream& out, std::size_t value,
+                          CCallStackDebugContext& ctx) const override {
+        return write_framed_value_impl(
+            *m_pFrame, out, context(),
+            [&](std::ostream& payload) { return m_pInner->writeImpl(payload, value, ctx); }, ctx);
     }
     CResult<std::size_t> readImpl(std::istream& in, CCallStackDebugContext& ctx) const override {
         std::size_t result = 0;
-        const auto status = read_framed_value_impl(*m_pFrame, in, context(), [&](std::istream& payload) -> FieldStatus {
-            const auto decoded = m_pInner->readImpl(payload, ctx);
-            if (decoded.encounteredError())
-                return FieldStatus::propagateFailure(decoded);
-            result = decoded.value();
-            return std::monostate{};
-        }, ctx);
+        const auto status = read_framed_value_impl(
+            *m_pFrame, in, context(),
+            [&](std::istream& payload) -> FieldStatus {
+                const auto decoded = m_pInner->readImpl(payload, ctx);
+                if (decoded.encounteredError())
+                    return FieldStatus::propagateFailure(decoded);
+                result = decoded.value();
+                return std::monostate{};
+            },
+            ctx);
         if (status.encounteredError())
             return CResult<std::size_t>::propagateFailure(status);
         return result;
@@ -183,8 +198,8 @@ inline auto tryFramedString(std::shared_ptr<const CStreamFieldCodec> frame_ptr) 
     return stream_detail::CFramedString::createImpl(std::move(frame_ptr), ctx);
 }
 inline auto tryFramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
-               std::shared_ptr<const CStreamFieldCodec> frame_ptr,
-               std::size_t maximum_encoded_bytes = 4096) {
+                             std::shared_ptr<const CStreamFieldCodec> frame_ptr,
+                             std::size_t maximum_encoded_bytes = 4096) {
     CCallStackDebugContext ctx;
     return stream_detail::CFramedInteger::createImpl(std::move(inner_ptr), std::move(frame_ptr),
                                                      maximum_encoded_bytes, ctx);
@@ -194,8 +209,8 @@ inline auto tryFramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner_pt
  * The budget bounds payload bytes, excluding framing metadata.
  */
 inline auto tryFramedIndex(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
-             std::shared_ptr<const CStreamFieldCodec> frame_ptr,
-             std::size_t maximum_encoded_bytes = 4096) {
+                           std::shared_ptr<const CStreamFieldCodec> frame_ptr,
+                           std::size_t maximum_encoded_bytes = 4096) {
     CCallStackDebugContext ctx;
     return stream_detail::CFramedIndex::createImpl(std::move(inner_ptr), std::move(frame_ptr),
                                                    maximum_encoded_bytes, ctx);
@@ -209,15 +224,15 @@ inline std::shared_ptr<const CStreamIntegerCodec>
 framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
                std::shared_ptr<const CStreamFieldCodec> frame_ptr,
                std::size_t maximum_encoded_bytes = 4096) {
-    return detail::legacy_result_value(tryFramedInteger(std::move(inner_ptr), std::move(frame_ptr),
-                                                       maximum_encoded_bytes));
+    return detail::legacy_result_value(
+        tryFramedInteger(std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes));
 }
 inline std::shared_ptr<const CStreamIndexCodec>
 framed_index(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
              std::shared_ptr<const CStreamFieldCodec> frame_ptr,
              std::size_t maximum_encoded_bytes = 4096) {
-    return detail::legacy_result_value(tryFramedIndex(std::move(inner_ptr), std::move(frame_ptr),
-                                                     maximum_encoded_bytes));
+    return detail::legacy_result_value(
+        tryFramedIndex(std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes));
 }
 #endif
 } // namespace lo6rs::serialization

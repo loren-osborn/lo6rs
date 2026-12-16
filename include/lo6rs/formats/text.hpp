@@ -14,10 +14,15 @@ struct CText : CLegacyText {
     static constexpr std::string_view ID = "text", LABEL = "Readable Text";
     static constexpr bool NAMED_ENUMERATIONS = true;
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
-    static int depthSlot() { return detail::text_depth_slot(); }
-    static int emptySlot() { return detail::text_empty_slot(); }
+    static int depthSlot() {
+        return detail::text_depth_slot();
+    }
+    static int emptySlot() {
+        return detail::text_empty_slot();
+    }
     static CResult<std::monostate> treeClassWriteImpl(std::ostream& out, std::string_view name,
-        const CContext& c, CCallStackDebugContext& ctx) {
+                                                      const CContext& c,
+                                                      CCallStackDebugContext& ctx) {
         if (name.size() > c.limits().m_maxString)
             LO6RS_FAIL(ctx, CError("tree class name limit exceeded"));
         auto status = detail::write_quoted_string_impl(out, name, ctx);
@@ -26,22 +31,23 @@ struct CText : CLegacyText {
         return detail::write_byte_impl(out, ' ', ctx);
     }
     static CResult<std::string> treeClassReadImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext& ctx) {
+                                                  CCallStackDebugContext& ctx) {
         return detail::read_quoted_string_impl(in, c.limits().m_maxString, std::string{}, ctx);
     }
     static CResult<std::monostate> treeFinishWriteImpl(std::ostream& out, const CContext&,
-        CCallStackDebugContext& ctx) {
+                                                       CCallStackDebugContext& ctx) {
         return detail::write_byte_impl(out, '\n', ctx);
     }
     static CResult<std::monostate> treeSectionSeparatorReadImpl(std::istream& in, const CContext&,
-        CCallStackDebugContext& ctx) {
+                                                                CCallStackDebugContext& ctx) {
         if (!detail::input_configuration_supported(in) || in.fail() ||
             (!in.eof() && !detail::skip_text_whitespace(in)))
             LO6RS_FAIL(ctx, detail::byte_read_error(in));
         return std::monostate{};
     }
     static CResult<std::monostate> writeGenericImpl(std::ostream& out, const CGenericValue& value,
-        const CContext& c, CCallStackDebugContext& ctx) {
+                                                    const CContext& c,
+                                                    CCallStackDebugContext& ctx) {
         if (!detail::context_execution(c).m_writeOpaqueGraphReference)
             return CLegacyText::writeGenericImpl(out, value, c, ctx);
         // Validate before replaying any reserved class/address pairs.
@@ -55,27 +61,34 @@ struct CText : CLegacyText {
 #if LO6RS_HAS_EXCEPTIONS
     static void line(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::text_line_impl(s, "    ", s.iword(depthSlot()), context));
+        (void)detail::legacy_result_value(
+            detail::text_line_impl(s, "    ", s.iword(depthSlot()), context));
     }
     static void beginWrite(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::beginWrite(s, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextFields<false>::beginWrite(s, CContext{}, context));
     }
     static void endWrite(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::endWrite(s, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextFields<false>::endWrite(s, CContext{}, context));
     }
     static void fieldWrite(std::ostream& s, std::string_view n) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::fieldWrite(s, n, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextFields<false>::fieldWrite(s, n, CContext{}, context));
     }
     static void fieldEndWrite(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::fieldEndWrite(s, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextFields<false>::fieldEndWrite(s, CContext{}, context));
     }
-    static void writePreservedHeader(std::ostream& s, std::string_view key, std::string_view spelling, const CContext& c) {
+    static void writePreservedHeader(std::ostream& s, std::string_view key,
+                                     std::string_view spelling, const CContext& c) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextFields<false>::writeHeader(s, key, spelling, c, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextFields<false>::writeHeader(s, key, spelling, c, context));
     }
     static const CNamedFieldLayoutCodec& layoutCodec() {
         using Grammar = detail::CNativeTextFields<false>;
@@ -88,7 +101,8 @@ struct CText : CLegacyText {
             [](std::ostream& s, std::string_view key, std::string_view prefix,
                std::string_view spelling, const CContext& c) {
                 CCallStackDebugContext context;
-                (void)detail::legacy_result_value(Grammar::layoutField(s, key, prefix, spelling, c, context));
+                (void)detail::legacy_result_value(
+                    Grammar::layoutField(s, key, prefix, spelling, c, context));
             },
             [](std::ostream& s) {
                 CCallStackDebugContext context;
@@ -103,28 +117,39 @@ struct CText : CLegacyText {
     }
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().beginWriteImpl(s, n, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextSequence<false>::instance().beginWriteImpl(s, n, CContext{},
+                                                                          context));
     }
     static void sequenceItemBeginWrite(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().itemBeginWriteImpl(s, CContext{}, 0, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextSequence<false>::instance().itemBeginWriteImpl(s, CContext{}, 0,
+                                                                              context));
     }
     static void sequenceItemWrite(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().itemEndWriteImpl(s, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextSequence<false>::instance().itemEndWriteImpl(s, CContext{},
+                                                                            context));
     }
     static void sequenceEndWrite(std::ostream& s) {
         CCallStackDebugContext context;
-        (void)detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().endWriteImpl(s, CContext{}, context));
+        (void)detail::legacy_result_value(
+            detail::CNativeTextSequence<false>::instance().endWriteImpl(s, CContext{}, context));
     }
     // The count is unused whenever sequence_has_item is present.
     static std::size_t sequenceBeginRead(std::istream& s) {
         CCallStackDebugContext context;
-        return detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().beginReadImpl(s, CContext{}, context)).value_or(0);
+        return detail::legacy_result_value(
+                   detail::CNativeTextSequence<false>::instance().beginReadImpl(s, CContext{},
+                                                                                context))
+            .value_or(0);
     }
     static bool sequenceHasItem(std::istream& s) {
         CCallStackDebugContext context;
-        return detail::legacy_result_value(detail::CNativeTextSequence<false>::instance().hasItemImpl(s, CContext{}, context));
+        return detail::legacy_result_value(
+            detail::CNativeTextSequence<false>::instance().hasItemImpl(s, CContext{}, context));
     }
     static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
         CCallStackDebugContext ctx;
@@ -150,8 +175,8 @@ struct CText : CLegacyText {
 namespace detail {
 inline void text_line(std::ostream& s, const CContext& c) {
     CCallStackDebugContext context;
-    (void)legacy_result_value(text_line_impl(s, text_syntax(c).m_indentation,
-                                            s.iword(text_depth_slot()), context));
+    (void)legacy_result_value(
+        text_line_impl(s, text_syntax(c).m_indentation, s.iword(text_depth_slot()), context));
 }
 inline void text_object_begin(std::ostream& s, const CContext& c) {
     CCallStackDebugContext context;

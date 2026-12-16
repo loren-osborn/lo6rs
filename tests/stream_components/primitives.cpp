@@ -31,50 +31,64 @@ void primitive_validation() {
     CContext native_context;
     // Exercise the physical identity dispatcher both with and without a
     // configured document; null, malformed address and truncated input.
-    for (auto encoding : {BinaryReferenceEncoding::NUMERIC, BinaryReferenceEncoding::LEGACY_STRING}) {
+    for (auto encoding :
+         {BinaryReferenceEncoding::NUMERIC, BinaryReferenceEncoding::LEGACY_STRING}) {
         auto configuration = CBinaryConfiguration::packed();
         configuration.m_references = encoding;
         CCompiledStreamValues identity_plan(binary_detail::value_configuration(configuration),
-            StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT);
+                                            StreamDocumentKind::BINARY,
+                                            StreamPoolAvailability::ABSENT);
         const auto layout = binary_detail::section_layout(configuration, identity_plan);
         const auto index = little_endian_index32();
         const auto framing = positional_field();
         CContext identity_context;
         binary_detail::CSession document(configuration, identity_plan, layout, *index, *index,
-            *framing, StreamDirection::WRITE, identity_context);
+                                         *framing, StreamDirection::WRITE, identity_context);
         for (bool configured : {false, true}) {
             lo6rs::serialization::detail::context_execution(identity_context).m_pBinaryDocument =
                 configured ? &document : nullptr;
-            for (auto mode : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
+            for (auto mode :
+                 {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
                 identity_context.identityEncoding() = mode;
                 CCallStackDebugContext identity_ctx;
-                using lo6rs::serialization::detail::write_object_identity_impl;
                 using lo6rs::serialization::detail::read_object_identity_impl;
+                using lo6rs::serialization::detail::write_object_identity_impl;
                 const bool numeric = mode == ObjectIdentityEncoding::ADDRESS32 ||
-                    (configured && encoding == BinaryReferenceEncoding::NUMERIC);
+                                     (configured && encoding == BinaryReferenceEncoding::NUMERIC);
                 std::stringstream bytes;
-                LO6RS_TEST_CHECK(write_object_identity_impl<CBinary>(bytes, "42", identity_context, identity_ctx).hasValue());
-                LO6RS_TEST_CHECK(write_object_identity_impl<CBinary>(bytes, "", identity_context, identity_ctx).hasValue());
+                LO6RS_TEST_CHECK(
+                    write_object_identity_impl<CBinary>(bytes, "42", identity_context, identity_ctx)
+                        .hasValue());
+                LO6RS_TEST_CHECK(
+                    write_object_identity_impl<CBinary>(bytes, "", identity_context, identity_ctx)
+                        .hasValue());
                 LO6RS_TEST_CHECK(bytes.str() == (numeric ? std::string("\x2a\0\0\0\0\0\0\0", 8)
-                    : std::string("\x02\0\0\0" "42\0\0\0\0", 10)));
-                const auto id = read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx);
+                                                         : std::string("\x02\0\0\0"
+                                                                       "42\0\0\0\0",
+                                                                       10)));
+                const auto id =
+                    read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx);
                 LO6RS_TEST_CHECK(id.hasValue() && id.value() == "42");
-                const auto null_id = read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx);
+                const auto null_id =
+                    read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx);
                 LO6RS_TEST_CHECK(null_id.hasValue() && null_id.value().empty());
-                LO6RS_TEST_CHECK(read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx).encounteredError());
+                LO6RS_TEST_CHECK(
+                    read_object_identity_impl<CBinary>(bytes, identity_context, identity_ctx)
+                        .encounteredError());
                 if (numeric) {
                     std::stringstream malformed;
-                    const auto invalid = write_object_identity_impl<CBinary>(malformed, "042", identity_context, identity_ctx);
+                    const auto invalid = write_object_identity_impl<CBinary>(
+                        malformed, "042", identity_context, identity_ctx);
                     LO6RS_TEST_CHECK(invalid.encounteredError() && malformed.str().empty());
                 }
             }
         }
     }
 
-    for (const auto& codec : {quoted_string(), terminated_string(),
-                              length_prefixed_string(network_index32()),
-                              length_prefixed_terminated_string(varuint_index()),
-                              hex_text_string(length_prefixed_string(network_index32()))}) {
+    for (const auto& codec :
+         {quoted_string(), terminated_string(), length_prefixed_string(network_index32()),
+          length_prefixed_terminated_string(varuint_index()),
+          hex_text_string(length_prefixed_string(network_index32()))}) {
         std::stringstream bytes;
         LO6RS_TEST_CHECK(codec->tryWrite(bytes, "abc", native_context).hasValue());
         const auto decoded = codec->tryRead(bytes, native_context);
@@ -88,18 +102,22 @@ void primitive_validation() {
         LO6RS_TEST_CHECK(codec->tryRead(empty, native_context).encounteredError());
     }
     std::stringstream terminated;
-    LO6RS_TEST_CHECK(terminated_string()->tryWrite(terminated, std::string_view("a\0b", 3),
-                                                  native_context).encounteredError());
+    LO6RS_TEST_CHECK(terminated_string()
+                         ->tryWrite(terminated, std::string_view("a\0b", 3), native_context)
+                         .encounteredError());
     LO6RS_TEST_CHECK(terminated.str().empty());
     auto length_terminal = length_prefixed_terminated_string(varuint_index());
-    std::istringstream missing_nul(std::string("\x01" "ax", 3));
+    std::istringstream missing_nul(std::string("\x01"
+                                               "ax",
+                                               3));
     LO6RS_TEST_CHECK(length_terminal->tryRead(missing_nul, native_context).encounteredError());
     auto hex_codec = hex_text_string(terminated_string());
     std::istringstream malformed_hex("\"0g\"");
     LO6RS_TEST_CHECK(hex_codec->tryRead(malformed_hex, native_context).encounteredError());
     std::istringstream trailing_hex("\"610062\"");
     LO6RS_TEST_CHECK(hex_codec->tryRead(trailing_hex, native_context).encounteredError());
-    LO6RS_TEST_CHECK(dictionary_string()->tryWrite(terminated, "abc", native_context).encounteredError());
+    LO6RS_TEST_CHECK(
+        dictionary_string()->tryWrite(terminated, "abc", native_context).encounteredError());
     LO6RS_TEST_CHECK(dictionary_string()->tryRead(terminated, native_context).encounteredError());
     auto text = CStreamValueConfiguration::text();
     text.m_pStrings = length_prefixed_string(network_index32());
@@ -133,32 +151,41 @@ void primitive_validation() {
     CCallStackDebugContext ctx;
     CCallStackDebugContext::CFrame frame(ctx, {"outer configured string"});
     std::stringstream role_bytes;
-    LO6RS_TEST_CHECK(role_session.writeStringImpl(role_bytes, "abc", configured, ctx,
-                                                   StreamStringRole::ENUM_NAME).hasValue());
+    LO6RS_TEST_CHECK(
+        role_session
+            .writeStringImpl(role_bytes, "abc", configured, ctx, StreamStringRole::ENUM_NAME)
+            .hasValue());
     LO6RS_TEST_CHECK(role_bytes.str() == std::string("\0\0\0\3abc", 7));
-    const auto role_read = role_session.readStringImpl(role_bytes, configured, ctx, StreamStringRole::ENUM_NAME);
+    const auto role_read =
+        role_session.readStringImpl(role_bytes, configured, ctx, StreamStringRole::ENUM_NAME);
     LO6RS_TEST_CHECK(role_read.hasValue() && role_read.value() == "abc");
     const auto bad_role = static_cast<StreamStringRole>(99);
     const auto invalid_role = role_session.readStringImpl(role_bytes, configured, ctx, bad_role);
-    LO6RS_TEST_CHECK(invalid_role.encounteredError() && invalid_role.describeError().find("outer configured string") != std::string::npos);
+    LO6RS_TEST_CHECK(invalid_role.encounteredError() &&
+                     invalid_role.describeError().find("outer configured string") !=
+                         std::string::npos);
     auto type_ptr = value_type<std::string>();
     const auto& binary = format<CBinary>();
     LO6RS_TEST_CHECK(type_ptr->supportsResultIO(binary, configured));
     std::stringstream native_bytes;
     const std::string source = "abc";
-    LO6RS_TEST_CHECK(type_ptr->writeImpl(native_bytes, &source, binary, configured, ctx).hasValue());
+    LO6RS_TEST_CHECK(
+        type_ptr->writeImpl(native_bytes, &source, binary, configured, ctx).hasValue());
     LO6RS_TEST_CHECK(native_bytes.str() == std::string("abc\0", 4));
     std::string destination = "old";
-    LO6RS_TEST_CHECK(type_ptr->readImpl(native_bytes, &destination, binary, configured, ctx).hasValue() && destination == source);
+    LO6RS_TEST_CHECK(
+        type_ptr->readImpl(native_bytes, &destination, binary, configured, ctx).hasValue() &&
+        destination == source);
     std::istringstream broken("no terminator");
     const auto failed_read = type_ptr->readImpl(broken, &destination, binary, configured, ctx);
     LO6RS_TEST_CHECK(failed_read.encounteredError() && destination == source &&
-        failed_read.describeError().find("configured string") != std::string::npos);
+                     failed_read.describeError().find("configured string") != std::string::npos);
     std::pmr::monotonic_buffer_resource allocator;
     std::pmr::string managed("old", &allocator);
     auto managed_ptr = value_type<std::pmr::string>();
     std::istringstream managed_bytes(std::string("abc\0", 4));
-    LO6RS_TEST_CHECK(managed_ptr->readImpl(managed_bytes, &managed, binary, configured, ctx).hasValue());
+    LO6RS_TEST_CHECK(
+        managed_ptr->readImpl(managed_bytes, &managed, binary, configured, ctx).hasValue());
     LO6RS_TEST_CHECK(managed == "abc" && managed.get_allocator().resource() == &allocator);
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing_ctx(ErrorPropagation::THROW_EXCEPTION);

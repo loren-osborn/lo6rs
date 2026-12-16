@@ -28,27 +28,33 @@ void dictionary() {
     append_text(expected, entries[1]);
     const auto result = canonical_string_dictionary_impl(entries, {expected.size(), 64}, ctx);
     check(!result.encounteredError() && result.value() == expected);
-    const auto short_result = canonical_string_dictionary_impl(entries, {expected.size() - 1, 64}, ctx);
-    check(short_result.encounteredError() && short_result.getError()->code() == ErrorCode::OUTPUT_SIZE_EXCEEDED);
+    const auto short_result =
+        canonical_string_dictionary_impl(entries, {expected.size() - 1, 64}, ctx);
+    check(short_result.encounteredError() &&
+          short_result.getError()->code() == ErrorCode::OUTPUT_SIZE_EXCEEDED);
     entries.push_back(entries[1]);
     const auto duplicate = canonical_string_dictionary_impl(entries, {}, ctx);
-    check(duplicate.encounteredError() && duplicate.getError()->code() == ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(duplicate.encounteredError() &&
+          duplicate.getError()->code() == ErrorCode::INVALID_STREAM_CONFIGURATION);
 }
 void classes_and_vocabulary() {
     CCallStackDebugContext ctx;
-    std::vector<CBinaryClassLayout> classes{{"Base", {}, {{"x", {"int", {}, {}}}}},
+    std::vector<CBinaryClassLayout> classes{
+        {"Base", {}, {{"x", {"int", {}, {}}}}},
         {"Derived", 0, {{"y", {"sequence", {}, {{"int", {}, {}}}}}}}};
     const auto dictionary = canonical_class_dictionary_impl(classes, {}, ctx);
     const auto description = canonical_class_description_impl(classes, 1, {}, ctx);
     check(!dictionary.encounteredError() && !description.encounteredError());
     check(dictionary.value() != description.value());
-    const auto exact = canonical_class_dictionary_impl(classes, {dictionary.value().size(), 64}, ctx);
+    const auto exact =
+        canonical_class_dictionary_impl(classes, {dictionary.value().size(), 64}, ctx);
     check(!exact.encounteredError() && exact.value() == dictionary.value());
     auto bad = canonical_class_description_impl(classes, classes.size(), {}, ctx);
     check(bad.encounteredError());
     classes[1].m_parent = 1;
     auto cycle = canonical_class_dictionary_impl(classes, {}, ctx);
-    check(cycle.encounteredError() && cycle.getError()->describe().find("Derived") != std::string::npos);
+    check(cycle.encounteredError() &&
+          cycle.getError()->describe().find("Derived") != std::string::npos);
     classes[1].m_parent = 0;
     classes[1].m_properties[0].m_name = "x";
     check(canonical_class_dictionary_impl(classes, {}, ctx).encounteredError());
@@ -70,22 +76,25 @@ void resource_mapping() {
     expected.push_back('\0');
     expected.push_back('\1');
     append_text(expected, "");
-    const auto result = canonical_resource_mapping_impl("resources", entries, {expected.size(), 64}, ctx);
+    const auto result =
+        canonical_resource_mapping_impl("resources", entries, {expected.size(), 64}, ctx);
     check(!result.encounteredError() && result.value() == expected);
     check(canonical_resource_mapping_impl("", entries, {}, ctx).encounteredError());
-    check(canonical_resource_mapping_impl("resources", entries, {expected.size() - 1, 64}, ctx).encounteredError());
+    check(canonical_resource_mapping_impl("resources", entries, {expected.size() - 1, 64}, ctx)
+              .encounteredError());
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool rejected = false;
     try {
         (void)canonical_resource_mapping_impl("", entries, {}, throwing);
     } catch (const CException& error) {
-        rejected = error.error().code() == ErrorCode::INVALID_STREAM_CONFIGURATION && error.context();
+        rejected =
+            error.error().code() == ErrorCode::INVALID_STREAM_CONFIGURATION && error.context();
     }
     check(rejected);
 #endif
 }
-}
+} // namespace
 int main() {
     dictionary();
     classes_and_vocabulary();

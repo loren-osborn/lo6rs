@@ -16,7 +16,8 @@ inline DigestVerification verify_region_digest(const CStreamDigest& algorithm,
                                                const CDigestEvidence& evidence,
                                                std::span<const CByteDigestRegion> regions,
                                                const CContext& c = {}) {
-    return detail::legacy_result_value(tryVerifyRegionDigest(algorithm, evidence, regions, c.limits()));
+    return detail::legacy_result_value(
+        tryVerifyRegionDigest(algorithm, evidence, regions, c.limits()));
 }
 } // namespace lo6rs::serialization
 #endif

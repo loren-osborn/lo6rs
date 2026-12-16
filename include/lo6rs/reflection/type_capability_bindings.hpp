@@ -148,7 +148,8 @@ template <class D> constexpr const CCollectionCapability* bind_collection_capabi
     if constexpr (table.m_pFixedExtent || table.m_pElements || table.m_pCompose ||
                   table.m_pElementCount || table.m_pConstElementAddress ||
                   table.m_pMutableElementAddress || table.m_pElementsImpl || table.m_pComposeImpl ||
-                  table.m_pElementCountImpl || table.m_pConstElementAddressImpl || table.m_pMutableElementAddressImpl)
+                  table.m_pElementCountImpl || table.m_pConstElementAddressImpl ||
+                  table.m_pMutableElementAddressImpl)
         return &table;
     else
         return nullptr;

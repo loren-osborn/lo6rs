@@ -182,7 +182,8 @@ template <class F> void direct(unsigned int mode, bool custom_bool = false) {
     check(plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)) == original,
           "ordinary application override ignored");
     registry.removeClassMode(mode, Point::GetStaticClassInfo());
-    registry.registerClassDocument(mode, Point::GetStaticClassInfo(), CDocumentConfiguration::text());
+    registry.registerClassDocument(mode, Point::GetStaticClassInfo(),
+                                   CDocumentConfiguration::text());
     rejects([&] { (void)plan_ptr->encodeObject(source, registry.binaryInlineContext(mode)); });
     registry.removeClassMode(mode, Point::GetStaticClassInfo());
     CReflectedRecordLayout text(Point::GetStaticClassInfo());
@@ -404,7 +405,8 @@ void traversal(unsigned int mode, bool packed_bool) {
     const auto tree = selected.str();
     check(tree != ordinary.str(), "tree did not select embedded record");
     std::istringstream tree_in(tree + "!");
-    auto result_ptr = plan_ptr->readTree(tree_in, options, CTraversalEnvelope::GetStaticClassInfo());
+    auto result_ptr =
+        plan_ptr->readTree(tree_in, options, CTraversalEnvelope::GetStaticClassInfo());
     verify(dynamic_cast<const CTraversalEnvelope&>(*result_ptr));
     check(tree_in.get() == '!', "tree consumed following byte");
     const Point independent{99, 100};

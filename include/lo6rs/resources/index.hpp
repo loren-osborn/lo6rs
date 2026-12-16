@@ -46,12 +46,15 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
             list_ptr->release(i);
         }
     }
-    void release() noexcept { releaseOwned(m_pList, m_index); }
+    void release() noexcept {
+        releaseOwned(m_pList, m_index);
+    }
     static CResult<std::monostate> retainChecked(List* list_ptr, std::int32_t i,
                                                  CCallStackDebugContext& ctx) {
         if (i == NULL_RESOURCE_INDEX) {
             if constexpr (!Nullable)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION, "nonnullable resource index"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION,
+                                       "nonnullable resource index"));
             return std::monostate{};
         }
         return list_ptr->retainImpl(i, ctx);
@@ -143,8 +146,8 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
 
     template <class Callback>
     CResult<std::int32_t> changeImpl(std::int32_t next, std::shared_ptr<List> next_owner_ptr,
-                                    List* next_list_ptr, Callback&& callback,
-                                    CCallStackDebugContext& ctx) {
+                                     List* next_list_ptr, Callback&& callback,
+                                     CCallStackDebugContext& ctx) {
         const auto old = m_index;
         if (next != NULL_RESOURCE_INDEX && !next_list_ptr)
             next_list_ptr = &Accessor();
@@ -152,11 +155,13 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
             next_owner_ptr = m_pOwner;
         if constexpr (!Nullable) {
             if (next == NULL_RESOURCE_INDEX)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION, "nonnullable resource index"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION,
+                                       "nonnullable resource index"));
         }
         if (old != NULL_RESOURCE_INDEX &&
             (!m_pList->supportsResultRetention() || !m_pList->validId(old) || !m_pList->count(old)))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION, "invalid or unmigrated old resource retention"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION,
+                                   "invalid or unmigrated old resource retention"));
         if (old == next && m_pList == next_list_ptr) {
             if (next_owner_ptr)
                 m_pOwner = std::move(next_owner_ptr);
@@ -164,14 +169,16 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
         }
         auto& active_indices = activeSetters();
         if (std::find(active_indices.begin(), active_indices.end(), this) != active_indices.end())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RESOURCE_OPERATION, "reentrant resource setter"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_RESOURCE_OPERATION, "reentrant resource setter"));
         active_indices.push_back(this);
         CTransaction transaction{active_indices, next_list_ptr, next};
         const auto retained = retainChecked(next_list_ptr, next, ctx);
         if (retained.encounteredError())
             return CResult<std::int32_t>::propagateFailure(retained);
         transaction.m_bRetained = next != NULL_RESOURCE_INDEX;
-        const auto accepted = std::invoke(std::forward<Callback>(callback), std::as_const(*this), old, next, ctx);
+        const auto accepted =
+            std::invoke(std::forward<Callback>(callback), std::as_const(*this), old, next, ctx);
         if (accepted.encounteredError())
             return CResult<std::int32_t>::propagateFailure(accepted);
         if (old != NULL_RESOURCE_INDEX) {
@@ -196,7 +203,7 @@ public:
         return createChecked(i, serialization::detail::construction_catalog<List>(), nullptr, ctx);
     }
     static CResult<CResourceIndex> createImpl(std::int32_t i, std::shared_ptr<List> owner_ptr,
-                                             CCallStackDebugContext& ctx) {
+                                              CCallStackDebugContext& ctx) {
         return createChecked(i, std::move(owner_ptr), nullptr, ctx);
     }
     CResult<CResourceIndex> withIndexImpl(std::int32_t i, CCallStackDebugContext& ctx) const {
@@ -205,14 +212,16 @@ public:
     /// A checked callback returns a result. A rejected replacement releases
     /// its staged retention and leaves the existing catalog and slot intact.
     template <class Callback>
-    CResult<std::int32_t> setImpl(std::int32_t next, Callback&& callback, CCallStackDebugContext& ctx) {
+    CResult<std::int32_t> setImpl(std::int32_t next, Callback&& callback,
+                                  CCallStackDebugContext& ctx) {
         return changeImpl(next, m_pOwner, m_pList, std::forward<Callback>(callback), ctx);
     }
     template <auto A, bool N, class O, class Callback>
         requires(A == Accessor)
     CResult<std::int32_t> setImpl(const CResourceIndex<A, N, O>& next, Callback&& callback,
-                                 CCallStackDebugContext& ctx) {
-        return changeImpl(next.index(), next.m_pOwner, next.m_pList, std::forward<Callback>(callback), ctx);
+                                  CCallStackDebugContext& ctx) {
+        return changeImpl(next.index(), next.m_pOwner, next.m_pList,
+                          std::forward<Callback>(callback), ctx);
     }
     CResourceIndex() : CResourceIndex(Nullable ? NULL_RESOURCE_INDEX : 0) {}
     explicit CResourceIndex(std::int32_t i)

@@ -43,7 +43,7 @@ public:
         auto found = m_codes.find(name);
         if (found == m_codes.end())
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
-                "resource identity absent from indexed mapping"));
+                                   "resource identity absent from indexed mapping"));
         return found->second;
     }
     /// Returned view borrows this immutable snapshot.
@@ -52,7 +52,7 @@ public:
             return std::string_view{};
         if (code > m_entries.size() || !m_entries[code - 1])
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
-                "invalid indexed resource reference"));
+                                   "invalid indexed resource reference"));
         return std::string_view(*m_entries[code - 1]);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -169,13 +169,13 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
             m_mapping.emplace(std::move(candidate));
         }
         CResult<std::size_t> resourceCodeImpl(std::string_view name,
-            CCallStackDebugContext& ctx) const override {
+                                              CCallStackDebugContext& ctx) const override {
             if (!m_mapping)
                 LO6RS_FAIL(ctx, CError("indexed resource mapping not yet available"));
             return m_mapping->codeForImpl(name, ctx);
         }
         CResult<std::string> resourceNameImpl(std::size_t code,
-            CCallStackDebugContext& ctx) const override {
+                                              CCallStackDebugContext& ctx) const override {
             if (!m_mapping)
                 LO6RS_FAIL(ctx, CError("indexed resource mapping not yet available"));
             const auto name = m_mapping->nameForImpl(code, ctx);

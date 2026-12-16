@@ -5,7 +5,10 @@
 using namespace lo6rs;
 namespace {
 void check(bool condition, std::source_location loc = std::source_location::current()) {
-    if (!condition) { std::fprintf(stderr, "failed at %u\n", loc.line()); std::abort(); }
+    if (!condition) {
+        std::fprintf(stderr, "failed at %u\n", loc.line());
+        std::abort();
+    }
 }
 struct CItem : CObject {
     int m_value = 3;
@@ -19,7 +22,8 @@ void test_section(const CItem& source, const serialization::CFormat& f) {
     CContext context;
     CCallStackDebugContext ctx;
     std::ostringstream native, legacy;
-    check(serialization::detail::write_dynamic_section_impl(native, source, f, context, ctx).hasValue());
+    check(serialization::detail::write_dynamic_section_impl(native, source, f, context, ctx)
+              .hasValue());
     serialization::detail::write_dynamic_section(legacy, source, f, context);
     check(native.str() == legacy.str());
     // Independently form the same two sorted triples using the public native
@@ -64,23 +68,27 @@ void test_section(const CItem& source, const serialization::CFormat& f) {
     std::istringstream good(native.str());
     auto result = serialization::detail::read_dynamic_section_impl(good, f, context, ctx);
     check(result.hasValue());
-    check(target.setDynamicPropertiesImpl(lo6rs::detail::take_fresh_success(std::move(result)), ctx).hasValue());
+    check(target.setDynamicPropertiesImpl(lo6rs::detail::take_fresh_success(std::move(result)), ctx)
+              .hasValue());
     check(target.dynamicProperties().size() == 2);
     check(target.dynamicProperty("x").m_value.get<int>() == 3);
     check(target.dynamicProperty("y").m_value.get<std::string>() == "hello");
     const auto* original = target.dynamicProperty("x").m_value.address();
     for (std::size_t n = 0; n < native.str().size(); ++n) {
         std::istringstream truncated(native.str().substr(0, n));
-        auto rejected = serialization::detail::read_dynamic_section_impl(truncated, f, context, ctx);
+        auto rejected =
+            serialization::detail::read_dynamic_section_impl(truncated, f, context, ctx);
         check(rejected.encounteredError());
         check(target.dynamicProperty("x").m_value.address() == original);
     }
     context.limits().m_maxCollection = 1;
     std::ostringstream limited;
-    check(serialization::detail::write_dynamic_section_impl(limited, source, f, context, ctx).encounteredError());
+    check(serialization::detail::write_dynamic_section_impl(limited, source, f, context, ctx)
+              .encounteredError());
     check(limited.str().empty());
     std::istringstream too_many(native.str());
-    check(serialization::detail::read_dynamic_section_impl(too_many, f, context, ctx).encounteredError());
+    check(serialization::detail::read_dynamic_section_impl(too_many, f, context, ctx)
+              .encounteredError());
 }
 void test() {
     CItem object;
@@ -89,7 +97,8 @@ void test() {
     configure_dynamic_properties({{"int", integer_type<int>(1, 10)}, {"text", string_type()}});
     check(object.addDynamicPropertyImpl("x", "int", 3, ctx).hasValue());
     check(object.addDynamicPropertyImpl("y", "text", std::string("hello"), ctx).hasValue());
-    for (auto f : serialization::formats()) test_section(object, *f);
+    for (auto f : serialization::formats())
+        test_section(object, *f);
     const auto* address = object.dynamicProperty("x").m_value.address();
     check(object.addDynamicPropertyImpl("Value", "int", 4, ctx).encounteredError());
     check(object.addDynamicPropertyImpl("value", "int", 4, ctx).encounteredError());
@@ -97,7 +106,8 @@ void test() {
     check(object.addDynamicPropertyImpl("z", "missing", 4, ctx).encounteredError());
     check(object.addDynamicPropertyImpl(DYNAMIC_SECTION_NAME, "int", 4, ctx).encounteredError());
     auto invalid = object.setDynamicPropertyImpl("x", 11, ctx);
-    check(invalid.encounteredError() && invalid.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+    check(invalid.encounteredError() &&
+          invalid.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
     check(object.dynamicProperty("x").m_value.address() == address);
     check(object.renameDynamicPropertyImpl("x", "y", ctx).encounteredError());
     check(object.eraseDynamicPropertyImpl("missing", ctx).encounteredError());
@@ -113,10 +123,15 @@ void test() {
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
-    try { (void)object.setDynamicPropertyImpl("z", 0, throwing); }
-    catch (const CException& e) { caught = e.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION; }
+    try {
+        (void)object.setDynamicPropertyImpl("z", 0, throwing);
+    } catch (const CException& e) {
+        caught = e.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION;
+    }
     check(caught && object.dynamicProperty("z").m_value.get<int>() == 7);
 #endif
 }
+} // namespace
+int main() {
+    test();
 }
-int main() { test(); }

@@ -30,6 +30,7 @@ class CStaticClassBuild {
     std::optional<CNormalClassInfo>& m_storage;
     CNormalClassInfo*& m_pSlot;
     bool m_bComplete = false;
+
 public:
     CStaticClassBuild(std::optional<CNormalClassInfo>& storage, CNormalClassInfo*& slot)
         : m_storage(storage), m_pSlot(slot) {
@@ -56,13 +57,16 @@ inline memory::Vector<CClassReference>& registry_entries() {
     return value;
 }
 inline const auto& registry() {
-    static const auto view = std::views::all(std::as_const(registry_entries())) |
+    static const auto view =
+        std::views::all(std::as_const(registry_entries())) |
         std::views::transform([](const CClassReference& entry) { return entry.get(); });
     return view;
 }
-inline CResult<std::monostate> publish_class_impl(CClassInfo& info, const CMetadataSchema& (*schema)(),
-    bool require_keys_bool, CCallStackDebugContext& ctx, bool allow_legacy_bool) {
-    CCallStackDebugContext::CFrame frame(ctx, {"publish class", {}, {}, std::string(info.name().m_programmatic)});
+inline CResult<std::monostate>
+publish_class_impl(CClassInfo& info, const CMetadataSchema& (*schema)(), bool require_keys_bool,
+                   CCallStackDebugContext& ctx, bool allow_legacy_bool) {
+    CCallStackDebugContext::CFrame frame(
+        ctx, {"publish class", {}, {}, std::string(info.name().m_programmatic)});
     auto check_names = [&]() -> CResult<bool> {
         for (auto class_ptr : registry()) {
             if (class_ptr == &info)
@@ -72,7 +76,8 @@ inline CResult<std::monostate> publish_class_impl(CClassInfo& info, const CMetad
                 LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_CLASS_NAME, "duplicate class name"));
         }
         if (info.isPublished())
-            LO6RS_FAIL(ctx, CError(ErrorCode::CLASS_DEFINITION_PUBLISHED, "class definition already published"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::CLASS_DEFINITION_PUBLISHED,
+                                   "class definition already published"));
         return true;
     };
     auto names = check_names();
@@ -97,17 +102,21 @@ inline CResult<std::monostate> publish_class_impl(CClassInfo& info, const CMetad
 // Application definitions still require the application's vocabulary, including
 // internal definitions with application-supplied optional metadata.
 inline CResult<std::monostate> register_class_impl(CClassInfo& info, bool internal_bool,
-    CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
+                                                   CCallStackDebugContext& ctx,
+                                                   bool allow_legacy_bool = false) {
     return publish_class_impl(info, &metadata_schema, !internal_bool, ctx, allow_legacy_bool);
 }
 // Library-owned fundamental definitions contain no application metadata.
 // Do not invoke the application provider while constructing its own descriptors.
 inline CResult<std::monostate> register_builtin_class_impl(CClassInfo& info,
-    CCallStackDebugContext& ctx) {
-    return publish_class_impl(info, []() -> const CMetadataSchema& {
-        static const CMetadataSchema empty;
-        return empty;
-    }, false, ctx, false);
+                                                           CCallStackDebugContext& ctx) {
+    return publish_class_impl(
+        info,
+        []() -> const CMetadataSchema& {
+            static const CMetadataSchema empty;
+            return empty;
+        },
+        false, ctx, false);
 }
 #if LO6RS_HAS_EXCEPTIONS
 inline void register_builtin_class(CClassInfo& info) {
@@ -137,14 +146,18 @@ namespace detail {
 // Transfer ownership before publication and remove this exact owner on any
 // failed validation, including reentrant registration of another class.
 inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CClassInfo> info_ptr,
-    RuntimeClassFactory factory, CCallStackDebugContext& ctx, bool allow_legacy_bool = false) {
+                                                              RuntimeClassFactory factory,
+                                                              CCallStackDebugContext& ctx,
+                                                              bool allow_legacy_bool = false) {
     if (!info_ptr || !factory || info_ptr->inspectionOnly() || info_ptr->isPublished())
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime class requires an unpublished descriptor and factory"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                               "runtime class requires an unpublished descriptor and factory"));
     const auto& registered = registry();
     if (!info_ptr->parent() || info_ptr->parent()->recoveryOnly() ||
         info_ptr->parent()->inspectionOnly() ||
         std::find(registered.begin(), registered.end(), info_ptr->parent()) == registered.end())
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime class requires a registered parent"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION,
+                               "runtime class requires a registered parent"));
     auto* descriptor_ptr = info_ptr.get();
     info_ptr->m_factory = [descriptor_ptr, factory = std::move(factory)] {
         return factory(*descriptor_ptr); // CClassInfo::create validates the result.
@@ -174,8 +187,8 @@ inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CC
 } // namespace detail
 /// Transfer an unpublished runtime class to the permanent registry. The
 /// supplied factory is retained, not called until an instance is requested.
-[[nodiscard]] inline CResult<const CClassInfo*> try_register_runtime_class(
-    std::unique_ptr<CClassInfo> info_ptr, RuntimeClassFactory factory) {
+[[nodiscard]] inline CResult<const CClassInfo*>
+try_register_runtime_class(std::unique_ptr<CClassInfo> info_ptr, RuntimeClassFactory factory) {
     CCallStackDebugContext ctx;
     return detail::register_runtime_class_impl(std::move(info_ptr), std::move(factory), ctx);
 }
@@ -183,7 +196,8 @@ inline CResult<const CClassInfo*> register_runtime_class_impl(std::unique_ptr<CC
 inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info_ptr,
                                                 RuntimeClassFactory factory) {
     CCallStackDebugContext ctx;
-    const auto result = detail::register_runtime_class_impl(std::move(info_ptr), std::move(factory), ctx, true);
+    const auto result =
+        detail::register_runtime_class_impl(std::move(info_ptr), std::move(factory), ctx, true);
     if (result.encounteredError())
         throw std::invalid_argument(result.describeError());
     return *result.value();
@@ -203,7 +217,8 @@ inline const CClassInfo& CObject::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CStaticClassBuild guard{storage, info_ptr};
-    auto class_ptr = guard.construct(CName{"lo6rs::CObject", "Object"}, nullptr, &CObject::GetStaticClassInfo);
+    auto class_ptr =
+        guard.construct(CName{"lo6rs::CObject", "Object"}, nullptr, &CObject::GetStaticClassInfo);
     class_ptr->setNativeObjectType<CObject>();
     detail::register_builtin_class(*class_ptr);
     guard.complete();

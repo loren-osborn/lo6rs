@@ -4,10 +4,17 @@
 using namespace lo6rs;
 using namespace lo6rs::resources;
 namespace {
-struct Tag { using Dependencies = CDependencies<>; };
-struct Other { using Dependencies = CDependencies<>; };
-void check(bool value) { if (!value) std::abort(); }
+struct Tag {
+    using Dependencies = CDependencies<>;
+};
+struct Other {
+    using Dependencies = CDependencies<>;
+};
+void check(bool value) {
+    if (!value)
+        std::abort();
 }
+} // namespace
 int main() {
     DynamicResourceList<int, Tag> list({"numbers", "Numbers"});
     DynamicResourceList<int, Other> other({"other", "Other"});
@@ -26,7 +33,8 @@ int main() {
     check(erased.retainImpl(a, ctx).hasValue() && list.count(a) == 1 && !list.resident(a));
     {
         catalog_detail::CLoadingScope scope(&other);
-        check(erased.retainImpl(a, ctx).getError()->code() == ErrorCode::INVALID_RESOURCE_OPERATION);
+        check(erased.retainImpl(a, ctx).getError()->code() ==
+              ErrorCode::INVALID_RESOURCE_OPERATION);
         check(list.count(a) == 1);
     }
     check(erased.releaseImpl(a, ctx).hasValue() && list.count(a) == 0);
@@ -49,8 +57,11 @@ int main() {
 #if LO6RS_ENABLE_EXCEPTIONS
     CCallStackDebugContext throwing(ErrorPropagation::THROW_EXCEPTION);
     bool caught = false;
-    try { (void)erased.retainImpl(b, throwing); }
-    catch (const CException& e) { caught = e.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION; }
+    try {
+        (void)erased.retainImpl(b, throwing);
+    } catch (const CException& e) {
+        caught = e.error().code() == ErrorCode::PROPERTY_RANGE_VIOLATION;
+    }
     check(caught);
 #endif
 }

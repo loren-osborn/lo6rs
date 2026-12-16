@@ -40,7 +40,9 @@ public:
             return owner_ptr->get();
         return std::get<const CClassInfo*>(m_value);
     }
-    bool operator==(const CClassReference& rhs) const { return get() == rhs.get(); }
+    bool operator==(const CClassReference& rhs) const {
+        return get() == rhs.get();
+    }
 };
 /// Compare published identities without storing resolved native addresses.
 struct CClassReferenceLess {

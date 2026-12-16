@@ -65,7 +65,8 @@ static void check_normal_initialization() {
     CRecursiveDefinition object;
     const auto& descriptor = object.GetClassInfo();
     LO6RS_TEST_CHECK(&descriptor == &CRecursiveDefinition::GetStaticClassInfo());
-    LO6RS_TEST_CHECK(descriptor.parent() == &CObject::GetStaticClassInfo() && descriptor.isPublished());
+    LO6RS_TEST_CHECK(descriptor.parent() == &CObject::GetStaticClassInfo() &&
+                     descriptor.isPublished());
     const CClassReference reference(&descriptor);
     LO6RS_TEST_CHECK(reference.accessor() == &CRecursiveDefinition::GetStaticClassInfo);
     LO6RS_TEST_CHECK(reference.get() == &descriptor);

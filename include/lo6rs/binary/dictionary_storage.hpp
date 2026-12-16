@@ -10,31 +10,43 @@
 
 namespace lo6rs::serialization {
 namespace binary_detail {
-inline CResult<std::monostate> validate_stored_dictionary_codecs_impl(
-    const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
-    const std::shared_ptr<const CStreamStringCodec>& entry_ptr, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate>
+validate_stored_dictionary_codecs_impl(const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
+                                       const std::shared_ptr<const CStreamStringCodec>& entry_ptr,
+                                       CCallStackDebugContext& ctx) {
     if (!count_ptr || !entry_ptr)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing stored dictionary codec"));
-    if (const auto status = stream_detail::require_representation_impl(count_ptr->representation(), StreamDocumentKind::BINARY, ctx); status.encounteredError())
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                               "missing stored dictionary codec"));
+    if (const auto status = stream_detail::require_representation_impl(
+            count_ptr->representation(), StreamDocumentKind::BINARY, ctx);
+        status.encounteredError())
         return status;
-    if (const auto status = stream_detail::require_representation_impl(entry_ptr->representation(), StreamDocumentKind::BINARY, ctx); status.encounteredError())
+    if (const auto status = stream_detail::require_representation_impl(
+            entry_ptr->representation(), StreamDocumentKind::BINARY, ctx);
+        status.encounteredError())
         return status;
-    if (const auto status = stream_detail::require_index_boundary_impl(count_ptr->boundaryContract(), ctx); status.encounteredError())
+    if (const auto status =
+            stream_detail::require_index_boundary_impl(count_ptr->boundaryContract(), ctx);
+        status.encounteredError())
         return status;
-    if (const auto status = stream_detail::require_boundary_impl(entry_ptr->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES, ctx); status.encounteredError())
+    if (const auto status = stream_detail::require_boundary_impl(
+            entry_ptr->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES, ctx);
+        status.encounteredError())
         return status;
     if (entry_ptr->boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
         entry_ptr->poolRequirement() != StreamPoolRequirement::NONE ||
         !entry_ptr->sectionDependencies().empty())
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "stored dictionary requires unavailable bootstrap knowledge"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                               "stored dictionary requires unavailable bootstrap knowledge"));
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
-inline void validate_stored_dictionary_codecs(
-    const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
-    const std::shared_ptr<const CStreamStringCodec>& entry_ptr) {
+inline void
+validate_stored_dictionary_codecs(const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
+                                  const std::shared_ptr<const CStreamStringCodec>& entry_ptr) {
     CCallStackDebugContext ctx;
-    (void)detail::legacy_result_value(validate_stored_dictionary_codecs_impl(count_ptr, entry_ptr, ctx));
+    (void)detail::legacy_result_value(
+        validate_stored_dictionary_codecs_impl(count_ptr, entry_ptr, ctx));
 }
 #endif
 inline StreamRepresentation
@@ -59,21 +71,25 @@ class CStoredStringDictionaryCodec {
                                  std::shared_ptr<const CStreamStringCodec> entry_ptr)
         : m_pCount(std::move(count_ptr)), m_pEntry(std::move(entry_ptr)) {}
     static CResult<std::monostate> checkEntryImpl(std::string_view entry, const CContext& c,
-        std::size_t& remaining, CCallStackDebugContext& ctx) {
+                                                  std::size_t& remaining,
+                                                  CCallStackDebugContext& ctx) {
         if (entry.size() > c.limits().m_maxString || entry.size() > remaining)
-            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stored string dictionary entry limit exceeded"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                   "stored string dictionary entry limit exceeded"));
         remaining -= entry.size();
         return std::monostate{};
     }
 
 public:
-    static CResult<CStoredStringDictionaryCodec> createImpl(
-        std::shared_ptr<const CStreamIndexCodec> count_ptr,
-        std::shared_ptr<const CStreamStringCodec> entry_ptr, CCallStackDebugContext& ctx) {
-        const auto valid = binary_detail::validate_stored_dictionary_codecs_impl(count_ptr, entry_ptr, ctx);
+    static CResult<CStoredStringDictionaryCodec>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> count_ptr,
+               std::shared_ptr<const CStreamStringCodec> entry_ptr, CCallStackDebugContext& ctx) {
+        const auto valid =
+            binary_detail::validate_stored_dictionary_codecs_impl(count_ptr, entry_ptr, ctx);
         if (valid.encounteredError())
             return CResult<CStoredStringDictionaryCodec>::propagateFailure(valid);
-        return CStoredStringDictionaryCodec(CValidated{}, std::move(count_ptr), std::move(entry_ptr));
+        return CStoredStringDictionaryCodec(CValidated{}, std::move(count_ptr),
+                                            std::move(entry_ptr));
     }
 #if LO6RS_HAS_EXCEPTIONS
     CStoredStringDictionaryCodec(std::shared_ptr<const CStreamIndexCodec> count_ptr,
@@ -90,7 +106,8 @@ public:
                                     CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"encode stored string dictionary"});
         if (entries.size() > c.limits().m_maxCollection)
-            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_SIZE_EXCEEDED, "stored string dictionary count limit exceeded"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_SIZE_EXCEEDED,
+                                   "stored string dictionary count limit exceeded"));
         memory::UnorderedSet<std::string_view> unique;
         auto logical_remaining = c.limits().m_maxGraphBytes;
         for (const auto& entry : entries) {
@@ -109,18 +126,20 @@ public:
             return CResult<std::string>::propagateFailure(status);
         for (const auto& entry : entries) {
             if (!out)
-                LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "stored string dictionary write failed"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE,
+                                       "stored string dictionary write failed"));
             const auto written = m_pEntry->writeImpl(out, entry, c, {}, ctx);
             if (written.encounteredError())
                 return CResult<std::string>::propagateFailure(written);
         }
         if (!out)
-            LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "stored string dictionary write failed"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::OUTPUT_FAILURE, "stored string dictionary write failed"));
         return std::move(buffer).str();
     }
     /// Stage and validate before publishing. Transport errors may partially write.
     CResult<std::monostate> writeImpl(std::ostream& out, const memory::Vector<std::string>& entries,
-                                    const CContext& c, CCallStackDebugContext& ctx) const {
+                                      const CContext& c, CCallStackDebugContext& ctx) const {
         auto bytes = encodeImpl(entries, c, ctx);
         if (bytes.encounteredError())
             return CResult<std::monostate>::propagateFailure(bytes);
@@ -129,18 +148,21 @@ public:
     /// Read exactly one externally supplied extent, leaving following bytes unread.
     /// Works with nonseekable streams; failure does not rewind the transport.
     CResult<memory::Vector<std::string>> readImpl(std::istream& in, std::size_t extent,
-        const CContext& c, CCallStackDebugContext& ctx) const {
+                                                  const CContext& c,
+                                                  CCallStackDebugContext& ctx) const {
         using Result = CResult<memory::Vector<std::string>>;
         CCallStackDebugContext::CFrame frame(ctx, {"read stored string dictionary"});
         if (!in || extent > c.limits().m_maxGraphBytes)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "stored string dictionary physical limit exceeded"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE,
+                                   "stored string dictionary physical limit exceeded"));
         detail::CLimitedInput limited(in.rdbuf(), extent);
         std::istream bounded(&limited);
         const auto n = binary_detail::read_dictionary_count_impl(bounded, *m_pCount, c, ctx);
         if (n.encounteredError())
             return Result::propagateFailure(n);
         if (!bounded)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "invalid stored string dictionary count"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INPUT_FAILURE, "invalid stored string dictionary count"));
         memory::Vector<std::string> entries;
         memory::UnorderedSet<std::string> unique;
         auto logical_remaining = c.limits().m_maxGraphBytes;
@@ -149,7 +171,8 @@ public:
             if (entry.encounteredError())
                 return Result::propagateFailure(entry);
             if (!bounded)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "invalid stored string dictionary entry"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE,
+                                       "invalid stored string dictionary entry"));
             const auto valid = checkEntryImpl(entry.value(), c, logical_remaining, ctx);
             if (valid.encounteredError())
                 return Result::propagateFailure(valid);
@@ -158,16 +181,18 @@ public:
             entries.push_back(::lo6rs::detail::take_fresh_success(std::move(entry)));
         }
         if (limited.remaining())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "stored string dictionary extent mismatch"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INPUT_FAILURE, "stored string dictionary extent mismatch"));
         const auto end = binary_detail::require_end_impl(bounded, ctx);
         if (end.encounteredError())
             return Result::propagateFailure(end);
         return entries;
     }
     CResult<memory::Vector<std::string>> decodeImpl(std::string_view bytes, const CContext& c,
-        CCallStackDebugContext& ctx) const {
+                                                    CCallStackDebugContext& ctx) const {
         if (bytes.size() > c.limits().m_maxGraphBytes)
-            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "stored string dictionary physical limit exceeded"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED,
+                                   "stored string dictionary physical limit exceeded"));
         std::istringstream in{std::string(bytes)};
         return readImpl(in, bytes.size(), c, ctx);
     }
@@ -177,11 +202,13 @@ public:
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeImpl(entries, c, ctx));
     }
-    void write(std::ostream& out, const memory::Vector<std::string>& entries, const CContext& c = {}) const {
+    void write(std::ostream& out, const memory::Vector<std::string>& entries,
+               const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeImpl(out, entries, c, ctx));
     }
-    memory::Vector<std::string> read(std::istream& in, std::size_t extent, const CContext& c = {}) const {
+    memory::Vector<std::string> read(std::istream& in, std::size_t extent,
+                                     const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, extent, c, ctx));
     }

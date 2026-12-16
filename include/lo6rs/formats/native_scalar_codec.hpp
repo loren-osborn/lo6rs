@@ -20,12 +20,14 @@ inline constexpr bool native_scalar_format = stream_value_format<F> || std::same
 
 /// Native scalar codec; an absent optional physical override selects the native
 /// representation, but a failed override never triggers a second attempt.
-template <detail::NativeBinaryScalar T, class F> requires native_scalar_format<F>
+template <detail::NativeBinaryScalar T, class F>
+    requires native_scalar_format<F>
 struct CCodec<T, F> {
     using WriteResult = CResult<std::monostate>;
     static WriteResult writeImpl(std::ostream& s, const T& v, const CContext& c,
                                  CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native scalar write", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            context, {"native scalar write", {}, std::string(c.field().m_name)});
         if constexpr (stream_value_format<F>) {
             const auto* values_ptr = detail::context_execution(c).m_pStreamValues;
             if (values_ptr) {
@@ -36,11 +38,15 @@ struct CCodec<T, F> {
                     if (result.value())
                         return std::monostate{};
                 } else if constexpr (std::integral<T>) {
-                    return values_ptr->writeIntegerImpl(s, static_cast<std::make_unsigned_t<T>>(v),
-                        {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE : StreamSignedness::UNSIGNED_VALUE}, context);
+                    return values_ptr->writeIntegerImpl(
+                        s, static_cast<std::make_unsigned_t<T>>(v),
+                        {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
+                                                        : StreamSignedness::UNSIGNED_VALUE},
+                        context);
                 } else {
                     using U = std::conditional_t<sizeof(T) == 4, std::uint32_t, std::uint64_t>;
-                    const auto result = values_ptr->writeFloatingBitsImpl(s, std::bit_cast<U>(v), sizeof(T), context);
+                    const auto result = values_ptr->writeFloatingBitsImpl(s, std::bit_cast<U>(v),
+                                                                          sizeof(T), context);
                     if (result.encounteredError())
                         return WriteResult::propagateFailure(result);
                     if (result.value())
@@ -50,7 +56,8 @@ struct CCodec<T, F> {
         }
         if constexpr (std::same_as<F, CBinary>) {
             const auto* document_ptr = detail::context_execution(c).m_pBinaryDocument;
-            if (document_ptr && document_ptr->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
+            if (document_ptr &&
+                document_ptr->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
                 return CWire::scalarWriteImpl(s, v, context);
             return CBinary::scalarWriteImpl(s, v, context);
         } else if constexpr (std::same_as<F, CWire>)
@@ -60,8 +67,10 @@ struct CCodec<T, F> {
         else
             return detail::number_write_impl(s, v, context);
     }
-    static CResult<T> readImpl(std::istream& s, const CContext& c, CCallStackDebugContext& context) {
-        CCallStackDebugContext::CFrame frame(context, {"native scalar read", {}, std::string(c.field().m_name)});
+    static CResult<T> readImpl(std::istream& s, const CContext& c,
+                               CCallStackDebugContext& context) {
+        CCallStackDebugContext::CFrame frame(
+            context, {"native scalar read", {}, std::string(c.field().m_name)});
         if constexpr (stream_value_format<F>) {
             const auto* values_ptr = detail::context_execution(c).m_pStreamValues;
             if (values_ptr) {
@@ -73,8 +82,11 @@ struct CCodec<T, F> {
                         return *result.value();
                 } else if constexpr (std::integral<T>) {
                     using U = std::make_unsigned_t<T>;
-                    const auto result = values_ptr->readIntegerImpl(s,
-                        {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE : StreamSignedness::UNSIGNED_VALUE}, context);
+                    const auto result = values_ptr->readIntegerImpl(
+                        s,
+                        {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
+                                                        : StreamSignedness::UNSIGNED_VALUE},
+                        context);
                     if (result.encounteredError())
                         return CResult<T>::propagateFailure(result);
                     if (result.value() > std::numeric_limits<U>::max())
@@ -95,10 +107,11 @@ struct CCodec<T, F> {
         }
         if constexpr (std::same_as<T, bool> && (std::same_as<F, CBinary> || std::same_as<F, CWire>))
             return detail::read_binary_boolean_impl(s, c.policy().m_resolveInvalidBinaryBoolean,
-                                                     c.field().m_name, context);
+                                                    c.field().m_name, context);
         else if constexpr (std::same_as<F, CBinary>) {
             const auto* document_ptr = detail::context_execution(c).m_pBinaryDocument;
-            if (document_ptr && document_ptr->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
+            if (document_ptr &&
+                document_ptr->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
                 return CWire::scalarReadImpl<T>(s, context);
             return CBinary::scalarReadImpl<T>(s, context);
         } else if constexpr (std::same_as<F, CWire>)

@@ -25,22 +25,20 @@ inline const CClassInfo& CNode::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto class_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
-        CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo, &CNode::GetStaticClassInfo);
+    auto class_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr, CName{"lo6rs::metadata::Node", "Metadata Node"}, &CObject::GetStaticClassInfo,
+        &CNode::GetStaticClassInfo);
     class_ptr->setNativeObjectType<CNode>();
     class_ptr->addProperty(CName{"programmatic", "Programmatic Name"}, &CNode::m_programmatic,
                            string_type());
-    class_ptr->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human,
-                           string_type());
+    class_ptr->addProperty(CName{"human", "Human-readable Name"}, &CNode::m_human, string_type());
     class_ptr->addProperty(CName{"kind", "Kind"}, &CNode::m_kind, string_type());
     class_ptr->addProperty(CName{"details", "Details"}, &CNode::m_details,
                            sequence_type<std::string>(string_type()));
-    class_ptr->addProperty(
-        CName{"children", "Children"}, &CNode::m_children,
-        sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
-    class_ptr->addProperty(
-        CName{"references", "References"}, &CNode::m_references,
-        sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
+    class_ptr->addProperty(CName{"children", "Children"}, &CNode::m_children,
+                           sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
+    class_ptr->addProperty(CName{"references", "References"}, &CNode::m_references,
+                           sequence_type<const CNode*>(object_pointer_type<const CNode>(false)));
     lo6rs::detail::register_native_class(*class_ptr, true);
     owner_ptr = std::move(class_ptr);
     guard.m_bComplete = true;
@@ -267,8 +265,8 @@ public:
             }
         }
         // Freeze the discovered inventory before making nodes and references.
-        const std::vector<const CClassInfo*> registered_classes(
-            class_registry().begin(), class_registry().end());
+        const std::vector<const CClassInfo*> registered_classes(class_registry().begin(),
+                                                                class_registry().end());
         const auto registered_lists = list_registry();
         for (auto class_ptr : registered_classes)
             m_classes.emplace(class_ptr, &make(class_ptr->name(), "class", classes));

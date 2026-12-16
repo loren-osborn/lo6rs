@@ -116,8 +116,8 @@ class CUnknownPopulationBuilder {
             auto data_ptr = node->m_pGeneric.get();
             if (!data_ptr)
                 continue;
-            const auto* native_ptr =
-                data_ptr->m_unknownClassName ? data_ptr->m_unknownBase.get() : &node->GetClassInfo();
+            const auto* native_ptr = data_ptr->m_unknownClassName ? data_ptr->m_unknownBase.get()
+                                                                  : &node->GetClassInfo();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
                 if (data_ptr->m_unknownClassName) {
                     auto [it, fresh] =
@@ -134,7 +134,8 @@ class CUnknownPopulationBuilder {
                         ? std::string_view(*data_ptr->m_unknownClassName)
                         : std::string_view(native_ptr->name().m_programmatic);
                 definitions_ptr->m_nativeClass = data_ptr->m_unknownClassName
-                    ? data_ptr->m_unknownBase : CClassReference(native_ptr);
+                                                     ? data_ptr->m_unknownBase
+                                                     : CClassReference(native_ptr);
                 definitions_ptr->m_bUnresolvedClass = data_ptr->m_unknownClassName.has_value();
                 definitions_ptr->m_format = data_ptr->m_format;
                 populations.push_back({definitions_ptr, nullptr, {}, {}, {}});
@@ -145,7 +146,7 @@ class CUnknownPopulationBuilder {
             if (definitions.m_nativeClass.get() != native_ptr ||
                 definitions.m_format != data_ptr->m_format)
                 throw CLegacyException("inconsistent unknown class population: " +
-                             std::string(definitions.m_className));
+                                       std::string(definitions.m_className));
             for (auto& property : data_ptr->m_properties) {
                 auto [it, fresh] =
                     population.m_fields.emplace(property.m_key, definitions.m_properties.size());

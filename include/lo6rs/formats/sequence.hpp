@@ -43,14 +43,17 @@ public:
         return CSequenceReader(in, limit, count, nullptr, nullptr);
     }
     static CResult<CSequenceReader> createConfiguredImpl(std::istream& in, std::size_t limit,
-        const CContext& c, CCallStackDebugContext& context) {
+                                                         const CContext& c,
+                                                         CCallStackDebugContext& context) {
         auto* collection_ptr = context_execution(c).m_pStreamCollections;
         if (!collection_ptr)
             LO6RS_FAIL(context, CError("missing configured collection codec"));
         return createPolicyImpl(in, limit, c, *collection_ptr, context);
     }
     static CResult<CSequenceReader> createPolicyImpl(std::istream& in, std::size_t limit,
-        const CContext& c, const CStreamCollectionAccess& policy, CCallStackDebugContext& context) {
+                                                     const CContext& c,
+                                                     const CStreamCollectionAccess& policy,
+                                                     CCallStackDebugContext& context) {
         auto count = policy.beginReadImpl(in, c, context);
         if (count.encounteredError())
             return CResult<CSequenceReader>::propagateFailure(count);
@@ -59,11 +62,12 @@ public:
         return CSequenceReader(in, limit, count.value(), &c, &policy);
     }
 #if LO6RS_HAS_EXCEPTIONS
-    static CResult<CSequenceReader> createLegacyImpl(std::istream& in, std::size_t limit,
-        std::size_t count, bool (*has_item_ptr)(std::istream&), void (*item_ptr)(std::istream&),
-        void (*end_ptr)(std::istream&), const CContext* context_ptr,
-        void (*prefix_ptr)(std::istream&, const CContext&, std::size_t),
-        CCallStackDebugContext& context) {
+    static CResult<CSequenceReader>
+    createLegacyImpl(std::istream& in, std::size_t limit, std::size_t count,
+                     bool (*has_item_ptr)(std::istream&), void (*item_ptr)(std::istream&),
+                     void (*end_ptr)(std::istream&), const CContext* context_ptr,
+                     void (*prefix_ptr)(std::istream&, const CContext&, std::size_t),
+                     CCallStackDebugContext& context) {
         if (!has_item_ptr && count > limit)
             LO6RS_FAIL(context, CError("collection limit exceeded"));
         CSequenceReader result(in, limit, has_item_ptr ? std::nullopt : std::optional{count},
@@ -75,7 +79,9 @@ public:
         return result;
     }
 #endif
-    std::size_t reserveHint() const { return m_bProbe ? 0 : m_count; }
+    std::size_t reserveHint() const {
+        return m_bProbe ? 0 : m_count;
+    }
     CResult<bool> nextImpl(CCallStackDebugContext& context) {
         bool more_bool = m_consumed < m_count;
         if (m_bProbe) {
@@ -141,19 +147,33 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Existing reflected and custom format consumers are migrated separately.
-    bool next() { CCallStackDebugContext context; return legacy_result_value(nextImpl(context)); }
-    void beginItem() { CCallStackDebugContext context; (void)legacy_result_value(beginItemImpl(context)); }
-    void item() { CCallStackDebugContext context; (void)legacy_result_value(itemImpl(context)); }
-    void finish() { CCallStackDebugContext context; (void)legacy_result_value(finishImpl(context)); }
+    bool next() {
+        CCallStackDebugContext context;
+        return legacy_result_value(nextImpl(context));
+    }
+    void beginItem() {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(beginItemImpl(context));
+    }
+    void item() {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(itemImpl(context));
+    }
+    void finish() {
+        CCallStackDebugContext context;
+        (void)legacy_result_value(finishImpl(context));
+    }
 #endif
 };
 
 /// Built-in framing is result-native, with an explicit configured override.
-template <class F> concept NativeCountedSequence = std::same_as<F, CBinary> || std::same_as<F, CWire>;
-template <class F> concept NativeTextSequence = std::same_as<F, CText> || std::same_as<F, CLegacyText>;
-template <class F> concept NativeSequence = NativeCountedSequence<F> || NativeTextSequence<F>;
-template <NativeSequence F>
-const CStreamCollectionAccess* sequence_policy(const CContext& c) {
+template <class F>
+concept NativeCountedSequence = std::same_as<F, CBinary> || std::same_as<F, CWire>;
+template <class F>
+concept NativeTextSequence = std::same_as<F, CText> || std::same_as<F, CLegacyText>;
+template <class F>
+concept NativeSequence = NativeCountedSequence<F> || NativeTextSequence<F>;
+template <NativeSequence F> const CStreamCollectionAccess* sequence_policy(const CContext& c) {
     if (auto* policy_ptr = context_execution(c).m_pStreamCollections)
         return policy_ptr;
     if constexpr (NativeTextSequence<F>)
@@ -178,8 +198,8 @@ CResult<CSequenceReader> sequence_reader_impl(std::istream& in, std::size_t limi
         LO6RS_FAIL(context, CError("missing native Text collection policy"));
 }
 template <NativeSequence F>
-CResult<std::monostate> sequence_begin_impl(std::ostream& out, std::size_t count,
-                                           const CContext& c, CCallStackDebugContext& context) {
+CResult<std::monostate> sequence_begin_impl(std::ostream& out, std::size_t count, const CContext& c,
+                                            CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"sequence opening"});
     if (count > c.limits().m_maxCollection)
         LO6RS_FAIL(context, CError("collection limit exceeded"));
@@ -195,21 +215,22 @@ CResult<std::monostate> sequence_begin_impl(std::ostream& out, std::size_t count
 }
 template <NativeSequence F>
 CResult<std::monostate> sequence_item_begin_impl(std::ostream& out, const CContext& c,
-    std::size_t index, CCallStackDebugContext& context) {
+                                                 std::size_t index,
+                                                 CCallStackDebugContext& context) {
     if (const auto* policy_ptr = sequence_policy<F>(c))
         return policy_ptr->itemBeginWriteImpl(out, c, index, context);
     return std::monostate{};
 }
 template <NativeSequence F>
 CResult<std::monostate> sequence_item_end_impl(std::ostream& out, const CContext& c,
-                                              CCallStackDebugContext& context) {
+                                               CCallStackDebugContext& context) {
     if (const auto* policy_ptr = sequence_policy<F>(c))
         return policy_ptr->itemEndWriteImpl(out, c, context);
     return std::monostate{};
 }
 template <NativeSequence F>
 CResult<std::monostate> sequence_end_impl(std::ostream& out, const CContext& c,
-                                         CCallStackDebugContext& context) {
+                                          CCallStackDebugContext& context) {
     if (const auto* policy_ptr = sequence_policy<F>(c))
         return policy_ptr->endWriteImpl(out, c, context);
     return std::monostate{};
@@ -217,14 +238,15 @@ CResult<std::monostate> sequence_end_impl(std::ostream& out, const CContext& c,
 /// A format may explicitly supply a result-native collection policy. Never
 /// infer this capability from legacy hooks inherited by a custom format.
 template <NativeSequence F> const CSequenceResultCodec& native_sequence_result_codec() {
-    static constexpr CSequenceResultCodec codec{
-        sequence_reader_impl<F>, sequence_begin_impl<F>, sequence_item_begin_impl<F>,
-        sequence_item_end_impl<F>, sequence_end_impl<F>};
+    static constexpr CSequenceResultCodec codec{sequence_reader_impl<F>, sequence_begin_impl<F>,
+                                                sequence_item_begin_impl<F>,
+                                                sequence_item_end_impl<F>, sequence_end_impl<F>};
     return codec;
 }
 template <class Reader>
 auto read_framed_item_impl(CSequenceReader& pair, Reader read, const CContext& item,
-    const char* operation, const char* missing, CCallStackDebugContext& ctx) -> decltype(read(item)) {
+                           const char* operation, const char* missing, CCallStackDebugContext& ctx)
+    -> decltype(read(item)) {
     using Result = decltype(read(item));
     CCallStackDebugContext::CFrame frame(ctx, {operation});
     auto more = pair.nextImpl(ctx);
@@ -247,7 +269,8 @@ inline bool has_result_sequence(const CFormat& f, const CContext& c) {
     return context_execution(c).m_pStreamCollections || f.m_pResultSequence;
 }
 inline CResult<CSequenceReader> sequence_reader_impl(std::istream& in, const CFormat& f,
-    std::size_t limit, const CContext& c, CCallStackDebugContext& context) {
+                                                     std::size_t limit, const CContext& c,
+                                                     CCallStackDebugContext& context) {
     if (context_execution(c).m_pStreamCollections)
         return CSequenceReader::createConfiguredImpl(in, limit, c, context);
     if (f.m_pResultSequence)
@@ -255,7 +278,8 @@ inline CResult<CSequenceReader> sequence_reader_impl(std::istream& in, const CFo
     LO6RS_FAIL(context, CError("format has no result-native collection grammar"));
 }
 inline CResult<std::monostate> sequence_begin_impl(std::ostream& out, const CFormat& f,
-    std::size_t count, const CContext& c, CCallStackDebugContext& context) {
+                                                   std::size_t count, const CContext& c,
+                                                   CCallStackDebugContext& context) {
     if (count > c.limits().m_maxCollection)
         LO6RS_FAIL(context, CError("collection limit exceeded"));
     if (auto* policy_ptr = context_execution(c).m_pStreamCollections)
@@ -265,7 +289,8 @@ inline CResult<std::monostate> sequence_begin_impl(std::ostream& out, const CFor
     LO6RS_FAIL(context, CError("format has no result-native collection grammar"));
 }
 inline CResult<std::monostate> sequence_item_begin_impl(std::ostream& out, const CFormat& f,
-    const CContext& c, std::size_t index, CCallStackDebugContext& context) {
+                                                        const CContext& c, std::size_t index,
+                                                        CCallStackDebugContext& context) {
     if (auto* policy_ptr = context_execution(c).m_pStreamCollections)
         return policy_ptr->itemBeginWriteImpl(out, c, index, context);
     if (f.m_pResultSequence)
@@ -273,7 +298,8 @@ inline CResult<std::monostate> sequence_item_begin_impl(std::ostream& out, const
     LO6RS_FAIL(context, CError("format has no result-native collection grammar"));
 }
 inline CResult<std::monostate> sequence_item_end_impl(std::ostream& out, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& context) {
+                                                      const CContext& c,
+                                                      CCallStackDebugContext& context) {
     if (auto* policy_ptr = context_execution(c).m_pStreamCollections)
         return policy_ptr->itemEndWriteImpl(out, c, context);
     if (f.m_pResultSequence)
@@ -281,7 +307,8 @@ inline CResult<std::monostate> sequence_item_end_impl(std::ostream& out, const C
     LO6RS_FAIL(context, CError("format has no result-native collection grammar"));
 }
 inline CResult<std::monostate> sequence_end_impl(std::ostream& out, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& context) {
+                                                 const CContext& c,
+                                                 CCallStackDebugContext& context) {
     if (auto* policy_ptr = context_execution(c).m_pStreamCollections)
         return policy_ptr->endWriteImpl(out, c, context);
     if (f.m_pResultSequence)
@@ -326,8 +353,9 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
         prefix_ptr = [](std::istream& s, const CContext& ctx, std::size_t i) {
             F::sequenceItemPrefixRead(s, ctx, i);
         };
-    return legacy_result_value(CSequenceReader::createLegacyImpl(in, limit, sequence_count<F>(in, c),
-        has_item_ptr, F::sequenceItemRead, F::sequenceEndRead, &c, prefix_ptr, context));
+    return legacy_result_value(CSequenceReader::createLegacyImpl(
+        in, limit, sequence_count<F>(in, c), has_item_ptr, F::sequenceItemRead, F::sequenceEndRead,
+        &c, prefix_ptr, context));
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {
@@ -374,12 +402,14 @@ inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::
     CCallStackDebugContext context;
     if (has_result_sequence(f, c))
         return legacy_result_value(sequence_reader_impl(in, f, limit, c, context));
-    const auto count = f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument
-        ? context_execution(c).m_pBinaryDocument->readCount(in)
+    const auto count =
+        f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument
+            ? context_execution(c).m_pBinaryDocument->readCount(in)
         : f.m_pSequenceBeginContextRead ? f.m_pSequenceBeginContextRead(in, c)
                                         : f.m_pSequenceBeginRead(in);
-    return legacy_result_value(CSequenceReader::createLegacyImpl(in, limit, count, f.m_pSequenceHasItem,
-        f.m_pSequenceItemRead, f.m_pSequenceEndRead, &c, f.m_pSequenceItemPrefixRead, context));
+    return legacy_result_value(CSequenceReader::createLegacyImpl(
+        in, limit, count, f.m_pSequenceHasItem, f.m_pSequenceItemRead, f.m_pSequenceEndRead, &c,
+        f.m_pSequenceItemPrefixRead, context));
 }
 inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t count,
                            const CContext& c) {
@@ -387,7 +417,7 @@ inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t coun
         CCallStackDebugContext context;
         (void)legacy_result_value(sequence_begin_impl(out, f, count, c, context));
     } else if (f.m_type == ilcpl::type_id<CBinary>() &&
-             detail::context_execution(c).m_pBinaryDocument)
+               detail::context_execution(c).m_pBinaryDocument)
         detail::context_execution(c).m_pBinaryDocument->writeCount(out, count);
     else if (f.m_pSequenceBeginContextWrite)
         f.m_pSequenceBeginContextWrite(out, count, c);

@@ -76,7 +76,8 @@ class CObject : public std::enable_shared_from_this<CObject>,
     std::unique_ptr<detail::CDynamicStorage> m_pDynamic;
     bool m_bDefinitionObject = false;
     CResult<std::monostate> editGenericPropertyImpl(std::string_view key,
-        serialization::CGenericValue value, CCallStackDebugContext& context);
+                                                    serialization::CGenericValue value,
+                                                    CCallStackDebugContext& context);
     std::weak_ptr<int> lifetime() const {
         if (!m_pLife)
             m_pLife = memory::make_shared<int>(0);
@@ -137,13 +138,16 @@ public:
     std::span<const CDynamicProperty> dynamicProperties() const noexcept;
     const CDynamicProperty& dynamicProperty(std::string_view key) const;
     CResult<CDynamicPropertyBag> dynamicSnapshotImpl(CCallStackDebugContext&) const;
-    CResult<const CDynamicProperty*> dynamicPropertyImpl(std::string_view, CCallStackDebugContext&) const;
+    CResult<const CDynamicProperty*> dynamicPropertyImpl(std::string_view,
+                                                         CCallStackDebugContext&) const;
     CResult<std::monostate> setDynamicPropertiesImpl(CDynamicPropertyBag, CCallStackDebugContext&);
     CResult<std::monostate> addDynamicPropertyImpl(std::string_view, std::string_view,
-        const memory::any&, CCallStackDebugContext&);
-    CResult<std::monostate> setDynamicPropertyImpl(std::string_view, const memory::any&, CCallStackDebugContext&);
+                                                   const memory::any&, CCallStackDebugContext&);
+    CResult<std::monostate> setDynamicPropertyImpl(std::string_view, const memory::any&,
+                                                   CCallStackDebugContext&);
     CResult<std::monostate> eraseDynamicPropertyImpl(std::string_view, CCallStackDebugContext&);
-    CResult<std::monostate> renameDynamicPropertyImpl(std::string_view, std::string_view, CCallStackDebugContext&);
+    CResult<std::monostate> renameDynamicPropertyImpl(std::string_view, std::string_view,
+                                                      CCallStackDebugContext&);
     CDynamicPropertyBag dynamicSnapshot() const;
     std::unique_ptr<CDynamicPropertyBag> copyDynamicData() const;
     void replaceDynamicData(std::unique_ptr<CDynamicPropertyBag> data_ptr) noexcept;
@@ -168,7 +172,7 @@ public:
     tryEditGenericProperty(std::string_view key, serialization::CGenericValue value);
     /// Restore a trusted complete field snapshot, including promoted interpretation.
     CResult<std::monostate> replaceGenericPropertyImpl(serialization::CGenericProperty value,
-        CCallStackDebugContext& context);
+                                                       CCallStackDebugContext& context);
     [[nodiscard]] CValueOrError<std::monostate>
     tryReplaceGenericProperty(serialization::CGenericProperty value);
 #if LO6RS_ENABLE_EXCEPTIONS
@@ -301,6 +305,6 @@ template <class T>
         return PARENT::nativeAddress(type);                                                        \
     }                                                                                              \
     ::lo6rs::detail::CNativeClassId nativeExactClass() const noexcept override {                   \
-        return ::lo6rs::detail::native_class_id<CLASS>();                                         \
+        return ::lo6rs::detail::native_class_id<CLASS>();                                          \
     }                                                                                              \
     using Lo6rsNativeCastSelf = CLASS

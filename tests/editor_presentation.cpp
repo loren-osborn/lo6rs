@@ -109,14 +109,15 @@ int run() try {
         const auto hidden = s.textImpl("x", ctx);
         LO6RS_TEST_CHECK(hidden.encounteredError());
         const auto composite = s.compositeTextImpl("position", ctx);
-        LO6RS_TEST_CHECK(composite.hasValue() && composite.value() == std::vector<std::string>({"2", "3"}));
+        LO6RS_TEST_CHECK(composite.hasValue() &&
+                         composite.value() == std::vector<std::string>({"2", "3"}));
         LO6RS_TEST_CHECK(s.compositeTextImpl("missing", ctx).encounteredError());
         // An externally invalid native component is not serialized, and the
         // presentation rejects the entire composite rather than a partial row.
         sample.m_y = 99;
         const auto unavailable = s.compositeTextImpl("position", ctx);
         LO6RS_TEST_CHECK(unavailable.encounteredError() &&
-            unavailable.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
+                         unavailable.getError()->code() == ErrorCode::PROPERTY_RANGE_VIOLATION);
         const auto rows = commands.rows();
         LO6RS_TEST_CHECK(std::any_of(rows.begin(), rows.end(), [](const auto& row) {
             return row.starts_with("position ") && row.ends_with("= <unavailable>");

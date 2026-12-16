@@ -8,7 +8,8 @@
 namespace lo6rs::serialization::detail {
 inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options) {
     CCallStackDebugContext ctx;
-    return legacy_result_value(graph_plan_impl(f, options, table_graph_envelope().get(), ctx, true));
+    return legacy_result_value(
+        graph_plan_impl(f, options, table_graph_envelope().get(), ctx, true));
 }
 } // namespace lo6rs::serialization::detail
 #endif

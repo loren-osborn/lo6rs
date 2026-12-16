@@ -53,15 +53,18 @@ struct CControlledResult : CObject {
     LO6RS_DECLARE_CLASS(CControlledResult, CObject);
 };
 LO6RS_BEGIN_CLASS_NAMED(CControlledResult, "ControlledResult", "Controlled Result")
-builder_ptr->addManagedProperty(CName{"value", "Value"}, &CControlledResult::m_value,
-    integer_type<int>(0, 10), [](CControlledResult& owner, const int& next,
-                                CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+builder_ptr->addManagedProperty(
+    CName{"value", "Value"}, &CControlledResult::m_value, integer_type<int>(0, 10),
+    [](CControlledResult& owner, const int& next,
+       CCallStackDebugContext& ctx) -> CResult<std::monostate> {
         if (next == owner.m_rejectedValue || (next == 1 && owner.m_bRejectRestore)) {
             // A failing managed setter may already have modified the value.
             owner.m_value = 9;
-            CResult<std::monostate> result = lo6rs::detail::prepare_failure(ctx,
-                CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "injected editor setter failure"));
-            (next == owner.m_rejectedValue ? owner.m_pRejected : owner.m_pRestoreRejected) = result.shareError();
+            CResult<std::monostate> result =
+                lo6rs::detail::prepare_failure(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                                           "injected editor setter failure"));
+            (next == owner.m_rejectedValue ? owner.m_pRejected : owner.m_pRestoreRejected) =
+                result.shareError();
             return result;
         }
         owner.m_value = next;
@@ -77,13 +80,18 @@ static void native_change_results() {
     CCallStackDebugContext::CFrame frame(ctx, {"editor test"});
     LO6RS_TEST_CHECK(property.supportsResultInteraction());
     const auto before = change.snapshotImpl(ctx);
-    LO6RS_TEST_CHECK(before.m_result.hasValue() && memory::any_cast<int>(before.m_result.value()) == 1);
-    LO6RS_TEST_CHECK(!change.applyImpl(change.m_after, change.m_before, false, ctx) && node.m_value == 5);
-    LO6RS_TEST_CHECK(!change.applyImpl(change.m_before, change.m_after, true, ctx) && node.m_value == 1);
+    LO6RS_TEST_CHECK(before.m_result.hasValue() &&
+                     memory::any_cast<int>(before.m_result.value()) == 1);
+    LO6RS_TEST_CHECK(!change.applyImpl(change.m_after, change.m_before, false, ctx) &&
+                     node.m_value == 5);
+    LO6RS_TEST_CHECK(!change.applyImpl(change.m_before, change.m_after, true, ctx) &&
+                     node.m_value == 1);
     node.m_rejectedValue = 5;
     const auto rejected = change.applyImpl(change.m_after, change.m_before, false, ctx);
-    LO6RS_TEST_CHECK(rejected && node.m_value == 1 && rejected->m_status.shareError() == node.m_pRejected);
-    LO6RS_TEST_CHECK(rejected->m_status.context() && !rejected->m_pRestoration && !rejected->m_pLegacy);
+    LO6RS_TEST_CHECK(rejected && node.m_value == 1 &&
+                     rejected->m_status.shareError() == node.m_pRejected);
+    LO6RS_TEST_CHECK(rejected->m_status.context() && !rejected->m_pRestoration &&
+                     !rejected->m_pLegacy);
     node.m_bRejectRestore = true;
     const auto failed = change.applyImpl(change.m_after, change.m_before, false, ctx);
     LO6RS_TEST_CHECK(failed && failed->m_pPrimary && failed->m_pRestoration && node.m_value == 9);
@@ -92,7 +100,8 @@ static void native_change_results() {
     LO6RS_TEST_CHECK(failed->m_status.getError()->cause() == node.m_pRejected.get());
     node.m_rejectedValue = -1;
     node.m_bRejectRestore = false;
-    LO6RS_TEST_CHECK(!change.applyImpl(change.m_after, change.m_before, false, ctx) && node.m_value == 5);
+    LO6RS_TEST_CHECK(!change.applyImpl(change.m_after, change.m_before, false, ctx) &&
+                     node.m_value == 5);
 }
 // A failed replay must not stop at the first failing restoration. Preserve
 // the original native diagnostic and the separate restoration diagnostic.
@@ -151,7 +160,8 @@ static void grouped_restoration_failure() {
             const auto& failure = error.failure();
             LO6RS_TEST_CHECK(failure.m_pPrimary && failure.m_pRestoration);
             LO6RS_TEST_CHECK(failure.m_pPrimary->m_pLegacy == original);
-            LO6RS_TEST_CHECK(failure.m_pRestoration->m_status.shareError() == middle.m_pRestoreRejected);
+            LO6RS_TEST_CHECK(failure.m_pRestoration->m_status.shareError() ==
+                             middle.m_pRestoreRejected);
             caught_bool = true;
         }
         LO6RS_TEST_CHECK(caught_bool && first.m_x == 1 && third.m_x == 1 && middle.m_value == 9);

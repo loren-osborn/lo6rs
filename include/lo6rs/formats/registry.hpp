@@ -45,15 +45,16 @@ inline void check_format(const CFormat& f) {
 /// Result-native raw value dispatch through the configured format inventory.
 template <class T>
 CResult<std::monostate> write_dispatch_impl(const CFormat& f, std::ostream& out, const T& value,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                            const CContext& c, CCallStackDebugContext& ctx) {
     auto checked = detail::check_format_impl(f, ctx);
     if (checked.encounteredError())
         return checked;
-    return detail::write_result_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, value, c, ctx);
+    return detail::write_result_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, value, c,
+                                         ctx);
 }
 template <class T>
 CResult<T> read_dispatch_impl(const CFormat& f, std::istream& in, const CContext& c,
-    CCallStackDebugContext& ctx) {
+                              CCallStackDebugContext& ctx) {
     auto checked = detail::check_format_impl(f, ctx);
     if (checked.encounteredError())
         return CResult<T>::propagateFailure(checked);

@@ -194,8 +194,8 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
 }
 void invalid_definitions() {
     const auto size = class_registry().size();
-    auto cls_ptr =
-        std::make_unique<CRuntimeDefinedClass>(CName{"bad", "Bad"}, &CBehavior::GetStaticClassInfo());
+    auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"bad", "Bad"},
+                                                          &CBehavior::GetStaticClassInfo());
     rejects([&] { cls_ptr->addRuntimeProperty(CName{"rank", "Other"}, integer_type<int>()); });
     rejects([&] { cls_ptr->addRuntimeProperty(CName{"other", "Rank"}, integer_type<int>()); });
     rejects([&] { cls_ptr->addRuntimeProperty(CName{"null", "Null"}, TypedType<int>{}); });
@@ -218,8 +218,8 @@ void invalid_definitions() {
                                [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
     });
     LO6RS_TEST_CHECK(class_registry().size() == size);
-    auto wrong_ptr =
-        std::make_unique<CRuntimeDefinedClass>(CName{"wrong", "Wrong"}, &CWorld::GetStaticClassInfo());
+    auto wrong_ptr = std::make_unique<CRuntimeDefinedClass>(CName{"wrong", "Wrong"},
+                                                            &CWorld::GetStaticClassInfo());
     wrong_ptr->addMetadata("version", 1);
     const auto* incompatible_ptr = wrong_ptr.get();
     register_runtime_class(std::move(wrong_ptr),

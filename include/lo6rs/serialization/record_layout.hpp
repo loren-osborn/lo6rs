@@ -40,7 +40,9 @@ public:
             while (m_vector.size() > m_size)
                 m_vector.pop_back();
     }
-    void commit() noexcept { m_bCommitted = true; }
+    void commit() noexcept {
+        m_bCommitted = true;
+    }
 };
 // All embedded value bindings require the same native construction/copy contract.
 // Owning factory bodies deliberately do not require a copyable concrete object.
@@ -505,7 +507,8 @@ private:
     }
     static void requireOrdinaryEntry(const CContext& c) {
         if (c.m_recordSupplementaryState.m_pActive)
-            throw CLegacyException("supplementary metadata context is private to its record operation");
+            throw CLegacyException(
+                "supplementary metadata context is private to its record operation");
     }
     void requireSupplementaryOptions(const CContext& c) const {
         requireOrdinaryEntry(c);
@@ -517,7 +520,8 @@ private:
             detail::context_execution(c).m_bStructuralTextDocumentBody ||
             detail::context_execution(c).m_observeStructuralEmbedded ||
             detail::context_execution(c).m_observeObjectLayout)
-            throw CLegacyException("supplementary metadata requires an independent described native record");
+            throw CLegacyException(
+                "supplementary metadata requires an independent described native record");
     }
     template <class T, class Visit> static void visitSupplementaryValues(T& value, Visit visit) {
         using Value = std::remove_cv_t<T>;
@@ -781,7 +785,8 @@ private:
             throw CLegacyException("reflected record must bind every property exactly once");
         for (const auto& group : m_arrayBindings)
             if (std::find(group.m_bound.begin(), group.m_bound.end(), 0) != group.m_bound.end())
-                throw CLegacyException("reflected record must bind every split array element exactly once");
+                throw CLegacyException(
+                    "reflected record must bind every split array element exactly once");
     }
     void requireObject(const CObject& object, const CContext& c) const {
         requireComplete();
@@ -829,15 +834,16 @@ private:
     // Native failures remain values until rollback completes. Legacy format
     // callbacks and unmigrated descriptors retain their existing contracts.
     CResult<std::monostate> publishImpl(CObject& object, const CRecord& record, const CContext& c,
-                                       CCallStackDebugContext& ctx,
-                                       const std::function<void()>& finalize) const {
+                                        CCallStackDebugContext& ctx,
+                                        const std::function<void()>& finalize) const {
         using Status = CResult<std::monostate>;
         CCallStackDebugContext::CFrame frame(ctx, {"publish reflected structural record"});
         for (auto property_ptr : m_properties) {
             const auto& value = record.m_values.at(property_ptr);
             if (property_ptr->supportsResultOperations()) {
                 const auto valid = property_ptr->validateBoxedImpl(value, ctx);
-                if (valid.encounteredError()) return valid;
+                if (valid.encounteredError())
+                    return valid;
             } else
                 property_ptr->validateBoxed(value);
         }
@@ -845,8 +851,10 @@ private:
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
         const auto capture = [&](const CProperty& property) -> Status {
             if (property.supportsResultOperations()) {
-                auto result = ::lo6rs::detail::CPropertySnapshot::captureImpl(property, object, ctx);
-                if (result.encounteredError()) return Status::propagateFailure(result);
+                auto result =
+                    ::lo6rs::detail::CPropertySnapshot::captureImpl(property, object, ctx);
+                if (result.encounteredError())
+                    return Status::propagateFailure(result);
                 snapshots.push_back(::lo6rs::detail::take_fresh_success(std::move(result)));
             } else
                 snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(property, object));
@@ -856,24 +864,28 @@ private:
         if (m_pSelection) {
             for (auto property_ptr : m_properties) {
                 const auto status = capture(*property_ptr);
-                if (status.encounteredError()) return status;
+                if (status.encounteredError())
+                    return status;
             }
         } else {
             for (auto property_ptr : m_class.get()->properties()) {
                 const auto status = capture(*property_ptr);
-                if (status.encounteredError()) return status;
+                if (status.encounteredError())
+                    return status;
             }
         }
         auto previous_dynamic_ptr = object.copyDynamicData();
-        auto previous_generic_ptr = object.genericData()
-            ? std::make_unique<CGenericData>(*object.genericData()) : nullptr;
+        auto previous_generic_ptr =
+            object.genericData() ? std::make_unique<CGenericData>(*object.genericData()) : nullptr;
         const auto rollback = [&]() -> Status {
             LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(ctx);
-            CCallStackDebugContext::CFrame rollback_frame(ctx, {"restore reflected structural record"});
+            CCallStackDebugContext::CFrame rollback_frame(ctx,
+                                                          {"restore reflected structural record"});
             std::optional<Status> first_failure;
             for (const auto& snapshot : snapshots) {
                 // Supplemented reads require exact native snapshots.
-                const auto restored = snapshot.restoreForRollbackImpl(object, ctx, supplementaryActive(c));
+                const auto restored =
+                    snapshot.restoreForRollbackImpl(object, ctx, supplementaryActive(c));
                 if (restored.encounteredError() && !first_failure)
                     first_failure.emplace(restored);
             }
@@ -886,7 +898,8 @@ private:
                 const auto& value = record.m_values.at(property_ptr);
                 if (property_ptr->supportsResultOperations()) {
                     const auto status = property_ptr->assignImpl(object, value, ctx);
-                    if (status.encounteredError()) return status;
+                    if (status.encounteredError())
+                        return status;
                 } else
                     property_ptr->assign(object, value);
             }
@@ -895,7 +908,8 @@ private:
             for (auto property_ptr : m_properties) {
                 if (property_ptr->supportsResultOperations()) {
                     const auto valid = property_ptr->validateImpl(object, ctx);
-                    if (valid.encounteredError()) return valid;
+                    if (valid.encounteredError())
+                        return valid;
                 } else
                     property_ptr->validate(std::as_const(object));
             }
@@ -940,7 +954,8 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls,
             std::any_of(
                 selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
                 [property_ptr](const auto& entry) { return entry.m_pProperty == property_ptr; }))
-            throw CLegacyException("contextual record requires distinct direct unmanaged properties");
+            throw CLegacyException(
+                "contextual record requires distinct direct unmanaged properties");
         selection_ptr->m_fields.push_back({std::string(field.m_name), property_ptr});
     }
     m_pSelection = std::move(selection_ptr);
@@ -951,8 +966,9 @@ inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c
                          detail::context_execution(c).m_bStructuralTextDocumentBody ||
                          detail::context_execution(c).m_observeStructuralEmbedded))
         throw CLegacyException("contextual record requires independent effective class options");
-    if (!c.classVisible(*m_class.get()) || (m_pSelection ? !m_pSelection->matches(*m_class.get(), c)
-                                                    : detail::has_selected_profile(*m_class.get(), c)))
+    if (!c.classVisible(*m_class.get()) ||
+        (m_pSelection ? !m_pSelection->matches(*m_class.get(), c)
+                      : detail::has_selected_profile(*m_class.get(), c)))
         throw CLegacyException("reflected record requires its prepared effective class definition");
 }
 
@@ -963,8 +979,9 @@ inline std::optional<CBinaryTypeLayout> CReflectedRecordLayout::binaryDescriptio
     auto body = m_layout.binaryDescription();
     if (!body)
         return {};
-    return CBinaryTypeLayout{
-        "reflected-record", {std::string(m_class.get()->name().m_programmatic)}, {std::move(*body)}};
+    return CBinaryTypeLayout{"reflected-record",
+                             {std::string(m_class.get()->name().m_programmatic)},
+                             {std::move(*body)}};
 }
 
 template <class F> CReflectedRecordLayout& CReflectedRecordLayout::sequenceFields() {
@@ -1108,33 +1125,30 @@ CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
         throw CLegacyException("named owning slots require direct native properties");
     detail::CRecordAppendCheckpoint checkpoint(m_ownedProperties);
     m_ownedProperties.push_back(objects_ptr);
-    bindChecked<Names>(
-        names, detail::CRecordBinding<Names>::matches, [&](auto name_access) {
-            bindChecked<Objects>(
-                objects,
-                [](const CType& type) {
-                    return sequence_type(shared_object_type<T>())->equals(type);
-                },
-                [&](auto object_access) {
-                    CStreamRecordValue<CRecord> combined{
-                        [codec, name_access, object_access](auto& in, CRecord& record,
-                                                            const CContext& c) {
-                            Slots slots;
-                            codec.read(in, slots, c);
-                            detail::unpack_named_shared_slots(slots, name_access(record),
-                                                              object_access(record), c);
-                        },
-                        [codec, name_access, object_access](auto& out, const CRecord& record,
-                                                            const CContext& c) {
-                            auto slots = detail::pack_named_shared_slots(
-                                name_access(record), object_access(record), c);
-                            codec.write(out, slots, c);
-                        }};
-                    m_layout.value(
-                        std::string(objects), [](auto& record) -> auto& { return record; },
-                        std::move(combined));
-                });
-        });
+    bindChecked<Names>(names, detail::CRecordBinding<Names>::matches, [&](auto name_access) {
+        bindChecked<Objects>(
+            objects,
+            [](const CType& type) { return sequence_type(shared_object_type<T>())->equals(type); },
+            [&](auto object_access) {
+                CStreamRecordValue<CRecord> combined{
+                    [codec, name_access, object_access](auto& in, CRecord& record,
+                                                        const CContext& c) {
+                        Slots slots;
+                        codec.read(in, slots, c);
+                        detail::unpack_named_shared_slots(slots, name_access(record),
+                                                          object_access(record), c);
+                    },
+                    [codec, name_access, object_access](auto& out, const CRecord& record,
+                                                        const CContext& c) {
+                        auto slots = detail::pack_named_shared_slots(name_access(record),
+                                                                     object_access(record), c);
+                        codec.write(out, slots, c);
+                    }};
+                m_layout.value(
+                    std::string(objects), [](auto& record) -> auto& { return record; },
+                    std::move(combined));
+            });
+    });
     checkpoint.commit();
     return *this;
 }
@@ -1224,7 +1238,8 @@ CReflectedRecordLayout&
 CReflectedRecordLayout::textListBody(std::string_view name, const CReflectedRecordLayout& child,
                                      CTextKnownClassName identity, TextCollectionLayout layout) {
     if (!m_layout.emptyUnframed() || m_class.get()->properties().size() != 1)
-        throw CLegacyException("complete Text list body requires one property and an empty unframed layout");
+        throw CLegacyException(
+            "complete Text list body requires one property and an empty unframed layout");
     inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
     m_bTextBody = true;
     m_bWholeTextList = true;
@@ -1304,7 +1319,8 @@ inline CStreamRecordValue<std::unique_ptr<CObject>> CReflectedRecordLayout::asUn
         [layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c) {
             requireOrdinaryEntry(c);
             if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                throw CLegacyException("unique record body requires an enclosing asset read transaction");
+                throw CLegacyException(
+                    "unique record body requires an enclosing asset read transaction");
             const auto child = c.nested();
             if (!child.limits().m_maxCollection)
                 throw CLegacyException("unique record body exceeds collection limit");
@@ -1333,8 +1349,10 @@ template <class T>
     requires std::derived_from<T, CObject>
 CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() const {
     auto layout_ptr = prepare();
-    if (!targetClass().constructible() || !targetClass().isA(T::GetStaticClassInfo()) || textFramed())
-        throw CLegacyException("shared record body requires a compatible constructible byte-oriented class");
+    if (!targetClass().constructible() || !targetClass().isA(T::GetStaticClassInfo()) ||
+        textFramed())
+        throw CLegacyException(
+            "shared record body requires a compatible constructible byte-oriented class");
     auto unique = layout_ptr->asUniqueValue();
     auto body = layout_ptr->m_layout.asValue();
     return {[unique](auto& in, std::shared_ptr<T>& value, const CContext& c) {
@@ -1343,14 +1361,16 @@ CStreamRecordValue<std::shared_ptr<T>> CReflectedRecordLayout::asSharedValue() c
                 auto owner_ptr = memory::share(std::move(next));
                 auto typed_ptr = shared_object_cast<T>(owner_ptr);
                 if (!typed_ptr)
-                    throw CLegacyException("shared record factory returned an incompatible native class");
+                    throw CLegacyException(
+                        "shared record factory returned an incompatible native class");
                 value = std::move(typed_ptr);
             },
             [layout_ptr, body](auto& out, const std::shared_ptr<T>& value, const CContext& c) {
                 requireOrdinaryEntry(c);
                 const auto child = c.nested();
                 if (!value || !child.limits().m_maxCollection)
-                    throw CLegacyException("missing shared record body or collection limit exceeded");
+                    throw CLegacyException(
+                        "missing shared record body or collection limit exceeded");
                 layout_ptr->requireObject(*value, child);
                 child.claimRecordObject(*value, true);
                 body.write(out, layout_ptr->sourceRecord(*value), c);

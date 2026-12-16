@@ -22,11 +22,9 @@ public:
         auto i = m_ids.find(key);
         return i == m_ids.end() ? std::nullopt : std::optional<std::size_t>(i->second);
     }
-    CResult<std::size_t> appendImpl(Key key, std::size_t limit,
-                                    CCallStackDebugContext& context) {
+    CResult<std::size_t> appendImpl(Key key, std::size_t limit, CCallStackDebugContext& context) {
         auto id = m_ids.size();
-        if (id >= limit || id >= m_ids.max_size() ||
-            !m_ids.emplace(std::move(key), id).second)
+        if (id >= limit || id >= m_ids.max_size() || !m_ids.emplace(std::move(key), id).second)
             LO6RS_FAIL(context, CError("duplicate or excessive stream dictionary entry"));
         return id;
     }

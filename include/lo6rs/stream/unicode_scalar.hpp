@@ -35,7 +35,7 @@ inline bool valid_unicode_scalar(std::uint32_t value) noexcept {
     return value <= 0x10ffff && (value < 0xd800 || value > 0xdfff);
 }
 inline CResult<unsigned> unicode_byte(std::istream& in, std::size_t& remaining,
-                                       CCallStackDebugContext& context) {
+                                      CCallStackDebugContext& context) {
     if (!remaining)
         LO6RS_FAIL(context, CError("Unicode scalar exceeds byte extent"));
     auto byte = detail::read_byte_impl(in, context);
@@ -45,7 +45,7 @@ inline CResult<unsigned> unicode_byte(std::istream& in, std::size_t& remaining,
     return static_cast<unsigned char>(byte.value());
 }
 inline CResult<unsigned> unicode_word(std::istream& in, StreamCharacterEncoding encoding,
-                                       std::size_t& remaining, CCallStackDebugContext& context) {
+                                      std::size_t& remaining, CCallStackDebugContext& context) {
     if (remaining < 2)
         LO6RS_FAIL(context, CError("UTF-16 code unit exceeds byte extent"));
     const auto first = unicode_byte(in, remaining, context);
@@ -54,14 +54,15 @@ inline CResult<unsigned> unicode_word(std::istream& in, StreamCharacterEncoding 
     const auto second = unicode_byte(in, remaining, context);
     if (second.encounteredError())
         return second;
-    return encoding == StreamCharacterEncoding::UTF16_LE
-               ? first.value() | (second.value() << 8)
-               : (first.value() << 8) | second.value();
+    return encoding == StreamCharacterEncoding::UTF16_LE ? first.value() | (second.value() << 8)
+                                                         : (first.value() << 8) | second.value();
 }
 /// Read one scalar, decrementing the remaining budget only for consumed bytes.
 /// Failure does not rewind; the supplied extent is never exceeded.
 inline CResult<char32_t> read_unicode_scalar_impl(std::istream& in,
-    StreamCharacterEncoding encoding, std::size_t& remaining, CCallStackDebugContext& context) {
+                                                  StreamCharacterEncoding encoding,
+                                                  std::size_t& remaining,
+                                                  CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"Unicode scalar"});
     const auto unit_bytes = unicode_unit_bytes(encoding);
     if (!unit_bytes)
@@ -124,7 +125,9 @@ inline CResult<char32_t> read_unicode_scalar_impl(std::istream& in,
     return static_cast<char32_t>(value);
 }
 inline CResult<std::monostate> write_unicode_scalar_impl(std::ostream& out,
-    StreamCharacterEncoding encoding, char32_t scalar, CCallStackDebugContext& context) {
+                                                         StreamCharacterEncoding encoding,
+                                                         char32_t scalar,
+                                                         CCallStackDebugContext& context) {
     CCallStackDebugContext::CFrame frame(context, {"Unicode scalar output"});
     const auto unit_bytes = unicode_unit_bytes(encoding);
     if (!unit_bytes)
@@ -172,13 +175,13 @@ inline CResult<std::monostate> write_unicode_scalar_impl(std::ostream& out,
     return detail::write_bytes_impl(out, {bytes.data(), count}, context);
 }
 } // namespace stream_detail
-[[nodiscard]] inline CResult<char32_t> tryReadUnicodeScalar(std::istream& in,
-    StreamCharacterEncoding encoding, std::size_t& remaining) {
+[[nodiscard]] inline CResult<char32_t>
+tryReadUnicodeScalar(std::istream& in, StreamCharacterEncoding encoding, std::size_t& remaining) {
     CCallStackDebugContext context;
     return stream_detail::read_unicode_scalar_impl(in, encoding, remaining, context);
 }
-[[nodiscard]] inline CResult<std::monostate> tryWriteUnicodeScalar(std::ostream& out,
-    StreamCharacterEncoding encoding, char32_t scalar) {
+[[nodiscard]] inline CResult<std::monostate>
+tryWriteUnicodeScalar(std::ostream& out, StreamCharacterEncoding encoding, char32_t scalar) {
     CCallStackDebugContext context;
     return stream_detail::write_unicode_scalar_impl(out, encoding, scalar, context);
 }
@@ -189,7 +192,8 @@ inline char32_t readUnicodeScalar(std::istream& in, StreamCharacterEncoding enco
     return lo6rs::detail::take_fresh_success(
         stream_detail::read_unicode_scalar_impl(in, encoding, remaining, context));
 }
-inline void writeUnicodeScalar(std::ostream& out, StreamCharacterEncoding encoding, char32_t scalar) {
+inline void writeUnicodeScalar(std::ostream& out, StreamCharacterEncoding encoding,
+                               char32_t scalar) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)lo6rs::detail::take_fresh_success(
         stream_detail::write_unicode_scalar_impl(out, encoding, scalar, context));
@@ -198,7 +202,7 @@ inline void writeUnicodeScalar(std::ostream& out, StreamCharacterEncoding encodi
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary migration adapters for legacy string codec and existing consumers.
 inline char32_t read_unicode_scalar(std::istream& in, StreamCharacterEncoding encoding,
-                                   std::size_t& remaining) {
+                                    std::size_t& remaining) {
     return detail::legacy_result_value(tryReadUnicodeScalar(in, encoding, remaining));
 }
 inline void write_unicode_scalar(std::ostream& out, StreamCharacterEncoding encoding,

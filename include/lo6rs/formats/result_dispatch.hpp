@@ -35,12 +35,14 @@ CResult<T> read_result_dispatch(std::tuple<F, Rest...>*, const CFormat& f, std::
 }
 template <class T>
 CResult<std::monostate> write_result_dispatch(std::tuple<>*, const CFormat&, std::ostream&,
-    const T&, const CContext&, CCallStackDebugContext& ctx) {
+                                              const T&, const CContext&,
+                                              CCallStackDebugContext& ctx) {
     LO6RS_FAIL(ctx, CError("format not configured"));
 }
 template <class T, class F, class... Rest>
 CResult<std::monostate> write_result_dispatch(std::tuple<F, Rest...>*, const CFormat& f,
-    std::ostream& out, const T& value, const CContext& c, CCallStackDebugContext& ctx) {
+                                              std::ostream& out, const T& value, const CContext& c,
+                                              CCallStackDebugContext& ctx) {
     if (f.m_type == ilcpl::type_id<F>()) {
         if constexpr (ResultSerializableIn<T, F>)
             return CCodec<T, F>::writeImpl(out, value, c, ctx);

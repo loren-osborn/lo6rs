@@ -14,7 +14,8 @@ int main() {
     graph::CAddressIdentity32 allocator;
     CCallStackDebugContext ctx;
     auto rejects = [](const auto& result) {
-        check(result.encounteredError() && result.getError()->code() == ErrorCode::INVALID_OBJECT_IDENTITY);
+        check(result.encounteredError() &&
+              result.getError()->code() == ErrorCode::INVALID_OBJECT_IDENTITY);
     };
     rejects(allocator.reserveImpl(0, ctx));
     rejects(allocator.reserveSpellingImpl("", ctx));

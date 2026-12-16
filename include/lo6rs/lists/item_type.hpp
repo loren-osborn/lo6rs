@@ -18,7 +18,8 @@ class CListItemType final
             if (index.owner()) {
                 const auto* list_ptr = index.owner().get();
                 if (!list_ptr->matchesNamedList(ilcpl::type_id<T>(), ilcpl::type_id<Tag>()))
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "incompatible contextual named list"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                           "incompatible contextual named list"));
                 return list_ptr;
             }
         }
@@ -36,7 +37,8 @@ class CListItemType final
             return Index{value, std::move(list_ptr)};
         else {
             if (list_ptr)
-                throw serialization::CLegacyException("compact list index cannot retain an asset catalog");
+                throw serialization::CLegacyException(
+                    "compact list index cannot retain an asset catalog");
             return Index{value};
         }
     }
@@ -63,7 +65,8 @@ public:
         auto owner_ptr = c.catalog<List>();
         if constexpr (!CONTEXTUAL)
             if (owner_ptr)
-                throw serialization::CLegacyException("compact list index cannot retain an asset catalog");
+                throw serialization::CLegacyException(
+                    "compact list index cannot retain an asset catalog");
         return owner_ptr ? owner_ptr.get() : &m_pAccessor();
     }
     memory::any capListValueLike(std::int32_t id, const memory::any& a) const {
@@ -89,7 +92,9 @@ public:
         auto p = object_cast<const CListItemType>(&rhs);
         return p && p->m_pAccessor == m_pAccessor && p->m_bNullable == m_bNullable;
     }
-    bool supportsResultValueOperations() const noexcept override { return true; }
+    bool supportsResultValueOperations() const noexcept override {
+        return true;
+    }
     bool supportsResultIO(const serialization::CFormat& f,
                           const serialization::CContext& c) const noexcept override {
         if (!serialization::detail::supports_string_result(f, c))
@@ -98,7 +103,8 @@ public:
         return f.m_type != ilcpl::type_id<serialization::CBinary>() || !document_ptr ||
                document_ptr->supportsResultResourceNames();
     }
-    CType::OperationResult validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+    CType::OperationResult validateImpl(const void* ptr,
+                                        CCallStackDebugContext& ctx) const override {
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null list index storage"));
         const auto& index = *static_cast<const Index*>(ptr);
@@ -121,20 +127,25 @@ public:
     void validate(const void* ptr) const override {
         CCallStackDebugContext ctx;
         auto result = validateImpl(ptr, ctx);
-        if (result.encounteredError() && result.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
+        if (result.encounteredError() &&
+            result.getError()->code() == ErrorCode::INVALID_PROPERTY_STORAGE)
             throw std::invalid_argument(result.describeError());
         (void)detail::legacy_property_result(std::move(result));
     }
-    CType::OperationResult writeImpl(std::ostream& s, const void* ptr, const serialization::CFormat& f,
-        const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+    CType::OperationResult writeImpl(std::ostream& s, const void* ptr,
+                                     const serialization::CFormat& f,
+                                     const serialization::CContext& c,
+                                     CCallStackDebugContext& ctx) const override {
         if (!supportsResultIO(f, c))
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "named list codec not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "named list codec not migrated"));
         const auto valid = validateImpl(ptr, ctx);
         if (valid.encounteredError())
             return valid;
         const auto& index = *static_cast<const Index*>(ptr);
         const auto* document_ptr = serialization::detail::context_execution(c).m_pBinaryDocument;
-        if (index.isNull() && (f.m_type != ilcpl::type_id<serialization::CBinary>() || !document_ptr))
+        if (index.isNull() &&
+            (f.m_type != ilcpl::type_id<serialization::CBinary>() || !document_ptr))
             return serialization::detail::write_string_result(s, {}, f, c, ctx);
         const auto list = listForImpl(index, ctx);
         if (list.encounteredError())
@@ -143,9 +154,12 @@ public:
             auto owner_ptr = c.catalog<List>();
             if constexpr (!CONTEXTUAL)
                 if (owner_ptr)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "compact list index cannot retain an asset catalog"));
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                           "compact list index cannot retain an asset catalog"));
             if (list.value() != (owner_ptr ? owner_ptr.get() : &m_pAccessor()))
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "named list reference belongs to a different asset catalog"));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                  "named list reference belongs to a different asset catalog"));
         }
         std::string name;
         if (!index.isNull()) {
@@ -157,22 +171,28 @@ public:
         }
         if (f.m_type == ilcpl::type_id<serialization::CBinary>())
             if (auto* document_ptr = serialization::detail::context_execution(c).m_pBinaryDocument)
-                return document_ptr->writeResourceNameImpl(s, list.value()->name().m_programmatic, name, c, ctx);
+                return document_ptr->writeResourceNameImpl(s, list.value()->name().m_programmatic,
+                                                           name, c, ctx);
         return serialization::detail::write_string_result(s, name, f, c, ctx);
     }
     CResult<memory::any> readDefaultImpl(std::istream& s, const serialization::CFormat& f,
-        const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                                         const serialization::CContext& c,
+                                         CCallStackDebugContext& ctx) const override {
         if (!supportsResultIO(f, c))
-            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "named list codec not migrated"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "named list codec not migrated"));
         auto owner_ptr = c.catalog<List>();
         if constexpr (!CONTEXTUAL)
             if (owner_ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "compact list index cannot retain an asset catalog"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "compact list index cannot retain an asset catalog"));
         const auto& list = owner_ptr ? *owner_ptr : m_pAccessor();
         auto name = [&] {
             if (f.m_type == ilcpl::type_id<serialization::CBinary>())
-                if (auto* document_ptr = serialization::detail::context_execution(c).m_pBinaryDocument)
-                    return document_ptr->readResourceNameImpl(s, list.name().m_programmatic, c, ctx);
+                if (auto* document_ptr =
+                        serialization::detail::context_execution(c).m_pBinaryDocument)
+                    return document_ptr->readResourceNameImpl(s, list.name().m_programmatic, c,
+                                                              ctx);
             return serialization::detail::read_string_result(s, std::string{}, f, c, ctx);
         }();
         if (name.encounteredError())

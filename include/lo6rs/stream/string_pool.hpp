@@ -12,11 +12,10 @@ class CStreamStringPool {
 public:
     virtual ~CStreamStringPool() = default;
     virtual CResult<std::size_t> internStringImpl(std::string_view, const CContext&,
-                                                 CCallStackDebugContext&) = 0;
+                                                  CCallStackDebugContext&) = 0;
     virtual CResult<std::string_view> lookupStringImpl(std::size_t,
-                                                      CCallStackDebugContext&) const = 0;
-    [[nodiscard]] CResult<std::size_t> tryInternString(std::string_view value,
-                                                      const CContext& c) {
+                                                       CCallStackDebugContext&) const = 0;
+    [[nodiscard]] CResult<std::size_t> tryInternString(std::string_view value, const CContext& c) {
         CCallStackDebugContext context;
         return internStringImpl(value, c, context);
     }

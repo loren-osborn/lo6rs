@@ -10,9 +10,11 @@ namespace lo6rs::serialization {
 namespace detail {
 // Built-in formats share the native identity path. Custom graph hooks keep
 // their original contract until custom-format dispatch is migrated.
-template <class F> requires native_scalar_format<F>
+template <class F>
+    requires native_scalar_format<F>
 CResult<std::monostate> write_object_identity_impl(std::ostream& s, const std::string& id,
-    const CContext& c, CCallStackDebugContext& context) {
+                                                   const CContext& c,
+                                                   CCallStackDebugContext& context) {
     if constexpr (std::same_as<F, CBinary>)
         if (context_execution(c).m_pBinaryDocument)
             return context_execution(c).m_pBinaryDocument->writeReferenceImpl(s, id, c, context);
@@ -24,9 +26,10 @@ CResult<std::monostate> write_object_identity_impl(std::ostream& s, const std::s
     }
     return CCodec<std::string, F>::writeImpl(s, id, c, context);
 }
-template <class F> requires native_scalar_format<F>
+template <class F>
+    requires native_scalar_format<F>
 CResult<std::string> read_object_identity_impl(std::istream& s, const CContext& c,
-    CCallStackDebugContext& context) {
+                                               CCallStackDebugContext& context) {
     if constexpr (std::same_as<F, CBinary>)
         if (context_execution(c).m_pBinaryDocument)
             return context_execution(c).m_pBinaryDocument->readReferenceImpl(s, c, context);
@@ -67,7 +70,8 @@ template <class F> std::string read_object_identity(std::istream& s, const CCont
 } // namespace detail
 namespace detail {
 inline CResult<std::monostate> table_count_write_impl(std::ostream& out, const CFormat& f,
-    std::size_t count, const CContext& c, CCallStackDebugContext& ctx) {
+                                                      std::size_t count, const CContext& c,
+                                                      CCallStackDebugContext& ctx) {
     CCallStackDebugContext::CFrame frame(ctx, {"write envelope table count"});
     if (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)
         return context_execution(c).m_pBinaryDocument->writeCountImpl(out, count, ctx);
@@ -76,7 +80,7 @@ inline CResult<std::monostate> table_count_write_impl(std::ostream& out, const C
     LO6RS_FAIL(ctx, CError("format has no result-native envelope table count"));
 }
 inline CResult<std::size_t> table_count_read_impl(std::istream& in, const CFormat& f,
-    const CContext& c, CCallStackDebugContext& ctx) {
+                                                  const CContext& c, CCallStackDebugContext& ctx) {
     CCallStackDebugContext::CFrame frame(ctx, {"read envelope table count"});
     if (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)
         return context_execution(c).m_pBinaryDocument->readCountImpl(in, ctx);
@@ -109,14 +113,16 @@ inline std::string tree_header_read(std::istream& in, const CFormat& f,
 }
 inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t count,
                               const CContext& c) {
-    if (f.m_pResultTableCount || (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {
+    if (f.m_pResultTableCount ||
+        (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {
         CCallStackDebugContext ctx;
         (void)legacy_result_value(table_count_write_impl(out, f, count, c, ctx));
     } else
         f.m_pSequenceBeginWrite(out, count);
 }
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
-    if (f.m_pResultTableCount || (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {
+    if (f.m_pResultTableCount ||
+        (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {
         CCallStackDebugContext ctx;
         return legacy_result_value(table_count_read_impl(in, f, c, ctx));
     }

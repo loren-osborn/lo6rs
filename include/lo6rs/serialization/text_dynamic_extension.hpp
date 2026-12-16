@@ -160,9 +160,11 @@ public:
                     bag.add(*key, tag, type_ptr->m_pType->readDefault(in, format<CText>(), child));
                 }
             } catch (const std::out_of_range& error) {
-                throw CLegacyException("invalid dynamic extension value: " + std::string(error.what()));
+                throw CLegacyException("invalid dynamic extension value: " +
+                                       std::string(error.what()));
             } catch (const std::invalid_argument& error) {
-                throw CLegacyException("invalid dynamic extension value: " + std::string(error.what()));
+                throw CLegacyException("invalid dynamic extension value: " +
+                                       std::string(error.what()));
             }
             CText::fieldEndRead(in);
         }

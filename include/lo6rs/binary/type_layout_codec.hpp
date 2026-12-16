@@ -10,26 +10,32 @@ namespace lo6rs::serialization::binary_detail {
 // Count encoding and recursive extent validation are common to both paths.
 template <class WriteText>
 CResult<std::monostate> write_type_layout_impl(std::ostream& out, const CBinaryTypeLayout& type,
-    const CStreamIndexCodec& count, const CContext& c, std::size_t depth,
-    const WriteText& write_text, CCallStackDebugContext& ctx) {
+                                               const CStreamIndexCodec& count, const CContext& c,
+                                               std::size_t depth, const WriteText& write_text,
+                                               CCallStackDebugContext& ctx) {
     if (!depth || type.m_tag.empty() || type.m_settings.size() > c.limits().m_maxCollection ||
         type.m_children.size() > c.limits().m_maxCollection)
         LO6RS_FAIL(ctx, CError("invalid binary type description"));
     if (const auto status = write_text(out, type.m_tag); status.encounteredError())
         return status;
-    if (const auto status = count.writeImpl(out, type.m_settings.size(), ctx); status.encounteredError())
+    if (const auto status = count.writeImpl(out, type.m_settings.size(), ctx);
+        status.encounteredError())
         return status;
     if (!out)
-        LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "binary type description count write failed"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::OUTPUT_FAILURE, "binary type description count write failed"));
     for (const auto& setting : type.m_settings)
         if (const auto status = write_text(out, setting); status.encounteredError())
             return status;
-    if (const auto status = count.writeImpl(out, type.m_children.size(), ctx); status.encounteredError())
+    if (const auto status = count.writeImpl(out, type.m_children.size(), ctx);
+        status.encounteredError())
         return status;
     if (!out)
-        LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "binary type description count write failed"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::OUTPUT_FAILURE, "binary type description count write failed"));
     for (const auto& child : type.m_children)
-        if (const auto status = write_type_layout_impl(out, child, count, c, depth - 1, write_text, ctx);
+        if (const auto status =
+                write_type_layout_impl(out, child, count, c, depth - 1, write_text, ctx);
             status.encounteredError())
             return status;
     if (!out)
@@ -38,8 +44,9 @@ CResult<std::monostate> write_type_layout_impl(std::ostream& out, const CBinaryT
 }
 
 template <class ReadText>
-CResult<CBinaryTypeLayout> read_type_layout_impl(std::istream& in, const CStreamIndexCodec& count,
-    const CContext& c, std::size_t depth, const ReadText& read_text, CCallStackDebugContext& ctx) {
+CResult<CBinaryTypeLayout>
+read_type_layout_impl(std::istream& in, const CStreamIndexCodec& count, const CContext& c,
+                      std::size_t depth, const ReadText& read_text, CCallStackDebugContext& ctx) {
     using Result = CResult<CBinaryTypeLayout>;
     if (!depth)
         LO6RS_FAIL(ctx, CError("binary type description depth exceeded"));

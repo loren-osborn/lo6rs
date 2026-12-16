@@ -62,10 +62,10 @@ inline CObject& CSession::duplicate(std::string id) {
     m_history.requireNoGroup();
     auto& source = inspect();
     const auto* recovered_ptr = source.genericData();
-    auto obj_ptr = memory::share(recovered_ptr && recovered_ptr->m_unknownClassName &&
-                                         recovered_ptr->m_unknownBase.get()
-                                     ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_unknownBase.get())
-                                     : source.GetClassInfo().create());
+    auto obj_ptr = memory::share(
+        recovered_ptr && recovered_ptr->m_unknownClassName && recovered_ptr->m_unknownBase.get()
+            ? ::lo6rs::detail::make_unknown(*recovered_ptr->m_unknownBase.get())
+            : source.GetClassInfo().create());
     for (auto property_ptr : source.GetClassInfo().properties()) {
         auto v = property_ptr->type().copyValue(property_ptr->address(source));
         property_ptr->assign(*obj_ptr, v);

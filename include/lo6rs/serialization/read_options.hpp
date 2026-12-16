@@ -7,7 +7,8 @@
 
 namespace lo6rs::serialization::detail {
 /// Validate the explicit native base pack in declaration order, without invoking any factory.
-template <class... Bases> CResult<std::monostate> require_unknown_factories_impl(CCallStackDebugContext& ctx) {
+template <class... Bases>
+CResult<std::monostate> require_unknown_factories_impl(CCallStackDebugContext& ctx) {
     std::optional<CResult<std::monostate>> failure;
     auto validate = [&]<class Base>() {
         auto checked = ::lo6rs::detail::require_unknown_factory_impl<Base>(ctx);
@@ -25,7 +26,9 @@ template <class... Bases> CResult<std::monostate> require_unknown_factories_impl
     }
     return std::monostate{};
 }
-template <class... Bases> CResult<CContext> permissive_read_options_impl(const CContext& options, CCallStackDebugContext& ctx) {
+template <class... Bases>
+CResult<CContext> permissive_read_options_impl(const CContext& options,
+                                               CCallStackDebugContext& ctx) {
     const auto checked = require_unknown_factories_impl<Bases...>(ctx);
     if (checked.encounteredError())
         return CResult<CContext>::propagateFailure(checked);

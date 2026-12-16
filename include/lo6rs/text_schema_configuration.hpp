@@ -75,7 +75,8 @@ inline const CClassInfo& CTextSchemaConfiguration::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr = std::make_unique<CNormalClassInfo>(&info_ptr,
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
         CName{"lo6rs::serialization::CTextSchemaConfiguration", "Text Schema Configuration"},
         &CObject::GetStaticClassInfo, &CTextSchemaConfiguration::GetStaticClassInfo);
     cls_ptr->setFactory<CTextSchemaConfiguration>();
@@ -89,8 +90,7 @@ inline const CClassInfo& CTextSchemaConfiguration::GetStaticClassInfo() {
             {{TextClassLayoutPolicy::EXACT, {"exact", "Exact"}},
              {TextClassLayoutPolicy::SUPPLEMENTARY, {"supplementary", "Supplementary"}}}));
     cls_ptr->addProperty(
-        {"declarationPolicy", "Declaration Policy"},
-        &CTextSchemaConfiguration::m_declarationPolicy,
+        {"declarationPolicy", "Declaration Policy"}, &CTextSchemaConfiguration::m_declarationPolicy,
         enum_type<TextRuntimeDeclarationPolicy>(
             {{TextRuntimeDeclarationPolicy::EAGER, {"eager", "Eager"}},
              {TextRuntimeDeclarationPolicy::ON_DEMAND, {"onDemand", "On Demand"}}}));
@@ -118,7 +118,8 @@ struct CTextSchemaConfigurationV2 final : CObject {
     /// Prepare a separate envelope; callbacks and authorization remain host-owned.
     CTextRuntimeSchemaEnvelope prepare(TextClassLayoutMismatchHandler handler = {}) const {
         if (m_version != 2 || genericData() || !dynamicProperties().empty())
-            throw CLegacyException("unsupported or supplemented version 2 Text schema configuration");
+            throw CLegacyException(
+                "unsupported or supplemented version 2 Text schema configuration");
         auto result = m_base.prepare(std::move(handler));
         if (m_base.m_revision == 7)
             return result.withMetadataEmission(m_emission);
@@ -135,10 +136,10 @@ inline const CClassInfo& CTextSchemaConfigurationV2::GetStaticClassInfo() {
     if (info_ptr)
         return *info_ptr;
     lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};
-    auto cls_ptr =
-        std::make_unique<CNormalClassInfo>(&info_ptr, CName{"lo6rs::serialization::CTextSchemaConfigurationV2",
-                                           "Text Schema Configuration V2"},
-                                     &CObject::GetStaticClassInfo, &CTextSchemaConfigurationV2::GetStaticClassInfo);
+    auto cls_ptr = std::make_unique<CNormalClassInfo>(
+        &info_ptr,
+        CName{"lo6rs::serialization::CTextSchemaConfigurationV2", "Text Schema Configuration V2"},
+        &CObject::GetStaticClassInfo, &CTextSchemaConfigurationV2::GetStaticClassInfo);
     cls_ptr->setFactory<CTextSchemaConfigurationV2>();
     cls_ptr->addProperty({"version", "Version"}, &CTextSchemaConfigurationV2::m_version,
                          integer_type<std::uint32_t>());

@@ -15,17 +15,20 @@ constexpr std::uint64_t bitfield_mask(std::size_t width) {
     return width == 64 ? UINT64_MAX : (std::uint64_t{1} << width) - 1;
 }
 // Width checks are shared by both declaration-era adapters and native results.
-template <class I> CResult<std::uint64_t> encode_bitfield_impl(I value, std::size_t width,
-                                                              CCallStackDebugContext& ctx) {
+template <class I>
+CResult<std::uint64_t> encode_bitfield_impl(I value, std::size_t width,
+                                            CCallStackDebugContext& ctx) {
     const auto mask = bitfield_mask(width);
     if constexpr (std::is_signed_v<I>) {
         if (width < 64) {
             auto half = std::int64_t{1} << (width - 1);
             if (value < -half || value >= half)
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "signed bitfield value does not fit"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                       "signed bitfield value does not fit"));
         }
     } else if (static_cast<std::uint64_t>(value) > mask)
-        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unsigned bitfield value does not fit"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                               "unsigned bitfield value does not fit"));
     return static_cast<std::uint64_t>(value) & mask;
 }
 template <class I> I decode_bitfield(std::uint64_t raw, std::size_t width) {
@@ -47,10 +50,13 @@ class CBitfieldField {
     CBitfieldMember m_member;
     std::function<std::uint64_t(const memory::any&)> m_encode;
     std::function<memory::any(std::uint64_t)> m_decode;
-    std::function<CResult<std::uint64_t>(const memory::any&, CCallStackDebugContext&)> m_encodeResult;
+    std::function<CResult<std::uint64_t>(const memory::any&, CCallStackDebugContext&)>
+        m_encodeResult;
     std::function<CResult<memory::any>(std::uint64_t, CCallStackDebugContext&)> m_decodeResult;
-    std::function<CType::OperationResult(std::ostream&, const memory::any&, const serialization::CFormat&,
-        const serialization::CContext&, CCallStackDebugContext&)> m_writeResult;
+    std::function<CType::OperationResult(std::ostream&, const memory::any&,
+                                         const serialization::CFormat&,
+                                         const serialization::CContext&, CCallStackDebugContext&)>
+        m_writeResult;
 
     template <class D>
     CBitfieldField(CName name, std::size_t offset, std::size_t width, std::shared_ptr<D> type,
@@ -70,16 +76,19 @@ class CBitfieldField {
             if (type->kind() != TypeKind::INTEGER && type->kind() != TypeKind::ENUMERATION)
                 throw std::invalid_argument("integer bitfield requires integer or enum descriptor");
         }
-        auto encode = [type, width](const memory::any& boxed, CCallStackDebugContext& ctx) -> CResult<std::uint64_t> {
+        auto encode = [type, width](const memory::any& boxed,
+                                    CCallStackDebugContext& ctx) -> CResult<std::uint64_t> {
             auto valid = type->validateBoxedImpl(boxed, ctx);
             if (valid.encounteredError())
                 return CResult<std::uint64_t>::propagateFailure(valid);
             const auto* ptr = memory::any_cast<T>(&boxed);
             if (!ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed bitfield member type"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                       "wrong boxed bitfield member type"));
             return detail::encode_bitfield_impl(static_cast<I>(*ptr), width, ctx);
         };
-        auto decode = [type, width](std::uint64_t raw, CCallStackDebugContext& ctx) -> CResult<memory::any> {
+        auto decode = [type, width](std::uint64_t raw,
+                                    CCallStackDebugContext& ctx) -> CResult<memory::any> {
             T result = static_cast<T>(detail::decode_bitfield<I>(raw, width));
             auto valid = type->validateImpl(&result, ctx);
             if (valid.encounteredError())
@@ -106,11 +115,12 @@ class CBitfieldField {
             return result;
         };
         m_writeResult = [type](std::ostream& out, const memory::any& boxed,
-                const serialization::CFormat& f, const serialization::CContext& c,
-                CCallStackDebugContext& ctx) -> CType::OperationResult {
+                               const serialization::CFormat& f, const serialization::CContext& c,
+                               CCallStackDebugContext& ctx) -> CType::OperationResult {
             const auto* ptr = memory::any_cast<T>(&boxed);
             if (!ptr)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed bitfield member type"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                       "wrong boxed bitfield member type"));
             return type->writeImpl(out, ptr, f, c, ctx);
         };
         // Reject declarations whose default or any enumerator cannot fit.
@@ -118,7 +128,8 @@ class CBitfieldField {
         if constexpr (EnumerationDescriptor<D>) {
             CCallStackDebugContext ctx;
             for (auto& choice : type->capChoices())
-                (void)m_encode(detail::legacy_property_result(type->capEnumValueImpl(choice.m_programmatic, ctx)));
+                (void)m_encode(detail::legacy_property_result(
+                    type->capEnumValueImpl(choice.m_programmatic, ctx)));
         } else if constexpr (!PackedFieldDescriptor<D>) {
             for (auto& choice : type->choices())
                 (void)m_encode(type->enumValue(choice.m_programmatic));
@@ -235,22 +246,27 @@ public:
         if (!semanticEncoding(f))
             return CNativeTypeBase<U>::supportsResultIO(f, c);
         if (!supportsResultValueOperations() || !f.m_pResultFields ||
-            (f.m_pNextField && !f.m_pResultFields->m_pNextField && !f.m_pResultFields->m_pNextHeader))
+            (f.m_pNextField && !f.m_pResultFields->m_pNextField &&
+             !f.m_pResultFields->m_pNextHeader))
             return false;
         return std::all_of(m_fields.begin(), m_fields.end(), [&](const auto& field) {
             return field.m_member.m_pType->supportsResultIO(f, c);
         });
     }
-    CType::OperationResult validateImpl(const void* ptr, CCallStackDebugContext& ctx) const override {
+    CType::OperationResult validateImpl(const void* ptr,
+                                        CCallStackDebugContext& ctx) const override {
         if (!supportsResultValueOperations())
             return CType::validateImpl(ptr, ctx);
         if (!ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null bitfield storage"));
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(ptr));
         if (value & ~m_used)
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "nonzero reserved bitfield bits"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "nonzero reserved bitfield bits"));
         for (const auto& f : m_fields) {
-            CCallStackDebugContext::CFrame frame(ctx, {"validate bitfield member", {}, std::string(f.m_member.m_name.m_programmatic)});
+            CCallStackDebugContext::CFrame frame(
+                ctx,
+                {"validate bitfield member", {}, std::string(f.m_member.m_name.m_programmatic)});
             auto decoded = f.m_decodeResult(value >> f.m_member.m_offset, ctx);
             if (decoded.encounteredError())
                 return CType::OperationResult::propagateFailure(decoded);
@@ -258,25 +274,29 @@ public:
         return std::monostate{};
     }
     CResult<memory::any> capBitfieldGetImpl(const memory::any& value, std::string_view name,
-                                           CCallStackDebugContext& ctx) const {
+                                            CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"read bitfield member", {}, std::string(name)});
         const auto* ptr = memory::any_cast<U>(&value);
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed bitfield type"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed bitfield type"));
         auto valid = validateImpl(ptr, ctx);
         if (valid.encounteredError())
             return CResult<memory::any>::propagateFailure(valid);
         const auto* field_ptr = findField(name);
         if (!field_ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown bitfield member"));
-        return field_ptr->m_decodeResult(static_cast<std::uint64_t>(*ptr) >> field_ptr->m_member.m_offset, ctx);
+        return field_ptr->m_decodeResult(
+            static_cast<std::uint64_t>(*ptr) >> field_ptr->m_member.m_offset, ctx);
     }
     CResult<memory::any> capBitfieldSetImpl(const memory::any& value, std::string_view name,
-                                           const memory::any& next, CCallStackDebugContext& ctx) const {
+                                            const memory::any& next,
+                                            CCallStackDebugContext& ctx) const {
         CCallStackDebugContext::CFrame frame(ctx, {"set bitfield member", {}, std::string(name)});
         const auto* ptr = memory::any_cast<U>(&value);
         if (!ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed bitfield type"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE, "wrong boxed bitfield type"));
         auto valid = validateImpl(ptr, ctx);
         if (valid.encounteredError())
             return CResult<memory::any>::propagateFailure(valid);
@@ -326,15 +346,17 @@ public:
         return v;
     }
     CType::OperationResult writeImpl(std::ostream& out, const void* ptr,
-            const serialization::CFormat& f, const serialization::CContext& c,
-            CCallStackDebugContext& ctx) const override {
+                                     const serialization::CFormat& f,
+                                     const serialization::CContext& c,
+                                     CCallStackDebugContext& ctx) const override {
         using namespace serialization::detail;
         using Status = CType::OperationResult;
         if (!semanticEncoding(f))
             return CNativeTypeBase<U>::writeImpl(out, ptr, f, c, ctx);
         if (!supportsResultIO(f, c))
             return CType::writeImpl(out, ptr, f, c, ctx);
-        CCallStackDebugContext::CFrame frame(ctx, {"write named bitfield", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"write named bitfield", {}, std::string(c.field().m_name)});
         auto valid = validateImpl(ptr, ctx);
         if (valid.encounteredError())
             return valid;
@@ -353,7 +375,8 @@ public:
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(ptr));
         for (const auto& field : m_fields) {
             const auto& member = field.m_member;
-            CCallStackDebugContext::CFrame item_frame(ctx, {"write bitfield member", {}, std::string(member.m_name.m_programmatic)});
+            CCallStackDebugContext::CFrame item_frame(
+                ctx, {"write bitfield member", {}, std::string(member.m_name.m_programmatic)});
             auto decoded = field.m_decodeResult(value >> member.m_offset, ctx);
             if (decoded.encounteredError())
                 return Status::propagateFailure(decoded);
@@ -370,7 +393,8 @@ public:
         return object_end_write_impl(out, f, framing, ctx);
     }
     CResult<memory::any> readDefaultImpl(std::istream& in, const serialization::CFormat& f,
-            const serialization::CContext& c, CCallStackDebugContext& ctx) const override {
+                                         const serialization::CContext& c,
+                                         CCallStackDebugContext& ctx) const override {
         using namespace serialization::detail;
         using Result = CResult<memory::any>;
         using Status = CType::OperationResult;
@@ -378,7 +402,8 @@ public:
             return CNativeTypeBase<U>::readDefaultImpl(in, f, c, ctx);
         if (!supportsResultIO(f, c))
             return CType::readDefaultImpl(in, f, c, ctx);
-        CCallStackDebugContext::CFrame frame(ctx, {"read named bitfield", {}, std::string(c.field().m_name)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"read named bitfield", {}, std::string(c.field().m_name)});
         if (m_fields.size() > c.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("bitfield field limit exceeded"));
         auto child = c.nestedImpl(ctx);
@@ -392,7 +417,8 @@ public:
         U next = m_default;
         auto read_field = [&](const CBitfieldField& field) -> Status {
             const auto& member = field.m_member;
-            CCallStackDebugContext::CFrame item_frame(ctx, {"read bitfield member", {}, std::string(member.m_name.m_programmatic)});
+            CCallStackDebugContext::CFrame item_frame(
+                ctx, {"read bitfield member", {}, std::string(member.m_name.m_programmatic)});
             auto value = member.m_pType->readDefaultImpl(in, f, child.value(), ctx);
             if (value.encounteredError())
                 return Status::propagateFailure(value);
@@ -414,7 +440,8 @@ public:
                 if (!name.value())
                     break;
                 std::size_t i = 0;
-                while (i < m_fields.size() && m_fields[i].m_member.m_name.m_human != std::string_view(*name.value()))
+                while (i < m_fields.size() &&
+                       m_fields[i].m_member.m_name.m_human != std::string_view(*name.value()))
                     ++i;
                 if (i == m_fields.size() || seen[i])
                     LO6RS_FAIL(ctx, CError("unknown or duplicate bitfield field"));
@@ -427,7 +454,8 @@ public:
                 LO6RS_FAIL(ctx, CError("missing bitfield field"));
         } else {
             for (const auto& field : m_fields) {
-                auto begin = object_field_read_impl(in, f, field.m_member.m_name.m_human, framing, ctx);
+                auto begin =
+                    object_field_read_impl(in, f, field.m_member.m_name.m_human, framing, ctx);
                 if (begin.encounteredError())
                     return Result::propagateFailure(begin);
                 auto read = read_field(field);

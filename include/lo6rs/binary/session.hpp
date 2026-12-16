@@ -23,12 +23,14 @@ class CSession final : public CBinaryDocumentSession {
     CStringDictionary m_strings;
     CStreamValueSession m_values;
     CClassDictionary m_classes;
-    memory::UnorderedMap<CClassReference, std::optional<CBinaryTypeLayout>, CClassReferenceHash> m_inlineDescriptions;
+    memory::UnorderedMap<CClassReference, std::optional<CBinaryTypeLayout>, CClassReferenceHash>
+        m_inlineDescriptions;
     std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
     bool m_bCapturedOpaque = false;
     std::optional<CDigestEvidence> m_stringDictionaryEvidence;
 
-    CResult<std::monostate> installExternalStringsImpl(const CContext& c, CCallStackDebugContext& ctx) {
+    CResult<std::monostate> installExternalStringsImpl(const CContext& c,
+                                                       CCallStackDebugContext& ctx) {
         auto entries = m_configuration.m_externalStrings(c);
         if (!entries)
             LO6RS_FAIL(ctx, CError("external string dictionary unavailable"));
@@ -36,16 +38,20 @@ class CSession final : public CBinaryDocumentSession {
     }
     std::string encodeStringSection(const CContext& c) const {
         CCallStackDebugContext ctx;
-        return detail::legacy_result_value(encode_string_section_impl(m_strings,
-            m_configuration.m_pStringCountComponent.get(), m_configuration.m_pStringEntryComponent.get(),
-            m_configuration.m_pStringDictionaryDigest.get(), c, ctx));
+        return detail::legacy_result_value(
+            encode_string_section_impl(m_strings, m_configuration.m_pStringCountComponent.get(),
+                                       m_configuration.m_pStringEntryComponent.get(),
+                                       m_configuration.m_pStringDictionaryDigest.get(), c, ctx));
     }
     void decodeStringSection(const std::string& bytes, const CContext& c) {
         CCallStackDebugContext ctx;
-        auto entries = m_configuration.m_externalStrings ? m_configuration.m_externalStrings(c) : std::nullopt;
-        m_stringDictionaryEvidence = detail::legacy_result_value(decode_string_section_impl(m_strings, bytes,
-            m_configuration.m_pStringCountComponent.get(), m_configuration.m_pStringEntryComponent.get(),
-            m_configuration.m_pStringDictionaryDigest.get(), entries ? &*entries : nullptr, c, ctx));
+        auto entries =
+            m_configuration.m_externalStrings ? m_configuration.m_externalStrings(c) : std::nullopt;
+        m_stringDictionaryEvidence = detail::legacy_result_value(decode_string_section_impl(
+            m_strings, bytes, m_configuration.m_pStringCountComponent.get(),
+            m_configuration.m_pStringEntryComponent.get(),
+            m_configuration.m_pStringDictionaryDigest.get(), entries ? &*entries : nullptr, c,
+            ctx));
     }
 
     const CRecoveryProvenance* writingRecovery() const noexcept {
@@ -104,16 +110,17 @@ public:
     }
     CResult<std::monostate> writeCountImpl(std::ostream& out, std::size_t n,
                                            CCallStackDebugContext& context) override {
-        CCallStackDebugContext::CFrame frame(context, {"configured Binary collection count output"});
+        CCallStackDebugContext::CFrame frame(context,
+                                             {"configured Binary collection count output"});
         return m_collection.writeImpl(out, n, context);
     }
-    CResult<std::size_t> readCountImpl(std::istream& in,
-                                       CCallStackDebugContext& context) override {
+    CResult<std::size_t> readCountImpl(std::istream& in, CCallStackDebugContext& context) override {
         CCallStackDebugContext::CFrame frame(context, {"configured Binary collection count"});
         return m_collection.readImpl(in, context);
     }
     CResult<std::monostate> writeReferenceImpl(std::ostream& out, std::string_view id,
-        const CContext& c, CCallStackDebugContext& context) override {
+                                               const CContext& c,
+                                               CCallStackDebugContext& context) override {
         CCallStackDebugContext::CFrame frame(context, {"write Binary object identity"});
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC ||
             c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32) {
@@ -127,7 +134,7 @@ public:
         return writeStringImpl(out, id, c, context);
     }
     CResult<std::string> readReferenceImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext& context) override {
+                                           CCallStackDebugContext& context) override {
         CCallStackDebugContext::CFrame frame(context, {"read Binary object identity"});
         if (m_configuration.m_references == BinaryReferenceEncoding::NUMERIC) {
             const auto n = m_index.readImpl(in, context);
@@ -143,23 +150,31 @@ public:
         }
         return readStringImpl(in, c, context);
     }
-    CResult<std::monostate> writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
-        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) override {
+    CResult<std::monostate>
+    writeStringImpl(std::ostream& out, std::string_view value, const CContext& c,
+                    CCallStackDebugContext& context,
+                    StreamStringRole role = StreamStringRole::VALUE) override {
         return m_values.writeStringImpl(out, value, c, context, role);
     }
     CResult<std::string> readStringImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext& context, StreamStringRole role = StreamStringRole::VALUE) override {
+                                        CCallStackDebugContext& context,
+                                        StreamStringRole role = StreamStringRole::VALUE) override {
         return m_values.readStringImpl(in, c, context, role);
     }
-    bool supportsResultResourceNames() const noexcept override { return true; }
+    bool supportsResultResourceNames() const noexcept override {
+        return true;
+    }
     CResult<std::monostate> writeResourceNameImpl(std::ostream& out, std::string_view catalog,
-        std::string_view name, const CContext& c, CCallStackDebugContext& ctx) override {
-        CCallStackDebugContext::CFrame frame(ctx, {"write Binary resource identity", {}, std::string(catalog)});
+                                                  std::string_view name, const CContext& c,
+                                                  CCallStackDebugContext& ctx) override {
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"write Binary resource identity", {}, std::string(catalog)});
         auto found = m_resourceSections.find(catalog);
         if (found == m_resourceSections.end())
             return writeStringImpl(out, name, c, ctx, StreamStringRole::RESOURCE_NAME);
         if (name.size() > c.limits().m_maxString)
-            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "resource name limit exceeded"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "resource name limit exceeded"));
         const auto state = m_extraStates.atImpl(found->second, ctx);
         if (state.encounteredError())
             return CResult<std::monostate>::propagateFailure(state);
@@ -174,8 +189,10 @@ public:
         return std::monostate{};
     }
     CResult<std::string> readResourceNameImpl(std::istream& in, std::string_view catalog,
-        const CContext& c, CCallStackDebugContext& ctx) override {
-        CCallStackDebugContext::CFrame frame(ctx, {"read Binary resource identity", {}, std::string(catalog)});
+                                              const CContext& c,
+                                              CCallStackDebugContext& ctx) override {
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"read Binary resource identity", {}, std::string(catalog)});
         auto found = m_resourceSections.find(catalog);
         if (found == m_resourceSections.end())
             return readStringImpl(in, c, ctx, StreamStringRole::RESOURCE_NAME);
@@ -191,7 +208,8 @@ public:
         if (name.encounteredError())
             return name;
         if (name.value().size() > c.limits().m_maxString)
-            LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "resource name limit exceeded"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::STRING_LIMIT_EXCEEDED, "resource name limit exceeded"));
         return name;
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -210,7 +228,7 @@ public:
         m_classes.writeClass(out, name, c, writingRecovery());
     }
     CResult<std::string> readClassImpl(std::istream& in, const CContext& c,
-        CCallStackDebugContext& ctx) override {
+                                       CCallStackDebugContext& ctx) override {
         return m_classes.readClassImpl(in, c, ctx);
     }
     const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo& cls,
@@ -225,12 +243,14 @@ public:
              detail::graph_class(cls.name().m_programmatic, format<CBinary>(), c) != &cls ||
              (c.policy().m_allowGraphClass && !c.policy().m_allowGraphClass(cls))))
             throw CLegacyException("unregistered or rejected embedded schema class");
-        if (auto entry = m_inlineDescriptions.find(CClassReference(&cls)); entry != m_inlineDescriptions.end())
+        if (auto entry = m_inlineDescriptions.find(CClassReference(&cls));
+            entry != m_inlineDescriptions.end())
             return entry->second;
         if (m_inlineDescriptions.size() >= c.limits().m_maxCollection)
             throw CLegacyException("embedded class schema count exceeded");
         auto description = detail::context_execution(c).m_pBinaryInlineBodies->describeClass(cls);
-        return m_inlineDescriptions.emplace(CClassReference(&cls), std::move(description)).first->second;
+        return m_inlineDescriptions.emplace(CClassReference(&cls), std::move(description))
+            .first->second;
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
         m_classes.registerObject(cls, c, writingRecovery());

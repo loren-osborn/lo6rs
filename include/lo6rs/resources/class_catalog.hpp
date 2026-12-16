@@ -24,7 +24,8 @@ class CClassResourceList final : public CResourceList {
         if (m_ordered.size() == size())
             return std::monostate{};
         if (size() > static_cast<std::size_t>(INT32_MAX))
-            LO6RS_FAIL(ctx, CError(ErrorCode::RESOURCE_RETENTION_OVERFLOW, "class registry too large"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::RESOURCE_RETENTION_OVERFLOW, "class registry too large"));
         Hash p, h;
         std::vector<std::int32_t> order;
         order.reserve(size());
@@ -112,7 +113,9 @@ public:
         check(i);
         return true;
     }
-    bool supportsResultRetention() const noexcept override { return true; }
+    bool supportsResultRetention() const noexcept override {
+        return true;
+    }
     CResult<std::monostate> retainImpl(std::int32_t i, CCallStackDebugContext& ctx) override {
         const auto dependency = catalog_detail::check_dependency_impl(*this, ctx);
         if (dependency.encounteredError())

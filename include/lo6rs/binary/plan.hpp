@@ -5,8 +5,8 @@
 #include <lo6rs/binary/configuration.hpp>
 
 namespace lo6rs::serialization::binary_detail {
-inline CResult<std::shared_ptr<const CStreamIndexCodec>> index_component_impl(
-    BinaryIndexEncoding mode, CCallStackDebugContext& ctx) {
+inline CResult<std::shared_ptr<const CStreamIndexCodec>>
+index_component_impl(BinaryIndexEncoding mode, CCallStackDebugContext& ctx) {
     switch (mode) {
     case BinaryIndexEncoding::FIXED32:
         return little_endian_index32();
@@ -15,8 +15,8 @@ inline CResult<std::shared_ptr<const CStreamIndexCodec>> index_component_impl(
     }
     LO6RS_FAIL(ctx, CError("invalid binary index encoding"));
 }
-inline CResult<std::shared_ptr<const CStreamStringCodec>> string_component_impl(
-    StringRepresentation mode, CCallStackDebugContext& ctx) {
+inline CResult<std::shared_ptr<const CStreamStringCodec>>
+string_component_impl(StringRepresentation mode, CCallStackDebugContext& ctx) {
     switch (mode) {
     case StringRepresentation::LENGTH32:
         return stream_detail::CLengthString::createImpl(little_endian_index32(), ctx);
@@ -29,17 +29,20 @@ inline CResult<std::shared_ptr<const CStreamStringCodec>> string_component_impl(
     }
     LO6RS_FAIL(ctx, CError("invalid binary string representation"));
 }
-inline CResult<CStreamValueConfiguration> value_configuration_impl(
-    const CBinaryConfiguration& f, CCallStackDebugContext& ctx) {
+inline CResult<CStreamValueConfiguration> value_configuration_impl(const CBinaryConfiguration& f,
+                                                                   CCallStackDebugContext& ctx) {
     if (f.m_valueComponents)
         return *f.m_valueComponents;
     CStreamValueConfiguration c;
     const auto strings = string_component_impl(f.m_strings, ctx);
-    if (strings.encounteredError()) return CResult<CStreamValueConfiguration>::propagateFailure(strings);
+    if (strings.encounteredError())
+        return CResult<CStreamValueConfiguration>::propagateFailure(strings);
     c.m_pStrings = strings.value();
     for (std::size_t i = 1; i < c.m_roles.size(); ++i) {
-        const auto role = string_component_impl(f.representation(static_cast<StreamStringRole>(i)), ctx);
-        if (role.encounteredError()) return CResult<CStreamValueConfiguration>::propagateFailure(role);
+        const auto role =
+            string_component_impl(f.representation(static_cast<StreamStringRole>(i)), ctx);
+        if (role.encounteredError())
+            return CResult<CStreamValueConfiguration>::propagateFailure(role);
         c.m_roles[i] = role.value();
     }
     if (f.m_integers != BinaryIntegerEncoding::FIXED_LITTLE_ENDIAN &&
@@ -55,7 +58,8 @@ struct CSectionLayout {
     memory::Vector<std::string> m_extraNames;
 };
 inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f,
-    const CCompiledStreamValues& values, CCallStackDebugContext& ctx) {
+                                                   const CCompiledStreamValues& values,
+                                                   CCallStackDebugContext& ctx) {
     using Result = CResult<CSectionLayout>;
     using Status = CResult<std::monostate>;
     CCallStackDebugContext::CFrame frame(ctx, {"compile Binary section layout"});
@@ -64,7 +68,8 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
     memory::Vector<std::string> extra_names;
     auto add_dependencies = [&](CStreamSectionSpec& spec, StreamStringRole role) -> Status {
         const auto dependencies = values.dependenciesImpl(role, ctx);
-        if (dependencies.encounteredError()) return Status::propagateFailure(dependencies);
+        if (dependencies.encounteredError())
+            return Status::propagateFailure(dependencies);
         for (auto& name : *dependencies.value())
             if (std::find(spec.m_readDependencies.begin(), spec.m_readDependencies.end(), name) ==
                 spec.m_readDependencies.end())
@@ -82,9 +87,11 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
             if (!f.m_pClassStringComponent) {
                 if (f.usesStringDictionary())
                     entry.m_readDependencies.push_back("strings");
-                if (const auto status = add_dependencies(entry, StreamStringRole::CLASS_NAME); status.encounteredError())
+                if (const auto status = add_dependencies(entry, StreamStringRole::CLASS_NAME);
+                    status.encounteredError())
                     return Result::propagateFailure(status);
-                if (const auto status = add_dependencies(entry, StreamStringRole::SCHEMA); status.encounteredError())
+                if (const auto status = add_dependencies(entry, StreamStringRole::SCHEMA);
+                    status.encounteredError())
                     return Result::propagateFailure(status);
             }
             specs.push_back(std::move(entry));
@@ -98,7 +105,8 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
             if (f.m_schemas == BinarySchemaSource::EMBEDDED || f.m_pClassDescriptionDigest)
                 entry.m_readDependencies.push_back("classes");
             for (std::size_t i = 0; i < 5; ++i)
-                if (const auto status = add_dependencies(entry, static_cast<StreamStringRole>(i)); status.encounteredError())
+                if (const auto status = add_dependencies(entry, static_cast<StreamStringRole>(i));
+                    status.encounteredError())
                     return Result::propagateFailure(status);
             specs.push_back(std::move(entry));
             slots.push_back(2);
@@ -113,8 +121,10 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
     for (const auto& section : f.m_extraSections) {
         if (!section)
             LO6RS_FAIL(ctx, CError("missing stream section component"));
-        if (const auto status = stream_detail::require_representation_impl(section->representation(), StreamDocumentKind::BINARY, ctx);
-            status.encounteredError()) return Result::propagateFailure(status);
+        if (const auto status = stream_detail::require_representation_impl(
+                section->representation(), StreamDocumentKind::BINARY, ctx);
+            status.encounteredError())
+            return Result::propagateFailure(status);
         auto spec = section->specification();
         if (spec.m_name == "strings" || spec.m_name == "classes" || spec.m_name == "objects")
             LO6RS_FAIL(ctx, CError("reserved binary section name"));
@@ -136,7 +146,9 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
         if (!indexed_catalogs.emplace(catalog).second)
             LO6RS_FAIL(ctx, CError("duplicate indexed resource catalog"));
         if (f.m_revision <= 3)
-            LO6RS_FAIL(ctx, CError("indexed resource references require a distinct revision greater than 3"));
+            LO6RS_FAIL(
+                ctx,
+                CError("indexed resource references require a distinct revision greater than 3"));
         auto object = std::find_if(specs.begin(), specs.end(),
                                    [](const auto& spec) { return spec.m_name == "objects"; });
         if (object == specs.end())
@@ -147,7 +159,8 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
     }
     // Validate name uniqueness and dependency graph before applying ordering.
     auto plan = CStreamSectionPlan::createImpl(specs, ctx);
-    if (plan.encounteredError()) return Result::propagateFailure(plan);
+    if (plan.encounteredError())
+        return Result::propagateFailure(plan);
     if (!f.m_sectionOrder.empty()) {
         if (f.m_sectionOrder.size() != specs.size())
             LO6RS_FAIL(ctx, CError("incomplete stream section order"));
@@ -162,12 +175,13 @@ inline CResult<CSectionLayout> section_layout_impl(const CBinaryConfiguration& f
             ordered_slots.push_back(slots[static_cast<std::size_t>(found - specs.begin())]);
         }
         auto reordered = CStreamSectionPlan::createImpl(std::move(ordered), ctx);
-        if (reordered.encounteredError()) return Result::propagateFailure(reordered);
+        if (reordered.encounteredError())
+            return Result::propagateFailure(reordered);
         return CSectionLayout{::lo6rs::detail::take_fresh_success(std::move(reordered)),
-            std::move(ordered_slots), std::move(extra_names)};
+                              std::move(ordered_slots), std::move(extra_names)};
     }
-    return CSectionLayout{::lo6rs::detail::take_fresh_success(std::move(plan)),
-        std::move(slots), std::move(extra_names)};
+    return CSectionLayout{::lo6rs::detail::take_fresh_success(std::move(plan)), std::move(slots),
+                          std::move(extra_names)};
 }
 inline CResult<std::size_t> slot_impl(BinarySection s, CCallStackDebugContext& ctx) {
     switch (s) {
@@ -181,13 +195,14 @@ inline CResult<std::size_t> slot_impl(BinarySection s, CCallStackDebugContext& c
     LO6RS_FAIL(ctx, CError("invalid binary section"));
 }
 inline CResult<std::monostate> validate_impl(const CBinaryConfiguration& f,
-    CCallStackDebugContext& ctx) {
+                                             CCallStackDebugContext& ctx) {
     using Status = CResult<std::monostate>;
     CCallStackDebugContext::CFrame frame(ctx, {"validate Binary configuration"});
     std::array<bool, 3> have{};
     for (auto s : f.m_sections) {
         const auto i = slot_impl(s, ctx);
-        if (i.encounteredError()) return Status::propagateFailure(i);
+        if (i.encounteredError())
+            return Status::propagateFailure(i);
         if (have[i.value()])
             LO6RS_FAIL(ctx, CError("duplicate binary section"));
         have[i.value()] = true;
@@ -205,57 +220,85 @@ inline CResult<std::monostate> validate_impl(const CBinaryConfiguration& f,
     if (!f.m_magic.empty() &&
         (f.customComponents() || !f.m_extraSections.empty() || !f.m_sectionOrder.empty()) &&
         f.m_revision <= 1)
-        LO6RS_FAIL(ctx, CError("custom binary components require a distinct sectioned format revision"));
+        LO6RS_FAIL(ctx,
+                   CError("custom binary components require a distinct sectioned format revision"));
     if (bool(f.m_externalStrings) != bool(f.m_pStringDictionaryDigest) ||
         (f.m_externalStrings && (f.m_magic.empty() || f.m_revision <= 1 || !have[0] ||
                                  f.m_pStringDictionaryDigest->identity().empty())))
-        LO6RS_FAIL(ctx, CError("external string dictionary requires a versioned string section and digest"));
+        LO6RS_FAIL(
+            ctx,
+            CError("external string dictionary requires a versioned string section and digest"));
     if (bool(f.m_pStringEntryComponent) != bool(f.m_pStringCountComponent))
         LO6RS_FAIL(ctx, CError("counted string dictionary requires both entry and count codecs"));
     if (f.m_pStringEntryComponent) {
         if (!have[0] || f.m_externalStrings || f.m_magic.empty() || f.m_revision <= 1)
-            LO6RS_FAIL(ctx, CError("counted string dictionary requires a versioned embedded string section"));
+            LO6RS_FAIL(
+                ctx,
+                CError("counted string dictionary requires a versioned embedded string section"));
         const auto& entry = *f.m_pStringEntryComponent;
         const auto& count = *f.m_pStringCountComponent;
-        if (const auto status = stream_detail::require_representation_impl(entry.representation(), StreamDocumentKind::BINARY, ctx); status.encounteredError())
+        if (const auto status = stream_detail::require_representation_impl(
+                entry.representation(), StreamDocumentKind::BINARY, ctx);
+            status.encounteredError())
             return status;
-        if (const auto status = stream_detail::require_representation_impl(count.representation(), StreamDocumentKind::BINARY, ctx); status.encounteredError())
+        if (const auto status = stream_detail::require_representation_impl(
+                count.representation(), StreamDocumentKind::BINARY, ctx);
+            status.encounteredError())
             return status;
-        if (const auto status = stream_detail::require_boundary_impl(entry.boundaryContract(),
-                                StreamBoundaryContext::CONSECUTIVE_VALUES, ctx); status.encounteredError())
+        if (const auto status = stream_detail::require_boundary_impl(
+                entry.boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES, ctx);
+            status.encounteredError())
             return status;
-        if (const auto status = stream_detail::require_index_boundary_impl(count.boundaryContract(), ctx); status.encounteredError())
+        if (const auto status =
+                stream_detail::require_index_boundary_impl(count.boundaryContract(), ctx);
+            status.encounteredError())
             return status;
         if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
             !entry.sectionDependencies().empty())
-            LO6RS_FAIL(ctx, CError("string dictionary entry codec requires unavailable bootstrap knowledge"));
+            LO6RS_FAIL(
+                ctx,
+                CError("string dictionary entry codec requires unavailable bootstrap knowledge"));
     }
     if (bool(f.m_pClassStringComponent) != bool(f.m_pClassIndexComponent))
-        LO6RS_FAIL(ctx, CError("independent class dictionary requires both string and index codecs"));
+        LO6RS_FAIL(ctx,
+                   CError("independent class dictionary requires both string and index codecs"));
     if (f.m_pClassStringComponent) {
         if (!have[1] || f.m_externalClasses || f.m_schemas != BinarySchemaSource::EMBEDDED ||
             f.m_magic.empty() || f.m_revision <= 1)
-            LO6RS_FAIL(ctx, CError("independent class dictionary requires a versioned embedded class section"));
+            LO6RS_FAIL(
+                ctx,
+                CError("independent class dictionary requires a versioned embedded class section"));
         const auto& entry = *f.m_pClassStringComponent;
         const auto& index = *f.m_pClassIndexComponent;
-        if (const auto status = stream_detail::require_representation_impl(entry.representation(), StreamDocumentKind::BINARY, ctx); status.encounteredError())
+        if (const auto status = stream_detail::require_representation_impl(
+                entry.representation(), StreamDocumentKind::BINARY, ctx);
+            status.encounteredError())
             return status;
-        if (const auto status = stream_detail::require_representation_impl(index.representation(), StreamDocumentKind::BINARY, ctx); status.encounteredError())
+        if (const auto status = stream_detail::require_representation_impl(
+                index.representation(), StreamDocumentKind::BINARY, ctx);
+            status.encounteredError())
             return status;
-        if (const auto status = stream_detail::require_boundary_impl(entry.boundaryContract(),
-                                StreamBoundaryContext::CONSECUTIVE_VALUES, ctx); status.encounteredError())
+        if (const auto status = stream_detail::require_boundary_impl(
+                entry.boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES, ctx);
+            status.encounteredError())
             return status;
-        if (const auto status = stream_detail::require_index_boundary_impl(index.boundaryContract(), ctx); status.encounteredError())
+        if (const auto status =
+                stream_detail::require_index_boundary_impl(index.boundaryContract(), ctx);
+            status.encounteredError())
             return status;
         if (entry.boundaryContract().m_kind == StreamBoundaryKind::SCHEMA_EXTENT ||
             entry.poolRequirement() != StreamPoolRequirement::NONE ||
             !entry.sectionDependencies().empty())
-            LO6RS_FAIL(ctx, CError("class dictionary string codec requires unavailable bootstrap knowledge"));
+            LO6RS_FAIL(
+                ctx,
+                CError("class dictionary string codec requires unavailable bootstrap knowledge"));
     }
     if (f.m_externalClasses &&
         (!f.m_pClassDictionaryDigest || f.m_schemas != BinarySchemaSource::EMBEDDED))
-        LO6RS_FAIL(ctx, CError("external indexed class dictionary requires global digest and indexed classes"));
+        LO6RS_FAIL(
+            ctx,
+            CError("external indexed class dictionary requires global digest and indexed classes"));
     if (f.m_pClassDictionaryDigest &&
         (f.m_magic.empty() || f.m_revision <= 1 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pClassDictionaryDigest->identity().empty()))
@@ -266,10 +309,14 @@ inline CResult<std::monostate> validate_impl(const CBinaryConfiguration& f,
     if (f.m_pDynamicVocabularyDigest &&
         (f.m_magic.empty() || f.m_revision <= 2 || f.m_schemas != BinarySchemaSource::EMBEDDED ||
          f.m_pDynamicVocabularyDigest->identity().empty()))
-        LO6RS_FAIL(ctx, CError("dynamic vocabulary digest requires revision greater than 2 and indexed classes"));
+        LO6RS_FAIL(
+            ctx,
+            CError(
+                "dynamic vocabulary digest requires revision greater than 2 and indexed classes"));
     if (f.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL &&
         (f.m_classVersions.empty() == !f.m_classVersion))
-        LO6RS_FAIL(ctx, CError("versioned binary schema requires exactly one version map or provider"));
+        LO6RS_FAIL(ctx,
+                   CError("versioned binary schema requires exactly one version map or provider"));
     if (f.m_schemas != BinarySchemaSource::VERSIONED_EXTERNAL &&
         (!f.m_classVersions.empty() || f.m_classVersion))
         LO6RS_FAIL(ctx, CError("unused external class-version configuration"));
@@ -334,7 +381,8 @@ inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration&
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(value_configuration_impl(f, ctx));
 }
-inline CSectionLayout section_layout(const CBinaryConfiguration& f, const CCompiledStreamValues& values) {
+inline CSectionLayout section_layout(const CBinaryConfiguration& f,
+                                     const CCompiledStreamValues& values) {
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(section_layout_impl(f, values, ctx));
 }

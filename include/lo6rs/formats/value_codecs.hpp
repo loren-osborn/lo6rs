@@ -13,8 +13,9 @@ namespace lo6rs::serialization {
 template <class T> inline constexpr const char* native_codec_descriptor_error = nullptr;
 // Custom formats retain their original format-defined scalar semantics.
 template <class T, class F>
-    requires(!native_scalar_format<F> && ((std::integral<T> && sizeof(T) <= 8) ||
-             (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8))))
+    requires(!native_scalar_format<F> &&
+             ((std::integral<T> && sizeof(T) <= 8) ||
+              (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8))))
 struct CCodec<T, F> {
     static void write(std::ostream& s, const T& v, const CContext&) {
         F::template scalarWrite<T>(s, v);
@@ -24,12 +25,16 @@ struct CCodec<T, F> {
     }
 };
 template <class F> struct CCodec<std::string, F> {
-    static CResult<std::monostate> writeImpl(std::ostream& s, const std::string& v, const CContext& c,
-        CCallStackDebugContext& context) requires native_scalar_format<F> {
+    static CResult<std::monostate> writeImpl(std::ostream& s, const std::string& v,
+                                             const CContext& c, CCallStackDebugContext& context)
+        requires native_scalar_format<F>
+    {
         return detail::write_native_string_result(s, v, ilcpl::type_id<F>(), c, context);
     }
     static CResult<std::string> readImpl(std::istream& s, const CContext& c,
-        CCallStackDebugContext& context) requires native_scalar_format<F> {
+                                         CCallStackDebugContext& context)
+        requires native_scalar_format<F>
+    {
         return detail::read_native_string_result(s, std::string{}, ilcpl::type_id<F>(), c, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -66,11 +71,14 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
             return S{};
     }
     static CResult<std::monostate> writeImpl(std::ostream& s, const S& v, const CContext& c,
-        CCallStackDebugContext& context) requires native_scalar_format<F> {
+                                             CCallStackDebugContext& context)
+        requires native_scalar_format<F>
+    {
         return detail::write_native_string_result(s, v, ilcpl::type_id<F>(), c, context);
     }
-    static CResult<S> readImpl(std::istream& s, const CContext& c,
-        CCallStackDebugContext& context) requires native_scalar_format<F> {
+    static CResult<S> readImpl(std::istream& s, const CContext& c, CCallStackDebugContext& context)
+        requires native_scalar_format<F>
+    {
         return detail::read_native_string_result(s, emptyString(), ilcpl::type_id<F>(), c, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -103,25 +111,30 @@ template <class T, class F>
 concept SerializableIn =
 #if LO6RS_HAS_EXCEPTIONS
     requires(std::ostream& o, std::istream& i, const T& t, const CContext& c) {
-    { CCodec<T, F>::write(o, t, c) } -> std::same_as<void>;
-    { CCodec<T, F>::read(i, c) } -> std::same_as<T>;
-};
+        { CCodec<T, F>::write(o, t, c) } -> std::same_as<void>;
+        { CCodec<T, F>::read(i, c) } -> std::same_as<T>;
+    };
 #else
-    requires(std::ostream& o, std::istream& i, const T& t, const CContext& c, CCallStackDebugContext& ctx) {
+    requires(std::ostream& o, std::istream& i, const T& t, const CContext& c,
+             CCallStackDebugContext& ctx) {
         { CCodec<T, F>::writeImpl(o, t, c, ctx) } -> std::same_as<CResult<std::monostate>>;
         { CCodec<T, F>::readImpl(i, c, ctx) } -> std::same_as<CResult<T>>;
     };
 #endif
 template <class T, class F>
-    requires std::is_enum_v<T> && (SerializableIn<std::underlying_type_t<T>, F> || native_scalar_format<F>)
+    requires std::is_enum_v<T> &&
+             (SerializableIn<std::underlying_type_t<T>, F> || native_scalar_format<F>)
 struct CCodec<T, F> {
     using U = std::underlying_type_t<T>;
     static CResult<std::monostate> writeImpl(std::ostream& s, const T& v, const CContext& c,
-                                            CCallStackDebugContext& ctx) requires native_scalar_format<F> {
+                                             CCallStackDebugContext& ctx)
+        requires native_scalar_format<F>
+    {
         return CCodec<U, F>::writeImpl(s, static_cast<U>(v), c, ctx);
     }
-    static CResult<T> readImpl(std::istream& s, const CContext& c,
-                               CCallStackDebugContext& ctx) requires native_scalar_format<F> {
+    static CResult<T> readImpl(std::istream& s, const CContext& c, CCallStackDebugContext& ctx)
+        requires native_scalar_format<F>
+    {
         const auto value = CCodec<U, F>::readImpl(s, c, ctx);
         if (value.encounteredError())
             return CResult<T>::propagateFailure(value);

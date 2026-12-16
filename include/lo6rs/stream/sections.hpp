@@ -26,12 +26,15 @@ class CStreamSectionPlan {
     struct CUnchecked {};
     explicit CStreamSectionPlan(CUnchecked, memory::Vector<CStreamSectionSpec> sections)
         : m_sections(std::move(sections)) {}
+
 public:
-    static CResult<CStreamSectionPlan> createImpl(memory::Vector<CStreamSectionSpec> sections, CCallStackDebugContext& ctx) {
+    static CResult<CStreamSectionPlan> createImpl(memory::Vector<CStreamSectionSpec> sections,
+                                                  CCallStackDebugContext& ctx) {
         CStreamSectionPlan plan(CUnchecked{}, std::move(sections));
         memory::UnorderedMap<std::string, std::size_t> names;
         for (std::size_t i = 0; i < plan.m_sections.size(); ++i)
-            if (plan.m_sections[i].m_name.empty() || !names.emplace(plan.m_sections[i].m_name, i).second)
+            if (plan.m_sections[i].m_name.empty() ||
+                !names.emplace(plan.m_sections[i].m_name, i).second)
                 LO6RS_FAIL(ctx, CError("empty or duplicate stream section name"));
         memory::Vector<memory::Vector<std::size_t>> dependencies(plan.m_sections.size());
         for (std::size_t i = 0; i < plan.m_sections.size(); ++i) {
@@ -88,19 +91,27 @@ public:
     virtual void write(std::ostream&, const CContext&, const CStreamStringServices&) = 0;
     virtual void read(std::istream&, const CContext&, const CStreamStringServices&) = 0;
     /// Optional indexed resource service, enabled by the section's catalog declaration.
-    virtual CResult<std::size_t> resourceCodeImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+    virtual CResult<std::size_t> resourceCodeImpl(std::string_view name,
+                                                  CCallStackDebugContext& ctx) const {
 #if LO6RS_HAS_EXCEPTIONS
-        try { return resourceCode(name); }
-        catch (const CLegacyException& error) { LO6RS_FAIL(ctx, error.diagnostic()); }
+        try {
+            return resourceCode(name);
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(ctx, error.diagnostic());
+        }
 #else
         (void)name;
         LO6RS_FAIL(ctx, CError("section does not provide indexed resource codes"));
 #endif
     }
-    virtual CResult<std::string> resourceNameImpl(std::size_t index, CCallStackDebugContext& ctx) const {
+    virtual CResult<std::string> resourceNameImpl(std::size_t index,
+                                                  CCallStackDebugContext& ctx) const {
 #if LO6RS_HAS_EXCEPTIONS
-        try { return resourceName(index); }
-        catch (const CLegacyException& error) { LO6RS_FAIL(ctx, error.diagnostic()); }
+        try {
+            return resourceName(index);
+        } catch (const CLegacyException& error) {
+            LO6RS_FAIL(ctx, error.diagnostic());
+        }
 #else
         (void)index;
         LO6RS_FAIL(ctx, CError("section does not provide indexed resource names"));
@@ -143,8 +154,9 @@ class CStreamSectionStates {
     memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> m_states;
 
 public:
-    CResult<std::monostate> addImpl(std::string name, std::unique_ptr<CStreamSectionState> state_ptr,
-                                   CCallStackDebugContext& ctx) {
+    CResult<std::monostate> addImpl(std::string name,
+                                    std::unique_ptr<CStreamSectionState> state_ptr,
+                                    CCallStackDebugContext& ctx) {
         if (!state_ptr || !m_states.emplace(std::move(name), std::move(state_ptr)).second)
             LO6RS_FAIL(ctx, CError("invalid stream section state"));
         return std::monostate{};
@@ -155,7 +167,8 @@ public:
             LO6RS_FAIL(ctx, CError("missing stream section state"));
         return i->second.get();
     }
-    CResult<std::monostate> tryAdd(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
+    CResult<std::monostate> tryAdd(std::string name,
+                                   std::unique_ptr<CStreamSectionState> state_ptr) {
         CCallStackDebugContext ctx;
         return addImpl(std::move(name), std::move(state_ptr), ctx);
     }
@@ -177,7 +190,8 @@ struct CStreamStringServices {
     CStreamStringPool* m_pPool = nullptr;
     const CStreamIndexCodec* m_pIndices = nullptr;
     const CStreamSectionStates* m_pSections = nullptr;
-    CResult<CStreamSectionState*> sectionImpl(std::string_view name, CCallStackDebugContext& ctx) const {
+    CResult<CStreamSectionState*> sectionImpl(std::string_view name,
+                                              CCallStackDebugContext& ctx) const {
         if (!m_pSections)
             LO6RS_FAIL(ctx, CError("missing stream section services"));
         return m_pSections->atImpl(name, ctx);

@@ -40,14 +40,15 @@ namespace detail {
 // Ordinary reflected property descriptors; no geometry-specific CType.
 template <class Shape, ReflectedCoordinate T>
 std::unique_ptr<CNormalClassInfo> point_pair_class(CNormalClassInfo** self_ptr,
-                                             std::string_view name, std::string_view label,
-                                             CName first, CPoint<T> Shape::* first_ptr,
-                                             CName second, CPoint<T> Shape::* second_ptr) {
+                                                   std::string_view name, std::string_view label,
+                                                   CName first, CPoint<T> Shape::* first_ptr,
+                                                   CName second, CPoint<T> Shape::* second_ptr) {
     const std::string suffix(point_coordinate_name<T>());
-    auto builder_ptr =
-        std::make_unique<CNormalClassInfo>(self_ptr, CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
-                                           std::string(label) + " (" + suffix + ")"},
-                                     &CObject::GetStaticClassInfo, &Shape::GetStaticClassInfo);
+    auto builder_ptr = std::make_unique<CNormalClassInfo>(
+        self_ptr,
+        CName{"lo6rs::" + std::string(name) + "<" + suffix + ">",
+              std::string(label) + " (" + suffix + ")"},
+        &CObject::GetStaticClassInfo, &Shape::GetStaticClassInfo);
     (void)CPoint<T>::GetStaticClassInfo();
     auto point_ptr = object_type<CPoint<T>>();
     builder_ptr->addProperty(std::move(first), first_ptr, point_ptr);
@@ -95,8 +96,9 @@ template <ReflectedCoordinate T> const CClassInfo& CLine<T>::GetStaticClassInfo(
     if (info_ptr)
         return *info_ptr;
     detail::CNativeClassBuildGuard guard{info_ptr};
-    owner_ptr = detail::point_pair_class<CLine<T>, T>(
-        &info_ptr, "CLine", "Line", {"m_start", "Start"}, &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
+    owner_ptr =
+        detail::point_pair_class<CLine<T>, T>(&info_ptr, "CLine", "Line", {"m_start", "Start"},
+                                              &CLine::m_start, {"m_end", "End"}, &CLine::m_end);
     guard.m_bComplete = true;
     return *info_ptr;
 }
