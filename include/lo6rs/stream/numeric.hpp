@@ -175,13 +175,20 @@ class CFixedWidthInteger final : public CStreamIntegerCodec {
     unsigned m_bytes;
     StreamByteOrder m_order;
 
+    CFixedWidthInteger(unsigned bytes, StreamByteOrder order) noexcept
+        : m_bytes(bytes), m_order(order) {}
+
 public:
-    CFixedWidthInteger(unsigned bytes, StreamByteOrder order) : m_bytes(bytes), m_order(order) {
+    static CResult<std::shared_ptr<const CStreamIntegerCodec>> createImpl(
+        unsigned bytes, StreamByteOrder order, CCallStackDebugContext& ctx) {
         if (!bytes || bytes > 8)
-            throw CLegacyException("invalid fixed integer byte width");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_INTEGER_SHAPE,
+                                   "invalid fixed integer byte width"));
         if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
             order != StreamByteOrder::BIG_ENDIAN_ORDER)
-            throw CLegacyException("invalid fixed integer byte order");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid fixed integer byte order"));
+        return std::shared_ptr<const CStreamIntegerCodec>(new CFixedWidthInteger(bytes, order));
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
@@ -207,8 +214,16 @@ public:
  * Invalid values are rejected before publication; transport failures may leave
  * partial output or consumed input, as with existing stream codecs.
  */
+[[nodiscard]] inline CResult<std::shared_ptr<const CStreamIntegerCodec>>
+tryFixedWidthInteger(unsigned bytes, StreamByteOrder order) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CFixedWidthInteger::createImpl(bytes, order, ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
 inline std::shared_ptr<const CStreamIntegerCodec> fixed_width_integer(unsigned bytes,
                                                                       StreamByteOrder order) {
-    return std::make_shared<stream_detail::CFixedWidthInteger>(bytes, order);
+    return detail::legacy_result_value(tryFixedWidthInteger(bytes, order));
 }
+#endif
+
 } // namespace lo6rs::serialization

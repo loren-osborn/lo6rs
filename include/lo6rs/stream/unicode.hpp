@@ -13,18 +13,31 @@ class CUnicodeLengthString final : public CStreamStringCodec {
     StreamCharacterLengthUnit m_unit;
     std::size_t m_unitBytes;
 
-public:
     CUnicodeLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
-                         StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit)
+                         StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit,
+                         std::size_t unit_bytes)
         : m_pLength(std::move(length_ptr)), m_encoding(encoding), m_unit(unit),
-          m_unitBytes(character_unit_bytes(encoding)) {
-        if (!m_pLength)
-            throw CLegacyException("missing Unicode length codec");
-        require_stream_index_boundary(m_pLength->boundaryContract());
+          m_unitBytes(unit_bytes) {}
+
+public:
+    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
+        std::shared_ptr<const CStreamIndexCodec> length_ptr, StreamCharacterEncoding encoding,
+        StreamCharacterLengthUnit unit, CCallStackDebugContext& ctx) {
+        using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
+        const auto unit_bytes = unicode_unit_bytes(encoding);
+        if (!unit_bytes)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid character encoding"));
+        if (!length_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing Unicode length codec"));
+        auto valid = tryRequireStreamIndexBoundary(length_ptr->boundaryContract());
+        if (valid.encounteredError())
+            return Result::propagateFailure(valid);
         if (unit != StreamCharacterLengthUnit::BYTES &&
             unit != StreamCharacterLengthUnit::CODE_UNITS &&
             unit != StreamCharacterLengthUnit::SCALAR_VALUES)
-            throw CLegacyException("invalid Unicode length unit");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid Unicode length unit"));
+        return std::shared_ptr<const CStreamStringCodec>(
+            new CUnicodeLengthString(std::move(length_ptr), encoding, unit, unit_bytes));
     }
     StreamRepresentation representation() const noexcept override {
         // Valid Unicode alone does not guarantee compatibility with a text grammar.
@@ -119,10 +132,18 @@ public:
 /// prefixed with the selected length unit. The semantic byte limit is m_maxString;
 /// the encoded payload byte budget is m_maxGraphBytes (prefix separately framed).
 /// No normalization or BOM handling. Legacy byte-preserving codecs are unchanged.
+[[nodiscard]] inline CResult<std::shared_ptr<const CStreamStringCodec>>
+tryUnicodeLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+                       StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CUnicodeLengthString::createImpl(std::move(length_ptr), encoding, unit, ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
 inline std::shared_ptr<const CStreamStringCodec>
 unicode_length_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                       StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit) {
-    return std::make_shared<stream_detail::CUnicodeLengthString>(std::move(length_ptr), encoding,
-                                                                 unit);
+    return detail::legacy_result_value(tryUnicodeLengthString(std::move(length_ptr), encoding, unit));
 }
+#endif
+
 } // namespace lo6rs::serialization

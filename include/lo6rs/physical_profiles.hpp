@@ -101,8 +101,8 @@ public:
 private:
     struct CDefinitionFactory {
         std::function<std::vector<std::string>(const CPhysicalComponentDefinition&)> m_dependencies;
-        std::function<Component(const CPhysicalComponentDefinition&,
-                                const CDefinitionDependencies&)>
+        std::function<CResult<Component>(const CPhysicalComponentDefinition&,
+                                         const CDefinitionDependencies&, CCallStackDebugContext&)>
             m_construct;
     };
     memory::Map<CClassReference, CDefinitionFactory, CClassReferenceLess> m_definitionFactories;
@@ -157,10 +157,6 @@ private:
         if (record.genericData() || !record.dynamicProperties().empty())
             LO6RS_FAIL(ctx, CError("physical profile records cannot contain supplemental fields"));
         return std::monostate{};
-    }
-    static void checkRecord(const CObject& record) {
-        CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(checkRecordImpl(record, ctx));
     }
     // Both executable profile families use the same string and integer layer.
     template <class Interface>
@@ -310,183 +306,275 @@ public:
      * Registration never replaces a previously allowed class.
      */
     template <class Definition, class Interface>
-    void addDefinitionFactory(
+    [[nodiscard]] CResult<std::monostate> tryAddDefinitionFactory(
         std::function<std::vector<std::string>(const Definition&)> dependencies,
-        std::function<std::shared_ptr<const Interface>(const Definition&,
-                                                       const CDefinitionDependencies&)>
-            construct) {
+        std::function<CResult<std::shared_ptr<const Interface>>(
+            const Definition&, const CDefinitionDependencies&, CCallStackDebugContext&)> construct) {
         static_assert(std::is_base_of_v<CPhysicalComponentDefinition, Definition>);
+        CCallStackDebugContext ctx;
         if (!dependencies || !construct)
-            throw CLegacyException("null physical component definition factory");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "null physical component definition factory"));
         CDefinitionFactory factory{
-            [dependencies =
-                 std::move(dependencies)](const CPhysicalComponentDefinition& definition) {
+            [dependencies = std::move(dependencies)](const CPhysicalComponentDefinition& definition) {
                 return dependencies(static_cast<const Definition&>(definition));
             },
-            [construct =
-                 std::move(construct)](const CPhysicalComponentDefinition& definition,
-                                       const CDefinitionDependencies& available) -> Component {
-                auto component_ptr =
-                    construct(static_cast<const Definition&>(definition), available);
-                if (!component_ptr)
-                    throw CLegacyException("null physical component from definition factory");
-                return Component(std::move(component_ptr));
+            [construct = std::move(construct)](const CPhysicalComponentDefinition& definition,
+                const CDefinitionDependencies& available, CCallStackDebugContext& context)
+                    -> CResult<Component> {
+                auto component = construct(static_cast<const Definition&>(definition), available, context);
+                if (component.encounteredError())
+                    return CResult<Component>::propagateFailure(component);
+                if (!component.value())
+                    LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                               "null physical component from definition factory"));
+                return Component(component.value());
             }};
         if (!m_definitionFactories
                  .emplace(CClassReference(&Definition::GetStaticClassInfo), std::move(factory))
                  .second)
-            throw CLegacyException("duplicate physical component definition factory");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "duplicate physical component definition factory"));
+        return std::monostate{};
     }
 
+    // Compatibility: arbitrary legacy callbacks may still throw; the checked
+    // factory contract and all built-in factories below return their failures.
+    template <class Definition, class Interface>
+    void addDefinitionFactory(
+        std::function<std::vector<std::string>(const Definition&)> dependencies,
+        std::function<std::shared_ptr<const Interface>(const Definition&,
+                                                       const CDefinitionDependencies&)> construct) {
+        using Checked = std::function<CResult<std::shared_ptr<const Interface>>(
+            const Definition&, const CDefinitionDependencies&, CCallStackDebugContext&)>;
+        Checked wrapped;
+        if (construct)
+            wrapped = [construct = std::move(construct)](const Definition& definition,
+                const CDefinitionDependencies& available, CCallStackDebugContext&) {
+                    return CResult<std::shared_ptr<const Interface>>(construct(definition, available));
+                };
+        (void)detail::legacy_result_value(tryAddDefinitionFactory<Definition, Interface>(
+            std::move(dependencies), std::move(wrapped)));
+    }
+
+private:
+    template <class Definition, class Interface, class Dependencies, class Factory>
+    void addBuiltinFactory(Dependencies dependencies, Factory factory) {
+        (void)detail::legacy_result_value(tryAddDefinitionFactory<Definition, Interface>(
+            std::move(dependencies), std::move(factory)));
+    }
+public:
     CPhysicalComponentRegistry() {
-        addDefinitionFactory<CPhysicalFixedIntegerDefinition, CStreamIntegerCodec>(
-            [](const CPhysicalFixedIntegerDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalFixedIntegerDefinition& definition, const CDefinitionDependencies&) {
-                return fixed_width_integer(definition.m_bytes, definition.m_order);
+        addBuiltinFactory<CPhysicalFixedIntegerDefinition, CStreamIntegerCodec>(
+            [](const CPhysicalFixedIntegerDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalFixedIntegerDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamIntegerCodec>> {
+                return tryFixedWidthInteger(definition.m_bytes, definition.m_order);
             });
-        addDefinitionFactory<CPhysicalBooleanDefinition, CStreamBooleanCodec>(
+        addBuiltinFactory<CPhysicalBooleanDefinition, CStreamBooleanCodec>(
             [](const CPhysicalBooleanDefinition& definition) {
                 return std::vector<std::string>{definition.m_integer};
             },
-            [](const CPhysicalBooleanDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return integer_boolean(available.get<CStreamIntegerCodec>(definition.m_integer),
-                                       definition.m_bytes, definition.m_falseBits,
-                                       definition.m_trueBits);
+            [](const CPhysicalBooleanDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamBooleanCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamBooleanCodec>>;
+                auto integer = available.tryGet<CStreamIntegerCodec>(definition.m_integer);
+                if (integer.encounteredError())
+                    return Result::propagateFailure(integer);
+                return tryCreateIntegerBoolean(integer.value(), definition.m_bytes, definition.m_falseBits, definition.m_trueBits);
             });
-        addDefinitionFactory<CPhysicalBase64FieldDefinition, CStreamFieldCodec>(
+        addBuiltinFactory<CPhysicalBase64FieldDefinition, CStreamFieldCodec>(
             [](const CPhysicalBase64FieldDefinition& definition) {
                 return std::vector<std::string>{definition.m_outer};
             },
-            [](const CPhysicalBase64FieldDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return base64_field(available.get<CStreamFieldCodec>(definition.m_outer));
+            [](const CPhysicalBase64FieldDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamFieldCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamFieldCodec>>;
+                auto outer = available.tryGet<CStreamFieldCodec>(definition.m_outer);
+                if (outer.encounteredError())
+                    return Result::propagateFailure(outer);
+                return tryBase64Field(outer.value());
             });
-        addDefinitionFactory<CPhysicalFramedIntegerDefinition, CStreamIntegerCodec>(
+        addBuiltinFactory<CPhysicalFramedIntegerDefinition, CStreamIntegerCodec>(
             [](const CPhysicalFramedIntegerDefinition& definition) {
                 return std::vector<std::string>{definition.m_integer, definition.m_frame};
             },
-            [](const CPhysicalFramedIntegerDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return framed_integer(available.get<CStreamIntegerCodec>(definition.m_integer),
-                                      available.get<CStreamFieldCodec>(definition.m_frame));
+            [](const CPhysicalFramedIntegerDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamIntegerCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamIntegerCodec>>;
+                auto integer = available.tryGet<CStreamIntegerCodec>(definition.m_integer);
+                if (integer.encounteredError())
+                    return Result::propagateFailure(integer);
+                auto frame = available.tryGet<CStreamFieldCodec>(definition.m_frame);
+                if (frame.encounteredError())
+                    return Result::propagateFailure(frame);
+                return tryFramedInteger(integer.value(), frame.value());
             });
-        addDefinitionFactory<CPhysicalFixedIndexDefinition, CStreamIndexCodec>(
-            [](const CPhysicalFixedIndexDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalFixedIndexDefinition& definition, const CDefinitionDependencies&) {
+        addBuiltinFactory<CPhysicalFixedIndexDefinition, CStreamIndexCodec>(
+            [](const CPhysicalFixedIndexDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalFixedIndexDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext& ctx) -> CResult<std::shared_ptr<const CStreamIndexCodec>> {
                 switch (definition.m_order) {
                 case StreamByteOrder::LITTLE_ENDIAN_ORDER:
                     return little_endian_index32();
                 case StreamByteOrder::BIG_ENDIAN_ORDER:
                     return network_index32();
                 }
-                throw CLegacyException("invalid physical index byte order");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                       "invalid physical index byte order"));
             });
-        addDefinitionFactory<CPhysicalDelimitedFieldDefinition, CStreamFieldCodec>(
-            [](const CPhysicalDelimitedFieldDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalDelimitedFieldDefinition& definition,
-               const CDefinitionDependencies&) {
-                auto byte = [](std::uint32_t value) {
-                    if (value > 255)
-                        throw CLegacyException("invalid physical delimiter or mapping byte");
-                    return static_cast<char>(static_cast<unsigned char>(value));
-                };
-                auto optional_byte = [&](std::int32_t value) -> std::optional<char> {
-                    if (value == -1)
-                        return std::nullopt;
-                    if (value < 0)
-                        throw CLegacyException("invalid optional physical delimiter byte");
-                    return byte(static_cast<std::uint32_t>(value));
-                };
+        addBuiltinFactory<CPhysicalDelimitedFieldDefinition, CStreamFieldCodec>(
+            [](const CPhysicalDelimitedFieldDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalDelimitedFieldDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext& ctx) -> CResult<std::shared_ptr<const CStreamFieldCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamFieldCodec>>;
+                auto valid_optional = [](std::int32_t value) { return value >= -1 && value <= 255; };
+                if (!valid_optional(definition.m_open) || !valid_optional(definition.m_escape) ||
+                    definition.m_close > 255)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                           "invalid physical delimiter or mapping byte"));
                 if (definition.m_mappings.size() > 256)
-                    throw CLegacyException("too many physical escape mappings");
-                CFieldDelimiterOptions options{optional_byte(definition.m_open),
-                                               byte(definition.m_close),
-                                               optional_byte(definition.m_escape),
-                                               {}};
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                           "too many physical escape mappings"));
+                auto byte = [](std::uint32_t value) { return static_cast<char>(static_cast<unsigned char>(value)); };
+                auto optional_byte = [&](std::int32_t value) -> std::optional<char> {
+                    return value == -1 ? std::nullopt : std::optional<char>(byte(static_cast<std::uint32_t>(value)));
+                };
+                CFieldDelimiterOptions options{optional_byte(definition.m_open), byte(definition.m_close),
+                                               optional_byte(definition.m_escape), {}};
                 for (const auto& mapping : definition.m_mappings) {
-                    checkRecord(mapping);
+                    if (auto clean = checkRecordImpl(mapping, ctx); clean.encounteredError())
+                        return Result::propagateFailure(clean);
+                    if (mapping.m_decoded > 255 || mapping.m_code > 255)
+                        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                               "invalid physical delimiter or mapping byte"));
                     options.m_mappings.push_back({byte(mapping.m_decoded), byte(mapping.m_code)});
                 }
-                return delimited_field(options);
+                return tryDelimitedField(options);
             });
-        addDefinitionFactory<CPhysicalFramedIndexDefinition, CStreamIndexCodec>(
+        addBuiltinFactory<CPhysicalFramedIndexDefinition, CStreamIndexCodec>(
             [](const CPhysicalFramedIndexDefinition& definition) {
                 return std::vector<std::string>{definition.m_index, definition.m_frame};
             },
-            [](const CPhysicalFramedIndexDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return framed_index(available.get<CStreamIndexCodec>(definition.m_index),
-                                    available.get<CStreamFieldCodec>(definition.m_frame));
+            [](const CPhysicalFramedIndexDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamIndexCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamIndexCodec>>;
+                auto index = available.tryGet<CStreamIndexCodec>(definition.m_index);
+                if (index.encounteredError())
+                    return Result::propagateFailure(index);
+                auto frame = available.tryGet<CStreamFieldCodec>(definition.m_frame);
+                if (frame.encounteredError())
+                    return Result::propagateFailure(frame);
+                return tryFramedIndex(index.value(), frame.value());
             });
-        addDefinitionFactory<CPhysicalLengthStringDefinition, CStreamStringCodec>(
+        addBuiltinFactory<CPhysicalLengthStringDefinition, CStreamStringCodec>(
             [](const CPhysicalLengthStringDefinition& definition) {
                 return std::vector<std::string>{definition.m_length};
             },
-            [](const CPhysicalLengthStringDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return length_prefixed_string(
-                    available.get<CStreamIndexCodec>(definition.m_length));
+            [](const CPhysicalLengthStringDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamStringCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
+                auto length = available.tryGet<CStreamIndexCodec>(definition.m_length);
+                if (length.encounteredError())
+                    return Result::propagateFailure(length);
+                return tryLengthPrefixedString(length.value());
             });
-        addDefinitionFactory<CPhysicalLengthFieldDefinition, CStreamFieldCodec>(
+        addBuiltinFactory<CPhysicalLengthFieldDefinition, CStreamFieldCodec>(
             [](const CPhysicalLengthFieldDefinition& definition) {
                 return std::vector<std::string>{definition.m_length};
             },
-            [](const CPhysicalLengthFieldDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return length_framed_field(available.get<CStreamIndexCodec>(definition.m_length));
+            [](const CPhysicalLengthFieldDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamFieldCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamFieldCodec>>;
+                auto length = available.tryGet<CStreamIndexCodec>(definition.m_length);
+                if (length.encounteredError())
+                    return Result::propagateFailure(length);
+                return tryLengthFramedField(length.value());
             });
-        addDefinitionFactory<CPhysicalCountedCollectionDefinition, CStreamCollectionCodec>(
+        addBuiltinFactory<CPhysicalCountedCollectionDefinition, CStreamCollectionCodec>(
             [](const CPhysicalCountedCollectionDefinition& definition) {
                 return std::vector<std::string>{definition.m_count};
             },
-            [](const CPhysicalCountedCollectionDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return counted_collection(available.get<CStreamIndexCodec>(definition.m_count));
+            [](const CPhysicalCountedCollectionDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamCollectionCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamCollectionCodec>>;
+                auto count = available.tryGet<CStreamIndexCodec>(definition.m_count);
+                if (count.encounteredError())
+                    return Result::propagateFailure(count);
+                return tryCountedCollection(count.value());
             });
-        addDefinitionFactory<CPhysicalBase128IntegerDefinition, CStreamIntegerCodec>(
-            [](const CPhysicalBase128IntegerDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalBase128IntegerDefinition& definition,
-               const CDefinitionDependencies&) { return base128_integer(definition.m_order); });
-        addDefinitionFactory<CPhysicalBase128IndexDefinition, CStreamIndexCodec>(
-            [](const CPhysicalBase128IndexDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalBase128IndexDefinition& definition, const CDefinitionDependencies&) {
-                return base128_index(definition.m_order);
+        addBuiltinFactory<CPhysicalBase128IntegerDefinition, CStreamIntegerCodec>(
+            [](const CPhysicalBase128IntegerDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalBase128IntegerDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamIntegerCodec>> {
+                return tryBase128Integer(definition.m_order);
             });
-        addDefinitionFactory<CPhysicalUnicodeScalarIndexDefinition, CStreamIndexCodec>(
-            [](const CPhysicalUnicodeScalarIndexDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalUnicodeScalarIndexDefinition& definition,
-               const CDefinitionDependencies&) {
-                return unicode_scalar_index(definition.m_encoding);
+        addBuiltinFactory<CPhysicalBase128IndexDefinition, CStreamIndexCodec>(
+            [](const CPhysicalBase128IndexDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalBase128IndexDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamIndexCodec>> {
+                return tryBase128Index(definition.m_order);
             });
-        addDefinitionFactory<CPhysicalUnicodeStringDefinition, CStreamStringCodec>(
+        addBuiltinFactory<CPhysicalUnicodeScalarIndexDefinition, CStreamIndexCodec>(
+            [](const CPhysicalUnicodeScalarIndexDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalUnicodeScalarIndexDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamIndexCodec>> {
+                return tryCreateUnicodeScalarIndex(definition.m_encoding);
+            });
+        addBuiltinFactory<CPhysicalUnicodeStringDefinition, CStreamStringCodec>(
             [](const CPhysicalUnicodeStringDefinition& definition) {
                 return std::vector<std::string>{definition.m_length};
             },
-            [](const CPhysicalUnicodeStringDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return unicode_length_string(available.get<CStreamIndexCodec>(definition.m_length),
-                                             definition.m_encoding, definition.m_unit);
+            [](const CPhysicalUnicodeStringDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamStringCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
+                auto length = available.tryGet<CStreamIndexCodec>(definition.m_length);
+                if (length.encounteredError())
+                    return Result::propagateFailure(length);
+                return tryUnicodeLengthString(length.value(), definition.m_encoding, definition.m_unit);
             });
-        addDefinitionFactory<CPhysicalIndentedFieldDefinition, CStreamFieldCodec>(
-            [](const CPhysicalIndentedFieldDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalIndentedFieldDefinition& definition, const CDefinitionDependencies&) {
-                return indented_field(definition.m_indent);
+        addBuiltinFactory<CPhysicalIndentedFieldDefinition, CStreamFieldCodec>(
+            [](const CPhysicalIndentedFieldDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalIndentedFieldDefinition& definition, const CDefinitionDependencies&,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamFieldCodec>> {
+                return tryIndentedField(definition.m_indent);
             });
-        addDefinitionFactory<CPhysicalFramedStringDefinition, CStreamStringCodec>(
+        addBuiltinFactory<CPhysicalFramedStringDefinition, CStreamStringCodec>(
             [](const CPhysicalFramedStringDefinition& definition) {
                 return std::vector<std::string>{definition.m_frame};
             },
-            [](const CPhysicalFramedStringDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return framed_string(available.get<CStreamFieldCodec>(definition.m_frame));
+            [](const CPhysicalFramedStringDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamStringCodec>> {
+                using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
+                auto frame = available.tryGet<CStreamFieldCodec>(definition.m_frame);
+                if (frame.encounteredError())
+                    return Result::propagateFailure(frame);
+                return tryFramedString(frame.value());
             });
-        addDefinitionFactory<CPhysicalTextSyntaxDefinition, CTextSyntax>(
-            [](const CPhysicalTextSyntaxDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalTextSyntaxDefinition& definition,
-               const CDefinitionDependencies& available) {
+        addBuiltinFactory<CPhysicalTextSyntaxDefinition, CTextSyntax>(
+            [](const CPhysicalTextSyntaxDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalTextSyntaxDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext& ctx) -> CResult<std::shared_ptr<const CTextSyntax>> {
+                using Result = CResult<std::shared_ptr<const CTextSyntax>>;
                 if (definition.m_indentation.size() > available.maxString())
-                    throw CLegacyException("physical Text indentation limit exceeded");
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                           "physical Text indentation limit exceeded"));
                 auto syntax_ptr = std::make_shared<CTextSyntax>();
                 if (definition.m_bSwapEnclosures) {
                     std::swap(syntax_ptr->m_objectOpen, syntax_ptr->m_collectionOpen);
@@ -495,18 +583,23 @@ public:
                 syntax_ptr->m_assignment = definition.m_bColonAssignment ? ':' : '=';
                 syntax_ptr->m_separator = definition.m_bCommaSeparator ? ',' : ';';
                 syntax_ptr->m_indentation = definition.m_indentation;
-                syntax_ptr->validate();
-                return syntax_ptr;
+                if (auto valid = syntax_ptr->tryValidate(); valid.encounteredError())
+                    return Result::propagateFailure(valid);
+                return std::shared_ptr<const CTextSyntax>(std::move(syntax_ptr));
             });
-        addDefinitionFactory<CPhysicalBinaryLayoutDefinition, CBinaryLayoutPolicy>(
-            [](const CPhysicalBinaryLayoutDefinition&) { return std::vector<std::string>{}; },
-            [](const CPhysicalBinaryLayoutDefinition& definition,
-               const CDefinitionDependencies& available) {
+        addBuiltinFactory<CPhysicalBinaryLayoutDefinition, CBinaryLayoutPolicy>(
+            [](const CPhysicalBinaryLayoutDefinition&) {
+                return std::vector<std::string>{};
+            },
+            [](const CPhysicalBinaryLayoutDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext& ctx) -> CResult<std::shared_ptr<const CBinaryLayoutPolicy>> {
+                using Result = CResult<std::shared_ptr<const CBinaryLayoutPolicy>>;
                 if (definition.m_magic.size() > available.maxString() ||
                     definition.m_sections.size() > 3 ||
                     definition.m_sections.size() > available.maxCollection() ||
                     definition.m_classVersions.size() > available.maxCollection())
-                    throw CLegacyException("physical Binary layout limit exceeded");
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                           "physical Binary layout limit exceeded"));
                 auto layout_ptr = std::make_shared<CBinaryLayoutPolicy>(CBinaryLayoutPolicy{
                     definition.m_magic,
                     {definition.m_sections.begin(), definition.m_sections.end()},
@@ -518,23 +611,29 @@ public:
                     definition.m_evolution,
                     {}});
                 for (const auto& entry : definition.m_classVersions) {
-                    checkRecord(entry);
+                    if (auto clean = checkRecordImpl(entry, ctx); clean.encounteredError())
+                        return Result::propagateFailure(clean);
                     if (entry.m_name.empty() || entry.m_name.size() > available.maxString() ||
                         !layout_ptr->m_classVersions.emplace(entry.m_name, entry.m_version).second)
-                        throw CLegacyException("invalid or duplicate physical class version name");
+                        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                               "invalid or duplicate physical class version name"));
                 }
-                return layout_ptr;
+                return std::shared_ptr<const CBinaryLayoutPolicy>(std::move(layout_ptr));
             });
-        addDefinitionFactory<CPhysicalIndexedResourceDefinition, CStreamSectionComponent>(
+        addBuiltinFactory<CPhysicalIndexedResourceDefinition, CStreamSectionComponent>(
             [](const CPhysicalIndexedResourceDefinition& definition) {
                 return std::vector<std::string>{definition.m_digest, definition.m_source};
             },
-            [](const CPhysicalIndexedResourceDefinition& definition,
-               const CDefinitionDependencies& available) {
-                return indexed_resource_mapping_section(
-                    definition.m_name, definition.m_catalog,
-                    available.get<CStreamDigest>(definition.m_digest),
-                    *available.get<ResourceMappingProvider>(definition.m_source));
+            [](const CPhysicalIndexedResourceDefinition& definition, const CDefinitionDependencies& available,
+               CCallStackDebugContext&) -> CResult<std::shared_ptr<const CStreamSectionComponent>> {
+                using Result = CResult<std::shared_ptr<const CStreamSectionComponent>>;
+                auto digest = available.tryGet<CStreamDigest>(definition.m_digest);
+                if (digest.encounteredError())
+                    return Result::propagateFailure(digest);
+                auto source = available.tryGet<ResourceMappingProvider>(definition.m_source);
+                if (source.encounteredError())
+                    return Result::propagateFailure(source);
+                return tryIndexedResourceMappingSection(definition.m_name, definition.m_catalog, digest.value(), *source.value());
             });
         insert("lo6rs.string.quoted.v1", quoted_string());
         insert("lo6rs.string.terminated.v1", terminated_string());
@@ -794,19 +893,35 @@ public:
      * registry or any previously prepared plan. Only explicitly supported
      * definition classes may construct executable components.
      */
-    CPreparedSerializationPlan compile(const CParameterizedPhysicalProfile& declaration,
-                                       const CContext& limits = {}) const {
-        const auto plan = detail::legacy_result_value(planDefinitions(declaration, limits));
-        const auto& nodes = plan.m_nodes;
-        const auto& ready = plan.m_order;
+    [[nodiscard]] CResult<CDocumentConfiguration>
+    tryConfigureProfile(const CParameterizedPhysicalProfile& declaration,
+                        const CContext& limits = {}) const {
+        using Result = CResult<CDocumentConfiguration>;
+        CCallStackDebugContext ctx;
+        const auto plan = planDefinitions(declaration, limits);
+        if (plan.encounteredError())
+            return Result::propagateFailure(plan);
+        const auto& nodes = plan.value().m_nodes;
+        const auto& ready = plan.value().m_order;
         auto local = *this;
         for (const auto i : ready) {
             const auto& node = nodes[i];
+            CCallStackDebugContext::CFrame frame(ctx, {"construct physical component", {},
+                                                       node.m_pDefinition->m_id});
             const CDefinitionDependencies available(local, node.m_dependencies, limits);
-            auto component = node.m_pFactory->m_construct(*node.m_pDefinition, available);
-            local.m_components.emplace(node.m_pDefinition->m_id, std::move(component));
+            auto component = node.m_pFactory->m_construct(*node.m_pDefinition, available, ctx);
+            if (component.encounteredError())
+                return Result::propagateFailure(component);
+            local.m_components.emplace(node.m_pDefinition->m_id,
+                                       ::lo6rs::detail::take_fresh_success(std::move(component)));
         }
-        return local.compile(declaration.m_profile, limits);
+        return local.tryConfigureProfile(declaration.m_profile, limits);
     }
+    CPreparedSerializationPlan compile(const CParameterizedPhysicalProfile& declaration,
+                                       const CContext& limits = {}) const {
+        return CPreparedSerializationPlan(
+            detail::legacy_result_value(tryConfigureProfile(declaration, limits)));
+    }
+
 };
 } // namespace lo6rs::serialization

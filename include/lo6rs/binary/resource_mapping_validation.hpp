@@ -196,14 +196,23 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
     };
 
 public:
+private:
     CIndexedResourceMappingSection(std::string name, std::string catalog,
                                    std::shared_ptr<const CStreamDigest> digest_ptr,
                                    ResourceMappingProvider provider)
         : m_name(std::move(name)), m_catalog(std::move(catalog)), m_pDigest(std::move(digest_ptr)),
-          m_provider(std::move(provider)) {
-        if (m_name.empty() || m_catalog.empty() || !m_pDigest || m_pDigest->identity().empty() ||
-            !m_provider)
-            throw CLegacyException("invalid indexed resource mapping section");
+          m_provider(std::move(provider)) {}
+
+public:
+    static CResult<std::shared_ptr<const CStreamSectionComponent>> createImpl(
+        std::string name, std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
+        ResourceMappingProvider provider, CCallStackDebugContext& ctx) {
+        if (name.empty() || catalog.empty() || !digest_ptr || digest_ptr->identity().empty() ||
+            !provider)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid indexed resource mapping section"));
+        return std::shared_ptr<const CStreamSectionComponent>(new CIndexedResourceMappingSection(
+            std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider)));
     }
     CStreamSectionSpec specification() const override {
         return {m_name, {}};
@@ -245,11 +254,22 @@ resource_mapping_digest_section(std::string name, std::string catalog,
  * The decoded name is resolved in the reader's existing native catalog. This
  * does not install or load resources, nor change native catalog slot numbers.
  */
+[[nodiscard]] inline CResult<std::shared_ptr<const CStreamSectionComponent>>
+tryIndexedResourceMappingSection(std::string name, std::string catalog,
+                                 std::shared_ptr<const CStreamDigest> digest_ptr,
+                                 ResourceMappingProvider provider) {
+    CCallStackDebugContext ctx;
+    return binary_detail::CIndexedResourceMappingSection::createImpl(
+        std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider), ctx);
+}
+#if LO6RS_HAS_EXCEPTIONS
 inline std::shared_ptr<const CStreamSectionComponent>
 indexed_resource_mapping_section(std::string name, std::string catalog,
                                  std::shared_ptr<const CStreamDigest> digest_ptr,
                                  ResourceMappingProvider provider) {
-    return std::make_shared<const binary_detail::CIndexedResourceMappingSection>(
-        std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider));
+    return detail::legacy_result_value(tryIndexedResourceMappingSection(
+        std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider)));
 }
+#endif
+
 } // namespace lo6rs::serialization

@@ -724,6 +724,62 @@ struct CTestFieldDefinition final : CPhysicalComponentDefinition {
 LO6RS_BEGIN_CLASS_NAMED(CTestFieldDefinition, "test::CTestFieldDefinition", "Test Field Definition")
 LO6RS_PROPERTY_NAMED(m_inner, "inner", "Inner", string_type());
 LO6RS_END_CLASS()
+void checked_component_factories() {
+    CPhysicalComponentRegistry registry;
+    CParameterizedPhysicalProfile declaration;
+    declaration.m_profile.m_base = "lo6rs.wire.v1";
+    auto integer_ptr = std::make_shared<CPhysicalFixedIntegerDefinition>();
+    integer_ptr->m_id = "checked.integer";
+    integer_ptr->m_bytes = 0;
+    declaration.m_definitions = {integer_ptr};
+    check(registry.tryConfigureProfile(declaration).encounteredError(), "invalid checked byte width");
+    integer_ptr->m_bytes = 4;
+    integer_ptr->m_order = static_cast<StreamByteOrder>(99);
+    check(registry.tryConfigureProfile(declaration).encounteredError(), "invalid checked order");
+    integer_ptr->m_order = StreamByteOrder::BIG_ENDIAN_ORDER;
+    check(registry.tryConfigureProfile(declaration).hasValue(), "valid checked integer");
+    check(registry.tryResolve<CStreamIntegerCodec>(integer_ptr->m_id).encounteredError(),
+          "private definitions must not mutate registry");
+    check(tryBase128Integer(static_cast<StreamByteOrder>(99)).encounteredError(),
+          "invalid base128 integer order");
+    check(tryBase128Index(static_cast<StreamByteOrder>(99)).encounteredError(),
+          "invalid base128 index order");
+    check(tryUnicodeLengthString({}, StreamCharacterEncoding::UTF8,
+                                 StreamCharacterLengthUnit::BYTES).encounteredError(),
+          "missing Unicode length");
+    auto delimiter_ptr = std::make_shared<CPhysicalDelimitedFieldDefinition>();
+    delimiter_ptr->m_id = "checked.delimiter";
+    delimiter_ptr->m_escape = 256;
+    declaration.m_definitions = {delimiter_ptr};
+    check(registry.tryConfigureProfile(declaration).encounteredError(), "invalid checked delimiter");
+    delimiter_ptr->m_escape = '\\';
+    check(registry.tryConfigureProfile(declaration).hasValue(), "valid checked delimiter");
+
+    using Dependencies = CPhysicalComponentRegistry::CDefinitionDependencies;
+    using Result = CResult<std::shared_ptr<const CStreamFieldCodec>>;
+    auto dependencies = [](const CTestFieldDefinition& definition) {
+        return std::vector<std::string>{definition.m_inner};
+    };
+    auto factory = [](const CTestFieldDefinition& definition, const Dependencies& available,
+                      CCallStackDebugContext&) -> Result {
+        return available.tryGet<CStreamFieldCodec>(definition.m_inner);
+    };
+    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
+              {}, factory).encounteredError(), "missing checked dependency callback");
+    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
+              dependencies, factory).hasValue(), "checked factory registered");
+    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
+              dependencies, factory).encounteredError(), "duplicate checked factory");
+    auto custom = std::make_shared<CTestFieldDefinition>();
+    custom->m_id = "checked.custom";
+    custom->m_inner = "lo6rs.field.quoted.v1";
+    declaration.m_definitions = {custom};
+    check(registry.tryConfigureProfile(declaration).hasValue(), "valid custom checked factory");
+    custom->m_inner = "lo6rs.integer.decimal.v1";
+    check(registry.tryConfigureProfile(declaration).encounteredError(), "wrong dependency family");
+    custom->m_inner = "lo6rs.field.quoted.v1";
+    check(registry.tryConfigureProfile(declaration).hasValue(), "retry checked factory");
+}
 void recursive_profiles() {
     CPhysicalComponentRegistry registry;
     CParameterizedPhysicalProfile declaration;
@@ -1560,6 +1616,7 @@ int main() try {
     sections();
     stream_overrides();
     floating_profiles();
+    checked_component_factories();
     boolean_profiles();
     base64_profiles();
     invalid();

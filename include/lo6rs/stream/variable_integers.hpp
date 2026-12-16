@@ -11,11 +11,15 @@ namespace stream_detail {
 class CBase128Integer final : public CStreamIntegerCodec {
     StreamByteOrder m_order;
 
+    explicit CBase128Integer(StreamByteOrder order) noexcept : m_order(order) {}
+
 public:
-    explicit CBase128Integer(StreamByteOrder order) : m_order(order) {
-        if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
-            order != StreamByteOrder::BIG_ENDIAN_ORDER)
-            throw CLegacyException("invalid base128 group order");
+    static CResult<std::shared_ptr<const CStreamIntegerCodec>> createImpl(
+        StreamByteOrder order, CCallStackDebugContext& ctx) {
+        if (!valid_integer_order(order))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid base128 group order"));
+        return std::shared_ptr<const CStreamIntegerCodec>(new CBase128Integer(order));
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
@@ -36,10 +40,15 @@ public:
 class CBase128Index final : public CStreamIndexCodec {
     StreamByteOrder m_order;
 
+    explicit CBase128Index(StreamByteOrder order) noexcept : m_order(order) {}
+
 public:
-    explicit CBase128Index(StreamByteOrder order) : m_order(order) {
+    static CResult<std::shared_ptr<const CStreamIndexCodec>> createImpl(
+        StreamByteOrder order, CCallStackDebugContext& ctx) {
         if (!valid_integer_order(order))
-            throw CLegacyException("invalid base128 group order");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid base128 group order"));
+        return std::shared_ptr<const CStreamIndexCodec>(new CBase128Index(order));
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
@@ -73,11 +82,24 @@ public:
  * Reject nonminimal encodings, truncation and native-width overflow; a failed
  * read need not rewind, but reads at most ceil(native bits / 7) octets.
  */
-inline std::shared_ptr<const CStreamIntegerCodec> base128_integer(StreamByteOrder order) {
-    return std::make_shared<stream_detail::CBase128Integer>(order);
+[[nodiscard]] inline CResult<std::shared_ptr<const CStreamIntegerCodec>>
+tryBase128Integer(StreamByteOrder order) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CBase128Integer::createImpl(order, ctx);
 }
 /// Canonical unsigned base-128 index/count with the existing 32-bit index range.
-inline std::shared_ptr<const CStreamIndexCodec> base128_index(StreamByteOrder order) {
-    return std::make_shared<stream_detail::CBase128Index>(order);
+[[nodiscard]] inline CResult<std::shared_ptr<const CStreamIndexCodec>>
+tryBase128Index(StreamByteOrder order) {
+    CCallStackDebugContext ctx;
+    return stream_detail::CBase128Index::createImpl(order, ctx);
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline std::shared_ptr<const CStreamIntegerCodec> base128_integer(StreamByteOrder order) {
+    return detail::legacy_result_value(tryBase128Integer(order));
+}
+inline std::shared_ptr<const CStreamIndexCodec> base128_index(StreamByteOrder order) {
+    return detail::legacy_result_value(tryBase128Index(order));
+}
+#endif
+
 } // namespace lo6rs::serialization

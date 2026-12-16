@@ -32,6 +32,24 @@ registering native factories, or compiling an executable plan. The original
 include still provides the complete interface. Merely inspecting a declaration
 never calls a component factory.
 
+## Checked profile configuration
+
+Use `registry.tryConfigureProfile(profile)` for either a plain or parameterized
+profile to obtain a `CResult<CDocumentConfiguration>` before preparing a plan.
+Unknown component IDs, invalid parameter values, incompatible component families,
+dependency cycles, and declaration budget violations return structured errors.
+Parameterized definitions are resolved in a private registry; neither a successful
+nor a failed configuration publishes those IDs to the caller's registry.
+
+A custom typed factory registered through
+`tryAddDefinitionFactory<Definition, Interface>` receives its declared
+`CDefinitionDependencies` and a `CCallStackDebugContext&`. Its construction
+callback returns `CResult<std::shared_ptr<const Interface>>`; use
+`available.tryGet<Interface>(id)` to resolve dependencies and propagate their
+failures without unwinding. The existing `addDefinitionFactory` and `compile`
+interfaces remain compatibility entry points. A legacy callback is not
+automatically converted into a result-native implementation.
+
 ## A complete example: a three-byte signed integer
 
 The application already knows the representation of the profile declaration
